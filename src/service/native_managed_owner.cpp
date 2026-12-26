@@ -1,0 +1,389 @@
+// The only process allowed to replace a managed Guardian. The owner remains
+// single threaded. It never kills a root on a timeout or a missing heartbeat.
+#include "native_managed_owner.h"
+
+#include <dirent.h>
+#include <fcntl.h>
+#include <poll.h>
+#include <signal.h>
+#include <sys/file.h>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <unistd.h>
+
+#include <cstring>
+#include <memory>
+#include <optional>
+
+#include "native_access.h"
+#include "native_custody.h"
+#include "native_managed_access.h"
+#include "native_managed_limits.h"
+#include "native_managed_selection.h"
+#include "native_managed_usage.h"
+#include "native_recovery.h"
+
+namespace q4t::service::native::managed {
+namespace {
+using profiles::Member;
+using w::Boolean;
+using w::Object;
+using w::String;
+using w::Unsigned;
+constexpr auto kInvalid = "managed supervisor identity unavailable";
+constexpr uint64_t kSecond = 1'000'000'000;
+volatile sig_atomic_t interrupted = 0;
+void Interrupt(int) { interrupted = 1; }
+
+ProcessIdentity Identify(pid_t pid) {
+  ProcessRecord record;
+  Check(pid > 1 && ReadProcess(pid, &record).ok(), kInvalid);
+  return record.identity;
+}
+
+ucred Peer(int channel) {
+  ucred peer{};
+  socklen_t size = sizeof(peer);
+  Check(!getsockopt(channel, SOL_SOCKET, SO_PEERCRED, &peer, &size) &&
+            size == sizeof(peer) && peer.uid == geteuid() && peer.pid > 1,
+        kInvalid);
+  return peer;
+}
+
+OwnedFd Endpoint(const std::string& id, bool outer) {
+  sockaddr_un address{};
+  address.sun_family = AF_UNIX;
+  const auto name =
+      (outer ? "q4t-outer-" : "q4t-") + std::to_string(geteuid()) + "-" + id;
+  Check(AccessUuid(id) && name.size() + 1 < sizeof(address.sun_path), kInvalid);
+  std::memcpy(address.sun_path + 1, name.data(), name.size());
+  auto* addr = reinterpret_cast<sockaddr*>(&address);
+  auto size = offsetof(sockaddr_un, sun_path) + 1 + name.size();
+  OwnedFd fd(socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC | SOCK_NONBLOCK, 0));
+  Check(fd.Get() >= 3 &&
+            (outer ? !bind(fd.Get(), addr, size) && !listen(fd.Get(), 16)
+                   : !connect(fd.Get(), addr, size)),
+        "managed endpoint unavailable");
+  return fd;
+}
+
+OwnedFd RuntimeLock(int root) {
+  OwnedFd lock(openat(root, "outer-runtime.lock",
+                      O_RDWR | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK | O_CREAT,
+                      0600));
+  struct stat st {};
+  Check(lock.Get() >= 3 && !fstat(lock.Get(), &st) && S_ISREG(st.st_mode) &&
+            st.st_uid == geteuid() && st.st_nlink == 1 &&
+            (st.st_mode & 07777) == 0600 &&
+            !flock(lock.Get(), LOCK_EX | LOCK_NB),
+        "outer supervisor busy");
+  return lock;
+}
+
+// Keep the directory descriptor until the original subreaper certifies exit.
+// Remove only known ephemeral inputs. Never follow a replacement path.
+class Run {
+ public:
+  Run(int root, const std::string& state)
+      : root_(root),
+        name_("managed-" + SystemId("uuid")),
+        path_(state + "/" + name_) {
+    Check(!mkdirat(root_, name_.c_str(), 0700), kInvalid);
+    fd_ = recovery::StateRoot(path_);
+    Check(Bound(), kInvalid);
+  }
+  ~Run() {
+    if (!dispatched_) {
+      try {
+        Clean();
+      } catch (...) {
+        // Preserve the original failure and the private directory.
+      }
+    }
+  }
+  void Dispatch() { dispatched_ = true; }
+  const std::string& Path() const { return path_; }
+  int Fd() const { return fd_.Get(); }
+
+  void Clean() const {
+    Check(Bound(), kInvalid);
+    auto close = [](DIR* p) { closedir(p); };
+    std::unique_ptr<DIR, decltype(close)> entries(
+        fdopendir(fcntl(Fd(), F_DUPFD_CLOEXEC, 3)), close);
+    Check(entries != nullptr, kInvalid);
+    while (auto* entry = readdir(entries.get())) {
+      const std::string name(entry->d_name);
+      const bool gateway = name.starts_with("gateway-");
+      const size_t prefix = gateway ? 8 : 6;
+      if ((!gateway && !name.starts_with("model-")) || name.size() <= prefix ||
+          name.find_first_not_of("0123456789", prefix) != std::string::npos)
+        continue;
+      OwnedFd dir(openat(Fd(), name.c_str(),
+                         O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW | O_RDONLY));
+      Check(dir.Get() >= 3, kInvalid);
+      unlinkat(dir.Get(), gateway ? "ingress.json" : "client-policy.json", 0);
+      Check(!unlinkat(Fd(), name.c_str(), AT_REMOVEDIR), kInvalid);
+    }
+    unlinkat(Fd(), "gateway.json", 0);
+    Check(Bound() && !unlinkat(root_, name_.c_str(), AT_REMOVEDIR), kInvalid);
+  }
+
+ private:
+  bool Bound() const {
+    struct stat st {
+    }, named{};
+    return !fstat(Fd(), &st) &&
+           !fstatat(root_, name_.c_str(), &named, AT_SYMLINK_NOFOLLOW) &&
+           st.st_dev == named.st_dev && st.st_ino == named.st_ino;
+  }
+  bool dispatched_ = false;
+  int root_;
+  const std::string name_, path_;
+  OwnedFd fd_;
+};
+
+class Operator {
+ public:
+  explicit Operator(std::string id)
+      : id_(std::move(id)), listener_(Endpoint(id_, true)) {}
+  bool Stopping() const { return stop_ || interrupted; }
+
+  void Observe(ProcessIdentity owner) {
+    if (Now() < next_) return;
+    next_ = Now() + kSecond / 2;
+    try {
+      auto fd = Endpoint(id_, false);
+      const auto pid = Peer(fd.Get()).pid;
+      Check(pid == owner.pid && Identify(pid) == owner, kInvalid);
+      Send(fd.Get(), Object({{"version", Unsigned(1)},
+                             {"service_id", String(id_)},
+                             {"op", String(attached_ ? "outer-heartbeat"
+                                                     : "outer-adopt")}}));
+      auto value = Receive(fd.Get(), 150);
+      Check(Text(value, "service_id") == id_ &&
+                Integer(value, "guardian_pid") == uint64_t(owner.pid) &&
+                Integer(value, "guardian_start_ticks") == owner.start_ticks,
+            kInvalid);
+      stop_ |= value.GetBool("stop_requested") || value.GetBool("stop_durable");
+      attached_ = value.GetBool("outer_observation_accepted");
+      guardian_ = std::move(value);
+    } catch (const std::exception&) {
+      // This is an observation failure. Only waitid can establish root death.
+      Reset();
+    }
+  }
+
+  void Reset() {
+    guardian_ = Json{};
+    attached_ = false;
+  }
+
+  void Poll(const char* state, int timeout = 50, bool protect = false) {
+    pollfd item{listener_.Get(), POLLIN, 0};
+    if (poll(&item, 1, timeout) != 1) return;
+    OwnedFd client(accept4(listener_.Get(), nullptr, nullptr,
+                           SOCK_CLOEXEC | SOCK_NONBLOCK));
+    if (client.Get() < 0) return;
+    try {
+      Peer(client.Get());
+      auto msg = Receive(client.Get(), 50);
+      Check(w::HasKeys(msg, {"version", "service_id", "op"}) &&
+                Integer(msg, "version") == 1 && Text(msg, "service_id") == id_,
+            kInvalid);
+      const auto op = Text(msg, "op");
+      Check(op == "status" || op == "stop", kInvalid);
+      stop_ |= op == "stop";
+      const bool ready =
+          attached_ && !Stopping() && guardian_.GetBool("business_ready");
+      Send(client.Get(),
+           Object({{"version", Unsigned(1)},
+                   {"service_id", String(id_)},
+                   {"outer_pid", Unsigned(getpid())},
+                   {"outer_supervised", Boolean(true)},
+                   {"state", String(protect ? "PROTECTED"
+                                    : Stopping()  ? "DRAINING"
+                                    : attached_ ? "ATTACHED"
+                                                : state)},
+                   {"business_ready", Boolean(ready)},
+                   {"stop_requested", Boolean(Stopping())},
+                   {"stop_durable", Boolean(guardian_.GetBool("stop_durable"))},
+                   {"guardian", guardian_}}));
+    } catch (const std::exception&) {
+      // A disconnected operator cannot cancel an already accepted stop.
+    }
+  }
+
+ private:
+  const std::string id_;
+  OwnedFd listener_;
+  bool stop_ = false, attached_ = false;
+  uint64_t next_ = 0;
+  Json guardian_;
+};
+
+Json Descriptor(const std::string& state, const std::string& id,
+                const std::string& package, const std::string& manifest) {
+  auto row = ReadPrivate(state + "/service.json");
+  deployment::Descriptor(row, id);
+  Check(Text(row, "package") == package &&
+            Text(row, "manifest_sha256") == manifest,
+        kInvalid);
+  return row;
+}
+}  // namespace
+
+int Supervise(int argc, char** argv) {
+  Check(argc == 11, kInvalid);
+  struct sigaction action {};
+  action.sa_handler = Interrupt;
+  sigemptyset(&action.sa_mask);
+  for (auto sig : {SIGINT, SIGTERM, SIGHUP})
+    Check(!sigaction(sig, &action, nullptr), kInvalid);
+  const std::string state = argv[2], id = argv[3], package = argv[4],
+                    manifest = argv[5], model = argv[6], lease_path = argv[7];
+  OwnedFd lease(Number(argv[8], 1'000'000));
+  const auto core = Number(argv[9], INT64_MAX);
+  auto revision = Number(argv[10], INT64_MAX);
+  auto device = [&] {
+    Check(CheckInheritedLease(lease.Get(), lease_path).ok() &&
+              RecoveryClear(lease_path),
+          kInvalid);
+  };
+  device();
+  Check(!fcntl(lease.Get(), F_SETFD, FD_CLOEXEC), kInvalid);
+  const auto descriptor = Descriptor(state, id, package, manifest);
+  ManagedProfiles::CheckHost(package, manifest, lease_path);
+  auto root = recovery::StateRoot(state);
+  auto runtime = RuntimeLock(root.Get());
+  outer::Tree tree(state, descriptor);
+  Operator control(id);
+  managed_access::Inspect(state, id);
+  managed_limits::Inspect(state, id);
+  managed_usage::Inspect(state, id);
+  // Validate the model and all published inputs before setting intent.
+  bool first = true;
+  while (!control.Stopping()) {
+    Run run(root.Get(), state);
+    const Source source{package, manifest,   model,      id,
+                        state,   run.Path(), root.Get(), run.Fd()};
+    const auto inputs = PublishedInputs::Prepare(source, Identify(getpid()), 1);
+    const auto& pin = inputs.Binding();
+    device();
+    control.Poll("STARTING", 0);
+    if (control.Stopping()) {
+      break;
+    }
+    if (first)
+      tree.Activate(core, revision);
+    else
+      tree.Rearm(revision);
+    first = false;
+    for (;;) {
+      control.Poll("WAITING", 0);
+      if (control.Stopping()) {
+        return tree.RequestStop() ? 0 : 1;
+      }
+      device();
+      const auto reason = tree.Start(revision, lease.Get());
+      if (reason.empty()) break;
+      if (reason != "cooldown") {
+        if (reason == "operator_intent") return 0;
+        std::fprintf(stderr, "Managed start withheld (%s)\n", reason.c_str());
+        return 1;
+      }
+      const auto until = Now() + kSecond;
+      while (Now() < until && !control.Stopping()) control.Poll("WAITING");
+    }
+    run.Dispatch();
+    bool sent = false;
+    if (tree.Recorded() && !control.Stopping()) {
+      try {
+        Send(tree.Channel(), Object({{"id", String(id)},
+                                     {"state", String(state)},
+                                     {"package", String(package)},
+                                     {"manifest", String(manifest)},
+                                     {"model", String(model)},
+                                     {"lease", String(lease_path)},
+                                     {"run", String(run.Path())},
+                                     {"gateway", String(pin.gateway)},
+                                     {"publication", String(pin.publication)},
+                                     {"device", Unsigned(pin.device)},
+                                     {"inode", Unsigned(pin.inode)}}));
+        sent = true;
+      } catch (const std::exception&) {
+        // Never resend a bootstrap after a lost acknowledgement.
+      }
+    }
+    if (!sent) shutdown(tree.Channel(), SHUT_RDWR);
+    while (!tree.Exited()) {
+      control.Observe(tree.Identity());
+      control.Poll("STARTING");
+      if (control.Stopping()) {
+        try {
+          tree.RequestStop();
+        } catch (const std::exception&) {
+          // An exit race or a busy writer must not orphan the tree.
+        }
+      }
+    }
+    control.Reset();
+    for (;;) {
+      const auto result = tree.PollDrain(control.Stopping());
+      if (result == outer::Tree::Cleanup::kConfirmed) break;
+      const bool protect = result == outer::Tree::Cleanup::kProtected;
+      control.Poll("DRAINING", protect ? 200 : 50, protect);
+    }
+    tree.Reconcile();
+    run.Clean();
+    if (control.Stopping()) break;
+    Check(sent, "unconfirmed managed bootstrap");
+    const auto status = outer::Inspect(state, id, root.Get());
+    if (Text(status, "desired") == "STOPPED") return 0;
+    Check(Member(status, "quarantine").IsNull(), "managed restart quarantined");
+    revision = Integer(Member(status, "outer"), "revision");
+  }
+  return tree.RequestStop() ? 0 : 1;
+}
+
+Bootstrap OpenRoot(int argc, char** argv) {
+  Check(argc == 5, kInvalid);
+  Bootstrap out;
+  out.instance_fd = Number(argv[2], 1'000'000);
+  OwnedFd channel(Number(argv[3], 1'000'000));
+  out.lease_fd = Number(argv[4], 1'000'000);
+  Check(channel.Get() >= 3 && out.instance_fd != out.lease_fd, kInvalid);
+  out.launcher = Identify(getppid());
+  CheckPeer(channel.Get(), out.launcher);
+  const auto msg = Receive(channel.Get(), 10'000);
+  out.state = Text(msg, "state");
+  out.id = Text(msg, "id");
+  out.lease = Text(msg, "lease");
+  const auto dir = Text(msg, "run");
+  const auto package = Text(msg, "package");
+  const auto manifest = Text(msg, "manifest");
+  const auto model = Text(msg, "model");
+  out.digest = Text(msg, "gateway");
+  out.file = dir + "/gateway.json";
+  Check(
+      CheckInheritedLease(out.instance_fd, out.state + "/guardian.lock").ok() &&
+          CheckInheritedLease(out.lease_fd, out.lease).ok(),
+      kInvalid);
+  auto root = recovery::StateRoot(out.state);
+  outer::Tree::VerifyChild(out.state, out.id, root.Get(), out.launcher,
+                           manifest);
+  CheckPeer(channel.Get(), out.launcher);
+  out.controller = {"/proc/self/exe",
+                    "--managed-controller",
+                    package,
+                    manifest,
+                    model,
+                    out.id,
+                    out.state,
+                    dir,
+                    out.digest,
+                    Text(msg, "publication"),
+                    std::to_string(Integer(msg, "device")),
+                    std::to_string(Integer(msg, "inode"))};
+  return out;
+}
+}  // namespace q4t::service::native::managed

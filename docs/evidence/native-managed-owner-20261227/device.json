@@ -1,0 +1,173 @@
+{
+  "revision": 796,
+  "files": 42,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "access": {
+    "configured": true,
+    "revision": 0,
+    "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+    "clients": 2,
+    "active_keys": 2,
+    "revoked_clients": 0,
+    "history_keys": 2,
+    "credential_values_redacted": true,
+    "format": "q4t-managed-access-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+    "q4t": "4c541085800d88602166537540f73d0312bf41e897ba968d6c9bc1e28074c46e",
+    "q4t-guardian": "9d9e976d15e43d74148deb9d4021c1778db41ddc358618368dc19d43dcbed26f",
+    "q4t-ingress": "5c03a821ea978ceccecf1882fd71b4c22f5c243b1ba11d90fb922b3c2c3aae61",
+    "q4t-resource-control": "4025aab88e554711c344ca7dcf4ad5ad7aff24162ee8209ff59b00fb0a69abee",
+    "q4t-resource-enter": "88492f8f8c5dc41bc353da5370dff854c5ef290734532fb2e31ee562306ba75f"
+  },
+  "prior_programs": {
+    "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+    "q4t": "ed7be96d314d5a5fa973b8e535b51ed43ff98feb52c8ea46a8781a847e645188",
+    "q4t-guardian": "86ab1187025f7367d4dc40f2da96c66d15720740805d4d7809e77fa5f4389787",
+    "q4t-ingress": "5c03a821ea978ceccecf1882fd71b4c22f5c243b1ba11d90fb922b3c2c3aae61",
+    "q4t-resource-control": "4025aab88e554711c344ca7dcf4ad5ad7aff24162ee8209ff59b00fb0a69abee",
+    "q4t-resource-enter": "0d7757a33ae632ee737a18228554a5c07edb482e2c3a15db870a13b41f608db9"
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "registration_changed": false,
+  "synthetic_publication": true,
+  "production_roles": true,
+  "failed_runs": {
+    "a": {
+      "reason": "bind_without_listen",
+      "stopped": true,
+      "model_generations": 1,
+      "lease": {
+        "status": "COMMAND_FAILED",
+        "child_returncode": 1,
+        "compute_backend": "nvml",
+        "lease_inherited_by_child": true,
+        "performance_acceptance": false,
+        "released": true,
+        "nvml_session": {
+          "status": "OK",
+          "worker_returncode": 0,
+          "worker_reaped": true,
+          "queries": 7,
+          "completed_queries": 7
+        }
+      }
+    },
+    "b": {
+      "reason": "startup_memory_insufficient",
+      "deficits": [
+        146403636,
+        120361268
+      ],
+      "stopped": true,
+      "model_generations": 3,
+      "lease": {
+        "status": "COMMAND_FAILED",
+        "child_returncode": 1,
+        "compute_backend": "nvml",
+        "lease_inherited_by_child": true,
+        "performance_acceptance": false,
+        "released": true,
+        "nvml_session": {
+          "status": "OK",
+          "worker_returncode": 0,
+          "worker_reaped": true,
+          "queries": 71,
+          "completed_queries": 71
+        }
+      }
+    },
+    "d": {
+      "reason": "children_not_available",
+      "stopped": true,
+      "model_generations": 1,
+      "lease": {
+        "status": "COMMAND_FAILED",
+        "child_returncode": 1,
+        "compute_backend": "nvml",
+        "lease_inherited_by_child": true,
+        "performance_acceptance": false,
+        "released": true,
+        "nvml_session": {
+          "status": "OK",
+          "worker_returncode": 0,
+          "worker_reaped": true,
+          "queries": 36,
+          "completed_queries": 36
+        }
+      }
+    },
+    "e": {
+      "reason": "non_dumpable_worker",
+      "stopped": true,
+      "model_generations": 1,
+      "lease": {
+        "status": "COMMAND_FAILED",
+        "child_returncode": 1,
+        "compute_backend": "nvml",
+        "lease_inherited_by_child": true,
+        "performance_acceptance": false,
+        "released": true,
+        "nvml_session": {
+          "status": "OK",
+          "worker_returncode": 0,
+          "worker_reaped": true,
+          "queries": 37,
+          "completed_queries": 37
+        }
+      }
+    },
+    "f": {
+      "reason": "reader_not_captured",
+      "stopped": true,
+      "model_generations": 1,
+      "lease": {
+        "status": "COMMAND_FAILED",
+        "child_returncode": 1,
+        "compute_backend": "nvml",
+        "lease_inherited_by_child": true,
+        "performance_acceptance": false,
+        "released": true,
+        "nvml_session": {
+          "status": "OK",
+          "worker_returncode": 0,
+          "worker_reaped": true,
+          "queries": 60,
+          "completed_queries": 60
+        }
+      }
+    }
+  }
+}

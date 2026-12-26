@@ -66,6 +66,64 @@ void Run(const std::string& mode, managed::PublishedInputs& inputs,
   const auto dir = fs::path(plan.directory);
   const auto queries = dir / "queries";
   const auto marker = dir / "cpu.lock.recovery-required";
+  if (mode.starts_with("live-")) {
+    if (mode == "live-unknown") {
+      const auto proc = dir / "fake-process";
+      fs::create_directory(proc);
+      fs::create_symlink("/opt/nsys", proc / "exe");
+      auto clear = [&](std::initializer_list<const char*> args) {
+        std::ofstream file(proc / "cmdline", std::ios::binary);
+        for (auto arg : args) file << arg << '\0';
+        file.close();
+        return managed::ProcessClear(proc.string());
+      };
+      Check(!clear({"nsys", "launch"}) &&
+                !clear({"n", "--option", "profile"}) &&
+                clear({"nsys", "stats"}),
+            "profiler command");
+      fs::remove(proc / "exe");
+      fs::create_symlink("/opt/q4t", proc / "exe");
+      Check(!clear({"engine", "serve"}) && clear({"engine", "service"}),
+            "engine command");
+    }
+    std::ofstream(dir / "visibility")
+        << (mode == "live-close" ? "fault" : mode.substr(5));
+    managed::DeviceReader reader(session);
+    const auto deadline = Now() + 5'000'000'000;
+    if (mode == "live-close") {
+      Check(!reader.Poll(), "premature observation");
+      siginfo_t info{};
+      do {
+        usleep(5000);
+        Check(Now() < deadline &&
+                  !waitid(P_ALL, 0, &info, WEXITED | WNOWAIT | WNOHANG),
+              "unobserved device fault");
+      } while (!info.si_pid);
+      Check(info.si_code == CLD_EXITED && info.si_status == kDeviceFault &&
+                reader.Close() && reader.Close() &&
+                session.Fault() == managed::FaultResult::kQuarantined &&
+                !session.Granted(),
+            "lost device fault on close");
+      return;
+    }
+    std::optional<Observation> result;
+    while (!(result = reader.Poll())) {
+      Check(Now() < deadline, "live observation timeout");
+      usleep(10000);
+    }
+    Check(*result == (mode == "live-fault" ? kDeviceFault
+                      : mode == "live-busy" ? kBusy : kUnknown),
+          "wrong live observation");
+    Check(!reader.Poll() && !session.Granted() && !session.Generation(),
+          "live observation spent a grant");
+    while (!reader.Close()) {
+      Check(Now() < deadline, "live cleanup");
+      usleep(5000);
+    }
+    bool empty = false;
+    Check(NoChildren(&empty).ok() && empty, "live reader remains");
+    return;
+  }
   std::ofstream(dir / "visibility") << mode;
   OwnedFd listener;
   if (mode == "backend") listener = Listen(plan.entry.config.backend);

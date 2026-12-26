@@ -15,7 +15,8 @@ from resource_contract import binding
 if not __debug__:
     raise SystemExit('Assertions required')
 
-CPU = ('idle', 'busy', 'unknown', 'error', 'hang', 'cancel', 'late', 'late-fault',
+CPU = ('live-hang', 'live-busy', 'live-close', 'live-fault', 'live-unknown',
+       'idle', 'busy', 'unknown', 'error', 'hang', 'cancel', 'late', 'late-fault',
        'fault', 'after', 'restore', 'backend', 'operations', 'withdrawn', 'recovery',
        'resource', 'foreign', 'barrier', 'probe-slow', 'probe-permit', 'probe-revoke',
        'probe-gap', 'probe-change', 'probe-read-before', 'probe-read-after')
@@ -58,7 +59,8 @@ def exercise(adapter, package, digest, scratch, mode):
                                      'recovery', 'barrier', 'probe-slow', 'probe-permit',
                                      'probe-gap', 'probe-read-before', 'probe-read-after', 'real'))
         assert checks == (1 if mode == 'after' else grant * 2)
-        assert quarantine == int(mode in ('fault', 'late-fault', 'after', 'probe-change'))
+        assert quarantine == int(mode in ('fault', 'live-fault', 'live-close',
+                                          'late-fault', 'after', 'probe-change'))
         assert child == int(mode == 'barrier')
         assert len(list(run.glob('model-*/client-policy.json'))) == grant
         trace = run / 'queries'

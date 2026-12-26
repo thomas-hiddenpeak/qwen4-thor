@@ -125,6 +125,8 @@ else()
     target_link_libraries(q4t_ingress PRIVATE q4t_native_gateway)
   endif()
   target_sources(q4t_guardian PRIVATE
+    "${q4t_service_root}/src/service/native_managed_owner.cpp"
+    "${q4t_service_root}/src/service/native_managed_controller.cpp"
     "${q4t_service_root}/src/service/native_observer.cpp"
     "${q4t_service_root}/src/service/native_controller.cpp"
     "${q4t_service_root}/src/service/native_gateway_spec.cpp"

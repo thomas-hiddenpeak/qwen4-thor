@@ -8,6 +8,7 @@
 #ifdef Q4T_NATIVE_SERVICE
 #include "native_gateway_role.h"
 #include "native_managed_session.h"
+#include "native_managed_owner.h"
 #include "native_policy_reader.h"
 #include "native_resource.h"
 #include "native_state.h"
@@ -193,6 +194,26 @@ struct Config {
 #ifdef Q4T_NATIVE_SERVICE
 #ifdef Q4T_MANAGED_SESSION_FIXTURE
 #include "session_config.inc"
+#else
+Config ManagedConfig(int argc, char** argv) {
+  namespace n = s::native;
+  auto launch = n::managed::OpenRoot(argc, argv);
+  Config config;
+  config.domain = s::JournalDomain::kManagedCore;
+  config.directory = launch.state;
+  config.service_id = launch.id;
+  config.boot_id = n::SystemId("boot_id");
+  config.quota_enforced = config.usage_handoff = true;
+  config.lease_path = launch.lease;
+  config.lease_fd = launch.lease_fd;
+  config.native_instance_fd = config.outer_instance_fd = launch.instance_fd;
+  config.launcher = launch.launcher;
+  config.controller = std::move(launch.controller);
+  config.gateway = {"/proc/self/exe", "--managed-gateway",
+                    n::Hash("/proc/self/exe"), launch.digest,
+                    "--config", launch.file};
+  return config;
+}
 #endif
 // Only the standalone command constructs this profile. External configuration
 // cannot select a different worker, interpreter or ledger for the native path.
@@ -1261,7 +1282,9 @@ class Guardian {
                 value.GetBool("cuda_context") &&
                     !value.GetBool("opened", true) &&
                     Integer(value, "model_generation") == model_generation_ &&
-                    model_generation_ && model_ready_committed_,
+                    model_generation_ && model_registered_ &&
+                    (model_ready_committed_ ||
+                     config_.domain == s::JournalDomain::kManagedCore),
                 "invalid CUDA fault generation");
             // Root owns this obligation across controller replacement.
             // Closing admission can precede the durable fault receipt.
@@ -2477,6 +2500,10 @@ class Guardian {
 int main(int argc, char** argv) {
   try {
 #ifdef Q4T_NATIVE_SERVICE
+    if (argc >= 2 && std::string(argv[1]) == "--managed-supervisor")
+      return s::native::managed::Supervise(argc, argv);
+    if (argc >= 2 && std::string(argv[1]) == "--managed-controller")
+      return s::native::managed::Control(argc, argv);
     if (argc >= 2 && std::string(argv[1]) == "--managed-exec")
       return s::native::managed::ExecModel(argc, argv);
     if (argc == 6 && std::string(argv[1]) == "--managed-gateway" &&
@@ -2505,13 +2532,15 @@ int main(int argc, char** argv) {
                       ? SessionConfig(argc, argv)
                       : NativeConfig(argv);
 #else
-    if (argc != 9 || std::string(argv[1]) != "--native-service") {
+    const bool managed = argc >= 2 && std::string(argv[1]) == "--managed-root";
+    if (!managed &&
+        (argc != 9 || std::string(argv[1]) != "--native-service")) {
       std::fprintf(stderr, "Start the native Guardian through q4t service.\n");
       return 2;
     }
-    auto config = NativeConfig(argv);
+    auto config = managed ? ManagedConfig(argc, argv) : NativeConfig(argv);
 #endif
-    const bool activate = true;
+    const bool activate = std::string(argv[1]) != "--managed-root";
 #else
     if (argc != 4 || std::string(argv[1]) != "--config" ||
         (std::string(argv[3]) != "--activate" &&

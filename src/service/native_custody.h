@@ -20,7 +20,12 @@ class Tree {
 
   // One dispatch per attempt. Never reuse a receipt or an external command.
   // The approved runtime sends its private bootstrap on Channel after Start.
-  std::string Start(uint64_t expected_revision);
+  // A foreground operator may set RUNNING once, under both revision fences.
+  void Activate(uint64_t core, uint64_t outer);
+  std::string Start(uint64_t expected_revision, int lease = -1);
+  static void VerifyChild(const std::string& path, const std::string& service,
+                          int root, ProcessIdentity parent,
+                          const std::string& manifest);
   int Channel() const;
   ProcessIdentity Identity() const;
   bool Recorded() const;
@@ -33,6 +38,11 @@ class Tree {
   // leaves the owner and the charged attempt intact for continued cleanup.
   bool Drain(uint64_t term_ns = 30'000'000'000,
              uint64_t kill_ns = 5'000'000'000);
+  // The owner must survive an expired signal budget or a busy writer.
+  // Keep polling through either condition and never dispatch until confirmed.
+  enum class Cleanup { kPending, kProtected, kConfirmed };
+  Cleanup PollDrain(bool stop, uint64_t term_ns = 30'000'000'000,
+                    uint64_t kill_ns = 5'000'000'000);
   Json Reconcile();
   // Only after successful reconciliation. Retain both service locks. The
   // next Start must still pass the full cold-start policy and cooldown.

@@ -4,6 +4,7 @@
 #include <poll.h>
 #include <signal.h>
 #include <sys/socket.h>
+#include <sysexits.h>
 #include <unistd.h>
 
 #include <cstdlib>
@@ -49,7 +50,7 @@ Json Ticket(const std::string& ticket, const char* field, Json value) {
 void CheckArguments(const gateway::Plan& plan, const Launch& launch) {
   const auto& args = launch.args;
   Check(launch.faults.engine == plan.engine && AccessHash(launch.faults.ple) &&
-            AccessHash(launch.faults.cuda) &&
+            AccessHash(launch.faults.cuda) && AccessHash(launch.faults.unknown) &&
             launch.faults.ple != launch.faults.cuda &&
             AccessHash(launch.probe.sha256) &&
             launch.probe.path.starts_with('/') &&
@@ -301,6 +302,7 @@ bool Session::Start(const Launch& launch, const Guard& preflight) {
   faults_ = launch.faults;
   probe_ = launch.probe;
   fault_ = FaultResult::kNone;
+  health_ = CoreMonitor{};
   capacity_ = launch.capacity;
   migration_ = launch.migration;
   state_ = State::kStarting;
@@ -331,9 +333,54 @@ bool Session::Exited() const {
   return dead;
 }
 
+void Session::Report(const char* phase, const char* reason, bool available) {
+  if (Stopping()) return;
+  Event("health", Object({{"phase", String(phase)},
+                          {"reason", String(reason)},
+                          {"observation", String(available ? "AVAILABLE"
+                                                          : "UNKNOWN")}}));
+}
+
+bool Session::HandleExit() {
+  Check(Exited() && fault_ == FaultResult::kNone, kBad);
+  bool done = false;
+  int code = 0;
+  Check(ReapProcess(child_.pidfd.Get(), &done, &code).ok() && done, kBad);
+  child_ = {};
+  if (Stopping()) return false;
+  if (state_ == State::kStarting && code == EX_TEMPFAIL) {
+    const auto result =
+        Transaction("retired", Ticket(ticket_, "verified", Boolean(true)));
+    Check(Flag(result, "recorded"), kBad);
+    state_ = State::kIdle;
+    policy_.clear();
+    migration_ = {};
+    Report("WAIT_DEPENDENCY", "startup_memory_insufficient", true);
+    return true;
+  }
+  fault_ = FaultResult::kUnconfirmed;
+  Transaction("fault", Object({{"generation", Unsigned(generation_)},
+                               {"fingerprint", String(faults_.unknown)},
+                               {"unknown", Boolean(true)}}));
+  return false;
+}
+
+bool Session::StartupReady() {
+  Check(state_ == State::kStarting, kBad);
+  if (Stopping() || fault_ != FaultResult::kNone) return false;
+  health_.Step(child_.identity, plan_.entry.config.operations);
+  if (Health() == CoreStatus::kCudaContext) {
+    Event("admission", Object({{"model_generation", Unsigned(generation_)},
+                               {"opened", Boolean(false)},
+                               {"cuda_context", Boolean(true)}}));
+  }
+  RecordFault();
+  return Health() == CoreStatus::kReady;
+}
+
 bool Session::BeginCheck() {
   Heartbeat();
-  Check(state_ == State::kStarting && !Exited(), kBad);
+  Check(state_ == State::kStarting && !Exited() && fault_ == FaultResult::kNone, kBad);
   try {
     activation_.Begin(generation_, child_.identity, policy_, capacity_, gate_,
                       migration_);
@@ -383,6 +430,7 @@ void Session::RecordFault() {
   if ((!cuda && Health() != CoreStatus::kPleUnavailable) ||
       fault_ != FaultResult::kNone || Stopping())
     return;
+  const auto original = state_;
   // Spend the report before sending. A lost reply is never a reason to
   // retry a write or to permit another generation.
   fault_ = FaultResult::kUnconfirmed;
@@ -418,7 +466,7 @@ void Session::RecordFault() {
       state_ = State::kFailed;
       throw;
     }
-    state_ = State::kServing;
+    state_ = original;
   }
 }
 
@@ -485,7 +533,12 @@ bool Session::Drain(uint64_t deadline) {
 }
 
 void Session::Retire() {
-  Check(state_ == State::kDrained && child_.pidfd.Get() >= 0, kBad);
+  // No traffic or usage handoff exists before the private activation check.
+  const bool startup_fault =
+      state_ == State::kStarting && (fault_ == FaultResult::kRecorded ||
+                                     fault_ == FaultResult::kRequiresProbe);
+  Check((state_ == State::kDrained || startup_fault) &&
+            child_.pidfd.Get() >= 0, kBad);
   AssertLive();
   const auto end = Now() + 30 * kSecond;
   SignalProcess(child_.pidfd.Get(), SIGTERM);

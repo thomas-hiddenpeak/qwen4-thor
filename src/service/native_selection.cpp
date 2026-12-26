@@ -317,9 +317,10 @@ Decision Cold(const Json& policy, const Json& bindings, Sample observation,
       selected == "primary" && !Member(policy, "pending").IsNull();
   const auto floor = [&](const char* name, uint64_t measured_floor) {
     const auto required = Required(bindings, name);
-    return promoting && measured.total == observation.total
-               ? std::max(required, measured_floor)
-               : required;
+    const auto base = promoting && measured.total == observation.total
+                          ? std::max(required, measured_floor)
+                          : required;
+    return Add(base, measured.bootstrap);
   };
   const auto low = floor("light", measured.light);
   const auto need =

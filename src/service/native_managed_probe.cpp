@@ -119,9 +119,15 @@ Outcome Run(int image, int lease, const Session::Guard& live) {
 }  // namespace
 
 bool Session::Quarantine(const char* reason) {
-  Check(state_ == State::kIdle || state_ == State::kTicket, kBad);
+  const bool cold = state_ == State::kIdle || state_ == State::kTicket;
+  Check(cold || (std::string_view(reason) == "device_failure" &&
+                 (state_ == State::kStarting || state_ == State::kChecking ||
+                  state_ == State::kBound || state_ == State::kServing ||
+                  state_ == State::kClosing)),
+        kBad);
   // Never retry a pending grant after a device fault, even on a lost reply.
-  state_ = State::kIdle;
+  // An active child still belongs to the Guardian until verified retirement.
+  if (cold) state_ = State::kIdle;
   probe_image_.Reset();
   fault_ = FaultResult::kUnconfirmed;
   const auto result =

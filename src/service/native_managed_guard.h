@@ -1,4 +1,4 @@
-// One cold or replacement launch. This owner never observes a serving model.
+// Separate launch and live observation, sharing only the disposable reader.
 // Only the enclosing controller can supply ownership and recovery authority.
 #pragma once
 
@@ -6,6 +6,33 @@
 #include "native_resource_observer.h"
 
 namespace q4t::service::native::managed {
+// Check a single visible process before it creates a CUDA context.
+bool ProcessClear(const std::string& base);
+
+// A separate instance per phase. A live observation never authorizes a grant.
+// Lease, socket and worker ownership stay in the single controller thread.
+class DeviceReader {
+ public:
+  explicit DeviceReader(Session& session) : session_(session) {}
+  DeviceReader(const DeviceReader&) = delete;
+  DeviceReader& operator=(const DeviceReader&) = delete;
+  ~DeviceReader() { Collect(true); }
+
+  std::optional<Observation> Poll();
+  bool Close();
+
+ private:
+  friend class GuardedLaunch;
+  void Protect();
+  bool Collect(bool cancel);
+  void Observe(bool start);
+  Session& session_;
+  ChildProcess observer_;
+  uint64_t started_ = 0, retry_ = 0, expires_ = 0;
+  Observation visibility_ = kUnknown;
+  bool discard_ = false, reported_ = false, protected_ = false;
+};
+
 class GuardedLaunch {
  public:
   using Guard = Session::Guard;
@@ -33,19 +60,15 @@ class GuardedLaunch {
   bool Allowed() const;
   bool ResourcesReady() const;
   bool Live();
-  bool Collect(bool cancel);
-  void Observe(bool start);
 
   Session& session_;
+  DeviceReader device_;
   LaunchAttempt attempt_;
   const Guard authority_;
   std::optional<profiles::Domain> domain_;
   std::optional<resources::Observer> resources_;
-  ChildProcess observer_;
-  uint64_t started_ = 0, retry_ = 0, expires_ = 0;
-  Observation visibility_ = kUnknown;
   uint64_t barrier_ = 0;
-  bool discard_ = false, closed_ = false;
+  bool closed_ = false;
   const char* reason_ = "preflight_pending";
 };
 }  // namespace q4t::service::native::managed

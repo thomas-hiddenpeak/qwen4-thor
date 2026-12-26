@@ -1,0 +1,216 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 83,
+    "completed_queries": 83
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "programs": {
+    "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+    "q4t": "2e2e35302da4103f808e9cb4eae1a0067250fa37899f75b5ce394ff3e140d577",
+    "q4t-guardian": "0b30c10ebb733488b8eb803791cc108ec73d48d89f04b564201eeb4a99c5b585",
+    "q4t-ingress": "5c03a821ea978ceccecf1882fd71b4c22f5c243b1ba11d90fb922b3c2c3aae61",
+    "q4t-resource-control": "4025aab88e554711c344ca7dcf4ad5ad7aff24162ee8209ff59b00fb0a69abee",
+    "q4t-resource-enter": "575c22fe2c45b2548de652aee77751b7fbbb6123f8ddfd1664029ad4d462ad3f"
+  },
+  "custody": {
+    "comparisons": 69,
+    "fixtures": 20,
+    "rejections": 48,
+    "starts": 17
+  },
+  "guard": {
+    "live-hang": 0,
+    "live-busy": 0,
+    "live-close": 1,
+    "live-fault": 1,
+    "live-unknown": 0,
+    "idle": 0,
+    "busy": 0,
+    "unknown": 0,
+    "error": 0,
+    "hang": 0,
+    "cancel": 0,
+    "late": 0,
+    "late-fault": 1,
+    "fault": 1,
+    "after": 1,
+    "restore": 0,
+    "backend": 0,
+    "operations": 0,
+    "withdrawn": 0,
+    "recovery": 0,
+    "resource": 0,
+    "foreign": 0,
+    "barrier": 0,
+    "probe-slow": 0,
+    "probe-permit": 0,
+    "probe-revoke": 0,
+    "probe-gap": 0,
+    "probe-change": 1,
+    "probe-read-before": 0,
+    "probe-read-after": 0
+  },
+  "exit": [
+    {
+      "exit": 75,
+      "pressure": true,
+      "unknown": 0,
+      "cleanup": true,
+      "business_ready": false
+    },
+    {
+      "exit": 1,
+      "pressure": false,
+      "unknown": 1,
+      "cleanup": true,
+      "business_ready": false
+    },
+    {
+      "exit": 0,
+      "pressure": false,
+      "unknown": 1,
+      "cleanup": true,
+      "business_ready": false
+    },
+    {
+      "fault": "ple",
+      "blocked_before_ready": true,
+      "probe_required": false,
+      "cleanup": true,
+      "business_ready": false
+    },
+    {
+      "fault": "cuda",
+      "blocked_before_ready": true,
+      "probe_required": true,
+      "cleanup": true,
+      "business_ready": false
+    }
+  ],
+  "control": {
+    "approved": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "mode": "control",
+    "rejects": [
+      "core_revision",
+      "outer_revision",
+      "occupied_backend",
+      "second_owner"
+    ],
+    "checks": [
+      "root_loss_stop_before_retry"
+    ],
+    "chats": [],
+    "charged": 1,
+    "stopped": true,
+    "locks_released": 4,
+    "generations": {
+      "controller": 1,
+      "gateway": 1,
+      "model": 0
+    }
+  },
+  "business": {
+    "approved": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "mode": "business",
+    "rejects": [],
+    "checks": [
+      {
+        "generation": 1,
+        "model_verified": true,
+        "gateway": 1,
+        "controller": 1
+      },
+      "gateway_replaced_model_preserved",
+      {
+        "generation": 2,
+        "model_verified": true,
+        "gateway": 3,
+        "controller": 2
+      }
+    ],
+    "chats": [
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 87
+      },
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 87
+      },
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 87
+      }
+    ],
+    "charged": 2,
+    "stopped": true,
+    "locks_released": 4,
+    "generations": {
+      "controller": 2,
+      "gateway": 3,
+      "model": 2
+    },
+    "usage_sealed": true,
+    "selected": "light"
+  },
+  "installation": {
+    "revision": 796,
+    "files": 42,
+    "unchanged": true,
+    "operation": "managed-status",
+    "result": {
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "owner": "none",
+      "live_control": false,
+      "business_ready": false,
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "reconciliation_required": false,
+      "revision": 0,
+      "quarantined": false,
+      "outer_revision": 1,
+      "charged_total": 0,
+      "protected": false
+    },
+    "access": {
+      "configured": true,
+      "revision": 0,
+      "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+      "clients": 2,
+      "active_keys": 2,
+      "revoked_clients": 0,
+      "history_keys": 2,
+      "credential_values_redacted": true,
+      "format": "q4t-managed-access-v1"
+    },
+    "cases": [
+      "valid",
+      "foreign",
+      "missing",
+      "duplicate",
+      "write option"
+    ]
+  }
+}

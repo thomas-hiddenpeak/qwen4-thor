@@ -94,7 +94,8 @@ Json Evaluate(const Json& request) {
     return Result(
         Cold(v, Member(request, "bindings"),
              {Integer(request, "total"), Integer(request, "available")},
-             {Integer(f, "total"), Integer(f, "primary"), Integer(f, "light")},
+             {Integer(f, "total"), Integer(f, "primary"), Integer(f, "light"),
+              f.Has("bootstrap") ? Integer(f, "bootstrap") : 0},
              request.GetBool("fault")));
   }
   if (op == "assess") {

@@ -408,8 +408,13 @@ Run `q4t service managed-status` as the service owner. Supply `--state`,
 handoff. Use `managed-stop` with the same arguments only when you intend
 to stop that installation. It succeeds once the stop is durable and cleanup
 is confirmed. If the result is `UNKNOWN`, check status again before retrying.
-The client runs without Python. Starting and supervising registered packages
-still require their original manager.
+For a qualified v28 installation with process isolation and an enabled outer
+supervisor, the source build also supports [foreground supervision](docs/SERVE_ACCESS.md#源码版托管前台运行)
+with `q4t service managed-run`. Supply both revisions from the last stopped
+status, the approved model directory and the exact GPU lease path. The C++
+supervisor runs without Python, nginx or systemd. An unavailable NVML reader
+holds new starts and leaves healthy traffic running. Keep the original manager
+and rollback pair for registered deployments until release qualification.
 
 Keep the registered executable for gateway policies, TLS, client quotas, upgrades
 and rollback. To reproduce the older Python dispatcher, configure a separate

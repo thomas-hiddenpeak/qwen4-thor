@@ -12,6 +12,7 @@ class Tree::Journals {
   const Json& Core() const;
   const Json& Outer() const;
   void Update(const Json& candidate);
+  void Activate();
   void Retire(const char* role, const std::string& ticket);
 
  private:

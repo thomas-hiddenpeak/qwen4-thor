@@ -776,6 +776,16 @@ void Tree::Journals::Update(const Json& next) {
         "outer commit not confirmed");
   Core();
 }
+void Tree::Journals::Activate() {
+  Outer();
+  pair_->Writer().Transact(
+      w::Object({{"id", w::String(SystemId("uuid"))},
+                 {"operation", w::String("desired")},
+                 {"expected_revision", Member(Core(), "revision")},
+                 {"args", w::Object({{"state", w::String("RUNNING")}})}}),
+      {SystemId("boot_id"), Now()});
+  Outer();
+}
 void Tree::Journals::Retire(const char* role, const std::string& ticket) {
   Outer();
   pair_->Writer().Transact(

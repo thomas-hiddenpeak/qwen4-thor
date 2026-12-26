@@ -647,6 +647,19 @@ std::vector<std::string> ManagedOptions(Package& package,
 }
 }  // namespace profiles
 
+void ManagedProfiles::CheckHost(const std::string& path,
+                                const std::string& approved,
+                                const std::string& lease) {
+  using namespace profiles;
+  Package package(path);
+  auto manifest = package.Read(package.root.Get(), "manifest.json", approved);
+  Check(Text(manifest, "resource_mode") == "process" &&
+            !Flag(manifest, "require_hard_memory_limit") &&
+            Text(manifest, "lock_path") == lease,
+        "managed resource or lease binding mismatch");
+  package.Finish(path);
+}
+
 ManagedProfiles ManagedProfiles::Read(const std::string& path,
                                       const std::string& expected,
                                       const std::string& model,
