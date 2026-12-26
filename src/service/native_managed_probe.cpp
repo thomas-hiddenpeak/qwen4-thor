@@ -118,25 +118,29 @@ Outcome Run(int image, int lease, const Session::Guard& live) {
 }
 }  // namespace
 
+bool Session::Quarantine(const char* reason) {
+  Check(state_ == State::kIdle || state_ == State::kTicket, kBad);
+  // Never retry a pending grant after a device fault, even on a lost reply.
+  state_ = State::kIdle;
+  fault_ = FaultResult::kUnconfirmed;
+  const auto result =
+      Transaction("quarantine", Object({{"reason", String(reason)}}));
+  Check(w::HasKeys(result, {"quarantine"}) &&
+            Text(result, "quarantine") == reason,
+        kBad);
+  fault_ = FaultResult::kQuarantined;
+  return false;
+}
+
 bool Session::Probe(const Guard& preflight) {
   if (state_ != State::kIdle || fault_ != FaultResult::kRequiresProbe ||
       !generation_ || child_.pidfd.Get() >= 0 || !preflight || Stopping())
     return false;
   if (!preflight() || !Empty()) return false;
   VerifyLease();
-  const auto quarantine = [&](const char* reason) {
-    fault_ = FaultResult::kUnconfirmed;
-    const auto result =
-        Transaction("quarantine", Object({{"reason", String(reason)}}));
-    Check(w::HasKeys(result, {"quarantine"}) &&
-              Text(result, "quarantine") == reason,
-          kBad);
-    fault_ = FaultResult::kQuarantined;
-    return false;
-  };
   OwnedFd image(open(probe_.path.c_str(),
                      O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
-  if (!Pinned(probe_, image.Get())) return quarantine("identity_invalid");
+  if (!Pinned(probe_, image.Get())) return Quarantine("identity_invalid");
   const auto proof = Object({{"cleanup_complete", Boolean(true)},
                              {"resources_safe", Boolean(true)},
                              {"identity_valid", Boolean(true)},
@@ -156,7 +160,7 @@ bool Session::Probe(const Guard& preflight) {
             Integer(permit, "generation") == generation_ + 1,
         kBad);
   if (!preflight() || !Empty() || Stopping()) return false;
-  if (!Pinned(probe_, image.Get())) return quarantine("identity_invalid");
+  if (!Pinned(probe_, image.Get())) return Quarantine("identity_invalid");
   VerifyLease();
   const auto outcome = Run(image.Get(), lease_, [&] {
     if (Stopping()) return false;
@@ -164,10 +168,10 @@ bool Session::Probe(const Guard& preflight) {
     return CheckInheritedLease(lease_, path_).ok() && RecoveryClear(path_);
   });
   if (Stopping()) return false;
-  if (outcome == Outcome::kCleanup) return quarantine("cleanup_failed");
-  if (outcome == Outcome::kDevice) return quarantine("device_failure");
+  if (outcome == Outcome::kCleanup) return Quarantine("cleanup_failed");
+  if (outcome == Outcome::kDevice) return Quarantine("device_failure");
   if (outcome != Outcome::kPassed || !preflight()) return false;
-  if (!Pinned(probe_, image.Get())) return quarantine("identity_invalid");
+  if (!Pinned(probe_, image.Get())) return Quarantine("identity_invalid");
   VerifyLease();
   fault_ = FaultResult::kProbePassed;
   return true;

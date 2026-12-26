@@ -74,6 +74,8 @@ class Session {
   void Heartbeat();
 
  private:
+  friend class GuardedLaunch;
+  bool Quarantine(const char* reason);
   enum class State {
     kIdle,
     kTicket,

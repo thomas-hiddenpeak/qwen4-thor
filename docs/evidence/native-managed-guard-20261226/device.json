@@ -1,0 +1,99 @@
+{
+  "revision": 796,
+  "files": 42,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "access": {
+    "configured": true,
+    "revision": 0,
+    "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+    "clients": 2,
+    "active_keys": 2,
+    "revoked_clients": 0,
+    "history_keys": 2,
+    "credential_values_redacted": true,
+    "format": "q4t-managed-access-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+    "q4t": "6c50812f3878172acae8069d48feb81b2525765e623d3dc97392773ae81839a4",
+    "q4t-guardian": "614f5fe1fb08164be3138db5f484f1abaeceb6a71bf5e2a7506a3e2bdf5b9e2f",
+    "q4t-ingress": "0ac76c7c728a75ccb97093e5837a5e0dd37524a6275b70dd9dcc0ff6b7756354",
+    "q4t-resource-control": "4025aab88e554711c344ca7dcf4ad5ad7aff24162ee8209ff59b00fb0a69abee",
+    "q4t-resource-enter": "a423d18cf5a7756113b21a45f1c1088086b6867471b1f7f4e98ec1378280ffea"
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "model_starts": 0,
+  "registration_changed": false,
+  "lease": {
+    "status": "COMPLETED",
+    "child_returncode": 0,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "released": true,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 3,
+      "completed_queries": 3
+    }
+  },
+  "synthetic_publication": true,
+  "simulated_guardian": true,
+  "synthetic_headroom": true,
+  "initial_failure": "invalid managed model permit",
+  "peer_mode": [
+    "0775",
+    "0755"
+  ],
+  "cpu_probe": {
+    "programs": {
+      "q4t-guardian": "24e8514adc6b55000fd9106641927d0cd854612f85c99cf8bdcb52ae284d367d",
+      "q4t-ingress": "0ac76c7c728a75ccb97093e5837a5e0dd37524a6275b70dd9dcc0ff6b7756354",
+      "peer": "a1a844342cfbd6008968e2858099751b581d567a2c223fe621b3c7129770c4d2"
+    },
+    "helper": "59b6b666a5864a4ecb19879892341464924ff07fdf16c54754b1f847a4813f2c",
+    "package_manifest": null,
+    "elapsed_seconds": 84.968
+  },
+  "probe_cases": 17,
+  "preflight_cases": 13,
+  "cpu_adapter": "ba9e48028133df89ba5515a6f7515ef78bb67e4b8e17b857c5f7cb18b151bb7e",
+  "device_adapter": "54a39c52c837d8ea9d0ffad4b2ad946e203c8fcc2bea44d95bdcd3514c02e4c7",
+  "earlier_fixture": {
+    "launch_guard.cpp": "33616ca3a9cf7f6b7a63f88bd2eef5c6a86551872298ee0a6ac6f8a894bcc8fb",
+    "launch_guard_contract.py": "1ccba1e1c5da3ff34b271b6c460ba58c9e7032936634cc40d2ab2148e67f574c"
+  }
+}

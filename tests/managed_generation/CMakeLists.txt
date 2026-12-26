@@ -41,3 +41,10 @@ add_executable(managed_preflight preflight.cpp ../../src/service/native_gateway_
 target_include_directories(managed_preflight PRIVATE ../../src/service)
 target_link_libraries(managed_preflight PRIVATE q4t_native_state)
 target_compile_options(managed_preflight PRIVATE -Wall -Wextra -Werror)
+target_sources(managed_preflight PRIVATE launch_guard.cpp
+  ../../src/service/native_observer.cpp)
+target_link_libraries(managed_preflight PRIVATE ${CMAKE_DL_LIBS})
+if(Q4T_TEST_NVML_INCLUDE_DIR)
+  target_include_directories(managed_preflight SYSTEM PRIVATE
+    "${Q4T_TEST_NVML_INCLUDE_DIR}")
+endif()

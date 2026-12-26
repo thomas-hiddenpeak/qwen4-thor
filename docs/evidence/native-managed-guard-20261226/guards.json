@@ -1,0 +1,173 @@
+[
+  {
+    "mode": "idle",
+    "grants": 1,
+    "memory_checks": 2,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "busy",
+    "grants": 0,
+    "memory_checks": 0,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "unknown",
+    "grants": 0,
+    "memory_checks": 0,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "error",
+    "grants": 0,
+    "memory_checks": 0,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "hang",
+    "grants": 0,
+    "memory_checks": 0,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "cancel",
+    "grants": 0,
+    "memory_checks": 0,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "late",
+    "grants": 0,
+    "memory_checks": 0,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "late-fault",
+    "grants": 0,
+    "memory_checks": 0,
+    "quarantines": 1,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "fault",
+    "grants": 0,
+    "memory_checks": 0,
+    "quarantines": 1,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "after",
+    "grants": 1,
+    "memory_checks": 1,
+    "quarantines": 1,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "restore",
+    "grants": 1,
+    "memory_checks": 2,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "backend",
+    "grants": 1,
+    "memory_checks": 2,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "operations",
+    "grants": 1,
+    "memory_checks": 2,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "withdrawn",
+    "grants": 1,
+    "memory_checks": 2,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "recovery",
+    "grants": 1,
+    "memory_checks": 2,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "resource",
+    "grants": 0,
+    "memory_checks": 0,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "foreign",
+    "grants": 0,
+    "memory_checks": 0,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "barrier",
+    "grants": 1,
+    "memory_checks": 2,
+    "quarantines": 0,
+    "barrier_revoked": true,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "real",
+    "grants": 1,
+    "memory_checks": 2,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  }
+]
