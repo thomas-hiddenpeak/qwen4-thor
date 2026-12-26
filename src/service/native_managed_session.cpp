@@ -186,7 +186,9 @@ Json Session::Transaction(const char* name, Json args, bool may_decline) {
     const auto pending =
         Event("transaction",
               Object({{"operation", String(name)}, {"args", std::move(args)}}));
-    const auto end = Now() + 7 * kSecond;
+    // A stable report can queue behind one five-second journal write.
+    const auto end =
+        Now() + (std::string_view(name) == "stable" ? 12 : 7) * kSecond;
     Json reply;
     while (!ReceiveAdmin(channel_, reply)) {
       // A terminal stop may discard a fault reply. Do not spend the
@@ -231,7 +233,9 @@ Json Session::Transaction(const char* name, Json args, bool may_decline) {
               (operation == "probe" &&
                (why == "replacement_preflight_incomplete" ||
                 why == "probe_not_authorized" || why == "recovery_frozen")) ||
-              (std::string_view(name) == "ready" && why == "quota_window"),
+              (operation == "ready" && why == "quota_window") ||
+              (operation == "stable" &&
+               (why == "ledger_unavailable" || why == "stable_unconfirmed")),
           kBad);
       return {};
     }
@@ -493,8 +497,10 @@ void Session::RecordStable() {
   stable_reported_ = true;
   try {
     const auto result = Transaction(
-        "stable", Ticket(ticket_, "successful_request", Boolean(true)));
-    if (withdrawn_) return;
+        "stable", Ticket(ticket_, "successful_request", Boolean(true)), true);
+    // Only a matched negative receipt can decline this advisory operation.
+    // Keep the one-shot latch set, even if the journal outcome is unknown.
+    if (result.IsNull()) return;
     Check(w::HasKeys(result, {"incident_closed", "budgets_preserved"}) &&
               Flag(result, "incident_closed") && Flag(result, "budgets_preserved"),
           kBad);

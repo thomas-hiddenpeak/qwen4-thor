@@ -11,6 +11,14 @@
 
 #include "native_managed_session.h"
 
+namespace q4t::service::native::managed {
+struct StabilityFixture {
+  static bool Reported(const Session& session) {
+    return session.stable_reported_;
+  }
+};
+}  // namespace q4t::service::native::managed
+
 namespace {
 volatile sig_atomic_t stopped = 0;
 void Stop(int) { stopped = 1; }
@@ -220,12 +228,18 @@ int SessionChild(int argc, char** argv) {
     std::ofstream(root / ("check-" + index))
         << result.prompt << ' ' << result.completion << '\n';
     const bool progress = fs::exists(root / "progress-mode");
+    bool reported = false;
     uint64_t next = 0;
     auto prior = managed::CoreStatus::kActivated;
     int changes = 0;
     while (!stopped && !(round == 1 && fs::exists(root / "replace"))) {
       session.Tick();
       if (progress) {
+        if (!reported && managed::StabilityFixture::Reported(session)) {
+          Check(session.Ready(), "stability report closed admission");
+          mark("stability-replied");
+          reported = true;
+        }
         if (session.Fault() == managed::FaultResult::kRequiresProbe) {
           Check(!session.Ready() && session.Committed(), "deadline not fenced");
           break;

@@ -41,6 +41,7 @@ inline std::string Packet(uint64_t sequence, uint64_t at, uint64_t controller,
 }
 
 inline Row Delayed(uint64_t origin) {
+  Check(origin > 310 * kSecond, "delayed peer requires 310s of uptime");
   const auto start = origin - 310 * kSecond;
   return {1, origin - 30 * kSecond, 5, start, 0, start, 3, 1, start, 0, 0,
           start};

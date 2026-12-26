@@ -49,3 +49,23 @@ assert model['chats'] == [dict(http=200, text='42', finish='stop', tokens=87)]
 assert model['charged'] == 1 and model['stopped'] and model['locks_released'] == 4
 assert model['usage_sealed'] and model['selected'] in ('light', 'primary')
 print('PASS managed progress identity, deadline, stable evidence and isolated Chat')
+
+review = read('review.json')
+check_lease(review, True)
+assert review['repeated'] == ['parser', 'session', 'exits']
+for key in ('direct', 'installation', 'progress'):
+    assert review[key] == device[key]
+assert review['programs'].keys() == device['programs'].keys()
+assert all(re.fullmatch('[0-9a-f]{64}', value) for value in review['programs'].values())
+changed = {name for name, pin in review['programs'].items() if device['programs'][name] != pin}
+assert changed == {'q4t', 'q4t-guardian', 'q4t-resource-enter'}
+wall = read('stability.json')
+assert set(wall) == {'success', 'unavailable', 'timeout'}
+for mode, row in wall.items():
+    failed = mode != 'success'
+    assert row['elapsed_s'] >= (605 if mode == 'timeout' else 600)
+    assert row['state'] == ('READY_DEGRADED' if failed else 'READY')
+    assert row['frozen'] is failed and row['writes'] == int(not failed)
+    assert row['same_roles'] and row['usage_sealed'] and row['budgets_preserved']
+    assert row['chats'] == [s['degraded_chat']] * 2
+print('PASS three wall-clock stability paths and reviewed production build')

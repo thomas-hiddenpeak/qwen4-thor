@@ -92,6 +92,7 @@ class Session {
  private:
 #ifdef Q4T_MANAGED_PREFLIGHT_FIXTURE
   friend struct RetiredProbeFixture;
+  friend struct StabilityFixture;
 #endif
   friend class DeviceReader;
   friend class GuardedLaunch;

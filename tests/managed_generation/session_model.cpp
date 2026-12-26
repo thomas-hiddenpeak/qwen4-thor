@@ -161,13 +161,15 @@ int Serve(int argc, char** argv) {
   // the first request. Keep the ordinary peer's shorter idle bound.
   const int idle_ms = std::stoull(index) > 2 ? 80000 : 30000;
   const bool progress = std::filesystem::exists(root / "progress-mode");
+  const bool stability = std::filesystem::exists(root / "stable-window");
   uint64_t sequence = 0, next = 0;
   const auto origin = Now();
   while (true) {
     pollfd pollers[] = {{data.Get(), POLLIN, 0}, {ops.Get(), POLLIN, 0}};
     if (progress && Now() >= next) {
       const char* field = getenv("Q4T_PROGRESS_FD");
-      Check(field && Now() < origin + 45'000'000'000, "private stream");
+      const auto limit = stability ? 680'000'000'000 : 45'000'000'000;
+      Check(field && Now() < origin + limit, "private stream");
       const auto fd = Number(field, 1'000'000);
       char unused;
       Check(!recv(fd, &unused, 1, MSG_DONTWAIT), "permit not closed");
@@ -180,7 +182,8 @@ int Serve(int argc, char** argv) {
       }
       const auto frame = progress_fixture::Packet(
           ++sequence, Now(), std::stoull(getenv("Q4T_CONTROLLER_GENERATION")),
-          std::stoull(index), getenv("Q4T_SERVICE_ID"), rows);
+          std::stoull(index), getenv("Q4T_SERVICE_ID"), rows,
+          mode == "successful" ? 1 : 0);
       if (mode != "paused")
         send(fd, frame.data(), frame.size(), MSG_DONTWAIT | MSG_NOSIGNAL);
       next = Now() + 100'000'000;

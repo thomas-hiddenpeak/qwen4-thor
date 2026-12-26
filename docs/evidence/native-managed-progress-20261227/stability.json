@@ -1,0 +1,71 @@
+{
+  "success": {
+    "elapsed_s": 600,
+    "state": "READY",
+    "frozen": false,
+    "same_roles": true,
+    "budgets_preserved": true,
+    "writes": 1,
+    "chats": [
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 5
+      },
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 5
+      }
+    ],
+    "usage_sealed": true
+  },
+  "unavailable": {
+    "elapsed_s": 600,
+    "state": "READY_DEGRADED",
+    "frozen": true,
+    "same_roles": true,
+    "budgets_preserved": true,
+    "writes": 0,
+    "chats": [
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 5
+      },
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 5
+      }
+    ],
+    "usage_sealed": true
+  },
+  "timeout": {
+    "elapsed_s": 605,
+    "state": "READY_DEGRADED",
+    "frozen": true,
+    "same_roles": true,
+    "budgets_preserved": true,
+    "writes": 0,
+    "chats": [
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 5
+      },
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 5
+      }
+    ],
+    "usage_sealed": true
+  }
+}
