@@ -40,13 +40,32 @@ leaf and the original kernel objects even after admission is revoked.
   All temporary groups were empty before removal. Installation history
   was retained. The 42 registered paths on the device were unchanged.
 
+## Review correction
+
+A sample can remain fresh for two seconds after withdrawal. An entry
+refusal by itself could also be due to instance contention. The controller
+now pins the approved public file when preparing a launch. Admission and
+the final pre-exec check verify the original path, inode and metadata and
+require the sample to remain current. Existing traffic has no synchronous
+file checks on its serving loop.
+
+[Final build](review.json) includes 30 launch guard cases and two real
+CPU cgroup checks. With a still-fresh sample, both replacement by identical
+bytes and withdrawal of admission rejected the held pin. These checks
+exercise the pin independently of the existing simulated pre-exec barrier.
+The final build also repeated the foreground Thor case, including both
+Chat replies, revoked admission, two control sockets and empty-leaf cleanup.
+The prior resume evidence covers the original resource wiring.
+
 ## Reproduction and rollback
 
 Use the [operator instructions](../../SERVE_ACCESS.md#托管服务的独立资源组)
 and a separately built, matched native program directory. The manual test
 requires trusted administrator access for a new empty group. Run
 `tests/native_service_host/resource_entry_device.py` on the program
-directory as administrator. Use the existing custody fixture. Under
+directory as administrator. Use the existing custody and launch guard fixtures.
+Build `resource_permit_contracts` in `tests/native_service_host` and pass
+its absolute path to `resource_permit_device.py` as administrator. Under
 `gpu_exclusive.py --nvml-session --inherit-lease`, invoke
 `tests/managed_generation/domain_contract.py` with the native CLI path,
 approved package, manifest SHA-256, new work directory and `run` or `resume`.

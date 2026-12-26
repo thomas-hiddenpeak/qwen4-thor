@@ -10,6 +10,7 @@
 #include <cerrno>
 #include <charconv>
 #include <filesystem>
+#include <memory>
 
 #include "native_access.h"
 #include "q4t/runtime/system_memory.h"
@@ -467,6 +468,26 @@ void MatchPublic(const Json& binding) {
   Publication publication(Text(binding, "directory"));
   Check(Canonical(binding) == Canonical(publication.binding), kPublication);
   publication.Verify();
+}
+
+std::function<bool()> PinAdmission(const Json& binding) {
+  Validate(binding);
+  try {
+    auto held = std::make_shared<Publication>(Text(binding, "directory"));
+    Check(Canonical(held->binding) == Canonical(binding), kPublication);
+    return [held = std::move(held)]() noexcept {
+      try {
+        // Recheck path and metadata only. No sampling or parsing on the
+        // launch barrier, and no file access on a healthy serving tick.
+        held->Verify();
+        return true;
+      } catch (...) {
+        return false;
+      }
+    };
+  } catch (const std::exception&) {
+    return [] { return false; };
+  }
 }
 
 Json Bind(const std::string& directory, const std::string& service,

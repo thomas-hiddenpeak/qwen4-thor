@@ -61,3 +61,19 @@ for name, data in [('run', run['domain']), ('resume', resume['domain'])]:
         assert data['last'][0:2] == ['READY', 1] and data['cooldown']
         assert data['cooldown_ns'] >= 30_000_000_000
 print('PASS managed owner and service leaf, resume, revocation, Chat and cleanup')
+
+review = read('review.json')
+check_lease(review, True)
+for field in ('domain', 'installation', 'direct'):
+    assert review[field] == run[field]
+assert review['programs'].keys() == run['programs'].keys()
+assert all(re.fullmatch('[0-9a-f]{64}', value) for value in review['programs'].values())
+pins = review['pin_denied_at_ns']
+assert set(pins) == {'republished', 'revoked'}
+assert all(0 < age < 2_000_000_000 for age in pins.values())
+guards = {row['mode']: row for row in review['launch_guards']}
+assert len(guards) == len(review['launch_guards']) == 30
+assert all(row['locks_released'] == 5 and row['model_starts'] == 0 for row in guards.values())
+assert guards['resource']['grants'] == guards['foreign']['grants'] == 0
+assert guards['barrier']['grants'] == 1 and guards['barrier']['barrier_revoked']
+print('PASS unchanged sample rejected after publication replacement and revocation')

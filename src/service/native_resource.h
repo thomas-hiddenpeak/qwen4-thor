@@ -2,6 +2,8 @@
 // cannot create, enter, change, kill or remove a kernel resource domain.
 #pragma once
 
+#include <functional>
+
 #include "native_profile_health.h"
 
 namespace q4t::service::native::resources {
@@ -20,6 +22,9 @@ void Successor(const Json& previous, const Json& current,
 std::string Admission(const Settings& settings, const std::string& expected);
 // Compare a ready private authority to its public copy while under lock.
 void MatchPublic(const Json& binding);
+// Hold the approved publication across a launch. A fresh kernel sample
+// alone cannot authorize execution once the publication has been replaced.
+std::function<bool()> PinAdmission(const Json& binding);
 
 // Validate a managed owner in the outer leaf, with the exact service
 // leaf empty. Cleanup must still be possible after admission is revoked.
