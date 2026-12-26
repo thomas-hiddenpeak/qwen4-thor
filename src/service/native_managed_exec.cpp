@@ -50,7 +50,7 @@ void Lease(int fd, const std::string& path) {
 }
 }  // namespace
 
-void SpawnBarrier(const Launch& request, const gateway::Plan& plan,
+OwnedFd SpawnBarrier(const Launch& request, const gateway::Plan& plan,
                   const std::string& ticket, uint64_t controller,
                   uint64_t generation, int lease, const std::string& path,
                   const std::function<void(ProcessIdentity)>& register_owner,
@@ -95,6 +95,10 @@ void SpawnBarrier(const Launch& request, const gateway::Plan& plan,
   register_owner(child->identity);
   Lease(lease, path);
   Send(authority.Get(), permit);
+  // The sole permit is consumed before exec. Disable the authorization
+  // direction permanently. Only observations can return on this socket.
+  if (shutdown(authority.Get(), SHUT_WR)) return {};
+  return authority;
 }
 
 int ExecModel(int argc, char** argv) {
@@ -144,6 +148,12 @@ int ExecModel(int argc, char** argv) {
       "Q4T_POLICY_PARENT_START=" + std::to_string(parent.start_ticks),
       "Q4T_MANAGED_CLIENT_TICKET_KEY_FILE=" + state + "/chatkit-signing-" + id +
           ".key"};
+  const bool observe = shutdown(channel, SHUT_RD) == 0 &&
+                       fcntl(channel, F_SETFD, 0) == 0;
+  if (observe) {
+    env.push_back("Q4T_PROGRESS_FD=" + std::to_string(channel));
+    env.push_back("Q4T_PROGRESS_PARENT_START=" + std::to_string(parent.start_ticks));
+  }
   std::vector<char*> cmd, values;
   for (auto& arg : args) cmd.push_back(arg.data());
   cmd.push_back(nullptr);
@@ -151,7 +161,7 @@ int ExecModel(int argc, char** argv) {
   values.push_back(nullptr);
   CheckImage(engine, Sha(permit, "engine_sha256"));
   CheckPolicy(args, Sha(permit, "policy_sha256"));
-  Check(!fcntl(channel, F_SETFD, FD_CLOEXEC) &&
+  Check((observe || !fcntl(channel, F_SETFD, FD_CLOEXEC)) &&
             !fcntl(engine, F_SETFD, FD_CLOEXEC),
         kBad);
   CheckPeer(channel, parent);

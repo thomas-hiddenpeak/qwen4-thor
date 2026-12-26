@@ -1276,16 +1276,22 @@ class Guardian {
           const auto& value = *message.Find("admission");
           bool valid = w::HasKeys(value, {"model_generation", "opened"});
 #ifdef Q4T_NATIVE_SERVICE
-          if (w::HasKeys(value,
-                         {"model_generation", "opened", "cuda_context"})) {
+          const bool execution_fault =
+              config_.domain == s::JournalDomain::kManagedCore &&
+              w::HasKeys(value, {"model_generation", "opened",
+                                 "execution_deadline"});
+          if (execution_fault ||
+              w::HasKeys(value, {"model_generation", "opened", "cuda_context"})) {
             Require(
-                value.GetBool("cuda_context") &&
+                value.GetBool(execution_fault ? "execution_deadline"
+                                              : "cuda_context") &&
+                    (!execution_fault || model_ready_committed_) &&
                     !value.GetBool("opened", true) &&
                     Integer(value, "model_generation") == model_generation_ &&
                     model_generation_ && model_registered_ &&
                     (model_ready_committed_ ||
                      config_.domain == s::JournalDomain::kManagedCore),
-                "invalid CUDA fault generation");
+                "invalid fault generation for probe");
             // Root owns this obligation across controller replacement.
             // Closing admission can precede the durable fault receipt.
             probe_required_ = true;
@@ -1665,7 +1671,29 @@ class Guardian {
   }
 
   void DriveModel(int64_t now) {
-    if (!model_request_ || purpose_ != Purpose::kNone) return;
+    if (!model_request_) return;
+    // Freeze discards the journal reply. A live generation can keep serving
+    // without a stability receipt, but cannot assume the incident is closed.
+    // Leave any unrelated pending purpose and both frozen gates intact.
+    if (model_request_->operation == "stable" &&
+        journal_.State() == s::JournalState::kFrozen) {
+      const bool submitted = purpose_ == Purpose::kModel;
+      if (submitted) {
+        // This exact request was validated before submission.
+        purpose_ = Purpose::kNone;
+      } else {
+        try {
+          ValidateModelRequest(now);
+        } catch (const std::exception&) {
+          ReplyModel(false, "invalid_model_transaction");
+          Recover(now);
+          return;
+        }
+      }
+      ReplyModel(false, submitted ? "stable_unconfirmed" : "ledger_unavailable");
+      return;
+    }
+    if (purpose_ != Purpose::kNone) return;
     if (journal_.State() == s::JournalState::kFrozen) {
       ReplyModel(false, "ledger_unavailable");
       return;
@@ -2360,6 +2388,12 @@ class Guardian {
       versions_->Confirm(now, VersionContext(
           MemorySince(version_confirm_since_, now).value_or(false)));
     if (pending_signal_) return;
+    // A stable report may have waited for one journal transaction. Do not
+    // queue further gateway writes ahead of it while business is healthy.
+    if (model_request_ && model_request_->operation == "stable") {
+      DriveModel(now);
+      if (stopping_ || recovering_) return;
+    }
     DriveGateway(now);
     DriveModel(now);
     // A rejected model transaction can enter recovery synchronously. Do not

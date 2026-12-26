@@ -413,7 +413,9 @@ supervisor, the source build also supports [foreground supervision](docs/SERVE_A
 with `q4t service managed-run`. Supply both revisions from the last stopped
 status, the approved model directory and the exact GPU lease path. The C++
 supervisor runs without Python, nginx or systemd. An unavailable NVML reader
-holds new starts and leaves healthy traffic running. Keep the original manager
+holds new starts and leaves healthy traffic running. Missing request progress
+also degrades monitoring. A confirmed execution deadline closes admission
+and requires a CUDA probe before another model can be authorized. Keep the original manager
 and rollback pair for registered deployments until release qualification.
 After an interruption, use [managed recovery](docs/SERVE_ACCESS.md#源码版托管续跑)
 to resume existing `RUNNING` intent with `managed-resume`. The offline

@@ -51,6 +51,10 @@ void CheckArguments(const gateway::Plan& plan, const Launch& launch) {
   const auto& args = launch.args;
   Check(launch.faults.engine == plan.engine && AccessHash(launch.faults.ple) &&
             AccessHash(launch.faults.cuda) && AccessHash(launch.faults.unknown) &&
+            AccessHash(launch.faults.deadline) &&
+            launch.faults.deadline != launch.faults.cuda &&
+            launch.faults.deadline != launch.faults.ple &&
+            launch.faults.deadline != launch.faults.unknown &&
             launch.faults.ple != launch.faults.cuda &&
             AccessHash(launch.probe.sha256) &&
             launch.probe.path.starts_with('/') &&
@@ -182,12 +186,16 @@ Json Session::Transaction(const char* name, Json args, bool may_decline) {
     const auto pending =
         Event("transaction",
               Object({{"operation", String(name)}, {"args", std::move(args)}}));
-    const auto end = Now() + 7 * kSecond;
+    // A stable report can queue behind one five-second journal write.
+    const auto end =
+        Now() + (std::string_view(name) == "stable" ? 12 : 7) * kSecond;
     Json reply;
     while (!ReceiveAdmin(channel_, reply)) {
       // A terminal stop may discard a fault reply. Do not spend the
       // bounded usage grace waiting for an RPC that cannot be retried.
-      if (std::string_view(name) == "fault") AssertLive();
+      if (std::string_view(name) == "fault" ||
+          std::string_view(name) == "stable")
+        AssertLive();
       Heartbeat();
       Check(Now() < end, kBad);
       pollfd p{channel_, POLLIN, 0};
@@ -210,7 +218,9 @@ Json Session::Transaction(const char* name, Json args, bool may_decline) {
       const auto why = Text(result, "reason");
       // Stop can withdraw this exact fault before STOPPED is durable and
       // SIGTERM arrives. No more RPCs, but the committed usage can drain.
-      if (std::string_view(name) == "fault" && why == "operator_stop") {
+      if ((std::string_view(name) == "fault" ||
+           std::string_view(name) == "stable") &&
+          why == "operator_stop") {
         withdrawn_ = true;
         return {};
       }
@@ -223,7 +233,9 @@ Json Session::Transaction(const char* name, Json args, bool may_decline) {
               (operation == "probe" &&
                (why == "replacement_preflight_incomplete" ||
                 why == "probe_not_authorized" || why == "recovery_frozen")) ||
-              (std::string_view(name) == "ready" && why == "quota_window"),
+              (operation == "ready" && why == "quota_window") ||
+              (operation == "stable" &&
+               (why == "ledger_unavailable" || why == "stable_unconfirmed")),
           kBad);
       return {};
     }
@@ -307,7 +319,7 @@ bool Session::Start(const Launch& launch, const Guard& preflight) {
   migration_ = launch.migration;
   state_ = State::kStarting;
   try {
-    SpawnBarrier(
+    auto stream = SpawnBarrier(
         launch, plan_, ticket_, controller_, generation_, lease_, path_,
         [&](ProcessIdentity owner) {
           auto reply = Transaction(
@@ -318,6 +330,9 @@ bool Session::Start(const Launch& launch, const Guard& preflight) {
           VerifyLease();
         },
         &child_);
+    progress_.Attach(std::move(stream), child_.identity, controller_,
+                     generation_, boot_, plan_.service);
+    stable_reported_ = false;
   } catch (...) {
     state_ = State::kFailed;
     throw;
@@ -368,6 +383,7 @@ bool Session::HandleExit() {
 bool Session::StartupReady() {
   Check(state_ == State::kStarting, kBad);
   if (Stopping() || fault_ != FaultResult::kNone) return false;
+  progress_.Poll();
   health_.Step(child_.identity, plan_.entry.config.operations);
   if (Health() == CoreStatus::kCudaContext) {
     Event("admission", Object({{"model_generation", Unsigned(generation_)},
@@ -423,11 +439,12 @@ void Session::Commit() {
   Check(w::HasKeys(reply, {"recorded"}) && Flag(reply, "recorded"), kBad);
   health_ = CoreMonitor{};
   state_ = State::kServing;
+  progress_.Ready(Now());
 }
 
-void Session::RecordFault() {
+void Session::RecordFault(bool deadline) {
   const bool cuda = Health() == CoreStatus::kCudaContext;
-  if ((!cuda && Health() != CoreStatus::kPleUnavailable) ||
+  if ((!deadline && !cuda && Health() != CoreStatus::kPleUnavailable) ||
       fault_ != FaultResult::kNone || Stopping())
     return;
   const auto original = state_;
@@ -438,7 +455,9 @@ void Session::RecordFault() {
     const auto result = Transaction(
         "fault",
         Object({{"generation", Unsigned(generation_)},
-                {"fingerprint", String(cuda ? faults_.cuda : faults_.ple)},
+                {"fingerprint", String(deadline ? faults_.deadline
+                                               : cuda ? faults_.cuda
+                                                      : faults_.ple)},
                 {"unknown", Boolean(false)}}));
     if (withdrawn_) return;
     if (w::HasKeys(result, {"allowed", "reason"}) && !Flag(result, "allowed") &&
@@ -457,7 +476,8 @@ void Session::RecordFault() {
           kBad);
       fault_ = FaultResult::kQuarantined;
     } else {
-      fault_ = cuda ? FaultResult::kRequiresProbe : FaultResult::kRecorded;
+      fault_ = cuda || deadline ? FaultResult::kRequiresProbe
+                                : FaultResult::kRecorded;
     }
   } catch (...) {
     // During a terminal stop the Guardian can withdraw the channel while
@@ -470,12 +490,33 @@ void Session::RecordFault() {
   }
 }
 
+void Session::RecordStable() {
+  if (stable_reported_ || !Ready() || !progress_.Stable(Now())) return;
+  // A stable report is itself a durable operation. A missing reply cannot
+  // be retried or used to reset any restart budget.
+  stable_reported_ = true;
+  try {
+    const auto result = Transaction(
+        "stable", Ticket(ticket_, "successful_request", Boolean(true)), true);
+    // Only a matched negative receipt can decline this advisory operation.
+    // Keep the one-shot latch set, even if the journal outcome is unknown.
+    if (result.IsNull()) return;
+    Check(w::HasKeys(result, {"incident_closed", "budgets_preserved"}) &&
+              Flag(result, "incident_closed") && Flag(result, "budgets_preserved"),
+          kBad);
+  } catch (...) {
+    if (!Stopping()) throw;
+    state_ = State::kServing;
+  }
+}
+
 void Session::Tick() {
   Heartbeat();
   Check(state_ == State::kChecking || state_ == State::kBound ||
             state_ == State::kServing,
         kBad);
   if (Committed() && Stopping()) return;
+  progress_.Poll();
   activation_.Step();
   if (activation_.Failed()) state_ = State::kFailed;
   if (!Running(Committed())) return;
@@ -487,17 +528,25 @@ void Session::Tick() {
   health_.Step(child_.identity, plan_.entry.config.operations);
   const bool cuda =
       Health() == CoreStatus::kCudaContext && fault_ == FaultResult::kNone;
-  if (admitted != health_.Open() || cuda) {
+  // A native core fault takes precedence over an execution observation.
+  const bool deadline = fault_ == FaultResult::kNone && !cuda &&
+                        Health() != CoreStatus::kPleUnavailable &&
+                        progress_.Overdue(Now());
+  if (admitted != health_.Open() || cuda || deadline) {
     auto update = Object({{"model_generation", Unsigned(generation_)},
-                          {"opened", Boolean(health_.Open())}});
+                          {"opened", Boolean(health_.Open() && !deadline)}});
     if (cuda) update.object.emplace_back("cuda_context", Boolean(true));
+    if (deadline)
+      update.object.emplace_back("execution_deadline", Boolean(true));
     Event("admission", std::move(update));
   }
-  RecordFault();
+  RecordFault(deadline);
+  if (fault_ == FaultResult::kNone) RecordStable();
 }
 
 bool Session::Ready() const {
-  return state_ == State::kServing && health_.Open() && !Stopping() &&
+  return state_ == State::kServing && fault_ == FaultResult::kNone &&
+         health_.Open() && !Stopping() &&
          getppid() == parent_.pid && activation_.Ready();
 }
 

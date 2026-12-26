@@ -1,0 +1,78 @@
+{
+  "parser": 663,
+  "inputs": [
+    "valid"
+  ],
+  "stable": [
+    "refused",
+    "refused",
+    "accepted"
+  ],
+  "session": {
+    "generation": 1,
+    "private_prompt": 3,
+    "private_completion": 2,
+    "quota_wait_ms": 0,
+    "verified_model": true,
+    "no_libpython_observed": true,
+    "degraded_chat": {
+      "http": 200,
+      "text": "42",
+      "finish": "stop",
+      "tokens": 5
+    },
+    "recovered_chat": {
+      "http": 200,
+      "text": "42",
+      "finish": "stop",
+      "tokens": 5
+    },
+    "stale_degraded": true,
+    "file_wait_healthy": true,
+    "same_roles": true,
+    "fault": "EXECUTION_DEADLINE",
+    "confirmed_seconds": 2,
+    "probe_required": true,
+    "usage_sealed": true,
+    "stopped": true
+  },
+  "exits": [
+    {
+      "exit": 75,
+      "pressure": true,
+      "unknown": 0,
+      "cleanup": true,
+      "business_ready": false
+    },
+    {
+      "exit": 1,
+      "pressure": false,
+      "unknown": 1,
+      "cleanup": true,
+      "business_ready": false
+    },
+    {
+      "exit": 0,
+      "pressure": false,
+      "unknown": 1,
+      "cleanup": true,
+      "business_ready": false
+    },
+    {
+      "fault": "ple",
+      "blocked_before_ready": true,
+      "probe_required": false,
+      "cleanup": true,
+      "business_ready": false
+    },
+    {
+      "fault": "cuda",
+      "blocked_before_ready": true,
+      "probe_required": true,
+      "cleanup": true,
+      "business_ready": false
+    }
+  ],
+  "synthetic_clock": true,
+  "real_device_hang": false
+}

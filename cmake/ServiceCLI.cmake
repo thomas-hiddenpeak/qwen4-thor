@@ -36,6 +36,7 @@ else()
     "${q4t_service_root}/src/service/native_managed_session.cpp"
     "${q4t_service_root}/src/service/native_managed_probe.cpp"
     "${q4t_service_root}/src/service/native_managed_health.cpp"
+    "${q4t_service_root}/src/service/native_managed_progress.cpp"
     "${q4t_service_root}/src/service/native_managed_inputs.cpp"
     "${q4t_service_root}/src/service/native_managed_selection.cpp"
     "${q4t_service_root}/src/service/native_managed_preflight.cpp"

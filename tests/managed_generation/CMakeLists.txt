@@ -49,3 +49,8 @@ if(Q4T_TEST_NVML_INCLUDE_DIR)
   target_include_directories(managed_preflight SYSTEM PRIVATE
     "${Q4T_TEST_NVML_INCLUDE_DIR}")
 endif()
+
+add_executable(managed_progress progress.cpp)
+target_include_directories(managed_progress PRIVATE ../../src/service)
+target_link_libraries(managed_progress PRIVATE q4t_native_state)
+target_compile_options(managed_progress PRIVATE -Wall -Wextra -Werror)
