@@ -72,6 +72,7 @@ def stop_process(proc):
 
 
 RACES = ('stop-tick', 'stop-close', 'stop-drain')
+HEALTH = ('observe', 'ple', 'cuda', 'probe-stop')
 
 
 def launch(c, engine, header, model, mode, cleanup):
@@ -81,12 +82,15 @@ def launch(c, engine, header, model, mode, cleanup):
         if header:
             lease = ROOT / '.q4t-work/gpu-exclusive.lock'
             fd = int(os.environ['Q4T_MANAGED_LEASE_FD'])
-            assert os.path.samefile(f'/proc/self/fd/{fd}', lease) and mode in ('normal', 'stop-tick')
+            assert os.path.samefile(f'/proc/self/fd/{fd}', lease)
+            assert mode in ('normal', 'stop-tick', 'observe')
         else:
             lease = c.root / 'cpu.lock'
             fd = stack.enter_context(lock(lease)).fileno()
         log = stack.enter_context((c.path / 'service.log').open('xb'))
         role_mode = mode if mode in RACES or mode == 'normal' else 'pending'
+        if mode in HEALTH:
+            role_mode = 'observe'
         args = [c.binary, '--session-root', c.file, digest, c.id, lease, str(fd),
                 str(instance), engine, model or c.run, 'gpu' if header and mode == 'normal' else role_mode]
         proc = subprocess.Popen(args, pass_fds=(fd, instance), cwd=c.path,
@@ -180,6 +184,72 @@ def interrupt(c, proc, engine, gpu):
     return owner, dict(generations=[first], stop_during_check=True)
 
 
+def observe(c, proc, engine, gpu, mode):
+    owner, roles, first = active(c, proc, engine, 1, gpu)
+    case = SimpleNamespace(c=c)
+    series = []
+
+    def change(name):
+        assert not gpu
+        path = c.run / 'health-mode'
+        temp = path.with_suffix('.tmp')
+        temp.write_text(name)
+        temp.replace(path)
+
+    def expect(name):
+        opened = name == 'open'
+        marker = c.run / f'probe-{len(series) + 1}-{name}'
+
+        def matches():
+            row = status(c, proc)
+            if not row:
+                return False
+            assert row['model_generation'] == row['controller_generation'] == 1
+            assert row['model_pid'] == owner['pid'] and row['model_ready']
+            assert (row['controller_pid'], row['gateway_pid'], role.ingress_pid(c)) == roles
+            return (marker.exists() and row['model_admission_open'] is opened and
+                    row['business_ready'] is opened)
+
+        until(matches, seconds=7, interval=.06)
+        assert state(c)['active']['model']['owner'] == owner
+        if not opened:
+            exchange(case, role.ALPHA, 503)
+        series.append(name)
+        print('observed', name, flush=True)
+
+    expect('open')
+    faults = []
+    if not gpu and mode == 'observe':
+        for cause in ('not-ready', 'bad-state', 'contradiction', 'duplicate', 'extra',
+                      'truncated', 'timeout'):
+            change(cause)
+            expect('closed' if cause == 'not-ready' else 'missing')
+            if cause == 'not-ready':
+                # A response with contradictory extra fields must leave
+                # admission closed until a fully valid pair arrives.
+                change('bad-ready')
+                expect('missing')
+                faults.append('bad-ready')
+            change('ok')
+            expect('open')
+            faults.append(cause)
+    first['chat'] = exchange(case, role.ALPHA, 200, chat=True)
+    if mode in ('ple', 'cuda'):
+        change(mode)
+        expect(mode)
+        change('ok')
+        time.sleep(2.4)
+        row = status(c, proc)
+        assert not row['model_admission_open'] and not row['business_ready']
+        assert row['model_pid'] == owner['pid'] and row['model_generation'] == 1
+        assert len(list(c.run.glob('probe-*'))) == len(series)
+    if mode == 'probe-stop':
+        change('timeout')
+        until((c.run / 'waiting').exists, seconds=4)
+    return owner, dict(generations=[first], same_roles=True, observations=series,
+                       recovered=faults, pending_on_stop=mode == 'probe-stop')
+
+
 def sealed(c, owner, report):
     count = len(report['generations'])
     assert (c.run / f'sealed-{count}').exists()
@@ -204,6 +274,8 @@ def exercise(work, guardian, ingress, engine, mode, header, model):
         proc = launch(c, engine, header, model, mode, cleanup)
         if mode == 'normal':
             owner, report = replace(c, proc, engine, bool(header))
+        elif mode in HEALTH:
+            owner, report = observe(c, proc, engine, bool(header), mode)
         elif mode in RACES:
             owner, report = interrupt(c, proc, engine, bool(header))
         else:
@@ -213,7 +285,7 @@ def exercise(work, guardian, ingress, engine, mode, header, model):
         final = state(c)
         assert final['desired'] == 'STOPPED' and not any(final['active'].values())
         assert final['generations']['model'] == (2 if mode == 'normal' else 1)
-        if mode == 'normal' or mode in RACES:
+        if mode == 'normal' or mode in RACES or mode in HEALTH:
             sealed(c, owner, report)
         else:
             assert not list(c.run.glob('executed-*'))
@@ -226,7 +298,8 @@ def exercise(work, guardian, ingress, engine, mode, header, model):
         return report
 
 
-def main(guardian, ingress, engine, work, header=None, model=None, *, stop_tick=False):
+def main(guardian, ingress, engine, work, header=None, model=None, *, stop_tick=False,
+         observe_health=False):
     assert os.geteuid() != 0 and bool(header) == bool(model)
     if header:
         assert engine.name == 'q4t' and model.is_dir()
@@ -251,6 +324,8 @@ def main(guardian, ingress, engine, work, header=None, model=None, *, stop_tick=
     if stop_tick:
         assert header
         modes = ['stop-tick']
+    if observe_health:
+        modes = ['observe'] if header else HEALTH
     for mode in modes:
         report[mode] = exercise(work, guardian, ingress, engine, mode, header, model)
     signal.alarm(0)
@@ -260,5 +335,7 @@ def main(guardian, ingress, engine, work, header=None, model=None, *, stop_tick=
 
 if __name__ == '__main__':
     stop_tick = sys.argv[1:2] == ['--stop-tick']
-    args = sys.argv[2:] if stop_tick else sys.argv[1:]
-    main(*(Path(value).resolve() for value in args), stop_tick=stop_tick)
+    observe_health = sys.argv[1:2] == ['--observe-health']
+    args = sys.argv[2:] if stop_tick or observe_health else sys.argv[1:]
+    main(*(Path(value).resolve() for value in args), stop_tick=stop_tick,
+         observe_health=observe_health)

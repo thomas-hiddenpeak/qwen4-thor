@@ -77,7 +77,7 @@ std::string Lower(std::string text) {
 }
 }  // namespace
 
-void Response::Append(std::string_view piece, size_t limit) {
+void Response::Append(std::string_view piece, size_t limit, bool health) {
   Check(data_.size() + piece.size() <= limit + 16384, kBad);
   data_.append(piece);
   if (!offset_) {
@@ -86,7 +86,8 @@ void Response::Append(std::string_view piece, size_t limit) {
       Check(data_.size() < 16384, kBad);
       return;
     }
-    Check(split <= 16384 && data_.starts_with("HTTP/1.1 200 "), kBad);
+    Check(split <= 16384 && (data_.starts_with("HTTP/1.1 200 ") ||
+                            (health && Unavailable())), kBad);
     offset_ = split + 4;
     size_t pos = data_.find("\r\n") + 2;
     Check(data_.find_first_of("\r\n") == pos - 2, kBad);

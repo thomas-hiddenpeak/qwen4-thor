@@ -35,7 +35,8 @@ OwnedFd Listener(int port) {
 }
 
 void Reply(int fd, bool operations, const std::string& config,
-           ClientAdmission& admission, const std::string& token) {
+           ClientAdmission& admission, const std::string& token,
+           const std::filesystem::path& root, OwnedFd& waiting) {
   OwnedFd peer(accept4(fd, nullptr, nullptr, SOCK_CLOEXEC));
   timeval timeout{2, 0};
   Check(peer.Get() >= 0 && !setsockopt(peer.Get(), SOL_SOCKET, SO_RCVTIMEO,
@@ -54,11 +55,42 @@ void Reply(int fd, bool operations, const std::string& config,
     Check(size < end, "missing body");
     if (raw.size() >= end + 4 + std::stoul(raw.substr(size + 16))) break;
   }
-  std::string body;
+  std::string body, status = "200 OK";
+  bool extra = false;
   if (operations) {
-    body = raw.starts_with("GET /v1/config ")
-               ? config
-               : R"({"live":true,"ready":true,"status":"ready"})";
+    std::string mode;
+    std::ifstream(root / "health-mode") >> mode;
+    if (raw.starts_with("GET /v1/config ")) {
+      body = config;
+    } else if (raw.starts_with("GET /healthz ")) {
+      body = R"({"status":"ok","gpu_healthy":true})";
+      if (mode == "timeout") {
+        waiting = std::move(peer);
+        std::ofstream(root / "waiting") << "held\n";
+        return;
+      }
+      waiting.Reset();
+      if (mode == "ple" || mode == "cuda" || mode == "duplicate" ||
+          mode == "contradiction" || mode == "extra" || mode == "truncated") {
+        if (mode != "contradiction") status = "503 Service Unavailable";
+        body = mode == "ple" ? R"({"status":"unhealthy","gpu_healthy":true})"
+                             : R"({"status":"unhealthy","gpu_healthy":false})";
+        if (mode == "duplicate") body.insert(1, R"("gpu_healthy":true,)");
+        extra = mode == "extra";
+        if (mode == "truncated") body.pop_back();
+      }
+    } else if (mode == "bad-ready" && raw.starts_with("GET /readyz ")) {
+      body =
+          R"({"live":true,"ready":true,"status":"ready","gpu_healthy":false})";
+    } else if (mode == "bad-state" && raw.starts_with("GET /readyz ")) {
+      status = "503 Service Unavailable";
+      body = R"({"live":true,"ready":false,"status":"unknown"})";
+    } else if (mode == "not-ready" && raw.starts_with("GET /readyz ")) {
+      status = "503 Service Unavailable";
+      body = R"({"live":true,"ready":false,"status":"memory_pressure"})";
+    } else {
+      body = R"({"live":true,"ready":true,"status":"ready"})";
+    }
   } else {
     Check(raw.starts_with("POST /v1/chat/completions ") &&
               raw.contains("X-Q4T-Gateway-Token: " + token + "\r\n"),
@@ -79,9 +111,11 @@ void Reply(int fd, bool operations, const std::string& config,
         R"("message":{"role":"assistant","content":")" + content +
         R"("}}],"usage":{"prompt_tokens":3,"completion_tokens":2,"total_tokens":5}})";
   }
-  std::string reply =
-      "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: " +
-      std::to_string(body.size()) + "\r\nConnection: close\r\n\r\n" + body;
+  std::string reply = "HTTP/1.1 " + status +
+                      "\r\nContent-Type: application/json\r\nContent-Length: " +
+                      std::to_string(body.size()) +
+                      "\r\nConnection: close\r\n\r\n" + body;
+  if (extra) reply += "x";
   Check(send(peer.Get(), reply.data(), reply.size(), MSG_NOSIGNAL) ==
             ssize_t(reply.size()),
         "reply");
@@ -116,12 +150,14 @@ int Serve(int argc, char** argv) {
   Check(admin && startup.restore_required, "model administrator");
   auto data = Listener(std::stoi(get("--port")));
   auto ops = Listener(std::stoi(get("--operations-port")));
+  OwnedFd waiting;
   while (true) {
     pollfd pollers[] = {{data.Get(), POLLIN, 0}, {ops.Get(), POLLIN, 0}};
     Check(poll(pollers, 2, 30000) > 0, "fixture timeout");
     for (const auto& p : pollers)
       if (p.revents & POLLIN)
-        Reply(p.fd, p.fd == ops.Get(), config, admission, policy.gateway_token);
+        Reply(p.fd, p.fd == ops.Get(), config, admission, policy.gateway_token,
+              root, waiting);
   }
 }
 }  // namespace

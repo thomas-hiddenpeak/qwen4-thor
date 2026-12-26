@@ -1,0 +1,111 @@
+{
+  "revision": 796,
+  "files": 42,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "access": {
+    "configured": true,
+    "revision": 0,
+    "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+    "clients": 2,
+    "active_keys": 2,
+    "revoked_clients": 0,
+    "history_keys": 2,
+    "credential_values_redacted": true,
+    "format": "q4t-managed-access-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "programs": {
+    "q4t": "5b16e77f6c6b99fd805aaf1408118b90a5b74969f8b5d1f1a928f737d379aca6",
+    "q4t-guardian": "0d26d9f03454137c1c3324b301fa9e67baf31e85b8c82bc92ab4d7862420bc78",
+    "q4t-ingress": "6ce708d56ffebb73c057dad09df03b37333ca9bb4cb0be259ded7848fd562e74",
+    "q4t-resource-control": "dde7bbace2eff4be944c8f4e16de366a03571956787fb955721248a4962d992f",
+    "q4t-resource-enter": "51465e4e242fb9e1d26e9750584f016ac95a954e15e3948dbc9a5a89857cca12"
+  },
+  "elf_checks": [
+    "engine",
+    "guardian",
+    "ingress",
+    "resource",
+    "entry"
+  ],
+  "cpu": {
+    "cases": 29,
+    "completed": 7,
+    "duplicates": 25,
+    "interrupted": 1,
+    "posts": 25,
+    "refused": 1,
+    "rejected": 24
+  },
+  "passed": [
+    "valid",
+    "next",
+    "refusal",
+    "outage",
+    "retry",
+    "exact",
+    "wait-gate",
+    "protocol",
+    "bootstrap",
+    "reserved",
+    "ineligible",
+    "drop",
+    "pause",
+    "empty",
+    "unicode_blank",
+    "markers",
+    "mixed",
+    "tools",
+    "length",
+    "multiple",
+    "bad-usage",
+    "false",
+    "type",
+    "duplicate_content",
+    "500",
+    "media",
+    "framing",
+    "truncated",
+    "trailing"
+  ],
+  "registration_changed": false,
+  "rejected503": {
+    "cases": 1,
+    "completed": 0,
+    "duplicates": 1,
+    "interrupted": 0,
+    "posts": 1,
+    "refused": 0,
+    "rejected": 1
+  },
+  "actor": {
+    "actors": 25,
+    "gateways": 9,
+    "groups": 8,
+    "http": 73,
+    "models": 10,
+    "rejected": 16
+  }
+}

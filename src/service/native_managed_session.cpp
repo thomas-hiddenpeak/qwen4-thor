@@ -340,6 +340,7 @@ void Session::Commit() {
   if (reply.IsNull()) return;
   state_ = State::kFailed;
   Check(w::HasKeys(reply, {"recorded"}) && Flag(reply, "recorded"), kBad);
+  health_ = CoreMonitor{};
   state_ = State::kServing;
 }
 
@@ -352,16 +353,25 @@ void Session::Tick() {
   activation_.Step();
   if (activation_.Failed()) state_ = State::kFailed;
   if (!Running(Committed())) return;
-  if (!Committed() && activation_.Ready()) Commit();
+  if (!Committed()) {
+    if (activation_.Ready()) Commit();
+    return;
+  }
+  const bool admitted = health_.Open();
+  health_.Step(child_.identity, plan_.entry.config.operations);
+  if (admitted != health_.Open())
+    Event("admission", Object({{"model_generation", Unsigned(generation_)},
+                               {"opened", Boolean(health_.Open())}}));
 }
 
 bool Session::Ready() const {
-  return state_ == State::kServing && !stopping_() &&
+  return state_ == State::kServing && health_.Open() && !stopping_() &&
          getppid() == parent_.pid && activation_.Ready();
 }
 
 void Session::CloseAdmission() {
   Check(state_ == State::kServing, kBad);
+  health_.Cancel();
   state_ = State::kClosing;
   if (!stopping_())
     Event("admission", Object({{"model_generation", Unsigned(generation_)},

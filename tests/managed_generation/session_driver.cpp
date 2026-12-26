@@ -135,8 +135,35 @@ int SessionChild(int argc, char** argv) {
     Check(!result.refusal && !result.id.empty(), "self-check result");
     std::ofstream(root / ("check-" + index))
         << result.prompt << ' ' << result.completion << '\n';
+    auto prior = managed::CoreStatus::kActivated;
+    int changes = 0;
     while (!stopped && !(round == 1 && fs::exists(root / "replace"))) {
       session.Tick();
+      if (mode == "observe" && session.Health() != prior) {
+        prior = session.Health();
+        const char* name = nullptr;
+        switch (prior) {
+          case managed::CoreStatus::kReady:
+            name = "open";
+            break;
+          case managed::CoreStatus::kNotReady:
+            name = "closed";
+            break;
+          case managed::CoreStatus::kUnknown:
+            name = "missing";
+            break;
+          case managed::CoreStatus::kPleUnavailable:
+            name = "ple";
+            break;
+          case managed::CoreStatus::kCudaContext:
+            name = "cuda";
+            break;
+          case managed::CoreStatus::kActivated:
+            break;
+        }
+        Check(name && session.Committed(), "fixture health");
+        mark("probe-" + std::to_string(++changes) + "-" + name);
+      }
       usleep(10000);
     }
     if (mode == "stop-tick") {
