@@ -62,8 +62,8 @@ class Tree {
   Cleanup PollDrain(bool stop, uint64_t term_ns = 30'000'000'000,
                     uint64_t kill_ns = 5'000'000'000);
   // After root exit or DispatchFailed. Only the original tree can finish.
-  Cleanup PollRetire(bool stop);
-  Json Reconcile();
+  Cleanup PollRetire(bool stop, bool bootstrap_sent);
+  Json Reconcile(bool bootstrap_sent);
   // Only after successful reconciliation. Retain both service locks. The
   // next Start must still pass the full cold-start policy and cooldown.
   void Rearm(uint64_t expected_revision);

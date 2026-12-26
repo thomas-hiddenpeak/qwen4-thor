@@ -1,16 +1,16 @@
 {
   "level": 2,
   "inputs": {
-    "src/service/native_custody.cpp": "7c28e29e18387a0d4c77867fda286c1620dab9a285fa4cdebc5ca115dea559b6",
-    "src/service/native_custody.h": "2da11c3a7a4eaaeb19ef887592a39451f1aa036216e94fc5677d104309c9b994",
-    "src/service/native_managed_owner.cpp": "e758fb112b3b3f95939bf80309fdea166c26af028c6322e532dd0600d4d6ca7b",
+    "src/service/native_custody.cpp": "38d31e941603a244307a7347bc07822f20f2148e220d914b60c770357f97220e",
+    "src/service/native_custody.h": "7105c8538d03258df52ea5f6e19bb587439977a890cc6a45f084f9f32b683d9d",
+    "src/service/native_managed_owner.cpp": "e7ada7133056fb888821a7cdf019b0d4159ac53bf84a6f5d381ebe7570483003",
     "src/service/native_recovery.h": "6ab97663f1570847ac73e6ce28904fb0c843d000dfeaf1627a4ff36a6103a1fd",
     "src/service/native_recovery_store.cpp": "c1b20a892db5fdd6f5114cd28fc15126f033e56935db06fdf7b05178f1b0398e",
     "src/service/native_selection_store.cpp": "96a701c7c2ae0214fddf0505e01ad6ae66e9a0c7a642c1f76f3f1ee3563bbdfb",
     "tests/managed_generation/owner_contract.py": "582fe60878ad5ff2fc308652c5a4d4c06e6fc90414b4a4dcb6d0bb03844d74b3",
-    "tests/native_service_host/custody.cpp": "fab0e3a8c0379586b75e6283dae2af4e5e12f580cbb4c42f3e259a8c1014128b",
-    "tests/native_service_host/custody_contract.py": "514153be4172c1f5001920897c25e6a32a6f4ef32b2fbc89e04334a857388c74",
-    "tools/serve_audit/inventory.json": "1b009ccd0007eb95b4e75a2942ae9b096aeea2dcf6a887df38e5d5e34ba5cd0c",
+    "tests/native_service_host/custody.cpp": "892bf2d4a175aa3869b439a5032b8b5ed820206fd7d1b22da702cb258042d6f8",
+    "tests/native_service_host/custody_contract.py": "4a19289b87f9d68cc5d3910f83eee57dbc59932f39ee8b5c65acee7d5ab332a3",
+    "tools/serve_audit/inventory.json": "b7c0462e6b06b6c8f06cc4a351d3bef08d01dc03248215d6cc2e9d8ae7e45558",
     "docs/evidence/native-managed-reclaim-20261227/cpu.json": "980f30cb40aae2bc0c4e8544eabace29cbd89c5195fd626074516440d249f878",
     "docs/evidence/native-managed-reclaim-20261227/device.json": "201363f0e14c3b336835d32326b4877d5a9f5cbac85f8e0e2b9052e3cdec3279",
     "tests/managed_generation/reclaim_contract.py": "ad31b3bab64f63e43ee8fee6dd0f6f2694b2bc03e9cff1ce4cb1ca579e0c4e11",
@@ -23,14 +23,15 @@
     "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4"
   },
   "artifacts": {
-    "docs/evidence/native-managed-dispatch-20261227/README.md": "03348b9abafb9f7f5d6264f81336a581cc16c2bbe07ac62168a2099eec4f77b2",
+    "docs/evidence/native-managed-dispatch-20261227/README.md": "9a13ccae42bdf45e41325f197692a76ae2f77febdeeea3e716cd09c66a78cd69",
     "docs/evidence/native-managed-dispatch-20261227/cpu.json": "988c6b253316651caab57a13ba3a7f5bcd955820235bd2b1ee02ffb9c8016617",
     "docs/evidence/native-managed-dispatch-20261227/device.json": "24227848f6b51811d03339121a5893635e91f426f56713e6b126823ac6478a44",
-    "docs/evidence/native-managed-dispatch-20261227/verify.py": "309141c16690e8d878a4158470f5d872c1781fd47feeafe76b488c24deaee837"
+    "docs/evidence/native-managed-dispatch-20261227/review.json": "1f57c09fed4032f99c1081a5425366b42324bae3a0891f8806e5d747d4effa15",
+    "docs/evidence/native-managed-dispatch-20261227/verify.py": "f18f95912c89bf952f9e18171d8a077224aed01f1144fb8dfcbb5472a3bbad21"
   },
   "verify": "docs/evidence/native-managed-dispatch-20261227/verify.py",
   "device": {
     "kind": "gpu-lease",
-    "record": "docs/evidence/native-managed-dispatch-20261227/device.json"
+    "record": "docs/evidence/native-managed-dispatch-20261227/review.json"
   }
 }

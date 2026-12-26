@@ -44,3 +44,15 @@ assert model['generations'] == dict(controller=2, gateway=2, model=1)
 assert model['charged'] == 2 and model['locks_released'] == 4
 assert model['stopped'] and model['usage_sealed']
 print('PASS custody, dispatch failures, writer contention, charged recovery and real Chat')
+
+review = read('review.json')
+check_lease(review, True)
+assert review['custody'] == dict(comparisons=106, fixtures=33, rejections=68, starts=17)
+for key in ('direct', 'installation'):
+    assert review[key] == device[key]
+assert review['programs'].keys() == device['programs'].keys()
+assert all(re.fullmatch('[0-9a-f]{64}', pin) for pin in review['programs'].values())
+assert review['programs']['q4t-guardian'] != device['programs']['q4t-guardian']
+assert review['recovery']['cooldown_ns'] >= 30_000_000_000
+assert review['recovery'] == dict(model, cooldown_ns=review['recovery']['cooldown_ns'])
+print('PASS withheld bootstrap, retained stop on rename failure and reviewed owner')

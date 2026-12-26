@@ -8,6 +8,7 @@
 #include <fcntl.h>
 #include <signal.h>
 #include <sys/prctl.h>
+#include <sys/socket.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -108,7 +109,12 @@ int Root(char** argv) {
   CheckPeer(fd, parent.identity);
   Check(CheckInheritedLease(instance, Directory() + "/guardian.lock").ok(),
         "missing continuous instance");
-  const auto input = Receive(fd, 5000);
+  Json input;
+  try {
+    input = Receive(fd, 5000);
+  } catch (const std::exception&) {
+    return 18;
+  }
   const auto mode = Text(input, "mode");
   ExerciseCore(mode == "protected");
   if (mode == "orphan" || mode == "timeout")
@@ -177,6 +183,10 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
       return String(tree->Identity().pid < 0 ? "no-child" : "unpinned");
     }
     if (!why.empty()) return String(why);
+    if (input.GetBool("withhold")) {
+      Check(!shutdown(tree->Channel(), SHUT_RDWR), "close bootstrap");
+      return String(tree->Recorded() ? "pinned" : "unrecorded");
+    }
     Send(tree->Channel(), input);
     return Object({{"pid", Unsigned(tree->Identity().pid)},
                    {"recorded", Boolean(tree->Recorded())},
@@ -208,7 +218,9 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
   }
   if (op == "exit") return Boolean(tree->Exited());
   if (op == "poll-retire") {
-    const auto status = tree->PollRetire(input.GetBool("stop"));
+    fail_core = input.GetInt("fail");
+    const auto status =
+        tree->PollRetire(input.GetBool("stop"), input.GetBool("sent"));
     using Cleanup = outer::Tree::Cleanup;
     return String(status == Cleanup::kConfirmed ? "confirmed"
                   : status == Cleanup::kPending ? "pending"
@@ -226,7 +238,7 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
     return Boolean(tree->Drain(Integer(input, "term"), Integer(input, "kill")));
   if (op == "retire") {
     fail_core = input.GetInt("fail");
-    return tree->Reconcile();
+    return tree->Reconcile(true);
   }
   if (op == "contend") {
     outer::Tree conflict(Directory(), Descriptor());
@@ -237,7 +249,7 @@ Json Evaluate(std::unique_ptr<outer::Tree>& tree, const Json& input) {
     Check(child >= 0, "fork");
     if (!child) {
       try {
-        tree->Reconcile();
+        tree->Reconcile(true);
         _exit(1);
       } catch (...) {
         _exit(0);

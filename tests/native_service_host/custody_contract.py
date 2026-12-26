@@ -351,6 +351,44 @@ def failed_dispatch():
     print('PASS charged fork, pin, both writers, stop, cooldown and unexplained work')
 
 
+def withheld_bootstrap():
+    for fail in (0, 2):
+        for movement in ('none', 'active', 'retired'):
+            with fixture() as (c, root, binding):
+                before = read_core(root, SERVICE)
+                c.same('unrecorded' if fail else 'pinned', 'start', revision=1,
+                       fail=fail, withhold=True)
+                until(lambda: c.call('exit') is True)
+                if movement == 'none':
+                    c.same('confirmed', 'poll-retire')
+                    preserved(root, binding, before)
+                    continue
+                with store.Store(root, SERVICE) as w:
+                    result = transact(w, 'authorize', role='controller',
+                                      proof={k: True for k in ledger.PROOFS})
+                    if movement == 'retired':
+                        transact(w, 'retired', role='controller',
+                                 ticket=result['grant']['ticket'], verified=True)
+                state = read_core(root, SERVICE)
+                ticket = pending(root)['ticket']
+                c.reject('poll-retire')
+                assert pending(root)['ticket'] == ticket and read_core(root, SERVICE) == state
+                c.reject('rearm', revision=read_outer(binding)['revision'])
+    with fixture() as (c, root, binding):
+        c.same('no-child', 'start', revision=1, capture=True, fail_fork=True)
+        attempt = pending(root)
+        c.same('protected', 'poll-retire', stop=True, fail=1)
+        assert pending(root) == attempt and (root/store.PENDING).exists()
+        c.reject('contend')
+        # A second stop request must not be necessary to finish the first.
+        c.same('confirmed', 'poll-retire')
+        after = read_core(root, SERVICE)
+        assert after['desired'] == 'STOPPED' and not (root/store.PENDING).exists()
+        assert not pending(root) and read_outer(binding)['total'] == 1
+        c.reject('rearm', revision=read_outer(binding)['revision'])
+    print('PASS withheld bootstrap, unknown generation and retained stop after rename error')
+
+
 if __name__ == '__main__':
     ownership()
     descendants()
@@ -359,4 +397,5 @@ if __name__ == '__main__':
     history()
     process_errors()
     failed_dispatch()
+    withheld_bootstrap()
     print('PASS counts', json.dumps(COUNTS, sort_keys=True))

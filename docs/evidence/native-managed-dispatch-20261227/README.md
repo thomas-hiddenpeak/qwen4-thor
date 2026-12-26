@@ -41,3 +41,20 @@ associated linked custody fixture. The live driver is
 fresh private directory and an inherited exclusive GPU lease. No deployment
 or performance qualification is implied. After confirmed stop, revert the
 merge against its first parent to restore the previous source behavior.
+
+## Review corrections
+
+The [reviewed build](review.json) adds the actual private send outcome
+to retirement. A pinned child that never received its bootstrap cannot
+explain any role movement, including a generation that has already exited.
+With no child, the owner keeps a stop latched across a failed journal
+rename. A later poll completes that same stop without a second request.
+
+The 33 CPU fixtures include six withheld bootstraps (with and without
+a completed birth receipt, each with no new work, an active role or a
+retired new generation) and one stop interrupted at rename. The earlier
+raw transaction test deliberately sends a message after dropping the
+birth receipt. Its authority is distinct from the withheld cases.
+The reviewed program repeated the production writer contention and
+authenticated Chat under a fresh strict lease. The other offline and
+bound results belong to the initial revision.

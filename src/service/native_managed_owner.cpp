@@ -394,7 +394,7 @@ int Supervise(int argc, char** argv) {
     }
     control.Reset();
     for (;;) {
-      const auto result = tree.PollRetire(control.Stopping());
+      const auto result = tree.PollRetire(control.Stopping(), sent);
       if (result == outer::Tree::Cleanup::kConfirmed) break;
       const bool protect = result == outer::Tree::Cleanup::kProtected;
       control.Poll("DRAINING", protect ? 200 : 50, protect);
