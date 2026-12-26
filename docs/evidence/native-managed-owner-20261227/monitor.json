@@ -1,0 +1,66 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 138,
+    "completed_queries": 138
+  },
+  "monitor": {
+    "approved": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "mode": "monitor",
+    "rejects": [],
+    "checks": [
+      {
+        "generation": 1,
+        "model_verified": true,
+        "gateway": 1,
+        "controller": 1
+      },
+      "reader_timeout_and_recovery_same_model",
+      {
+        "generation": 2,
+        "model_verified": true,
+        "gateway": 1,
+        "controller": 2
+      },
+      "controller_replaced_guardian_preserved"
+    ],
+    "chats": [
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 87
+      },
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 87
+      },
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 87
+      }
+    ],
+    "charged": 1,
+    "stopped": true,
+    "locks_released": 4,
+    "generations": {
+      "controller": 2,
+      "gateway": 1,
+      "model": 2
+    },
+    "usage_sealed": true,
+    "selected": "light"
+  }
+}

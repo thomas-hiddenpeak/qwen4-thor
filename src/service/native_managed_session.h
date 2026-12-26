@@ -58,6 +58,7 @@ class Session {
   bool Granted() const;
   bool Uses(const gateway::Plan& plan) const { return &plan == &plan_; }
   uint64_t Generation() const { return generation_; }
+  const std::string& Capacity() const { return capacity_; }
   bool Start(const Launch& launch, const Guard& preflight);
   ProcessIdentity Owner() const { return child_.identity; }
   // Caller confirms startup health separately. The private self-check
@@ -73,6 +74,11 @@ class Session {
   bool Checked() const { return activation_.Checked(); }
   generation::Receipt Result() const { return activation_.CheckResult(); }
   bool Exited() const;
+  // A positive startup EX_TEMPFAIL may return to preflight in this same
+  // controller. Other unexpected exits charge the persistent fault budget
+  // and leave cleanup to the Guardian. Never manufacture a usage seal.
+  bool HandleExit();
+  void Report(const char* phase, const char* reason, bool available);
   void CloseAdmission();
   // During a durable stop the Guardian owns retirement. A planned
   // replacement must explicitly retire before authorizing another child.
@@ -84,6 +90,7 @@ class Session {
 #ifdef Q4T_MANAGED_PREFLIGHT_FIXTURE
   friend struct RetiredProbeFixture;
 #endif
+  friend class DeviceReader;
   friend class GuardedLaunch;
   friend class LaunchAttempt;
   bool AdvanceProbe(const Guard& preflight, const Guard& checkpoint);

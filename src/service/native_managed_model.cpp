@@ -20,7 +20,8 @@ managed::FaultKeys managed::FaultKeys::From(const std::string& binary,
         {"cause", w::String(cause)},
     })));
   };
-  return {binary, key("PLE_UNAVAILABLE"), key("CUDA_CONTEXT")};
+  return {binary, key("PLE_UNAVAILABLE"), key("CUDA_CONTEXT"),
+          key("UNKNOWN_MODEL_EXIT")};
 }
 
 std::string ManagedModel::PolicyBytes(const std::string& token) const {

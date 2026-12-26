@@ -255,7 +255,35 @@ class Tree::Owner {
   }
   profiles::Stamp Stamp() const { return {boot_, Now()}; }
 
-  std::string Start(uint64_t expected) {
+  void Activate(uint64_t core, uint64_t outer) {
+    Local();
+    BoundState();
+    Check(mode_ == deployment::Mode::kPublished && !submitted_ &&
+              !stop_requested_ && !activated_ && Empty(),
+          kOwner);
+    deployment::View view(path_, directory_.Get(), service_, package_,
+                          manifest_, mode_);
+    Journals tx(path_, service_, directory_.Get());
+    Observe(tx);
+    Check(Integer(tx.Core(), "revision") == core &&
+              Integer(tx.Outer(), "revision") == outer &&
+              Text(tx.Core(), "desired") == "STOPPED" &&
+              Member(tx.Core(), "quarantine").IsNull() &&
+              tx.Outer().GetBool("enabled") &&
+              !tx.Outer().GetBool("protected") &&
+              Member(tx.Outer(), "pending").IsNull(),
+          kHistory);
+    for (auto role : {"model", "controller", "gateway"})
+      Check(Member(Member(tx.Core(), "active"), role).IsNull(), kHistory);
+    view.Verify();
+    BoundState();
+    activated_ = true;
+    tx.Activate();
+    Observe(tx);
+    Check(Text(tx.Core(), "desired") == "RUNNING", kHistory);
+  }
+
+  std::string Start(uint64_t expected, int lease) {
     Local();
     if (stop_requested_) return "operator_intent";
     BoundState();
@@ -300,10 +328,15 @@ class Tree::Owner {
           kHistory);
     // Only our own executable can receive this launch. It must wait for
     // bootstrap via the private channel until both journals are released.
-    const auto status = SpawnProcess(
-        {"/proc/self/exe", "--managed-root", std::to_string(instance_.Get()),
-         std::to_string(child.Get())},
-        {}, {instance_.Get(), child.Get()}, &root_);
+    std::vector<std::string> command{"/proc/self/exe", "--managed-root",
+                                     std::to_string(instance_.Get()),
+                                     std::to_string(child.Get())};
+    std::vector<int> pass{instance_.Get(), child.Get()};
+    if (lease >= 3) {
+      command.push_back(std::to_string(lease));
+      pass.push_back(lease);
+    }
+    const auto status = SpawnProcess(command, {}, pass, &root_);
     if (!status.ok()) {
       // SpawnProcess signals its newly forked child on pin failure. We
       // still own that unreaped child and must wait for its actual exit.
@@ -564,6 +597,7 @@ class Tree::Owner {
     code_ = 0;
   }
 
+  bool activated_ = false;
   const std::string path_, service_, descriptor_, package_, manifest_, boot_;
   const deployment::Mode mode_;
   const ProcessIdentity parent_;
@@ -586,7 +620,30 @@ Tree::Tree(const std::string& path, const Json& descriptor,
            deployment::Mode mode)
     : owner_(std::make_unique<Owner>(path, descriptor, mode)) {}
 Tree::~Tree() = default;
-std::string Tree::Start(uint64_t expected) { return owner_->Start(expected); }
+void Tree::Activate(uint64_t core, uint64_t outer) {
+  owner_->Activate(core, outer);
+}
+void Tree::VerifyChild(const std::string& path, const std::string& service,
+                       int root, ProcessIdentity parent,
+                       const std::string& manifest) {
+  Journals tx(path, service, root);
+  const auto& pending = Member(tx.Outer(), "pending");
+  const auto& custody = Member(pending, "custody");
+  const auto boot = SystemId("boot_id");
+  Check(tx.Outer().GetBool("enabled") && !tx.Outer().GetBool("protected") &&
+            Text(pending, "boot_id") == boot &&
+            Text(pending, "manifest_sha256") == manifest &&
+            Canonical(Member(pending, "owner")) ==
+                Canonical(IdentityOf(Self(), boot)) &&
+            Canonical(Member(custody, "supervisor")) ==
+                Canonical(IdentityOf(parent, boot)) &&
+            Text(tx.Core(), "desired") == "RUNNING" &&
+            Digest(Canonical(tx.Core())) == Text(pending, "core_sha256"),
+        kHistory);
+}
+std::string Tree::Start(uint64_t expected, int lease) {
+  return owner_->Start(expected, lease);
+}
 int Tree::Channel() const { return owner_->channel_.Get(); }
 ProcessIdentity Tree::Identity() const { return owner_->root_.identity; }
 bool Tree::Recorded() const { return owner_->recorded_; }

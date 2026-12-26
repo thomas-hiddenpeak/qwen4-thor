@@ -335,7 +335,11 @@ v3 和 v4 策略在计划停机时将结清的用量保存在私有状态目录�
 `--state`、`--service-id`、`--package` 和 `--manifest-sha256`。
 只有明确要停止这份安装时，才用同样的参数执行 `managed-stop`。
 停机意图已持久化且清理得到确认才返回成功。收到 `UNKNOWN` 时先重新查询，
-再决定是否重试。客户端不需要 Python。登记包的启动和监护仍使用原配套管理器。
+再决定是否重试。已完成资格核验、使用进程隔离并启用外层监护的 v28 安装，
+可用源码版 [前台监护](docs/SERVE_ACCESS.md#源码版托管前台运行)
+`q4t service managed-run`。提供上次停机查询的两项修订、核准模型目录和原 GPU
+锁路径。C++ 监护无需 Python、nginx 或 systemd。NVML 采集失联时推迟新启动，
+保持健康业务。正式发行验收前，已登记设备保留原管理器和主备包。
 
 入口策略、TLS、客户配额、升级及回退继续使用登记程序。复现旧版 Python 分发入口时，
 请在单独构建目录指定 `-DQ4T_ENABLE_LEGACY_SERVICE=ON`，同步构建配套的托管版 Guardian。

@@ -141,6 +141,15 @@ def memory(c):
                                uid(9), 11, stamp(302))
     low = REGISTRY['qualifications']['light']['startup_required_bytes']
     high = REGISTRY['qualifications']['primary']['startup_required_bytes']
+    reserve = 1024
+    for available, ready, target, reason in [
+            (low + reserve - 1, False, None, 'memory_headroom'),
+            (low + reserve, False, 'light', 'cold_memory_capacity'),
+            (high + reserve - 1, False, 'light', 'cold_memory_capacity'),
+            (high + reserve, True, 'primary', 'qualified_capacity')]:
+        c.same(dict(ready=ready, target=target, reason=reason), 'cold',
+               value=BASE, bindings=BINDINGS, total=TOTAL, available=available,
+               floors=dict(total=0, primary=0, light=0, bootstrap=reserve))
     for v in [BASE, pending, light, promoting]:
         for available in [0, low - 1, low, high, high + 99, TOTAL, TOTAL + 1]:
             for total in [TOTAL, TOTAL + 1]:

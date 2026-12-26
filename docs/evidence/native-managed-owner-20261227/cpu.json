@@ -1,0 +1,66 @@
+{
+  "custody": {
+    "comparisons": 66,
+    "fixtures": 20,
+    "rejections": 46,
+    "starts": 17
+  },
+  "selection": [
+    516,
+    205
+  ],
+  "guard": [
+    "live-hang",
+    "live-busy",
+    "live-fault",
+    "live-unknown",
+    "idle",
+    "busy",
+    "unknown",
+    "error",
+    "hang",
+    "cancel",
+    "late",
+    "late-fault",
+    "fault",
+    "after",
+    "restore",
+    "backend",
+    "operations",
+    "withdrawn",
+    "recovery",
+    "resource",
+    "foreign",
+    "barrier",
+    "probe-slow",
+    "probe-permit",
+    "probe-revoke",
+    "probe-gap",
+    "probe-change",
+    "probe-read-before",
+    "probe-read-after"
+  ],
+  "exit": [
+    {
+      "exit": 75,
+      "pressure": true,
+      "unknown": 0,
+      "cleanup": true,
+      "business_ready": false
+    },
+    {
+      "exit": 1,
+      "pressure": false,
+      "unknown": 1,
+      "cleanup": true,
+      "business_ready": false
+    },
+    {
+      "exit": 0,
+      "pressure": false,
+      "unknown": 1,
+      "cleanup": true,
+      "business_ready": false
+    }
+  ]
+}

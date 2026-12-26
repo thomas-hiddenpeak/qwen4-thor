@@ -1,0 +1,101 @@
+{
+  "lease": {
+    "status": "COMPLETED",
+    "child_returncode": 0,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "released": true,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 84,
+      "completed_queries": 84
+    }
+  },
+  "negative": {
+    "approved": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "mode": "negative",
+    "rejects": [
+      "lease_binding",
+      "duplicate",
+      "root",
+      "controller"
+    ],
+    "checks": [],
+    "chats": []
+  },
+  "control": {
+    "approved": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "mode": "control",
+    "rejects": [
+      "core_revision",
+      "outer_revision",
+      "occupied_backend",
+      "second_owner"
+    ],
+    "checks": [
+      "root_loss_stop_before_retry"
+    ],
+    "chats": [],
+    "charged": 1,
+    "stopped": true,
+    "locks_released": 4,
+    "generations": {
+      "controller": 1,
+      "gateway": 1,
+      "model": 0
+    }
+  },
+  "business": {
+    "approved": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "mode": "business",
+    "rejects": [],
+    "checks": [
+      {
+        "generation": 1,
+        "model_verified": true,
+        "gateway": 1,
+        "controller": 1
+      },
+      "gateway_replaced_model_preserved",
+      {
+        "generation": 2,
+        "model_verified": true,
+        "gateway": 3,
+        "controller": 2
+      }
+    ],
+    "chats": [
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 87
+      },
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 87
+      },
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 87
+      }
+    ],
+    "charged": 2,
+    "stopped": true,
+    "locks_released": 4,
+    "generations": {
+      "controller": 2,
+      "gateway": 3,
+      "model": 2
+    },
+    "usage_sealed": true,
+    "selected": "light"
+  }
+}

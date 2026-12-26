@@ -5,6 +5,7 @@
 #include <sys/file.h>
 #include <sys/prctl.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/un.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -41,6 +42,9 @@ using namespace native;
 namespace fs = std::filesystem;
 
 constexpr char kHelp[] =
+    "q4t service managed-run --state DIR --service-id UUID --package DIR "
+    "--manifest-sha256 SHA --model-dir DIR --lease FILE "
+    "--expected-revision N --expected-outer-revision N (foreground)\n"
     "q4t service managed-status|managed-stop --state DIR --service-id UUID "
     "--package DIR --manifest-sha256 SHA (published managed service)\n"
     "q4t service verify-access --state DIR --service-id UUID "
@@ -491,6 +495,39 @@ Json Dispatch(int argc, char** argv) {
     Check(i + 1 < argc && *argv[i + 1] &&
               options.emplace(argv[i], argv[i + 1]).second,
           "missing or duplicate argument");
+  if (op == "managed-run") {
+    Check(options.size() == 8 && !std::getenv("Q4T_RESOURCE_DIRECTORY") &&
+              !std::getenv("Q4T_RESOURCE_ENTRY_FD"),
+          "expected published host-managed service");
+    const auto path =
+        fs::canonical("/proc/self/exe").parent_path() / "q4t-guardian";
+    OwnedFd image(open(path.c_str(), O_NOFOLLOW | O_RDONLY | O_CLOEXEC |
+                                        O_NONBLOCK));
+    struct stat st {};
+    Check(image.Get() >= 3 && !fstat(image.Get(), &st) &&
+              S_ISREG(st.st_mode) && (st.st_mode & 0022) == 0 &&
+              (st.st_uid == geteuid() || st.st_uid == 0) &&
+              Hash("/proc/self/fd/" + std::to_string(image.Get())) ==
+                  kGuardianSha256,
+          "use the matching native Guardian");
+    auto lease = Lease(options.at("--lease"));
+    std::vector<std::string> command{
+        path, "--managed-supervisor", options.at("--state"),
+        options.at("--service-id"), options.at("--package"),
+        options.at("--manifest-sha256"), options.at("--model-dir"),
+        options.at("--lease"), std::to_string(lease.Get()),
+        options.at("--expected-revision"),
+        options.at("--expected-outer-revision")};
+    std::vector<char*> arguments;
+    for (auto& item : command) arguments.push_back(item.data());
+    arguments.push_back(nullptr);
+    char* clean[] = {nullptr};
+    Check(!close_range(3, ~0U, CLOSE_RANGE_CLOEXEC) &&
+              !fcntl(lease.Get(), F_SETFD, 0),
+          "cannot isolate native supervisor");
+    fexecve(image.Get(), arguments.data(), clean);
+    throw std::runtime_error("native supervisor exec failed");
+  }
   if (op == "managed-status" || op == "managed-stop") {
     Check(options.size() == 4 && options.contains("--state") &&
               options.contains("--service-id") && options.contains("--package") &&

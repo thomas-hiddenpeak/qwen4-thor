@@ -131,6 +131,11 @@ int Serve(int argc, char** argv) {
   const auto root = std::filesystem::path(path).parent_path();
   const auto index = std::string(getenv("Q4T_MODEL_GENERATION"));
   std::ofstream(root / ("executed-" + index)) << "model\n";
+  if (std::ifstream forced(root / "exit-status"); forced) {
+    int code = 0;
+    Check(bool(forced >> code), "fixture exit code");
+    return code;
+  }
   std::ifstream file(root / ("config-" + index));
   std::string config;
   std::getline(file, config);

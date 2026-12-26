@@ -20,7 +20,12 @@ class Tree {
 
   // One dispatch per attempt. Never reuse a receipt or an external command.
   // The approved runtime sends its private bootstrap on Channel after Start.
-  std::string Start(uint64_t expected_revision);
+  // A foreground operator may set RUNNING once, under both revision fences.
+  void Activate(uint64_t core, uint64_t outer);
+  std::string Start(uint64_t expected_revision, int lease = -1);
+  static void VerifyChild(const std::string& path, const std::string& service,
+                          int root, ProcessIdentity parent,
+                          const std::string& manifest);
   int Channel() const;
   ProcessIdentity Identity() const;
   bool Recorded() const;

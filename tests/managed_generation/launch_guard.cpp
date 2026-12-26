@@ -66,6 +66,28 @@ void Run(const std::string& mode, managed::PublishedInputs& inputs,
   const auto dir = fs::path(plan.directory);
   const auto queries = dir / "queries";
   const auto marker = dir / "cpu.lock.recovery-required";
+  if (mode.starts_with("live-")) {
+    std::ofstream(dir / "visibility") << mode.substr(5);
+    managed::DeviceReader reader(session);
+    const auto deadline = Now() + 5'000'000'000;
+    std::optional<Observation> result;
+    while (!(result = reader.Poll())) {
+      Check(Now() < deadline, "live observation timeout");
+      usleep(10000);
+    }
+    Check(*result == (mode == "live-fault" ? kDeviceFault
+                      : mode == "live-busy" ? kBusy : kUnknown),
+          "wrong live observation");
+    Check(!reader.Poll() && !session.Granted() && !session.Generation(),
+          "live observation spent a grant");
+    while (!reader.Close()) {
+      Check(Now() < deadline, "live cleanup");
+      usleep(5000);
+    }
+    bool empty = false;
+    Check(NoChildren(&empty).ok() && empty, "live reader remains");
+    return;
+  }
   std::ofstream(dir / "visibility") << mode;
   OwnedFd listener;
   if (mode == "backend") listener = Listen(plan.entry.config.backend);

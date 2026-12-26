@@ -167,6 +167,20 @@ int SessionChild(int argc, char** argv) {
       count = 1;
       usleep(100000);
     }
+    if (fs::exists(root / "exit-status")) {
+      const auto timeout = Now() + 5'000'000'000;
+      while (!session.Exited()) {
+        session.Heartbeat();
+        Check(Now() < timeout, "fixture exit timeout");
+        usleep(10000);
+      }
+      mark(session.HandleExit() ? "pressure" : "unexpected");
+      while (!stopped) {
+        session.Heartbeat();
+        usleep(10000);
+      }
+      return 0;
+    }
     const auto deadline = Now() + 300'000'000'000;
     while (!session.BeginCheck()) {
       Check(Now() < deadline, "startup deadline");

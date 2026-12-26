@@ -42,6 +42,8 @@ struct Sample {
 };
 struct Floors {
   uint64_t total = 0, primary = 0, light = 0;
+  // Allow for memory consumed between preflight and before_allocations.
+  uint64_t bootstrap = 0;
 };
 struct Decision {
   bool ready;

@@ -4,6 +4,7 @@
 #include <poll.h>
 #include <signal.h>
 #include <sys/socket.h>
+#include <sysexits.h>
 #include <unistd.h>
 
 #include <cstdlib>
@@ -49,7 +50,7 @@ Json Ticket(const std::string& ticket, const char* field, Json value) {
 void CheckArguments(const gateway::Plan& plan, const Launch& launch) {
   const auto& args = launch.args;
   Check(launch.faults.engine == plan.engine && AccessHash(launch.faults.ple) &&
-            AccessHash(launch.faults.cuda) &&
+            AccessHash(launch.faults.cuda) && AccessHash(launch.faults.unknown) &&
             launch.faults.ple != launch.faults.cuda &&
             AccessHash(launch.probe.sha256) &&
             launch.probe.path.starts_with('/') &&
@@ -329,6 +330,38 @@ bool Session::Exited() const {
       child_.pidfd.Get() >= 0 && ProcessExited(child_.pidfd.Get(), &dead).ok(),
       kBad);
   return dead;
+}
+
+void Session::Report(const char* phase, const char* reason, bool available) {
+  if (Stopping()) return;
+  Event("health", Object({{"phase", String(phase)},
+                          {"reason", String(reason)},
+                          {"observation", String(available ? "AVAILABLE"
+                                                          : "UNKNOWN")}}));
+}
+
+bool Session::HandleExit() {
+  Check(Exited() && fault_ == FaultResult::kNone, kBad);
+  bool done = false;
+  int code = 0;
+  Check(ReapProcess(child_.pidfd.Get(), &done, &code).ok() && done, kBad);
+  child_ = {};
+  if (Stopping()) return false;
+  if (state_ == State::kStarting && code == EX_TEMPFAIL) {
+    const auto result =
+        Transaction("retired", Ticket(ticket_, "verified", Boolean(true)));
+    Check(Flag(result, "recorded"), kBad);
+    state_ = State::kIdle;
+    policy_.clear();
+    migration_ = {};
+    Report("WAIT_DEPENDENCY", "startup_memory_insufficient", true);
+    return true;
+  }
+  fault_ = FaultResult::kUnconfirmed;
+  Transaction("fault", Object({{"generation", Unsigned(generation_)},
+                               {"fingerprint", String(faults_.unknown)},
+                               {"unknown", Boolean(true)}}));
+  return false;
 }
 
 bool Session::BeginCheck() {

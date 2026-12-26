@@ -13,7 +13,7 @@ struct ProbeImage {
 };
 // v28 hashes the engine settings after selecting the runtime profile.
 struct FaultKeys {
-  std::string engine, ple, cuda;
+  std::string engine, ple, cuda, unknown;
   static FaultKeys From(const std::string& binary, const Json& assets,
                         const Json& settings);
 };
@@ -47,6 +47,9 @@ struct ManagedProfiles {
   Json bindings;
   ManagedModel primary, light;
 
+  static void CheckHost(const std::string& package,
+                        const std::string& approved,
+                        const std::string& lease);
   static ManagedProfiles Read(const std::string& package,
                               const std::string& approved,
                               const std::string& model,
