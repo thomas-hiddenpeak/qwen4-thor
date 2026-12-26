@@ -44,7 +44,8 @@ def inspect(pid, binary, leaf):
 
 
 def run(exe, package, digest, work, mode):
-    assert mode in ('run', 'resume')
+    assert mode in ('run', 'resume', 'recover')
+    resume = mode != 'run'
     assert os.geteuid() and work.is_relative_to(ROOT/'.q4t-work')
     os.umask(0o077)
     work.mkdir(mode=0o700)
@@ -178,19 +179,23 @@ def run(exe, package, digest, work, mode):
         assert bad.returncode == 1 and cli('managed-status') == before
         report['rejected'].append('outside_outer')
         print('verified refusals', flush=True)
-        if mode == 'resume':
+        if resume:
             from previous_boot import history
-            history(root, service, digest, 'idle')
+            if mode == 'recover':
+                history(root, service, digest, 'same-empty', domain=binding)
+            else:
+                history(root, service, digest, 'idle')
             current = cli('managed-status')
             assert current['desired'] == 'RUNNING' and current['charged_total'] == 1
             config[-3] = str(current['revision'])
             config[-1] = str(current['outer_revision'])
         start = time.monotonic()
         with (work/'service.log').open('xb') as log:
-            proc = subprocess.Popen([*bridge, 'managed-' + mode, *config], stdin=inherited,
+            op = 'managed-resume' if resume else 'managed-run'
+            proc = subprocess.Popen([*bridge, op, *config], stdin=inherited,
                                     env=env, stdout=log, stderr=log)
         first = check(wait_for(ready, 160))
-        if mode == 'resume':
+        if resume:
             assert time.monotonic() - start >= 30
             a, b = read(root/'outer-recovery/policy.json')['state']['policy']['starts']
             assert b['serial'] == 2 and a['serial'] == 1
@@ -208,7 +213,7 @@ def run(exe, package, digest, work, mode):
         end = cli('managed-stop')
         assert proc.wait(timeout=10) == 0
         assert end['stop_durable'] and end['cleanup_confirmed']
-        assert end['state'] == 'STOPPED' and end['charged_total'] == 1 + int(mode == 'resume')
+        assert end['state'] == 'STOPPED' and end['charged_total'] == 1 + int(resume)
         assert not any(read(root/'ledger.json')['state']['active'].values())
         assert read(root/'outer-recovery/policy.json')['state']['policy']['pending'] is None
         usage = usage_policy.describe(read(root/'client-usage/policy.json')['state']['policy'])

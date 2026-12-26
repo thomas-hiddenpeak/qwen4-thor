@@ -9,6 +9,7 @@
 #include <sys/file.h>
 #include <sys/prctl.h>
 #include <sys/socket.h>
+#include <sys/syscall.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -148,13 +149,51 @@ void NoRegression(const Json& core, const Json& attempt) {
   }
 }
 
+// An empty leaf is required independently. A known live owner outside that
+// leaf is contradictory evidence, never a target for a signal.
+void RequireGone(const Json& identity) {
+  if (identity.IsNull()) return;
+  const auto pid = Integer(identity, "pid");
+  Check(pid > 1 && pid <= INT32_MAX, kCleanup);
+  OwnedFd fd(static_cast<int>(syscall(SYS_pidfd_open, pid, 0)));
+  if (fd.Get() < 0) {
+    Check(errno == ESRCH, kCleanup);
+    return;
+  }
+  bool exited = false;
+  Check(ProcessExited(fd.Get(), &exited).ok(), kCleanup);
+  if (exited) return;
+  ProcessRecord live;
+  Check(ReadProcess(static_cast<pid_t>(pid), &live).ok() &&
+            live.identity.start_ticks != Integer(identity, "start_ticks"),
+        kCleanup);
+}
+
+void CheckSameBoot(const Json& core, const Json& pending, const Json& domain) {
+  Check(Member(pending, "cleanup").IsNull() &&
+            Canonical(Member(pending, "resource")) == Canonical(domain),
+        kHistory);
+  NoRegression(core, pending);
+  RequireGone(Member(Member(pending, "custody"), "supervisor"));
+  RequireGone(Member(pending, "owner"));
+  for (auto role : {"model", "controller", "gateway"}) {
+    const auto& slot = Member(Member(core, "active"), role);
+    if (!slot.IsNull()) RequireGone(Member(slot, "owner"));
+  }
+}
+
 // A stopped or interrupted cleanup can advance the core clock. A persisted
 // checkpoint proves the exact earlier slots that may still be retired.
 void VerifyCheckpoint(const Json& core, const Json& pending,
-                      const std::string& boot) {
+                      const std::string& boot,
+                      const std::optional<Json>& domain) {
   const auto& cleanup = Member(pending, "cleanup");
-  Check(Text(pending, "boot_id") != boot && !pending.Has("resource") &&
-            Text(cleanup, "boot_id") == boot && !cleanup.Has("resource") &&
+  Check(Text(pending, "boot_id") != boot &&
+            pending.Has("resource") == domain.has_value() &&
+            Text(cleanup, "boot_id") == boot &&
+            cleanup.Has("resource") == domain.has_value() &&
+            (!domain ||
+             Canonical(Member(cleanup, "resource")) == Canonical(*domain)) &&
             Integer(core, "revision") >= Integer(cleanup, "core_revision") &&
             Canonical(Member(core, "generations")) ==
                 Canonical(Member(cleanup, "core_generations")),
@@ -327,7 +366,8 @@ class Tree::Owner {
                    {"model_actions", Boolean(false)}});
   }
 
-  Json Recover(uint64_t core, uint64_t outer, bool resume) {
+  Json Recover(uint64_t core, uint64_t outer, bool resume,
+               const std::optional<Json>& domain) {
     Local();
     BoundState();
     Check(mode_ == deployment::Mode::kPublished && !submitted_ &&
@@ -352,30 +392,43 @@ class Tree::Owner {
       BoundState();
       view.Verify();
       Check(Empty() && SystemId("boot_id") == boot_, kCleanup);
+      if (domain) resources::Outer(*domain, service_, true);
     };
     verify();
     const auto& pending = Member(policy, "pending");
+    const bool prior_boot =
+        !pending.IsNull() && Text(pending, "boot_id") != boot_;
     uint64_t retired = 0;
     if (!pending.IsNull()) {
       Check(Text(pending, "manifest_sha256") == manifest_ &&
-                Text(pending, "boot_id") != boot_ && !pending.Has("resource"),
+                pending.Has("resource") == domain.has_value() &&
+                (prior_boot || domain),
             kHistory);
       const auto& checkpoint = Member(pending, "cleanup");
       const auto ticket = Member(pending, "ticket");
-      if (checkpoint.IsNull() || Text(checkpoint, "boot_id") != boot_) {
+      if (prior_boot &&
+          (checkpoint.IsNull() || Text(checkpoint, "boot_id") != boot_)) {
         const auto op =
             checkpoint.IsNull() ? "prepare_reboot" : "advance_reboot";
-        tx.Update(Change(policy, op, Object({{"ticket", ticket},
-                                             {"core", before}}), Stamp()));
+        auto args = Object({{"ticket", ticket}, {"core", before}});
+        if (domain) {
+          if (!checkpoint.IsNull())
+            resources::Successor(Member(checkpoint, "resource"), *domain,
+                                 boot_);
+          args.object.emplace_back("resource", *domain);
+        }
+        tx.Update(Change(policy, op, args, Stamp()));
         Observe(tx);
       }
-      // Recheck before every write. Only a previous boot, never an empty
-      // PID lookup or a new owner lock, proves that the old tree is gone.
+      // Neither an empty PID lookup nor a new owner lock proves cleanup.
       auto check = [&] {
         verify();
         const auto& current = Member(tx.Outer(), "pending");
         Check(Text(current, "ticket") == Text(pending, "ticket"), kHistory);
-        VerifyCheckpoint(tx.Core(), current, boot_);
+        if (prior_boot)
+          VerifyCheckpoint(tx.Core(), current, boot_, domain);
+        else
+          CheckSameBoot(tx.Core(), current, *domain);
       };
       for (auto role : {"model", "controller", "gateway"}) {
         check();
@@ -406,7 +459,7 @@ class Tree::Owner {
     verify();
     Check(Member(tx.Outer(), "pending").IsNull(), kHistory);
     activated_ = resume;
-    return Object({{"previous_boot", Boolean(!pending.IsNull())},
+    return Object({{"previous_boot", Boolean(prior_boot)},
                    {"retired", Unsigned(retired)},
                    {"desired", Member(tx.Core(), "desired")},
                    {"revision", Member(tx.Core(), "revision")},
@@ -774,8 +827,9 @@ void Tree::Activate(uint64_t core, uint64_t outer) {
   owner_->Activate(core, outer);
 }
 Json Tree::Replay() { return owner_->Replay(); }
-Json Tree::Recover(uint64_t core, uint64_t outer, bool resume) {
-  return owner_->Recover(core, outer, resume);
+Json Tree::Recover(uint64_t core, uint64_t outer, bool resume,
+                   const std::optional<Json>& domain) {
+  return owner_->Recover(core, outer, resume, domain);
 }
 Json Tree::VerifyChild(const std::string& path, const std::string& service,
                        int root, ProcessIdentity parent,

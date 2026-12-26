@@ -1,14 +1,19 @@
 """Synthetic historical state only. The current boot is always read by C++."""
+from copy import deepcopy
+import os
 import uuid
 
-from tools.serve_recovery import access_store, ledger, outer_store, store
+from tools.serve_recovery import access_store, journal, ledger, outer_store, store
 from tools.serve_recovery.test_outer_reconcile import cycle, read_core, read_outer, transact
 
 
-def history(root, sid, digest, mode):
+def history(root, sid, digest, mode, *, domain=None):
     now = store.stamp()
-    stamp = now if mode == 'same' else ledger.Stamp(str(uuid.uuid4()), now.monotonic_ns)
+    same = mode in ('same', 'same-empty', 'same-stop', 'live', 'mismatch')
+    stamp = now if same else ledger.Stamp(str(uuid.uuid4()), now.monotonic_ns)
     owner = dict(pid=123, start_ticks=456, boot_id=stamp.boot_id)
+    if mode == 'live':
+        owner.update(pid=os.getpid(), start_ticks=journal.process_start(os.getpid()))
     binding = access_store.binding(root, sid)
     with store.Store(root, sid, clock=lambda: stamp) as writer:
         transact(writer, 'desired', state='RUNNING')
@@ -18,7 +23,17 @@ def history(root, sid, digest, mode):
                 cleanup_verified=True, identity_valid=True,
                 custody=dict(supervisor=owner, tree_scope=str(uuid.uuid4()),
                              instance_token=str(uuid.uuid4())))
-    if mode == 'resource':
+    if domain:
+        prior = deepcopy(domain)
+        public = prior['publication']
+        if not same:
+            public['record']['boot_id'] = stamp.boot_id
+            if mode != 'stale':
+                public['revision'] -= 1
+        if mode == 'mismatch':
+            prior['directory'] += '-other'
+        args['resource'] = prior
+    elif mode == 'resource':
         from resource_contract import binding as sample
         args['resource'] = sample()
         public = args['resource']['publication']
@@ -26,6 +41,8 @@ def history(root, sid, digest, mode):
         public['record']['boot_id'] = stamp.boot_id
     outer_store.commit_once(binding, 'request', args, clock=lambda: stamp)
     assert read_outer(binding)['pending']['ticket'] == ticket
+    if mode == 'same-empty':
+        return
     if mode == 'idle':
         outer_store.commit_once(binding, 'retired', dict(ticket=ticket, verified=True),
                                 clock=lambda: stamp)
@@ -34,6 +51,8 @@ def history(root, sid, digest, mode):
         stamp = now
     with store.Store(root, sid, clock=lambda: stamp) as writer:
         cycle(writer, dict(owner, boot_id=stamp.boot_id), leave=True)
+        if mode == 'same-stop':
+            transact(writer, 'desired', state='STOPPED')
         if mode == 'quarantine':
             transact(writer, 'fault', generation=1, fingerprint='f' * 64, unknown=False)
             transact(writer, 'quarantine', reason='device_failure')
@@ -41,8 +60,10 @@ def history(root, sid, digest, mode):
     if mode in ('partial', 'advance', 'replaced'):
         epoch = (ledger.Stamp(str(uuid.uuid4()), now.monotonic_ns)
                  if mode == 'advance' else now)
-        outer_store.commit_once(binding, 'prepare_reboot',
-                                dict(core=read_core(root, sid), ticket=ticket),
+        checkpoint = dict(core=read_core(root, sid), ticket=ticket)
+        if domain:
+            checkpoint['resource'] = domain
+        outer_store.commit_once(binding, 'prepare_reboot', checkpoint,
                                 clock=lambda: epoch)
     if mode in ('partial', 'advance', 'replaced', 'uncertain'):
         with store.Store(root, sid) as writer:

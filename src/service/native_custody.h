@@ -3,6 +3,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 
 #include "native_deployment.h"
 #include "native_outer.h"
@@ -22,9 +23,10 @@ class Tree {
   // The approved runtime sends its private bootstrap on Channel after Start.
   // A foreground operator may set RUNNING once, under both revision fences.
   void Activate(uint64_t core, uint64_t outer);
-  // No same-boot reconstruction. Use prior-boot evidence only under both
-  // journal locks. Resume may consume RUNNING but never writes it.
-  Json Recover(uint64_t core, uint64_t outer, bool resume);
+  // A fresh owner needs proof of a previous boot or the original bound
+  // empty service leaf. Resume may consume RUNNING but never writes it.
+  Json Recover(uint64_t core, uint64_t outer, bool resume,
+               const std::optional<Json>& domain = std::nullopt);
   // Finish only verified pending renames when read-only status is UNKNOWN.
   Json Replay();
   // A cross-boot cooldown may commit a new clock origin without a start.

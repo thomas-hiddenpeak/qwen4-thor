@@ -104,11 +104,13 @@ void Execute(int argc, char** argv) {
         "explicit administrator identity required");
   Check(argc >= 2, kInput);
   std::string op = argv[1];
-  const bool managed = op == "managed-run" || op == "managed-resume";
-  Check(managed ? argc == 22
+  const bool reconcile = op == "managed-reconcile";
+  const bool managed =
+      reconcile || op == "managed-run" || op == "managed-resume";
+  Check(managed ? argc == (reconcile ? 18 : 22)
                 : argc == 10 && (op == "check" || op == "start" || op == "run"),
         kInput);
-  const auto lease = CloseInherited(op == "check");
+  const auto lease = CloseInherited(op == "check" || reconcile);
   std::map<std::string, std::string> options;
   for (int i = 2; i < argc; i += 2)
     Check(*argv[i + 1] && std::string_view(argv[i + 1]).size() <= 4096 &&
@@ -117,13 +119,17 @@ void Execute(int argc, char** argv) {
   for (auto name :
        {"--directory", "--service-id", "--binding-sha256", "--state"})
     Check(options.contains(name), kInput);
-  constexpr const char* extra[] = {
-      "--package", "--manifest-sha256",   "--model-dir",
-      "--lease",   "--expected-revision", "--expected-outer-revision"};
+  std::vector<const char*> extra{"--package", "--manifest-sha256",
+                                 "--expected-revision",
+                                 "--expected-outer-revision"};
+  if (managed && !reconcile)
+    extra.insert(extra.end(), {"--model-dir", "--lease"});
   if (managed) {
     for (const auto* key : extra) Check(options.contains(key), kInput);
-    for (auto key : {"--package", "--model-dir", "--lease"})
-      Check(options.at(key).front() == '/', kInput);
+    Check(options.at("--package").front() == '/', kInput);
+    if (!reconcile)
+      for (auto key : {"--model-dir", "--lease"})
+        Check(options.at(key).front() == '/', kInput);
     Check(AccessHash(options.at("--manifest-sha256")), kInput);
     for (auto key : {"--expected-revision", "--expected-outer-revision"})
       Number(options.at(key), INT64_MAX);
@@ -190,6 +196,10 @@ int main(int argc, char** argv) {
     std::puts(
         "q4t-resource-enter check|start|run --directory DIR "
         "--service-id UUID --binding-sha256 SHA --state DIR\n"
+        "q4t-resource-enter managed-reconcile --directory DIR "
+        "--service-id UUID --binding-sha256 SHA --state DIR --package DIR "
+        "--manifest-sha256 SHA --expected-revision N --expected-outer-revision "
+        "N\n"
         "q4t-resource-enter managed-run|managed-resume --directory DIR "
         "--service-id UUID --binding-sha256 SHA --state DIR --package DIR "
         "--manifest-sha256 SHA --model-dir DIR --lease FILE "
