@@ -89,7 +89,18 @@ void Run(const std::string& mode, managed::PublishedInputs& inputs,
     managed::RetiredProbeFixture::Seed(session, dir / "bin/q4t-cuda-probe");
   }
   const auto host = managed::LaunchAttempt::ReadHost();
-  auto read = [&] { return profiles::Sample{host.total, high, Now()}; };
+  const bool pre = mode == "probe-read-before";
+  const bool post = mode == "probe-read-after";
+  bool delayed = false;
+  auto read = [&] {
+    if ((pre || post) && !delayed &&
+        session.Fault() == managed::FaultResult::kProbeFailed &&
+        fs::exists(dir / "attempt") == post) {
+      delayed = true;
+      usleep(2'100'000);
+    }
+    return profiles::Sample{host.total, high, Now()};
+  };
   if (mode == "foreign") {
     try {
       managed::GuardedLaunch wrong(session, inputs, resource, {}, false,
@@ -173,6 +184,7 @@ void Run(const std::string& mode, managed::PublishedInputs& inputs,
       return fault() || session.Granted() ||
              session.Fault() == FaultResult::kProbeFailed;
     });
+    Check(delayed == (pre || post), "unexercised probe read delay");
     Check(fs::exists(dir / "attempt"), "helper did not run");
     if (mode == "probe-change") {
       Check(fault() && !session.Granted(), "helper replacement accepted");

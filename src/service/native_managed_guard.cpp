@@ -8,6 +8,7 @@
 
 namespace q4t::service::native::managed {
 namespace {
+constexpr auto kAuthority = "launch_authority_unavailable";
 constexpr auto kInvalid = "invalid managed launch guard";
 constexpr uint64_t kSecond = 1'000'000'000;
 constexpr uint64_t kTimeout = 1'500'000'000;
@@ -78,7 +79,7 @@ bool GuardedLaunch::ResourcesReady() const {
 bool GuardedLaunch::Live() {
   const auto& config = session_.plan_.entry.config;
   if (!Allowed()) {
-    reason_ = "launch_authority_unavailable";
+    reason_ = kAuthority;
   } else if (observer_.identity.pid > 0) {
     reason_ = "query_pending";
   } else if (visibility_ == kBusy) {
@@ -180,13 +181,24 @@ bool GuardedLaunch::Step(const managed_limits::Migration& migration,
   }
   if (!start) {
     expires_ = 0;
-    reason_ = "launch_authority_unavailable";
+    reason_ = kAuthority;
   }
-  auto live = [&] { return start && Live(); };
+  bool withdrawn = false;
+  auto live = [&] {
+    if (!start || withdrawn) return false;
+    if (Live()) return true;
+    if (reason_ == kAuthority) withdrawn = true;
+    return false;
+  };
   Guard recover;
-  if (probe) recover = [&] { return probe() && live(); };
+  if (probe) {
+    recover = [&] {
+      if (!probe()) withdrawn = true;
+      return live();
+    };
+  }
   const auto checkpoint = [&] {
-    if (!probe || !probe() || !Allowed()) return false;
+    if (withdrawn || !probe || !probe() || !Allowed()) return false;
     // Neither the permit round trip nor the CUDA program fits inside an
     // observation's validity guarantee. Refresh both before continuing.
     barrier_ = Now();

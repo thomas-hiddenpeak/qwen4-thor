@@ -18,7 +18,7 @@ if not __debug__:
 CPU = ('idle', 'busy', 'unknown', 'error', 'hang', 'cancel', 'late', 'late-fault',
        'fault', 'after', 'restore', 'backend', 'operations', 'withdrawn', 'recovery',
        'resource', 'foreign', 'barrier', 'probe-slow', 'probe-permit', 'probe-revoke',
-       'probe-gap', 'probe-change')
+       'probe-gap', 'probe-change', 'probe-read-before', 'probe-read-after')
 
 
 def exercise(adapter, package, digest, scratch, mode):
@@ -56,7 +56,7 @@ def exercise(adapter, package, digest, scratch, mode):
         grant, checks, quarantine, child = map(int, result.stdout.split())
         assert grant == int(mode in ('idle', 'after', 'restore', 'backend', 'operations', 'withdrawn',
                                      'recovery', 'barrier', 'probe-slow', 'probe-permit',
-                                     'probe-gap', 'real'))
+                                     'probe-gap', 'probe-read-before', 'probe-read-after', 'real'))
         assert checks == (1 if mode == 'after' else grant * 2)
         assert quarantine == int(mode in ('fault', 'late-fault', 'after', 'probe-change'))
         assert child == int(mode == 'barrier')
@@ -64,7 +64,9 @@ def exercise(adapter, package, digest, scratch, mode):
         trace = run / 'queries'
         if mode.startswith('probe-'):
             assert len((run / 'attempt').read_text().splitlines()) == 1
-            assert trace.read_bytes() == b'q' * {'probe-revoke': 2, 'probe-gap': 4}.get(mode, 3)
+            expected = {'probe-revoke': 2, 'probe-gap': 4,
+                        'probe-read-before': 4, 'probe-read-after': 4}
+            assert trace.read_bytes() == b'q' * expected.get(mode, 3)
         elif mode in ('foreign', 'real'):
             assert not trace.exists()
         else:

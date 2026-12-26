@@ -207,6 +207,24 @@
     "model_starts": 0
   },
   {
+    "mode": "probe-read-before",
+    "grants": 1,
+    "memory_checks": 2,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "probe-read-after",
+    "grants": 1,
+    "memory_checks": 2,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
     "mode": "real",
     "grants": 1,
     "memory_checks": 2,

@@ -26,7 +26,7 @@ remain mandatory for a CUDA probe.
 
 ## Evidence
 
-* Twenty-three [isolated checks](guards.json) included late idle, late fault,
+* Twenty-five [isolated checks](guards.json) included late idle, late fault,
   worker error, timeout, cancellation, both port conflicts, a missing
   resource domain, a foreign service and a recovery marker placed after
   child registration. The registered test child received EOF. A confirmed
@@ -92,3 +92,13 @@ the grant. Replacing the helper with a byte-identical file after its
 execution entered identity quarantine. The original 17 cases also passed
 through the independent full Guardian retirement fixture. No further
 device observation or model execution was needed for the correction.
+
+
+Re-review found a second expiry window during the last read before
+executing the helper or validating its result. Both 2.1-second delays
+reproduced the loss on 181a1f909. The resumed operation now retains its
+phase across another failed observation if independent authority remains
+valid. Explicit withdrawal during this check is latched for the step.
+Both additional scenarios reached one probe permit, one CPU execution
+and one simulated model grant after four device observations. Synchronous
+defer and post-probe refusals still passed in the 17-case regression.

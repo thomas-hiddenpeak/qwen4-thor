@@ -36,11 +36,14 @@
     "duplicate",
     "write option"
   ],
+  "prior_resume": "91128e00cbaa4df478be908e0dc6c9d9b06bd2e099e06d1a14aa31c8bbc1ca7a",
   "prior": "e3b884ffa39bb44f019147bca03e928f57b101a58a7cc30a5813578f1072f1bb",
   "device_source": "b0d8866aae2a47d8dd5df9b409c0ae072b2eecf3",
   "reproduced": [
     "probe-slow",
-    "probe-permit"
+    "probe-permit",
+    "probe-read-before",
+    "probe-read-after"
   ],
   "arch": "aarch64",
   "model": "NVIDIA Jetson AGX Thor Developer Kit",
@@ -86,17 +89,17 @@
   ],
   "cpu_probe": {
     "programs": {
-      "q4t-guardian": "0c6d84c0c3912fcc65bd1215171ace8dd08dcd6030772d7a8d4ea933f3647605",
+      "q4t-guardian": "04628dfff6e141ad5fab1f6c1315ed266f98608a390eedb2b53e77b32dbc40da",
       "q4t-ingress": "0ac76c7c728a75ccb97093e5837a5e0dd37524a6275b70dd9dcc0ff6b7756354",
       "peer": "a1a844342cfbd6008968e2858099751b581d567a2c223fe621b3c7129770c4d2"
     },
     "helper": "5c7a80818d9f1f0c9558143f1994d662c429d93849e2992263140998f130994e",
     "package_manifest": null,
-    "elapsed_seconds": 85.012
+    "elapsed_seconds": 85.091
   },
   "probe_cases": 17,
   "preflight_cases": 13,
-  "cpu_adapter": "331731a62da2ac9948619b4adf352e592d03c895bb6901a80776a9a1bedcd767",
+  "cpu_adapter": "1cf5bd2c78aafc30e61e537672464f9921356aa171c54eaac2642b3fa53be2e8",
   "device_adapter": "54a39c52c837d8ea9d0ffad4b2ad946e203c8fcc2bea44d95bdcd3514c02e4c7",
   "earlier_fixture": {
     "launch_guard.cpp": "33616ca3a9cf7f6b7a63f88bd2eef5c6a86551872298ee0a6ac6f8a894bcc8fb",

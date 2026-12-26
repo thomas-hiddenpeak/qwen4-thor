@@ -185,7 +185,8 @@ bool Session::AdvanceProbe(const Guard& preflight, const Guard& checkpoint) {
     Check(checkpoint && image.Get() >= 3, kBad);
   }
   if (phase != FaultResult::kProbeVerified) {
-    if (!preflight() || !Empty() || Stopping()) return false;
+    if (!preflight()) return checkpoint ? pause(phase) : false;
+    if (!Empty() || Stopping()) return false;
     if (!Pinned(probe_, image.Get())) return Quarantine("identity_invalid");
     VerifyLease();
     const auto outcome = Run(image.Get(), lease_, [&] {
@@ -199,7 +200,8 @@ bool Session::AdvanceProbe(const Guard& preflight, const Guard& checkpoint) {
     if (outcome != Outcome::kPassed) return false;
     if (checkpoint) return pause(FaultResult::kProbeVerified);
   }
-  if (!preflight() || !Empty() || Stopping()) return false;
+  if (!preflight()) return checkpoint ? pause(phase) : false;
+  if (!Empty() || Stopping()) return false;
   if (!Pinned(probe_, image.Get())) return Quarantine("identity_invalid");
   VerifyLease();
   fault_ = FaultResult::kProbePassed;
