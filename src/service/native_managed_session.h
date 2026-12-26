@@ -79,6 +79,7 @@ class Session {
     kDrained,
     kFailed
   };
+  bool Stopping() const { return withdrawn_ || stopping_(); }
   bool Running(bool allow_drain) const;
   void AssertLive() const { Running(false); }
   uint64_t Event(const char* name, Json value = {});
@@ -91,6 +92,7 @@ class Session {
   CoreMonitor health_;
   FaultKeys faults_;
   FaultResult fault_ = FaultResult::kNone;
+  bool withdrawn_ = false;
   Guard stopping_;
   ProcessIdentity parent_;
   int channel_ = -1, lease_ = -1;

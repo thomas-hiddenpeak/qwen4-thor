@@ -6,9 +6,9 @@
     "native_journal": true,
     "registered_service_changed": false,
     "programs": {
-      "q4t-guardian": "f73137426c2ed20b7b9909e054902c5abda2358b59ae98d94f9f7fe17c668e3d",
-      "q4t-ingress": "fb78f7448764efa5dd6965fff0de1c9ca1aa1c084f823958f6ffd7c8db81fc62",
-      "peer": "b501e390bfb83cca62ca2ce68102b932d412ee8668034a16ee83de49b1ced377"
+      "q4t-guardian": "46259fa11c42b489f5b14553dade3cdab6416d6bfab5aebc9fd3f5c0c944af72",
+      "q4t-ingress": "87625cd54f52927ab32db23dd9db26676be8b4591bb0adaf242f7f822e9b52b0",
+      "peer": "67cac3412152e16faa0bf187b008fda539739d45833887fd424f28a7a849087f"
     },
     "repeat-ple": {
       "generations": [
@@ -106,13 +106,91 @@
         }
       ],
       "stop_during_fault": true,
+      "reply_before_signal": false,
       "incidents": 1,
       "sealed": true,
       "preserved_client_totals": true,
       "stopped": true,
       "retired": true
     },
-    "elapsed_seconds": 19.056
+    "reply-stop": {
+      "generations": [
+        {
+          "generation": 1,
+          "private_prompt": 3,
+          "private_completion": 2,
+          "quota_wait_ms": 0,
+          "verified_model": true,
+          "no_libpython_observed": true,
+          "chat": {
+            "http": 200,
+            "text": "42",
+            "finish": "stop",
+            "tokens": 5
+          }
+        }
+      ],
+      "stop_during_fault": true,
+      "reply_before_signal": true,
+      "incidents": 0,
+      "sealed": true,
+      "preserved_client_totals": true,
+      "stopped": true,
+      "retired": true
+    },
+    "unknown-history": {
+      "generations": [
+        {
+          "generation": 3,
+          "private_prompt": 3,
+          "private_completion": 2,
+          "quota_wait_ms": 0,
+          "verified_model": true,
+          "no_libpython_observed": true,
+          "chat": {
+            "http": 200,
+            "text": "42",
+            "finish": "stop",
+            "tokens": 5
+          }
+        }
+      ],
+      "denied": true,
+      "quarantine": "unknown_exit_repeated",
+      "frozen": true,
+      "incidents": 3,
+      "sealed": true,
+      "preserved_client_totals": true,
+      "stopped": true,
+      "retired": true
+    },
+    "full-history": {
+      "generations": [
+        {
+          "generation": 17,
+          "private_prompt": 3,
+          "private_completion": 2,
+          "quota_wait_ms": 0,
+          "verified_model": true,
+          "no_libpython_observed": true,
+          "chat": {
+            "http": 200,
+            "text": "42",
+            "finish": "stop",
+            "tokens": 5
+          }
+        }
+      ],
+      "denied": true,
+      "quarantine": "failure_history_full",
+      "frozen": true,
+      "incidents": 16,
+      "sealed": true,
+      "preserved_client_totals": true,
+      "stopped": true,
+      "retired": true
+    },
+    "elapsed_seconds": 147.313
   },
   "watch": {
     "real_engine": false,
@@ -121,9 +199,9 @@
     "native_journal": true,
     "registered_service_changed": false,
     "programs": {
-      "q4t-guardian": "f73137426c2ed20b7b9909e054902c5abda2358b59ae98d94f9f7fe17c668e3d",
-      "q4t-ingress": "fb78f7448764efa5dd6965fff0de1c9ca1aa1c084f823958f6ffd7c8db81fc62",
-      "peer": "b501e390bfb83cca62ca2ce68102b932d412ee8668034a16ee83de49b1ced377"
+      "q4t-guardian": "46259fa11c42b489f5b14553dade3cdab6416d6bfab5aebc9fd3f5c0c944af72",
+      "q4t-ingress": "87625cd54f52927ab32db23dd9db26676be8b4591bb0adaf242f7f822e9b52b0",
+      "peer": "67cac3412152e16faa0bf187b008fda539739d45833887fd424f28a7a849087f"
     },
     "observe": {
       "generations": [
@@ -267,7 +345,7 @@
       "stopped": true,
       "retired": true
     },
-    "elapsed_seconds": 45.041
+    "elapsed_seconds": 45.439
   },
   "baseline": {
     "real_engine": false,
@@ -276,9 +354,9 @@
     "native_journal": true,
     "registered_service_changed": false,
     "programs": {
-      "q4t-guardian": "f73137426c2ed20b7b9909e054902c5abda2358b59ae98d94f9f7fe17c668e3d",
-      "q4t-ingress": "fb78f7448764efa5dd6965fff0de1c9ca1aa1c084f823958f6ffd7c8db81fc62",
-      "peer": "b501e390bfb83cca62ca2ce68102b932d412ee8668034a16ee83de49b1ced377"
+      "q4t-guardian": "46259fa11c42b489f5b14553dade3cdab6416d6bfab5aebc9fd3f5c0c944af72",
+      "q4t-ingress": "87625cd54f52927ab32db23dd9db26676be8b4591bb0adaf242f7f822e9b52b0",
+      "peer": "67cac3412152e16faa0bf187b008fda539739d45833887fd424f28a7a849087f"
     },
     "normal": {
       "generations": [
@@ -313,7 +391,7 @@
       ],
       "invalid_key": 401,
       "same_roles": true,
-      "recovery_seconds": 1.012,
+      "recovery_seconds": 0.993,
       "sealed": true,
       "preserved_client_totals": true,
       "stopped": true,
@@ -412,6 +490,6 @@
       "stopped": true,
       "retired": true
     },
-    "elapsed_seconds": 8.805
+    "elapsed_seconds": 8.816
   }
 }

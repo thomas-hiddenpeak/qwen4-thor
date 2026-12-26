@@ -151,9 +151,12 @@ int Serve(int argc, char** argv) {
   auto data = Listener(std::stoi(get("--port")));
   auto ops = Listener(std::stoi(get("--operations-port")));
   OwnedFd waiting;
+  // A journal resumed without a usage receipt waits a full minute before
+  // the first request. Keep the ordinary peer's shorter idle bound.
+  const int idle_ms = std::stoull(index) > 2 ? 80000 : 30000;
   while (true) {
     pollfd pollers[] = {{data.Get(), POLLIN, 0}, {ops.Get(), POLLIN, 0}};
-    Check(poll(pollers, 2, 30000) > 0, "fixture timeout");
+    Check(poll(pollers, 2, idle_ms) > 0, "fixture timeout");
     for (const auto& p : pollers)
       if (p.revents & POLLIN)
         Reply(p.fd, p.fd == ops.Get(), config, admission, policy.gateway_token,

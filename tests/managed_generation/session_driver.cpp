@@ -71,7 +71,11 @@ int SessionChild(int argc, char** argv) {
       Check(Now() - start < 30'000'000'000, "authorization timeout");
       if (!session.Authorize([] { return true; })) usleep(100000);
     }
-    Check(session.Generation() == uint64_t(round), "generation budget");
+    const int history = mode == "unknown-history" ? 2
+                        : mode == "full-history"  ? 16
+                                                  : 0;
+    Check(session.Generation() == uint64_t(round + history),
+          "generation budget");
     const auto index = std::to_string(session.Generation());
     Settings settings;
     settings.id = plan.service;
@@ -152,7 +156,21 @@ int SessionChild(int argc, char** argv) {
     int changes = 0;
     while (!stopped && !(round == 1 && fs::exists(root / "replace"))) {
       session.Tick();
-      if (mode == "observe" && session.Health() != prior) {
+      if (mode == "reply-stop" &&
+          session.Fault() == managed::FaultResult::kUnconfirmed) {
+        Check(!stopped && session.Committed() && !session.Ready() &&
+                  session.Health() == managed::CoreStatus::kPleUnavailable,
+              "withdrawal must precede the stop signal");
+        session.Tick();
+        Check(!session.Ready() && session.Committed() &&
+                  session.Fault() == managed::FaultResult::kUnconfirmed,
+              "withdrawal must stay closed");
+        mark("withdrawn");
+        const auto end = Now() + 4'000'000'000;
+        while (!stopped && Now() < end) usleep(1000);
+        Check(stopped, "missing durable stop");
+      }
+      if ((mode == "observe" || history) && session.Health() != prior) {
         prior = session.Health();
         const char* name = nullptr;
         switch (prior) {

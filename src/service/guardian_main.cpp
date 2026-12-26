@@ -1338,8 +1338,16 @@ class Guardian {
           model_request_ =
               ModelRequest{controller_event_, Text(request, "operation"),
                            *request.Find("args")};
+#ifdef Q4T_MANAGED_SESSION_FIXTURE
+          const bool race = model_request_->operation == "fault" &&
+                            config_.controller.back() == "reply-stop";
+          if (race) RequestStop(now);
+#endif
           if (stopping_ || version_draining_)
             ReplyModel(false, "operator_stop");
+#ifdef Q4T_MANAGED_SESSION_FIXTURE
+          if (race) WaitForWithdrawal(config_);
+#endif
         }
         heartbeat_at_ = now;
       } catch (const std::exception&) {
@@ -1741,8 +1749,14 @@ class Guardian {
                      Integer(model_request_->args, "startup_floor_mib"));
       RetireModel();
     }
+    // A full v28 fault history persists quarantine without appending a
+    // failure. Its denial carries a reason instead of a quarantine field.
+    const bool full_history = operation == "fault" &&
+                              w::HasKeys(reply.result, {"allowed", "reason"}) &&
+                              !reply.result.GetBool("allowed", true) &&
+                              reply.result.GetString("reason") == "quarantined";
     if (const auto* quarantine = reply.result.Find("quarantine");
-        quarantine && !quarantine->IsNull()) {
+        full_history || (quarantine && !quarantine->IsNull())) {
       quarantined_ = true;
       Freeze("persistent model quarantine");
       model_ready_ = false;

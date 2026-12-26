@@ -126,7 +126,7 @@ Session::~Session() {
 }
 
 bool Session::Running(bool allow_drain) const {
-  const bool stop = stopping_();
+  const bool stop = Stopping();
   Check(state_ != State::kFailed && getppid() == parent_.pid &&
             (!stop || allow_drain),
         kBad);
@@ -158,7 +158,7 @@ uint64_t Session::Event(const char* name, Json value) {
   } catch (...) {
     // SIGTERM can interrupt send itself. No later transactions can be
     // issued during a terminal stop, so never retry this sequence.
-    if (advisory && stopping_() && getppid() == parent_.pid) return 0;
+    if (advisory && Stopping() && getppid() == parent_.pid) return 0;
     state_ = State::kFailed;
     throw;
   }
@@ -200,8 +200,15 @@ Json Session::Transaction(const char* name, Json args, bool may_decline) {
           kBad);
     const auto& result = Member(reply, "result");
     if (!Flag(reply, "ok")) {
-      Check(may_decline && w::HasKeys(result, {"reason"}), kBad);
+      Check(w::HasKeys(result, {"reason"}), kBad);
       const auto why = Text(result, "reason");
+      // Stop can withdraw this exact fault before STOPPED is durable and
+      // SIGTERM arrives. No more RPCs, but the committed usage can drain.
+      if (std::string_view(name) == "fault" && why == "operator_stop") {
+        withdrawn_ = true;
+        return {};
+      }
+      Check(may_decline, kBad);
       Check((std::string_view(name) == "authorize" &&
              (why == "gateway_unavailable" ||
               why == "replacement_preflight_incomplete")) ||
@@ -360,7 +367,7 @@ void Session::Commit() {
 void Session::RecordFault() {
   const bool cuda = Health() == CoreStatus::kCudaContext;
   if ((!cuda && Health() != CoreStatus::kPleUnavailable) ||
-      fault_ != FaultResult::kNone || stopping_())
+      fault_ != FaultResult::kNone || Stopping())
     return;
   // Spend the report before sending. A lost reply is never a reason to
   // retry a write or to permit another generation.
@@ -371,8 +378,9 @@ void Session::RecordFault() {
         Object({{"generation", Unsigned(generation_)},
                 {"fingerprint", String(cuda ? faults_.cuda : faults_.ple)},
                 {"unknown", Boolean(false)}}));
-    if (w::HasKeys(result, {"allowed", "reason"}) &&
-        !Flag(result, "allowed") && Text(result, "reason") == "quarantined") {
+    if (withdrawn_) return;
+    if (w::HasKeys(result, {"allowed", "reason"}) && !Flag(result, "allowed") &&
+        Text(result, "reason") == "quarantined") {
       // The v28 ledger also protects a full history without appending.
       fault_ = FaultResult::kQuarantined;
       return;
@@ -381,7 +389,10 @@ void Session::RecordFault() {
               Flag(result, "recorded"),
           kBad);
     if (!Member(result, "quarantine").IsNull()) {
-      Check(Text(result, "quarantine") == "repeated_model_fault", kBad);
+      const auto reason = Text(result, "quarantine");
+      Check(
+          reason == "repeated_model_fault" || reason == "unknown_exit_repeated",
+          kBad);
       fault_ = FaultResult::kQuarantined;
     } else {
       fault_ = cuda ? FaultResult::kRequiresProbe : FaultResult::kRecorded;
@@ -389,7 +400,7 @@ void Session::RecordFault() {
   } catch (...) {
     // During a terminal stop the Guardian can withdraw the channel while
     // the journal still commits. Keep usage drainable without another RPC.
-    if (!stopping_() || getppid() != parent_.pid) {
+    if (!Stopping() || getppid() != parent_.pid) {
       state_ = State::kFailed;
       throw;
     }
@@ -402,7 +413,7 @@ void Session::Tick() {
   Check(state_ == State::kChecking || state_ == State::kBound ||
             state_ == State::kServing,
         kBad);
-  if (Committed() && stopping_()) return;
+  if (Committed() && Stopping()) return;
   activation_.Step();
   if (activation_.Failed()) state_ = State::kFailed;
   if (!Running(Committed())) return;
@@ -419,7 +430,7 @@ void Session::Tick() {
 }
 
 bool Session::Ready() const {
-  return state_ == State::kServing && health_.Open() && !stopping_() &&
+  return state_ == State::kServing && health_.Open() && !Stopping() &&
          getppid() == parent_.pid && activation_.Ready();
 }
 
@@ -427,7 +438,7 @@ void Session::CloseAdmission() {
   Check(state_ == State::kServing, kBad);
   health_.Cancel();
   state_ = State::kClosing;
-  if (!stopping_())
+  if (!Stopping())
     Event("admission", Object({{"model_generation", Unsigned(generation_)},
                                {"opened", Boolean(false)}}));
 }
@@ -437,7 +448,7 @@ bool Session::Drain(uint64_t deadline) {
   bool sealed = false;
   if (activation_.Freeze()) {
     while (Now() < deadline) {
-      if (!stopping_()) Heartbeat();
+      if (!Stopping()) Heartbeat();
       activation_.Step();
       if (activation_.Sealed()) {
         sealed = true;

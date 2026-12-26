@@ -1,5 +1,12 @@
 // Included only by the explicit manual test target. Supply the fixture
-// launch settings, then run the unmodified Guardian loop and kernel checks.
+// launch settings and provide a bounded rendezvous for the stop ordering.
+void WaitForWithdrawal(const Config& config) {
+  const auto run = std::filesystem::path(config.controller.at(2)).parent_path();
+  const auto deadline = Now() + 2 * kSecond;
+  while (!std::filesystem::exists(run / "withdrawn") && Now() < deadline)
+    usleep(1000);
+}
+
 Config SessionConfig(int argc, char** argv) {
   namespace n = s::native;
   Require(argc == 11, "fixture arguments");

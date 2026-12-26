@@ -8,7 +8,7 @@
 namespace q4t::service::native {
 namespace managed {
 class Inputs;
-// Both runtime capacities share the original v28 engine configuration.
+// v28 hashes the engine settings after selecting the runtime profile.
 struct FaultKeys {
   std::string engine, ple, cuda;
   static FaultKeys From(const std::string& binary, const Json& assets,
@@ -26,11 +26,13 @@ class ManagedModel {
 
  private:
   friend struct ManagedProfiles;
+  friend class managed::Inputs;
   ManagedModel() = default;
   std::vector<std::string> Compile(const std::string& state,
                                    const std::string& client_policy,
                                    const std::string& digest) const;
   Json policy_;
+  managed::FaultKeys faults_;
   std::string original_token_hash_;
   ManagedV28 legacy_{};
   Settings backend_;
@@ -49,7 +51,6 @@ struct ManagedProfiles {
 
  private:
   friend class managed::Inputs;
-  managed::FaultKeys faults_;
   ManagedProfiles() = default;
   Json Gateway(const std::string& package) const;
 };
