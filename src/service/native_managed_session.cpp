@@ -41,12 +41,17 @@ Json Ticket(const std::string& ticket, const char* field, Json value) {
                  {field, std::move(value)}});
 }
 
+}  // namespace
+
 // The deployment owner supplies the qualified paths and application
 // options. Reject a conflicting listener, policy or capacity before a
 // direct child can bind or allocate. A v28 engine has no digest option.
 void CheckArguments(const gateway::Plan& plan, const Launch& launch) {
   const auto& args = launch.args;
-  Check(args.size() >= 4 && args.size() <= 256 && args[1] == "serve", kBad);
+  Check((launch.capacity == plan.primary_sha ||
+         launch.capacity == plan.light_sha) &&
+            args.size() >= 4 && args.size() <= 256 && args[1] == "serve",
+        kBad);
   const auto& config = plan.entry.config;
   const bool primary = launch.capacity == plan.primary_sha;
   const auto& expected = primary ? plan.primary : plan.light;
@@ -85,7 +90,6 @@ void CheckArguments(const gateway::Plan& plan, const Launch& launch) {
             options.startup_memory_headroom_mib}})
     Check(value >= 0 && Integer(expected, key) == uint64_t(value), kBad);
 }
-}  // namespace
 
 Session::Session(const gateway::Plan& plan, Guard stopping)
     : plan_(plan),
@@ -250,10 +254,7 @@ bool Session::Authorize(const Guard& preflight) {
 }
 
 bool Session::Start(const Launch& launch, const Guard& preflight) {
-  Check(Granted() && preflight &&
-            (launch.capacity == plan_.primary_sha ||
-             launch.capacity == plan_.light_sha),
-        kBad);
+  Check(Granted() && preflight && launch.generation == generation_, kBad);
   AssertLive();
   if (!preflight()) return false;
   VerifyLease();

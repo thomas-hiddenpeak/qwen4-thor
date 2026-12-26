@@ -6,6 +6,9 @@
 #include "native_state.h"
 
 namespace q4t::service::native {
+namespace managed {
+class Inputs;
+}
 class ManagedModel {
  public:
   // Only the per-generation credential may replace the sealed identity.
@@ -39,6 +42,8 @@ struct ManagedProfiles {
                               const std::string& state);
 
  private:
+  friend class managed::Inputs;
   ManagedProfiles() = default;
+  Json Gateway(const std::string& package) const;
 };
 }  // namespace q4t::service::native

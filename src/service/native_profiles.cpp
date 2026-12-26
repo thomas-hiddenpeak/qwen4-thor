@@ -206,6 +206,15 @@ class Package {
     Verify(dir, name, sha, 512 * kMiB, nullptr);
   }
 
+  Json GatewayPolicy(const std::string& sha) {
+    auto policy = Read(root.Get(), "gateway-policy.json", sha);
+    const auto& info = entries_.back().info;
+    Check(info.st_nlink == 1 && !(info.st_mode & 0077) &&
+              info.st_size <= 131072,
+          kInvalid);
+    return policy;
+  }
+
   std::string PolicyFile(const std::string& name, const std::string& sha) {
     std::string bytes;
     auto fd = Open(engine.Get(), name, false);
@@ -783,6 +792,44 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
               {"model_actions", Boolean(false)},
               {"launch_authorized", Boolean(false)}});
   return result;
+}
+
+// This projection contains private client credentials. Build it only for
+// the launch owner. Keep it separate from every CLI inspection result.
+Json ManagedProfiles::Gateway(const std::string& path) const {
+  using namespace profiles;
+  Package package(path);
+  const auto manifest = package.Read(package.root.Get(), "manifest.json",
+                                     Sha(bindings, "manifest_sha256"));
+  const auto& registry = Member(manifest, "recovery_profiles");
+  const auto& identity = Member(registry, "identity");
+  const auto& files = Member(manifest, "files");
+  const auto& tls = Member(manifest, "tls_configuration");
+  const auto policy = package.GatewayPolicy(Sha(files, "gateway-policy.json"));
+  const auto& settings = primary.backend_;
+  Check(settings.engine == path + "/engine/q4t" &&
+            Sha(bindings, "registry_sha256") == Digest(Canonical(registry)) &&
+            Sha(identity, "binary_sha256") == settings.engine_hash &&
+            Sha(files, "bin/q4t-ingress") == Sha(bindings, "ingress_sha256") &&
+            Integer(policy, "upstream_port") == settings.port &&
+            Integer(policy, "upstream_operations_port") == settings.operations &&
+            Flag(manifest, "tls") == !tls.IsNull() &&
+            Flag(manifest, "quota_enforced"),
+        "gateway and model inputs differ");
+  auto backend = primary.policy_;
+  backend.object.emplace_back("gateway_token", String(std::string(64, '0')));
+  package.Finish(path);
+  return Object({
+      {"version", Unsigned(4)},
+      {"native_ingress", String(path + "/bin/q4t-ingress")},
+      {"native_ingress_sha256", Member(files, "bin/q4t-ingress")},
+      {"binary_sha256", String(settings.engine_hash)},
+      {"protocol_sha256", Member(identity, "protocol_sha256")},
+      {"policy", policy},
+      {"backend_policy", std::move(backend)},
+      {"tls", tls},
+      {"capacity_profile", Member(Member(registry, "profiles"), "primary")},
+      {"recovery_profiles", registry}});
 }
 
 Json VerifyProfiles(const std::string& path, const std::string& expected,

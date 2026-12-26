@@ -9,10 +9,13 @@
 
 namespace q4t::service::native::managed {
 struct Launch {
+  uint64_t generation = 0;
   std::vector<std::string> args;
   std::string policy, capacity;
   managed_limits::Migration migration;
 };
+
+void CheckArguments(const gateway::Plan& plan, const Launch& launch);
 
 class Session {
  public:

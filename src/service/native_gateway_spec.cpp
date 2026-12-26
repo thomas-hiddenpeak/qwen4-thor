@@ -102,26 +102,28 @@ void Pair(const Json& input, Plan& plan) {
 }
 }  // namespace
 
-Plan ReadPlan(const std::string& file, const std::string& digest,
-              const std::string& service, ProcessIdentity self,
-              uint64_t generation) {
-  Plan plan;
-  const auto path = std::filesystem::path(file);
-  Check(AccessUuid(service) && generation && self.pid > 1 && self.start_ticks &&
-            path.filename() == "gateway.json" && AccessHash(digest),
-        kInvalid);
-  plan.directory = path.parent_path().string();
-  plan.run = recovery::StateRoot(plan.directory);
-  OwnedFd fd(openat(plan.run.Get(), "gateway.json",
+std::string ReadInput(int run, const std::string& digest) {
+  OwnedFd fd(openat(run, "gateway.json",
                     O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
-  struct stat st {};
-  Check(file == plan.directory + "/gateway.json" && fd.Get() >= 0 &&
-            fstat(fd.Get(), &st) == 0 && S_ISREG(st.st_mode) &&
-            st.st_nlink == 1 && st.st_uid == geteuid() &&
+  struct stat st {}, current {};
+  Check(AccessHash(digest) && fd.Get() >= 0 && !fstat(fd.Get(), &st) &&
+            S_ISREG(st.st_mode) && st.st_nlink == 1 && st.st_uid == geteuid() &&
             (st.st_mode & 07777) == 0600,
         kInvalid);
   std::string raw;
   profiles::VerifyFile(fd.Get(), st, digest, 1024 * 1024, &raw);
+  Check(!fstatat(run, "gateway.json", &current, AT_SYMLINK_NOFOLLOW) &&
+            profiles::SameFile(st, current),
+        kInvalid);
+  return raw;
+}
+
+namespace {
+Plan Decode(Plan plan, const std::string& raw, const std::string& service,
+            ProcessIdentity self, uint64_t generation) {
+  Check(AccessUuid(service) && generation && self.pid > 1 && self.start_ticks &&
+            raw.size() <= 1024 * 1024,
+        kInvalid);
   Json input;
   const io::JsonParseLimits limits{.max_depth = 40,
                                    .max_values = 65536,
@@ -146,6 +148,7 @@ Plan ReadPlan(const std::string& file, const std::string& digest,
   plan.service = service;
   plan.state = Text(access, "state_directory");
   plan.root = recovery::StateRoot(plan.state);
+  struct stat st {};
   Check(fstat(plan.root.Get(), &st) == 0 &&
             Canonical(identity) == "[" + std::to_string(st.st_dev) + "," +
                                        std::to_string(st.st_ino) + "]",
@@ -194,5 +197,26 @@ Plan ReadPlan(const std::string& file, const std::string& digest,
         kInvalid);
   plan.executable = OpenIngressExecutable(entry);
   return plan;
+}
+}  // namespace
+
+Plan CompilePlan(const std::string& directory, const std::string& raw,
+                 const std::string& service, ProcessIdentity self,
+                 uint64_t generation) {
+  Plan plan;
+  plan.directory = directory;
+  plan.run = recovery::StateRoot(directory);
+  return Decode(std::move(plan), raw, service, self, generation);
+}
+
+Plan ReadPlan(const std::string& file, const std::string& digest,
+              const std::string& service, ProcessIdentity self,
+              uint64_t generation) {
+  Plan plan;
+  plan.directory = std::filesystem::path(file).parent_path().string();
+  Check(file == plan.directory + "/gateway.json", kInvalid);
+  plan.run = recovery::StateRoot(plan.directory);
+  const auto raw = ReadInput(plan.run.Get(), digest);
+  return Decode(std::move(plan), raw, service, self, generation);
 }
 }  // namespace q4t::service::native::gateway

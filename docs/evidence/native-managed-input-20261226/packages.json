@@ -1,0 +1,44 @@
+{
+  "primary": {
+    "manifest": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "cases": [
+      "valid",
+      "repeat",
+      "occupied",
+      "symlink",
+      "private-root",
+      "wrong-run",
+      "wrong-state",
+      "wrong-service",
+      "wrong-digest",
+      "alter-file",
+      "stale-input",
+      "bad-pin",
+      "bad-model",
+      "model-symlink",
+      "model-collision",
+      "replace-state",
+      "replace-run",
+      "policy-digest",
+      "public-policy",
+      "wrong-upstream",
+      "missing-quota",
+      "tls-flag",
+      "tls-path",
+      "tls-ca",
+      "tls"
+    ]
+  },
+  "fallback": {
+    "manifest": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+    "cases": [
+      "valid"
+    ]
+  },
+  "retained": {
+    "manifest": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+    "cases": [
+      "valid"
+    ]
+  }
+}

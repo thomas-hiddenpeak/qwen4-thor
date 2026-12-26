@@ -1,0 +1,79 @@
+{
+  "revision": 796,
+  "files": 42,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "access": {
+    "configured": true,
+    "revision": 0,
+    "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+    "clients": 2,
+    "active_keys": 2,
+    "revoked_clients": 0,
+    "history_keys": 2,
+    "credential_values_redacted": true,
+    "format": "q4t-managed-access-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "db3093cd086e1d34d526c77e4dc5f7b176a9513041cc023fa6bc79468b617dd5",
+    "q4t-guardian": "f572518cb2e974fd8ee7ebb59cde5a817ed1bd1855111df157530c854183c223",
+    "q4t-ingress": "6ce708d56ffebb73c057dad09df03b37333ca9bb4cb0be259ded7848fd562e74",
+    "q4t-resource-control": "dde7bbace2eff4be944c8f4e16de366a03571956787fb955721248a4962d992f",
+    "q4t-resource-enter": "8941bf5838a57cba957ed19f00ac22bc9bac2c1d44fb8390aac63a83ae2bb966"
+  },
+  "fixture": "f9f310ef711798e24b8899fe9c61835fe642a9867af9e9220cfdb45a0138fdb9",
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "model_starts": 0,
+  "registration_changed": false,
+  "actor": {
+    "actors": 25,
+    "gateways": 9,
+    "groups": 8,
+    "http": 73,
+    "models": 10,
+    "rejected": 16
+  },
+  "adapter": "11f7ffd97dd89b272341d4579286d6c17a60e48e7586b01ee2bd3c4203dbcea5",
+  "original_commands": "6eea81b8ecfa45d02db13c16b2eae655defa84d07206c85e038b570aebb24d28",
+  "original_gateway": true,
+  "launch_cases": 27,
+  "project_disk": [
+    "primary",
+    "fallback",
+    "retained"
+  ],
+  "initial_failures": [
+    "anonymous file publication without privileges",
+    "stat scope during reader extraction"
+  ]
+}

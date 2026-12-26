@@ -80,6 +80,7 @@ int SessionChild(int argc, char** argv) {
     raw += '\n';
     settings.policy_sha256 = Digest(raw);
     managed::Launch request;
+    request.generation = session.Generation();
     request.args = ModelArguments(settings);
     request.capacity = plan.primary_sha;
     request.policy = raw;
@@ -87,10 +88,12 @@ int SessionChild(int argc, char** argv) {
           "deferred grant");
     if (mode == "normal" || mode == "pending") {
       // Inconsistent inputs must not spend a grant or start the model.
-      for (auto fault :
-           {"--host", "--port", "--max-len", "capacity", "policy"}) {
+      for (auto fault : {"--host", "--port", "--max-len", "capacity", "policy",
+                         "generation"}) {
         auto wrong = request;
-        if (std::string_view(fault) == "capacity")
+        if (std::string_view(fault) == "generation")
+          ++wrong.generation;
+        else if (std::string_view(fault) == "capacity")
           wrong.capacity = plan.light_sha;
         else if (std::string_view(fault) == "policy")
           wrong.policy += " ";
