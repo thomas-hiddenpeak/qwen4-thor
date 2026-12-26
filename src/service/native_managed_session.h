@@ -12,6 +12,7 @@
 namespace q4t::service::native::managed {
 struct Launch {
   FaultKeys faults;
+  ProbeImage probe;
   uint64_t generation = 0;
   std::vector<std::string> args;
   std::string policy, capacity;
@@ -26,6 +27,8 @@ enum class FaultResult {
   kNone,
   kRecorded,
   kRequiresProbe,
+  kProbePassed,
+  kProbeFailed,
   kQuarantined,
   kUnconfirmed
 };
@@ -42,6 +45,9 @@ class Session {
   // authorization consumes no grant. Once granted, a deferred memory check
   // retains that same ticket. Never retry an ambiguous transaction.
   bool Authorize(const Guard& preflight);
+  // One attempt for a retired CUDA fault only. Success enables another
+  // authorization request, never a model launch or a cooldown override.
+  bool Probe(const Guard& preflight);
   bool Granted() const;
   bool Uses(const gateway::Plan& plan) const { return &plan == &plan_; }
   uint64_t Generation() const { return generation_; }
@@ -91,6 +97,7 @@ class Session {
   generation::Activation activation_;
   CoreMonitor health_;
   FaultKeys faults_;
+  ProbeImage probe_;
   FaultResult fault_ = FaultResult::kNone;
   bool withdrawn_ = false;
   Guard stopping_;

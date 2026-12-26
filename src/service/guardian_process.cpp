@@ -203,7 +203,9 @@ Status EnableSubreaper() {
 Status SpawnProcess(const std::vector<std::string>& argv,
                     const std::vector<std::string>& env,
                     const std::vector<int>& pass_fds, ChildProcess* child,
-                    bool subreaper) {
+                    bool subreaper, int output_fd) {
+  if (output_fd != -1 && (output_fd < 3 || fcntl(output_fd, F_GETFD) < 0))
+    return Status::Fail("invalid child output");
   if (!ValidExec(argv, env) || child == nullptr || pass_fds.size() > 16) {
     return Status::Fail("invalid bounded spawn specification");
   }
@@ -268,6 +270,8 @@ Status SpawnProcess(const std::vector<std::string>& argv,
     for (int fd : pass_fds) {
       if (fcntl(fd, F_SETFD, 0) != 0) ChildError(error_fd);
     }
+    if (output_fd >= 0 && dup2(output_fd, STDOUT_FILENO) < 0)
+      ChildError(error_fd);
     if (!CloseExcept(keep)) ChildError(error_fd);
     execve(args[0], args.data(), environment.data());
     ChildError(error_fd);

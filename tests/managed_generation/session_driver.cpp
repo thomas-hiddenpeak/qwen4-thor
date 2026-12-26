@@ -30,6 +30,7 @@ int SessionChild(int argc, char** argv) {
   const auto plan = gateway::ReadPlan(
       argv[2], argv[3], getenv("Q4T_SERVICE_ID"), self.identity, 1);
   const std::string mode = argv[6];
+  const bool probe = mode.starts_with("device-");
   const auto root = fs::path(plan.directory);
   const auto mark = [&](const std::string& name) {
     std::ofstream(root / name) << "observed\n";
@@ -55,6 +56,30 @@ int SessionChild(int argc, char** argv) {
     return stopped != 0;
   });
   active = &session;
+  if (mode == "device-replace" &&
+      std::string(getenv("Q4T_CONTROLLER_GENERATION")) == "2") {
+    // Try from a fresh controller, after the previous model cooldown, with
+    // no in-memory fault or previous probe result in this Session.
+    const auto end = Now() + 6'000'000'000;
+    while (!stopped && Now() < end) {
+      session.Heartbeat();
+      usleep(20000);
+    }
+    for (int n = 0; n < 3; ++n)
+      Check(!session.Authorize([] { return true; }) && !session.Granted(),
+            "new controller bypassed probe");
+    mark("blocked");
+    while (!stopped) {
+      session.Heartbeat();
+      usleep(10000);
+    }
+    return 0;
+  }
+  if (probe) {
+    bool attempted = false;
+    Check(!session.Probe([&] { return attempted = true; }) && !attempted,
+          "probe without retired generation");
+  }
   Check(!session.Authorize([] { return false; }), "no preflight");
   int count = 0;
   for (int round = 1; round <= 2; ++round) {
@@ -91,6 +116,11 @@ int SessionChild(int argc, char** argv) {
     raw += '\n';
     settings.policy_sha256 = Digest(raw);
     managed::Launch request;
+    request.probe = {(root / "bin/q4t-cuda-probe").string(), Digest("unused")};
+    if (probe) {
+      std::ifstream pin(root / "device-sha256");
+      Check(bool(pin >> request.probe.sha256), "fixture probe digest");
+    }
     request.faults =
         managed::FaultKeys::From(plan.engine, w::Object({}), w::Object({}));
     request.generation = session.Generation();
@@ -170,7 +200,8 @@ int SessionChild(int argc, char** argv) {
         while (!stopped && Now() < end) usleep(1000);
         Check(stopped, "missing durable stop");
       }
-      if ((mode == "observe" || history) && session.Health() != prior) {
+      if ((mode == "observe" || history || (probe && round == 1)) &&
+          session.Health() != prior) {
         prior = session.Health();
         const char* name = nullptr;
         switch (prior) {
@@ -222,8 +253,60 @@ int SessionChild(int argc, char** argv) {
     Check(session.Drain(Now() + 4'000'000'000), "failed usage seal");
     mark("sealed-" + index);
     if (stopped) return 0;
+    if (probe)
+      Check(!session.Probe([] { return true; }), "probe before retirement");
     session.Retire();
     mark("retired-" + index);
+    if (probe && round == 1) {
+      using managed::FaultResult;
+      Check(session.Fault() == FaultResult::kRequiresProbe &&
+                !session.Authorize([] { return true; }) &&
+                !session.Probe([] { return false; }),
+            "missing mandatory preflight");
+      int calls = 0;
+      const bool passed = session.Probe([&] {
+        ++calls;
+        if (mode == "device-mutated" && calls == 2)
+          fs::rename(root / "alternate", request.probe.path);
+        return !(mode == "device-defer" && calls == 2) &&
+               !(mode == "device-post" && calls == 3);
+      });
+      if (stopped) {
+        Check(!passed, "stopped probe");
+        return 0;
+      }
+      if (mode == "device-replace") {
+        Check(passed && !session.Granted(), "probe before controller loss");
+        mark("lost");
+        _exit(7);
+      }
+      const bool success = mode == "device-real" || mode == "device-ok";
+      const bool quarantined = mode == "device-ecc" ||
+                               mode == "device-identity" ||
+                               mode == "device-mutated";
+      Check(passed == success && !session.Probe([] { return true; }) &&
+                session.Fault() == (success       ? FaultResult::kProbePassed
+                                    : quarantined ? FaultResult::kQuarantined
+                                                  : FaultResult::kProbeFailed),
+            "inconsistent one-shot probe outcome");
+      bool empty = false;
+      Check(NoChildren(&empty).ok() && empty && !session.Granted(),
+            "probe left a child or grant");
+      if (success) {
+        Check(calls == 3 && !session.Authorize([] { return false; }),
+              "probe bypassed preflight");
+        fs::remove(root / "health-mode");
+        mark("passed");
+        continue;
+      }
+      Check(!session.Authorize([] { return true; }), "unusable device");
+      mark("blocked");
+      while (!stopped) {
+        session.Heartbeat();
+        usleep(10000);
+      }
+      return 0;
+    }
     if (session.Fault() == managed::FaultResult::kQuarantined ||
         session.Fault() == managed::FaultResult::kRequiresProbe) {
       bool called = false;

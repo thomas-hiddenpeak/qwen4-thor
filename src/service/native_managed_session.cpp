@@ -50,7 +50,12 @@ void CheckArguments(const gateway::Plan& plan, const Launch& launch) {
   const auto& args = launch.args;
   Check(launch.faults.engine == plan.engine && AccessHash(launch.faults.ple) &&
             AccessHash(launch.faults.cuda) &&
-            launch.faults.ple != launch.faults.cuda,
+            launch.faults.ple != launch.faults.cuda &&
+            AccessHash(launch.probe.sha256) &&
+            launch.probe.path.starts_with('/') &&
+            launch.probe.path.ends_with("/bin/q4t-cuda-probe") &&
+            launch.probe.path.size() <= 4096 &&
+            !launch.probe.path.contains('\0'),
         kBad);
   Check((launch.capacity == plan.primary_sha ||
          launch.capacity == plan.light_sha) &&
@@ -209,11 +214,16 @@ Json Session::Transaction(const char* name, Json args, bool may_decline) {
         return {};
       }
       Check(may_decline, kBad);
-      Check((std::string_view(name) == "authorize" &&
-             (why == "gateway_unavailable" ||
-              why == "replacement_preflight_incomplete")) ||
-                (std::string_view(name) == "ready" && why == "quota_window"),
-            kBad);
+      const std::string_view operation(name);
+      Check(
+          ((operation == "authorize" || operation == "authorize_after_probe") &&
+           (why == "gateway_unavailable" || why == "probe_required" ||
+            why == "replacement_preflight_incomplete")) ||
+              (operation == "probe" &&
+               (why == "replacement_preflight_incomplete" ||
+                why == "probe_not_authorized" || why == "recovery_frozen")) ||
+              (std::string_view(name) == "ready" && why == "quota_window"),
+          kBad);
       return {};
     }
     return result;
@@ -232,7 +242,9 @@ bool Session::Authorize(const Guard& preflight) {
   Heartbeat();
   // A generic preflight cannot substitute for an independently authorized
   // CUDA probe, lift quarantine or resolve an uncertain fault transaction.
-  if (fault_ != FaultResult::kNone && fault_ != FaultResult::kRecorded)
+  const bool probed = fault_ == FaultResult::kProbePassed;
+  if (fault_ != FaultResult::kNone && fault_ != FaultResult::kRecorded &&
+      !probed)
     return false;
   if (!preflight()) return false;
   VerifyLease();
@@ -241,8 +253,9 @@ bool Session::Authorize(const Guard& preflight) {
                              {"identity_valid", Boolean(true)},
                              {"lease_continuous", Boolean(true)},
                              {"device_usable", Boolean(true)}});
-  const auto result = Transaction(
-      "authorize", Object({{"role", String("model")}, {"proof", proof}}), true);
+  const auto result =
+      Transaction(probed ? "authorize_after_probe" : "authorize",
+                  Object({{"role", String("model")}, {"proof", proof}}), true);
   if (result.IsNull()) return false;
   state_ = State::kFailed;
   if (!Flag(result, "allowed")) {
@@ -286,6 +299,7 @@ bool Session::Start(const Launch& launch, const Guard& preflight) {
   if (!Flag(sample, "allowed") || Now() - now >= kSecond) return false;
   policy_ = launch.policy;
   faults_ = launch.faults;
+  probe_ = launch.probe;
   fault_ = FaultResult::kNone;
   capacity_ = launch.capacity;
   migration_ = launch.migration;
@@ -423,9 +437,14 @@ void Session::Tick() {
   }
   const bool admitted = health_.Open();
   health_.Step(child_.identity, plan_.entry.config.operations);
-  if (admitted != health_.Open())
-    Event("admission", Object({{"model_generation", Unsigned(generation_)},
-                               {"opened", Boolean(health_.Open())}}));
+  const bool cuda =
+      Health() == CoreStatus::kCudaContext && fault_ == FaultResult::kNone;
+  if (admitted != health_.Open() || cuda) {
+    auto update = Object({{"model_generation", Unsigned(generation_)},
+                          {"opened", Boolean(health_.Open())}});
+    if (cuda) update.object.emplace_back("cuda_context", Boolean(true));
+    Event("admission", std::move(update));
+  }
   RecordFault();
 }
 

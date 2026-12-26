@@ -93,15 +93,16 @@ HEALTH = ('observe', 'ple', 'cuda', 'probe-stop')
 BUDGETS = ('repeat-ple', 'probe-required', 'fault-stop', 'reply-stop', *HISTORY)
 
 
-def launch(c, engine, header, model, mode, cleanup):
+def launch(c, engine, header, model, mode, cleanup, *, device=False):
     digest = setup(c, engine, header, mode)
     with contextlib.ExitStack() as stack:
         instance = stack.enter_context(lock(c.root / 'guardian.lock')).fileno()
-        if header:
+        if header or device:
             lease = ROOT / '.q4t-work/gpu-exclusive.lock'
             fd = int(os.environ['Q4T_MANAGED_LEASE_FD'])
             assert os.path.samefile(f'/proc/self/fd/{fd}', lease)
-            assert mode in ('normal', 'stop-tick', 'observe')
+            assert (mode == 'device-real' if device else
+                    mode in ('normal', 'stop-tick', 'observe'))
         else:
             lease = c.root / 'cpu.lock'
             fd = stack.enter_context(lock(lease)).fileno()
@@ -109,7 +110,7 @@ def launch(c, engine, header, model, mode, cleanup):
         role_mode = mode if mode in RACES or mode == 'normal' else 'pending'
         if mode in HEALTH or mode in BUDGETS:
             role_mode = 'observe'
-        if mode in ('fault-stop', 'reply-stop') or mode in HISTORY:
+        if mode in ('fault-stop', 'reply-stop') or mode in HISTORY or mode.startswith('device-'):
             role_mode = mode
         args = [c.binary, '--session-root', c.file, digest, c.id, lease, str(fd),
                 str(instance), engine, model or c.run, 'gpu' if header and mode == 'normal' else role_mode]

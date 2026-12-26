@@ -136,6 +136,7 @@ Launch Inputs::Model(uint64_t generation, const std::string& capacity,
   const auto token = Credential();
   Launch result;
   result.faults = model.faults_;
+  result.probe = profiles_.probe_;
   result.generation = generation;
   result.policy = model.PolicyBytes(token);
   result.capacity = capacity;

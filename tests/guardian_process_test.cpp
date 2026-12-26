@@ -82,6 +82,10 @@ int Fixture(int argc, char** argv) {
     for (;;) pause();
   }
   if (mode == "--exit") return std::atoi(argv[2]);
+  if (mode == "--stdout" && argc == 3) {
+    if (fcntl(std::atoi(argv[2]), F_GETFD) >= 0) return 1;
+    return write(STDOUT_FILENO, "probe", 5) == 5 ? 0 : 1;
+  }
   if (mode == "--subreaper") {
     int enabled = 0;
     return prctl(PR_GET_CHILD_SUBREAPER, &enabled, 0, 0, 0) == 0 && enabled == 1
@@ -219,6 +223,27 @@ Q4T_TEST(guardian_child_has_only_explicit_inherited_descriptors) {
   Q4T_CHECK(Wait(child, 0));
   Q4T_CHECK(fcntl(keep.Get(), F_GETFD) & FD_CLOEXEC);
   Q4T_CHECK(fcntl(secret.Get(), F_GETFD) >= 0);
+  return true;
+}
+
+Q4T_TEST(guardian_child_stdout_does_not_leak_the_writer) {
+  Cleanup cleanup;
+  int fds[2];
+  Q4T_CHECK(pipe2(fds, O_CLOEXEC | O_NONBLOCK) == 0);
+  s::OwnedFd input(fds[0]), output(fds[1]);
+  s::ChildProcess child;
+  Q4T_CHECK(!s::SpawnProcess({executable}, {}, {}, &child, false, 1).ok());
+  Q4T_CHECK(
+      s::SpawnProcess({executable, "--stdout", std::to_string(output.Get())},
+                      {}, {}, &child, false, output.Get())
+          .ok());
+  Q4T_CHECK(Wait(child, 0));
+  Q4T_CHECK(fcntl(output.Get(), F_GETFD) == FD_CLOEXEC);
+  output.Reset();
+  char buffer[6]{};
+  Q4T_CHECK(read(input.Get(), buffer, sizeof(buffer)) == 5);
+  Q4T_CHECK(std::string(buffer) == "probe");
+  Q4T_CHECK(read(input.Get(), buffer, sizeof(buffer)) == 0);
   return true;
 }
 
