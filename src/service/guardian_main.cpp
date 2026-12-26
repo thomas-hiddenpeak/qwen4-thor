@@ -1035,8 +1035,20 @@ class Guardian {
   }
   void RequestStop(int64_t now) {
     if (stopping_) return;
+    // A managed fault closes business readiness before the operator stops.
+    // A live, previously committed generation can still seal its own usage.
+    // Keep the original bounded grace, including all recovery exclusions.
+    bool can_seal = model_ready_;
+#ifdef Q4T_NATIVE_SERVICE
+    if (config_.domain == s::JournalDomain::kManagedCore &&
+        managed_fault_ && model_ready_committed_ && model_registered_ &&
+        model_.pidfd.Get() >= 0) {
+      bool exited = true;
+      can_seal = s::ProcessExited(model_.pidfd.Get(), &exited).ok() && !exited;
+    }
+#endif
     stop_handoff_ = config_.usage_handoff && controller_ready_ &&
-                    model_ready_ && !recovering_ && !quarantined_;
+                    can_seal && !recovering_ && !quarantined_;
     stopping_ = true;
     if (versions_) versions_->Stop(now);
     // A previously stopped snapshot is not proof of the current stop: an
@@ -1326,8 +1338,16 @@ class Guardian {
           model_request_ =
               ModelRequest{controller_event_, Text(request, "operation"),
                            *request.Find("args")};
+#ifdef Q4T_MANAGED_SESSION_FIXTURE
+          const bool race = model_request_->operation == "fault" &&
+                            config_.controller.back() == "reply-stop";
+          if (race) RequestStop(now);
+#endif
           if (stopping_ || version_draining_)
             ReplyModel(false, "operator_stop");
+#ifdef Q4T_MANAGED_SESSION_FIXTURE
+          if (race) WaitForWithdrawal(config_);
+#endif
         }
         heartbeat_at_ = now;
       } catch (const std::exception&) {
@@ -1575,6 +1595,9 @@ class Guardian {
                   fingerprint.find_first_not_of("0123456789abcdef") ==
                       std::string::npos,
               "invalid fault fingerprint");
+#ifdef Q4T_NATIVE_SERVICE
+      managed_fault_ = !args.GetBool("unknown");
+#endif
       model_ready_ = false;
     } else if (operation == "quarantine") {
       Require(w::HasKeys(args, {"reason"}), "invalid quarantine request");
@@ -1726,8 +1749,14 @@ class Guardian {
                      Integer(model_request_->args, "startup_floor_mib"));
       RetireModel();
     }
+    // A full v28 fault history persists quarantine without appending a
+    // failure. Its denial carries a reason instead of a quarantine field.
+    const bool full_history = operation == "fault" &&
+                              w::HasKeys(reply.result, {"allowed", "reason"}) &&
+                              !reply.result.GetBool("allowed", true) &&
+                              reply.result.GetString("reason") == "quarantined";
     if (const auto* quarantine = reply.result.Find("quarantine");
-        quarantine && !quarantine->IsNull()) {
+        full_history || (quarantine && !quarantine->IsNull())) {
       quarantined_ = true;
       Freeze("persistent model quarantine");
       model_ready_ = false;
@@ -1757,6 +1786,9 @@ class Guardian {
     model_registered_ = false;
     model_ready_ = false;
     model_ready_committed_ = false;
+#ifdef Q4T_NATIVE_SERVICE
+    managed_fault_ = false;
+#endif
     model_admission_open_ = false;
     model_exit_signal_ = 0;
   }
@@ -2345,6 +2377,9 @@ class Guardian {
   bool model_registered_ = false, model_ready_ = false, quarantined_ = false;
   bool model_admission_open_ = false;
   bool model_ready_committed_ = false, cold_unreconciled_ = false;
+#ifdef Q4T_NATIVE_SERVICE
+  bool managed_fault_ = false;
+#endif
   bool startup_ready_sent_ = false, detached_ = false;
   int64_t startup_deadline_ = 0;
   s::OwnedFd bootstrap_;

@@ -751,6 +751,11 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
     backend.models = models;
     const auto& capacity = Member(capacities, role);
     backend.capacity = ModelCapacity(capacity);
+    auto active = settings;
+    Remove(active, "profile");
+    active.object.emplace_back("profile", capacity);
+    plan.faults_ = managed::FaultKeys::From(
+        backend.engine_hash, Member(manifest, "model_assets"), active);
     plan.legacy_ = {settings.Has("model_names"),
                     capacity.Has("cuda_allocation_limit_mib"),
                     capacity.Has("cuda_async_pool_limit_mib")};

@@ -7,9 +7,11 @@
 
 #include "native_generation.h"
 #include "native_managed_health.h"
+#include "native_managed_model.h"
 
 namespace q4t::service::native::managed {
 struct Launch {
+  FaultKeys faults;
   uint64_t generation = 0;
   std::vector<std::string> args;
   std::string policy, capacity;
@@ -17,6 +19,16 @@ struct Launch {
 };
 
 void CheckArguments(const gateway::Plan& plan, const Launch& launch);
+
+// A recorded fault does not confer a grant. The journal owns cooldown,
+// duplicate protection and persistent quarantine.
+enum class FaultResult {
+  kNone,
+  kRecorded,
+  kRequiresProbe,
+  kQuarantined,
+  kUnconfirmed
+};
 
 class Session {
  public:
@@ -44,6 +56,7 @@ class Session {
   bool Committed() const { return state_ == State::kServing; }
   bool Ready() const;
   CoreStatus Health() const { return health_.Status(); }
+  FaultResult Fault() const { return fault_; }
   bool Checked() const { return activation_.Checked(); }
   generation::Receipt Result() const { return activation_.CheckResult(); }
   bool Exited() const;
@@ -66,15 +79,20 @@ class Session {
     kDrained,
     kFailed
   };
+  bool Stopping() const { return withdrawn_ || stopping_(); }
   bool Running(bool allow_drain) const;
   void AssertLive() const { Running(false); }
   uint64_t Event(const char* name, Json value = {});
   Json Transaction(const char* name, Json fields, bool may_decline = false);
   void Commit();
+  void RecordFault();
   void VerifyLease() const;
   const gateway::Plan& plan_;
   generation::Activation activation_;
   CoreMonitor health_;
+  FaultKeys faults_;
+  FaultResult fault_ = FaultResult::kNone;
+  bool withdrawn_ = false;
   Guard stopping_;
   ProcessIdentity parent_;
   int channel_ = -1, lease_ = -1;

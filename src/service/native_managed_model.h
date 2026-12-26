@@ -8,7 +8,13 @@
 namespace q4t::service::native {
 namespace managed {
 class Inputs;
-}
+// v28 hashes the engine settings after selecting the runtime profile.
+struct FaultKeys {
+  std::string engine, ple, cuda;
+  static FaultKeys From(const std::string& binary, const Json& assets,
+                        const Json& settings);
+};
+}  // namespace managed
 class ManagedModel {
  public:
   // Only the per-generation credential may replace the sealed identity.
@@ -20,11 +26,13 @@ class ManagedModel {
 
  private:
   friend struct ManagedProfiles;
+  friend class managed::Inputs;
   ManagedModel() = default;
   std::vector<std::string> Compile(const std::string& state,
                                    const std::string& client_policy,
                                    const std::string& digest) const;
   Json policy_;
+  managed::FaultKeys faults_;
   std::string original_token_hash_;
   ManagedV28 legacy_{};
   Settings backend_;

@@ -1,0 +1,75 @@
+{
+  "revision": 796,
+  "files": 42,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "access": {
+    "configured": true,
+    "revision": 0,
+    "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+    "clients": 2,
+    "active_keys": 2,
+    "revoked_clients": 0,
+    "history_keys": 2,
+    "credential_values_redacted": true,
+    "format": "q4t-managed-access-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t": "1efd782dfe0d052cf3ba635ee7bf7bcaa0d7c767144dbe8b6ac07c6db5e7b42f",
+    "q4t-guardian": "f3a792dca99be2bb13766a67f7c37edfe993025f15b51009c0a8706eec91e21a",
+    "q4t-ingress": "87625cd54f52927ab32db23dd9db26676be8b4591bb0adaf242f7f822e9b52b0",
+    "q4t-resource-control": "4025aab88e554711c344ca7dcf4ad5ad7aff24162ee8209ff59b00fb0a69abee",
+    "q4t-resource-enter": "a29c369ec9a1f04599d95d07a2863b2d33fa5fa8ad78ee08f5a52a70830500bd"
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "model_starts": 0,
+  "registration_changed": false,
+  "incident_hashes": 12,
+  "prior_stop_race": "95826319cadddfd2b1163c640d8717bc4b19ff525ddebdc432e8b26436bb7002",
+  "launch_cases": 27,
+  "prior_missed_seal": "ple",
+  "prior_guardian": "10f2861241b5c3b78a8eefdeb9eaa7a7bde81fb03a4c69f37c6c092ef5aeff1a",
+  "original": {
+    "apply": 7,
+    "close": 12,
+    "inspect": 5,
+    "open": 13,
+    "reference_scenarios": 25,
+    "rejected": 167,
+    "transition": 339,
+    "validate": 1,
+    "worker": 2
+  },
+  "input_adapter": "abfb3eb5da2937238e42a7e8e628ef47166a42888a2e17f49e1cd13bc328f54e",
+  "ledger_adapter": "9ccad1b33d9f419f9baaf9fc48d2262097dce0799b81bead80ad087110ddf7d6"
+}

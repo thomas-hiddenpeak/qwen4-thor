@@ -37,7 +37,13 @@ int SessionChild(int argc, char** argv) {
   // The caller arranges GPU exclusion around the whole real-model run.
   // CPU runs use a disposable lease and the compiled CPU peer.
   int pause_at = 0;
+  managed::Session* active = nullptr;
+  int reporting = 0;
   managed::Session session(plan, [&] {
+    if (mode == "fault-stop" && active &&
+        active->Fault() == managed::FaultResult::kUnconfirmed &&
+        ++reporting == 2)
+      pause_at = 1;
     // The external observer requests a real durable stop after the
     // serving loop's guard, in a selected call to the signal reader.
     if (pause_at && --pause_at == 0) {
@@ -48,6 +54,7 @@ int SessionChild(int argc, char** argv) {
     }
     return stopped != 0;
   });
+  active = &session;
   Check(!session.Authorize([] { return false; }), "no preflight");
   int count = 0;
   for (int round = 1; round <= 2; ++round) {
@@ -64,7 +71,11 @@ int SessionChild(int argc, char** argv) {
       Check(Now() - start < 30'000'000'000, "authorization timeout");
       if (!session.Authorize([] { return true; })) usleep(100000);
     }
-    Check(session.Generation() == uint64_t(round), "generation budget");
+    const int history = mode == "unknown-history" ? 2
+                        : mode == "full-history"  ? 16
+                                                  : 0;
+    Check(session.Generation() == uint64_t(round + history),
+          "generation budget");
     const auto index = std::to_string(session.Generation());
     Settings settings;
     settings.id = plan.service;
@@ -80,6 +91,8 @@ int SessionChild(int argc, char** argv) {
     raw += '\n';
     settings.policy_sha256 = Digest(raw);
     managed::Launch request;
+    request.faults =
+        managed::FaultKeys::From(plan.engine, w::Object({}), w::Object({}));
     request.generation = session.Generation();
     request.args = ModelArguments(settings);
     request.capacity = plan.primary_sha;
@@ -89,10 +102,14 @@ int SessionChild(int argc, char** argv) {
     if (mode == "normal" || mode == "pending") {
       // Inconsistent inputs must not spend a grant or start the model.
       for (auto fault : {"--host", "--port", "--max-len", "capacity", "policy",
-                         "generation"}) {
+                         "generation", "wrong-engine", "same-key"}) {
         auto wrong = request;
         if (std::string_view(fault) == "generation")
           ++wrong.generation;
+        else if (std::string_view(fault) == "wrong-engine")
+          wrong.faults.engine = Digest("another binary");
+        else if (std::string_view(fault) == "same-key")
+          wrong.faults.ple = wrong.faults.cuda;
         else if (std::string_view(fault) == "capacity")
           wrong.capacity = plan.light_sha;
         else if (std::string_view(fault) == "policy")
@@ -139,7 +156,21 @@ int SessionChild(int argc, char** argv) {
     int changes = 0;
     while (!stopped && !(round == 1 && fs::exists(root / "replace"))) {
       session.Tick();
-      if (mode == "observe" && session.Health() != prior) {
+      if (mode == "reply-stop" &&
+          session.Fault() == managed::FaultResult::kUnconfirmed) {
+        Check(!stopped && session.Committed() && !session.Ready() &&
+                  session.Health() == managed::CoreStatus::kPleUnavailable,
+              "withdrawal must precede the stop signal");
+        session.Tick();
+        Check(!session.Ready() && session.Committed() &&
+                  session.Fault() == managed::FaultResult::kUnconfirmed,
+              "withdrawal must stay closed");
+        mark("withdrawn");
+        const auto end = Now() + 4'000'000'000;
+        while (!stopped && Now() < end) usleep(1000);
+        Check(stopped, "missing durable stop");
+      }
+      if ((mode == "observe" || history) && session.Health() != prior) {
         prior = session.Health();
         const char* name = nullptr;
         switch (prior) {
@@ -162,7 +193,18 @@ int SessionChild(int argc, char** argv) {
             break;
         }
         Check(name && session.Committed(), "fixture health");
+        if (prior == managed::CoreStatus::kPleUnavailable)
+          Check(session.Fault() == managed::FaultResult::kRecorded ||
+                    session.Fault() == managed::FaultResult::kQuarantined,
+                "PLE receipt");
+        else if (prior == managed::CoreStatus::kCudaContext)
+          Check(session.Fault() == managed::FaultResult::kRequiresProbe,
+                "CUDA receipt");
+        else
+          Check(session.Fault() == managed::FaultResult::kNone,
+                "unexpected incident");
         mark("probe-" + std::to_string(++changes) + "-" + name);
+        if (session.Fault() == managed::FaultResult::kQuarantined) break;
       }
       usleep(10000);
     }
@@ -171,6 +213,10 @@ int SessionChild(int argc, char** argv) {
       session.Tick();
     }
     if (mode == "stop-close") pause_at = 2;
+    if (mode == "fault-stop")
+      Check(stopped && reporting >= 2 &&
+                session.Fault() == managed::FaultResult::kUnconfirmed,
+            "expected a withdrawn fault reply");
     session.CloseAdmission();
     if (mode == "stop-drain") pause_at = 2;
     Check(session.Drain(Now() + 4'000'000'000), "failed usage seal");
@@ -178,6 +224,21 @@ int SessionChild(int argc, char** argv) {
     if (stopped) return 0;
     session.Retire();
     mark("retired-" + index);
+    if (session.Fault() == managed::FaultResult::kQuarantined ||
+        session.Fault() == managed::FaultResult::kRequiresProbe) {
+      bool called = false;
+      Check(!session.Authorize([&] {
+        called = true;
+        return true;
+      }) && !called,
+            "generic authorization bypassed recovery gate");
+      mark("denied-" + index);
+      while (!stopped) {
+        session.Heartbeat();
+        usleep(10000);
+      }
+      return 0;
+    }
   }
   return 1;
 }
