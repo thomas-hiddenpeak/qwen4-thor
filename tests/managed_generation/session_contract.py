@@ -71,6 +71,9 @@ def stop_process(proc):
         proc.wait(timeout=30)
 
 
+RACES = ('stop-tick', 'stop-close', 'stop-drain')
+
+
 def launch(c, engine, header, model, mode, cleanup):
     digest = setup(c, engine, header)
     with contextlib.ExitStack() as stack:
@@ -78,13 +81,14 @@ def launch(c, engine, header, model, mode, cleanup):
         if header:
             lease = ROOT / '.q4t-work/gpu-exclusive.lock'
             fd = int(os.environ['Q4T_MANAGED_LEASE_FD'])
-            assert os.path.samefile(f'/proc/self/fd/{fd}', lease) and mode == 'normal'
+            assert os.path.samefile(f'/proc/self/fd/{fd}', lease) and mode in ('normal', 'stop-tick')
         else:
             lease = c.root / 'cpu.lock'
             fd = stack.enter_context(lock(lease)).fileno()
         log = stack.enter_context((c.path / 'service.log').open('xb'))
+        role_mode = mode if mode in RACES or mode == 'normal' else 'pending'
         args = [c.binary, '--session-root', c.file, digest, c.id, lease, str(fd),
-                str(instance), engine, model or c.run, 'gpu' if header else ('normal' if mode == 'normal' else 'pending')]
+                str(instance), engine, model or c.run, 'gpu' if header and mode == 'normal' else role_mode]
         proc = subprocess.Popen(args, pass_fds=(fd, instance), cwd=c.path,
                                 stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                                 env={'PATH': '/nonexistent', 'LANG': 'C.UTF-8'})
@@ -168,14 +172,25 @@ def replace(c, proc, engine, gpu):
                          recovery_seconds=round(elapsed, 3))
 
 
+def interrupt(c, proc, engine, gpu):
+    owner, _, first = active(c, proc, engine, 1, gpu)
+    first['chat'] = exchange(SimpleNamespace(c=c), role.ALPHA, 200, chat=True)
+    (c.run / 'replace').touch()
+    until((c.run / 'in-stop-check').exists, seconds=3)
+    return owner, dict(generations=[first], stop_during_check=True)
+
+
 def sealed(c, owner, report):
-    assert (c.run / 'sealed-2').exists()
+    count = len(report['generations'])
+    assert (c.run / f'sealed-{count}').exists()
     journal = json.loads((c.root / 'client-usage/policy.json').read_bytes())['state']['policy']
     usage_policy.validate(journal)
-    assert journal['phase'] == 'sealed' and journal['generation'] == 2 and journal['owner'] == owner
+    assert journal['phase'] == 'sealed' and journal['generation'] == count and journal['owner'] == owner
     clients = journal['snapshot']['clients']
     assert [v['id'] for v in clients] == ['alpha', 'beta']
-    for value, generation in zip(clients, report['generations'], strict=True):
+    if count == 1:
+        assert clients[1]['admitted'] == clients[1]['settled_tokens'] == '0'
+    for value, generation in zip(clients[:count], report['generations'], strict=True):
         assert value['admitted'] == '1'
         assert int(value['settled_tokens']) == generation['chat']['tokens']
     report.update(sealed=True, preserved_client_totals=True)
@@ -189,6 +204,8 @@ def exercise(work, guardian, ingress, engine, mode, header, model):
         proc = launch(c, engine, header, model, mode, cleanup)
         if mode == 'normal':
             owner, report = replace(c, proc, engine, bool(header))
+        elif mode in RACES:
+            owner, report = interrupt(c, proc, engine, bool(header))
         else:
             report = pending(c, proc, mode)
         control.request(c.id, 'stop', timeout=16)
@@ -196,7 +213,7 @@ def exercise(work, guardian, ingress, engine, mode, header, model):
         final = state(c)
         assert final['desired'] == 'STOPPED' and not any(final['active'].values())
         assert final['generations']['model'] == (2 if mode == 'normal' else 1)
-        if mode == 'normal':
+        if mode == 'normal' or mode in RACES:
             sealed(c, owner, report)
         else:
             assert not list(c.run.glob('executed-*'))
@@ -209,7 +226,7 @@ def exercise(work, guardian, ingress, engine, mode, header, model):
         return report
 
 
-def main(guardian, ingress, engine, work, header=None, model=None):
+def main(guardian, ingress, engine, work, header=None, model=None, *, stop_tick=False):
     assert os.geteuid() != 0 and bool(header) == bool(model)
     if header:
         assert engine.name == 'q4t' and model.is_dir()
@@ -230,7 +247,11 @@ def main(guardian, ingress, engine, work, header=None, model=None):
     report = dict(real_engine=bool(header), test_launcher=True, real_guardian=True,
                   native_journal=True, registered_service_changed=False,
                   programs={p.name: role.sha(p.read_bytes()) for p in [guardian, ingress, engine]})
-    for mode in (['normal'] if header else ['normal', 'stop', 'lease', 'policy']):
+    modes = ['normal'] if header else ['normal', 'stop', 'lease', 'policy', *RACES]
+    if stop_tick:
+        assert header
+        modes = ['stop-tick']
+    for mode in modes:
         report[mode] = exercise(work, guardian, ingress, engine, mode, header, model)
     signal.alarm(0)
     report['elapsed_seconds'] = round(time.monotonic() - start, 3)
@@ -238,4 +259,6 @@ def main(guardian, ingress, engine, work, header=None, model=None):
 
 
 if __name__ == '__main__':
-    main(*(Path(value).resolve() for value in sys.argv[1:]))
+    stop_tick = sys.argv[1:2] == ['--stop-tick']
+    args = sys.argv[2:] if stop_tick else sys.argv[1:]
+    main(*(Path(value).resolve() for value in args), stop_tick=stop_tick)

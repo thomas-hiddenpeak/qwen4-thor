@@ -36,7 +36,18 @@ int SessionChild(int argc, char** argv) {
   };
   // The caller arranges GPU exclusion around the whole real-model run.
   // CPU runs use a disposable lease and the compiled CPU peer.
-  managed::Session session(plan, [] { return stopped != 0; });
+  int pause_at = 0;
+  managed::Session session(plan, [&] {
+    // The external observer requests a real durable stop after the
+    // serving loop's guard, in a selected call to the signal reader.
+    if (pause_at && --pause_at == 0) {
+      mark("in-stop-check");
+      auto end = Now() + 3'000'000'000;
+      while (!stopped && Now() < end) usleep(1000);
+      Check(stopped, "missing stop signal");
+    }
+    return stopped != 0;
+  });
   Check(!session.Authorize([] { return false; }), "no preflight");
   int count = 0;
   for (int round = 1; round <= 2; ++round) {
@@ -74,7 +85,7 @@ int SessionChild(int argc, char** argv) {
     request.policy = raw;
     Check(!session.Start(request, [] { return false; }) && session.Granted(),
           "deferred grant");
-    if (mode != "gpu") {
+    if (mode == "normal" || mode == "pending") {
       // Inconsistent inputs must not spend a grant or start the model.
       for (auto fault :
            {"--host", "--port", "--max-len", "capacity", "policy"}) {
@@ -111,11 +122,12 @@ int SessionChild(int argc, char** argv) {
       Check(Now() < deadline, "startup deadline");
       usleep(100000);
     }
-    while (!session.Ready()) {
+    while (!session.Committed()) {
       session.Tick();
       Check(Now() < deadline, "activation deadline");
       usleep(10000);
     }
+    Check(session.Ready() || stopped, "session admission");
     const auto result = session.Result();
     Check(!result.refusal && !result.id.empty(), "self-check result");
     std::ofstream(root / ("check-" + index))
@@ -124,7 +136,13 @@ int SessionChild(int argc, char** argv) {
       session.Tick();
       usleep(10000);
     }
+    if (mode == "stop-tick") {
+      pause_at = 1;
+      session.Tick();
+    }
+    if (mode == "stop-close") pause_at = 2;
     session.CloseAdmission();
+    if (mode == "stop-drain") pause_at = 2;
     Check(session.Drain(Now() + 4'000'000'000), "failed usage seal");
     mark("sealed-" + index);
     if (stopped) return 0;

@@ -39,6 +39,25 @@ from them. Python prepares and observes the test from outside the service.
   Two early fixture build failures required an include path and the correct
   policy publisher return type.
 
+## Stop during a serving tick
+
+[Independent review](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1597#pullrequestreview-6512533322)
+identified a race after the initial two-generation run. With the original
+session, a durable stop interrupted a serving tick, admission withdrawal
+or a drain heartbeat and skipped the seal in all three CPU reproductions.
+The fix lets an already committed controller finish sealing when signaled.
+Only advisory messages can be omitted. New grants and all lifecycle
+transactions still require a live authority.
+
+[The follow-up](stop.json) keeps the initial failures and uses the corrected
+manual Guardian. All three CPU timings now seal exactly one customer request.
+One further GPU start, one schema check and one customer Chat exercised a
+stop inside the serving tick. The 87-token settlement survived. All 38 NVML
+queries completed and the second lease was released. The engine, ingress
+and three other production binaries were byte-identical across these builds.
+The first two-generation run identifies the earlier manual Guardian, while
+the CPU cases and stop follow-up identify the revised one.
+
 ## Reproduce
 
 Run the offline verifier with
@@ -69,7 +88,9 @@ timeout -k 50 668 python3 -IB tools/evalscope/gpu_exclusive.py \
   "$BIN/generated/q4t/server/chat_protocol_identity.h" "$MODEL"
 ~~~
 
-Keep the raw state, logs and client credentials private. A no-libpython
+For the separate stop case use another empty lease directory, pass
+\`--stop-tick\` as the first argument of \`session_contract.py\` and use a
+fresh result directory. This mode performs one launch. Keep the raw state, logs and client credentials private. A no-libpython
 sample covers only the observed processes at the two ready checkpoints.
 The deployment owner still has to validate the selected package, device
 and resource admission, ongoing health decisions, failover and rollback.

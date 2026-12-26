@@ -35,7 +35,7 @@ for report in (cpu, real):
     assert not report['registered_service_changed'] and 0 < report['elapsed_seconds'] < 720
     assert report['programs']['q4t-ingress'] == programs['q4t-ingress']
     guardian = report['programs']['q4t-guardian']
-    assert guardian == real['programs']['q4t-guardian'] != programs['q4t-guardian']
+    assert guardian != programs['q4t-guardian']
     normal = report['normal']
     assert normal['same_roles'] and normal['sealed'] and normal['preserved_client_totals']
     assert normal['retired'] and normal['stopped'] and normal['invalid_key'] == 401
@@ -51,16 +51,33 @@ assert real['programs']['q4t'] == programs['q4t']
 for name in ('stop', 'policy', 'lease'):
     assert cpu[name] == dict(at_spawned='barrier', generation=1, fault=name,
                              execs=0, stopped=True, retired=True)
-lease = read('lease.json')
-assert lease['status'] == 'COMPLETED' and lease['child_returncode'] == 0
-assert lease['lease_inherited_by_child'] and lease['released']
-assert not lease['performance_acceptance'] and lease['compute_backend'] == 'nvml'
-monitor = lease['nvml_session']
-assert monitor['status'] == 'OK' and monitor['worker_reaped'] and monitor['worker_returncode'] == 0
-assert monitor['queries'] == monitor['completed_queries'] > 0
+stop = read('stop.json')
+assert stop['before'] == '79ef15b9cb478266fc5dd291986f34c7cb504421'
+assert stop['missed_seal'] == ['stop-tick', 'stop-close', 'stop-drain']
+one = stop['run']
+assert one['real_engine'] and one['test_launcher'] and one['real_guardian'] and one['native_journal']
+assert not one['registered_service_changed'] and 0 < one['elapsed_seconds'] < 720
+assert one['programs']['q4t-guardian'] == cpu['programs']['q4t-guardian']
+assert one['programs']['q4t-guardian'] != real['programs']['q4t-guardian']
+for name in ('q4t-ingress', 'q4t'):
+    assert one['programs'][name] == programs[name]
+for item in [*(cpu[name] for name in stop['missed_seal']), one['stop-tick']]:
+    assert item['stopped'] and item['retired'] and item['stop_during_check']
+    assert item['sealed'] and item['preserved_client_totals']
+    source = real if item is one['stop-tick'] else cpu
+    assert item['generations'] == source['normal']['generations'][:1]
+for lease in [read('lease.json'), stop['lease']]:
+    assert lease['status'] == 'COMPLETED' and lease['child_returncode'] == 0
+    assert lease['lease_inherited_by_child'] and lease['released']
+    assert not lease['performance_acceptance'] and lease['compute_backend'] == 'nvml'
+    monitor = lease['nvml_session']
+    assert monitor['status'] == 'OK' and monitor['worker_reaped'] and monitor['worker_returncode'] == 0
+    assert monitor['queries'] == monitor['completed_queries'] > 0
 cleanup = read('cleanup.json')
 assert len(cleanup['reservations']) == len(cleanup['cuda']) == cleanup['clean_shutdowns'] == 2
-for reservation, cuda in zip(cleanup['reservations'], cleanup['cuda'], strict=True):
+assert stop['inflight'] == 0
+for reservation, cuda in zip([*cleanup['reservations'], stop['reservation']],
+                             [*cleanup['cuda'], stop['cuda']], strict=True):
     assert reservation['status'] == 'PASS' and reservation['finalized']
     assert reservation['allocated'] == reservation['consumed'] == reservation['freed'] == 1606
     for field in ('unhanded_remaining', 'handed_live', 'release_unknown'):

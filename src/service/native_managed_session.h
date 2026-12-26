@@ -34,6 +34,9 @@ class Session {
   // independently verifies the actual child and both listeners.
   bool BeginCheck();
   void Tick();
+  // A committed generation still needs CloseAdmission and Drain when a
+  // stop makes it ineligible to serve, including the first ready tick.
+  bool Committed() const { return state_ == State::kServing; }
   bool Ready() const;
   bool Checked() const { return activation_.Checked(); }
   generation::Receipt Result() const { return activation_.CheckResult(); }
@@ -57,7 +60,8 @@ class Session {
     kDrained,
     kFailed
   };
-  void AssertLive() const;
+  bool Running(bool allow_drain) const;
+  void AssertLive() const { Running(false); }
   uint64_t Event(const char* name, Json value = {});
   Json Transaction(const char* name, Json fields, bool may_decline = false);
   void Commit();

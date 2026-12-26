@@ -1,0 +1,101 @@
+{
+  "before": "79ef15b9cb478266fc5dd291986f34c7cb504421",
+  "missed_seal": [
+    "stop-tick",
+    "stop-close",
+    "stop-drain"
+  ],
+  "run": {
+    "real_engine": true,
+    "test_launcher": true,
+    "real_guardian": true,
+    "native_journal": true,
+    "registered_service_changed": false,
+    "programs": {
+      "q4t-guardian": "ccc741ae40ec53710a4b26dbd1f6e1c460e25183b35388007fdfda310df3bfb0",
+      "q4t-ingress": "e922ea6f780ab4ea1a6c01324561760320660a3ef4d4f5b5399d87f820020c8f",
+      "q4t": "6a2a0371c4a65947b1b8d5592c971ce7f251f483eb17bfaa119c3b63276575ac"
+    },
+    "stop-tick": {
+      "generations": [
+        {
+          "generation": 1,
+          "private_prompt": 209,
+          "private_completion": 6,
+          "quota_wait_ms": 0,
+          "verified_model": true,
+          "no_libpython_observed": true,
+          "chat": {
+            "http": 200,
+            "text": "42",
+            "finish": "stop",
+            "tokens": 87
+          }
+        }
+      ],
+      "stop_during_check": true,
+      "sealed": true,
+      "preserved_client_totals": true,
+      "stopped": true,
+      "retired": true
+    },
+    "elapsed_seconds": 36.399
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "child_returncode": 0,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "released": true,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 38,
+      "completed_queries": 38
+    }
+  },
+  "reservation": {
+    "schema": 1,
+    "event": "finalized",
+    "status": "PASS",
+    "count": 1606,
+    "device_bytes": 85541278088,
+    "allocated": 1606,
+    "consumed": 1606,
+    "freed": 1606,
+    "unhanded_remaining": 0,
+    "handed_live": 0,
+    "release_unknown": 0,
+    "error": "none",
+    "backend_rc": 0,
+    "error_index": 0,
+    "prepared": true,
+    "startup_complete": true,
+    "finalized": true,
+    "active": false,
+    "strategy": "stable_descending_bytes",
+    "plan_sha256": "281c12b1a51f1fe344326d8223d0a2b47b3141f47255a7d39023c6417b25b3b5"
+  },
+  "cuda": {
+    "event": "server_destroyed",
+    "enabled": true,
+    "limit_bytes": 118728574156,
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "peak_bytes": 85715935904,
+    "entries": 0,
+    "poisoned": false,
+    "byte_rejections": 0,
+    "entry_rejections": 0,
+    "stream_rejections": 0,
+    "contract_failures": 0,
+    "backend_failures": 0,
+    "scope": "process_requested_cuda_bytes",
+    "physical_ram_limit": false
+  },
+  "inflight": 0
+}

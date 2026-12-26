@@ -117,9 +117,12 @@ Session::~Session() {
   if (child_.pidfd.Get() >= 0) SignalProcess(child_.pidfd.Get(), SIGTERM);
 }
 
-void Session::AssertLive() const {
-  Check(state_ != State::kFailed && !stopping_() && getppid() == parent_.pid,
+bool Session::Running(bool allow_drain) const {
+  const bool stop = stopping_();
+  Check(state_ != State::kFailed && getppid() == parent_.pid &&
+            (!stop || allow_drain),
         kBad);
+  return !stop;
 }
 
 void Session::VerifyLease() const {
@@ -128,7 +131,13 @@ void Session::VerifyLease() const {
 }
 
 uint64_t Session::Event(const char* name, Json value) {
-  AssertLive();
+  // The Guardian has already withdrawn admission before signaling stop.
+  // Only advisory messages can be omitted while sealing. A transaction,
+  // including a new grant or a ready request, must still fail closed.
+  const bool advisory = (Committed() || state_ == State::kClosing) &&
+                        (std::string_view(name) == "heartbeat" ||
+                         std::string_view(name) == "admission");
+  if (!Running(advisory)) return 0;
   Check(sequence_ < INT64_MAX, kBad);
   auto message = Object({{"version", Unsigned(1)},
                          {"service_id", String(plan_.service)},
@@ -139,6 +148,9 @@ uint64_t Session::Event(const char* name, Json value) {
   try {
     Send(channel_, message);
   } catch (...) {
+    // SIGTERM can interrupt send itself. No later transactions can be
+    // issued during a terminal stop, so never retry this sequence.
+    if (advisory && stopping_() && getppid() == parent_.pid) return 0;
     state_ = State::kFailed;
     throw;
   }
@@ -147,7 +159,7 @@ uint64_t Session::Event(const char* name, Json value) {
 }
 
 void Session::Heartbeat() {
-  AssertLive();
+  if (!Running(Committed() || state_ == State::kClosing)) return;
   if (Now() >= heartbeat_) Event("heartbeat");
 }
 
@@ -335,10 +347,11 @@ void Session::Tick() {
   Check(state_ == State::kChecking || state_ == State::kBound ||
             state_ == State::kServing,
         kBad);
+  if (Committed() && stopping_()) return;
   activation_.Step();
   if (activation_.Failed()) state_ = State::kFailed;
-  AssertLive();
-  if (state_ != State::kServing && activation_.Ready()) Commit();
+  if (!Running(Committed())) return;
+  if (!Committed() && activation_.Ready()) Commit();
 }
 
 bool Session::Ready() const {
