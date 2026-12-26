@@ -122,7 +122,7 @@ def exercise(exe, package, digest, root, mode):
                 finally:
                     proc.communicate(timeout=5)
                     assert proc.returncode == 0
-        if mode in ('mismatch', 'live', 'stale', 'replaced'):
+        if mode.startswith('live-') or mode in ('mismatch', 'live', 'stale', 'replaced'):
             invoke(command + args, False)
             return dict(mode=mode, rejected=True, unchanged=True)
         row = invoke(command + args)
@@ -153,7 +153,8 @@ def main(exe, package, digest, work):
     work.mkdir(mode=0o700)
     results = []
     for mode in ('same', 'same-stop', 'same-empty', 'running', 'quarantine',
-                 'partial', 'mismatch', 'live', 'stale', 'replaced'):
+                 'partial', 'mismatch', 'live', 'stale', 'replaced', 'live-guardian',
+                 'live-model', 'live-controller', 'live-gateway'):
         with tempfile.TemporaryDirectory(dir=work) as directory:
             results.append(exercise(exe, package, digest, Path(directory)/'state', mode))
         print('PASS', mode, flush=True)

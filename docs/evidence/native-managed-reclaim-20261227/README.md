@@ -16,11 +16,11 @@ its original manager.
 
 ## Scoped L2 on Thor
 
-* [CPU results](cpu.json) cover ten histories with real private groups.
+* [CPU results](cpu.json) cover fourteen histories with real private groups.
   Five lock conflicts, both revision mismatches, wrong or missing
   binding and duplicate arguments left the journals intact. A live
   occupant echoed input before and after refusal. A live owner outside
-  the group, changed directory, stale renewal or changed role after
+  the group (supervisor, Guardian or each role in isolation), changed directory, stale renewal or changed role after
   checkpoint blocked retirement. Repetition preserved both revisions.
   Synthetic past boots exercise the continuity contract without a reboot.
   The earlier unbound suite, five interrupted writes, seven standalone

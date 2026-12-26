@@ -103,6 +103,26 @@
       "mode": "replaced",
       "rejected": true,
       "unchanged": true
+    },
+    {
+      "mode": "live-guardian",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "live-model",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "live-controller",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "mode": "live-gateway",
+      "rejected": true,
+      "unchanged": true
     }
   ],
   "entry_cases": 7,

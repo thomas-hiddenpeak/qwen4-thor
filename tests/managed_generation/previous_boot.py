@@ -9,7 +9,7 @@ from tools.serve_recovery.test_outer_reconcile import cycle, read_core, read_out
 
 def history(root, sid, digest, mode, *, domain=None):
     now = store.stamp()
-    same = mode in ('same', 'same-empty', 'same-stop', 'live', 'mismatch')
+    same = mode.startswith('live-') or mode in ('same', 'same-empty', 'same-stop', 'live', 'mismatch')
     stamp = now if same else ledger.Stamp(str(uuid.uuid4()), now.monotonic_ns)
     owner = dict(pid=123, start_ticks=456, boot_id=stamp.boot_id)
     if mode == 'live':
@@ -41,6 +41,10 @@ def history(root, sid, digest, mode, *, domain=None):
         public['record']['boot_id'] = stamp.boot_id
     outer_store.commit_once(binding, 'request', args, clock=lambda: stamp)
     assert read_outer(binding)['pending']['ticket'] == ticket
+    if mode == 'live-guardian':
+        guardian = dict(owner, pid=os.getpid(), start_ticks=journal.process_start(os.getpid()))
+        outer_store.commit_once(binding, 'spawned', dict(ticket=ticket, owner=guardian),
+                                clock=lambda: stamp)
     if mode == 'same-empty':
         return
     if mode == 'idle':
@@ -50,7 +54,18 @@ def history(root, sid, digest, mode, *, domain=None):
     if mode == 'current':
         stamp = now
     with store.Store(root, sid, clock=lambda: stamp) as writer:
-        cycle(writer, dict(owner, boot_id=stamp.boot_id), leave=True)
+        if mode in ('live-model', 'live-controller', 'live-gateway'):
+            for role in ledger.ROLES:
+                result = transact(writer, 'authorize', role=role,
+                                  proof={k: True for k in ledger.PROOFS})
+                assert result['allowed']
+                identity = dict(owner)
+                if mode == 'live-' + role:
+                    identity.update(pid=os.getpid(), start_ticks=journal.process_start(os.getpid()))
+                transact(writer, 'spawned', role=role, ticket=result['grant']['ticket'],
+                         owner=identity)
+        else:
+            cycle(writer, dict(owner, boot_id=stamp.boot_id), leave=True)
         if mode == 'same-stop':
             transact(writer, 'desired', state='STOPPED')
         if mode == 'quarantine':

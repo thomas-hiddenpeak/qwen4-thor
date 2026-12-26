@@ -7,8 +7,8 @@
     "src/service/native_managed_owner.cpp": "bc68cbf019f6c1b029ee0e866d6a6beb00155da251a52f1b9ed85541449266d0",
     "src/service/native_resource_entry.cpp": "e3deb1803ceb2764c671356617f805d611aa8a0513e62448246ca4525fafcdcf",
     "tests/managed_generation/domain_contract.py": "5ccec5ca5ec24251d3471a7fc45f370f72f5df4aa21112ac2e2c08cdaffec750",
-    "tests/managed_generation/previous_boot.py": "1fb7a62beacfda12fac501727c2435bd2a7feff50e86d219567013db45e7760b",
-    "tests/managed_generation/reclaim_contract.py": "c76b82cac86605c00d0fdf651d44c8f39f05b3edab033c183507ed68d719043c",
+    "tests/managed_generation/previous_boot.py": "b62b3c77ec959d7554e1978034cb784900b0de0d2db9f186914bea63cea41091",
+    "tests/managed_generation/reclaim_contract.py": "ad31b3bab64f63e43ee8fee6dd0f6f2694b2bc03e9cff1ce4cb1ca579e0c4e11",
     "tools/serve_audit/inventory.json": "b0a9ba52df67d5422bd20686fcc74f37984498fbb5eda1de31c04a89008ef420",
     "docs/evidence/native-managed-domain-20261227/review.json": "cda60ef002959e5b283c063f2ab1fe8dd1b591c7d3762a3ab0ff44346fcd7e8e",
     "docs/evidence/native-managed-resume-20261227/cpu.json": "cd9b9022172b616a709628e726191ef0f979a22fe549d07c0cc3576491d282a1",
@@ -22,10 +22,10 @@
     "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4"
   },
   "artifacts": {
-    "docs/evidence/native-managed-reclaim-20261227/README.md": "81fd3c412662911683975efc2bae714d5dd7c119a9a38c25c0e49b4f8c8aa8b9",
-    "docs/evidence/native-managed-reclaim-20261227/cpu.json": "c0c900d61e9555ee2efe140dbdc983bf4bdea67807f884b4c2c44847fc0717df",
+    "docs/evidence/native-managed-reclaim-20261227/README.md": "5aebd1084a479e79b0631daee219ea8492a61f0ef380b6f63a578dcd516307ef",
+    "docs/evidence/native-managed-reclaim-20261227/cpu.json": "980f30cb40aae2bc0c4e8544eabace29cbd89c5195fd626074516440d249f878",
     "docs/evidence/native-managed-reclaim-20261227/device.json": "201363f0e14c3b336835d32326b4877d5a9f5cbac85f8e0e2b9052e3cdec3279",
-    "docs/evidence/native-managed-reclaim-20261227/verify.py": "449714654f77de9abe32053fb36c0827c9c2295e33aa0d7fb6283ae13939bb48"
+    "docs/evidence/native-managed-reclaim-20261227/verify.py": "c246ba4d7f0915fb08d24594cc58501c905baa8d2fa2b26f8d5c9cb851d7410d"
   },
   "verify": "docs/evidence/native-managed-reclaim-20261227/verify.py",
   "device": {

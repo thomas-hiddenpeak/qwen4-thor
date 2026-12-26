@@ -27,8 +27,9 @@ for key in ('offline', 'cuts', 'custody'):
     assert cpu[key] == prior[key]
 assert cpu['entry_cases'] == 7 and cpu['initial_failure'] == 'fixture_reopened_held_writer_lock'
 rows = {row['mode']: row for row in cpu['reclaim']}
-assert len(rows) == len(cpu['reclaim']) == 10
-for mode in ('mismatch', 'live', 'stale', 'replaced'):
+assert len(rows) == len(cpu['reclaim']) == 14
+for mode in ('mismatch', 'live', 'stale', 'replaced', 'live-guardian',
+             'live-model', 'live-controller', 'live-gateway'):
     assert rows[mode] == dict(mode=mode, rejected=True, unchanged=True)
 assert rows['same']['denied'] == [
     'outer-runtime.lock', 'guardian.lock', 'deployment.lock', 'writer.lock',
