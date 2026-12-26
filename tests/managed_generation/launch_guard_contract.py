@@ -3,6 +3,7 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -16,7 +17,8 @@ if not __debug__:
 
 CPU = ('idle', 'busy', 'unknown', 'error', 'hang', 'cancel', 'late', 'late-fault',
        'fault', 'after', 'restore', 'backend', 'operations', 'withdrawn', 'recovery',
-       'resource', 'foreign', 'barrier')
+       'resource', 'foreign', 'barrier', 'probe-slow', 'probe-permit', 'probe-revoke',
+       'probe-gap', 'probe-change')
 
 
 def exercise(adapter, package, digest, scratch, mode):
@@ -33,7 +35,13 @@ def exercise(adapter, package, digest, scratch, mode):
             if mode == 'resource':
                 public['record']['service_id'] = public['service_id'] = config['service_id']
             (run / 'binding').write_text(json.dumps(data))
-        env = {'PATH': '/nonexistent'}
+        if mode.startswith('probe-'):
+            (run / 'bin').mkdir()
+            helper = run / 'bin/q4t-cuda-probe'
+            shutil.copyfile(adapter.parent / 'session_probe', helper)
+            helper.chmod(0o500)
+            (run / 'device-mode').write_text('device-' + mode)
+        env = {"PATH": "/nonexistent"}
         fds = ()
         if mode == 'real':
             fd = int(os.environ['Q4T_MANAGED_LEASE_FD'])
@@ -47,13 +55,17 @@ def exercise(adapter, package, digest, scratch, mode):
                                                                result.stderr[:200])
         grant, checks, quarantine, child = map(int, result.stdout.split())
         assert grant == int(mode in ('idle', 'after', 'restore', 'backend', 'operations', 'withdrawn',
-                                     'recovery', 'barrier', 'real'))
+                                     'recovery', 'barrier', 'probe-slow', 'probe-permit',
+                                     'probe-gap', 'real'))
         assert checks == (1 if mode == 'after' else grant * 2)
-        assert quarantine == int(mode in ('fault', 'late-fault', 'after'))
+        assert quarantine == int(mode in ('fault', 'late-fault', 'after', 'probe-change'))
         assert child == int(mode == 'barrier')
         assert len(list(run.glob('model-*/client-policy.json'))) == grant
         trace = run / 'queries'
-        if mode in ('foreign', 'real'):
+        if mode.startswith('probe-'):
+            assert len((run / 'attempt').read_text().splitlines()) == 1
+            assert trace.read_bytes() == b'q' * {'probe-revoke': 2, 'probe-gap': 4}.get(mode, 3)
+        elif mode in ('foreign', 'real'):
             assert not trace.exists()
         else:
             assert trace.read_bytes() == b'q' * {'after': 2, 'restore': 3}.get(mode, 1)

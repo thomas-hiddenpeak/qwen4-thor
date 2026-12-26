@@ -44,6 +44,7 @@ class GuardedLaunch {
   ChildProcess observer_;
   uint64_t started_ = 0, retry_ = 0, expires_ = 0;
   Observation visibility_ = kUnknown;
+  uint64_t barrier_ = 0;
   bool discard_ = false, closed_ = false;
   const char* reason_ = "preflight_pending";
 };

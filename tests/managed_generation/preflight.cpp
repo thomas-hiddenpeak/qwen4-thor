@@ -205,6 +205,9 @@ void Controller(char** argv) {
 }
 
 void Parent(int channel, const std::string& mode, const std::string& service) {
+  const auto probe = mode.starts_with("guard-probe-");
+  const unsigned generation = probe ? 2 : 1;
+  unsigned permits = 0;
   size_t grants = 0, rechecks = 0, registered = 0, quarantines = 0;
   const std::string ticket = "00000000-0000-4000-9000-000000000001";
   uint64_t seq = 0;
@@ -226,15 +229,22 @@ void Parent(int channel, const std::string& mode, const std::string& service) {
     const auto operation = Text(body, "operation");
     const auto& args = Member(body, "args");
     Json result;
-    if (operation == "quarantine") {
-      Check(++quarantines == 1 && Text(args, "reason") == "device_failure",
+    if (operation == "probe") {
+      Check(probe && ++permits == 1 && !grants, "repeated probe permit");
+      if (mode == "guard-probe-permit") usleep(2'100'000);
+      result =
+          Object({{"allowed", Boolean(true)}, {"generation", Unsigned(2)}});
+    } else if (operation == "quarantine") {
+      const auto expected =
+          mode == "guard-probe-change" ? "identity_invalid" : "device_failure";
+      Check(++quarantines == 1 && Text(args, "reason") == expected,
             "invalid quarantine");
-      result = Object({{"quarantine", String("device_failure")}});
-    } else if (operation == "authorize") {
+      result = Object({{"quarantine", String(expected)}});
+    } else if (operation == (probe ? "authorize_after_probe" : "authorize")) {
       Check(++grants == 1 && Text(args, "role") == "model", "repeated grant");
       for (const auto& [key, value] : Member(args, "proof").object)
         Check(value.IsBool() && value.boolean, "negative proof");
-      auto grant = Object({{"generation", Unsigned(1)},
+      auto grant = Object({{"generation", Unsigned(generation)},
                            {"ticket", String(ticket)},
                            {"phase", String("authorized")},
                            {"owner", Json{}},
@@ -253,7 +263,7 @@ void Parent(int channel, const std::string& mode, const std::string& service) {
     } else {
       Check(operation == "launch_memory" && grants == 1 && ++rechecks <= 2 &&
                 Text(args, "ticket") == ticket &&
-                Integer(args, "generation") == 1,
+                Integer(args, "generation") == generation,
             "unexpected launch operation");
       result = Object({{"allowed", Boolean(Barrier(mode) && rechecks == 2)}});
     }
@@ -265,6 +275,7 @@ void Parent(int channel, const std::string& mode, const std::string& service) {
                           {"result", std::move(result)}}));
   }
   Check(registered == unsigned(Barrier(mode)), "barrier count");
+  Check(permits == unsigned(probe), "probe permit count");
   if (mode.starts_with("guard-")) {
     std::cout << grants << ' ' << rechecks << ' ' << quarantines << ' '
               << registered << std::endl;

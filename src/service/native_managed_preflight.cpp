@@ -80,7 +80,7 @@ bool LaunchAttempt::Prepare(const Guard& live) {
 
 bool LaunchAttempt::Step(Session& session, const Guard& launch,
                          const managed_limits::Migration& migration,
-                         const Guard& probe) {
+                         const Guard& probe, const Guard& checkpoint) {
   Check(!closed_ && launch && session.Uses(inputs_.Plan()) &&
             (!owner_ || owner_ == &session),
         kInvalid);
@@ -92,13 +92,14 @@ bool LaunchAttempt::Step(Session& session, const Guard& launch,
     // existing reader. Starting a new one still requires a live guard.
     worker_.Step(Now(), false);
     const auto fault = session.Fault();
-    const bool required = fault == FaultResult::kRequiresProbe;
+    const bool required = session.NeedsProbeCheck();
     if (!required && fault != FaultResult::kNone &&
         fault != FaultResult::kRecorded && fault != FaultResult::kProbePassed)
       return false;
     if (required && !probe) return false;
     if (!Prepare(required ? probe : launch)) return false;
-    if (required && !session.Probe([&] { return BeforeGrant(probe); }))
+    if (required &&
+        !session.AdvanceProbe([&] { return BeforeGrant(probe); }, checkpoint))
       return false;
     if (!session.Authorize([&] { return BeforeGrant(launch); })) return false;
     generation_ = session.Generation();

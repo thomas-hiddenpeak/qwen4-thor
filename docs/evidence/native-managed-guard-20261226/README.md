@@ -26,7 +26,7 @@ remain mandatory for a CUDA probe.
 
 ## Evidence
 
-* Eighteen [isolated checks](guards.json) included late idle, late fault,
+* Twenty-three [isolated checks](guards.json) included late idle, late fault,
   worker error, timeout, cancellation, both port conflicts, a missing
   resource domain, a foreign service and a recovery marker placed after
   child registration. The registered test child received EOF. A confirmed
@@ -37,7 +37,9 @@ remain mandatory for a CUDA probe.
   lease. The test used an isolated rev796 publication, synthetic memory
   headroom and simulated Guardian replies. The parent denied both launch
   memory requests. The test child cannot execute an engine. The fixture
-  was subsequently extended with the CPU restoration case. Both adapter
+  was subsequently extended with the CPU restoration and retired-probe
+  cases. The device reading was taken at b0d8866aa. The subsequent changes
+  to post-fault probe renewal were exercised on CPU. Both adapter
   identities are recorded [here](device.json).
 * Thirteen [preflight cases](../native-managed-preflight-20261226/README.md)
   and seventeen [probe cases](probe.json) matched their previous results.
@@ -57,10 +59,36 @@ remain mandatory for a CUDA probe.
 
 Configure tests/managed_generation with the approved compiler and
 Q4T_TEST_NVML_INCLUDE_DIR pointing to the CUDA toolkit include directory.
-Build managed_preflight and use the same four arguments as
+Build managed_preflight and session_probe and use the same four arguments as
 [the preflight fixture](../native-managed-preflight-20261226/README.md)
 with tests/managed_generation/launch_guard_contract.py. Use fresh scratch
 directories below .q4t-work for each invocation. The default cases use
 CPU peers. Run the final --device form only under gpu_exclusive.py with
 --nvml-session and --inherit-lease. Use the [probe procedure](../native-managed-probe-20261226/README.md)
 for the CPU probes. Run verify.py here for the offline comparison.
+
+
+## Independent review correction
+
+The initial attempt relied on the same two-second observation before and
+after a permit exchange and a helper with a five-second deadline. A CPU
+fixture delayed the exchange or a successful helper by 2.1 seconds.
+The initial code spent the permit without running the helper in the first
+case and lost the successful receipt in the second.
+
+The controller now keeps the verified file descriptor and one permitted
+or completed attempt in memory. At both boundaries it rechecks independent
+authority, invalidates the old device and resource samples and polls for
+new ones. An intermediate state cannot authorize a model or repeat the
+helper. Before proceeding the controller rechecks the original inode, the
+lease, the profile and the publication. No wait extends the observation
+deadline. The state cannot be reconstructed by another controller.
+
+The five new cases seed an already retired generation only in the manual
+test build. Each reached exactly one permit and one execution of the CPU
+substitute. Both 2.1-second cases and loss followed by recovery of the
+new observation led to one simulated model grant. Withdrawal withheld
+the grant. Replacing the helper with a byte-identical file after its
+execution entered identity quarantine. The original 17 cases also passed
+through the independent full Guardian retirement fixture. No further
+device observation or model execution was needed for the correction.

@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 project(managed_generation_fixture LANGUAGES CXX)
 set(Q4T_BUILD_TESTS OFF)
 include(../../cmake/ServiceCLI.cmake)
+target_compile_definitions(q4t_native_state PUBLIC Q4T_MANAGED_PREFLIGHT_FIXTURE=1)
 # Explicit manual acceptance only. Never register a model launch with CTest.
 add_executable(generation_contracts controller.cpp
   ../../src/service/native_gateway_spec.cpp)

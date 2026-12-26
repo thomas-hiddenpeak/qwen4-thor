@@ -27,6 +27,8 @@ enum class FaultResult {
   kNone,
   kRecorded,
   kRequiresProbe,
+  kProbePermitted,
+  kProbeVerified,
   kProbePassed,
   kProbeFailed,
   kQuarantined,
@@ -48,6 +50,11 @@ class Session {
   // One attempt for a retired CUDA fault only. Success enables another
   // authorization request, never a model launch or a cooldown override.
   bool Probe(const Guard& preflight);
+  bool NeedsProbeCheck() const {
+    return fault_ == FaultResult::kRequiresProbe ||
+           fault_ == FaultResult::kProbePermitted ||
+           fault_ == FaultResult::kProbeVerified;
+  }
   bool Granted() const;
   bool Uses(const gateway::Plan& plan) const { return &plan == &plan_; }
   uint64_t Generation() const { return generation_; }
@@ -74,7 +81,12 @@ class Session {
   void Heartbeat();
 
  private:
+#ifdef Q4T_MANAGED_PREFLIGHT_FIXTURE
+  friend struct RetiredProbeFixture;
+#endif
   friend class GuardedLaunch;
+  friend class LaunchAttempt;
+  bool AdvanceProbe(const Guard& preflight, const Guard& checkpoint);
   bool Quarantine(const char* reason);
   enum class State {
     kIdle,
@@ -100,6 +112,7 @@ class Session {
   CoreMonitor health_;
   FaultKeys faults_;
   ProbeImage probe_;
+  OwnedFd probe_image_;
   FaultResult fault_ = FaultResult::kNone;
   bool withdrawn_ = false;
   Guard stopping_;

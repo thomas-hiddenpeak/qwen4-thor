@@ -9,6 +9,18 @@
 #include <filesystem>
 #include <fstream>
 
+namespace q4t::service::native::managed {
+// Seed only the already retired generation in the non-dispatching adapter.
+// Full retirement under a real Guardian is covered by probe_contract.py.
+struct RetiredProbeFixture {
+  static void Seed(Session& session, const std::string& path) {
+    session.probe_ = {path, Hash(path)};
+    session.fault_ = FaultResult::kRequiresProbe;
+    session.generation_ = 1;
+  }
+};
+}  // namespace q4t::service::native::managed
+
 namespace guard_fixture {
 namespace {
 namespace fs = std::filesystem;
@@ -72,6 +84,10 @@ void Run(const std::string& mode, managed::PublishedInputs& inputs,
       std::ofstream(marker) << "pending";
     return allow;
   };
+  const bool probe = mode.starts_with("probe-");
+  if (probe) {
+    managed::RetiredProbeFixture::Seed(session, dir / "bin/q4t-cuda-probe");
+  }
   const auto host = managed::LaunchAttempt::ReadHost();
   auto read = [&] { return profiles::Sample{host.total, high, Now()}; };
   if (mode == "foreign") {
@@ -91,7 +107,16 @@ void Run(const std::string& mode, managed::PublishedInputs& inputs,
   const auto single = Now() + 1'900'000'000;
   auto step = [&] {
     Check(mode != "real" || Now() < single, "real observation expired");
-    Check(!guard.Step(), "unexpected exec");
+    if (probe) {
+      Check(!guard.Step({},
+                        [&] {
+                          return mode != "probe-revoke" ||
+                                 !fs::exists(dir / "attempt");
+                        }),
+            "unexpected recovery exec");
+    } else {
+      Check(!guard.Step(), "unexpected exec");
+    }
   };
   const auto deadline = Now() + 11'000'000'000;
   auto until = [&](auto condition) {
@@ -124,7 +149,43 @@ void Run(const std::string& mode, managed::PublishedInputs& inputs,
   const auto fault = [&] {
     return session.Fault() == managed::FaultResult::kQuarantined;
   };
-  if (mode == "fault" || mode == "late-fault") {
+  if (probe) {
+    using managed::FaultResult;
+    if (mode == "probe-gap" || mode == "probe-change") {
+      until([&] { return session.Fault() == FaultResult::kProbeVerified; });
+      Check(!session.Authorize([] { return true; }) &&
+                !session.Probe([] { return true; }),
+            "pending verification bypassed");
+      if (mode == "probe-gap") {
+        std::ofstream(dir / "visibility") << "unknown";
+        until([&] { return reason() == "nvml_unavailable"; });
+        Check(session.Fault() == FaultResult::kProbeVerified &&
+                  !session.Granted() && fs::file_size(queries) == 3,
+              "probe lost during observation gap");
+        std::ofstream(dir / "visibility") << "idle";
+      } else {
+        const auto original = dir / "bin/q4t-cuda-probe";
+        fs::copy_file(original, dir / "alternate");
+        fs::rename(dir / "alternate", original);
+      }
+    }
+    until([&] {
+      return fault() || session.Granted() ||
+             session.Fault() == FaultResult::kProbeFailed;
+    });
+    Check(fs::exists(dir / "attempt"), "helper did not run");
+    if (mode == "probe-change") {
+      Check(fault() && !session.Granted(), "helper replacement accepted");
+    } else if (mode == "probe-revoke") {
+      Check(session.Fault() == FaultResult::kProbeFailed && !session.Granted(),
+            "late probe authority ignored");
+    } else {
+      Check(session.Fault() == FaultResult::kProbePassed && session.Granted() &&
+                session.Generation() == 2,
+            "success lost after observation expiry");
+      step();
+    }
+  } else if (mode == "fault" || mode == "late-fault") {
     until(fault);
     denied();
   } else if (mode == "cancel") {

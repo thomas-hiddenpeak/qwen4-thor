@@ -162,6 +162,51 @@
     "model_starts": 0
   },
   {
+    "mode": "probe-slow",
+    "grants": 1,
+    "memory_checks": 2,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "probe-permit",
+    "grants": 1,
+    "memory_checks": 2,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "probe-revoke",
+    "grants": 0,
+    "memory_checks": 0,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "probe-gap",
+    "grants": 1,
+    "memory_checks": 2,
+    "quarantines": 0,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
+    "mode": "probe-change",
+    "grants": 0,
+    "memory_checks": 0,
+    "quarantines": 1,
+    "barrier_revoked": false,
+    "locks_released": 5,
+    "model_starts": 0
+  },
+  {
     "mode": "real",
     "grants": 1,
     "memory_checks": 2,

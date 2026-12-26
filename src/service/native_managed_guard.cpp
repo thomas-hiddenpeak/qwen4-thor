@@ -63,7 +63,9 @@ bool GuardedLaunch::Allowed() const {
 bool GuardedLaunch::ResourcesReady() const {
   if (!resources_) return true;
   const auto* row = resources_->Snapshot();
-  if (!row || resources_->Busy()) return false;
+  if (!row || resources_->Busy() ||
+      Integer(*row, "sampled_monotonic_ns") <= barrier_)
+    return false;
   const auto& usage = profiles::Member(*row, "memcg");
   const auto tasks = Integer(usage, "pids.current");
   return Integer(*row, "high_bytes") == domain_->high_bytes &&
@@ -162,7 +164,7 @@ bool GuardedLaunch::Step(const managed_limits::Migration& migration,
   const bool eligible = fault == FaultResult::kNone ||
                         fault == FaultResult::kRecorded ||
                         fault == FaultResult::kProbePassed ||
-                        (fault == FaultResult::kRequiresProbe && probe);
+                        (session_.NeedsProbeCheck() && probe);
   const bool start = eligible && Allowed();
   Observe(start);
   if (visibility_ == kDeviceFault) {
@@ -170,7 +172,12 @@ bool GuardedLaunch::Step(const managed_limits::Migration& migration,
     Close();
     return session_.Quarantine(reason_);
   }
-  if (resources_) resources_->Step(start && !resources_->Snapshot());
+  if (resources_) {
+    const auto* sample = resources_->Snapshot();
+    resources_->Step(
+        start &&
+        (!sample || Integer(*sample, "sampled_monotonic_ns") <= barrier_));
+  }
   if (!start) {
     expires_ = 0;
     reason_ = "launch_authority_unavailable";
@@ -178,7 +185,17 @@ bool GuardedLaunch::Step(const managed_limits::Migration& migration,
   auto live = [&] { return start && Live(); };
   Guard recover;
   if (probe) recover = [&] { return probe() && live(); };
-  if (!attempt_.Step(session_, live, migration, recover)) return false;
+  const auto checkpoint = [&] {
+    if (!probe || !probe() || !Allowed()) return false;
+    // Neither the permit round trip nor the CUDA program fits inside an
+    // observation's validity guarantee. Refresh both before continuing.
+    barrier_ = Now();
+    expires_ = retry_ = 0;
+    reason_ = "refresh_probe_observations";
+    return true;
+  };
+  if (!attempt_.Step(session_, live, migration, recover, checkpoint))
+    return false;
   closed_ = true;
   reason_ = "launched";
   return true;
