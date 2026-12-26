@@ -137,8 +137,9 @@ def run(exe, package, digest, scratch, mode):
         assert cli('managed-status') == before
         return report
 
-    assert mode in ('control', 'business', 'monitor', 'resume', 'cooldown')
-    resume = mode in ('resume', 'cooldown')
+    assert mode in ('control', 'business', 'monitor', 'resume', 'cooldown', 'stop-writer')
+    waiting = mode in ('cooldown', 'stop-writer')
+    resume = waiting or mode == 'resume'
     fd = int(os.environ['Q4T_MANAGED_LEASE_FD'])
     assert os.path.samefile(f'/proc/self/fd/{fd}', lease)
     options = dict(pass_fds=(fd,), stdin=subprocess.DEVNULL,
@@ -155,7 +156,7 @@ def run(exe, package, digest, scratch, mode):
             report['rejects'].append(label)
 
         reject('stopped')
-        history(root, sid, digest, 'idle' if mode == 'cooldown' else 'running')
+        history(root, sid, digest, 'idle' if waiting else 'running')
         prior = cli('managed-status')
         assert prior['desired'] == 'RUNNING' and prior['charged_total'] == 1
         reject('stale_revisions')
@@ -177,7 +178,7 @@ def run(exe, package, digest, scratch, mode):
     available.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     available.bind(('127.0.0.1', gw['upstream_port']))
     available.listen(1)
-    if mode not in ('control', 'cooldown'):
+    if mode != 'control' and not waiting:
         available.close()
     launch_time = time.monotonic()
     with (scratch/'service.log').open('xb') as log:
@@ -239,26 +240,56 @@ def run(exe, package, digest, scratch, mode):
             while True:
                 assert proc.poll() is None
                 snapshot = read(root/'outer-recovery/policy.json')['state']['policy']
-                if snapshot['clock']['boot_id'] == store.stamp().boot_id:
+                # A prepared checkpoint has the new clock before its roles
+                # have all retired. Wait for the final outer transaction.
+                if (snapshot['clock']['boot_id'] == store.stamp().boot_id and
+                        not snapshot['pending'] and
+                        snapshot['last']['operation'] == ('request' if waiting else 'retired')):
                     break
                 assert time.monotonic() < until
                 time.sleep(.1)
             assert snapshot['total'] == 1 and not snapshot['pending']
-            assert snapshot['revision'] == prior['outer_revision'] + (1 if mode == 'cooldown' else 2)
-            assert snapshot['last']['operation'] == ('request' if mode == 'cooldown' else 'retired')
+            assert snapshot['revision'] == prior['outer_revision'] + (1 if waiting else 2)
+            assert snapshot['last']['operation'] == ('request' if waiting else 'retired')
             assert not any(state()['active'].values())
-            time.sleep(1.5)
+            time.sleep(.12 if mode == 'stop-writer' else 1.5)
             assert read(root/'outer-recovery/policy.json')['state']['policy'] == snapshot
             assert cli('managed-status')['state'] == 'WAITING'
             report['checks'].append('original_cooldown_without_recharge')
-            if mode == 'cooldown':
+            if mode == 'stop-writer':
+                with (root/'writer.lock').open('rb') as lock:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    stopper = subprocess.Popen([exe, 'service', 'managed-stop', *identity],
+                                               env=env, stdout=subprocess.PIPE,
+                                               stderr=subprocess.PIPE)
+                    try:
+                        until = time.monotonic() + 4
+                        while True:
+                            live = cli('managed-status')
+                            if live['state'] == 'PROTECTED':
+                                break
+                            assert time.monotonic() < until
+                            time.sleep(.025)
+                        assert live['stop_requested'] and not live['cleanup_confirmed']
+                        assert not live['business_ready'] and not live['stop_durable']
+                        assert state()['desired'] == 'RUNNING' and proc.poll() is None
+                        assert stopper.poll() is None and live['owner_pid'] == proc.pid
+                        assert read(root/'outer-recovery/policy.json')['state']['policy'] == snapshot
+                    finally:
+                        fcntl.flock(lock, fcntl.LOCK_UN)
+                        out, err = stopper.communicate(timeout=8)
+                assert not stopper.returncode and not err
+                end = json.loads(out)
+                report['checks'].append('protected_until_stop_persisted')
+            elif mode == 'cooldown':
                 row = wait(lambda r: r['controller_ready'] and r['gateway_pid'], 60)
                 assert not state()['active']['model']
             else:
                 ready(2)
                 chat()
-            assert time.monotonic() - launch_time >= 30
-            report['checks'].append('elapsed_cooldown')
+            if mode != 'stop-writer':
+                assert time.monotonic() - launch_time >= 30
+                report['checks'].append('elapsed_cooldown')
         elif mode == 'control':
             row = wait(lambda r: r['controller_ready'] and r['gateway_pid'], 20)
             time.sleep(1.6)
@@ -308,11 +339,13 @@ def run(exe, package, digest, scratch, mode):
             assert second['guardian_pid'] != first['guardian_pid']
             assert second['model_pid'] != first['model_pid']
             chat()
-        end = cli('managed-stop')
+        if mode != 'stop-writer':
+            end = cli('managed-stop')
         assert proc.wait(timeout=5) == 0
         assert end['stop_durable'] and end['cleanup_confirmed']
         end = cli('managed-status')
-        assert end['state'] == 'STOPPED' and end['charged_total'] == (2 if mode == 'business' or resume else 1)
+        charged = 2 if mode in ('business', 'resume', 'cooldown') else 1
+        assert end['state'] == 'STOPPED' and end['charged_total'] == charged
         current = state()
         assert not any(current['active'].values()) and not current['quarantine']
         assert not list(root.glob('managed-*'))
@@ -321,7 +354,7 @@ def run(exe, package, digest, scratch, mode):
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         report.update(charged=end['charged_total'], stopped=True, locks_released=4,
                       generations=current['generations'])
-        if mode not in ('control', 'cooldown'):
+        if mode != 'control' and not waiting:
             usage = usage_policy.describe(read(root/'client-usage/policy.json')['state']['policy'])
             assert usage['sealed'] and usage['generation'] == 2
             profile = read(root/'profile-selection/policy.json')['state']['policy']

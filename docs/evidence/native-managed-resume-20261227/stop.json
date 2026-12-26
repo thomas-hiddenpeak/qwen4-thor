@@ -1,0 +1,91 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 6,
+    "completed_queries": 6
+  },
+  "programs": {
+    "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+    "q4t": "4a89e15621a97ed3eb38fcb9d7e5cd5a5e611867ab95b6a9ada37967f2ef3e71",
+    "q4t-guardian": "f9d63c8a3a3e6f136f5bb808f32100f4bf17140edadb94766b97b67cbe9392f8",
+    "q4t-ingress": "d1515910b8355e04ce2351eec61e028472a6381f333d7cd38a1db48d87f7556d",
+    "q4t-resource-control": "8a4c448f50befc66ee3a50b405f248447fa88b0faf15a5612ae16d2e888a81eb",
+    "q4t-resource-enter": "7239b49d549c105bf22efbc4c486f0dab9a51bdbc13ffa05eac13c40a779c394"
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "installation": {
+    "revision": 796,
+    "files": 42,
+    "unchanged": true,
+    "operation": "managed-status",
+    "result": {
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "owner": "none",
+      "live_control": false,
+      "business_ready": false,
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "reconciliation_required": false,
+      "revision": 0,
+      "quarantined": false,
+      "outer_revision": 1,
+      "charged_total": 0,
+      "protected": false
+    },
+    "access": {
+      "configured": true,
+      "revision": 0,
+      "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+      "clients": 2,
+      "active_keys": 2,
+      "revoked_clients": 0,
+      "history_keys": 2,
+      "credential_values_redacted": true,
+      "format": "q4t-managed-access-v1"
+    },
+    "cases": [
+      "valid",
+      "foreign",
+      "missing",
+      "duplicate",
+      "write option"
+    ]
+  },
+  "stop": {
+    "approved": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "mode": "stop-writer",
+    "rejects": [
+      "stopped",
+      "stale_revisions",
+      "durable_stop"
+    ],
+    "checks": [
+      "original_cooldown_without_recharge",
+      "protected_until_stop_persisted"
+    ],
+    "chats": [],
+    "charged": 1,
+    "stopped": true,
+    "locks_released": 4,
+    "generations": {
+      "controller": 0,
+      "gateway": 0,
+      "model": 0
+    }
+  }
+}

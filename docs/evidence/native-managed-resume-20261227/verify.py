@@ -66,4 +66,14 @@ for mode in ('cooldown', 'resume'):
         assert row['generations'] == dict(controller=2, gateway=2, model=2)
         assert row['checks'][1] == dict(generation=2, model_verified=True, gateway=2, controller=2)
         assert row['chats'] == [dict(http=200, text='42', finish='stop', tokens=87)]
-print('PASS native resume, five interrupted renames, cooldown and two single-Chat leases')
+stop = read('stop.json')
+check_lease(stop, True)
+assert stop['installation'] == final['installation'] and stop['direct'] == final['direct']
+assert set(stop['programs']) == set(final['programs'])
+assert all(re.fullmatch('[0-9a-f]{64}', sha) for sha in stop['programs'].values())
+assert stop['programs']['q4t-guardian'] != final['programs']['q4t-guardian']
+assert stop['stop'] == dict(approved=final['resume']['approved'], mode='stop-writer',
+    rejects=['stopped', 'stale_revisions', 'durable_stop'], charged=1, stopped=True,
+    checks=['original_cooldown_without_recharge', 'protected_until_stop_persisted'],
+    chats=[], locks_released=4, generations=dict(controller=0, gateway=0, model=0))
+print('PASS native resume, five interrupted renames, cooldown, two Chat and protected stop')

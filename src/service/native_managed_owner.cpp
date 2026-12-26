@@ -221,6 +221,19 @@ class Operator {
   Json guardian_;
 };
 
+// No live tree during bootstrap or cooldown. An accepted stop still needs
+// its original locks until the writer has confirmed durable STOPPED.
+int FinishStop(outer::Tree& tree, Operator& control) {
+  for (;;) {
+    try {
+      if (tree.RequestStop()) return 0;
+    } catch (const std::exception&) {
+      // The writer may be busy or a previously staged rename may need replay.
+    }
+    control.Poll("DRAINING", 200, true);
+  }
+}
+
 Json Descriptor(const std::string& state, const std::string& id,
                 const std::string& package, const std::string& manifest) {
   auto row = ReadPrivate(state + "/service.json");
@@ -300,9 +313,7 @@ int Supervise(int argc, char** argv) {
     first = false;
     for (;;) {
       control.Poll("WAITING", 0);
-      if (control.Stopping()) {
-        return tree.RequestStop() ? 0 : 1;
-      }
+      if (control.Stopping()) return FinishStop(tree, control);
       device();
       const auto reason = tree.Start(revision, lease.Get(), &revision);
       if (reason.empty()) break;
@@ -362,7 +373,7 @@ int Supervise(int argc, char** argv) {
     Check(Member(status, "quarantine").IsNull(), "managed restart quarantined");
     revision = Integer(Member(status, "outer"), "revision");
   }
-  return tree.RequestStop() ? 0 : 1;
+  return FinishStop(tree, control);
 }
 
 Bootstrap OpenRoot(int argc, char** argv) {

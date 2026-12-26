@@ -21,10 +21,15 @@ attempts still require separate proof.
   then the original 30 second cooldown elapses. The occupied backend case
   starts no model. An isolated previous attempt with three outstanding
   roles recovers into generation two and serves one authenticated Chat.
-* [Final build](final.json) repeats only the affected prior-boot resume on the
+* [Journal replay build](final.json) repeats only the affected prior-boot resume on the
   stricter ledger path. Resume from STOPPED, stale revisions and a new
   resume after durable stop are all refused. The actual service remains
-  stopped. Both builds passed the five direct link checks.
+  stopped.
+* [Review correction](stop.json) holds the real writer lock during cooldown.
+  The supervisor stays present with PROTECTED status until the lock is
+  released. No owner charge or model is added. The five interruption cases
+  and the custody contract were repeated. All three builds passed the five
+  direct link checks. No model run was needed for the stop-only correction.
 
 The tests synthesize only the earlier boot and its journal history. The
 production process reads the current boot ID itself. All mutable state and
@@ -45,7 +50,7 @@ before each selected rename. Only the production CLI opens these journals
 afterward. Use the existing custody and managed control contracts for lock
 and live state checks.
 
-For `owner_contract.py` append `cooldown` or `resume` under a single
+For `owner_contract.py` append `cooldown`, `resume` or `stop-writer` under a single
 `gpu_exclusive.py --nvml-session --inherit-lease` driver per build. Use a
 fresh directory for each case. Never use the installed state as scratch.
 After confirmed stop, source rollback is a first-parent revert. Preserve the

@@ -535,7 +535,8 @@ class Tree::Owner {
     // A busy writer or an unconfirmed rename leaves the latch set. Never
     // wait on another writer or interpret an exception as a successful stop.
     BoundState();
-    recovery::Writer writer(path_, service_, directory_.Get());
+    recovery::Writer writer(path_, service_, directory_.Get(),
+                            recovery::RecoveryMode::kExistingManaged);
     const auto& core = writer.ManagedSnapshot();
     if (submitted_) NoRegression(core, attempt_);
     core_history_.Observe(core);
