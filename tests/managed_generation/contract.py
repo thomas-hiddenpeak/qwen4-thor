@@ -78,7 +78,7 @@ class Handler(role.Handler):
             time.sleep(2)
             return
         body = reply(fault)
-        self.send_response(500 if fault == '500' else 200)
+        self.send_response(int(fault) if fault in ('500', '503') else 200)
         self.send_header('Content-Type', 'text/html' if fault == 'media' else 'application/json')
         self.send_header('Content-Length', str(len(body)))
         if fault == 'framing':
@@ -342,7 +342,8 @@ def run(binary, binaries, directory, scenarios):
 SUCCESS = ('valid', 'next', 'refusal', 'outage', 'retry', 'exact', 'wait-gate')
 SCENARIOS = SUCCESS + ('protocol', 'bootstrap', 'reserved', 'ineligible', 'drop', 'pause',
                        'empty', 'unicode_blank', 'markers', 'mixed', 'tools', 'length', 'multiple', 'bad-usage',
-                       'false', 'type', 'duplicate_content', '500', 'media', 'framing', 'truncated', 'trailing')
+                       'false', 'type', 'duplicate_content', '500', '503', 'media', 'framing',
+                       'truncated', 'trailing')
 
 if __name__ == '__main__':
     os.umask(0o077)

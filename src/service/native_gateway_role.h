@@ -31,7 +31,9 @@ Plan ReadPlan(const std::string& file, const std::string& digest,
 // may omit a media type. A paid POST must also read the final EOF.
 class Response {
  public:
-  void Append(std::string_view piece, size_t limit);
+  // Only the managed health reader can interpret a complete HTTP 503.
+  void Append(std::string_view piece, size_t limit, bool health = false);
+  bool Unavailable() const { return data_.starts_with("HTTP/1.1 503 "); }
   bool Complete() const;
   Json Parse(bool require_type) const;
 

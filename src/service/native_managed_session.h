@@ -1,11 +1,12 @@
 // One controller, one outstanding Guardian transaction, one active model.
 // The caller owns the qualified launch plan, device and resource preflight,
-// model health decisions and operator stop signal. No public CLI dispatch.
+// fault handling and operator stop signal. No public CLI dispatch.
 #pragma once
 
 #include <functional>
 
 #include "native_generation.h"
+#include "native_managed_health.h"
 
 namespace q4t::service::native::managed {
 struct Launch {
@@ -42,6 +43,7 @@ class Session {
   // stop makes it ineligible to serve, including the first ready tick.
   bool Committed() const { return state_ == State::kServing; }
   bool Ready() const;
+  CoreStatus Health() const { return health_.Status(); }
   bool Checked() const { return activation_.Checked(); }
   generation::Receipt Result() const { return activation_.CheckResult(); }
   bool Exited() const;
@@ -72,6 +74,7 @@ class Session {
   void VerifyLease() const;
   const gateway::Plan& plan_;
   generation::Activation activation_;
+  CoreMonitor health_;
   Guard stopping_;
   ProcessIdentity parent_;
   int channel_ = -1, lease_ = -1;
