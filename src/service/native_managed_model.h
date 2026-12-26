@@ -8,6 +8,9 @@
 namespace q4t::service::native {
 namespace managed {
 class Inputs;
+struct ProbeImage {
+  std::string path, sha256;
+};
 // v28 hashes the engine settings after selecting the runtime profile.
 struct FaultKeys {
   std::string engine, ple, cuda;
@@ -51,6 +54,7 @@ struct ManagedProfiles {
 
  private:
   friend class managed::Inputs;
+  managed::ProbeImage probe_;
   ManagedProfiles() = default;
   Json Gateway(const std::string& package) const;
 };

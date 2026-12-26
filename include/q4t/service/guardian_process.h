@@ -56,14 +56,15 @@ struct ChildProcess {
 };
 
 // argv[0] is absolute. env is the complete, explicit environment. Only the
-// named FDs (>= 3) and stdio survive exec; original parent flags are untouched.
+// named FDs (>= 3) and stdio survive exec. An optional output FD (>= 3)
+// replaces stdout in the child only. Parent flags are untouched.
 // This function must run in the single-threaded Guardian, never in the model.
 // Exec completion is asynchronous. A child losing its parent gets SIGTERM,
 // including across exec; credentials cannot be elevated by the executable.
 Status SpawnProcess(const std::vector<std::string>& argv,
                     const std::vector<std::string>& env,
                     const std::vector<int>& pass_fds, ChildProcess* child,
-                    bool subreaper = false);
+                    bool subreaper = false, int output_fd = -1);
 
 // Reap only an actual direct/adopted child pinned by this pidfd. Never wait
 // without WNOHANG. A kill request is not proof that the process has exited.

@@ -743,6 +743,8 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
   const auto clients = ManagedClients(package, engine, token_hash);
   const auto options = ManagedOptions(package, path, engine, models);
   ManagedProfiles result;
+  result.probe_ = {path + "/bin/q4t-cuda-probe",
+                   Sha(files, "bin/q4t-cuda-probe")};
   auto prepare = [&](const char* role, ManagedModel& plan) {
     auto& backend = plan.backend_;
     backend.engine = path + "/engine/q4t";

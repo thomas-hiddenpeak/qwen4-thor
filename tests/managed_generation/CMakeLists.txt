@@ -19,6 +19,11 @@ target_link_libraries(session_model PRIVATE q4t_native_state)
 target_include_directories(session_model PRIVATE ../../src/service)
 target_compile_options(session_model PRIVATE -Wall -Wextra -Werror)
 
+# Stand-in executable for malformed receipts, failure and stop ordering.
+add_executable(session_probe session_probe.cpp)
+target_compile_features(session_probe PRIVATE cxx_std_23)
+target_compile_options(session_probe PRIVATE -Wall -Wextra -Werror)
+
 # Only compare launch inputs. This target cannot execute a model.
 add_executable(managed_inputs inputs.cpp ../../src/service/native_gateway_spec.cpp)
 target_include_directories(managed_inputs PRIVATE ../../src/service ../native_service_host)

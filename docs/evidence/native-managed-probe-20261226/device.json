@@ -1,0 +1,78 @@
+{
+  "revision": 796,
+  "files": 42,
+  "unchanged": true,
+  "operation": "managed-status",
+  "result": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 0,
+    "quarantined": false,
+    "outer_revision": 1,
+    "charged_total": 0,
+    "protected": false
+  },
+  "access": {
+    "configured": true,
+    "revision": 0,
+    "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+    "clients": 2,
+    "active_keys": 2,
+    "revoked_clients": 0,
+    "history_keys": 2,
+    "credential_values_redacted": true,
+    "format": "q4t-managed-access-v1"
+  },
+  "cases": [
+    "valid",
+    "foreign",
+    "missing",
+    "duplicate",
+    "write option"
+  ],
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "programs": {
+    "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+    "q4t": "eaf8d3546002a3fdaa6cb1b5ef7d07081a01f0b64ba46445a53489ec21a9792e",
+    "q4t-guardian": "2dda32215b13ba440010aabf9e49aaf1be30f32dc3c7da454210d6b1eeb08124",
+    "q4t-ingress": "0ac76c7c728a75ccb97093e5837a5e0dd37524a6275b70dd9dcc0ff6b7756354",
+    "q4t-resource-control": "4025aab88e554711c344ca7dcf4ad5ad7aff24162ee8209ff59b00fb0a69abee",
+    "q4t-resource-enter": "ab76484938ebf78c5ec26ae9cfe7932729d84a10985f7f9daa242349d6f65a4d"
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "model_starts": 0,
+  "registration_changed": false,
+  "launch_cases": 27,
+  "input_adapter": "b9d49e035f492378f25f15a5d9ba9fbda8d14220fc7b3e6394d5096a7ff7b029",
+  "process_tests": 19,
+  "process_adapter": "7d7912e56053293e7ab1ee0e3e449e99e18e6fcaa73c538e9832b1e635578f08",
+  "prior_fixture_mismatch": "identity_invalid",
+  "lease": {
+    "status": "COMPLETED",
+    "child_returncode": 0,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "released": true,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 12,
+      "completed_queries": 12
+    }
+  }
+}

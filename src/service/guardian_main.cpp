@@ -398,6 +398,7 @@ struct ModelRequest {
   std::string operation;
   Json args;
   int64_t memory_since = 0;
+  bool after_probe = false;
 };
 struct Client {
   s::OwnedFd fd;
@@ -1252,12 +1253,30 @@ class Guardian {
         }
         if (event == "admission") {
           const auto& value = *message.Find("admission");
-          Require(w::HasKeys(value, {"model_generation", "opened"}) &&
-                      value.Find("opened")->IsBool(),
+          bool valid = w::HasKeys(value, {"model_generation", "opened"});
+#ifdef Q4T_NATIVE_SERVICE
+          if (w::HasKeys(value,
+                         {"model_generation", "opened", "cuda_context"})) {
+            Require(
+                value.GetBool("cuda_context") &&
+                    !value.GetBool("opened", true) &&
+                    Integer(value, "model_generation") == model_generation_ &&
+                    model_generation_ && model_ready_committed_,
+                "invalid CUDA fault generation");
+            // Root owns this obligation across controller replacement.
+            // Closing admission can precede the durable fault receipt.
+            probe_required_ = true;
+            valid = true;
+          }
+#endif
+          Require(valid && value.Find("opened")->IsBool(),
                   "invalid admission projection");
           if (Integer(value, "model_generation") == model_generation_ &&
               model_generation_ > 0) {
             const bool opened = value.GetBool("opened");
+#ifdef Q4T_NATIVE_SERVICE
+            Require(!opened || !probe_required_, "pending CUDA probe");
+#endif
             CheckModel();
             if (!opened || (model_ready_ && !stopping_ && !recovering_))
               model_admission_open_ = opened;
@@ -1338,6 +1357,12 @@ class Guardian {
           model_request_ =
               ModelRequest{controller_event_, Text(request, "operation"),
                            *request.Find("args")};
+#ifdef Q4T_NATIVE_SERVICE
+          if (model_request_->operation == "authorize_after_probe") {
+            model_request_->operation = "authorize";
+            model_request_->after_probe = true;
+          }
+#endif
 #ifdef Q4T_MANAGED_SESSION_FIXTURE
           const bool race = model_request_->operation == "fault" &&
                             config_.controller.back() == "reply-stop";
@@ -1644,6 +1669,16 @@ class Guardian {
       }
 #endif
       if (operation == "authorize" || operation == "probe") {
+#ifdef Q4T_NATIVE_SERVICE
+        if (operation == "authorize" &&
+            (model_request_->after_probe != probe_required_ ||
+             (probe_required_ &&
+              (probe_used_generation_ != model_generation_ ||
+               probe_controller_ != controller_generation_)))) {
+          ReplyModel(false, "probe_required");
+          return;
+        }
+#endif
         if (versions_ && !versions_->CanLaunch()) {
           ReplyModel(false, "version_payload_not_prepared");
           return;
@@ -1691,6 +1726,9 @@ class Guardian {
           // started; it adds one preflight, never a model/role grant or reset.
           if (cold) cold_probe_used_ = true;
           probe_used_generation_ = model_generation_;
+#ifdef Q4T_NATIVE_SERVICE
+          probe_controller_ = controller_generation_;
+#endif
           ReplyModel(
               true,
               w::Object({{"allowed", w::Boolean(true)},
@@ -1729,6 +1767,9 @@ class Guardian {
       Require(grant && grant->IsObject(), "missing model grant");
       model_ticket_ = Text(*grant, "ticket");
       model_generation_ = Integer(*grant, "generation");
+#ifdef Q4T_NATIVE_SERVICE
+      probe_required_ = false;
+#endif
       model_authority_seen_ = true;
       quota_.Granted(model_generation_, now);
     } else if (operation == "authorize" &&
@@ -2379,6 +2420,8 @@ class Guardian {
   bool model_ready_committed_ = false, cold_unreconciled_ = false;
 #ifdef Q4T_NATIVE_SERVICE
   bool managed_fault_ = false;
+  bool probe_required_ = false;
+  uint64_t probe_controller_ = 0;
 #endif
   bool startup_ready_sent_ = false, detached_ = false;
   int64_t startup_deadline_ = 0;

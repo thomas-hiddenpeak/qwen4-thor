@@ -1,0 +1,477 @@
+{
+  "first": "ca3a5f782e97ee09464e480969a6fb1a07018ce2",
+  "pre_fix_quarantine": {
+    "late-ecc": null,
+    "invalid-ecc": "device_failure",
+    "late": null
+  },
+  "prior_reproducer": "4d91954c7de65dc1e849f6ddb5fea3a94b9fec6d6372d722c0beabc07ff5e800",
+  "cpu": {
+    "programs": {
+      "q4t-guardian": "05966502452f14063ddab535e0ca67c0df1e1a01b04cecc95b16caa3182cf548",
+      "q4t-ingress": "0ac76c7c728a75ccb97093e5837a5e0dd37524a6275b70dd9dcc0ff6b7756354",
+      "peer": "a1a844342cfbd6008968e2858099751b581d567a2c223fe621b3c7129770c4d2"
+    },
+    "helper": "59b6b666a5864a4ecb19879892341464924ff07fdf16c54754b1f847a4813f2c",
+    "package_manifest": null,
+    "results": {
+      "ok": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          },
+          {
+            "generation": 2,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": null,
+        "success": true,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 1
+      },
+      "malformed": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": null,
+        "success": false,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 1
+      },
+      "oversized": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": null,
+        "success": false,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 1
+      },
+      "empty": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": null,
+        "success": false,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 1
+      },
+      "exit": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": null,
+        "success": false,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 1
+      },
+      "numerical": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": null,
+        "success": false,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 1
+      },
+      "timeout": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": null,
+        "success": false,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 1
+      },
+      "stop": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": null,
+        "success": false,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 1
+      },
+      "defer": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": null,
+        "success": false,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 1
+      },
+      "identity": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": "identity_invalid",
+        "success": false,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 0
+      },
+      "ecc": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": "device_failure",
+        "success": false,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 1
+      },
+      "mutated": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": "identity_invalid",
+        "success": false,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 1
+      },
+      "post": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": null,
+        "success": false,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 1
+      },
+      "replace": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": null,
+        "success": false,
+        "retired": true,
+        "controller": 2,
+        "stop": true,
+        "permit": 1
+      },
+      "late": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": null,
+        "success": false,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 1
+      },
+      "late-ecc": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": "device_failure",
+        "success": false,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 1
+      },
+      "invalid-ecc": {
+        "generations": [
+          {
+            "generation": 1,
+            "private_prompt": 3,
+            "private_completion": 2,
+            "quota_wait_ms": 0,
+            "verified_model": true,
+            "no_libpython_observed": true,
+            "chat": {
+              "http": 200,
+              "text": "42",
+              "finish": "stop",
+              "tokens": 5
+            }
+          }
+        ],
+        "sealed": true,
+        "preserved_client_totals": true,
+        "quarantine": null,
+        "success": false,
+        "retired": true,
+        "controller": 1,
+        "stop": true,
+        "permit": 1
+      }
+    },
+    "elapsed_seconds": 85.08
+  }
+}

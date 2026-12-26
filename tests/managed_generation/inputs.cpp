@@ -59,6 +59,11 @@ void Run(char** argv) {
   Reject([&] { resumed.Model(1, plan.light_sha); });
   Reject([&] { first.Model(1, plan.primary_sha); });
   const auto two = resumed.Model(2, plan.light_sha);
+  Check(one.probe.path == source.package + "/bin/q4t-cuda-probe" &&
+            two.probe.path == one.probe.path &&
+            one.probe.sha256 == Hash(one.probe.path) &&
+            two.probe.sha256 == one.probe.sha256,
+        "probe identity");
   Check(one.faults.engine == plan.engine && two.faults.engine == plan.engine &&
             one.faults.ple != two.faults.ple &&
             one.faults.cuda != two.faults.cuda,
