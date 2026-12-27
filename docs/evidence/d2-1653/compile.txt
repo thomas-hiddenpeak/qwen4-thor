@@ -1,0 +1,17 @@
+compile qsa_decode.cu shared
+compile full_attention.cu shared
+compile decoder_layer.cu shared
+compile model.cu shared
+compile runtime/startup_model_plan.cpp shared
+compile runtime/cuda_allocation_quota.cpp shared
+compile server/session_state.cpp shared
+compile server/session_cache.cpp shared
+compile server/chat_generation.cpp shared
+compile server/chat_embeddings.cpp shared
+syntax chat_generation.cpp private
+syntax session_cache.cpp private
+syntax session_state.cpp private
+syntax chat_generation.cpp fixed
+syntax session_cache.cpp fixed
+syntax session_state.cpp fixed
+compiled

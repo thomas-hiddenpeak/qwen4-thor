@@ -275,6 +275,9 @@ Status PlanMainResources(const model::ModelConfig& cfg,
                                sizeof(size_t)));
       const int64_t pages =
           (int64_t(cfg.max_len) + model::kKvPageSize - 1) / model::kKvPageSize;
+#ifdef Q4T_D2_PROTOTYPE
+      if (cfg.seq_capacities.empty())
+#endif
       Q4T_PLAN_TRY(plan->Add(
           base + ".state.kv_cache",
           {static_cast<int64_t>(cfg.seq_capacities.empty()

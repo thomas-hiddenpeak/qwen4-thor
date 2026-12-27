@@ -1,4 +1,7 @@
 #include "chat_server_internal.h"
+#ifdef Q4T_D2_PROTOTYPE
+#include "q4t/d2/admission.h"
+#endif
 
 #include <algorithm>
 #include <new>
@@ -86,6 +89,22 @@ ObjectReply ChatServer::RunEmbeddingInput(
                  "Embedding device allocation unavailable");
   };
   const auto& model = model_.Get();
+#ifdef Q4T_D2_PROTOTYPE
+  d2::Ticket ticket;
+  ScopeExit release_kv([&] {
+    if (ticket.generation) {
+      const std::lock_guard lock(model_mu_);
+      if (!model.d2_target->Release(ticket))
+        gpu_healthy_.store(false, std::memory_order_relaxed);
+    }
+  });
+  if (model.d2_target) {
+    const std::lock_guard lock(model_mu_);
+    if (!d2::Admit(model.d2_target->PagesPool(), slot, tokens.size(), 0,
+                   memory_admission_.Observe().floor_bytes, &ticket))
+      return Error(503, "kv_capacity", "Embedding target KV admission failed");
+  }
+#endif
   const int length = static_cast<int>(tokens.size());
   const int chunk = std::min(max_prefill_, length);
   result->hidden.resize(model.cfg.hs);

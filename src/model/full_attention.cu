@@ -13,6 +13,9 @@
 // handles both regimes via the topk index list.
 #include "q4t/model/layer_subtiming.h"
 #include "q4t/model/full_attention.h"
+#ifdef Q4T_D2_PROTOTYPE
+#include "q4t/d2/address.cuh"
+#endif
 #include "q4t/diagnostic/execution_observer.h"
 
 #include <cublasLt.h>
@@ -230,14 +233,20 @@ __global__ void WriteKVKernel(const u16* __restrict__ k,
   int t = idx / (hd * nkv);
   int pos = positions[t];
   // B2 multi-seq: select this token's sequence KV + page_table slices.
-  u16* kv = d_seq_id
-                ? kv_cache + static_cast<size_t>(d_seq_id[t]) * kv_seq_stride
-                : kv_cache;
+  u16* kv =
+      d_seq_id && kv_cache
+          ? kv_cache + static_cast<size_t>(d_seq_id[t]) * kv_seq_stride
+          : kv_cache;
   const int* pt = d_seq_id
                       ? page_table + static_cast<size_t>(d_seq_id[t]) * pt_seq_stride
                       : page_table;
   size_t src = (static_cast<size_t>(t) * nkv + h) * hd + d;
+#ifdef Q4T_D2_PROTOTYPE
+  int slot;
+  kv = d2::Resolve(kv, pt, pos, &slot);
+#else
   int slot = pt[pos] * kKvPageSize + (pos % kKvPageSize);
+#endif
   size_t dst =
       (static_cast<size_t>(slot) * nkv + h) * (2 * hd);
   kv[dst + d] = k[src];
@@ -1047,9 +1056,10 @@ __global__ void SparseAttentionKernel(const u16* __restrict__ q,
   const int warp_id = threadIdx.x >> 5;
   const int lane = threadIdx.x & 31;
   // B2 multi-seq: select this token's sequence KV + page_table slices.
-  const u16* kv = d_seq_id
-                      ? kv_cache + static_cast<size_t>(d_seq_id[t]) * kv_seq_stride
-                      : kv_cache;
+  const u16* kv =
+      d_seq_id && kv_cache
+          ? kv_cache + static_cast<size_t>(d_seq_id[t]) * kv_seq_stride
+          : kv_cache;
   const int* pt = d_seq_id
                       ? page_table + static_cast<size_t>(d_seq_id[t]) * pt_seq_stride
                       : page_table;
@@ -1104,10 +1114,16 @@ __global__ void SparseAttentionKernel(const u16* __restrict__ q,
       const int d8 = (u & 31) * 8;
       const int p = sel[base_sel + c];
       const int sp = p < 0 ? 0 : p;
+#ifdef Q4T_D2_PROTOTYPE
+      int slot;
+      const u16* page = d2::Resolve(kv, pt, sp, &slot);
+#else
       const int slot = pt[sp] * kKvPageSize + (sp % kKvPageSize);
+      const u16* page = kv;
+#endif
       const size_t g = (static_cast<size_t>(slot) * nkv + kvh) * (2 * kHd) +
                        (is_v ? kHd : 0) + d8;
-      CpAsync16((is_v ? dV : dK) + c * kSharedHd + d8, kv + g);
+      CpAsync16((is_v ? dV : dK) + c * kSharedHd + d8, page + g);
     }
     // Zero the [chunk, kChunk) tail (only the final partial chunk needs it);
     // finite so 0*x=0 in the PV mma (uninitialised shared could be a NaN).

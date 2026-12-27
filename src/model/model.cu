@@ -16,6 +16,9 @@
 // buffer and writes the other. The forward workspace d_ws is reused across
 // layers (they run sequentially); its size is the max over all layers.
 #include "q4t/model/model.h"
+#ifdef Q4T_D2_PROTOTYPE
+#include "q4t/d2/admission.h"
+#endif
 #include "q4t/model/vision_positions.h"
 #include "q4t/model/layer_subtiming.h"
 #include "q4t/model/hc_mix_subtiming.h"
@@ -128,6 +131,9 @@ __global__ void InjectVisionKernel(const uint16_t* __restrict__ vision_src,
 
 void Model::Free() {
   const runtime::CleanupPhase phase("model.release");
+#ifdef Q4T_D2_PROTOTYPE
+  d2_target.reset();
+#endif
   metadata_upload.reset();
   decode_metadata_upload.reset();
   head.Free();
@@ -351,6 +357,26 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
                          cfg.moe_hot_protect, cfg.seq_capacities);
     if (!s.ok()) return s;
   }
+#ifdef Q4T_D2_PROTOTYPE
+  if (!cfg.seq_capacities.empty()) {
+    static_assert(kKvPageSize == d2::kRows);
+    std::array<int*, d2::kLayers> tables{};
+    size_t count = 0;
+    for (const auto& layer : m->layers) {
+      if (!layer.is_full_attention) continue;
+      if (count == tables.size() || !layer.page_table || layer.kv_cache ||
+          layer.full.nkv != 2 || layer.full.hd != 256)
+        return Status::Fail("D2 target layout");
+      tables[count++] = layer.page_table;
+    }
+    if (count != tables.size()) return Status::Fail("D2 target layer count");
+    const size_t limit = runtime::SequencePoolTokens(
+        cfg.seq_capacities, cfg.max_len, cfg.max_seq) / d2::kRows;
+    m->d2_target = std::make_unique<d2::Target>(
+        cfg.seq_capacities, tables, cfg.max_len,
+        std::min(limit, d2::kMaxBundles));
+  }
+#endif
   if (lt) t_layers = NowMs() - t0;
 
   // 3. PLE embedding (only if a PLE layer is in range).
@@ -548,7 +574,8 @@ Status RunLayers(
     const int64_t* ids64, const int64_t* hist, const int* host_positions, int T,
     uint16_t* logits, cudaStream_t stream, uint16_t* trunk_out = nullptr,
     float* ssm_ckpt = nullptr, uint16_t* conv_ckpt = nullptr, int num_ckpt = 0,
-    int seq_id = 0, const int* d_seq_id = nullptr, int tokens_per_seq = 0,
+    int seq_id = 0, const int* d_seq_id = nullptr,
+    [[maybe_unused]] const int* host_seq_ids = nullptr, int tokens_per_seq = 0,
     uint16_t* ple_conv_ckpt = nullptr, const RaggedBatch* ragged = nullptr,
     LogitsRows logits_rows = LogitsRows::kAllRows,
     bool sequence_last_rows = false, float** ssm_captures = nullptr,
@@ -558,6 +585,15 @@ Status RunLayers(
   // before any layer mutates recurrent state, including failed forwards.
   InvalidateVerifyCheckpoints(m);
   const ModelConfig& cfg = m.cfg;
+#ifdef Q4T_D2_PROTOTYPE
+  if (m.d2_target) {
+    if ((d_seq_id != nullptr) != (host_seq_ids != nullptr))
+      return Status::Fail("D2 packed slots missing");
+    auto ready = m.d2_target->Write(seq_id, host_seq_ids, host_positions, T,
+                                    stream);
+    if (!ready) return ready;
+  }
+#endif
   // Every model entry point already owns the logical positions copied to
   // m.d_positions. Reduce once on host, not once per full-attention layer.
   // Packed/ragged batches need the maximum over all rows, not the last row.
@@ -769,6 +805,13 @@ Status RunLayers(
 // Invalidates the mutable checkpoint record as well as device state.
 Status ResetAllLayers(const Model& m, cudaStream_t stream, int seq_id = 0) {
   InvalidateVerifyCheckpoints(m);
+#ifdef Q4T_D2_PROTOTYPE
+  if (m.d2_target) {
+    if (stream) return Status::Fail("D2 requires default stream");
+    auto reset = m.d2_target->PagesPool().Reset(seq_id);
+    if (!reset) return reset;
+  }
+#endif
   for (const auto& l : m.layers) l.ResetState(seq_id, stream);
   return Status();
 }
@@ -891,8 +934,8 @@ Status RunPrefill(const Model& m, const int32_t* input_ids, int T,
   // 5. Layer loop + head.
   return RunLayers(m, LayerPass::kPrefill, m.d_trunk, m.d_trunk2, ids64.data(),
                    hist.data(), positions.data(), T, logits, stream, trunk_out,
-                   nullptr, nullptr, 0, seq_id, nullptr, 0, nullptr, nullptr,
-                   logits_rows);
+                   nullptr, nullptr, 0, seq_id, nullptr, nullptr, 0, nullptr,
+                   nullptr, logits_rows);
 }
 
 Status ModelForward(const Model& m, const int32_t* input_ids, int T,
@@ -1133,8 +1176,8 @@ static Status RunContinuation(
   const int num_ckpt = save_checkpoints ? (T - 1) : 0;
   s = RunLayers(m, pass, m.d_trunk, m.d_trunk2, ids64.data(), hist.data(),
                 positions.data(), T, logits, stream, trunk_out, ssm_ckpt,
-                conv_ckpt, num_ckpt, seq_id, nullptr, 0, ple_conv_ckpt, nullptr,
-                logits_rows, false, ssm_captures, qkv_raw_captures,
+                conv_ckpt, num_ckpt, seq_id, nullptr, nullptr, 0, ple_conv_ckpt,
+                nullptr, logits_rows, false, ssm_captures, qkv_raw_captures,
                 gated_n_captures);
   if (s.ok() && num_ckpt > 0) {
     m.verify_ckpt_rows = num_ckpt;
@@ -1223,7 +1266,7 @@ Status ModelDecodeBatchMulti(const Model& m, const int32_t* tokens,
   //    per-layer state (selected per-token via d_seq_id).
   return RunLayers(m, LayerPass::kDecode, m.d_trunk, m.d_trunk2, ids64.data(),
                    hist.data(), positions, B, logits, stream, trunk_out,
-                   nullptr, nullptr, 0, 0, m.d_seq_id);
+                   nullptr, nullptr, 0, 0, m.d_seq_id, seq_ids);
 }
 
 // Phase 2 MTP multi-seq verify: feed `tokens_per_seq` tokens for EACH of B
@@ -1357,7 +1400,7 @@ Status ModelVerifyMulti(const Model& m, const int32_t* tokens,
   s = RunLayers(m, LayerPass::kDecode, m.d_trunk, m.d_trunk2, ids64.data(),
                 hist.data(), positions.data(), Ttot, logits, stream, trunk_out,
                 m.d_verify_ssm_ckpt, m.d_verify_conv_ckpt, num_ckpt, 0,
-                m.d_token_seq_id, T, m.d_verify_ple_conv_ckpt);
+                m.d_token_seq_id, token_seq.data(), T, m.d_verify_ple_conv_ckpt);
   s = finish(s);
   if (s.ok() && num_ckpt > 0) {
     m.verify_ckpt_rows = num_ckpt;
@@ -1409,7 +1452,10 @@ Status ModelPrefillBatch(const Model& m, const int32_t* tokens,
   if (!upload_status.ok()) return upload_status;
 
   // Fresh prefill: reset each sequence's per-layer state (per-sequence slice).
-  for (int b = 0; b < B; ++b) ResetAllLayers(m, stream, seq_ids[b]);
+  for (int b = 0; b < B; ++b) {
+    auto reset = ResetAllLayers(m, stream, seq_ids[b]);
+    if (!reset) return reset;
+  }
 
   // Per-token positions (local 0..len-1 for a fresh sequence), pooled seq id,
   // local position (the ragged token_local array).
@@ -1505,7 +1551,8 @@ Status ModelPrefillBatch(const Model& m, const int32_t* tokens,
   ragged.B = B;
   return RunLayers(m, LayerPass::kPrefill, m.d_trunk, m.d_trunk2, ids64.data(),
                    hist.data(), positions.data(), Ttot, logits, stream, nullptr,
-                   nullptr, nullptr, 0, 0, m.d_token_seq_id, 0, nullptr,
+                   nullptr, nullptr, 0, 0, m.d_token_seq_id, token_seq.data(),
+                   0, nullptr,
                    &ragged, LogitsRows::kAllRows,
                    logits_rows == PrefillBatchLogitsRows::kSequenceLastRows);
 }
@@ -1552,7 +1599,10 @@ Status ModelMixedBatch(const Model& m, const int32_t* tokens, const int* lens,
   // sequences keep it — this is what lets fresh-prefill chunks and continuing-
   // decode tokens share one forward.
   for (int b = 0; b < B; ++b)
-    if (base_positions[b] == 0) ResetAllLayers(m, stream, seq_ids[b]);
+    if (base_positions[b] == 0) {
+      auto reset = ResetAllLayers(m, stream, seq_ids[b]);
+      if (!reset) return reset;
+    }
 
   std::vector<int> positions(Ttot);
   std::vector<int> token_seq(Ttot);
@@ -1646,7 +1696,8 @@ Status ModelMixedBatch(const Model& m, const int32_t* tokens, const int* lens,
   ragged2.B = B;
   return RunLayers(m, LayerPass::kMixed, m.d_trunk, m.d_trunk2, ids64.data(),
                    hist.data(), positions.data(), Ttot, logits, stream, nullptr,
-                   nullptr, nullptr, 0, 0, m.d_token_seq_id, 0, nullptr,
+                   nullptr, nullptr, 0, 0, m.d_token_seq_id, token_seq.data(),
+                   0, nullptr,
                    &ragged2);
 }
 
@@ -1746,6 +1797,14 @@ Status ModelRestoreCheckpoint(const Model& m, int ckpt_idx,
     return Status::Fail("ModelRestoreCheckpoint: unwritten or stale row/slot");
   Status capacity = CheckVerifyCheckpointCapacity(m, m.verify_ckpt_rows);
   if (!capacity.ok()) return capacity;
+#ifdef Q4T_D2_PROTOTYPE
+  if (m.d2_target) {
+    if (stream) return Status::Fail("D2 rollback stream");
+    auto trim = m.d2_target->PagesPool().Reject(seq_id,
+                                                m.verify_ckpt_rows - ckpt_idx);
+    if (!trim) return trim;
+  }
+#endif
   const LinCkptDims d = CollectLinCkptDims(m);
   const int cap = m.verify_ckpt_cap;
   const size_t max_seq = static_cast<size_t>(m.cfg.max_seq);

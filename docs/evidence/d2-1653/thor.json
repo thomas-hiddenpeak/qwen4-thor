@@ -1,0 +1,19 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "timestamp": "2026-12-28T00:40:41.300806+08:00",
+  "memory_B": {
+    "MemTotal": 131920637952,
+    "MemAvailable": 105555574784,
+    "SwapTotal": 2147479552,
+    "SwapFree": 51073024
+  },
+  "available_disk_B": 1528029184,
+  "os_page_bytes": 4096,
+  "gcc": "14.2.0",
+  "nvcc": "Cuda compilation tools, release 13.3, V13.3.33",
+  "source_base": "7914795859726349379dbc01cfc750ae1d566095",
+  "model_loads": 0,
+  "gpu_inference": false,
+  "http_e2e": false
+}

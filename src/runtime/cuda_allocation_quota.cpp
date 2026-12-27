@@ -1,4 +1,7 @@
 #include "q4t/runtime/cuda_allocation_quota.h"
+#ifdef Q4T_D2_PROTOTYPE
+#include "q4t/d2/admission.h"
+#endif
 
 #include <cuda_runtime_api.h>
 
@@ -43,7 +46,11 @@ struct Stream {
 
 struct State {
   explicit State(uint64_t limit) : ledger(limit) {}
+#ifdef Q4T_D2_PROTOTYPE
+  d2::QuotaLedger ledger;
+#else
   quota::Ledger<> ledger;
+#endif
   std::mutex streams_mutex;
   std::array<Stream, 256> streams{};
   uint64_t next_stream = 2;  // 1 = legacy default stream, 0 = all devices.

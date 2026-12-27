@@ -17,6 +17,16 @@ project(
 # Options
 # ---------------------------------------------------------------------------
 option(Q4T_BUILD_TESTS "Build unit tests" ON)
+option(Q4T_D2_PROTOTYPE "Research #1653, page explicit target KV" OFF)
+option(Q4T_D2_SHARE "Research #1653, share restored immutable prefixes" OFF)
+if(Q4T_D2_PROTOTYPE)
+  add_compile_definitions(Q4T_D2_PROTOTYPE)
+  if(Q4T_D2_SHARE)
+    add_compile_definitions(Q4T_D2_SHARE)
+  endif()
+elseif(Q4T_D2_SHARE)
+  message(FATAL_ERROR "Q4T_D2_SHARE requires Q4T_D2_PROTOTYPE")
+endif()
 option(Q4T_STARTUP_RESOURCE_PLAN
        "Build the experimental config-derived startup reservation" OFF)
 

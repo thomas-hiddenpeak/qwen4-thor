@@ -39,11 +39,27 @@ Status TargetSessionStateRanges(const model::Model& model, int slot, int prefix,
   auto recurrent = [&](void* data, size_t bytes) {
     add(data ? static_cast<uint8_t*>(data) + slot * bytes : nullptr, bytes);
   };
+#ifdef Q4T_D2_PROTOTYPE
+  int attention = 0;
+#endif
   for (const auto& layer : model.layers) {
     if (layer.is_full_attention) {
+#ifdef Q4T_D2_PROTOTYPE
+      const auto kv = ranges->size();
+#endif
       AttentionRanges(layer.kv_cache, layer.idx_raw, layer.idx_comp, layer.full,
                       layer.seq_capacities, layer.max_len, slot, prefix,
                       ranges);
+#ifdef Q4T_D2_PROTOTYPE
+      if (model.d2_target) {
+        auto& range = (*ranges)[kv];
+        auto s = model.d2_target->PagesPool().Snapshot(slot, attention++, prefix,
+                                                       &range.target);
+        if (!s) return s;
+        range.data = range.target.pages.front().get() +
+                     range.target.layer * d2::kLayerBytes;
+      }
+#endif
     } else {
       recurrent(layer.ssm_state, static_cast<size_t>(layer.linear.nv) *
                                      layer.linear.kd * layer.linear.vd * 4);

@@ -17,6 +17,9 @@
 #pragma once
 
 #include "q4t/runtime/sequence_capacity.h"
+#ifdef Q4T_D2_PROTOTYPE
+#include "q4t/d2/cuda_pool.h"
+#endif
 
 #include <cuda_runtime.h>
 
@@ -111,6 +114,9 @@ struct Model {
   std::unique_ptr<io::WeightIndex> weight_index;
   std::unique_ptr<io::WeightLoader> weight_loader;
   ModelConfig cfg;
+#ifdef Q4T_D2_PROTOTYPE
+  std::unique_ptr<d2::Target> d2_target;
+#endif
   ModelHeadWeights head;
   std::vector<DecoderLayer> layers;  // size = cfg.num_layers
   ple::PleEmbedding* ple_emb = nullptr;  // null if no PLE layer in range

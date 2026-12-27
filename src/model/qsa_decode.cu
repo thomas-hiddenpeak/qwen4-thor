@@ -9,6 +9,9 @@
 #include <cstring>
 
 #include "q4t/model/full_attention.h"
+#ifdef Q4T_D2_PROTOTYPE
+#include "q4t/d2/address.cuh"
+#endif
 
 namespace q4t::model {
 namespace {
@@ -77,8 +80,9 @@ __global__ void SparseAttentionDecodeSplitKernel(
   const int warp_id = threadIdx.x >> 5;
   const int lane = threadIdx.x & 31;
   const u16* kv =
-      d_seq_id ? kv_cache + static_cast<size_t>(d_seq_id[t]) * kv_seq_stride
-               : kv_cache;
+      d_seq_id && kv_cache
+          ? kv_cache + static_cast<size_t>(d_seq_id[t]) * kv_seq_stride
+          : kv_cache;
   const int* pt =
       d_seq_id ? page_table + static_cast<size_t>(d_seq_id[t]) * pt_seq_stride
                : page_table;
@@ -118,19 +122,31 @@ __global__ void SparseAttentionDecodeSplitKernel(
       const int d8 = (i % 32) * 8;
       const int p = sel[base_sel + c];
       const int sp = p < 0 ? 0 : p;
+#ifdef Q4T_D2_PROTOTYPE
+      int slot;
+      const u16* page = d2::Resolve(kv, pt, sp, &slot);
+#else
       const int slot = pt[sp] * kKvPageSize + (sp % kKvPageSize);
+      const u16* page = kv;
+#endif
       const size_t g = (static_cast<size_t>(slot) * nkv + kvh) * (2 * kHd) + d8;
-      CpAsync16(dK + c * kSharedHd + d8, kv + g);
+      CpAsync16(dK + c * kSharedHd + d8, page + g);
     }
     for (int i = threadIdx.x; i < chunk * 8; i += 256) {
       const int c = i / 8;
       const int d8 = (i % 8) * 8;
       const int p = sel[base_sel + c];
       const int sp = p < 0 ? 0 : p;
+#ifdef Q4T_D2_PROTOTYPE
+      int slot;
+      const u16* page = d2::Resolve(kv, pt, sp, &slot);
+#else
       const int slot = pt[sp] * kKvPageSize + (sp % kKvPageSize);
+      const u16* page = kv;
+#endif
       const size_t g = (static_cast<size_t>(slot) * nkv + kvh) * (2 * kHd) +
                        kHd + column_base + d8;
-      CpAsync16(dV + c * kSharedVd + d8, kv + g);
+      CpAsync16(dV + c * kSharedVd + d8, page + g);
     }
     for (int i = threadIdx.x; i < (kChunk - chunk) * kHd; i += 256) {
       dK[(chunk + i / kHd) * kSharedHd + i % kHd] = 0;

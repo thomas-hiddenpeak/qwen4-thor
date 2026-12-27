@@ -419,6 +419,11 @@ Status LoadDecoderLayer(const io::WeightLoader& loader, int layer_id, int hs,
             ? seq * static_cast<size_t>(n_pages) * kKvPageSize
             : pool_tokens;
     const size_t kv_bytes = kv_tokens * nkv * 2 * hd * 2;
+#ifdef Q4T_D2_PROTOTYPE
+    if (!seq_capacities.empty()) {
+      out->kv_cache = nullptr;
+    } else
+#endif
     if (!(s = alloc(reinterpret_cast<void**>(&out->kv_cache), kv_bytes)))
       return s;
     if (!(s = alloc(reinterpret_cast<void**>(&out->page_table),
@@ -430,7 +435,7 @@ Status LoadDecoderLayer(const io::WeightLoader& loader, int layer_id, int hs,
     if (!(s = alloc(reinterpret_cast<void**>(&out->idx_comp),
                     pool_tokens * idx_hd * 2)))
       return s;
-    cudaMemset(out->kv_cache, 0, kv_bytes);
+    if (out->kv_cache) cudaMemset(out->kv_cache, 0, kv_bytes);
     cudaMemset(out->idx_raw, 0, pool_tokens * idx_hd * 2);
     cudaMemset(out->idx_comp, 0, pool_tokens * idx_hd * 2);
     std::vector<int> page_table(seq * static_cast<size_t>(max_len));
@@ -447,6 +452,9 @@ Status LoadDecoderLayer(const io::WeightLoader& loader, int layer_id, int hs,
             pos < capacity ? static_cast<int>(page_base + pos / kKvPageSize)
                            : -1;
     }
+#ifdef Q4T_D2_PROTOTYPE
+    if (!out->kv_cache) std::fill(page_table.begin(), page_table.end(), 0);
+#endif
     if (cudaMemcpy(out->page_table, page_table.data(),
                    page_table.size() * 4, cudaMemcpyHostToDevice) !=
         cudaSuccess)

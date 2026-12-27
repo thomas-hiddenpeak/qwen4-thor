@@ -11,6 +11,14 @@ constexpr size_t kAlignment = 4096;
 size_t Aligned(size_t n) {
   return (n + kAlignment - 1) / kAlignment * kAlignment;
 }
+Status CopyRange(const SessionRange& range, size_t start, void* host,
+                 size_t bytes, bool restore, const SessionCache::Copy& copy) {
+#ifdef Q4T_D2_PROTOTYPE
+  if (!range.target.pages.empty())
+    return range.target.Transfer(host, start, bytes, restore, copy);
+#endif
+  return copy(host, static_cast<uint8_t*>(range.data) + start, bytes, restore);
+}
 }  // namespace
 
 void SessionCache::Entry::Close(const Cancel& cancel) noexcept {
@@ -146,6 +154,16 @@ void SessionCache::Erase(Entries::iterator it, const Cancel& cancel) {
   it->second->Close(cancel);
   entries_.erase(it);
 }
+#ifdef Q4T_D2_PROTOTYPE
+std::shared_ptr<const d2::Revision> SessionCache::LeasedRevision(
+    const std::string& key) {
+  const std::lock_guard lock(mutex_);
+  auto it = entries_.find(key);
+  if (it == entries_.end() || !busy_.contains(key) || !it->second->published)
+    return {};
+  return it->second->revision;
+}
+#endif
 void SessionCache::Release(const std::string& key, bool success) {
   const std::lock_guard lock(mutex_);
   Refresh();
@@ -199,7 +217,6 @@ Status SessionCache::Transfer(Entry* entry,
       if (cancel()) return Status::Fail("session cache cancelled");
       const size_t size = std::min(kStagingBytes, range.bytes - start);
       const size_t disk_size = Aligned(size);
-      auto* state = static_cast<uint8_t*>(range.data) + start;
       if (restore) {
         if (!entry->offsets.empty() && block >= entry->offsets.size())
           return Status::Fail("session cache offset count");
@@ -213,13 +230,13 @@ Status SessionCache::Transfer(Entry* entry,
             trace::Sha256({static_cast<uint8_t*>(staging_), disk_size}) !=
                 entry->digests[block])
           return Status::Fail("session cache checksum mismatch");
-        const Status s = copy(staging_, state, size, true);
+        const Status s = CopyRange(range, start, staging_, size, true, copy);
         if (!s.ok()) return s;
       } else {
         Status s;
         {
           SessionSaveTiming::Scope span(timing, SessionSaveTiming::kCopy);
-          s = copy(staging_, state, size, false);
+          s = CopyRange(range, start, staging_, size, false, copy);
         }
         if (!s.ok()) return s;
         {
@@ -280,8 +297,7 @@ Status SessionCache::SaveIncremental(Entry* entry,
       Status status;
       {
         SessionSaveTiming::Scope span(timing, SessionSaveTiming::kCopy);
-        status = copy(staging_, static_cast<uint8_t*>(range.data) + start, size,
-                      false);
+        status = CopyRange(range, start, staging_, size, false, copy);
       }
       if (!status.ok()) return status;
       {
@@ -498,6 +514,10 @@ Status SessionCache::Save(const std::string& key,
     entry->layout = layout;
     entry->media.assign(media.begin(), media.begin() + media_count);
     entry->rope_delta = rope_delta;
+#ifdef Q4T_D2_PROTOTYPE
+    entry->revision = std::make_shared<const d2::Revision>(
+        d2::Revision{entry->file.generation, entry->file.id});
+#endif
     entry->prefix.assign(prefix.begin(), prefix.end());
     entry->used = std::chrono::steady_clock::now();
     if (!incremental_)

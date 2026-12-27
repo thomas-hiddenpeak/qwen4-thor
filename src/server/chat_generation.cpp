@@ -1,5 +1,8 @@
 // Existing ChatServer responsibilities; shared state stays in ChatServer.
 #include "chat_server_internal.h"
+#ifdef Q4T_D2_PROTOTYPE
+#include "q4t/d2/admission.h"
+#endif
 #include "q4t/server/actual_usage_step.h"
 #include "q4t/server/chat_audio_inputs.h"
 #include "q4t/server/chat_audio_history.h"
@@ -2832,6 +2835,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                                      : "device memory failure; restart server",
                 {}, result.exhausted() ? result.Reason() : "gpu_unhealthy");
     };
+#ifdef Q4T_D2_PROTOTYPE
+    d2::Ticket d2_ticket;
+#endif
     bool cleaned = false;
     auto cleanup = [&]() {
       if (cleaned) return;
@@ -2842,10 +2848,37 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                                       ? trace::RequestOutcome::kCancelled
                                       : trace_outcome,
                                   trace_output_tokens);
+#ifdef Q4T_D2_PROTOTYPE
+      if (d2_ticket.generation) {
+        const std::lock_guard lock(model_mu_);
+        if (!model_.Get().d2_target->Release(d2_ticket)) {
+          gpu_healthy_.store(false, std::memory_order_relaxed);
+          buffers_ok = false;
+        }
+      }
+#endif
       FreeSeqId(seq_id);
       diagnostic.Released();
     };
     ScopeExit buffer_cleanup(cleanup);
+#ifdef Q4T_D2_PROTOTYPE
+    if (auto* target = model_.Get().d2_target.get()) {
+      Status admitted;
+      {
+        const std::lock_guard lock(model_mu_);
+        // Include the bonus and maximum verification overrun. The logical
+        // slot capacity remains an absolute bound.
+        admitted = d2::Admit(target->PagesPool(), seq_id, required_capacity,
+                             std::max(2, mtp_k_ + 1),
+                             memory_admission_.Observe().floor_bytes,
+                             &d2_ticket);
+      }
+      if (!admitted) {
+        SendError(fd, 503, "target KV admission failed", {}, "kv_capacity");
+        return;
+      }
+    }
+#endif
     detail::ServeFaultPoint("handler.after_slot");
 
     if (cancelled()) {
@@ -3183,11 +3216,26 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       Status restored;
       if (prefix > 0) {
         std::vector<SessionRange> ranges;
-        restored = target_cache
-                       ? TargetSessionStateRanges(model_.Get(), seq_id, prefix,
-                                                  &ranges)
-                       : SessionStateRanges(model_.Get(), mtp_, seq_id, prefix,
-                                            d_mtp_g, d_session_trunk, &ranges);
+#ifdef Q4T_D2_PROTOTYPE
+        auto* target = model_.Get().d2_target.get();
+        d2::Origin origin;
+#ifdef Q4T_D2_SHARE
+        if (target && selected_cache == &prefix_cache_) {
+          origin = {selected_cache->LeasedRevision(selected_key), prefix_scope,
+                    selected_key, prefix, !target_cache};
+        }
+#endif
+        if (target)
+          restored = target->PagesPool().Restore(seq_id, prefix, origin);
+#endif
+        if (restored) {
+          restored = target_cache
+                         ? TargetSessionStateRanges(model_.Get(), seq_id,
+                                                    prefix, &ranges)
+                         : SessionStateRanges(model_.Get(), mtp_, seq_id,
+                                              prefix, d_mtp_g, d_session_trunk,
+                                              &ranges);
+        }
         int32_t cached_pending = -1;
         int cached_rope_delta = 0;
         if (restored.ok())
@@ -3212,6 +3260,10 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                                  nullptr, &metrics_.execution_steps_total);
           if (!restored.ok()) session_gpu_error = true;
         }
+#ifdef Q4T_D2_PROTOTYPE
+        if (restored && target && origin.Valid())
+          restored = target->PagesPool().Seal(seq_id, origin);
+#endif
         if (restored.ok()) {
           seq.history.assign(ids.begin(), ids.begin() + prefix);
           seq.position = prefix;

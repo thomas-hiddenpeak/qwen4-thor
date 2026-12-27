@@ -1,0 +1,42 @@
+[PASS] sequence_commit_requires_completion
+[PASS] sequence_rejects_reentry_and_early_recycle
+[PASS] sequence_failed_submission_still_drains
+[PASS] sequence_completion_failure_preserves_prefix
+[PASS] sequence_invalid_input_does_not_poison_prefix
+[PASS] sequence_chunk_and_decode_share_commit
+[PASS] sequence_batch_failure_is_atomic
+[PASS] sequence_rejects_duplicate_completion
+quota entries=49152 metadata_extra_B=1835008 ref_B=16
+[PASS] d2_admission_accounts_other_reservations
+mmap resident_cumulative=2359296 unmapped=2359296 peak_payload=1572864 live=0 drains=2
+[PASS] d2_private_cancel_reset_generation
+[PASS] d2_failed_last_reader_quarantines
+[PASS] d2_packed_rows_and_aborted_restore
+[PASS] d2_mtp_accepted_only
+[PASS] d2_exact_origin_and_cow
+cache incremental=0 rows=33 layers=12 restored=811008 second_copy=24576 pending=7 actual_next=9
+cache incremental=1 rows=33 layers=12 restored=811008 second_copy=24576 pending=7 actual_next=9
+[PASS] d2_session_cache_real_round_trip
+qsa last=45050 count=2051 pages=350 fixture_bytes=4200448
+qsa last=204841 count=2050 pages=427 fixture_bytes=4198400
+[PASS] d2_recorded_qsa_addresses
+columns,group,scenario,share,fixed_B,parent_B,logical_children_B,unique_children_B,transaction_peak_B,reserved_children_B,released_cumulative_B
+ledger,01-full-on,repeat-code-8192,0,9965666304,3227516928,3519283200,3519283200,3519283200,3519676416,6746800128
+ledger,01-full-on,repeat-code-8192,1,9965666304,3227516928,3519283200,3116630016,3227516928,3519676416,6344146944
+ledger,01-full-on,repeat-text-8192,0,9965666304,3227123712,3518889984,3518889984,3518889984,3519676416,6746013696
+ledger,01-full-on,repeat-text-8192,1,9965666304,3227123712,3518889984,3116236800,3227123712,3519676416,6343360512
+ledger,01-full-on,repeat-code-32768,0,9965666304,3227516928,3526754304,3526754304,3526754304,3527540736,6754271232
+ledger,01-full-on,repeat-code-32768,1,9965666304,3227516928,3526754304,1916141568,3227516928,3527540736,5143658496
+ledger,01-full-on,repeat-text-32768,0,9965666304,3227516928,3520856064,3520856064,3520856064,3520856064,6748372992
+ledger,01-full-on,repeat-text-32768,1,9965666304,3227516928,3520856064,1910243328,3227516928,3520856064,5137760256
+ledger,04-full-on,repeat-text-32768,0,9965666304,3227516928,3520856064,3520856064,3520856064,3520856064,6748372992
+ledger,04-full-on,repeat-text-32768,1,9965666304,3227516928,3520856064,1910243328,3227516928,3520856064,5137760256
+ledger,04-full-on,repeat-code-32768,0,9965666304,3227516928,3526754304,3526754304,3526754304,3527540736,6754271232
+ledger,04-full-on,repeat-code-32768,1,9965666304,3227516928,3526754304,1916141568,3227516928,3527540736,5143658496
+ledger,04-full-on,repeat-text-8192,0,9965666304,3227123712,3518889984,3518889984,3518889984,3519676416,6746013696
+ledger,04-full-on,repeat-text-8192,1,9965666304,3227123712,3518889984,3116236800,3227123712,3519676416,6343360512
+ledger,04-full-on,repeat-code-8192,0,9965666304,3227516928,3519283200,3519283200,3519283200,3519676416,6746800128
+ledger,04-full-on,repeat-code-8192,1,9965666304,3227516928,3519283200,3116630016,3227516928,3519676416,6344146944
+single_full_model fixed_B=6442450944 peak_B=6442450944 saved_B=0
+[PASS] d2_http_ledger
+17 tests, 17 passed, 0 failed, 0 skipped

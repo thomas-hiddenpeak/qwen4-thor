@@ -10,6 +10,9 @@
 #include <string>
 #include <vector>
 
+#ifdef Q4T_D2_PROTOTYPE
+#include "q4t/d2/pool.h"
+#endif
 #include "q4t/status.h"
 #include "q4t/server/cache_io.h"
 #include "q4t/server/session_media.h"
@@ -21,6 +24,9 @@ namespace q4t::server {
 struct SessionRange {
   void* data;
   size_t bytes;
+#ifdef Q4T_D2_PROTOTYPE
+  d2::View target{};
+#endif
 };
 
 // One private lease covers both layouts; switching layouts is a cache miss.
@@ -70,6 +76,9 @@ class SessionCache {
                   std::string* key, SessionLayout layout = SessionLayout::kMtp,
                   std::span<const int> allowed_boundaries = {},
                   std::span<const SessionMediaBlock> media = {});
+#ifdef Q4T_D2_PROTOTYPE
+  std::shared_ptr<const d2::Revision> LeasedRevision(const std::string& key);
+#endif
   void Release(const std::string& key, bool success);
   int Match(const std::string& key, std::span<const int32_t> prompt,
             SessionLayout layout = SessionLayout::kMtp,
@@ -92,6 +101,9 @@ class SessionCache {
  private:
   friend struct SessionCacheTestPeer;
   struct Entry {
+#ifdef Q4T_D2_PROTOTYPE
+    std::shared_ptr<const d2::Revision> revision;
+#endif
     CacheFile file;
     CacheIo* io = nullptr;
     size_t bytes = 0;
