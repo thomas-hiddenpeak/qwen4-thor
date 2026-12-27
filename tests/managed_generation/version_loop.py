@@ -26,7 +26,7 @@ def init(argv):
     f = Registered(Path(exe).resolve(), Path(work), packages)
     f.call(f.args(0))
     f.generation = f.call(f.args(0, 0))["generation_sha256"]
-    f.seed(dict(format='q4t-version-registration-intent-v1', registration=approved[int(mode == 'transfer')]))
+    f.seed(dict(format='q4t-version-registration-intent-v1', registration=approved[int(mode in ('transfer', 'handoff'))]))
     f.rotate()
     return f, approved, mode
 

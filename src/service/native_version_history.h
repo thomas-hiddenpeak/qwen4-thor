@@ -37,6 +37,7 @@ class Transfer {
  public:
   Transfer(const registration::Authority& owner, const Json& task,
            const Json& previous, const Json& target, bool complete);
+  void CheckUsage(const Json& usage, const Json& core) const;
   Json Source(const Json& policy) const;
   const Json& Target() const { return target_; }
   const Json& Task() const;

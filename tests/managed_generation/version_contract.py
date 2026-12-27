@@ -51,7 +51,7 @@ class Registered(Fixture):
         with version_store.open_bound(self.binding) as writer:
             value = writer.head['state']['policy']
         actual = self.call(self.inspect)
-        assert actual == dict(policy.describe(value), registrations=1,
+        assert actual == dict(policy.describe(value), registrations=getattr(self, "registrations", 1),
                               format='q4t-managed-versions-v1')
         assert self.stable() == before
         self.passed.append(label)

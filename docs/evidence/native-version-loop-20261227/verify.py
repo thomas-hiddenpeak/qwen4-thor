@@ -87,3 +87,18 @@ assert {'terminal refund', 'full refund', 'wrong pending cycle',
         'wrong confirmed cycle', 'pending head startup'} <= set(checks['rejected'])
 assert checks['journal_released'] and checks['outcome']['stopped']
 print('PASS version decisions, retired payloads, verified takeover and preserved checkpoints')
+
+review = read('review.json')
+check_business(review, ['model', 'controller'], False)
+assert review['runtime_programs'] == device['programs']
+assert review['programs']['q4t'] != device['programs']['q4t']
+for key in ('installation', 'versions'):
+    assert review[key] == device[key]
+assert review['inventory'] == 42
+proof = review['result']
+assert proof['old_refused'] and proof['untouched_usage'] and proof['terminal_restored']
+assert proof['rejected_generation_delta'] == [1, 0] and proof['revisions'] == [4, 6]
+check_lease(review['guards'], True)
+assert review['guards']['result'] == dict(model_starts=0, unchanged_slots=True,
+    rejections=['running', 'no_matching_fault', 'live_owner', 'wrong_generation'])
+print('PASS stopped publication and rollback after unsealed version failures')

@@ -20,19 +20,23 @@
     "src/service/native_managed_session.h": "b19e0148fee2cce1ba6ce994b8dfc9a3157feab127e1e3f572a7042ce6f251c9",
     "src/service/native_managed_version.cpp": "8c04359724b12e662e89c7856b1a1f1faf9ad6dc126c0ff719a9ac5f3a6a09e1",
     "src/service/native_managed_version.h": "e4e3d68d070a11c7a43759a7fa1db6e8a878cc428613f1aa28da56f509621c84",
-    "src/service/native_publication.cpp": "57158298ba848403e7b625681df55b4b05d6650123644e3da32e147d796dd7df",
+    "src/service/native_publication.cpp": "7e5e7309cdaf0f899cdccd93b346418cf7dfe8cca484bb8f68644600aaecd469",
     "src/service/native_registration.cpp": "bd3954db990b91d9bec874259ff58c771137dc4b32fb92b4c23fa4f9aa5fd744",
     "src/service/native_registration.h": "017684e1a99b8132ac7d8573d4d894593511f49d59ec68234f742f28a5d2eade",
     "src/service/native_registration_files.cpp": "adb77e3afbfa1988bc1c0c31063ab3749ad3112d00bb2caea0db6a84bfbb8d0f",
     "src/service/native_selection_store.cpp": "1dc3854c1ffa6cd049c1d7cee28acc5efebf33e0f82a54e5a7a493542e9bfb08",
-    "src/service/native_version_history.h": "a156d3d190bdcbdb2031c56ea181fb84cd00aef60ab776fcc82d21fbea811606",
+    "src/service/native_version_history.h": "d363235a569c268c9f0aee5ef955896e558af3311ea23ee188b5e857d18fee54",
     "src/service/native_version_policy.cpp": "6e462094de25b71813992f43fec61d48f37ded96be331032006c58386a54b5b2",
-    "src/service/native_version_transfer.cpp": "3c3b3e27d7ada76cb07443e8c0e0d3ca6b66830d673ff4c4ba91d11e18e89123",
-    "tests/managed_generation/version_contract.py": "e0267390e5a2c676ff4541fea2008e4dfbff1bddaa09aa06275fa48513257a88",
-    "tests/managed_generation/version_loop.py": "ec9d422296e04b61fbef37e09e6f8096732e168a61e599ce63304c0345764522",
+    "src/service/native_version_transfer.cpp": "093b1c991ec8edf5ec425f106f30e9611fe1a61e0eacec78a32da615eb95ecdd",
+    "tests/managed_generation/version_contract.py": "114bc8987fa01a0f1179f39ef2f0936326bdc4739f1cd2d0e6cc75dbfccc0cdb",
+    "tests/managed_generation/version_handoff.py": "61dc1b38a83961a94c2156d3fe0d292dfd9f6b0864f0dfbc098e601ae9889b23",
+    "tests/managed_generation/version_loop.py": "7af8509598faf42f0919e1994afa8d26474fefccdea3c23016f625d5087ab2fe",
     "tests/native_service_host/selection.cpp": "94183dd21f52bdddb0fb99cf6e66b5bbc216ce85f661a90a9ddbdff1319b153d",
     "tests/native_service_host/version_contract.py": "dc35a2d1dddd0c1969d2dd95b6ddcfa75bf93c7c3ed5cf5f0fc1a96c12ac7ffe",
-    "tools/serve_audit/inventory.json": "5c8b8b56986722a01dba0533fce4d0623d05cdbd346c83c5554bbd241666f20f",
+    "tools/serve_audit/inventory.json": "1b5d3a3b1a26e995e562ef682579fe659d106b9c4d25fb09e6d50aa2349edc72",
+    "tools/serve_recovery/usage_store.py": "b674797ba44e132ce63b57c3888baa0271e756b7518ef6ff0b90aee9a6397603",
+    "tools/serve_recovery/test_outer_reconcile.py": "00ac88038a28a6e0633944ee2ad7ac7f1f7435a2c329e87434ea8074c1dbdc9d",
+    "tools/serve_recovery/usage_policy.py": "405fef4ee1f953b12a04e40ea74c67d2d445e7a4f55a6499b0414e0c7e2f61f0",
     "tools/serve_recovery/root_transfer.py": "094261adae9dc47efa97482484f08b368b528175a918e62198c37203b644d3a4",
     "tools/serve_recovery/root_version_policy.py": "eca38e18a22ee47a9057ad86609c16f181c6fe4ce659d7a3cf98060cf6033b7d",
     "tools/serve_recovery/test_version_policy.py": "09cd35c7d3a665639f56a25bf83f93fdbf6aa95a9f8d88bae60289b48299d8d1",
@@ -60,17 +64,18 @@
     "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4"
   },
   "artifacts": {
-    "docs/evidence/native-version-loop-20261227/README.md": "e187e174595f6a5586b60000990f8b23fa417e8d6893d0e9b55e473fed9370e2",
+    "docs/evidence/native-version-loop-20261227/README.md": "a298e3a94f429186b8fbb2b5646f1afa72a3aae7c386f743ca95db6fe0f713b3",
     "docs/evidence/native-version-loop-20261227/cpu.json": "8da7830c9c3a0a89fd897f7a4d1b85888e1fc5a3455f62f645e67d52e0b99a4d",
     "docs/evidence/native-version-loop-20261227/device.json": "2ac8142a994abf530c1a16d26e73e7ab25be1e5b3fc769ce7d8daca7f1ddb21e",
     "docs/evidence/native-version-loop-20261227/gateway.json": "994d0499b75873aaa3b2894a4919c65d6bd008200605b6d9a46a751cf6f591b1",
     "docs/evidence/native-version-loop-20261227/initial.json": "bd34d770cd8c2fc16776051e5661d44867ecafb3944a948daea413d375c988a0",
+    "docs/evidence/native-version-loop-20261227/review.json": "62fef234d05672fa3c0264ec58dd4a44e09e5ecd4c4bcdbb8cdda218812586f2",
     "docs/evidence/native-version-loop-20261227/transfer.json": "422ad51938e27569aa885e0242b5f96fc883669bf1226e532b7b0f39bc6e9691",
-    "docs/evidence/native-version-loop-20261227/verify.py": "6fab6a7d5e3f11269946162a0cf7d3dc118c656abae1d38bc7d00e634099977c"
+    "docs/evidence/native-version-loop-20261227/verify.py": "8614a62fbb6a891aa5d4038a704212b2802639816dc14cb6040715be9856ac55"
   },
   "verify": "docs/evidence/native-version-loop-20261227/verify.py",
   "device": {
     "kind": "gpu-lease",
-    "record": "docs/evidence/native-version-loop-20261227/device.json"
+    "record": "docs/evidence/native-version-loop-20261227/review.json"
   }
 }

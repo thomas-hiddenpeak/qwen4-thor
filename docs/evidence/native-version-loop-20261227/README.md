@@ -42,11 +42,11 @@ pointer, boot policy, device registration, model or repair cycle was changed.
   profile and current journal. Six admission projections and 39 denials were
   checked independently. This group used no model starts. The subsequent
   runtime changes did not change the stopped transfer algorithm.
-* [Host checks](cpu.json) cover the final build. They compare version
+* [Host checks](cpu.json) cover the model and controller build. They compare version
   decisions and three staged writes to the prior contract, including torn
   stages, duplicate delivery, stale generations and missing proof. They also
   cover deployment and profile selection. Each build passed five direct ELF
-  checks. The final build read the original installation without changing the
+  checks. The model and controller build read the original installation without changing the
   42 installation checks or 25 version paths. It found revision 327, 18
   registrations, the primary selected and STOPPED intent.
 
@@ -54,6 +54,26 @@ In runtime records each stage lists the state, model, controller and gateway
 generations, business readiness, selected payload, pending switch, protection,
 probe count and writer availability. Lease evidence includes cleanup and NVML
 query counts. Polling cannot exclude interference between samples.
+
+## Independent review follow-up
+
+[Combined regression](review.json) uses another private installation with
+two real registrations. An unknown target cycle occupied one generation
+directory with the original operator and zero with the corrected operator.
+The tested runtime from device.json repeated the model and controller faults.
+The first operator refused the resulting stopped, unsealed state. The revised
+operator published the retained root and rolled back with no change to client
+usage, credentials, limits, core or outer history. Both operations replayed
+exactly. The old terminal state still blocked a start. A separate fixture
+refused running intent, missing fault history, a live usage owner and a
+generation mismatch before allocating a generation. The changes after
+device.json concern stopped transfer only. Both sets of executable digests
+are recorded. The final operator rechecked the unchanged installed files.
+
+Core quarantine takes precedence over version attribution. Two consecutive
+model crashes can therefore block recovery in the core ledger without
+writing a terminal version event. The real fault sequences here were gateway
+then gateway and model then controller. No double-model case is claimed.
 
 ## Reproduction and rollback
 
@@ -68,7 +88,10 @@ or `transfer`. For transfer, compile `tests/managed_generation/publication_cut.c
 as `cut.so` in the private parent directory. Only the disposable operator
 process receives this test library. Run each group under
 `tools/evalscope/gpu_exclusive.py --output DIR --nvml-session --inherit-lease --`
-and disable core dumps for deliberate signal tests. The fixture uses the old
+and disable core dumps for deliberate signal tests. To reproduce review
+coverage, run `tests/managed_generation/version_handoff.py` with the pre-fix
+binary, scratch directory, registration input, fixed binary and `handoff` or
+`guards`. Use the same exclusive driver and permissions. The fixture uses the old
 writer for initial registrations and reference states. The live control
 path invokes only the native executables. No private input is included here.
 Verify the redacted evidence offline with `python3 -IB docs/evidence/native-version-loop-20261227/verify.py`.

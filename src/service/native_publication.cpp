@@ -364,7 +364,7 @@ Json Publish(const Authority& owner, const Bundle& target) {
       limits(owner, Kind::Limits), usage(owner, Kind::Usage),
       selection(owner, Kind::Selection), deployment(owner, Kind::Deployment);
   Check(Member(outer.Current(), "pending").IsNull() &&
-            Text(usage.Current(), "phase") != "active",
+            (!req.cycle.empty() || Text(usage.Current(), "phase") != "active"),
         kConflict);
   target.Clients(keys.Current(), limits.Current());
   const auto actual = ReadJson(root, "service.json");
@@ -442,6 +442,17 @@ Json Publish(const Authority& owner, const Bundle& target) {
     }
     if (has_dir && !Exists(intents.Get(), name + ".new"))
       Names(intents.Get(), 127);
+  }
+  std::unique_ptr<versions::Transfer> transfer;
+  if (!req.cycle.empty() && !saved) {
+    // Reject a stale cycle, a lost checkpoint or a foreign capacity before
+    // consuming one of the bounded default-generation slots.
+    transfer = std::make_unique<versions::Transfer>(
+        owner, Prepare(req, current, desc, false), previous, desc, false);
+    transfer->CheckUsage(usage.Current(), core);
+    Migration(selection, transfer->Source(selection.Current()),
+              transfer->Target(), Transaction(req.id, "profile-migration"),
+              false, false);
   }
   Defaults defaults(owner);
   if (saved || retained) {
@@ -526,13 +537,13 @@ Json Publish(const Authority& owner, const Bundle& target) {
       deployment.CheckCommit(task, prepare_id);
   }
   if (!started && !complete) publication->CheckCommit(prepared, prepare_id);
-  std::unique_ptr<versions::Transfer> transfer;
-  if (!req.cycle.empty()) {
+  if (!req.cycle.empty() && saved) {
     transfer = std::make_unique<versions::Transfer>(owner, task, previous, desc,
                                                     complete);
     if (deployed)
       Check(Same(Finish(transfer->Task(), false), current), kConflict);
   }
+  if (transfer) transfer->CheckUsage(usage.Current(), core);
   const auto& destination = transfer ? transfer->Target() : target.bindings;
   Json change;
   if (complete) {

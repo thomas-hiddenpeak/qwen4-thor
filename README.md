@@ -416,7 +416,8 @@ manifest and model directory. Supply `--version-cycle-id` on registered
 starts and resumes. For the qualified rev796 pair, the C++ Guardian can
 switch once after an independently verified fatal signal. It admits traffic
 only after fresh controller, model and gateway generations confirm takeover.
-A second verified fault blocks further launches in that cycle. The reference
+A second verified version fault blocks further launches in that cycle.
+Core quarantine takes precedence and survives a transfer. The reference
 device still uses its registered manager. Keep it for rollback and for
 registering a new repair cycle.
 

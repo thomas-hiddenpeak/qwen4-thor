@@ -191,6 +191,49 @@ Transfer::Transfer(const r::Authority& owner, const Json& task,
                        : "fallback");
 }
 const Json& Transfer::Task() const { return Part(receipt_, "deployment"); }
+void Transfer::CheckUsage(const Json& usage, const Json& core) const {
+  if (Text(usage, "phase") != "active") return;
+  // The process may have crashed without a final snapshot. Only a bound,
+  // retired generation with a recorded fault can keep this window unsealed.
+  // The next Begin still treats its usage as unknown.
+  const auto& owner = Member(usage, "owner");
+  const auto boot = Text(owner, "boot_id");
+  const auto generation = Integer(usage, "generation");
+  const auto& generations = Member(core, "generations");
+  const auto pid = Integer(owner, "pid");
+  Check(generation == Integer(generations, "model") && pid > 1 &&
+            pid <= INT32_MAX,
+        kConflict);
+  if (boot == SystemId("boot_id")) {
+    ProcessRecord live;
+    bool gone = false;
+    const auto read = ReadProcess(pid, &live, &gone);
+    Check(gone || (read.ok() &&
+                   live.identity.start_ticks != Integer(owner, "start_ticks")),
+          kConflict);
+  }
+  auto faulted = [&](const Json& value) {
+    const auto& intent = Member(value, "switch");
+    if (intent.IsNull()) return false;
+    const auto& terminal = Member(value, "terminal_fault");
+    const auto& event = terminal.IsNull() ? Member(intent, "fault") : terminal;
+    const auto old = Integer(Member(intent, "generations"), "model");
+    return boot == Text(event, "boot_id") &&
+           Integer(event, "generation") ==
+               Integer(generations, Text(event, "role").c_str()) &&
+           (terminal.IsNull() ? generation == old : generation > old);
+  };
+  if (faulted(Part(receipt_, "before")) || faulted(Part(receipt_, "candidate")))
+    return;
+  // Core quarantine has priority over a second model attribution.
+  if (!Member(core, "quarantine").IsNull() &&
+      Text(Member(core, "clock"), "boot_id") == boot) {
+    for (const auto& row : Member(core, "failures").array)
+      if (Integer(row, "generation") == generation) return;
+  }
+  Check(false, kConflict);
+}
+
 Json Transfer::Source(const Json& policy) const {
   // A debit can survive shutdown before profile migration. Accept only
   // the old primary or the exact authorized migrated profile in that gap.
