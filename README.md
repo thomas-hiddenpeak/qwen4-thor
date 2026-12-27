@@ -69,7 +69,8 @@ at `118f3886d`. Its `tools/client_handoff.py` reproduces all three verified
 archives from a shallow checkout. Keep the issuing archive and checkpoint
 for an existing operation.
 
-From a trusted **engine** checkout, use Python 3.11 or later, Git and GNU gzip to build and verify the
+From a trusted **engine** checkout, use Python 3.11 or later, Git with
+`archive --mtime` support and GNU gzip to build and verify the
 standalone Python and Node.js client archive. This operation requires no model, GPU,
 or running service.
 

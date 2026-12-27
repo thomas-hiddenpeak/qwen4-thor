@@ -59,7 +59,8 @@ n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主�
 只需要客户端的应用可以直接使用[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/118f3886d868c908fee0a5878645a75a1a2d3ec2/README.zh-CN.md#chat-和-responses-客户端)的 `118f3886d`。
 在该仓的浅克隆中，用 `tools/client_handoff.py` 即可复现三套已验归档。已有操作保留原签发包和断点。
 
-在可信的**引擎仓**检出中，用 Python 3.11 或更新版、Git 和 GNU gzip 生成独立 Python、Node 客户端包并核对。
+在可信的**引擎仓**检出中，用 Python 3.11 或更新版、支持 `archive --mtime` 的 Git
+和 GNU gzip 生成独立 Python、Node 客户端包并核对。
 这一步无需模型、GPU 或运行中的服务。
 
 ```sh
