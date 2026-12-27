@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import secrets
 import select
+import shutil
 import socket
 import ssl
 import subprocess
@@ -115,8 +116,11 @@ class Peer:
 
 
 class TrunkFixture:
+    binary = BINARY
+
     @classmethod
     def setUpClass(cls):
+        (ROOT / '.q4t-work').mkdir(exist_ok=True)
         cls.tmp = tempfile.TemporaryDirectory(dir=ROOT / '.q4t-work')
         cls.addClassCleanup(cls.tmp.cleanup)
         cls.root = Path(cls.tmp.name)
@@ -150,7 +154,7 @@ class TrunkFixture:
         with child, self.publisher() as publisher:
             optional = [] if publisher is None else [publisher.fileno()]
             self.proc = subprocess.Popen(
-                [BINARY, str(child.fileno()), '127.0.0.1', '0',
+                [self.binary, str(child.fileno()), '127.0.0.1', '0',
                  str(self.pki), PEER, SCOPE, *map(str, optional)],
                 pass_fds=(child.fileno(), *optional),
                 stderr=self.log, stdout=subprocess.DEVNULL)
@@ -208,8 +212,26 @@ class TrunkFixture:
             self.assertEqual(self.event(), ['FINAL', SCOPE, live, str(code)])
         self.assertEqual(self.event(), ['RESULT', 'op', expected])
 
-@unittest.skipUnless(BINARY, 'set Q4T_SIP_WORKER to the built telephone worker')
 class TrunkTest(TrunkFixture, unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        if cls.binary:
+            return
+        # A clean checkout can run every trunk case without a model,
+        # CUDA toolkit or pre-existing engine build.
+        build = cls.root / 'build'
+        (cls.root / 'CMakeLists.txt').write_text(
+            'cmake_minimum_required(VERSION 3.25)\n'
+            'project(SipTrunkFixture LANGUAGES CXX)\n'
+            f'include("{ROOT.as_posix()}/cmake/NativeSip.cmake")\n')
+        cxx = os.environ.get('CXX') or shutil.which('g++-14') or 'c++'
+        subprocess.run(['cmake', '-S', cls.root, '-B', build,
+                        f'-DCMAKE_CXX_COMPILER={cxx}'], check=True, timeout=60)
+        subprocess.run(['cmake', '--build', build, '--target', 'q4t_live_sip',
+                        '--parallel', '3'], check=True, timeout=120)
+        cls.binary = build / 'q4t-live-sip'
+
     def test_authenticated_reject_duplicate_ack_and_scope(self):
         peer = self.peer(self.good)
         token, tag, live = self.invite(peer)
@@ -335,7 +357,7 @@ class TrunkTest(TrunkFixture, unittest.TestCase):
             control, child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
             with control, child:
                 result = subprocess.run(
-                    [BINARY, str(child.fileno()), '127.0.0.1', '0',
+                    [self.binary, str(child.fileno()), '127.0.0.1', '0',
                      bad, PEER, SCOPE], pass_fds=(child.fileno(),),
                     capture_output=True, timeout=3)
                 self.assertEqual(result.returncode, 1)

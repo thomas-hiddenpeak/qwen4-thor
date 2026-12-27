@@ -52,3 +52,9 @@ full native TLS, media, engine and paired deployment remain separate work.
 scope and results offline. The first harness check stopped before launching
 a worker because the mounted sysfs showed the host interfaces. The actual
 runs validated the fresh namespace with its own interface and route tables.
+
+The original change check rejected an entirely skipped trunk selection with
+no externally supplied worker. The trunk fixture now builds the production
+CMake target in that case. The 12 trunk cases require CMake, a C++23 compiler
+and development headers for OpenSSL 3. Use CMAKE_INCLUDE_PATH if those
+headers are outside the system include directories.

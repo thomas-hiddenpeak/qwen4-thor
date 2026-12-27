@@ -12,7 +12,7 @@
     "src/service/live_sip_transport.h": "4ca7dad4d90b39747ef5e6eed23d2b6e407150158075075f3fe7a22a66087277",
     "tests/live_sip_message.cpp": "ae46c04bae40db17e61b38b3bd72c1894693264c86668114630884c75a7e6f9f",
     "tools/serve_audit/inventory.json": "8b005d9ea19e7dee2e7459a7a25d6e6773187740bf6de18de9f110afff7096ad",
-    "tools/serve_live/test_sip_trunk.py": "b26f679ef49b6dbbba125ed3f42c54d09482f472a01f0640bd302e808e333012",
+    "tools/serve_live/test_sip_trunk.py": "7a1c5a0129eee72a7abcc2023395f8a709aad2ca7333c5a8fd319f7f281b866a",
     "tools/serve_live/test_sip_dialog.py": "2bae47bcc1ccabee35c78be5bc0417ade249100bfe42af8ed907afaf909fe2a1",
     "tools/serve_live/test_sip_outbound.py": "f001a9e38892af2957cb809ee993feee52b8ac5aaba99a0ca33c49bafb5b4a8e",
     "tools/serve_live/test_sip_media.py": "100fef9e77d5dbff1c93df452e69bf8fa071b305030e36c49c2b5979b711d2e4",
@@ -29,7 +29,7 @@
     "include/q4t/service/public_address.h": "7505c8ac392bfb7b008d46961f661d1ed07a25744c953a8ee7b22b19027090b3"
   },
   "artifacts": {
-    "docs/evidence/native-sip-20261227/README.md": "dfaf15bc954e80ade07d003a50a5c1ebefabe8d6fe0d3a7ebb1d1d1ffb3c204f",
+    "docs/evidence/native-sip-20261227/README.md": "3c87477fcac67f72036fbee932902eca8b8ba8827d0b5e7f31b3392a7975f4f7",
     "docs/evidence/native-sip-20261227/host.json": "28c738d365362606fdc27ba7d5fcaea1eea767b4c3fc9d0e07cd83b0d84b9873",
     "docs/evidence/native-sip-20261227/verify.py": "c2ca136a864aaa9050de575d5e110227f333a23bdf56328b4e3bc67f6b1fb894"
   },

@@ -36,7 +36,7 @@
 
 ## 接续与本轮选择
 
-* [#1640 SIP 信令](evidence/native-sip-20261227/README.md)已移除源码构建对 Sofia-SIP 的依赖，40 项隔离验证通过。安装目录只有信令和电话媒体两项。WebRTC 缺失，系统 TLS、GStreamer 等依赖仍在，保留 rev796。
+* [#1640 SIP 信令](evidence/native-sip-20261227/README.md)已移除源码构建对 Sofia-SIP 的依赖，40 项隔离验证通过。干净检出的中继测试可独立构建。安装目录只有信令和电话媒体两项。WebRTC 缺失，系统 TLS、GStreamer 等依赖仍在，保留 rev796。
 * [#1638 FLAC 输出](evidence/native-flac-20261227/README.md)两个语音编码入口已去掉系统 FLAC 插件。15 组逐样本核对和实机音频、SSE、Chat 通过。输入解码和其他媒体依赖仍在。登记未变。
 * [#1636 独立托管包](evidence/native-control-kit-20261227/README.md)七个程序已完成封包、核验和隔离接管。封包前排除旧包和在用登记目录。管理入口不再编入引擎和脚本运行时。网关 TLS、引擎及媒体等生产依赖仍需处理，正式登记未变。
 * [#1634 发行资格](evidence/native-release-20261227/README.md)已从 rev796 主备包和两份业务记录重新生成双向资格，登记和启动分别核对独立批准值。隔离接管首次超时，原时限复核通过。新原生封包、剩余生产依赖、L3 双包和正式换版仍待完成。
