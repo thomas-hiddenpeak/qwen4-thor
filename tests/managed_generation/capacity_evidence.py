@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import stat
+import subprocess
 import sys
 import tempfile
 
@@ -86,6 +87,11 @@ def check_output(result, path, bases, business, pins):
 
 
 def exercise(tool, images, bases, business, lease, work):
+    for command in ([tool], [tool, "prepare-capacity"]):
+        help_text = subprocess.run(command, capture_output=True, timeout=5,
+                                   env={"PATH": "/nonexistent"})
+        assert help_text.returncode == 2 and not help_text.stdout
+        assert help_text.stderr.count(b" prepare-capacity BASELINE_SHA ") == 1
     names = ("baseline.json", "capacity.json", "lease.json")
     known = read(REVIEW / "change-validation.json")["artifacts"]
     pins = [known[str((REVIEW / k).relative_to(ROOT))] for k in names]
@@ -148,6 +154,7 @@ def exercise(tool, images, bases, business, lease, work):
     trial = [*args[:5], review, *args[6:10], capture, work / "lease", *args[12:]]
     assert json.loads(run(*trial[:-1], work / "copy.json")) == receipt
     changes = {
+        "unequal-lengths": ("sample_offsets_us", [0, 1000000, 2000000]),
         "too-few": ("sample_offsets_us", [0, 1000000, 2000000]),
         "too-fast": ("sample_offsets_us", [0, 999999, 2000000, 3000000]),
         "too-late": ("sample_offsets_us", [0, 1000000, 2000000, 120000000]),
@@ -159,6 +166,10 @@ def exercise(tool, images, bases, business, lease, work):
         data = read(REVIEW / "capacity.json")
         row = data["rows"][0 if reason == "superfluous" else 1]
         row[key] = value
+        if reason == "too-few":
+            row["available"] = row["available"][:3]
+            assert len(row["available"]) == len(value) == 3
+            assert min(row["available"]) >= row["threshold"]
         put(review / "capacity.json", data)
         cmd = trial.copy()
         cmd[3] = sha(review / "capacity.json")

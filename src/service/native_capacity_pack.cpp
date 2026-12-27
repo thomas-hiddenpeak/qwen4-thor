@@ -574,14 +574,18 @@ std::string Prepare(const ImageKit& kit,
 }
 }  // namespace
 
+void PrintCapacityUsage(const ImageKit& kit) {
+  std::fprintf(
+      stderr,
+      "%s prepare-capacity BASELINE_SHA CAPACITY_SHA LEASE_SHA REVIEW_DIR "
+      "PRIMARY_IMAGES FALLBACK_IMAGES PRIMARY_BASE FALLBACK_BASE "
+      "BUSINESS_DIR LEASE_DIR EXECUTIONS_SHA NEW_FILE\n",
+      kit.tool);
+}
+
 int RunCapacityTool(int argc, char** argv, const ImageKit& kit) {
   if (argc != 14) {
-    std::fprintf(
-        stderr,
-        "%s prepare-capacity BASELINE_SHA CAPACITY_SHA LEASE_SHA REVIEW_DIR "
-        "PRIMARY_IMAGES FALLBACK_IMAGES PRIMARY_BASE FALLBACK_BASE "
-        "BUSINESS_DIR LEASE_DIR EXECUTIONS_SHA NEW_FILE\n",
-        kit.tool);
+    PrintCapacityUsage(kit);
     return 2;
   }
   try {

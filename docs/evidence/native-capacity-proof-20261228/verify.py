@@ -37,7 +37,8 @@ def verify():
     assert sha256(canonical.encode()).hexdigest() == host["pair_sha256"]
     assert len(control["rejected"]) == 26 and len(host["pair_rejected"]) == 47
     assert len(host["assembly_rejected"]) == 50
-    assert len(set(test["rejected"])) == len(test["rejected"]) == 42
+    assert len(set(test["rejected"])) == len(test["rejected"]) == 43
+    assert {"too-few", "unequal-lengths"} <= set(test["rejected"])
     assert {"existing", "inside-package", "symlink-input", "symlink-output", "shell",
             "drift", "foreign", "too-fast", "threshold", "owner-id",
             "owner", "late-ready", "overshoot", "lease-release"} <= set(test["rejected"])

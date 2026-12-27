@@ -2,14 +2,14 @@
   "level": 2,
   "inputs": {
     "cmake/native-control/CMakeLists.txt": "95589851a920ad20dbf8d7362f17ea4ca007ab3ff076fd764fc537b98e7f475c",
-    "src/service/native_capacity_pack.cpp": "c2658e7aee223f5bdbe82e7f7adf69dda440ea42930ce476717c4747b31c2ecf",
-    "src/service/native_capacity_pack.h": "808aff127136c4b03ee7af7b4cb9d9d824a919badc7f9dceb7f2f90961574c96",
-    "src/service/native_control_pack.cpp": "3bf8bfbea07c2b44436d3680fa7019b063b9deeaa9fcc50e7d358502eb9a212f",
+    "src/service/native_capacity_pack.cpp": "d7ae6b71b70ba2f30c1c0150b9b436b4292db94e714b21b09caecac21ab9e252",
+    "src/service/native_capacity_pack.h": "6da12ffed6721ebbac8a71ca3ae4e2b282011d9ad66c37d113b6cc755a8f3e47",
+    "src/service/native_control_pack.cpp": "1a28cc5973e840ee8e15ef91779c5fe41df787e3e0ca9334f8f0fe70a154e9f9",
     "src/service/native_image_pack.cpp": "5a70ed3ebbbe4807d90be94d602ec5ee8ed86681f2f2e871e0e67d2961bf98cb",
     "src/service/native_image_pack.h": "45d5f8eac92aad9a1082fd2a2734500c1ffdc72c621e4cd06970fb842fe3ec86",
     "src/service/native_selection.h": "87979733339dbe753150726ab8c5da78f4a0dc35646f36c3c05de26650a87aef",
-    "tests/managed_generation/capacity_evidence.py": "b8d9c8b5564f1377e587e53183c5392dc6df7789a04dbfe86fa2771ac94cbc3c",
-    "tools/serve_audit/inventory.json": "8e7fbe20c4c028c4d916ee6836a6e541c8fadce3a22c59109af21b1b5ba37f30",
+    "tests/managed_generation/capacity_evidence.py": "1ead3c8186485f93db1634a8e1fa28debd7cfdecb9e25dd40aaca3ea194188d0",
+    "tools/serve_audit/inventory.json": "935f2ae9e4ec5627a7161405df153d0dc36f5273cce3f47f533cd7e06c9f6e95",
     "src/service/native_registration_files.cpp": "adb77e3afbfa1988bc1c0c31063ab3749ad3112d00bb2caea0db6a84bfbb8d0f",
     "src/service/native_profiles.cpp": "350f6d65761a43924e497ed3c3d86bcc2fe3f4d32117e33ee8b93c0c605931e2",
     "src/service/native_package_format.h": "0f3451fd26efd776c3807abed5349f5d4b1f2f13d9ebf5345afc420672f245e2",
@@ -25,10 +25,10 @@
     "docs/evidence/native-release-pair-20261228/host.json": "f51d55c5b5555b3dd1240cf8850cfeba9653b3d2967df6c10b7d96a8042cc9b3"
   },
   "artifacts": {
-    "docs/evidence/native-capacity-proof-20261228/README.md": "abc5da2dfe77fccb41f963a1b73c2880c4476aaa2b7c6e23b789e5b67dab07c9",
-    "docs/evidence/native-capacity-proof-20261228/comparison.json": "0a4be099cd3325532e4200db60a09c70b67bf5b958d874b85dcffc85f33602cb",
-    "docs/evidence/native-capacity-proof-20261228/host.json": "7e6321e77310c2b05c23908c2d1ae8c0433b98a476423c54c9fc5469a298a242",
-    "docs/evidence/native-capacity-proof-20261228/verify.py": "4564e606502d9f9f2e059f22f87debc608cb185c1540e362bf19d56a98243e16"
+    "docs/evidence/native-capacity-proof-20261228/README.md": "6911fe74c1851ecd5ecbd0b23e617cc8944bc74047661d9d7191e5d81d552662",
+    "docs/evidence/native-capacity-proof-20261228/comparison.json": "d71aacf1a7a2187097b94c1e02601a593996d970e6f2032fee9c225097e3b0e0",
+    "docs/evidence/native-capacity-proof-20261228/host.json": "e0320d62b5c7467df72f400d830504fc01a4f0b0bb38d308d367ebd7faf43771",
+    "docs/evidence/native-capacity-proof-20261228/verify.py": "46734b51efd5b09b034c15fae2ab2ad5104cc5035dcdffb3b94fb59fa667d58e"
   },
   "verify": "docs/evidence/native-capacity-proof-20261228/verify.py",
   "device": {

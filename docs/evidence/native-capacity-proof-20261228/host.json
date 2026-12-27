@@ -1,7 +1,7 @@
 {
   "arch": "aarch64",
   "model": "NVIDIA Jetson AGX Thor Developer Kit",
-  "tool": "09573c28077209e996607e017a2ca41b2d663b15092c356057e0beda20d7ba85",
+  "tool": "f31e9fe8a7e99fdcd91065cf0ef8df5dfde3addd2e3f5990c680e89110d381e2",
   "direct": [
     "libstdc++.so.6",
     "libm.so.6",
@@ -103,7 +103,7 @@
       "serve",
       "local init"
     ],
-    "packager": "d256ad4a4e22e7d915181e7ad727bbd689180abddc4f0a56215cf9dbdc17007e"
+    "packager": "0163e3424b4b5f43894755da7f377d72396863d9cadfab5cd8dea7b273dbae67"
   },
   "changed": [
     "bin/q4t-cuda-probe"
