@@ -1,4 +1,5 @@
 // Operator pins are independent of any model build.
+#include "native_capacity_pack.h"
 #include "native_image_pack.h"
 #include "native_registration.h"
 #include "native_package_format.h"
@@ -28,6 +29,10 @@ std::string Manifest() {
 
 int main(int argc, char** argv) {
   using namespace q4t::service::native::registration;
-  return RunImageTool(argc, argv,
-                      {"q4t-control-pack", "bin", kImages, Manifest()});
+  const ImageKit kit{"q4t-control-pack", "bin", kImages, Manifest()};
+  if (argc > 1 && std::string_view(argv[1]) == "prepare-capacity")
+    return RunCapacityTool(argc, argv, kit);
+  const int status = RunImageTool(argc, argv, kit);
+  if (status == 2) PrintCapacityUsage(kit);
+  return status;
 }

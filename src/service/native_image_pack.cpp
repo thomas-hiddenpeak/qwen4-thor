@@ -84,6 +84,8 @@ void Verify(const ImageKit& kit, int parent, const std::string& name,
   Named(parent, name.c_str(), original);
 }
 
+}  // namespace
+
 // A child with a new name would still invalidate an existing exact inventory.
 // Walk from the actual destination descriptor, including bin and deeper paths.
 void CheckDestination(int parent) {
@@ -105,6 +107,7 @@ void CheckDestination(int parent) {
   throw std::runtime_error(kUnsafe);
 }
 
+namespace {
 std::string Run(const ImageKit& kit, const std::string& argument,
                 const fs::path& output, bool build) {
   Check(output.is_absolute() && output.lexically_normal() == output &&
@@ -296,9 +299,15 @@ class PairMember {
   Json live_;
 };
 
-std::string VerifyPair(const ImageKit& control, char** args) {
-  const PairMember primary(control, args[0], args[1]);
-  const PairMember fallback(control, args[2], args[3]);
+}  // namespace
+
+std::string VerifyImagePair(const ImageKit& control,
+                            const std::string& primary_pin,
+                            const std::string& primary_dir,
+                            const std::string& fallback_pin,
+                            const std::string& fallback_dir) {
+  const PairMember primary(control, primary_pin, primary_dir);
+  const PairMember fallback(control, fallback_pin, fallback_dir);
   Check(primary.Engine() != fallback.Engine(),
         "expected distinct engine programs");
   Check(Same(primary.Workers(), fallback.Workers()), "different Live workers");
@@ -313,7 +322,7 @@ std::string VerifyPair(const ImageKit& control, char** args) {
               {"model_actions", Boolean(false)},
               {"deployment_authorized", Boolean(false)}}));
 }
-}  // namespace
+
 int RunImageTool(int argc, char** argv, const ImageKit& kit) {
   const bool pair = std::string_view(kit.directory) == "bin" && argc == 6 &&
                     std::string_view(argv[1]) == "verify-pair";
@@ -340,7 +349,8 @@ int RunImageTool(int argc, char** argv, const ImageKit& kit) {
     umask(0077);
     if (!geteuid()) throw std::runtime_error("run as the service owner");
     if (pair) {
-      std::puts(VerifyPair(kit, argv + 2).c_str());
+      std::puts(
+          VerifyImagePair(kit, argv[2], argv[3], argv[4], argv[5]).c_str());
       return 0;
     }
     if (combined) {

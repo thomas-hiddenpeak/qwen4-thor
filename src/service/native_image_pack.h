@@ -17,5 +17,11 @@ struct ImageKit {
   std::string manifest;
 };
 
+std::string VerifyImagePair(const ImageKit& kit, const std::string& primary_pin,
+                            const std::string& primary_dir,
+                            const std::string& fallback_pin,
+                            const std::string& fallback_dir);
+void CheckDestination(int parent);
+
 int RunImageTool(int argc, char** argv, const ImageKit& kit);
 }  // namespace q4t::service::native::registration
