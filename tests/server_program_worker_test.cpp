@@ -283,3 +283,52 @@ Q4T_TEST(hosted_python_workspace_utf8_and_missing_file_errno) {
             "2 /mnt/data/missing\nexplicit ascii\n");
   return true;
 }
+
+Q4T_TEST(program_worker_serial_replay_freezes_clock_and_preserves_causality) {
+  auto input = Input(
+      "class D extends Date{}; const x=tools.a({id:1});"
+      "const y=tools.ns.b({id:2}); const result=await Promise.all([x,y]);"
+      "text([+new D(),+new Date(42),Date.now(),Object.isFrozen(tools.ns),"
+      "Date.prototype.constructor===Date,...result]);");
+  Set(&input, "tools", Array({Definition("a"), Definition("b", "ns")}));
+  Set(&input, "parallel", Boolean(false));
+  const auto pending = Run(input);
+  Q4T_CHECK(pending.ok() && pending.value.GetArray("calls")->array.size() == 1);
+  Results(&input, *pending.value.Find("calls"),
+          Array({Result(0, String("A"))}));
+  const auto second = Run(input);
+  Q4T_CHECK(second.ok() && second.value.GetArray("calls")->array.size() == 2);
+  const auto& call = second.value.GetArray("calls")->array[1];
+  Q4T_CHECK(call.GetString("key") == "ns.b" &&
+            call.GetInt("after_results") == 1);
+  Results(&input, *second.value.Find("calls"),
+          Array({Result(0, String("A")), Result(1, String("B"))}));
+  const auto done = Run(input);
+  Q4T_CHECK(Complete(done) &&
+            Text(done) == R"([1000,42,1000,true,true,"A","B"])");
+  return true;
+}
+
+Q4T_TEST(hosted_python_workspace_native_handles_and_log_limit) {
+  auto input = Object({
+      {"files", Array({Object({{"path", String("/mnt/skills/doc/SKILL.md")},
+                               {"data", String("NDI=")},
+                               {"writable", Boolean(false)}})})},
+      {"code", String("# coding: latin-1\n"
+                      "with open('result','wb') as f:\n"
+                      " f.name='/mnt/skills/doc/SKILL.md'\n"
+                      " f.write(b'AB')\n"
+                      "print('上海',open('/mnt/skills/doc/SKILL.md').read())\n"
+                      "print('x'*65536)")},
+  });
+  const auto result =
+      ExecutePythonWorker(input, {"client:python", Clock::now() + 10s, {}});
+  Q4T_CHECK(result.ok() && result.value.GetBool("error"));
+  Q4T_CHECK(result.value.GetString("logs") ==
+            "上海 42\n\n[interpreter output limit]\n");
+  auto* files = result.value.GetArray("files");
+  Q4T_CHECK(files && files->array.size() == 1);
+  Q4T_CHECK(files->array.front().GetString("path") == "/mnt/data/result");
+  Q4T_CHECK(files->array.front().GetString("data") == "QUI=");
+  return true;
+}

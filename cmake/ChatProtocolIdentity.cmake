@@ -203,7 +203,7 @@ set(protocol_inputs
   include/q4t/server/program_worker.h
   src/server/native_python.cpp
   src/server/native_python.h
-  src/server/workspace_python.py
+  src/server/python_guest.h
   src/server/native_shell.h
   src/server/program_shell.h
   src/server/shell_authority.h
@@ -219,7 +219,6 @@ set(protocol_inputs
   src/server/meteor_wordnet.cpp
   third_party/wordnet/meteor-3.0.zlib
   cmake/eval_meteor.h.in
-  cmake/workspace_python.h.in
   cmake/NativeProgrammatic.cmake
   third_party/quickjs/SOURCE.json
   include/q4t/server/tool_result_contracts.h
@@ -1414,6 +1413,3 @@ file(STRINGS "${Q4T_PROTOCOL_ROOT}/src/server/contracts/shell_workspace.sha256"
   Q4T_SHELL_RUNTIME_DIGEST)
 configure_file("${CMAKE_CURRENT_LIST_DIR}/workspace_shell.h.in"
   "${Q4T_CHAT_PROTOCOL_INCLUDE_DIR}/q4t/server/workspace_shell.h" @ONLY)
-file(READ "${Q4T_PROTOCOL_ROOT}/src/server/workspace_python.py" Q4T_WORKSPACE_PYTHON)
-configure_file("${CMAKE_CURRENT_LIST_DIR}/workspace_python.h.in"
-  "${Q4T_CHAT_PROTOCOL_INCLUDE_DIR}/q4t/server/workspace_python.h" @ONLY)

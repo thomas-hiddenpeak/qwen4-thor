@@ -21,11 +21,13 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
 
 - OpenSSL 和 libopus 可沿用，GStreamer 按实际加载的插件逐项核对。核查版本、
   来源、许可、传递依赖和失效影响。首版无需为了实现语言更换 TLS 提供方。
-- 核查实际执行的代码。QuickJS 用 C 构建，[托管 Shell](../src/server/native_shell.cpp)
-  仍执行 `hosted-shell/shell.js`。[Python 工作进程](../src/server/native_python.cpp)
-  仍加载 CPython。[构建步骤](../cmake/ChatProtocolIdentity.cmake)还会嵌入
-  `workspace_shell.js` 和 `workspace_python.py`。要区分用户交给工具执行的内容与
-  q4t 自身依赖的脚本，在保留运行能力和隔离的前提下解决后者。
+- 仅隔离执行用户提交的程序时允许 CPython 3.12、QuickJS 和相应标准库。工作区、
+  评分调用及程序回放由 [C++](evidence/native-workspace-20261227/README.md) 实现。
+  内核隔离前只装入固定的标准库模块，隔离后才解析 Python 工作区与源码。
+  [程序工作进程](../src/server/program_vm.cpp)只将用户程序交给 QuickJS 求值。
+- [托管 Shell](../src/server/native_shell.cpp) 仍依赖 `hosted-shell/shell.js`
+  及[构建步骤](../cmake/ChatProtocolIdentity.cmake)嵌入的 `workspace_shell.js`。
+  这两份代码都属于 q4t 自身，必须在保持命令、隔离和回写能力的前提下替换。
 - 外部程序和服务另行核查。静态打包、按需加载或关闭功能均不能代替消除依赖。
   `q4t_strict_engine_links` 继续报告超出平台范围的链接和通话程序的动态加载入口。
   首版还须按实际主备包核验依赖清单、业务和双向恢复资格，严格检查的原始结果保留。

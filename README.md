@@ -552,8 +552,11 @@ The project code uses the MIT license. The terms set by each model publisher app
   fixed [WordNet 3.0 lexicon](third_party/licenses/wordnet/README.md) and a
   [C++ adaptation of the NLTK Porter stemmer](third_party/licenses/nltk-porter/README.md).
   The [offline Python reference](https://github.com/thomas-hiddenpeak/qwen4-thor-tools#english-meteor-reference)
-  is maintained separately. Explicit hosted Python execution still needs CPython
-  3.12. The installed rev796 grader also uses CPython.
+  is maintained separately. Hosted Python programs and user-defined Python
+  graders require CPython 3.12 in an isolated worker. The installed rev796
+  METEOR grader also uses CPython.
+- In source builds, C++ manages the [virtual workspace and program replay](docs/evidence/native-workspace-20261227/README.md).
+  The separate hosted shell still uses JavaScript for its command runtime and workspace adapter.
 - Native programmatic tools use the QuickJS core dated 2026-06-04 (MIT, Fabrice Bellard and Charlie Gordon).
   See the [source inventory](third_party/quickjs/SOURCE.json) and [license](third_party/licenses/quickjs/LICENSE).
   The isolated worker excludes qjs, Node.js, and OS modules. See the [implementation and acceptance plan](docs/SERVE_PROGRAMMATIC_TOOLS_2026-11-13.md).

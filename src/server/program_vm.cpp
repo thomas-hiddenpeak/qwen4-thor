@@ -30,6 +30,10 @@ struct Execution {
   const Json* input = nullptr;
   JSContext* context = nullptr;
   Clock::time_point deadline = Clock::now() + std::chrono::seconds(1);
+  JSValue tail = JS_UNDEFINED;
+  JSValue then = JS_UNDEFINED;
+  uint32_t seed = 0;
+  int64_t epoch = 0;
   Json calls = Array();
   Json output = Array();
   std::vector<PromiseSlot> promises;
@@ -168,8 +172,7 @@ JSValue Emit(JSContext* context, JSValueConst, int argc, JSValueConst* argv,
       return Fail(context, "program_output_limit");
     run.bytes += value.size();
     run.output.array.push_back(
-        Object({{"type", String(kEmitters[kind])},
-                {"value", String(value)}}));
+        Object({{"type", String(kEmitters[kind])}, {"value", String(value)}}));
     return JS_UNDEFINED;
   } catch (...) {
     return Fail(context, "program_memory_limit");
@@ -319,29 +322,152 @@ bool Valid(const Json& input) {
   return true;
 }
 
+// Keep the intrinsic functions and the queue in the isolated worker. Guest
+// code can replace global properties but cannot supply a host callback.
+struct Value {
+  JSContext* ctx;
+  JSValue value;
+  ~Value() { JS_FreeValue(ctx, value); }
+  bool Ok() const { return !JS_IsException(value); }
+};
+
+JSValue Ignore(JSContext*, JSValueConst, int, JSValueConst*) {
+  return JS_UNDEFINED;
+}
+
+JSValue Deferred(JSContext* ctx, JSValueConst, int, JSValueConst*, int index,
+                 JSValue* data) {
+  return Tool(ctx, JS_UNDEFINED, JS_ToBool(ctx, data[0]), data + 1, index,
+              nullptr);
+}
+
+JSValue Serial(JSContext* ctx, JSValueConst, int count, JSValueConst* args,
+               int index, JSValue*) {
+  auto& run = *static_cast<Execution*>(JS_GetContextOpaque(ctx));
+  // Tool rejects any arity other than one. Defer that error as well, and
+  // capture the original object (it may be mutated before its turn).
+  JSValue data[] = {JS_NewBool(ctx, count == 1),
+                    count == 1 ? args[0] : JS_UNDEFINED};
+  Value start{ctx, JS_NewCFunctionData(ctx, Deferred, 0, index, 2, data)};
+  if (!start.Ok()) return JS_EXCEPTION;
+  Value next{ctx, JS_Call(ctx, run.then, run.tail, 1, &start.value)};
+  if (!next.Ok()) return JS_EXCEPTION;
+  Value ignore{ctx, JS_NewCFunction(ctx, Ignore, "", 0)};
+  if (!ignore.Ok()) return JS_EXCEPTION;
+  JSValue both[] = {ignore.value, ignore.value};
+  auto tail = JS_Call(ctx, run.then, next.value, 2, both);
+  if (JS_IsException(tail)) return JS_EXCEPTION;
+  JS_FreeValue(ctx, run.tail);
+  run.tail = tail;
+  return JS_DupValue(ctx, next.value);
+}
+
+bool InitQueue(Execution& run, JSValueConst global) {
+  auto* ctx = run.context;
+  Value promise{ctx, JS_GetPropertyStr(ctx, global, "Promise")};
+  if (!promise.Ok()) return false;
+  Value resolve{ctx, JS_GetPropertyStr(ctx, promise.value, "resolve")};
+  if (!resolve.Ok()) return false;
+  run.tail = JS_Call(ctx, resolve.value, promise.value, 0, nullptr);
+  if (JS_IsException(run.tail)) return false;
+  run.then = JS_GetPropertyStr(ctx, run.tail, "then");
+  return JS_IsFunction(ctx, run.then);
+}
+
+JSValue Random(JSContext* ctx, JSValueConst, int, JSValueConst*) {
+  auto& seed = static_cast<Execution*>(JS_GetContextOpaque(ctx))->seed;
+  seed = seed * 1664525u + 1013904223u;
+  return JS_NewFloat64(ctx, static_cast<double>(seed) / 4294967296.0);
+}
+
+JSValue Now(JSContext* ctx, JSValueConst, int, JSValueConst*) {
+  return JS_NewInt64(ctx,
+                     static_cast<Execution*>(JS_GetContextOpaque(ctx))->epoch);
+}
+
+JSValue DateCall(JSContext* ctx, JSValueConst, int argc, JSValueConst* args) {
+  if (argc != 3) return JS_ThrowTypeError(ctx, "invalid date call");
+  JSValue time = Now(ctx, JS_UNDEFINED, 0, nullptr);
+  Value date{ctx, JS_CallConstructor(ctx, args[0], 1, &time)};
+  if (!date.Ok()) return JS_EXCEPTION;
+  Value string{ctx, JS_GetPropertyStr(ctx, date.value, "toString")};
+  if (!string.Ok()) return JS_EXCEPTION;
+  return JS_Call(ctx, string.value, date.value, 0, nullptr);
+}
+
+JSValue DateConstruct(JSContext* ctx, JSValueConst, int argc,
+                      JSValueConst* args, int, JSValue* reflect) {
+  if (argc != 3) return JS_ThrowTypeError(ctx, "invalid date constructor");
+  Value length{ctx, JS_GetPropertyStr(ctx, args[1], "length")};
+  if (!length.Ok()) return JS_EXCEPTION;
+  if (JS_ToBool(ctx, length.value))
+    return JS_Call(ctx, reflect[0], JS_UNDEFINED, 3, args);
+  JSValue time = Now(ctx, JS_UNDEFINED, 0, nullptr);
+  return JS_CallConstructor2(ctx, args[0], args[2], 1, &time);
+}
+
+bool InstallEnvironment(Execution& run, JSValueConst global,
+                        JSValueConst tools) {
+  auto* ctx = run.context;
+  run.seed = static_cast<uint32_t>(run.input->GetInt("seed"));
+  run.epoch = run.input->GetInt("epoch_ms");
+  auto fixed = [&](JSValueConst owner, const char* name, JSValue value) {
+    return !JS_IsException(value) &&
+           JS_DefinePropertyValueStr(ctx, owner, name, value, JS_PROP_THROW) >
+               0;
+  };
+  Value math{ctx, JS_GetPropertyStr(ctx, global, "Math")};
+  Value date{ctx, JS_GetPropertyStr(ctx, global, "Date")};
+  Value proxy{ctx, JS_GetPropertyStr(ctx, global, "Proxy")};
+  Value reflect{ctx, JS_GetPropertyStr(ctx, global, "Reflect")};
+  Value handler{ctx, JS_NewObjectProto(ctx, JS_NULL)};
+  if (!math.Ok() || !date.Ok() || !proxy.Ok() || !reflect.Ok() || !handler.Ok())
+    return false;
+  Value construct{ctx, JS_GetPropertyStr(ctx, reflect.value, "construct")};
+  Value proto{ctx, JS_GetPropertyStr(ctx, date.value, "prototype")};
+  if (!construct.Ok() || !proto.Ok() ||
+      !fixed(math.value, "random", JS_NewCFunction(ctx, Random, "", 0)) ||
+      !fixed(date.value, "now", JS_NewCFunction(ctx, Now, "", 0)) ||
+      !fixed(handler.value, "apply", JS_NewCFunction(ctx, DateCall, "", 0)) ||
+      !fixed(
+          handler.value, "construct",
+          JS_NewCFunctionData(ctx, DateConstruct, 3, 0, 1, &construct.value)))
+    return false;
+  JSValue args[] = {date.value, handler.value};
+  Value clock{ctx, JS_CallConstructor(ctx, proxy.value, 2, args)};
+  if (!clock.Ok() ||
+      !fixed(proto.value, "constructor", JS_DupValue(ctx, clock.value)) ||
+      !fixed(global, "Date", JS_DupValue(ctx, clock.value)))
+    return false;
+
+  Value object{ctx, JS_GetPropertyStr(ctx, global, "Object")};
+  if (!object.Ok()) return false;
+  Value freeze{ctx, JS_GetPropertyStr(ctx, object.value, "freeze")};
+  Value values{ctx, JS_GetPropertyStr(ctx, object.value, "values")};
+  if (!freeze.Ok() || !values.Ok()) return false;
+  Value members{ctx, JS_Call(ctx, values.value, object.value, 1, &tools)};
+  if (!members.Ok()) return false;
+  Value length{ctx, JS_GetPropertyStr(ctx, members.value, "length")};
+  uint32_t count = 0;
+  if (!length.Ok() || JS_ToUint32(ctx, &count, length.value)) return false;
+  for (uint32_t i = 0; i < count; ++i) {
+    Value member{ctx, JS_GetPropertyUint32(ctx, members.value, i)};
+    if (!member.Ok()) return false;
+    Value frozen{ctx,
+                 JS_Call(ctx, freeze.value, object.value, 1, &member.value)};
+    if (!frozen.Ok()) return false;
+  }
+  Value frozen{ctx, JS_Call(ctx, freeze.value, object.value, 1, &tools)};
+  return frozen.Ok();
+}
+
 bool Install(Execution& run) {
   auto* context = run.context;
   auto global = JS_GetGlobalObject(context);
   auto tools = JS_NewObjectProto(context, JS_NULL);
   bool okay = !JS_IsException(tools);
-  JSValue serialize = JS_UNDEFINED;
-  if (!run.input->GetBool("parallel", true)) {
-    // Keep the queue and native functions in inaccessible closures. Deferred
-    // calls enter the native replay log only after the previous result, so
-    // their causal positions survive fresh-runtime continuation unchanged.
-    constexpr char factory[] = R"js((() => {
-      let tail = Promise.resolve();
-      const then = Function.prototype.call.bind(Promise.prototype.then);
-      return fn => (...args) => {
-        const next = then(tail, () => fn(...args));
-        tail = then(next, () => {}, () => {});
-        return next;
-      };
-    })())js";
-    serialize = JS_Eval(context, factory, sizeof(factory) - 1,
-                        "q4t-program-serial-tools", JS_EVAL_TYPE_GLOBAL);
-    okay = okay && !JS_IsException(serialize);
-  }
+  const bool serial = !run.input->GetBool("parallel", true);
+  if (serial) okay = okay && InitQueue(run, global);
   const auto& entries = run.input->GetArray("tools")->array;
   std::vector<size_t> order;
   for (int pass = 0; pass < 2; ++pass)
@@ -370,12 +496,8 @@ bool Install(Execution& run) {
       JS_FreeAtom(context, atom);
     }
     if (okay) {
-      auto function = JS_NewCFunctionData(context, Tool, 1, i, 0, nullptr);
-      if (!JS_IsUndefined(serialize)) {
-        auto wrapped = JS_Call(context, serialize, JS_UNDEFINED, 1, &function);
-        JS_FreeValue(context, function);
-        function = wrapped;
-      }
+      auto function = JS_NewCFunctionData(context, serial ? Serial : Tool,
+                                          serial ? 0 : 1, i, 0, nullptr);
       const auto name = tool.GetString("name");
       const auto atom = JS_NewAtomLen(context, name.data(), name.size());
       okay = !JS_IsException(function) && atom != JS_ATOM_NULL;
@@ -388,7 +510,7 @@ bool Install(Execution& run) {
     }
     JS_FreeValue(context, owner);
   }
-  JS_FreeValue(context, serialize);
+  if (okay) okay = InstallEnvironment(run, global, tools);
   // Install the authorized handler inputs as data, separately from the
   // deployed source. Payload text is never parsed as program source.
   if (okay) {
@@ -401,15 +523,18 @@ bool Install(Execution& run) {
                                        JS_PROP_ENUMERABLE) >= 0;
     }
   }
-  okay = okay && JS_DefinePropertyValueStr(context, global, "tools", tools,
-                                           JS_PROP_ENUMERABLE) >= 0;
+  if (okay)
+    okay = JS_DefinePropertyValueStr(context, global, "tools", tools,
+                                     JS_PROP_ENUMERABLE) >= 0;
+  else
+    JS_FreeValue(context, tools);
   // The authenticated program revision determines the global bindings.
   // ChatKit actions and pre-file programs retain their original environment.
   const int emitters = run.input->GetBool("inline_files") ? 3 : 2;
   for (int i = 0; okay && i < emitters; ++i) {
     auto function = JS_NewCFunctionData(context, Emit, 1, i, 0, nullptr);
-    okay = JS_DefinePropertyValueStr(context, global, kEmitters[i],
-                                     function, JS_PROP_ENUMERABLE) >= 0;
+    okay = JS_DefinePropertyValueStr(context, global, kEmitters[i], function,
+                                     JS_PROP_ENUMERABLE) >= 0;
   }
   if (run.progress) {
     static constexpr const char* names[] = {"progress", "streamWidget",
@@ -424,38 +549,6 @@ bool Install(Execution& run) {
     }
   }
   JS_FreeValue(context, global);
-  if (!okay) return false;
-  const auto bootstrap = std::string(R"js((() => {
-    let seed = )js") + OutputJson(*run.input->Find("seed")) +
-                         R"js( >>> 0;
-    const random = () => {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      return seed / 4294967296;
-    };
-    Object.defineProperty(Math, 'random', {value: random, writable: false,
-                                          configurable: false});
-    const original = Date, epoch = )js" +
-                         OutputJson(*run.input->Find("epoch_ms")) + R"js(;
-    const fixed = new Proxy(original, {
-      apply: () => new original(epoch).toString(),
-      construct: (target, args, next) =>
-        Reflect.construct(target, args.length ? args : [epoch], next)
-    });
-    Object.defineProperty(original, 'now', {value: () => epoch,
-      writable: false, configurable: false});
-    Object.defineProperty(original.prototype, 'constructor', {value: fixed,
-      writable: false, configurable: false});
-    Object.defineProperty(globalThis, 'Date', {value: fixed,
-      writable: false, configurable: false});
-    for (const value of Object.values(tools))
-      if (typeof value === 'object' || typeof value === 'function')
-        Object.freeze(value);
-    Object.freeze(tools);
-  })(); )js";
-  auto result = JS_Eval(context, bootstrap.data(), bootstrap.size(),
-                        "q4t-program-environment", JS_EVAL_TYPE_GLOBAL);
-  okay = !JS_IsException(result);
-  JS_FreeValue(context, result);
   return okay;
 }
 }  // namespace
@@ -544,6 +637,8 @@ io::Json EvaluateProgram(const io::Json& input,
   }
   JS_SetHostPromiseRejectionTracker(runtime, nullptr, nullptr);
   for (const auto rejection : run.rejections) JS_FreeValue(context, rejection);
+  JS_FreeValue(context, run.tail);
+  JS_FreeValue(context, run.then);
   JS_FreeValue(context, root);
   JS_FreeContext(context);
   JS_FreeRuntime(runtime);

@@ -712,8 +712,6 @@ def reviewed_sources(root):
                        root / "cmake/CudaCleanupBoundary.cmake",
                        root / "cmake/eval_meteor.h.in",
                        root / "third_party/wordnet/meteor-3.0.zlib",
-                       root / "cmake/workspace_python.h.in",
-                       root / "src/server/workspace_python.py",
                        root / "CMakeLists.txt",
                        root / "tools/serve_gateway/gateway.py",
                        root / "tools/serve_gateway/client_policy.py",

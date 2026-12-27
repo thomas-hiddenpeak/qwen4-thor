@@ -1,0 +1,79 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "sources": {
+    "src/server/python_guest.h": "ca648a99e6968f13ddcae70b0a66f7d326b01b6cb03bed3d5dfcc36cace5b04a",
+    "src/server/native_python.cpp": "7d8f6ce36aeb210928b9e5fc43a091898d24b85dab4a1368777c7a94c16e1fd1",
+    "src/server/program_vm.cpp": "b8d786cfe767a66d4c82177660b61f497e0eb621b0e087ef2e34fa7a7f7fa67e"
+  },
+  "assembly": {
+    "images_sha256": "d23c4bb950115c9ee63f2a0fdb75fe1f40d96c1a49f4d9ef7b73b18d9cfe67fb",
+    "model_actions": false,
+    "deployment_authorized": false
+  },
+  "engine_manifest": "820c4f86914540fceb4dbbf4af4ca40680457a2341fdcfb532d6e3fad66b2196",
+  "control_manifest": "4e7f5b118256c86201d8c30e205a6d14cd535a8fa460671c4f1340e1a45a99f2",
+  "installed": {
+    "version": 796,
+    "intent": "STOPPED",
+    "before_after_equal": true
+  },
+  "tests": 73,
+  "inventory": 42,
+  "contract": {
+    "previous": "a41a43a74c32d87f6074abba3e3b1038c7f3989dbb0627f124e0ef9fb9aaf4f0",
+    "candidate": "1c86501d4f32d8366349f1139d223d58b33e330a2b37ffee0841268693385564",
+    "cases": [
+      "source_utf8",
+      "source_nul",
+      "open",
+      "directories",
+      "binary",
+      "append",
+      "paths",
+      "delete",
+      "csv_zip",
+      "log",
+      "log_bound",
+      "file_bound",
+      "count_bound",
+      "total_bound",
+      "readonly",
+      "blocked_touch",
+      "lookup_error",
+      "no_changes",
+      "time_of_error",
+      "modes",
+      "codec",
+      "grade",
+      "grade_int",
+      "grade_invalid",
+      "grade_error",
+      "grade_type",
+      "clock/0",
+      "random/0",
+      "descriptors/0",
+      "throw/0",
+      "parallel/0",
+      "parallel/1",
+      "parallel/2",
+      "serial/0",
+      "serial/1",
+      "serial/2",
+      "serial_error/0",
+      "serial_error/1",
+      "serial_mutation/0",
+      "serial_mutation/1",
+      "serial_throw/0",
+      "reject/duplicate",
+      "reject/not_canonical",
+      "reject/bad_root",
+      "reject/skill_writable",
+      "reject/bad_encoding"
+    ]
+  },
+  "first_encoding_mismatch": {
+    "engine": "b50fb70ee1d35965244640c677294fae61bcda9c11c5111f4d792f22937d4638",
+    "case": "source_utf8"
+  }
+}
