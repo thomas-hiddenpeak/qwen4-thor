@@ -105,11 +105,11 @@ def guards(f, approved, fixed):
     return dict(model_starts=0, rejections=denied, unchanged_slots=True)
 
 
-def early(f, approved, fixed):
-    # The replacement gateway fails before any new model is authorized.
+def early(f, approved, fixed, *, loading=False, first='model'):
+    # The replacement fails before authorization or during model loading.
     # Both faults exist, but the unsealed window belongs to the old model.
-    import os
     import subprocess
+    import time
     from previous_boot import cycle, transact
     from tools.serve_recovery import journal, ledger, usage_store
     from version_loop import policy, seed_faults
@@ -129,35 +129,71 @@ def early(f, approved, fixed):
     with store.Store(f.state, f.sid) as writer:
         transact(writer, 'desired', state='RUNNING')
         cycle(writer, owner)
-        transact(writer, 'fault', generation=1, fingerprint='f'*64, unknown=True)
+        if first == 'model':
+            transact(writer, 'fault', generation=1, fingerprint='f'*64, unknown=True)
+        clock = writer.state['clock']
+        ready_at = (clock['monotonic_ns'] + writer.state['not_before']['model']
+                    - clock['logical_ns'])
         transact(writer, 'desired', state='STOPPED')
     usage_store.execute(f.binding, dict(sequence=1, op='begin', owner=owner, generation=1))
-    before = seed_faults(f, False)
+    before = seed_faults(f, False, first)
+    grants = dict(model=2, controller=2, gateway=2) if loading else dict(
+        model=1, controller=1, gateway=2)
     proof = dict(desired='RUNNING', boot_id=owner['boot_id'],
                  payload_sha256=before['registry']['payloads']['fallback']['manifest_sha256'],
-                 generations=dict(model=1, controller=1, gateway=2),
+                 generations=grants,
                  termination_requested=False, **{k: True for k in policy.GUARDS})
-    event = dict(role='gateway', generation=2, boot_id=proof['boot_id'],
+    event = dict(role='controller' if loading else 'gateway',
+                 generation=2, boot_id=proof['boot_id'],
                  payload_sha256=proof['payload_sha256'], kind='native_process_signal',
                  fingerprint='b'*64, signal=11)
     terminal = policy.observe(before, event, proof, uid())
+    pending = f.head.read_bytes()
     f.commit(terminal)
     forward = [*f.args(1, 0, 2), '--version-cycle-id', a, '--target-version-cycle-id', b]
     reverse = [*f.args(0, 1, 4, f.generation), '--version-cycle-id', b,
                '--target-version-cycle-id', a]
     old = f.exe
     f.exe = fixed
-    f.call(forward, 1)
-    assert len(list((f.default/'.q4t-publication/generations').iterdir())) == 1
-    print('PASS mismatched terminal generation refused')
+    denied = []
+
+    def reject(label):
+        prior = f.stable()
+        f.call(forward, 1)
+        assert prior == f.stable()
+        assert len(list((f.default/'.q4t-publication/generations').iterdir())) == 1
+        denied.append(label)
+        print('PASS refusal', label, flush=True)
+
+    reject('mismatched_generation')
+    if loading:
+        time.sleep(max(0, ready_at - time.monotonic_ns()) / 1e9)
     with store.Store(f.state, f.sid) as writer:
         transact(writer, 'desired', state='RUNNING')
-        reply = transact(writer, 'authorize', role='gateway', proof={k: True for k in ledger.PROOFS})
-        ticket = reply['grant']['ticket']
-        transact(writer, 'spawned', role='gateway', ticket=ticket, owner=owner)
-        transact(writer, 'retired', role='gateway', ticket=ticket, verified=True)
+        if loading:
+            cycle(writer, owner)
+        else:
+            reply = transact(writer, 'authorize', role='gateway',
+                             proof={k: True for k in ledger.PROOFS})
+            ticket = reply['grant']['ticket']
+            transact(writer, 'spawned', role='gateway', ticket=ticket, owner=owner)
+            transact(writer, 'retired', role='gateway', ticket=ticket, verified=True)
         transact(writer, 'desired', state='STOPPED')
         assert writer.state['generations'] == proof['generations']
+    if loading:
+        # Branch only the disposable version journal. Keep the same core
+        # generations and client window for the refusal controls.
+        original = f.head.read_bytes()
+        try:
+            f.head.write_bytes(pending)
+            reject('missing_terminal')
+            fallback = before['registry']['payloads']['fallback']
+            completed = policy.finish(before, proof, fallback['binding_sha256'])
+            f.commit(completed)
+            f.commit(policy.observe(completed, event, proof, uid()))
+            reject('already_confirmed')
+        finally:
+            f.head.write_bytes(original)
     protected = f.protected()
     f.exe = old
     f.call(forward, 1)
@@ -167,16 +203,23 @@ def early(f, approved, fixed):
         assert f.call(command)['replayed']
         assert protected == f.protected()
     assert f.compare('early terminal') == dict(terminal, revision=terminal['revision']+2)
-    f.reject_launch('gateway failed before model grant', 'recovery exhausted')
-    return dict(model_starts=0, prior_refused=True, mismatched_generation_refused=True,
-                terminal_restored=True, usage_generation=1, unchanged_usage=True,
-                generations=proof['generations'], revisions=[4, 6])
+    f.reject_launch('failure before usage Begin', 'recovery exhausted')
+    result = dict(model_starts=0, prior_refused=True, mismatched_generation_refused=True,
+                  terminal_restored=True, usage_generation=1, unchanged_usage=True,
+                  generations=proof['generations'], revisions=[4, 6])
+    if loading:
+        result.update(roles=[first, event['role']], rejections=denied)
+    return result
 
 
 if __name__ == '__main__':
     fixed = Path(sys.argv[4])
     f, approved, _ = init([*sys.argv[1:4], 'handoff'])
-    run = {'handoff': exercise, 'guards': guards, 'early': early}[sys.argv[5]]
-    result = run(f, approved, fixed)
+    mode = sys.argv[5]
+    if mode in ('loading', 'controllers'):
+        result = early(f, approved, fixed, loading=True,
+                       first='model' if mode == 'loading' else 'controller')
+    else:
+        result = {'handoff': exercise, 'guards': guards, 'early': early}[mode](f, approved, fixed)
     (f.work/'result.json').write_text(json.dumps(result, indent=2)+'\n')
     print('PASS', sys.argv[5])

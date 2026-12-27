@@ -83,6 +83,19 @@ generation and then preserved both the original usage and terminal protection
 through publication and rollback with matching generations. The final change
 is confined to stopped accounting checks. No model was started in this case.
 
+[Failures during model loading](loading.json) cover two synthetic histories
+with a retired model or controller on the primary and a failed controller on
+the fallback. All three replacement grants reached generation 2 before a new
+usage window began. The previous operator rejected both valid histories.
+The revised operator kept generation-1 usage unchanged across publication
+and rollback. Each case rejected a mismatched terminal generation, an absent
+terminal fault and a completed takeover paired with stale usage. Neither
+fixture loaded a model. The first attempt used the ledger's logical deadline
+as a system monotonic timestamp. The ledger correctly denied a grant during
+cooldown. The failed fixture is retained and its synthetic ticket retired.
+The rerun converted the deadline without changing the production cooldown.
+The final operator also matched the original installation and version snapshots.
+
 ## Reproduction and rollback
 
 Use an independent native build on Thor. Run the selection and deployment
@@ -99,7 +112,8 @@ process receives this test library. Run each group under
 and disable core dumps for deliberate signal tests. To reproduce review
 coverage, run `tests/managed_generation/version_handoff.py` with the pre-fix
 binary, scratch directory, registration input, fixed binary and `handoff` or
-`guards`. For `early` use the two successive review builds. Use the same
+`guards`. For `early` use the review and early builds. Run `loading` and
+`controllers` with the early and loading builds. Use the same
 exclusive driver and permissions. The fixture uses the old
 writer for initial registrations and reference states. The live control
 path invokes only the native executables. No private input is included here.

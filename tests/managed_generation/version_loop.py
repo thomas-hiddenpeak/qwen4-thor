@@ -156,7 +156,7 @@ def business(f, first_role='gateway', second_role='gateway'):
                 inherited=bool(usage['source']), generations=value['completed']['generations'])
 
 
-def seed_faults(f, finish):
+def seed_faults(f, finish, first_role='model'):
     def proof(name, n):
         return dict(desired='RUNNING', boot_id=value['boot_id'],
                     payload_sha256=value['registry']['payloads'][name]['manifest_sha256'],
@@ -164,7 +164,8 @@ def seed_faults(f, finish):
                     termination_requested=False, **{key: True for key in policy.GUARDS})
 
     def fault(facts, generation):
-        return dict(role='model', generation=generation, boot_id=facts['boot_id'],
+        return dict(role=first_role if generation == 1 else 'model',
+                    generation=generation, boot_id=facts['boot_id'],
                     payload_sha256=facts['payload_sha256'], kind='native_process_signal',
                     fingerprint='a'*64, signal=11)
     value = read(f.head)['state']['policy']

@@ -115,3 +115,22 @@ assert early['result'] == dict(model_starts=0, prior_refused=True,
     unchanged_usage=True, generations=dict(model=1, controller=1, gateway=2),
     revisions=[4, 6])
 print('PASS retained primary usage when the fallback gateway fails before the next model grant')
+
+loading = read('loading.json')
+check_lease(loading, True)
+check_build(loading)
+assert loading['inventory'] == 42 and loading['programs']['q4t'] != early['programs']['q4t']
+for key in ('installation', 'versions'):
+    assert loading[key] == early[key]
+assert set(loading['variants']) == {'loading', 'controllers'}
+for case, primary in [('loading', 'model'), ('controllers', 'controller')]:
+    assert loading['variants'][case] == dict(
+        early['result'], roles=[primary, 'controller'], usage='active',
+        confirmed=False, stopped=True, grants_retired=True,
+        generations=dict(model=2, controller=2, gateway=2),
+        rejections=['mismatched_generation', 'missing_terminal', 'already_confirmed'])
+print('PASS usage before replacement Begin, including repeated controller faults')
+attempt = loading['fixture']
+check_lease(attempt, False)
+assert attempt['reason'] == 'fixture_logical_clock_cooldown' and attempt['model_starts'] == 0
+assert attempt['retired'] and 0 < attempt['retry_after_ns'] <= 5_000_000_000

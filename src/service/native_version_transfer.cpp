@@ -222,29 +222,26 @@ void Transfer::CheckUsage(const Json& usage, const Json& core) const {
     if (intent.IsNull()) return false;
     const auto& first = Member(intent, "fault");
     const auto& terminal = Member(value, "terminal_fault");
-    const auto old = Integer(Member(intent, "generations"), "model");
+    const auto& initial = Member(intent, "generations");
+    for (const char* role : {"model", "controller", "gateway"})
+      if (Integer(initial, role) > Integer(generations, role)) return false;
+    const auto old = Integer(initial, "model");
     if (!terminal.IsNull() && !at_current_role(terminal)) return false;
     if (generation == old) {
-      // The fallback gateway or controller can fail before the new
-      // model's first usage Begin. The terminal event then proves the
-      // replacement failed, but only the primary fault owns this window.
+      // A grant can advance every role before the replacement's first
+      // usage Begin. Validate() binds the primary fault to the original
+      // grants and requires a newer role for the terminal fault. Only
+      // the latter must match the current generation of its role.
       if (!Member(value, "completed").IsNull() ||
           boot != Text(first, "boot_id"))
         return false;
-      if (Text(first, "role") == "model") {
-        if (Integer(first, "generation") != generation) return false;
-        if (latest == generation) return true;
-        // A later grant alone does not open a usage window. Require
-        // proof of its failure before accepting an older model owner.
-        if (!terminal.IsNull() && Text(terminal, "role") == "model")
-          return true;
-        if (!Member(core, "quarantine").IsNull()) {
-          for (const auto& row : Member(core, "failures").array)
-            if (Integer(row, "generation") == latest) return true;
-        }
-        return false;
-      }
-      return generation == latest && at_current_role(first);
+      if (!terminal.IsNull()) return true;
+      if (latest == generation) return at_current_role(first);
+      // Core quarantine may have preempted the second attribution.
+      if (!Member(core, "quarantine").IsNull())
+        for (const auto& row : Member(core, "failures").array)
+          if (Integer(row, "generation") == latest) return true;
+      return false;
     }
     return generation == latest && generation > old && !terminal.IsNull() &&
            boot == Text(terminal, "boot_id");
