@@ -1,3 +1,4 @@
+#include "hosted_shell_fixture.h"
 #include "q4t/server/responses_tokens.h"
 
 #include <unistd.h>
@@ -413,12 +414,9 @@ Q4T_TEST(responses_tokens_hosted_shell_renders_without_opening_a_workspace) {
     config.count_input_only = false;
     ResponsesExecution create(f.objects);
     const auto result = create.Prepare(request, config, f.access, 42);
-    const auto asset =
-        std::filesystem::read_symlink("/proc/self/exe").parent_path() /
-        "hosted-shell/shell.js";
     const auto* env = request.GetArray("tools")->array[0].Find("environment");
     const auto* net = env ? env->Find("network_policy") : nullptr;
-    if (std::filesystem::exists(asset) && !net)
+    if (HasHostedShell() && !net)
       Q4T_CHECK(Ok(result));
     else
       Q4T_CHECK(result.http_status == 503 &&
@@ -567,10 +565,7 @@ Q4T_TEST(responses_tokens_hosted_shell_added_in_history_is_counted_in_place) {
   config.count_input_only = false;
   ResponsesExecution run(f.objects);
   const auto prepared = run.Prepare(request, config, f.access, 42);
-  const auto asset =
-      std::filesystem::read_symlink("/proc/self/exe").parent_path() /
-      "hosted-shell/shell.js";
-  if (std::filesystem::exists(asset))
+  if (HasHostedShell())
     Q4T_CHECK(Ok(prepared));
   else
     Q4T_CHECK(prepared.http_status == 503 &&

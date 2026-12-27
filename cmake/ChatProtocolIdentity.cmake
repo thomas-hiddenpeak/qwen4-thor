@@ -208,10 +208,6 @@ set(protocol_inputs
   src/server/program_shell.h
   src/server/shell_authority.h
   src/server/container_tool_credentials.h
-  src/server/native_shell.cpp
-  src/server/workspace_shell.js
-  cmake/workspace_shell.h.in
-  src/server/contracts/shell_workspace.sha256
   src/server/eval_meteor.h
   src/server/eval_meteor.cpp
   src/server/meteor_lower.h
@@ -1214,6 +1210,30 @@ list(APPEND protocol_inputs
   include/q4t/server/lifetime.h
   include/q4t/server/prefix_cache_policy.h
   include/q4t/server/responses_jobs.h)
+# Keep the release runtime intact until the C++ candidate has matched its
+# language and command contracts. Each build links exactly one implementation.
+option(Q4T_EXPERIMENTAL_NATIVE_SHELL
+  "Build the C++ hosted shell compatibility candidate for validation" OFF)
+if(Q4T_EXPERIMENTAL_NATIVE_SHELL)
+  set(shell_sources
+    src/server/shell_action.cpp
+    src/server/shell_language.cpp
+    src/server/shell_commands.cpp
+    src/server/shell_filters.cpp
+    src/server/shell_workspace.cpp)
+  list(APPEND protocol_inputs
+    src/server/shell_workspace.h)
+else()
+  set(shell_sources
+    src/server/native_shell.cpp)
+  list(APPEND protocol_inputs
+    src/server/workspace_shell.js
+    cmake/workspace_shell.h.in
+    src/server/contracts/shell_workspace.sha256)
+endif()
+list(APPEND protocol_inputs ${shell_sources})
+list(TRANSFORM shell_sources PREPEND "${Q4T_PROTOCOL_ROOT}/"
+  OUTPUT_VARIABLE Q4T_HOSTED_SHELL_SOURCES)
 list(SORT protocol_inputs)
 set(protocol_manifest "")
 set(protocol_sources "{}")
@@ -1408,8 +1428,10 @@ set_source_files_properties("${Q4T_PROTOCOL_ROOT}/src/server/eval_meteor.cpp"
 file(READ "${Q4T_PROTOCOL_ROOT}/third_party/wordnet/meteor-3.0.zlib" Q4T_METEOR_LEXICON HEX)
 configure_file("${CMAKE_CURRENT_LIST_DIR}/eval_meteor.h.in"
   "${Q4T_CHAT_PROTOCOL_INCLUDE_DIR}/q4t/server/eval_meteor.h" @ONLY)
-file(READ "${Q4T_PROTOCOL_ROOT}/src/server/workspace_shell.js" Q4T_SHELL_BRIDGE)
-file(STRINGS "${Q4T_PROTOCOL_ROOT}/src/server/contracts/shell_workspace.sha256"
-  Q4T_SHELL_RUNTIME_DIGEST)
-configure_file("${CMAKE_CURRENT_LIST_DIR}/workspace_shell.h.in"
-  "${Q4T_CHAT_PROTOCOL_INCLUDE_DIR}/q4t/server/workspace_shell.h" @ONLY)
+if(NOT Q4T_EXPERIMENTAL_NATIVE_SHELL)
+  file(READ "${Q4T_PROTOCOL_ROOT}/src/server/workspace_shell.js" Q4T_SHELL_BRIDGE)
+  file(STRINGS "${Q4T_PROTOCOL_ROOT}/src/server/contracts/shell_workspace.sha256"
+    Q4T_SHELL_RUNTIME_DIGEST)
+  configure_file("${CMAKE_CURRENT_LIST_DIR}/workspace_shell.h.in"
+    "${Q4T_CHAT_PROTOCOL_INCLUDE_DIR}/q4t/server/workspace_shell.h" @ONLY)
+endif()

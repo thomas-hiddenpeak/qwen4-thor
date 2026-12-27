@@ -1,0 +1,53 @@
+{
+  "level": 2,
+  "inputs": {
+    "CMakeLists.txt": "cdb53ac13090fcdf03b1915df5b8d12dfa58dfc06bf2a2cd6c62de9a2ab7cb36",
+    "cmake/ChatProtocolIdentity.cmake": "10fca22bdef7c0853b1bc563dd9361a8ce518b908d48a1e692d1f4ff5f0f19fa",
+    "cmake/HostTestSources.cmake": "747112f07e21f736ae0c5dc0fe39b2a0a9f4c3d0f90ba9d16cfd5e5bf9a88c3f",
+    "src/server/native_shell.h": "dd72b295a5d928cfbf4ca2d83abbd96332e321841c12a8cc6e30235d1402640e",
+    "src/server/shell_action.cpp": "c04bbf897e52b07a2b2f3de550a439c8719521df8ffdd0cf0dd4432a723c1677",
+    "src/server/shell_commands.cpp": "aea4ce11fbd7055adcff3056df1f8be07abea788f6831608bb8179e0b9b71554",
+    "src/server/shell_filters.cpp": "4652e0825af91f56ff20922766110b2e945ecdfdc8aecfa44150cc2978a0b355",
+    "src/server/shell_language.cpp": "6ed8d9224df9beef42d45e8e611e2b4b8eb93c597c2844e1f65105f119178af2",
+    "src/server/shell_workspace.cpp": "9a6e8f4f500d035376daa88e5dd996533b054142688bb81a28d454e0bfa3a577",
+    "src/server/shell_workspace.h": "66276e9ab3a54ac515ed39cac31e9aaa6264ba17cb767edb33fc70bf888dd0e9",
+    "tests/hosted_shell_fixture.h": "f1af3b66280693932917eaa3a84dc6c81edf16df82ff33088ba1b6535f3f9fd8",
+    "tests/managed_generation/shell_contract.py": "5caaa37a1384b9b2e16f9efe317ffd2ac4f12e4e884f360a8418d66427054ee8",
+    "tests/server_responses_api_test.cpp": "29008834d7218596a791938b231897a76f069894732b668a77c35931b4b38eeb",
+    "tests/server_responses_program_execution_test.cpp": "54535dc5c07fc6bc3568636018861a12f0cb100701af08304caf86a9a202a6db",
+    "tests/server_responses_tokens_test.cpp": "521d57aa6d7e7aa8afb545da9210518ee3f949afacea48f2104f880f70aa6165",
+    "tools/serve_audit/inventory.json": "5f1c2fcca38bb81e46d539bbbef579ebc04f092e1ab0f74346cf2a234cb607cc",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "src/server/program_worker.cpp": "adf9a2aaffcd4608192c978363c0982c8bb717ada181959eadc8a955bba3942e",
+    "src/server/grammar_process.cpp": "f6cd476a9cb74646f76ad205fb8f6670ed51453ab4b45ad88613d69e0ddb2471",
+    "src/server/file_document_sandbox.cpp": "e89a27499fef0bacbfbc4b5e58e99ae36ccf81627fc9dfe2598a4b544648044d",
+    "src/server/responses_shell_execution.cpp": "bda8c5b93abaffd28009568a948af395d0c1b219a13bdd6c664cb599a9303740",
+    "src/server/shell_resource.cpp": "f907f3a9a54bc6035212983ad8b01567620f7c641a0e8b748dff622353da33cc",
+    "src/server/contracts/shell_workspace.sha256": "b15645525712b46057b6f27788cc0f9e97be66b3872c666a1d031ca5190751c2",
+    "tools/serve_responses/shell_runtime/lock.json": "b5873f72815556109d4e5263a745ad4145f58023da38523b77ee1f0c63756541",
+    "src/server/container_execution.cpp": "5abcef793a75a35e555eb687404ef3cd8928fcde1e2e5f9ee26bf403ac59df96",
+    "src/server/object_protocol.h": "eb18edf29ae1250fd3e40c19820a5acd87ca2814797bc951e552e59016522e16",
+    "include/q4t/io/base64.h": "d916127827b8d27eed24312265559673bb8aebd71627b3376bb97c5f0b74813c",
+    "cmake/NativeProgrammatic.cmake": "206fc171d327ea521bf8df981f60cbc4d903fffda7c922b94e94cb549e01fb04",
+    "third_party/quickjs/SOURCE.json": "4700fba616d4fbd4a9275a3b7ca7fefadc7370f7040a799c1cd52c9b3a95ad32",
+    "docs/evidence/native-workspace-20261227/host.json": "033d66010c3ae7e182b49e92032f24ac4b5a21682b9c785a0d81919cb42733c1"
+  },
+  "artifacts": {
+    "docs/evidence/native-shell-20261227/README.md": "409d0c4bb8e39425372e95668ea0fbf746e935ff83222fe913c91ead6ea14033",
+    "docs/evidence/native-shell-20261227/business.json": "487951dcec00229b3b32300aae312f5ec60973deb025304d4baba8863b13b10d",
+    "docs/evidence/native-shell-20261227/device.py": "a6ba62acdc6ccea614ece43b04fe1e0420f53fc8398a790800976d2ad394f25c",
+    "docs/evidence/native-shell-20261227/first-business.json": "656697c9c71064eee8ea36d0f54e56b003034ad518f0f7d7609832cc5afc6f9a",
+    "docs/evidence/native-shell-20261227/host-legacy.txt": "a2cc78d752ea46a1e1766e6c9abd80fb5b67de54186aa470632b096d8fffba1f",
+    "docs/evidence/native-shell-20261227/host-native.txt": "a2cc78d752ea46a1e1766e6c9abd80fb5b67de54186aa470632b096d8fffba1f",
+    "docs/evidence/native-shell-20261227/host.json": "b3d03d0587d64aba0be6bfcf1a895b71fc2698c8f5c771f397f980a64b8f4790",
+    "docs/evidence/native-shell-20261227/interrupted.json": "3d69054712f5ece5518eada8fef7e36ff2c6ee4e5978811650a4c5dd30fe1b6d",
+    "docs/evidence/native-shell-20261227/second-business.json": "7ea4227826e2bd492e8769fffef00288fe1a41ba712d4a9aa38377bae3d2aa69",
+    "docs/evidence/native-shell-20261227/third-business.json": "b90091bed9a55bf67c773b690db5d84d9af8440cab21b3a507b4c12d20daee28",
+    "docs/evidence/native-shell-20261227/verify.py": "ab899b6c468ed16c7058b5c28cc13fa1aab993549c79fcc3f264274d0362fbf4"
+  },
+  "verify": "docs/evidence/native-shell-20261227/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-shell-20261227/business.json"
+  }
+}

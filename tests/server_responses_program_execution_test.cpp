@@ -1,3 +1,4 @@
+#include "hosted_shell_fixture.h"
 #include "q4t/server/responses_execution.h"
 
 #include <algorithm>
@@ -118,12 +119,6 @@ Json HostedRequest(const Json& environment) {
   Set(&request, "stream", Boolean(true));
   return request;
 }
-bool HasHostedShell() {
-  return std::filesystem::exists(
-      std::filesystem::read_symlink("/proc/self/exe").parent_path() /
-      "hosted-shell/shell.js");
-}
-
 Json AgentRequest() {
   return Parse(R"({"agent":{"model":"cpu","tools":[
     {"type":"programmatic_tool_calling"},

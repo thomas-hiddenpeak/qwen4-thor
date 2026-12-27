@@ -4,8 +4,8 @@
 #include <string_view>
 
 namespace q4t::server::detail {
-// Checks the same digest and executable-relative asset as the worker.
+// Check the selected implementation before advertising the hosted tool.
 bool HostedShellAvailable();
-// Called only in the exec worker. The runtime path belongs to the executable.
+// Called only in the isolated exec worker.
 bool RunIsolatedShell(std::string_view request, std::string* result);
 }  // namespace q4t::server::detail

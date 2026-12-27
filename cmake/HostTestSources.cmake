@@ -202,7 +202,7 @@ set(Q4T_HOST_TEST_SOURCES
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/meteor_porter.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/meteor_wordnet.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/text/unicode.cpp
-  ${CMAKE_CURRENT_LIST_DIR}/../src/server/native_shell.cpp
+  ${Q4T_HOSTED_SHELL_SOURCES}
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/program_worker.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/responses_program.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/responses_program_plan.cpp
@@ -819,4 +819,14 @@ if(Q4T_ENABLE_XGRAMMAR)
     ${CMAKE_CURRENT_LIST_DIR}/../tests/server_schema_string_grammar_test.cpp
     ${CMAKE_CURRENT_LIST_DIR}/../tests/server_schema_token_guard_test.cpp
     ${CMAKE_CURRENT_LIST_DIR}/../tests/server_structured_decoder_test.cpp)
+endif()
+
+if(Q4T_EXPERIMENTAL_NATIVE_SHELL)
+  # Independent expectation in the existing service tests. A missing asset
+  # must no longer be able to turn a candidate failure into a skipped check.
+  set_property(SOURCE
+    "${CMAKE_CURRENT_LIST_DIR}/../tests/server_responses_program_execution_test.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../tests/server_responses_tokens_test.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../tests/server_responses_api_test.cpp"
+    APPEND PROPERTY COMPILE_DEFINITIONS Q4T_TEST_NATIVE_SHELL=1)
 endif()

@@ -1,0 +1,65 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 65,
+    "completed_queries": 65
+  },
+  "result": {
+    "engine": "22066376f37c828aba357fd98b5bacc8b4330d235dc830c46435f69383eabbc1",
+    "starts": 1,
+    "workflow": {
+      "digests": {
+        "capabilities": "193236d45190358b5314313031fc7d63fb0b63674e534ee146648e45c3a6719b",
+        "container": "982a8d48d14a4bc03d2c607431760e25e86bf79682602933a89fa116f62493be",
+        "uploaded": "b02f97b207efde30e3cfc249461c5323b2111405aa8938b029f01edc13b6c48f",
+        "live": "d07ab108fec745ef046dc7f1750ff9fa2e5742bb6a2f8db9eba144ff0d832fc6",
+        "stored": "4f6556afee6c1babe34150385bb9eb53e2d14e751dbdd71c4e8881497bda91d9",
+        "replay": "0ae1677c2e511c84ec2efad564ca3be3c68cac9868a7a4ac35f14f1e54d17c3b",
+        "suffix": "f7879c70995ca3b9246879021a0b40082f6bc326c90470f0c1b5c49b4ff402e2",
+        "foreign": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "resumed": "d3a719fb11912891d1c6aa572cdabc06c90bb412982d7e09b288f920e954efde",
+        "forged": "d3d50eae280b120d0dcb8ed20c6d0cba1d833a3010193928b8b7f5479976b716",
+        "files-after-resume": "43e60db3561fd038fa9299f2b78b2eed99b6c5381abb78528d05149656b13344",
+        "count-content": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015",
+        "auto": "c19f45d1126eb91d04185309171e34e8f7e08ae9995d21512e38c2d760371802",
+        "direct": "a8600053e48b3e87c6b56ccfe47cc0e32b3467500f9bf16d17d594eefb5df9a6",
+        "cancel": "3c7b5d2b15d77f87acde4e36b995f5509a829c8927e21d42f95163b2e80f72eb",
+        "cancel-prefix": "89ed0fc5f0f004442bb42efa5ee8d8bd6e0737829c568caa1f0f5cfa1d5afba0",
+        "cancelled": "3c7b5d2b15d77f87acde4e36b995f5509a829c8927e21d42f95163b2e80f72eb",
+        "cancel-replay": "69b6622f02903a7981e277a21978feae947242fa0bb62dacad4c032bf353ac7e",
+        "files-after-cancel": "43e60db3561fd038fa9299f2b78b2eed99b6c5381abb78528d05149656b13344"
+      },
+      "exact_nonce": true,
+      "frames": 31,
+      "foreign_status": 404,
+      "invalid_replay_status": 400,
+      "stored_replayed": true,
+      "continued_without_repeat": true,
+      "single_write": "X",
+      "automatic": "AUTO",
+      "direct": "AUTOWORK",
+      "cancelled_prefix": 12,
+      "cancelled": "cancelled",
+      "uncommitted_file_absent": true
+    },
+    "chat": {
+      "http": 200,
+      "answer": "42",
+      "finish": "stop",
+      "ready": true
+    },
+    "postflight": {
+      "installed_unchanged": true,
+      "ports_free": true,
+      "returncode": 0
+    }
+  }
+}
