@@ -19,6 +19,12 @@ def pin(p):
     return sha256(p.read_bytes()).hexdigest()
 
 
+def encoded(value, *, compact=True):
+    options = dict(ensure_ascii=False, separators=(',', ':')) if compact else {}
+    data = json.dumps(value, sort_keys=True, **options) + '\n'
+    return sha256(data.encode()).hexdigest()
+
+
 def hashes(values):
     assert values and all(re.fullmatch('[a-f0-9]{64}', x) for x in values)
 
@@ -79,6 +85,7 @@ assert r['roles'] == ['gateway', 'gateway'] and r['revoked'] == 401
 assert r['passed'] == ['isolated native primary', 'terminal']
 assert r['denied'] == ['terminal refuses restart'] and not r['deployment_authorized']
 assert r['plan'] == f['records']['plan.json']
+assert encoded(r, compact=False) == f['records']['result.json']
 assert r['generations'] == dict(controller=2, gateway=2, model=2)
 assert all(r[k] for k in ('observer_replaced', 'retired', 'sealed', 'inherited',
                           'terminal', 'stopped'))
@@ -100,6 +107,7 @@ lib = read(audit / 'origins.json')['objects']['libgstnice.so']
 assert lib == dict(package='gstreamer1.0-nice:arm64', sha256=m['library'])
 hashes(m['records'].values())
 assert len(m['business']) == 2
+assert encoded(m['business']) == m['records']['business.json']
 for i, role in enumerate(('primary', 'fallback')):
     binary = files[role]['current']
     manifest = pair[role]['manifest_sha256']
@@ -114,6 +122,8 @@ for i, role in enumerate(('primary', 'fallback')):
     assert len(side['accounting']) == 1
     check_accounting(side['accounting'][0])
     case = m['business'][i]
+    assert encoded(case) == side['records']['observed.json']
+    assert encoded(case['data']) == side['records']['peer.json']
     assert case['role'] == role and case['manifest_sha256'] == manifest
     assert case['dispatcher'] == dev['dispatcher'] == binary['bin/q4t']
     assert case['engine'] == binary['engine/q4t']
