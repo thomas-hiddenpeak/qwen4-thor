@@ -56,6 +56,10 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
   切换意图落盘即消耗一次机会，容量迁移按切换请求生成唯一事务。三类角色完成换代、
   绑定和就绪核验后提交接管确认。原核心账本仍负责启动、退役、限额与隔离。
   写入器失能禁止新授权，已经确认的健康业务继续接流。
+- [引擎封装器](../src/service/native_engine_pack.cpp)在构建时独立固定引擎、SIP 信令、
+  电话媒体和 WebRTC。与控制包共用[私有目录写入与复核](../src/service/native_image_pack.cpp)，
+  清单仍采用 `q4t-live-workers-v1`。`q4t_strict_engine_links` 增加三个通话程序的直接
+  依赖检查。当前[检查失败](evidence/native-engine-kit-20261227/README.md)，候选不可登记。
 - [独立托管包](../cmake/native-control/CMakeLists.txt)直接链接管理分发器。
   独立资源入口固定该管理程序，原资源入口仍固定引擎。构建时记录七个程序摘要，
   [C++ 封包工具](../src/service/native_control_pack.cpp)分别核验输入和新目录，
