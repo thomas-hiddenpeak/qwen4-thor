@@ -8,9 +8,9 @@
       "status": "COMPLETED",
       "samples": 27,
       "files": {
-        "exit.json": "8ba48e3b7d9be9aa72255a03391f5a6050bfddbf21548ab0a045f2ec6a1c8cd0",
-        "events.jsonl": "2f5958f6456653450df27135453994001caf86db0e0a4cd0b6ba17ed36464ea1",
-        "nvml-queries.jsonl": "497ef38581644816abee5942c4dcb2cf12fad281e58a4d7df81dff56ebc34e54"
+        "exit.json": "37d8a3a6475af45c3e6f4f0025d2ccab974c00d356e33df507172a5c0e671961",
+        "events.jsonl": "db6ccd32060caeaf90a3acd9fbe1c11d9b2d6c8fe4d87ec25c81927cfe94d803",
+        "nvml-queries.jsonl": "da56ab68016f143b89c0bc6111f77efb20788269e1fb84a51146e69856a96acc"
       }
     },
     "business": {
@@ -23,12 +23,26 @@
       }
     }
   },
+  "transaction_inputs": {
+    "manifests": [
+      "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+      "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+      "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+      "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea"
+    ],
+    "dispatcher": "8f9e07ea8faaff0b4a4b3d549e9c3970e280599295433f3d10f8879ba8f9f040",
+    "driver": "b2cfc543ff81b721d3787e9bd494a591dd4e2486981e212a4f29d5cec0046dec",
+    "candidate_record": "91de3088ffa5f4fbc54cc70e9ec72422568ef0289c1d0ed324dfa5cac180ea04"
+  },
+  "lease_input_sha256": "c1550a0ef84d12a9c6bdf7b8f6f04a09a4e5ae049cd8d756be315b5c2e88b73a",
+  "previous_candidate_refused": true,
   "transition": [
     "PASS registration, replay and selection 0",
     "PASS upgrade with distinct native fallback and exact replay",
     "PASS rollback and return preserved both checkpoints, clients and STOPPED",
     "PASS registration, replay and selection 3"
   ],
+  "transaction_log_sha256": "1540269eb76e95bfd77e1d02b649af94c9691d89658a21613020b29315d1cc66",
   "assembly_rejections": [
     "same path",
     "swapped pins",

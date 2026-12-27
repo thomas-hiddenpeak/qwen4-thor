@@ -3,6 +3,8 @@
 Run with gpu_exclusive --inherit-lease and --private-etc on an unregistered
 test path. No model, HTTP, production registration or system policy writes.
 """
+import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -18,12 +20,29 @@ def uid():
     return str(uuid.uuid4())
 
 
+def inputs(roots):
+    evidence = Path(__file__).resolve().parents[2]/'docs/evidence'
+    old = read(evidence/'native-transition-20261228/host.json')
+    path = evidence/'native-control-rebind-20261228/candidates.json'
+    assert sha(path) == '91de3088ffa5f4fbc54cc70e9ec72422568ef0289c1d0ed324dfa5cac180ea04'
+    candidates = read(path)['receipt']
+    expected = old['manifests'][:2] + [candidates[k]['manifest_sha256']
+                                       for k in ('primary', 'fallback')]
+    observed = [sha(root/'manifest.json') for root in roots]
+    assert observed == expected, 'different transaction package'
+    dispatcher = old['control_build']['q4t']
+    for root in roots[2:]:
+        assert sha(root/'bin/q4t') == dispatcher == read(root/'manifest.json')['files']['bin/q4t']
+    return dict(manifests=observed, dispatcher=dispatcher, driver=sha(Path(__file__)),
+                candidate_record=sha(path))
+
+
 def transact(temp, old, pair, which):
     assert not os.getuid() == 0 and temp.name.startswith('isolated-transition-')
     assert temp.is_relative_to(Path.cwd()/'.q4t-work')
     roles = ('primary', 'fallback')
     roots = [old/r/'bundle' for r in roles] + [pair/r for r in roles]
-    digests = [sha(root/'manifest.json') for root in roots]
+    digests = inputs(roots)['manifests']
     exe = roots[2]/'bin/q4t'
     model = read(roots[2]/'engine/manifest.json')['model_dir']
     # sudo does not preserve extra descriptors. stdin is the parent's existing
@@ -55,7 +74,6 @@ def transact(temp, old, pair, which):
             assert result.returncode == 1 and not result.stdout, op
             return
         assert not result.returncode and not result.stderr, (op, result.stderr[:140])
-        import json
         value = json.loads(result.stdout)
         assert not value.get('model_actions') and not value.get('automatic_start')
         return value
@@ -136,7 +154,10 @@ def trial(old, pair, work):
     lease = int(os.environ['Q4T_MANAGED_LEASE_FD'])
     roots = [old/r/'bundle' for r in ('primary', 'fallback')]
     roots += [pair/r for r in ('primary', 'fallback')]
-    pins = [sha(p/'manifest.json') for p in roots]
+    record = inputs(roots)
+    assert hashlib.sha256(encode(record)).hexdigest() == sys.argv[2]
+    pins = record['manifests']
+    print('INPUT', encode(record).decode().strip(), flush=True)
     model = read(roots[2]/'engine/manifest.json')['model_dir']
     assert os.path.samefile(f'/proc/self/fd/{lease}', read(roots[2]/'manifest.json')['lock_path'])
     for which in (0, 1):
@@ -155,13 +176,13 @@ def trial(old, pair, work):
                             '--child', temp, old, pair, str(which)],
                            stdin=lease, check=True, timeout=200)
         assert not os.path.lexists('/etc/q4t')
-        assert pins == [sha(p/'manifest.json') for p in roots]
+        assert record == inputs(roots)
 
 
 if __name__ == '__main__':
     os.umask(0o077)
     if sys.argv[1:2] == ['--private-etc']:
-        trial(*(Path(x).resolve() for x in sys.argv[2:]))
+        trial(*(Path(x).resolve() for x in sys.argv[3:]))
     elif sys.argv[1:2] == ['--child']:
         transact(*(Path(x).resolve() for x in sys.argv[2:5]), int(sys.argv[5]))
     else:

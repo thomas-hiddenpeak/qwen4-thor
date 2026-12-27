@@ -100,6 +100,17 @@ def verify():
     assert checks['independently_rebuilt'] and checks['files'] == 40
     assert checks['verified_profiles'] == 4 and len(set(checks['rejected'])) == 48
     pair = checks['receipt']
+    transition = read(TRANSITION/'host.json')
+    driver = HERE.parents[2]/'tests/managed_generation/transition_publication.py'
+    binding = dict(manifests=transition['manifests'][:2]+[
+        pair[k]['manifest_sha256'] for k in ('primary', 'fallback')],
+        dispatcher=transition['control_build']['q4t'], driver=pin(driver),
+        candidate_record=pin(HERE/'candidates.json'))
+    assert binding == host['transaction_inputs'] and host['previous_candidate_refused']
+    assert digest(binding) == host['lease_input_sha256'] == (
+        'c1550a0ef84d12a9c6bdf7b8f6f04a09a4e5ae049cd8d756be315b5c2e88b73a')
+    raw = b'INPUT '+encode(binding) + ''.join(x+'\n' for x in host['transition']).encode()
+    assert sha256(raw).hexdigest() == host['transaction_log_sha256']
     assert pair['forward_sha256'] != pair['reverse_sha256']
     for key in ('model_actions', 'managed_service_accepted', 'deployment_authorized'):
         assert pair[key] is False
@@ -107,6 +118,9 @@ def verify():
     for role, version in [('primary', '2.8.1'), ('fallback', '2.33.0')]:
         row = host['business'][role]
         assert row['role'] == role and row['sdk'] == version
+        issued = read(HERE.parent/'serve-tool-delivery-20261223/device.json')['programs'][role]['primary']
+        for key in ('reader_sha256', 'stream_reader_sha256'):
+            assert row[key] == issued[key]
         assert row['manifest_sha256'] == pair[role]['manifest_sha256']
         assert pair[role]['images_sha256'] == expected[role]['images_sha256']
         assert row['engine'] == expected[role]['engine_sha256']

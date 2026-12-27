@@ -32,9 +32,28 @@ assert (d/'transition-one.log').read_text().splitlines()==read(proof/'native-tra
 kit=read(d/'check-pair.json')
 candidate=read(d/'checked-one.json')
 assert candidate['receipt']==read(d/'candidate.json') and candidate['tool']==kit['tool']
+sys.path.insert(0,str(root/'tests/managed_generation'))
+from transition_publication import inputs, encode
+original=d.parent/'serve-tool-delivery-20261223/paired'
+legacy=[original/k/'bundle' for k in ('primary','fallback')]
+binding=inputs(legacy+[d/'candidate'/k for k in ('primary','fallback')])
+previous=d.parent/'native-live-proof-20261228/pair7'
+try:
+    inputs(legacy+[previous/k for k in ('primary','fallback')])
+except AssertionError as exc:
+    assert str(exc)=='different transaction package'
+else:
+    raise AssertionError('different candidate accepted')
+lines=(d/'transaction-2.log').read_text().splitlines()
+assert lines.pop(0)=='INPUT '+encode(binding).decode().strip()
+combined=hashlib.sha256(encode(binding)).hexdigest()
+cmd=read(d/'lease-2/exit.json')['command']
+assert cmd[:5]==['python3','-IBu','tests/managed_generation/transition_publication.py','--private-etc',combined]
+assert list(map(lambda x: Path(x).resolve(),cmd[5:]))==[original,d/'candidate',d]
 host=dict(arch='aarch64',model=Path('/proc/device-tree/model').read_bytes().rstrip(b'\0').decode(),
-           base=(d/'base').read_text().strip(),test_only=True,leases=dict(transactions=lease(d/'lease-1'),business=lease(s/'lease')),
-           transition=(d/'transaction-1.log').read_text().splitlines(),assembly_rejections=kit['rejected'],
+           base=(d/'base').read_text().strip(),test_only=True,leases=dict(transactions=lease(d/'lease-2'),business=lease(s/'lease')),
+           transaction_inputs=binding,lease_input_sha256=combined,previous_candidate_refused=True,
+           transition=lines,transaction_log_sha256=sha(d/'transaction-2.log'),assembly_rejections=kit['rejected'],
            registration=796,desired='STOPPED',postflight=(s/'post.log').read_text().splitlines(),
            proposal_installed=False,device_deployed=False,fixture_release_eligible=False,business={})
 for role,case in zip(('primary','fallback'),read(s/'business.json'),strict=True):
@@ -49,6 +68,10 @@ for role,case in zip(('primary','fallback'),read(s/'business.json'),strict=True)
     assert case['engine']==sha(pkg/'engine/q4t') and case['dispatcher']==sha(pkg/'bin/q4t')
     metrics=read(run/'client/sdk.json')
     assert metrics==case['data']
+    assert metrics['official_python']==case['sdk'] and metrics['capacity']=='primary'
+    issued=read(proof/'serve-tool-delivery-20261223/device.json')['programs'][role]['primary']
+    for key in ('reader_sha256','stream_reader_sha256'):
+        assert metrics[key]==issued[key]
     wire=json.loads(gzip.decompress((run/'client/http.json.gz').read_bytes()))
     capacity_actor.check_http(wire,metrics)
     assert metrics['answer']==capacity_actor.SOURCE.read_text().splitlines()[0]
