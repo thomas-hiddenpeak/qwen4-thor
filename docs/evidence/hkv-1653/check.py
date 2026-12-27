@@ -1,11 +1,16 @@
 """Targeted offline invariants and counterexamples for the research tables."""
+import csv
 import json
 import random
 import re
+import sys
 import unittest
+from pathlib import Path
+from statistics import median
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from evaluate import nondominated, records
-from replay import ROOT, GIB, positions, extents, schedules
+from replay import ROOT, GIB, digest, plan, positions, extents, schedules
 
 
 class Audit(unittest.TestCase):
@@ -97,6 +102,24 @@ class Audit(unittest.TestCase):
         self.assertEqual(len(f),38)
         self.assertEqual(sum(int(x['pareto']) for x in f),23)
         self.assertFalse(any(x['pareto']=='1' and '_32_0' in x['case'] for x in f))
+
+    def test_probe_receipt(self):
+        device = json.loads((ROOT / 'raw/device.json').read_text())
+        self.assertEqual(device['returned'], 0)
+        self.assertEqual(digest(plan(self.rows).encode()),
+                         device['sha256']['requests.txt'])
+        with (ROOT / 'raw/bursts.csv').open() as f:
+            bursts = list(csv.reader(f))
+        self.assertEqual(len(bursts), 283)
+        power = json.loads((ROOT / 'power.json').read_text())
+        self.assertEqual(sum(int(x[4]) for x in bursts), power['read_B'])
+        self.assertEqual(sum(len(x)-8 for x in bursts), power['user_reads'])
+        for row in records('ssd.csv'):
+            batches = [x for x in bursts if x[0] == row['case']
+                       and x[2] == row['qd']]
+            self.assertEqual(len(batches), int(row['repeats']))
+            ns = [int(x[7])-int(x[6]) for x in batches]
+            self.assertAlmostEqual(median(ns)/1e6, float(row['burst_median_ms']))
 
     def test_links(self):
         for name in ('README.md', 'REPRODUCE.md'):

@@ -17,10 +17,11 @@ g++-14 -std=c++23 -Iinclude -O2 -Wall -Wextra -Werror \
 cmp "$w/budget.csv" "$d/budget.csv"
 python3 -B "$d/evaluate.py"
 python3 -B "$d/check.py" -v
+python3 -IB tools/ci/check_change.py --base 2585f800e --head HEAD
 git diff --exit-code -- "$d"
 ```
 
-`evaluate.py` 从冻结输入重建同目录派生表，不调用探针。原图已附，可选用 Matplotlib 3.6.3 与 Noto Sans CJK 运行 `python3 -B "$d/plots.py"` 重画。不同字体或渲染器版本可能改变 PNG。图表数据在 CSV 中保留原始精度。
+`evaluate.py` 从冻结输入重建同目录派生表，不调用探针。仓库检查以独立分支的分叉点为基线，[验证回执](change-validation.json)绑定输入、脚本和结果。原图已附，可选用 Matplotlib 3.6.3 与 Noto Sans CJK 运行 `python3 -B "$d/plots.py"` 重画。不同字体或渲染器版本可能改变 PNG。图表数据在 CSV 中保留原始精度。
 
 ## 输入身份与可选源核对
 
