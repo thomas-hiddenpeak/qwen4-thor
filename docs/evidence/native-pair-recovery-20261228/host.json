@@ -1,0 +1,63 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "base": "2f811642e748dead65e658676797eb6bffc94cb0",
+  "device": {
+    "archived": false,
+    "checked": 472,
+    "confirmation": "unchanged",
+    "desired": "STOPPED",
+    "dispatcher": "8f9e07ea8faaff0b4a4b3d549e9c3970e280599295433f3d10f8879ba8f9f040",
+    "generations": 32,
+    "intents": 128,
+    "model_starts": 0,
+    "plan_sha256": "31cbe8a28bf7e264525292969a933850788c94021e4279d0fbae888b83570691",
+    "pools": [
+      "generations",
+      "service-publication-intents",
+      "version-registrations"
+    ],
+    "registered": false,
+    "registrations": 18,
+    "revision": 796,
+    "version_revision": 327
+  },
+  "inputs": "91de3088ffa5f4fbc54cc70e9ec72422568ef0289c1d0ed324dfa5cac180ea04",
+  "installed_approval": false,
+  "deployment_authorized": false,
+  "leases": {
+    "recovery": {
+      "status": "COMPLETED",
+      "samples": 109,
+      "driver": "fault.py",
+      "sha256": "2ffdcd091f5fdb86223f7eee123a67096b3960985b852f5db61e7ba471174ea5",
+      "files": {
+        "exit.json": "c8590d411f251c82a2bc19e2b970252d2a5097035feb9df77733d1693b0af8cf",
+        "events.jsonl": "42d6a3afa665d2637f6f3829c062f89d426f772e7bbb3bd31bb5d35171ab604f",
+        "nvml-queries.jsonl": "6ade34769ff9d4baac490f373b1e9228e6eebadcf228fea10e3c31600b5fd000"
+      }
+    },
+    "media": {
+      "status": "COMPLETED",
+      "samples": 99,
+      "driver": "media.py",
+      "sha256": "21a9b6ae2383d227f472c097b19a9a0a133c7145939eaa2d04a788d6be7f3f31",
+      "files": {
+        "exit.json": "0ecb9d85cb460e219d83f9069d1d8aa9a4f86da7e6aecf055a294d86ca3a01c3",
+        "events.jsonl": "2b8e2eadce4f747790d30f4b8c4f788c7a69e87aad3e61d5295dd3a06cf008f0",
+        "nvml-queries.jsonl": "f856fc7965fabf949473d5662bb72e149ae28be2051219fce65dab0c50513d28"
+      }
+    },
+    "plan": {
+      "status": "COMPLETED",
+      "samples": 6,
+      "driver": "preflight.py",
+      "sha256": "f0e530b9a2b04d8015fe4afe9b47f10e3fd7961ff10858951fba8244de8af600",
+      "files": {
+        "exit.json": "0ac7d50502bc4decf4ec72008c3b7219b5ab2876b94c6cb3f4f77ebcc406ef41",
+        "events.jsonl": "bdbb23d1708ec9946447e12b72e46919dfde3c4c662876923687d33e6ea2d98d",
+        "nvml-queries.jsonl": "d4b9d11f23af4ae974e113681751b50a13b09def8835801fd351c82c37ffad9e"
+      }
+    }
+  }
+}

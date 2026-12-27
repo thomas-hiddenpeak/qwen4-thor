@@ -1,0 +1,450 @@
+{
+  "result": {
+    "chats": [
+      {
+        "finish": "stop",
+        "http": 200,
+        "text": "42",
+        "tokens": 87
+      },
+      {
+        "finish": "stop",
+        "http": 200,
+        "text": "42",
+        "tokens": 87
+      }
+    ],
+    "denied": [
+      "terminal refuses restart"
+    ],
+    "dependencies": [
+      [
+        0,
+        "query_pending",
+        "OPEN"
+      ],
+      [
+        1,
+        "query_pending",
+        "OPEN"
+      ],
+      [
+        1,
+        "readiness_pending",
+        "OPEN"
+      ],
+      [
+        1,
+        "none",
+        "OPEN"
+      ],
+      [
+        1,
+        "query_pending",
+        "OPEN"
+      ],
+      [
+        2,
+        "query_pending",
+        "OPEN"
+      ],
+      [
+        2,
+        "readiness_pending",
+        "OPEN"
+      ],
+      [
+        2,
+        "none",
+        "OPEN"
+      ]
+    ],
+    "deployment_authorized": false,
+    "generations": {
+      "controller": 2,
+      "gateway": 2,
+      "model": 2
+    },
+    "history": "22d773b12134a5d7b44b265c2d20bb2f6e32d396cbed9c766c4344c18eb38add",
+    "inherited": true,
+    "model_starts": 2,
+    "observer_replaced": true,
+    "passed": [
+      "isolated native primary",
+      "terminal"
+    ],
+    "plan": "198d0f46542d5a2597986200bc20b05d21786d2b63a14c345f238bc13580508e",
+    "retired": true,
+    "revoked": 401,
+    "roles": [
+      "gateway",
+      "gateway"
+    ],
+    "sealed": true,
+    "stages": [
+      [
+        "STARTING",
+        0,
+        0,
+        0,
+        false,
+        null,
+        false,
+        false,
+        0,
+        false
+      ],
+      [
+        "STARTING",
+        0,
+        0,
+        0,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "STARTING",
+        0,
+        0,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "STARTING",
+        0,
+        1,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "WAIT_DEPENDENCY",
+        0,
+        1,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "WAIT_DEPENDENCY",
+        1,
+        1,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "READY",
+        1,
+        1,
+        1,
+        true,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "READY_DEGRADED",
+        1,
+        1,
+        1,
+        true,
+        "primary",
+        false,
+        false,
+        0,
+        false
+      ],
+      [
+        "READY",
+        1,
+        1,
+        1,
+        true,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "RECOVERING",
+        1,
+        1,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "RECOVERING",
+        1,
+        1,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        1,
+        true
+      ],
+      [
+        "RECOVERING",
+        1,
+        1,
+        1,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "STARTING",
+        1,
+        1,
+        2,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "STARTING",
+        1,
+        2,
+        2,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "WAIT_DEPENDENCY",
+        1,
+        2,
+        2,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "WAIT_DEPENDENCY",
+        2,
+        2,
+        2,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "READY",
+        2,
+        2,
+        2,
+        true,
+        "fallback",
+        false,
+        false,
+        1,
+        true
+      ],
+      [
+        "RECOVERING",
+        2,
+        2,
+        2,
+        false,
+        "fallback",
+        false,
+        false,
+        1,
+        true
+      ],
+      [
+        "RECOVERING",
+        2,
+        2,
+        2,
+        false,
+        "fallback",
+        false,
+        false,
+        2,
+        true
+      ],
+      [
+        "QUARANTINED",
+        2,
+        2,
+        2,
+        false,
+        "fallback",
+        false,
+        true,
+        2,
+        true
+      ]
+    ],
+    "stopped": true,
+    "terminal": true
+  },
+  "faults": [
+    {
+      "generation": 1,
+      "kind": "native_process_signal",
+      "payload_sha256": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+      "role": "gateway",
+      "signal": 11
+    },
+    {
+      "generation": 2,
+      "kind": "native_process_signal",
+      "payload_sha256": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea",
+      "role": "gateway",
+      "signal": 11
+    }
+  ],
+  "revision": 7,
+  "bindings": [
+    {
+      "decision": "a07f8670f92b98d990540d5af211143f15810bf7d80c99d7749ab6a6358cef1f",
+      "manifest": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+      "release": "f879c4edcc66911d2ca39ef4a45ce93bc8cbabe31cfa26786d32ed869dbb0583"
+    },
+    {
+      "decision": "9a00566e412efdfcedcb9f824378f2bcae1fa4a75b99067779787473193d6377",
+      "manifest": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea",
+      "release": "f60ae9d2aa7d6c0e16aad5cd0e9ba224e51fb50f1aad257467cf28c2d22a68fc"
+    }
+  ],
+  "private_pair": "c89f57318ddd874ba728dee596f60802f42e4ddb3eb3167fc9be57d542bcc57f",
+  "gate": [
+    {
+      "ns": 51703,
+      "available": 123032752128,
+      "threshold": 121319879596
+    },
+    {
+      "ns": 1000203640,
+      "available": 123036860416,
+      "threshold": 121319879596
+    },
+    {
+      "ns": 2000383764,
+      "available": 123064418304,
+      "threshold": 121319879596
+    },
+    {
+      "ns": 3000694556,
+      "available": 123085271040,
+      "threshold": 121319879596
+    }
+  ],
+  "accounting": [
+    {
+      "admission": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 122458497024
+      },
+      "release": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 86613798016,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      }
+    },
+    {
+      "admission": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 122196529152
+      },
+      "release": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 86613798016,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      }
+    }
+  ],
+  "records": {
+    "driver.log": "fe7768610cbd545027233159c30af46bf72dddae8b40bf6f2e6207584ac22a8d",
+    "admission.jsonl": "ddefb4f485d3dfbd0f9a7a7e24752313d6fd21f75df070a776c78460f17fd5e3",
+    "service.log": "b648d0e2937fd06f3fa872ca6a88950f5c4735b7d1aac8b7bd8485e5093fbcca",
+    "startup.json": "7b046392156d96191ca19b34d77b03bf4f1c9d45566a453ccd08e21c45940011",
+    "result.json": "bb2ae93d2781123dc6c354229523fee1fbbe5866f782533a6a8cfbdf686dfc53",
+    "plan.json": "198d0f46542d5a2597986200bc20b05d21786d2b63a14c345f238bc13580508e",
+    "private-approval.json": "4c399cc45cb581a302549a4e717462ba984c3bf3cf5783a62b00526dde350c3d"
+  }
+}

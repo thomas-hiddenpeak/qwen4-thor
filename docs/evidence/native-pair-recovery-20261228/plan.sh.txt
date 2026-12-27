@@ -1,0 +1,5 @@
+set -euo pipefail;umask 077
+d=$(realpath "$(dirname "$0")")
+test ! -e "$d/lease-plan" && test ! -e /etc/q4t
+python3 -IB tools/evalscope/gpu_exclusive.py --output "$d/lease-plan" --compute-backend nvml --inherit-lease --nvml-session -- python3 -IB "$d/preflight.py" >"$d/plan.log" 2>&1 || { tail -c360 "$d/plan.log";exit 1; }
+tail -c100 "$d/plan.log"

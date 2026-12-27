@@ -19,7 +19,7 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
 平台基础之外的零外部依赖。两阶段都保留 TLS、实时媒体、文档、托管执行、
 故障恢复和回退能力，按既有标准验收。
 
-- [主备实测依赖](evidence/native-runtime-audit-20261228/README.md)覆盖用户代码、原生 Shell、TLS、媒体与文档工作进程。设备默认目录仍缺 WebRTC 的 NICE 插件。
+- [主备实测依赖](evidence/native-runtime-audit-20261228/README.md)覆盖用户代码、原生 Shell、TLS、媒体与文档工作进程。设备已安装系统 NICE 插件。[原生托管 WebRTC](evidence/native-pair-recovery-20261228/README.md)验证了两包默认发现和跨客户挂断隔离。
 - OpenSSL 和 libopus 可沿用，GStreamer 按实际加载的插件逐项核对。核查版本、
   来源、许可、传递依赖和失效影响。首版无需为了实现语言更换 TLS 提供方。
 - 仅隔离执行用户提交的程序时允许 CPython 3.12、QuickJS 和相应标准库。工作区、

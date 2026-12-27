@@ -1,0 +1,50 @@
+{
+  "level": 2,
+  "inputs": {
+    "src/service/native_approval.cpp": "20966d235475bd316f6ba7e8637b8804a9e75405752e1db8132428e9753b6d81",
+    "src/service/native_publication.cpp": "ecee142c9e5db07b72979205f1fe71cdc29c766a1aa0f420a9dea1a273112ecd",
+    "src/service/native_managed_version.cpp": "0f4f7245bf46b0e1e318163d90fb4b8ba36bceeaafc59c2a9fa7874a5f7c8c07",
+    "src/service/native_registration.cpp": "6e5a1b6914cef6ef101b5a761cae934211de2f9aa81373f228300fe31444525b",
+    "src/service/native_managed_owner.cpp": "4840ff974cf3146e17fff19f32d37db7e68b13037230e259de189ca6a00ca455",
+    "src/service/native_managed_control.cpp": "427cac109ba33c245546e7f3a72a9ce7ef37bd6928afeac576e40d3b762088ea",
+    "src/service/native_version_transfer.cpp": "8f8e05fc13d1a67d8492238d20335b649aceabbc7498fc4505d6304b90942f87",
+    "src/service/native_deployment.cpp": "1cd2895c3ddcde793c0e37512fb6142dec74e71bfb42259ca2e30c275709c9c6",
+    "src/service/guardian_main.cpp": "0cd8588b30a07cef9be4719003d3f01a4260cee85aa031254cccdd56815b4d34",
+    "docs/evidence/native-control-rebind-20261228/candidates.json": "91de3088ffa5f4fbc54cc70e9ec72422568ef0289c1d0ed324dfa5cac180ea04",
+    "docs/evidence/native-control-rebind-20261228/host.json": "38e7ac56f81df5471dd1834485b2d0cd5e2f071b9519a6d429b5ea6ee33c0a1b",
+    "docs/evidence/native-control-rebind-20261228/binding.json": "174cba5f9c93ac053ec9c40f1a341a483d9c18b4071619a085693e18218fd0bd",
+    "docs/evidence/native-control-rebind-20261228/verify.py": "03922cb72a2bc70481adcfb4a9390cdd21a60e1870faf2564cd61595f02547c0",
+    "docs/evidence/native-runtime-audit-20261228/origins.json": "90be01d68fcc78761c6abd8385639d39d313f080c1ca96784cc01810a0282227",
+    "docs/evidence/serve-reader-provider-release-20261215/capacity_actor.py": "8a3a83be296b77e47632365f79f2dff6dee03d402599f7ee0c739a1bc751ccdc",
+    "tests/managed_generation/deployment_capacity.py": "b364048c8bda05cec8eff48f1d90339744100a5f3d84409e466c2211e88a0957",
+    "tests/managed_generation/version_loop.py": "3ba9f89333dae31a27aeb8f34ab7949a23a9bb719cdb90e3fcce5ab6f9fb41d5",
+    "tests/managed_generation/owner_contract.py": "582fe60878ad5ff2fc308652c5a4d4c06e6fc90414b4a4dcb6d0bb03844d74b3",
+    "tests/managed_generation/version_contract.py": "114bc8987fa01a0f1179f39ef2f0936326bdc4739f1cd2d0e6cc75dbfccc0cdb",
+    "tests/managed_generation/publication_contract.py": "38cc2737510c474909345bf2806f1df5a143a21811cb091e44382e897ee30afb",
+    "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
+    "tools/serve_live/webrtc_media_acceptance.py": "b308aab7d1621e42182888549bf25db86aa193f2e5cffbeab2ea74c705533e75",
+    "tools/serve_live/webrtc_fixture_plugins.py": "b26d09ef27b5ef1f481fb1d6c92b697c93bae8a9b49f54875f53e15a95acd910",
+    "src/server/live_media_process.cpp": "15e2429ebeb7b24cc66510be59024dbf8187c33aeea1110b970aca9bf486e352"
+  },
+  "artifacts": {
+    "docs/evidence/native-pair-recovery-20261228/README.md": "38691ffdacf7764095995be9ff4e3aa56fd8a54ba753c3e40e06546b45509cb2",
+    "docs/evidence/native-pair-recovery-20261228/fault.py.txt": "2ffdcd091f5fdb86223f7eee123a67096b3960985b852f5db61e7ba471174ea5",
+    "docs/evidence/native-pair-recovery-20261228/host.json": "911c347abd28e7a12899621c73239533592929db057dd450131ce78b42897989",
+    "docs/evidence/native-pair-recovery-20261228/media.json": "a6f43ebc9e20cd323aa19b6c5a053c078b572dbd12d862dd833969b4bfa1d723",
+    "docs/evidence/native-pair-recovery-20261228/media.py.txt": "21a9b6ae2383d227f472c097b19a9a0a133c7145939eaa2d04a788d6be7f3f31",
+    "docs/evidence/native-pair-recovery-20261228/media.sh.txt": "3bd251ce8e51c087d35dddc10934ec2a5d48a9cce8855e9ce6d37851b558e8e5",
+    "docs/evidence/native-pair-recovery-20261228/peer.mjs.txt": "d9e0d9ea60506ffa6ae776eb47ff12cd47edf41f2bca84e34f4e485d8d88dd1f",
+    "docs/evidence/native-pair-recovery-20261228/plan.sh.txt": "e1e12eed76de87f0f81f65e217b2e34dd419e2cdee7d591e5a87393e3982061b",
+    "docs/evidence/native-pair-recovery-20261228/preflight.py.txt": "f0e530b9a2b04d8015fe4afe9b47f10e3fd7961ff10858951fba8244de8af600",
+    "docs/evidence/native-pair-recovery-20261228/prepare.py.txt": "ec2a3e40ab161f731d55b9042c0430d4e2d4e7386a57a4a07438825b4a73be33",
+    "docs/evidence/native-pair-recovery-20261228/record.py.txt": "6bf08b568e3db8525b14f396ae7d0b19b4882ca580da02dd69eb36a1bf97de0d",
+    "docs/evidence/native-pair-recovery-20261228/recovery.json": "db96b5615b0071d9a593fb7379ea28d45ee40b4bbda45a338a6b63cc05bbe5e3",
+    "docs/evidence/native-pair-recovery-20261228/try.sh.txt": "cce31d5cbd1c7e976f5e9d5d6ce054c17df1c085ba6046e8bd56398795cb3d1b",
+    "docs/evidence/native-pair-recovery-20261228/verify.py": "addfa52eaef98f6cf7ae826a2e01c17b416f42fb95cb50efa097e99573a5e547"
+  },
+  "verify": "docs/evidence/native-pair-recovery-20261228/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/native-pair-recovery-20261228/host.json"
+  }
+}
