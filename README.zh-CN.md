@@ -56,7 +56,10 @@ n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主�
 
 ## 离线核对客户端
 
-在可信的 Git 检出中，用 Python 3.11 或更新版和 Git 生成独立 Python、Node 客户端包并核对。
+只需要客户端的应用可以直接使用[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/118f3886d868c908fee0a5878645a75a1a2d3ec2/README.zh-CN.md#chat-和-responses-客户端)的 `118f3886d`。
+在该仓的浅克隆中，用 `tools/client_handoff.py` 即可复现三套已验归档。已有操作保留原签发包和断点。
+
+在可信的**引擎仓**检出中，用 Python 3.11 或更新版、Git 和 GNU gzip 生成独立 Python、Node 客户端包并核对。
 这一步无需模型、GPU 或运行中的服务。
 
 ```sh
@@ -65,7 +68,8 @@ package=$(python3 -IB tools/ci/client_handoff.py --build |
 python3 -IB tools/ci/client_handoff.py --check "$package"
 ```
 
-成功时输出提交、归档路径、SHA-256 和 `files`。默认包有 8 个文件。核对工具续答还可用 [10 文件独立包](docs/SDK_METHOD_COMPATIBILITY.md#工具续答独立包)，在构建和校验两步都追加 `--tool-followup`。输出在 `build/clients/`，
+成功时输出提交、归档路径、SHA-256 和 `files`。默认包有 8 个文件。核对工具续答还可用 [10 文件独立包](docs/SDK_METHOD_COMPATIBILITY.md#工具续答独立包)，在构建和校验两步都追加 `--tool-followup`。
+需要 Chat、工具续答和项目标题核对时，两步均用 `--project-title` 选择 16 文件包。输出在 `build/clients/`，
 不会切换服务端。解压后或改用源码时，按所选包[核对应用目录](docs/SDK_METHOD_COMPATIBILITY.md#核对应用目录)。需要使用已安装版本时，先按[随包与独立客户端差异](docs/SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)
 确认调用场景。创建需要保存的请求时关闭 SDK 自动重试。断线后优先按已取得的资源 ID 查询。
 未收到 ID 时，先查所用版本是否支持创建回执，结果未知时避免重复生成。
@@ -95,7 +99,7 @@ python3 -IB tools/ci/client_handoff.py --check "$package"
 默认 `q4t` 目标构建两个可执行程序，不执行 Python 管理脚本生成器。如果发行版的
 CMake 启动器依赖 Python，可直接使用原生 CMake 程序。
 [独立开发工具仓库](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)提供
-GDN、MRoPE 参考实现、预填充估算、图像与视频预处理夹具生成器和本机 Chat 负载工具。
+GDN、MRoPE 参考实现、预填充估算、图像与视频预处理夹具生成器、本机 Chat 负载工具和已验应用客户端。
 引擎构建和运行均不会拉取该仓库。
 
 首个正式版的目标是清除生产构建、部署、服务和恢复路径中 C/C++ 之外的语言依赖。

@@ -45,6 +45,9 @@
 
 ## 接续与本轮选择
 
+* [工具仓 `118f3886d`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/118f3886d868c908fee0a5878645a75a1a2d3ec2/README.zh-CN.md#chat-和-responses-客户端) 已独立提供三套客户端。
+  取包与复核不再需要引擎仓。两仓的原始包、逐文件摘要和旧任务恢复边界见[客户端手册](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。
+
 * 三套独立客户端对原生快照和有输出的精简终态核对 [#1485 用户标识和风格](evidence/serve-response-echo-20261228/README.md)与
   [#1667 缓存字段](evidence/serve-response-cache-20261228/README.md)。六版 SDK 普通与 beta 的离线回放通过。
   原请求冲突时不认领项目工具。取包与回退见[客户端手册](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。
