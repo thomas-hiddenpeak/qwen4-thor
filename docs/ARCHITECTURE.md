@@ -13,6 +13,12 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
 新入口将这些生命周期操作迁到 C++。生产路径的其余依赖仍按
 [迁移跟踪单](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491)逐项解决。
 
+2026-12-27 调整实施顺序。首版先从生产构建和运行链中清除平台基础之外的非 C++
+实现，再将其余第三方 C++ 实现替换为项目自有代码。按实际实现和传递依赖核查，
+C++ 封装、静态打包、按需加载和关闭功能均不能改变分类。首版仍须保留 TLS、
+实时媒体、文档、托管执行和故障恢复等既有能力。OpenSSL、系统 Opus、GStreamer、
+QuickJS、CPython 及外部工具等均需核清并替换。首版通过也不代表自研替换完成。
+
 | 检查层面 | 当前事实与剩余工作 |
 |---|---|
 | 构建与静态代码 | CMake、编译器和二进制工具用于构建检查。[正则与 Schema 语言运算](evidence/native-regex-20261224/README.md)使用项目 C++ 和 Unicode 16 数据，[语法编译、工具校验和词元掩码](evidence/native-grammar-20261224/README.md)使用项目 C++，已移除 XGrammar 和 DLPack，[PNG、JPEG 和静态 GIF 解码](evidence/native-image-20261224/README.md)已移除 stb_image。程序化工具执行仍编入 QuickJS，文档处理仍有外部头文件需求。 |
@@ -65,7 +71,11 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
   [C++ 封包工具](../src/service/native_control_pack.cpp)分别核验输入和新目录，
   仅在全部一致时发布新名称。控制包不编入 QuickJS，不需要推理、文档或媒体构建图。
   TLS 网关仍有 OpenSSL 构建和按需加载依赖。
-- [发行资格](../src/service/native_release.cpp)只读两个 v28 封包和各自发行回执。
+- [托管程序组装](evidence/native-bundle-20261227/README.md)对齐两份构建清单。
+  新格式 v29/v12 用 `images.json` 绑定七个控制程序、引擎和三项通话程序，
+  控制器摘要取自 Guardian。主备共用控制和通话程序，分别固定引擎身份。
+  组装不产生容量、业务或部署批准。保留原有 v28/v11 读端与批准摘要。
+- [发行资格](../src/service/native_release.cpp)只读两个同格式封包和各自发行回执。
   对两套容量、模型资源、传输、客户策略和中断恢复证据做双向检查，分别推导自动迁移
   许可和资格摘要。登记与启动各自复算所用方向并核对独立批准值。推导结果本身没有发布权限。
 - [修复登记](../src/service/native_repair.cpp)在停机屏障内创建 v28 兼容的首份登记，

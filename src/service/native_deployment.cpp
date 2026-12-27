@@ -13,6 +13,7 @@
 #include <set>
 
 #include "native_access.h"
+#include "native_package_format.h"
 
 namespace q4t::service::native::deployment {
 namespace {
@@ -198,10 +199,31 @@ class Generation::Files {
     const auto repository = Path(manifest, "repository");
     const auto base = Metadata(engine, "manifest.json",
                                Sha(manifest, "engine_manifest_sha256"));
-    Check(Integer(manifest, "version") == 28 &&
-              Integer(base, "version") == 11 &&
-              (Below(root, repository + "/build") ||
-               Below(root, repository + "/.q4t-work")),
+    if (Integer(manifest, "version") == 28) {
+      Check(Integer(base, "version") == 11 && !manifest.Has("images_sha256"),
+            kInvalid);
+    } else {
+      auto images = package::Binding(manifest, base);
+      Check(Canonical(images) ==
+                Canonical(Metadata(package, "images.json",
+                                   Sha(manifest, "images_sha256"))),
+            kChanged);
+      const auto image = [&](int dir, const char* name, const std::string& sha) {
+        auto fd = Open(dir, name, false);
+        profiles::VerifyImage(fd.Get(), entries_.back().info, sha);
+      };
+      const auto bin = Directory(package, "bin");
+      const auto& controls = Member(Member(images, "control"), "files");
+      for (auto name : package::kControl)
+        image(bin, name, Sha(controls, (std::string("bin/") + name).c_str()));
+      // The package payload and the published copy are separate inodes.
+      const auto& payload = Member(base, "files");
+      image(engine, "q4t", Sha(payload, "q4t"));
+      for (auto name : package::kLive)
+        image(engine, name, Sha(payload, name));
+    }
+    Check((Below(root, repository + "/build") ||
+           Below(root, repository + "/.q4t-work")),
           kInvalid);
     const int parent = Root(root);
     const int priv = Directory(parent, ".q4t-publication", true);

@@ -1,6 +1,7 @@
 // Operator pins are independent of any model build.
 #include "native_image_pack.h"
 #include "native_registration.h"
+#include "native_package_format.h"
 
 namespace q4t::service::native::registration {
 namespace {
@@ -19,11 +20,7 @@ std::string Manifest() {
   auto files = Object({});
   for (const auto& [name, digest] : kImages)
     files.object.emplace_back(std::string("bin/") + name, String(digest));
-  return Canonical(Object({{"format", String("q4t-managed-control-v1")},
-                           {"files", files},
-                           {"entry", String("bin/q4t")},
-                           {"tls", Boolean(true)}})) +
-         "\n";
+  return Canonical(package::Control(files)) + "\n";
 }
 
 }  // namespace

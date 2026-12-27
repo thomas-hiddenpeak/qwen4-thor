@@ -349,6 +349,8 @@ C++ Guardian 独立核实致命信号后可自动切换一次。控制器、模�
 [独立托管包](docs/SERVE_ACCESS.md#独立托管包)可独立于引擎构建管理入口。
 其中 `bin/q4t` 接受托管和核验命令。直接推理和本机实例继续使用引擎。
 网关 TLS 仍依赖 OpenSSL。
+[组装并复核托管程序](docs/SERVE_ACCESS.md#托管程序组装)可按两份构建清单核对
+全部 11 个可执行文件。生成的目录不含部署批准或模型配置。
 用 `q4t service qualify-release` 从两份清单和各自验收记录生成双向资格摘要。
 此命令只读，登记还须独立核准。
 `managed-register` 登记首个周期，`managed-deploy` 部署不同的核准主程序并以

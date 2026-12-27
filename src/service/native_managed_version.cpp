@@ -4,6 +4,7 @@
 
 #include "native_access.h"
 #include "native_version_history.h"
+#include "native_package_format.h"
 
 namespace q4t::service::native::versions {
 namespace {
@@ -325,8 +326,7 @@ Json Binding(const r::Bundle& bundle, Json& evidence) {
        {"operations_port", Member(settings, "operations_port")},
        {"profile_capacities", capacities},
        {"profile_registry_sha256", Member(bundle.bindings, "registry_sha256")},
-       {"controller_sha256",
-        Member(files, "source/tools/serve_recovery/controller.py")},
+       {"controller_sha256", String(package::Controller(bundle.manifest))},
        {"ingress_sha256", Member(files, "bin/q4t-ingress")}});
 }
 

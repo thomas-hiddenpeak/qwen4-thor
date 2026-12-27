@@ -101,7 +101,7 @@ constexpr char kHelp[] =
     "[--sample-binding-sha256 SHA] (read only, sample inside service only)\n"
     "q4t service verify-profiles --package DIR --manifest-sha256 SHA "
     "--model-dir DIR [--selection-state DIR --service-id UUID] "
-    "[--deployment required] (read only, pinned v28 recovery evidence)\n"
+    "[--deployment required] (read only, pinned managed recovery evidence)\n"
 #ifndef Q4T_MANAGED_ONLY
     "q4t service init --state NEW_DIR --model-dir DIR --port PORT --lease "
     "FILE [--capacity-config JSON_FILE] [--client-policy-file FILE] "
@@ -542,6 +542,14 @@ Json Dispatch(int argc, char** argv) {
     Check(i + 1 < argc && *argv[i + 1] &&
               options.emplace(argv[i], argv[i + 1]).second,
           "missing or duplicate argument");
+  // Offline verification and durable STOP remain available from a separate
+  // trusted operator. A v29 writer must itself be the approved dispatcher.
+  if (op.starts_with("managed-") && op != "managed-status" &&
+      op != "managed-stop" && options.contains("--package") &&
+      options.contains("--manifest-sha256"))
+    ManagedProfiles::ProcessLease(options.at("--package"),
+                                  options.at("--manifest-sha256"),
+                                  ManagedProfiles::Actor::kDispatcher);
   if (op == "qualify-release") return registration::QualifyRelease(options);
   if (op == "managed-init" || op == "managed-publish" ||
       op == "managed-rollback" || op == "managed-register" ||

@@ -427,6 +427,9 @@ The [standalone control kit](docs/SERVE_ACCESS.md#独立托管包) builds the
 managed operator independently of the engine. Its `bin/q4t` accepts
 managed service and inspection commands. Use the engine for direct serving
 and local instances. The gateway still requires OpenSSL for TLS.
+[Assemble and verify the managed programs](docs/SERVE_ACCESS.md#托管程序组装)
+to check all eleven executables against both build manifests. The resulting
+directory has no deployment approval or model configuration.
 Run `q4t service qualify-release` to derive both directions of a sealed
 pair from the two manifests and their acceptance records. This is a
 read-only comparison. Registration also requires independent approval.

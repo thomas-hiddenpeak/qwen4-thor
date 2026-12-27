@@ -10,6 +10,7 @@
 
 #include "native_image_pack.h"
 #include "native_registration.h"
+#include "native_package_format.h"
 
 namespace q4t::service::native::registration {
 namespace {
@@ -89,6 +90,7 @@ void CheckDestination(int parent) {
   OwnedFd here(openat(parent, ".", flags));
   for (int depth = 0; depth < 2048; ++depth) {
     Check(here.Get() >= 0 && !Exists(here.Get(), "manifest.json") &&
+              !Exists(here.Get(), "images.json") &&
               !Exists(here.Get(), ".q4t-publication") &&
               !Exists(here.Get(), "service-deployment.json"),
           kDestination);
@@ -141,19 +143,118 @@ std::string Run(const ImageKit& kit, const std::string& argument,
         kMismatch);
   return hash;
 }
+
+// Bind only the executable layer. The operator supplies two independently
+// approved manifest hashes. Neither is read from the output as authority.
+std::string Assemble(const ImageKit& control, const std::string& control_pin,
+                     const fs::path& control_root,
+                     const std::string& engine_pin, const fs::path& engine_root,
+                     const fs::path& output, bool build) {
+  Check(control_pin == Digest(control.manifest), kMismatch);
+  auto serve = Decode(control.manifest);
+  auto live = Decode(File(engine_root / "manifest.json", engine_pin));
+  auto images = package::Images(serve, live);
+  Check(package::Pin(live) == engine_pin, kMismatch);
+  // Keys and order are fixed here. No pathname comes from the candidate.
+  const auto& workers = Member(live, "files");
+  std::array<Program, 4> programs{};
+  programs[0] = {"q4t", Member(live, "engine_sha256").str.c_str()};
+  for (size_t i = 0; i < package::kLive.size(); ++i) {
+    const auto* name = package::kLive[i];
+    programs[i + 1] = {name, Member(workers, name).str.c_str()};
+  }
+  ImageKit engine{"q4t-engine-pack", "engine", programs,
+                  Canonical(live) + "\n"};
+  Run(control, control_pin, control_root, false);
+  Run(engine, engine_pin, engine_root, false);
+
+  Check(output.is_absolute() && output.lexically_normal() == output &&
+            output.has_filename() && output.filename() != "." &&
+            output.filename() != "..",
+        kUnsafe);
+  auto parent = profiles::Directory(output.parent_path());
+  const auto owner = Stat(parent.Get());
+  Check(!(owner.st_mode & 0022), kUnsafe);
+  const auto name = output.filename().string();
+  const auto hash = package::Pin(images);
+  auto verify = [&](const std::string& target) {
+    auto root = Child(parent.Get(), target, false);
+    const auto start = Stat(root.Get());
+    Check(Names(root.Get(), 3) ==
+              std::set<std::string>{"images.json", "bin", "engine"},
+          kMismatch);
+    auto bin = Child(root.Get(), "bin", false);
+    auto payload = Child(root.Get(), "engine", false);
+    const auto a = Stat(bin.Get()), b = Stat(payload.Get());
+    Images(control, bin.Get(), true);
+    Images(engine, payload.Get(), true);
+    std::string digest;
+    ReadOnly(root.Get(), "images.json", 4096, digest);
+    Check(digest == hash, kMismatch);
+    Named(root.Get(), "bin", a);
+    Named(root.Get(), "engine", b);
+    Named(parent.Get(), target.c_str(), start);
+  };
+  if (build) {
+    CheckDestination(parent.Get());
+    const auto partial = name + ".partial";
+    Check(!Exists(parent.Get(), name) &&
+              !mkdirat(parent.Get(), partial.c_str(), 0700),
+          kDestination);
+    auto root = Child(parent.Get(), partial, false);
+    auto copy = [&](const ImageKit& kit, const fs::path& src) {
+      auto input = profiles::Directory(src / kit.directory);
+      auto out = Child(root.Get(), kit.directory, true);
+      Images(kit, input.Get(), true, out.Get());
+    };
+    copy(control, control_root);
+    copy(engine, engine_root);
+    Persist(root.Get(), "images.json", Canonical(images) + "\n");
+    verify(partial);
+    CheckDestination(parent.Get());
+    Check(!renameat2(parent.Get(), partial.c_str(), parent.Get(), name.c_str(),
+                     RENAME_NOREPLACE),
+          kDestination);
+    Sync(parent.Get());
+  }
+  verify(name);
+  const auto actual = Stat(profiles::Directory(output.parent_path()).Get());
+  Check(actual.st_dev == owner.st_dev && actual.st_ino == owner.st_ino,
+        kMismatch);
+  return hash;
+}
 }  // namespace
 int RunImageTool(int argc, char** argv, const ImageKit& kit) {
+  const bool combined = std::string_view(kit.directory) == "bin" && argc == 7 &&
+                        (std::string_view(argv[1]) == "assemble" ||
+                         std::string_view(argv[1]) == "verify-images");
   const bool build = argc == 4 && std::string_view(argv[1]) == "pack";
-  if (!build && (argc != 4 || std::string_view(argv[1]) != "verify")) {
+  if (!combined && !build &&
+      (argc != 4 || std::string_view(argv[1]) != "verify")) {
     std::fprintf(stderr,
                  "%s pack ABSOLUTE_BIN_DIR NEW_PACKAGE\n"
                  "%s verify APPROVED_SHA256 PACKAGE\n",
                  kit.tool, kit.tool);
+    if (std::string_view(kit.directory) == "bin")
+      std::fprintf(stderr,
+                   "%s assemble|verify-images CONTROL_SHA CONTROL_DIR "
+                   "ENGINE_SHA ENGINE_DIR DIRECTORY\n",
+                   kit.tool);
     return 2;
   }
   try {
     umask(0077);
     if (!geteuid()) throw std::runtime_error("run as the service owner");
+    if (combined) {
+      const auto hash =
+          Assemble(kit, argv[2], argv[3], argv[4], argv[5], argv[6],
+                   std::string_view(argv[1]) == "assemble");
+      std::printf(
+          "{\"images_sha256\":\"%s\",\"model_actions\":false,"
+          "\"deployment_authorized\":false}\n",
+          hash.c_str());
+      return 0;
+    }
     const auto hash = Run(kit, argv[2], argv[3], build);
     std::printf(
         "{\"manifest_sha256\":\"%s\",\"model_actions\":false,"
