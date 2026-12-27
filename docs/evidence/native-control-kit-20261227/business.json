@@ -1,0 +1,460 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 108,
+    "completed_queries": 108
+  },
+  "result": {
+    "model_starts": 2,
+    "cuts": [],
+    "refusals": [
+      "reissue retained root"
+    ],
+    "publications": [
+      4,
+      6,
+      8
+    ],
+    "chats": [
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 87
+      },
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 87
+      }
+    ],
+    "stages": [
+      [
+        "STARTING",
+        0,
+        0,
+        0,
+        false,
+        null,
+        false,
+        false,
+        0,
+        false
+      ],
+      [
+        "STARTING",
+        0,
+        0,
+        0,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "STARTING",
+        0,
+        0,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "STARTING",
+        0,
+        1,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "WAIT_DEPENDENCY",
+        0,
+        1,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "WAIT_DEPENDENCY",
+        1,
+        1,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "READY",
+        1,
+        1,
+        1,
+        true,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "READY_DEGRADED",
+        1,
+        1,
+        1,
+        true,
+        "primary",
+        false,
+        false,
+        0,
+        false
+      ],
+      [
+        "READY",
+        1,
+        1,
+        1,
+        true,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "RECOVERING",
+        1,
+        1,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "RECOVERING",
+        1,
+        1,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        1,
+        true
+      ],
+      [
+        "RECOVERING",
+        1,
+        1,
+        1,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "STARTING",
+        1,
+        1,
+        1,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "STARTING",
+        1,
+        2,
+        2,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "WAIT_DEPENDENCY",
+        1,
+        2,
+        2,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "WAIT_DEPENDENCY",
+        2,
+        2,
+        2,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "READY",
+        2,
+        2,
+        2,
+        true,
+        "fallback",
+        false,
+        false,
+        1,
+        true
+      ],
+      [
+        "RECOVERING",
+        2,
+        2,
+        2,
+        false,
+        "fallback",
+        false,
+        false,
+        1,
+        true
+      ],
+      [
+        "RECOVERING",
+        2,
+        2,
+        2,
+        false,
+        "fallback",
+        false,
+        false,
+        2,
+        true
+      ],
+      [
+        "QUARANTINED",
+        2,
+        2,
+        2,
+        false,
+        "fallback",
+        false,
+        true,
+        2,
+        true
+      ]
+    ],
+    "dependencies": [
+      [
+        0,
+        "query_pending",
+        "OPEN"
+      ],
+      [
+        1,
+        "query_pending",
+        "OPEN"
+      ],
+      [
+        1,
+        "readiness_pending",
+        "OPEN"
+      ],
+      [
+        1,
+        "none",
+        "OPEN"
+      ],
+      [
+        1,
+        "query_pending",
+        "OPEN"
+      ],
+      [
+        2,
+        "query_pending",
+        "OPEN"
+      ],
+      [
+        2,
+        "readiness_pending",
+        "OPEN"
+      ]
+    ],
+    "observer_replaced": true,
+    "retired": true,
+    "terminal": true,
+    "revoked": 401,
+    "stopped": true,
+    "sealed": true,
+    "roles": [
+      "gateway",
+      "gateway"
+    ],
+    "inherited": true,
+    "generations": {
+      "controller": 2,
+      "gateway": 2,
+      "model": 2
+    },
+    "legacy_inputs_match": true,
+    "history_preserved": true,
+    "protected_unchanged": true
+  },
+  "postflight": {
+    "stopped": true,
+    "starts": 2,
+    "clean": true,
+    "usage": "sealed",
+    "inherited": true,
+    "terminal": true,
+    "role": "gateway",
+    "first": "gateway",
+    "completed": {
+      "controller": 2,
+      "gateway": 2,
+      "model": 2
+    }
+  },
+  "control_manifest_sha256": "350b7e1fd08b72d1a87f8b53728bf06a0828e295736c0e67311b5659dafa5c40",
+  "generation": {
+    "pair_sha256": "6438c6aa86874afba7414bbd1838404cab684096866f70e324bcadf703766ea5",
+    "qualification": {
+      "format": "q4t-native-release-qualification-v1",
+      "forward": {
+        "root_manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "payloads": {
+          "primary": {
+            "manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+            "binding_sha256": "84fc3f9c47656ce9b04eabe29e995fb16d9ec41c9a6f466dd96a246f9c809889"
+          },
+          "fallback": {
+            "manifest_sha256": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+            "binding_sha256": "474786f079a5c9d8bedb31e755e7375ef66232c8aafb8c7bef10a76a05bbd9be"
+          }
+        },
+        "compatibility_sha256": "28d20799ca6566daa938e3370d614bfd9170aaa10b0d2b0689001b015103e2dc",
+        "qualification_sha256": "d83b1935a69c7f292dfaf758deed10f19c4eda700a159d8a592572dbaa479a14"
+      },
+      "reverse": {
+        "root_manifest_sha256": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "payloads": {
+          "primary": {
+            "manifest_sha256": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+            "binding_sha256": "474786f079a5c9d8bedb31e755e7375ef66232c8aafb8c7bef10a76a05bbd9be"
+          },
+          "fallback": {
+            "manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+            "binding_sha256": "84fc3f9c47656ce9b04eabe29e995fb16d9ec41c9a6f466dd96a246f9c809889"
+          }
+        },
+        "compatibility_sha256": "c66bf3d272b0a4feee0a0701eb79762bd8a5ba22c0e9b30f0051c3818cdbaba3",
+        "qualification_sha256": "6f3e026310f94bfb481a4e40b06520e02fc7d61c5e5fd1e3705feaab5df2486d"
+      }
+    },
+    "swapped": true,
+    "changed_origin": true,
+    "denied": [
+      "rehashed abort",
+      "same program",
+      "primary manifest",
+      "backup manifest",
+      "primary origin",
+      "backup origin",
+      "wrong model",
+      "write option",
+      "duplicate"
+    ],
+    "unchanged": 472,
+    "model_starts": 0
+  },
+  "installation": {
+    "revision": 796,
+    "files": 42,
+    "unchanged": true,
+    "operation": "managed-status",
+    "result": {
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "owner": "none",
+      "live_control": false,
+      "business_ready": false,
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "reconciliation_required": false,
+      "revision": 0,
+      "quarantined": false,
+      "outer_revision": 1,
+      "charged_total": 0,
+      "protected": false
+    },
+    "access": {
+      "configured": true,
+      "revision": 0,
+      "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+      "clients": 2,
+      "active_keys": 2,
+      "revoked_clients": 0,
+      "history_keys": 2,
+      "credential_values_redacted": true,
+      "format": "q4t-managed-access-v1"
+    },
+    "cases": [
+      "valid",
+      "foreign",
+      "missing",
+      "duplicate",
+      "write option"
+    ]
+  },
+  "versions": {
+    "revision": 327,
+    "selected": "primary",
+    "launch_payload": "primary",
+    "pending": false,
+    "fallback_consumed": false,
+    "protected": false,
+    "model_actions": false,
+    "role_launch_authority": false,
+    "format": "q4t-managed-versions-v1",
+    "registrations": 18,
+    "unchanged": 25,
+    "rejections": 3,
+    "reference": true
+  }
+}
