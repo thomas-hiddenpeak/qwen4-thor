@@ -24,6 +24,16 @@ the approved SHA-256 outside the kit.
   `tests/managed_generation/control_kit.py BUILD OUTPUT` tests sealing,
   hashes, program pins, links, permissions, interrupted assembly and the
   managed command boundary. The output must be under `.q4t-work`.
+- [Review follow-up](recheck.json) adds four checks before any write into an
+  existing publication. An attempt to pack under a sealed root or its bin
+  directory preserves the directory timestamp and the old verification.
+  Both Ninja and a clean Unix Makefiles build of the packager passed all
+  26 rejections. The latter's build graph includes all seven link-time pins.
+  Enable `CMAKE_EXPORT_COMPILE_COMMANDS` for the host audit. The updated
+  Ninja tool generated the same seven hashes used for the Thor run.
+  The first post-build Makefiles test command inherited the interpreter
+  trap and exited 125 after linking. Running the development test explicitly
+  with the host interpreter passed against those same outputs.
 - [Device](business.json) records one inherited developer GPU lease. Run
   `qualification_contract.py` then `repair_contract.py` from
   `tests/managed_generation` using the packaged `bin/q4t`, separate private

@@ -6,11 +6,11 @@
     "cmake/native-control/ImagePin.cmake": "b55c03360f715e3aab4a696fbec7dece478b0474023f02885cc74e33345f8e25",
     "src/service/native_cli.cpp": "644d7c0eabd878b8a201c0a160d733da6e915630334d0fd3ec6e771fc1d0adb8",
     "src/service/native_control_main.cpp": "e5469c113da7114eae43f716a8e03133f6d96741d0fb088b17d5ed5efd9e8026",
-    "src/service/native_control_pack.cpp": "ab4f582bd8e0979a82ce7c4b889996da8c5707f949d02aec8bcbf4140618b1bb",
+    "src/service/native_control_pack.cpp": "ae34157e9ff303b5637aab953956677b1b6a2580ff442d282505824ccc04b624",
     "src/service/native_resource_entry.cpp": "52a91a954557d0cc3f452bb3b2980addc8ac391f8e85d9474f55e796149e6d21",
-    "tests/managed_generation/control_kit.py": "2150c3e2fcc25da9ed5bfaa129362fb26d35fc55c5eb2f42205844ab092340fa",
+    "tests/managed_generation/control_kit.py": "fd8c1d129137cfcea222e3ba5b1bb6b0c3186d41a7dfe907b69e114a049bc890",
     "tools/serve_audit/check_inventory.py": "09690c40660f6db53b6691a14ef2ce5683c771130ee6653a0c00abc99e6a6d69",
-    "tools/serve_audit/inventory.json": "4a8ab6f56b2bc5250a43e9abef6b99c8231d189376d37bb123cb9793106472c8",
+    "tools/serve_audit/inventory.json": "676597615b22c5f4e41e385d9cda94ecbcb21b3a6b96a9dcba30c171a8fa20b4",
     "cmake/NativeResourcePin.cmake": "99471b83c957b5734c899b7d0df9ac8105cc52b87f4b59414a09fa75ab619830",
     "cmake/ServiceCLI.cmake": "7f91a7ed18e6f872817141e1418dd6cc8caad8ec9f327849f6e4559bfe1eebf8",
     "cmake/NativeIngress.cmake": "9c47537a2690c484c2586a37deffb4da7484edb29f5bf8825784cbc1147db53c",
@@ -57,10 +57,11 @@
     "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4"
   },
   "artifacts": {
-    "docs/evidence/native-control-kit-20261227/README.md": "ceca735cb4000337a5cb540a40c8a7832d3103850a9dc542f6dbddf3331af97a",
+    "docs/evidence/native-control-kit-20261227/README.md": "eb2eb2f175a735d7cd81ea9c7227e45b337cc88e2f2f252b3ea71ad88a789c2d",
     "docs/evidence/native-control-kit-20261227/business.json": "f20722b7eee77a482c66eef4f2e7b8bb9d463af1dd0b56cbea7edb341db719ab",
     "docs/evidence/native-control-kit-20261227/host.json": "12bd2752caba795ce057c3fecff4c17bc2abfba663c66c4f1137f14653f260e3",
-    "docs/evidence/native-control-kit-20261227/verify.py": "60d400e550abfe0a906e7c923f188d11ca0ff76894208d217cd5af3b47eb20d9"
+    "docs/evidence/native-control-kit-20261227/recheck.json": "6417ece7d55bf8319f58370b0a593eea695bcf6f8d15c7d8dc806b60badddf8b",
+    "docs/evidence/native-control-kit-20261227/verify.py": "387f68d0bf6bd69efaa5c1d9870e59865c2c73f4ff2eeca63349edf3e487edd8"
   },
   "verify": "docs/evidence/native-control-kit-20261227/verify.py",
   "device": {

@@ -73,3 +73,15 @@ assert business["generation"] == read("../native-release-20261227/generation.jso
 assert host["programs"]["bin/q4t"] != prior["programs"]["q4t"]
 assert host["programs"]["bin/q4t-resource-enter"] != prior["programs"]["q4t-resource-enter"]
 print("PASS standalone control assembly, device comparison, takeover and stopped rollback")
+followup = read("recheck.json")
+for row in followup.values():
+    assert row["needed"] == host["needed"] and row["sources"] == host["sources"]
+    assert set(row["rejected"]) == set(host["rejected"]) | {
+        "nested kit", "nested bin", ".q4t-publication", "service-deployment.json"}
+    assert set(row["programs"]) == set(host["programs"])
+    payload = json.dumps(dict(data, files=row["programs"]), sort_keys=True, separators=(",", ":"))
+    assert hashlib.sha256((payload + "\n").encode()).hexdigest() == row["digest"]
+    assert re.fullmatch("[a-f0-9]{64}", row["packager"])
+assert followup["ninja"]["programs"] == host["programs"]
+assert followup["ninja"]["packager"] != host["packager"]
+print("PASS control package destination checks with Ninja and Unix Makefiles")

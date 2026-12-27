@@ -382,6 +382,7 @@ umask 077
 control_work="$PWD/.q4t-work/managed-control"
 mkdir -p "$control_work"
 cmake -S cmake/native-control -B "$control_work/build" \
+  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++-14 \
   -DCMAKE_CUDA_HOST_COMPILER=g++-14 -DQ4T_CUDA_ARCHITECTURES=110a
 cmake --build "$control_work/build" --parallel 12
@@ -391,7 +392,7 @@ kit="$control_work/new-kit"
 ```
 
 `pack` 只接收本次构建的七个程序。输出位置及同名 `.partial` 均须不存在。
-封包完成前只写暂存目录，发生中断先保留现场，复核后选新目录。
+请将新包放在已有封包、默认发布和登记状态目录之外。封包完成前只写暂存目录，发生中断先保留现场，复核后选新目录。
 将构建侧核验程序和返回的 `manifest_sha256` 单独归档，交接时从可信记录取得
 `approved_control_sha256`。在服务账户下核验，核验成功后才使用管理命令。
 

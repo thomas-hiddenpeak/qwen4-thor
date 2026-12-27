@@ -100,6 +100,26 @@ void Verify(int parent, const std::string& name, const std::string& hash) {
   Named(parent, name.c_str(), original);
 }
 
+// A child with a new name would still invalidate an existing exact inventory.
+// Walk from the actual destination descriptor, including bin and deeper paths.
+void CheckDestination(int parent) {
+  constexpr auto flags = O_PATH | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW;
+  OwnedFd here(openat(parent, ".", flags));
+  for (int depth = 0; depth < 2048; ++depth) {
+    Check(here.Get() >= 0 && !Exists(here.Get(), "manifest.json") &&
+              !Exists(here.Get(), ".q4t-publication") &&
+              !Exists(here.Get(), "service-deployment.json"),
+          kDestination);
+    OwnedFd up(openat(here.Get(), "..", flags));
+    struct stat a {
+    }, b{};
+    Check(!fstat(here.Get(), &a) && !fstat(up.Get(), &b), kUnsafe);
+    if (a.st_dev == b.st_dev && a.st_ino == b.st_ino) return;
+    here = std::move(up);
+  }
+  throw std::runtime_error(kUnsafe);
+}
+
 std::string Run(const std::string& argument, const fs::path& output,
                 bool build) {
   Check(output.is_absolute() && output.lexically_normal() == output &&
@@ -112,6 +132,7 @@ std::string Run(const std::string& argument, const fs::path& output,
   const auto name = output.filename().string();
   const auto hash = Digest(Manifest());
   if (build) {
+    CheckDestination(parent.Get());
     auto source = profiles::Directory(argument);
     const auto from = Stat(source.Get());
     Check(from.st_dev != owner.st_dev || from.st_ino != owner.st_ino,
@@ -126,6 +147,7 @@ std::string Run(const std::string& argument, const fs::path& output,
     Images(source.Get(), false, bin.Get());
     Persist(root.Get(), "manifest.json", Manifest());
     Verify(parent.Get(), temporary, hash);
+    CheckDestination(parent.Get());
     Check(!renameat2(parent.Get(), temporary.c_str(), parent.Get(),
                      name.c_str(), RENAME_NOREPLACE),
           kDestination);

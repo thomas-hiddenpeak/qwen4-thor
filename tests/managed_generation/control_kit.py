@@ -80,6 +80,17 @@ def exercise(build, root):
 
     deny("unknown digest", (tool, "verify", "0"*64, package))
     deny("replace", (tool, "pack", build/"bin", package))
+    for subdir in (package, package/"bin"):
+        original = subdir.stat().st_ctime_ns
+        deny("nested "+subdir.name, (tool, "pack", build/"bin", subdir/"new"))
+        assert subdir.stat().st_ctime_ns == original and json.loads(run(*verify)) == result
+    for marker in (".q4t-publication", "service-deployment.json"):
+        protected = root/("fixture"+marker)
+        child = protected/"outer"/"inner"
+        child.mkdir(parents=True)
+        (protected/marker).touch()
+        deny(marker, (tool, "pack", build/"bin", child/"new"))
+        assert not list(child.iterdir())
     deny("missing digest", (tool, "verify", package))
     alias = root/"alias"
     alias.symlink_to(package)
