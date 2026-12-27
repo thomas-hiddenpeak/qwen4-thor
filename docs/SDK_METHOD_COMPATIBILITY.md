@@ -252,7 +252,7 @@ Responses 自动查询新建 [v6 目录](evidence/serve-project-structured-20261
 冲突返回 `lookup_invalid`，保留目录，核实后再恢复。旧记录仍按原版本核对，[v5](evidence/serve-project-restore-ledger-20261222/README.md)
 已检查账目和诊断。回退时保留能处理 Responses v6、Chat v5 和早期 Chat 历史的原查询客户端。
 普通与 beta 的[首轮轮询记录](evidence/serve-project-call-pin-20261222/README.md)在认领后仍约束恢复和离线答案。
-退到 `b017878c4` 时由应用核对已有轮询记录与认领的响应 ID、原操作摘要。独立客户端包不含这项示例。
+退到 `b017878c4` 时由应用核对已有轮询记录与认领的响应 ID、原操作摘要。当时的独立客户端包不含这项示例。
 [回答查回](evidence/serve-project-answer-pin-20261222/README.md)也区分未写入的 ID 文件和文件内的显式 `null`。
 后者在同步、异步 Python 与 Node 中均按 `lookup_invalid` 停止。请用原任务对账。
 普通和 beta 的离线发行号凭据保留整数类型。Python 手动入口与自动接手共享[第二轮请求核对](evidence/serve-project-followup-20261222/README.md)。
