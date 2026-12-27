@@ -353,5 +353,53 @@ class TrunkTest(TrunkFixture, unittest.TestCase):
         self.invite(self.peer(self.good))
 
 
+    def test_parallel_authenticated_peer_cannot_take_over(self):
+        first, other = self.peer(self.good), self.peer(self.good)
+        token, tag, live = self.invite(first)
+        other.send('INVITE', token)
+        other.response(482, 'INVITE', token)
+        other.send('CANCEL', token)
+        other.response(481, 'CANCEL', token)
+        first.send('CANCEL', token, branch='wrong')
+        first.response(481, 'CANCEL', token, branch='wrong')
+        self.quiet()
+        self.reject(SCOPE, live, 603, 'submitted')
+        first.response(603, 'INVITE', token)
+        for peer, params in [(other, {}), (first, {'branch': 'different'}),
+                             (first, {'seq': 2})]:
+            peer.send('ACK', token, to_tag=tag, **params)
+        self.quiet()
+        first.send('ACK', token, to_tag=tag)
+        self.assertEqual(self.event(), ['ACK', SCOPE, live, '603'])
+
+    def test_partial_frames_and_bad_length_stay_on_their_connection(self):
+        pending = self.peer(self.good)
+        pending.sock.sendall(b'INVITE sips:incomplete@peer SIP/2.0\r\n')
+        malformed = self.peer(self.good)
+        token = secrets.token_hex(8)
+        malformed.send('INVITE', token, extra=b'l: 0\r\n')
+        with self.assertRaises((EOFError, ConnectionError, ssl.SSLError)):
+            malformed.response(180, 'INVITE', token)
+        self.quiet()
+        healthy = self.peer(self.good)
+        healthy.send('INVITE', token, extra=b'Require: unknown-feature\r\n')
+        healthy.response(420, 'INVITE', token)
+        self.assertEqual(healthy.headers['unsupported'], 'unknown-feature')
+        self.invite(healthy)
+
+    def test_connection_close_releases_exactly_owned_calls(self):
+        first, second = self.peer(self.good), self.peer(self.good)
+        _, _, live = self.invite(first)
+        keep, tag, other = self.invite(second)
+        first.reader.close()
+        first.sock.close()
+        self.assertEqual(self.event(), ['LOST', SCOPE, live])
+        self.reject(SCOPE, live, 603, 'not_found')
+        self.reject(SCOPE, other, 603, 'submitted')
+        second.response(603, 'INVITE', keep)
+        second.send('ACK', keep, to_tag=tag)
+        self.assertEqual(self.event(), ['ACK', SCOPE, other, '603'])
+
+
 if __name__ == '__main__':
     unittest.main()

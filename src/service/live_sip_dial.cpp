@@ -2,9 +2,6 @@
 
 #include <netdb.h>
 #include <poll.h>
-#include <sofia-sip/msg.h>
-#include <sofia-sip/sip_header.h>
-#include <sofia-sip/sip_protos.h>
 #include <sys/random.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -21,14 +18,12 @@
 #include "live_sip_digest.h"
 #include "live_sip_invite.h"
 #include "live_sip_tls.h"
-#include "q4t/server/http_framing.h"
 #include "q4t/server/sip_refer_target.h"
 #include "q4t/server/sip_call_limits.h"
 #include "q4t/service/public_address.h"
 
 namespace q4t::service {
 namespace {
-namespace http = q4t::server::http;
 using Clock = std::chrono::steady_clock;
 using namespace std::chrono_literals;
 constexpr size_t kMaxHeader = 32768, kMaxBody = 48 * 1024;
@@ -68,53 +63,6 @@ std::string Authority(std::string_view host, int port) {
   std::string s =
       host.contains(':') ? "[" + std::string(host) + "]" : std::string(host);
   return s + ":" + std::to_string(port);
-}
-std::string Header(msg_t* msg, const void* header) {
-  if (!header) return {};
-  const char* p = sip_header_as_string(
-      msg_home(msg), static_cast<const sip_header_t*>(header));
-  return p && Line(p) ? p : "";
-}
-std::string Uri(msg_t* msg, const url_t* url) {
-  const char* p = url_as_string(msg_home(msg), url);
-  return p && Line(p) ? p : "";
-}
-// SIP stream framing requires Content-Length. Sofia parses the complete
-// message only after the bounded frame is present, including compact "l".
-std::optional<size_t> Frame(std::string_view bytes) {
-  const auto end = bytes.find("\r\n\r\n");
-  if (end == bytes.npos)
-    return bytes.size() <= kMaxHeader ? std::optional<size_t>(0) : std::nullopt;
-  if (end > kMaxHeader) return {};
-  auto line = bytes.find("\r\n");
-  if (line == bytes.npos || line == 0) return {};
-  std::optional<size_t> length;
-  bool after_length = false;
-  for (size_t i = line + 2; i < end; i = line + 2) {
-    line = bytes.find("\r\n", i);
-    if (line == bytes.npos || line > end) return {};
-    auto field = bytes.substr(i, line - i);
-    if (field.starts_with(' ') || field.starts_with('\t')) {
-      if (after_length) return {};
-      continue;
-    }
-    const auto colon = field.find(':');
-    if (colon == field.npos) return {};
-    const auto name = http::Lower(http::Trim(field.substr(0, colon)));
-    after_length = name == "content-length" || name == "l";
-    if (!after_length) continue;
-    size_t n = 0;
-    auto value = http::Trim(field.substr(colon + 1));
-    auto [last, error] =
-        std::from_chars(value.data(), value.data() + value.size(), n);
-    if (length || error != std::errc{} || last != value.data() + value.size() ||
-        n > kMaxBody)
-      return {};
-    length = n;
-  }
-  if (!length) return {};
-  const auto n = end + 4 + *length;
-  return n <= bytes.size() ? n : 0;
 }
 // The selected media line may name a different carrier media relay. A public
 // literal authenticated by the carrier is required; the RTP child checks its
@@ -204,24 +152,21 @@ class Dial {
         if (!Bye()) return Fail("sip_hangup_failed");
       }
       while (input_.starts_with("\r\n")) input_.erase(0, 2);
-      auto size = Frame(input_);
+      auto boundary = input_.find("\r\n\r\n");
+      if ((boundary == input_.npos ? input_.size() : boundary) > kMaxHeader)
+        return Fail("sip_invalid_response");
+      auto size = SipFrameSize(input_, kMaxHeader + 4 + kMaxBody);
+      if (size && *size && *size - boundary - 4 > kMaxBody)
+        return Fail("sip_invalid_response");
       if (!size) return Fail("sip_invalid_response");
       if (*size) {
         Private frame{input_.substr(0, *size)};
         explicit_bzero(input_.data(), *size);
         input_.erase(0, *size);
-        std::unique_ptr<msg_t, decltype(&msg_destroy)> msg(
-            msg_make(sip_default_mclass(), 0, frame.data.data(),
-                     frame.data.size()),
-            msg_destroy);
-        const auto* sip = msg ? sip_object(msg.get()) : nullptr;
-        if (!sip || sip->sip_error || !sip->sip_via || !sip->sip_call_id ||
-            !sip->sip_call_id->i_id || !sip->sip_cseq || !sip->sip_to ||
-            !sip->sip_from)
-          return Fail("sip_invalid_response");
-        if (call_id_ != sip->sip_call_id->i_id) continue;
-        if (sip->sip_request ? !Incoming(msg.get(), sip)
-                             : !Response(msg.get(), sip))
+        auto parsed = ParseSip(frame.data);
+        if (!parsed) return Fail("sip_invalid_response");
+        if (call_id_ != parsed->call_id) continue;
+        if (parsed->status ? !Response(*parsed) : !Incoming(*parsed))
           return Fail("sip_signaling_failed");
         continue;
       }
@@ -332,12 +277,12 @@ class Dial {
     return Request("REFER", target_, remote_to_, refer_seq_, refer_branch_,
                    routes_, {}, "Refer-To: <" + refer_target_ + ">\r\n", true);
   }
-  bool Authenticate(const sip_t* sip, unsigned* attempts) {
+  bool Authenticate(const SipMessage& sip, unsigned* attempts) {
     if (++*attempts > 4) return false;
-    const bool proxy = sip->sip_status->st_status == 407;
+    const bool proxy = sip.status == 407;
     auto& current = proxy ? proxy_ : registrar_;
-    auto next = SipDigestChallenge::Select(proxy ? sip->sip_proxy_authenticate
-                                                 : sip->sip_www_authenticate);
+    auto next = SipDigestChallenge::Select(proxy ? sip.proxy_authenticate
+                                                 : sip.authenticate);
     if (!next) return false;
     if (current && current->count != 0 && current->nonce == next->nonce &&
         current->realm == next->realm &&
@@ -395,46 +340,25 @@ class Dial {
     }
     return false;
   }
-  bool Dialog(msg_t* msg, const sip_t* sip) {
-    if (!sip->sip_to->a_tag || !sip->sip_contact || sip->sip_contact->m_next)
+  bool Dialog(const SipMessage& sip) {
+    if (sip.to_tag.empty() || !Line(sip.to) ||
+        !sip.Route(true, &target_, &routes_))
       return false;
-    remote_to_ = Header(msg, sip->sip_to);
-    remote_tag_ = sip->sip_to->a_tag;
-    auto remote = Uri(msg, sip->sip_contact->m_url);
-    if (remote_to_.empty() || !remote.starts_with("sips:")) return false;
-    std::vector<std::pair<std::string, bool>> route;
-    for (auto* r = sip->sip_record_route; r; r = r->r_next) {
-      auto uri = Uri(msg, r->r_url);
-      if (route.size() == 16 || !uri.starts_with("sips:")) return false;
-      route.emplace_back(std::move(uri), url_has_param(r->r_url, "lr") != 0);
-    }
-    std::reverse(route.begin(), route.end());
-    target_ = remote;
-    if (!route.empty() && !route.front().second) {
-      target_ = route.front().first;
-      route.erase(route.begin());
-      route.emplace_back(remote, true);
-    }
-    for (const auto& [uri, loose] : route) {
-      (void)loose;
-      routes_ += "Route: <" + uri + ">\r\n";
-    }
+    remote_to_ = sip.to;
+    remote_tag_ = sip.to_tag;
     return true;
   }
-  bool Response(msg_t* msg, const sip_t* sip) {
-    if (!sip->sip_status || !sip->sip_via->v_branch || !sip->sip_from->a_tag ||
-        tag_ != sip->sip_from->a_tag)
-      return false;
-    const int status = sip->sip_status->st_status;
-    const auto cseq = sip->sip_cseq->cs_seq;
-    const auto method = sip->sip_cseq->cs_method;
-    const std::string_view branch(sip->sip_via->v_branch);
+  bool Response(const SipMessage& sip) {
+    if (tag_ != sip.from_tag) return false;
+    const int status = sip.status;
+    const auto cseq = sip.cseq;
+    const auto& method = sip.method;
+    const auto& branch = sip.branch;
     const bool challenge = status == 401 || status == 407;
-    if ((method == sip_method_bye || method == sip_method_refer) &&
-        (!confirmed_ || !sip->sip_to->a_tag ||
-         remote_tag_ != sip->sip_to->a_tag))
+    if ((method == "BYE" || method == "REFER") &&
+        (!confirmed_ || sip.to_tag.empty() || remote_tag_ != sip.to_tag))
       return true;
-    if (method == sip_method_bye && branch == bye_branch_ && cseq == bye_seq_ &&
+    if (method == "BYE" && branch == bye_branch_ && cseq == bye_seq_ &&
         status >= 200) {
       if (challenge) {
         if (Clock::now() < deadline_ && Authenticate(sip, &bye_attempts_))
@@ -445,8 +369,8 @@ class Dial {
       terminated_ = true;
       return Send(owner_, "B");
     }
-    if (method == sip_method_refer && branch == refer_branch_ &&
-        cseq == refer_seq_ && status >= 200) {
+    if (method == "REFER" && branch == refer_branch_ && cseq == refer_seq_ &&
+        status >= 200) {
       if (challenge && !stopping_ && Authenticate(sip, &refer_attempts_))
         return Refer();
       if (status >= 300) {
@@ -455,18 +379,18 @@ class Dial {
       }
       return true;  // The NOTIFY subscription reports the transfer outcome.
     }
-    if (method != sip_method_invite || branch != invite_branch_ ||
+    if (method != "INVITE" || branch != invite_branch_ ||
         cseq != (confirmed_ ? invite_seq_ : seq_))
       return true;
     if (status < 200) {
       if (confirmed_) return true;
       provisional_ = true;
       if (status > 100) progressed_ = true;
-      if (!delayed_ && status > 100 && sip->sip_to->a_tag) {
+      if (!delayed_ && status > 100 && !sip.to_tag.empty()) {
         auto preview = SipInviteOffer(sip);
         if (preview && !preview->empty()) {
-          if (!previews_.contains(sip->sip_to->a_tag) && previews_.size() < 8)
-            previews_[sip->sip_to->a_tag].data = std::move(*preview);
+          if (!previews_.contains(sip.to_tag) && previews_.size() < 8)
+            previews_[sip.to_tag].data = std::move(*preview);
           explicit_bzero(preview->data(), preview->size());
         }
       }
@@ -476,7 +400,7 @@ class Dial {
       return Send(owner_, "R");
     }
     if (status >= 300) {
-      auto to = Header(msg, sip->sip_to);
+      auto to = sip.to;
       if (to.empty() || !Request("ACK", original_, to, cseq, invite_branch_))
         return false;
       if (stopping_) {
@@ -498,13 +422,12 @@ class Dial {
                                                    : "sip_call_rejected");
     }
     if (confirmed_) {
-      if (!sip->sip_to->a_tag || remote_tag_ != sip->sip_to->a_tag)
-        return false;
+      if (sip.to_tag.empty() || remote_tag_ != sip.to_tag) return false;
       return (awaiting_sdp_ && delayed_) ||
              Request("ACK", target_, remote_to_, invite_seq_, Branch(), routes_,
                      last_ack_.data);
     }
-    if (!Dialog(msg, sip)) return false;
+    if (!Dialog(sip)) return false;
     confirmed_ = true;
     invite_seq_ = cseq;
     if (!delayed_ &&
@@ -541,31 +464,23 @@ class Dial {
     explicit_bzero(description->data(), description->size());
     return Send(owner_, packet.data);
   }
-  bool Incoming(msg_t* msg, const sip_t* sip) {
-    const bool ours = confirmed_ && sip->sip_to->a_tag &&
-                      sip->sip_from->a_tag && tag_ == sip->sip_to->a_tag &&
-                      remote_tag_ == sip->sip_from->a_tag;
-    auto method = sip->sip_request->rq_method;
-    if (method == sip_method_ack) return true;
-    int status = !ours ? 481
-                 : method == sip_method_bye || method == sip_method_notify
-                     ? 200
-                     : 501;
+  bool Incoming(const SipMessage& sip) {
+    const bool ours =
+        confirmed_ && tag_ == sip.to_tag && remote_tag_ == sip.from_tag;
+    const auto& method = sip.method;
+    if (method == "ACK") return true;
+    int status = !ours                                   ? 481
+                 : method == "BYE" || method == "NOTIFY" ? 200
+                                                         : 501;
     int transfer = 0;
-    if (ours && method == sip_method_notify) {
-      auto* ev = sip->sip_event;
-      std::string expected = std::to_string(refer_seq_);
-      if (refer_branch_.empty() || !ev || !ev->o_type ||
-          http::Lower(ev->o_type) != "refer" ||
-          (ev->o_id && expected != ev->o_id)) {
+    if (ours && method == "NOTIFY") {
+      if (refer_branch_.empty() || sip.event != "refer" ||
+          (!sip.event_id.empty() &&
+           std::to_string(refer_seq_) != sip.event_id)) {
         status = 481;
       } else {
-        auto* body = sip->sip_payload;
-        std::string_view text =
-            body ? std::string_view(body->pl_data, body->pl_len)
-                 : std::string_view{};
-        if (!sip->sip_content_type || !sip->sip_content_type->c_type ||
-            http::Lower(sip->sip_content_type->c_type) != "message/sipfrag" ||
+        const auto text = sip.body;
+        if (sip.content_type != "message/sipfrag" ||
             !text.starts_with("SIP/2.0 ") || text.size() < 12)
           status = 400;
         else {
@@ -580,24 +495,12 @@ class Dial {
         }
       }
     }
-    std::string out = "SIP/2.0 " + std::to_string(status) + " " +
-                      (status == 200   ? "OK"
-                       : status == 481 ? "Call/Transaction Does Not Exist"
-                       : status == 400 ? "Bad Request"
-                                       : "Not Implemented") +
-                      "\r\n";
-    for (auto* v = sip->sip_via; v; v = v->v_next)
-      out += "Via: " + Header(msg, v) + "\r\n";
-    out += "From: " + Header(msg, sip->sip_from) +
-           "\r\nTo: " + Header(msg, sip->sip_to) + "\r\nCall-ID: " + call_id_ +
-           "\r\nCSeq: " + Header(msg, sip->sip_cseq) +
-           "\r\nContent-Length: 0\r\n\r\n";
-    if (!tls_.Write(out, Clock::now() + 4s)) return false;
+    if (!tls_.Write(sip.Reply(status), Clock::now() + 4s)) return false;
     if (transfer) {
       refer_branch_.clear();
       return Send(owner_, transfer > 0 ? "T1" : "T0");
     }
-    if (status == 200 && method == sip_method_bye) {
+    if (status == 200 && method == "BYE") {
       terminated_ = true;
       return Send(owner_, "B");
     }
