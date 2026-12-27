@@ -64,3 +64,23 @@ assert {'missing cycle pin', 'different cycle', 'pending startup', 'confirmed st
         'duplicate pool', 'busy journal startup', 'pending head startup',
         'partial registration startup'} <= set(f['rejected'])
 print('PASS native version admission, registered pair, protected recovery and managed Chat')
+review = read('review.json')
+check_lease(review, True)
+check_lease(review['failed_harness'], False)
+assert review['failed_harness']['reason'] == 'incorrect_snapshot_index'
+assert review['failed_harness']['stopped'] and not review['failed_harness']['model_starts']
+for name, original in [('before', True), ('after', False)]:
+    test = review[name]
+    check_lease(test, True)
+    rc = 75 if original else 1
+    assert test['result'] == dict(original=original, model_starts=0, charges=0,
+        other_registry=rc, cross_registry_pending=rc, bad_pending_receipt=rc,
+        same_registry_pending=75, withheld_decision=76 if original else 1, stopped=True)
+assert review['direct'] == device['direct'] and review['installation'] == device['installation']
+assert review['versions'] == device['versions'] and review['checks'] == f
+assert review['programs'].keys() == device['programs'].keys()
+assert review['programs']['q4t-guardian'] != device['programs']['q4t-guardian']
+assert all(re.fullmatch('[0-9a-f]{64}', pin) for pin in review['programs'].values())
+assert review['business'] == dict(business, mode='staged',
+    outcome=dict(business['outcome'], profile_replayed_once=True))
+print('PASS profile and retained decision guards, profile replay and authenticated Chat')

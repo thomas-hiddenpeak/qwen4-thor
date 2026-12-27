@@ -344,7 +344,7 @@ void Acceptance(const Json& receipt, const Json& descriptor,
     Check(Flag(Member(business, "postflight"), name), kChanged);
 }
 
-void Qualify(const Json& reg, const r::Request& request) {
+Json Qualify(const Json& reg, const r::Request& request) {
   const auto& registry = Member(reg, "registry");
   const auto& pair = Member(registry, "payloads");
   const auto& items = Member(reg, "payloads");
@@ -382,6 +382,7 @@ void Qualify(const Json& reg, const r::Request& request) {
       Object({{"service_acceptance", receipt}, {"profiles", evidence}});
   Check(Digest(Canonical(proof)) == qualification, kChanged);
   Acceptance(receipt, backup, b);
+  return a.bindings;
 }
 }  // namespace
 
@@ -404,7 +405,10 @@ Gate::Gate(int root, const std::string& state, const std::string& service,
   request.package = package;
   request.manifest = manifest;
   request.model = model;
-  Qualify(snapshot.selected, request);
+  qualify_ = [reg = snapshot.selected, request] {
+    return Qualify(reg, request);
+  };
+  primary_ = profiles::Binding{state, service, qualify_(), root};
 }
 
 void Gate::Verify() const {
@@ -423,6 +427,7 @@ Json Gate::Inspect() const {
   const auto& head = journal_->Current();
   const bool consumed = !Member(head, "switch").IsNull();
   const bool exhausted = !Member(head, "terminal_fault").IsNull();
+  if (!consumed) PinProfile(primary_);
   return Object(
       {{"format", String("q4t-managed-versions-v1")},
        {"revision", Member(head, "revision")},
@@ -448,5 +453,15 @@ void Gate::RequirePrimary(const std::string& expected_cycle) const {
         "expected managed version cycle required");
   Check(Member(head, "terminal_fault").IsNull(), kProtected);
   Check(Member(head, "switch").IsNull(), kFallback);
+}
+
+OwnedFd Gate::Hold(const std::string& cycle, bool dispatch) const {
+  RequirePrimary(cycle);
+  if (!journal_) return {};
+  if (dispatch) {
+    Check(Same(qualify_(), primary_.profiles), kChanged);
+    Verify();
+  }
+  return PinProfile(primary_);
 }
 }  // namespace q4t::service::native::versions

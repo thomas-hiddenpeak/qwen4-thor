@@ -32,6 +32,32 @@ It cannot start the primary on a pending, completed or exhausted switch.
   resource binding and eight were refused by the parser. A combined resource
   domain and registered-cycle model run remains unverified.
 
+## Independent review corrections
+
+The [final build](review.json) checked the live profile journal under a
+short shared lock before activation and dispatch. It revalidated the
+retained service and its business decision when an outer ticket became
+eligible. No extra qualification work runs while a healthy tree serves.
+Each of the six comparisons and 39 refusal cases passed again. This
+build served one additional authenticated Chat after the original profile
+writer staged a valid successor. Inspection left both files unchanged.
+The controller replayed the receipt exactly once before serving. The
+installed state, prior deployment checks and version observations matched.
+
+The isolated test in `tests/managed_generation/version_review.py` invokes
+the supervisor directly. Build `version_cut.cpp` as `version_cut.so`
+in the parent of the test directory. The injector never runs with a model.
+It exits at the first attempted core rename with code 75 or at the outer
+ticket rename with code 76. The initial build reached 75 for mismatched
+profiles, an unauthorized staged migration and a changed staged receipt.
+It reached 76 when the test withheld the retained decision from later
+reads after activation. The first run compared the outer hash to the
+wrong snapshot index. That failed harness run is retained separately.
+The corrected harness confirmed all four observations. The patched owner
+rejected all four with exit code 1. Both builds allowed the legal staged
+profile update to reach the first rename. All test instances were stopped,
+with no model or committed debit in these injected cases.
+
 ## Reproduction and limits
 
 Use the six matching programs from a strict Thor build. Run

@@ -447,14 +447,15 @@ int Supervise(int argc, char** argv) {
       break;
     }
     if (domain) resources::Outer(*domain, id, true);
-    gate.RequirePrimary(cycle);
     if (first && resume) {
+      auto profile = gate.Hold(cycle, false);
       const auto receipt = tree.Recover(core, revision, true, domain);
       revision = Integer(receipt, "outer_revision");
     } else if (first) {
+      auto profile = gate.Hold(cycle, false);
       tree.Activate(core, revision);
     } else if (!WaitForJournal(control, [&] {
-                   gate.RequirePrimary(cycle);
+                   auto profile = gate.Hold(cycle, false);
                    tree.Rearm(revision);
                  })) {
       return FinishStop(tree, control);
@@ -465,10 +466,19 @@ int Supervise(int argc, char** argv) {
       if (control.Stopping()) return FinishStop(tree, control);
       std::string reason;
       try {
-        gate.RequirePrimary(cycle);
         device();
+        OwnedFd profile;
+        auto before_charge = [&] {
+          profile = gate.Hold(cycle, true);
+          if (!cycle.empty()) {
+            control.Poll("WAITING", 0);
+            if (control.Stopping()) return false;
+            device();
+          }
+          return true;
+        };
         reason = tree.Start(revision, lease.Get(), &revision,
-                            domain ? &*domain : nullptr);
+                            domain ? &*domain : nullptr, before_charge);
       } catch (const outer::Tree::DispatchFailed&) {
         // This attempted start is spent. Reap the child if fork succeeded.
         break;
@@ -476,6 +486,7 @@ int Supervise(int argc, char** argv) {
         control.Poll("WAITING", 200, true);
         continue;
       }
+      if (reason == "stop_requested") return FinishStop(tree, control);
       if (reason.empty()) break;
       if (reason != "cooldown") {
         if (reason == "operator_intent") return 0;

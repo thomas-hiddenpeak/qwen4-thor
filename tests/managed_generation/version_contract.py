@@ -18,6 +18,7 @@ if not __debug__:
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from publication_contract import Fixture, ROOT, ledger, read, sha, store, transact, uid
 from tools.serve_recovery import access_store, publication_files, root_checkpoints
+from tools.serve_recovery import profile_policy, profile_store
 from tools.serve_recovery import version_policy as policy, version_store
 
 
@@ -231,7 +232,7 @@ if __name__ == '__main__':
     binary, work, source, mode = sys.argv[1:]
     work = Path(work).resolve()
     assert os.geteuid() and work.is_relative_to(ROOT/'.q4t-work')
-    assert mode in ('checks', 'business')
+    assert mode in ('checks', 'business', 'staged')
     original = read(Path(source))
     pair = [original['registration']['payloads'][key]['descriptor']
             for key in ('primary', 'fallback')]
@@ -241,10 +242,30 @@ if __name__ == '__main__':
     fixture.call(fixture.args(0, 0))
     fixture.seed(original)
     initial = fixture.compare('primary')
-    if mode == 'business':
+    if mode in ('business', 'staged'):
         fixture.rotate()
+        if mode == 'staged':
+            # Reconstruct an interruption after a real profile successor was
+            # staged and synced, immediately before the atomic head rename.
+            current = fixture.state/'profile-selection/policy.json'
+            prior = current.read_bytes()
+            token = uid()
+            with access_store.open_bound(fixture.binding, profile_store.Store) as writer:
+                value = writer.head['state']['policy']
+                writer.transact(token, value['revision'],
+                                profile_policy.resume(value, store.stamp()))
+            pending = current.with_suffix('.pending')
+            current.rename(pending)
+            current.write_bytes(prior)
+            saved = sha(pending)
+            assert fixture.call(fixture.inspect)['selected'] == 'primary'
+            assert sha(pending) == saved and current.read_bytes() == prior
         before = sha(fixture.head)
         outcome = fixture.business(0)
+        if mode == 'staged':
+            assert not pending.exists()
+            assert [r['id'] for r in read(current)['state']['receipts']].count(token) == 1
+            outcome['profile_replayed_once'] = True
         assert sha(fixture.head) == before
         fixture.compare('stopped')
     else:

@@ -469,7 +469,7 @@ class Tree::Owner {
   }
 
   std::string Start(uint64_t expected, int lease, uint64_t* deferred_revision,
-                    const Json* resource) {
+                    const Json* resource, const BeforeCharge& before_charge) {
     Local();
     if (stop_requested_) return "operator_intent";
     BoundState();
@@ -507,6 +507,7 @@ class Tree::Owner {
       }
       return Text(result, "reason");
     }
+    if (before_charge && !before_charge()) return "stop_requested";
     int pair[2];
     Check(socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair) == 0,
           kOwner);
@@ -859,8 +860,10 @@ Json Tree::VerifyChild(const std::string& path, const std::string& service,
   return {};
 }
 std::string Tree::Start(uint64_t expected, int lease,
-                        uint64_t* deferred_revision, const Json* resource) {
-  return owner_->Start(expected, lease, deferred_revision, resource);
+                        uint64_t* deferred_revision, const Json* resource,
+                        const BeforeCharge& before_charge) {
+  return owner_->Start(expected, lease, deferred_revision, resource,
+                       before_charge);
 }
 int Tree::Channel() const { return owner_->channel_.Get(); }
 ProcessIdentity Tree::Identity() const { return owner_->root_.identity; }
