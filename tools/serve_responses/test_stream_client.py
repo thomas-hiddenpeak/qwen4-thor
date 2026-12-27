@@ -2462,7 +2462,10 @@ class PromptBindingTests(unittest.TestCase):
         for key, value in [('user', 'x'), ('safety_identifier', 'x'), ('personality', 'friendly')]:
             request = dict(body, **{key: value})
             raw = dict(resource, model_extra={key: 'other'})
-            self.assertIs(read_response_resource(raw, request=request), raw)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, key):
+                read_response_resource(raw, request=request)
+            matching = dict(raw, **{key: value})
+            self.assertIs(read_response_resource(matching, request=request), matching)
             sdk = SimpleNamespace(**raw, model_fields_set=set(resource))
             with self.assertRaisesRegex(ResponseStreamProtocolError, key):
                 read_response_resource(sdk, request=request)
@@ -8442,6 +8445,25 @@ class ResponseCallTests(unittest.TestCase):
             recovered = self.events[1:-1] + [dict(self.events[-1], response=reply)]
             self.assertIs(read_response_terminal(recovered, request=body, cursor=cursor), reply)
 
+    def test_output_cannot_hide_requested_fields_by_omitting_the_envelope(self):
+        fields = dict(user='u', safety_identifier='s', personality='friendly', prompt_cache_key='',
+                      prompt_cache_retention='24h', prompt_cache_options=dict(mode='explicit'))
+        for key, value in fields.items():
+            body = dict(self.request, input='Q', **{key: value})
+            reason = 'cache' if key.startswith('prompt_cache_') else key
+            message = dict(type='message', role='assistant', content=[dict(type='output_text', text='A')])
+            with self.subTest(key=key):
+                with self.assertRaisesRegex(ResponseStreamProtocolError, reason):
+                    response_client_calls(self.response, request=body)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, reason):
+                    read_response_resource(dict(self.response, output=[message]), request=body)
+                cursor = ResponseStreamCursor()
+                with self.assertRaisesRegex(ResponseStreamProtocolError, reason):
+                    read_response_terminal(self.events, request=body, cursor=cursor)
+                # The opening ID notification is valid, the result is not committed.
+                self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal),
+                                 (self.response['id'], 0, False))
+
     def test_cache_defaults_only_from_known_request_fields(self):
         body = dict(self.request, input='Q')
         old = dict(self.response, store=True)
@@ -9514,8 +9536,15 @@ class ResponseCallTests(unittest.TestCase):
         warm = dict(request, prompt_cache_options=dict(prewarm=True))
         empty = dict(response, output=[])
         self.assertIs(read_response_resource(empty, request=warm), empty)
-        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prewarm'):
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'cache'):
             read_response_resource(self.response, request=warm)
+        output = dict(self.response, prompt_cache_options=dict(mode='implicit', ttl='30m'),
+                      prompt_cache_retention='in_memory',
+                      usage=dict(input_tokens=1, output_tokens=0, total_tokens=1,
+                                 input_tokens_details=dict(cached_tokens=0, cache_write_tokens=0),
+                                 output_tokens_details=dict(reasoning_tokens=0)))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prewarm'):
+            read_response_resource(output, request=warm)
 
     def test_program_children_neither_consume_nor_satisfy_direct_limit(self):
         child = dict(self.call, id='fc_child', call_id='child', caller=dict(type='program', caller_id='p'))

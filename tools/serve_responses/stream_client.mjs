@@ -495,6 +495,11 @@ function checkQueue(phase, background, id) {
   }
 }
 
+// A projected result can retain calls or an answer without a timestamp.
+function carriesOutput(resource) {
+  return Array.isArray(resource.output) && resource.output.length > 0;
+}
+
 function checkOperation(resource, expected, id, stored = false) {
   const full = stored || Object.hasOwn(resource, 'created_at');
   checkQueue(resource?.status, expected.background, id);
@@ -504,7 +509,7 @@ function checkOperation(resource, expected, id, stored = false) {
         if (typeof resource[key] !== 'string' || resource[key] !== value) {
           throw new ResponseStreamProtocolError('Response differs from original field: ' + key, id);
         }
-      } else if (full && value !== null) {
+      } else if (value !== null && (full || carriesOutput(resource))) {
         throw new ResponseStreamProtocolError('Missing original Response field: ' + key, id);
       }
       continue;
@@ -670,15 +675,16 @@ function checkSelection(resource, id, policy, native) {
   const retained = Object.hasOwn(resource,'prompt_cache_retention');
   native ||= modern || retained || ['store','usage','completed_at'].some(key => Object.hasOwn(resource,key));
   // Early Responses snapshots omitted both public cache fields.
-  if (settings.cache && (modern || (native && (settings.cacheExplicit || retained))) &&
+  const requireCache = native || carriesOutput(resource);
+  if (settings.cache && (modern || (requireCache && (settings.cacheExplicit || retained))) &&
       !isDeepStrictEqual(resource.prompt_cache_options, settings.cache)) {
     throw new ResponseStreamProtocolError('Response cache settings differ from prompt', id);
   }
-  if (Object.hasOwn(settings,'key') && (native || Object.hasOwn(resource,'prompt_cache_key')) &&
+  if (Object.hasOwn(settings,'key') && (requireCache || Object.hasOwn(resource,'prompt_cache_key')) &&
       (resource.prompt_cache_key ?? null) !== settings.key) {
     throw new ResponseStreamProtocolError('Response cache key differs from prompt', id);
   }
-  if (settings.retention && (retained || (native && (modern || settings.explicitRetention)))) {
+  if (settings.retention && (retained || (requireCache && (modern || settings.explicitRetention)))) {
     const value = resource.prompt_cache_retention;
     if ((value === 'in-memory' ? 'in_memory' : value) !== settings.retention) {
       throw new ResponseStreamProtocolError('Response cache retention differs from prompt', id);

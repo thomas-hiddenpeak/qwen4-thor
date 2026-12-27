@@ -45,7 +45,7 @@
 
 ## 接续与本轮选择
 
-* 独立客户端已核对 [#1485 用户标识和风格](evidence/serve-response-echo-20261228/README.md)与
+* 精简终态已有输出时也须核对原请求。正在重验独立包。此前完整快照已核对 [#1485 用户标识和风格](evidence/serve-response-echo-20261228/README.md)与
   [#1667 缓存字段](evidence/serve-response-cache-20261228/README.md)。六版 SDK 普通与 beta 的离线回放通过。
   原请求冲突时不认领项目工具。取包与回退见[客户端手册](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。
 

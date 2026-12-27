@@ -924,6 +924,12 @@ def _check_queue(phase, background, rid):
         raise ResponseStreamProtocolError('Queued Response differs from original operation', rid)
 
 
+def _carries_output(resource):
+    # A projected result can retain calls or an answer without a timestamp.
+    output = _field(resource, 'output')
+    return isinstance(output, (list, tuple)) and bool(output)
+
+
 def _check_operation(resource, expected, rid, *, stored=False):
     # SDKs can retain store in model_extra without listing it in
     # model_fields_set. A wire key named "model_extra" has no such meaning.
@@ -939,7 +945,7 @@ def _check_operation(resource, expected, rid, *, stored=False):
                 actual = extra[key] if key in extra else _field(resource, key)
                 if not isinstance(actual, str) or actual != value:
                     raise ResponseStreamProtocolError('Response differs from original field: ' + key, rid)
-            elif full and value is not None:
+            elif value is not None and (full or _carries_output(resource)):
                 raise ResponseStreamProtocolError('Missing original Response field: ' + key, rid)
             continue
         if key in extra:
@@ -1129,6 +1135,7 @@ def _check_selection(resource, rid, policy, native):
     settings = policy.get('selection')
     if not settings:
         return None
+    output = _carries_output(resource)
     # 2.x and 3.x expose different subsets of these fields in model_extra.
     # A raw JSON object never grants special meaning to a "model_extra" key.
     if not isinstance(resource, Mapping) and isinstance(getattr(resource, 'model_extra', None), Mapping):
@@ -1139,14 +1146,15 @@ def _check_selection(resource, rid, policy, native):
     native = native or modern or retained or any(
         _progress_has(resource, key) for key in ('store', 'usage', 'completed_at'))
     # Early Responses snapshots omitted both public cache fields.
-    if 'cache' in settings and (modern or native and (settings['cache_explicit'] or retained)):
+    require_cache = native or output
+    if 'cache' in settings and (modern or require_cache and (settings['cache_explicit'] or retained)):
         echo = _wire_fields(_field(resource, 'prompt_cache_options'), rid, 'prompt cache')
         if echo != settings['cache']:
             raise ResponseStreamProtocolError('Response cache settings differ from prompt', rid)
     has_key = _progress_has(resource, 'prompt_cache_key')
-    if 'key' in settings and (native or has_key) and _field(resource, 'prompt_cache_key') != settings['key']:
+    if 'key' in settings and (require_cache or has_key) and _field(resource, 'prompt_cache_key') != settings['key']:
         raise ResponseStreamProtocolError('Response cache key differs from prompt', rid)
-    if 'retention' in settings and (retained or native and (modern or settings['explicit_retention'])):
+    if 'retention' in settings and (retained or require_cache and (modern or settings['explicit_retention'])):
         value = _field(resource, 'prompt_cache_retention')
         if ('in_memory' if value == 'in-memory' else value) != settings['retention']:
             raise ResponseStreamProtocolError('Response cache retention differs from prompt', rid)

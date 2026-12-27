@@ -4144,6 +4144,22 @@ test('bind original cache fields before dispatch and cursor commit', async () =>
   }
 });
 
+test('output cannot hide requested fields by omitting the envelope', async () => {
+  const {request:original, response, events} = callFixture();
+  const fields = {user:'u',safety_identifier:'s',personality:'friendly',prompt_cache_key:'',
+    prompt_cache_retention:'24h',prompt_cache_options:{mode:'explicit'}};
+  const message = {type:'message',role:'assistant',content:[{type:'output_text',text:'A'}]};
+  for (const [key,value] of Object.entries(fields)) {
+    const request = {...original,input:'Q',[key]:value};
+    const reason = key.startsWith('prompt_cache_') ? /cache/ : new RegExp(key);
+    assert.throws(() => responseClientCalls(response,{request}),reason);
+    assert.throws(() => readResponseResource({...response,output:[message]},{request}),reason);
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(events,{request,cursor}),reason);
+    assert.deepEqual([cursor.response_id,cursor.sequence_number,cursor.terminal],[response.id,0,false]);
+  }
+});
+
 test('cache defaults require a known original request', () => {
   const {request, response, call} = callFixture();
   const body = {...request,input:'Q'}, old = {...response,store:true};
@@ -5652,7 +5668,11 @@ test('required preserves refusals, prewarm and unsuccessful results', () => {
   request.prompt_cache_options = { prewarm: true };
   const empty = { ...response, output: [] };
   assert.equal(readResponseResource(empty, { request }), empty);
-  assert.throws(() => readResponseResource(response, { request }), /prewarm/);
+  assert.throws(() => readResponseResource(response, { request }), /cache/);
+  const output = {...response, prompt_cache_options:{mode:'implicit',ttl:'30m'},
+    prompt_cache_retention:'in_memory',usage:{input_tokens:1,output_tokens:0,total_tokens:1,
+      input_tokens_details:{cached_tokens:0,cache_write_tokens:0},output_tokens_details:{reasoning_tokens:0}}};
+  assert.throws(() => readResponseResource(output, { request }), /prewarm/);
 });
 
 test('program children neither consume nor satisfy the direct call limit', () => {
@@ -9259,7 +9279,9 @@ test('preserve omitted identifiers, projections and accepted old work', () => {
   delete reply.created_at;
   for (const [key,value] of [['user','x'],['safety_identifier','x'],['personality','friendly']]) {
     const request = {...body,[key]:value};
-    assert.equal(readResponseResource(reply,{request}),reply);
+    assert.throws(() => readResponseResource(reply,{request}),/Missing original Response field/);
+    const matching = {...reply,[key]:value};
+    assert.equal(readResponseResource(matching,{request}),matching);
     assert.throws(() => responseClientCalls({...reply,[key]:'other'},{request}),ResponseStreamProtocolError);
   }
 });
