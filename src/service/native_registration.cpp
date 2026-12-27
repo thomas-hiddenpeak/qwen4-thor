@@ -46,6 +46,37 @@ void Inventory(const std::string& path, const Json& files) {
   }
 }
 
+// v28's derived control entry is excluded from the manifest to avoid a
+// circular digest. Validate its bytes as an inert rollback artifact. Never
+// invoke the entry or resolve its interpreter. The normalized body pin is
+// derived from bundle.launcher with a 64-zero manifest placeholder.
+void CheckLegacyEntry(const std::string& path, const std::string& digest,
+                      const Json& interpreter) {
+  const auto prefix = "#!" + Text(interpreter, "path") + "\n";
+  Sha(interpreter, "sha256");
+  constexpr std::string_view normalized =
+      "12d22df96612efa590a4ffac747145a715885f7006bfaae690693ec2c666d285";
+  auto dir = profiles::Directory(path + "/bin");
+  OwnedFd file(
+      openat(dir.Get(), "q4t", O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
+  struct stat before {
+  }, after{};
+  Check(!fstat(file.Get(), &before) && S_ISREG(before.st_mode) &&
+            before.st_uid == geteuid() && (before.st_mode & 0122) == 0100 &&
+            before.st_size == static_cast<off_t>(prefix.size() + 467),
+        kInvalid);
+  std::string bytes(before.st_size, '\0');
+  Check(pread(file.Get(), bytes.data(), bytes.size(), 0) == before.st_size &&
+            bytes.starts_with(prefix) &&
+            !fstatat(dir.Get(), "q4t", &after, AT_SYMLINK_NOFOLLOW) &&
+            profiles::SameFile(before, after),
+        kChanged);
+  auto body = bytes.substr(prefix.size());
+  Check(body.compare(399, 64, digest) == 0, kChanged);
+  body.replace(399, 64, 64, '0');
+  Check(Digest(body) == normalized, "legacy rollback entry changed");
+}
+
 Json Core(const std::string& service, const profiles::Stamp& stamp) {
   auto roles = [](const Json& value) {
     return Object(
@@ -278,6 +309,8 @@ Bundle::Bundle(const Request& request, const Json& desc) {
           ManagedProfiles::ProcessLease(path, digest) ==
               ManagedProfiles::ProcessLease(request.package, request.manifest),
       kInvalid);
+  Check(Same(Member(engine, "python"), Member(manifest, "python")), kChanged);
+  CheckLegacyEntry(path, digest, Member(manifest, "python"));
   Inventory(path, Member(manifest, "files"));
   Inventory(path + "/engine", Member(engine, "files"));
   Clients(access, limits);
@@ -393,6 +426,21 @@ Json Authority::Binding() const {
   return Object({{"service_id", String(req.service)},
                  {"state_directory", String(req.state)},
                  {"state_identity", Identity(Root())}});
+}
+
+void CheckInitial(const Authority& owner, const Json& descriptor) {
+  auto intent = ReadJson(owner.Root(), "initialization.json");
+  const auto& clock = Member(Member(intent, "core"), "clock");
+  auto seed = Core(owner.req.service,
+                   {Text(clock, "boot_id"), Integer(clock, "monotonic_ns")});
+  Check(Integer(descriptor, "deployment_revision") == 1 &&
+            Same(intent,
+                 Object({{"format", String("q4t-service-initialization-v1")},
+                         {"binding", owner.Binding()},
+                         {"descriptor", descriptor},
+                         {"core", seed},
+                         {"phase", String("complete")}})),
+        kConflict);
 }
 
 Json Execute(const std::string& action,

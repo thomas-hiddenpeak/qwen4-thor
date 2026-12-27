@@ -96,7 +96,7 @@ class Defaults {
   explicit Defaults(const Authority& owner)
       : owner_(owner), req_(owner.req), root_(profiles::Directory(req_.root)) {}
 
-  void Bind(bool bootstrap) {
+  void Bind(bool bootstrap, const std::string& staged = {}) {
     const auto binding = Object({{"version", Unsigned(1)},
                                  {"root", String(req_.root)},
                                  {"service_id", String(req_.service)},
@@ -119,6 +119,10 @@ class Defaults {
           kChanged);
     if (bootstrap)
       Check(!Exists(dir, "current") && !Exists(dir, "current.new"), kChanged);
+    if (Exists(dir, "current.new")) {
+      Check(!staged.empty(), kConflict);
+      CheckLink(dir, "current.new", "generations/" + staged);
+    }
     generations_ = Child(dir, "generations", bootstrap);
   }
 
@@ -383,6 +387,12 @@ Json Publish(const Authority& owner, const Bundle& target) {
   if (fresh) {
     Matches(desc, previous);
     Check(!retained, kInvalid);
+    // Absence of the publication journal alone is never proof that this
+    // service was not published. A retry may already own the next two steps.
+    CheckInitial(owner, previous);
+    Check(Integer(current, "revision") == 0 ||
+              (saved && Integer(current, "revision") <= 2),
+          kConflict);
   }
   const auto source = Same(Member(desc, "manifest_sha256"),
                            Member(previous, "manifest_sha256")) &&
@@ -425,7 +435,14 @@ Json Publish(const Authority& owner, const Bundle& target) {
       Names(intents.Get(), 127);
   }
   Defaults defaults(owner);
-  if (saved || retained) defaults.Bind(false);
+  if (saved || retained) {
+    std::string stage;
+    if (saved && switched && !fresh && Text(current, "phase") == "prepared" &&
+        Text(current, "request") == req.id &&
+        Same(Member(current, "target"), desc))
+      stage = Sha(snapshot, "generation_sha256");
+    defaults.Bind(false, stage);
+  }
   if (!saved) {
     snapshot = retained ? History(req, base) : defaults.Stage(target, fresh);
     if (fresh) base = Initial(req, snapshot);
@@ -497,8 +514,17 @@ Json Publish(const Authority& owner, const Bundle& target) {
       deployment.CheckCommit(task, prepare_id);
   }
   if (!started && !complete) publication->CheckCommit(prepared, prepare_id);
-  const auto change = Migration(selection, source, target, migration,
-                                pending || deployed, deployed);
+  Json change;
+  if (complete) {
+    // A later run can legitimately advance the selection receipt. Only the
+    // two finished, agreeing journals prove this is now a read-only replay.
+    deployment.Agree(*publication);
+    selection.Clean();
+    profiles::CheckBindings(selection.Current(), target.bindings);
+  } else {
+    change = Migration(selection, source, target, migration,
+                       pending || deployed, deployed);
+  }
   Check(!switched || change.IsNull(), kConflict);
   if (!fresh && !switched)
     deployment::Generation(req.state, root, previous, base).Verify();

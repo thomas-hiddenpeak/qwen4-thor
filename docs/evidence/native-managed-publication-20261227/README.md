@@ -65,3 +65,27 @@ on [#1491](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491).
 Keep the current installed manager and its matching rollback set. For a
 source rollback finish any interrupted operation with the same operator
 before reverting the change. Never transplant fixture directories.
+
+## Independent review follow-up
+
+[Review regressions](review.json) compare the first PR build with the
+corrected build on the same device. The first build left a partial switch
+when an unrelated link blocked final selection, rebuilt lost history under
+a fresh default root, accepted a changed legacy entry and rejected an exact
+completed retry after a later profile resume. All four cases were reproduced
+before the fix. The test changes only disposable copies.
+
+The corrected operator checks for a foreign pending link before preparing
+either journal. A first publication requires the original completed
+initialization and matching initial deployment. The v28 package has an
+additional derived control entry outside its file table. The operator checks
+the exact legacy header, manifest position, normalized body digest and both
+interpreter records as data. It never executes that entry. An already
+completed retry permits a later selection receipt only after both stable
+journals agree and the current selection matches the target.
+
+Run [the comparison driver](../../../tests/managed_generation/publication_review.py)
+with the same arguments and lease as the interrupt test. Use `before` with
+the first PR build and `review` with the corrected build. The corrected
+build also repeated the interruption and retained-history tests. The
+service runtime did not change. No model was loaded for the review fixes.

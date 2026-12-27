@@ -271,7 +271,9 @@ v3、v4 还需匹配启动快照、可变标记、修订号与策略内容摘要
   --model-dir "$model_dir"
 ```
 
-首次发布使用同一包、原清单摘要和发行修订号 0。后续升级把 `package_dir`、
+首次发布须能验证初始化完成记录和未切换过的初始部署。v28 兼容包需保留原有
+管理入口文件，源码版仅校验其字节，不启动解释器。若发布历史丢失，禁止改换
+空目录重新发布。首次发布使用同一包、原清单摘要和发行修订号 0。后续升级把 `package_dir`、
 `approved_manifest_sha256` 和 `release_file` 换成拟选版本。`expected_manifest` 仍为
 当前版本的核准摘要，`publication_revision` 取自[默认程序核对](#核对实际登记的默认程序)
 返回的 `deployment.publication_revision`。停机查询中的核心和外层修订号各自独立。

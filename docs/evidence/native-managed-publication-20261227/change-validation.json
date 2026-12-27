@@ -6,14 +6,16 @@
     "src/service/native_deployment.cpp": "68f46777770cc219c8b9f687034c32ae4e1b0d18492b9c807b56e42adf34286d",
     "src/service/native_deployment.h": "d6978b8f16a6425aab6c6105ded62cdeaf7e80f7f6e6a7c1cbfe3b40ea25ac40",
     "src/service/native_managed_model.h": "4ef944161b7b431f8963917e98d69446b492ff3bebc0e9e6b0962b0d993790aa",
-    "src/service/native_publication.cpp": "bdf80776136780a58795406e192b957f227d595ed26b509e42449d1fd05a8f5e",
-    "src/service/native_registration.cpp": "179fc5afb8798986187f0e1148749d8b3bc622f42d0fb21d86814b29c1667f69",
-    "src/service/native_registration.h": "60c668ac23d29046cbf593e9157bfff59631efb82e85a7ace768007c472cf4cf",
+    "src/service/native_publication.cpp": "61f25ad1bf2296ec0bc34e47e3c5186a099ca71f2284e3e3fc476665f1933b7a",
+    "src/service/native_registration.cpp": "2a13fce9ed44d4cbfc13684cab9cd7f3dce7d7b576235769d85191a90fa7223d",
+    "src/service/native_registration.h": "8d42f369645c37c85702a4d4c03f10bfc27e1796ed09ddd632142347ac317604",
     "src/service/native_registration_files.cpp": "8a74bdfc0b88d1a93d2e249401f4468eee67c3f15a46ee23e0e557ffe0d02e39",
     "src/service/native_selection_store.cpp": "ae86e131edbc373096a717bd5a4bcc133bddfc3c7a4fddf3361c46baf8638a7e",
     "tests/managed_generation/publication_contract.py": "38cc2737510c474909345bf2806f1df5a143a21811cb091e44382e897ee30afb",
     "tests/managed_generation/publication_cut.cpp": "ce5fd8932f09469cb969fe218f4d4f853b815d95cf40cefd8c67c1120747f4b5",
-    "tools/serve_audit/inventory.json": "d4bf0d91c9a3924f4f3a780e98ca6d7e97b9c266e2baa1411627616550a65760",
+    "tests/managed_generation/publication_review.py": "6f7f4176d36a56359ad9a6a3f79cfb7ace8bfbbb26eb152297e968dac4612f60",
+    "tools/serve_audit/inventory.json": "870e5df71201490776c6ce6a692bb56a8f8404a32aa9d5465d22fa87d34e3cd7",
+    "tools/serve_recovery/bundle.py": "cd993ba46659f82f7c36cf51d726fac74e84c9aceae0345777e83f7248475972",
     "docs/evidence/native-profiles-20261224/bindings.json": "a8b10758df33b57b29ecf5c5942069d2454775ff144d7200a59940287c8fa8eb",
     "docs/evidence/native-managed-daemon-20261227/review.json": "2b24e7b1c1a25a1843fba116713f209c3f2ddf14427af53872ef2cc53bbb5f29",
     "tests/managed_generation/business.py": "19df8f91abef542f8c9cb779934541338c817e3b7cbd895a43ab7b7e5b4a0659",
@@ -31,15 +33,16 @@
     "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4"
   },
   "artifacts": {
-    "docs/evidence/native-managed-publication-20261227/README.md": "7b6b88ded1acae964a830ce3bd7a1d4b7c9347ad2349022888b9a2604afe65a8",
+    "docs/evidence/native-managed-publication-20261227/README.md": "b89a5959826175c59b74f7ff67139e3a39237138eb18ceb4e8b840f387dd6a83",
     "docs/evidence/native-managed-publication-20261227/business.json": "90069dfc7a75eca1515d6e206211206d7dd241bac4faae02111637737522b63b",
     "docs/evidence/native-managed-publication-20261227/cpu.json": "f4d3693a6c190e4eb4290be384e6b741e727c5364ba2d69b68579ac0628f5948",
     "docs/evidence/native-managed-publication-20261227/device.json": "61c5298ccf7ca51ad4853cd23b0a7b54c172851b9bb68c7d28735ecdb61486ed",
-    "docs/evidence/native-managed-publication-20261227/verify.py": "a8a81bd0cdb5452d6fb54a97d7b42b95f913402efc6a4c1a888a08ddff1fe49c"
+    "docs/evidence/native-managed-publication-20261227/review.json": "7224f226f1547b8f5ec1fba5389727b0b7a5611c96d98b5412b8bab6a13bbb0e",
+    "docs/evidence/native-managed-publication-20261227/verify.py": "be69f04bd0c1516083732f6ff7d5e4b6df7def8b88c99efa580d6bc077cd3145"
   },
   "verify": "docs/evidence/native-managed-publication-20261227/verify.py",
   "device": {
     "kind": "gpu-lease",
-    "record": "docs/evidence/native-managed-publication-20261227/device.json"
+    "record": "docs/evidence/native-managed-publication-20261227/review.json"
   }
 }

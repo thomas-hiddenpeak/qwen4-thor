@@ -57,4 +57,16 @@ assert {'ledger.json', 'current', 'policy.json', 'service.json', 'q4t'} <= {
     name for name, when, n in v['cuts'] if when == 'before' and n == 1}
 assert device['retained'] == dict(mode='retained', history_bound=True, protected=True,
     cuts=[], revisions=[0, 2, 4, 4], model_starts=0, rejected=['unqualified reverse migration'])
-print('PASS native stopped publication, migration, interruption recovery and rollback')
+review = read('review.json')
+before = review['baseline']
+for entry in (before, review):
+    check_lease(entry, True)
+    assert entry['programs'].keys() == prior['programs'].keys()
+    assert all(re.fullmatch('[0-9a-f]{64}', pin) for pin in entry['programs'].values())
+assert before['programs'] == device['programs'] != review['programs']
+assert review['installation'] == prior['installation'] and review['direct'] == prior['direct']
+assert review['interrupt'] == v and review['retained'] == device['retained']
+for result, fixed in [(before['result'], False), (review['review'], True)]:
+    assert result == dict(original=not fixed, model_starts=0, no_partial_switch=fixed,
+                          no_reseed=fixed, launcher_required=fixed, replay_after_progress=fixed)
+print('PASS native stopped publication, migration, interruption recovery and review regressions')

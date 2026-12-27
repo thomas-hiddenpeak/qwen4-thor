@@ -108,5 +108,6 @@ class Journal {
 // operator may examine a non-stable state.
 void ValidatePhase(const Json& value, const std::string& service,
                    bool publication);
+void CheckInitial(const Authority& owner, const Json& descriptor);
 Json Publish(const Authority& owner, const Bundle& target);
 }  // namespace q4t::service::native::registration
