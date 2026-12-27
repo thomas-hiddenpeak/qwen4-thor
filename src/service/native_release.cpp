@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "native_access.h"
+#include "native_package_format.h"
 
 namespace q4t::service::native::registration {
 namespace {
@@ -56,6 +57,14 @@ void Authorities(const Bundle& a, const Bundle& b) {
   Equal(Member(a.manifest, "files"), Member(b.manifest, "files"),
         "gateway-policy.json");
   Check(Same(a.access, b.access) && Same(a.limits, b.limits), kDifferent);
+  if (package::Native(a.manifest)) {
+    // The automatic pair shares one dispatcher, Guardian and gateway.
+    // Only the engine image can differ. No v28 controller can fill this role.
+    auto p = package::Binding(a.manifest, a.engine);
+    auto q = package::Binding(b.manifest, b.engine);
+    Check(Same(Member(p, "control"), Member(q, "control")), kDifferent);
+    return;
+  }
   // The reviewed v28 controller includes its cold-device recovery adapter.
   // This is an identity of the recovery reader, not an engine pair permit.
   for (const auto* bundle : {&a, &b}) {

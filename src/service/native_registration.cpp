@@ -15,6 +15,7 @@
 #include "native_managed_version.h"
 #include "native_outer.h"
 #include "native_recovery.h"
+#include "native_package_format.h"
 
 namespace q4t::service::native::registration {
 namespace {
@@ -269,15 +270,18 @@ Bundle::Bundle(const Request& request, const Json& desc) {
               request.root.starts_with(repository + "/.q4t-work/"),
           kInvalid);
   }
+  const bool current = package::Native(manifest);
   // v28 pins the deployment and outer recovery readers needed to return to
   // the original control plane. Verify their sealed bytes without running them.
   const auto& files = Member(manifest, "files");
-  for (auto key :
-       {"deployment", "outer_manager", "outer_runtime", "outer_daemon",
-        "root_checkpoints", "root_transfer", "root_version_policy",
-        "profile_policy", "publication", "initialization"}) {
-    auto name = std::string("source/tools/serve_recovery/") + key + ".py";
-    Sha(files, name.c_str());
+  if (!current) {
+    for (auto key :
+         {"deployment", "outer_manager", "outer_runtime", "outer_daemon",
+          "root_checkpoints", "root_transfer", "root_version_policy",
+          "profile_policy", "publication", "initialization"}) {
+      auto name = std::string("source/tools/serve_recovery/") + key + ".py";
+      Sha(files, name.c_str());
+    }
   }
   Check(!Flag(manifest, "weight_shards_rehashed"), kInvalid);
   const auto approved =
@@ -312,8 +316,12 @@ Bundle::Bundle(const Request& request, const Json& desc) {
           ManagedProfiles::ProcessLease(path, digest) ==
               ManagedProfiles::ProcessLease(request.package, request.manifest),
       kInvalid);
-  Check(Same(Member(engine, "python"), Member(manifest, "python")), kChanged);
-  CheckLegacyEntry(path, digest, Member(manifest, "python"));
+  if (current) {
+    package::Binding(manifest, engine);
+  } else {
+    Check(Same(Member(engine, "python"), Member(manifest, "python")), kChanged);
+    CheckLegacyEntry(path, digest, Member(manifest, "python"));
+  }
   Inventory(path, Member(manifest, "files"));
   Inventory(path + "/engine", Member(engine, "files"));
   Clients(access, limits);
@@ -358,6 +366,7 @@ void Bundle::Compatible(const Bundle& next) const {
       kChanged);
   auto from = Sha(bindings, "registry_sha256");
   auto to = Sha(next.bindings, "registry_sha256");
+  Check(package::Native(manifest) == package::Native(next.manifest), kChanged);
   if (from == to) return;
   // Exact v28 registry pairs reviewed by the existing migration verifier.
   // A future qualification cannot inherit the permit by matching a format.

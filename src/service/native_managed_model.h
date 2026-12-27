@@ -50,8 +50,10 @@ struct ManagedProfiles {
   Json bindings;
   ManagedModel primary, light;
 
+  enum class Actor { kInspect, kDispatcher, kGuardian };
   static std::string ProcessLease(const std::string& package,
-                                  const std::string& approved);
+                                  const std::string& approved,
+                                  Actor actor = Actor::kInspect);
   static ManagedProfiles Read(const std::string& package,
                               const std::string& approved,
                               const std::string& model,

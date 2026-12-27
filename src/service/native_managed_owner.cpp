@@ -385,7 +385,8 @@ int Supervise(int argc, char** argv) {
                     manifest = argv[5];
   const auto core = replay ? 0 : Number(argv[argc - 2], INT64_MAX);
   auto revision = replay ? 0 : Number(argv[argc - 1], INT64_MAX);
-  const auto lease_path = ManagedProfiles::ProcessLease(package, manifest);
+  const auto lease_path = ManagedProfiles::ProcessLease(
+      package, manifest, ManagedProfiles::Actor::kGuardian);
   const auto descriptor = Descriptor(state, id, package, manifest);
   std::optional<Json> domain;
   if (bound) {

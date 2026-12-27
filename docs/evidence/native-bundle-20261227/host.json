@@ -1,0 +1,150 @@
+{
+  "images": {
+    "control": {
+      "entry": "bin/q4t",
+      "files": {
+        "bin/q4t": "d044c232d155369904adc1fe9efbb852334453ef990088cda6c79f7c19310934",
+        "bin/q4t-cuda-probe": "88e973fbde7f2c5a71b4f1dc85cd5f0a0d957aa58eb925c1d3345c42ffde17a5",
+        "bin/q4t-device-control": "2b5bcca53acde882bb3b4511c2dd92722816719d79f01145b28ca2d426279bac",
+        "bin/q4t-guardian": "31a45a093afa706c5164e99751322b1191196db3612e148e478fb9cfbcabe53d",
+        "bin/q4t-ingress": "6051aa7c0a973672c118b0a9ce2e74da6a067ff8624a238a20dc722d02a4101f",
+        "bin/q4t-resource-control": "64cb00d1c8b931c6adbde07481f3d0de80d16fc4aee82ed4600062da979e0049",
+        "bin/q4t-resource-enter": "49ad28461d1e59ae13fec91ad3549ff4a4cd7cffa7af3811b6c265160ae61bc1"
+      },
+      "format": "q4t-managed-control-v1",
+      "tls": true
+    },
+    "control_manifest_sha256": "445f6547dde853048064009b17f5d025a60ec2cbd61b4cd63e7789392760a2a1",
+    "controller_sha256": "31a45a093afa706c5164e99751322b1191196db3612e148e478fb9cfbcabe53d",
+    "dispatcher_sha256": "d044c232d155369904adc1fe9efbb852334453ef990088cda6c79f7c19310934",
+    "engine_images_sha256": "fc1164eafd1721f442a3fe574ec6fee9a6a24f319da652a719d88a9678f6374b",
+    "format": "q4t-managed-images-v1",
+    "live_workers": {
+      "engine_sha256": "a41a43a74c32d87f6074abba3e3b1038c7f3989dbb0627f124e0ef9fb9aaf4f0",
+      "files": {
+        "q4t-live-sip": "0200069bb990090da6b2ff5aa7be480fbbffb421e0685406fd43398cb0fe11e4",
+        "q4t-live-webrtc": "e438ea92763a42105130f76ad692c87b06275c5f4ecf6d9514d0ddf85be84087",
+        "q4t-sip-media": "a620d244f5943c647fff9b552d29a695c60311520f3d6e2ae310c1b39f06df83"
+      },
+      "profile": "q4t-live-workers-v1"
+    }
+  },
+  "result": {
+    "images_sha256": "35a6d985e2048e44ac600c861ccfa5d6b6f0f16ece2a01c82ebaaf00e4b0c45d",
+    "model_actions": false,
+    "deployment_authorized": false
+  },
+  "rejections": [
+    "overwrite",
+    "wrong engine pin",
+    "wrong control pin",
+    "nested",
+    "extra bin",
+    "missing bin/q4t",
+    "replaced bin/q4t",
+    "alias bin/q4t",
+    "missing bin/q4t-cuda-probe",
+    "replaced bin/q4t-cuda-probe",
+    "alias bin/q4t-cuda-probe",
+    "missing bin/q4t-device-control",
+    "replaced bin/q4t-device-control",
+    "alias bin/q4t-device-control",
+    "missing bin/q4t-guardian",
+    "replaced bin/q4t-guardian",
+    "alias bin/q4t-guardian",
+    "missing bin/q4t-ingress",
+    "replaced bin/q4t-ingress",
+    "alias bin/q4t-ingress",
+    "missing bin/q4t-resource-control",
+    "replaced bin/q4t-resource-control",
+    "alias bin/q4t-resource-control",
+    "missing bin/q4t-resource-enter",
+    "replaced bin/q4t-resource-enter",
+    "alias bin/q4t-resource-enter",
+    "extra engine",
+    "missing engine/q4t",
+    "replaced engine/q4t",
+    "alias engine/q4t",
+    "missing engine/q4t-live-sip",
+    "replaced engine/q4t-live-sip",
+    "alias engine/q4t-live-sip",
+    "missing engine/q4t-live-webrtc",
+    "replaced engine/q4t-live-webrtc",
+    "alias engine/q4t-live-webrtc",
+    "missing engine/q4t-sip-media",
+    "replaced engine/q4t-sip-media",
+    "alias engine/q4t-sip-media",
+    "edited inventory",
+    "legacy release decision",
+    "legacy engine version",
+    "legacy service version",
+    "legacy interpreter",
+    "unexpected controller",
+    "unknown engine path",
+    "changed worker",
+    "extra source tree",
+    "wrong dispatcher",
+    "wrong Guardian"
+  ],
+  "legacy_directions": 2,
+  "verifier": "4f82fd256fc4c8b933d77fd586b285ad1ba90e397e3728ba7b69ae51df87977e",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "arch": "aarch64",
+  "inventory": 42,
+  "legacy_changes": {
+    "directions": 2,
+    "denied": 27
+  },
+  "registration": "rev796 STOPPED",
+  "files_verified": 42,
+  "control_sources": 125,
+  "control_rejections": [
+    "unknown digest",
+    "replace",
+    "nested kit",
+    "nested bin",
+    ".q4t-publication",
+    "service-deployment.json",
+    "missing digest",
+    "alias",
+    "q4t",
+    "q4t-cuda-probe",
+    "q4t-device-control",
+    "q4t-guardian",
+    "q4t-ingress",
+    "q4t-resource-control",
+    "q4t-resource-enter",
+    "manifest",
+    "self approval",
+    "extra executable",
+    "extra directory",
+    "nonprivate",
+    "hard link",
+    "symlink",
+    "source changed",
+    "partial",
+    "serve",
+    "local init"
+  ],
+  "selection": [
+    [
+      363,
+      149
+    ],
+    [
+      153,
+      56
+    ]
+  ],
+  "versions": {
+    "matches": 26,
+    "rejections": 55,
+    "interrupted": 3
+  },
+  "deployment": {
+    "comparisons": 19,
+    "fixtures": 14,
+    "rejections": 87,
+    "starts": 2
+  }
+}

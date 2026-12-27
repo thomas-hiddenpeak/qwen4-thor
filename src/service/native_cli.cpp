@@ -542,6 +542,14 @@ Json Dispatch(int argc, char** argv) {
     Check(i + 1 < argc && *argv[i + 1] &&
               options.emplace(argv[i], argv[i + 1]).second,
           "missing or duplicate argument");
+  // Offline verification and durable STOP remain available from a separate
+  // trusted operator. A v29 writer must itself be the approved dispatcher.
+  if (op.starts_with("managed-") && op != "managed-status" &&
+      op != "managed-stop" && options.contains("--package") &&
+      options.contains("--manifest-sha256"))
+    ManagedProfiles::ProcessLease(options.at("--package"),
+                                  options.at("--manifest-sha256"),
+                                  ManagedProfiles::Actor::kDispatcher);
   if (op == "qualify-release") return registration::QualifyRelease(options);
   if (op == "managed-init" || op == "managed-publish" ||
       op == "managed-rollback" || op == "managed-register" ||

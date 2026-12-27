@@ -36,6 +36,8 @@
 
 ## 接续与本轮选择
 
+* [#1646 托管程序组装](evidence/native-bundle-20261227/README.md)将七个控制程序和四个引擎侧程序绑定到同一份清单，核验旧主备两个方向及 50 个异常输入。仅有程序目录。首版先清除[非 C++ 依赖](ARCHITECTURE.md#生产依赖边界)，再逐步完成自研替换。新双包的业务资格和部署仍待完成，保留 rev796、STOPPED。
+
 * [#1644 电话媒体](evidence/native-sip-audio-20261227/README.md)已去掉源码版 SIP 媒体的 GStreamer 和 GLib。修正多端口视频协商和乱序播放后 48 项隔离验证通过。系统 Opus、信令 TLS 和 WebRTC 仍阻塞严格发行。仅媒体程序摘要改变，设备保持 rev796。
 
 * [#1642 引擎验收目录](evidence/native-engine-kit-20261227/README.md)补齐 WebRTC 开发头文件后，四个程序已通过 C++ 封装与原清单读取。直接检查同一目录的三个通话程序均未通过，保留 rev796，未签发新主备资格。

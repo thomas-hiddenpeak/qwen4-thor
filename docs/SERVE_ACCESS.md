@@ -440,6 +440,28 @@ cmake --build "$build_dir" --target q4t_strict_engine_links
 WebRTC 的 GStreamer 和 SIP 媒体加载系统 Opus 所需的加载器。
 仍需清除静态和动态依赖、补齐两侧业务与恢复资格并完成综合发行。保留原登记。
 
+#### 托管程序组装
+
+上面两个步骤分别核准输入后，使用同一控制构建的封包器创建私有验收目录。
+使用两份可信记录中的摘要，避免从待检查的文件自行批准。目标须为绝对路径，
+不得已存在或位于任一输入包中。可单独重跑 `verify-images` 复核。
+
+```bash
+control_pack="$control_work/build/tools/q4t-control-pack"
+target="$engine_work/managed-images"
+"$control_pack" assemble "$approved_control_sha256" "$kit" \
+  "$ENGINE_STAGE_SHA256" "$engine_work/candidate" "$target" &&
+  "$control_pack" verify-images "$approved_control_sha256" "$kit" \
+    "$ENGINE_STAGE_SHA256" "$engine_work/candidate" "$target"
+```
+
+`bin/` 下七个程序和 `engine/` 下四个程序由 `images.json` 绑定，回执应给出同一
+`images_sha256` 且 `model_actions`、`deployment_authorized` 均为 `false`。
+新格式 v29/v12 单独固定分发器和 Guardian，状态变更前核对实际执行文件，
+只读查询和停机保留兼容入口。此目录没有业务资格或部署批准，不能交给登记命令。
+[验证记录](evidence/native-bundle-20261227/README.md)包含新旧格式的拒绝条件。
+保留原 v28 安装及配套控制程序，不能靠删除脚本或改写版本号迁移。
+
 #### 原生修复登记和设备部署
 
 这些操作由独立构建的 C++ 管理程序执行。生产命令自行取得包绑定的租约，

@@ -3,6 +3,7 @@
 // No package command is executed and this check cannot issue launch permits.
 #include "native_selection.h"
 
+#include <dirent.h>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -12,6 +13,7 @@
 #include <cerrno>
 #include <filesystem>
 #include <map>
+#include <set>
 #include <stdexcept>
 #include <string_view>
 
@@ -19,6 +21,7 @@
 #include "native_managed_model.h"
 #include "q4t/server/client_policy.h"
 #include "q4t/trace/sha256.h"
+#include "native_package_format.h"
 
 namespace q4t::service::native {
 namespace profiles {
@@ -99,8 +102,8 @@ void Remove(Json& j, std::string_view key) {
 OwnedFd Directory(const std::string& path) {
   const std::filesystem::path p(path);
   Check(p.is_absolute() && path.find('\0') == std::string::npos &&
-            p.lexically_normal().string() == path &&
-            !p.filename().empty() && path.size() <= 4096,
+            p.lexically_normal().string() == path && !p.filename().empty() &&
+            path.size() <= 4096,
         "expected absolute canonical directory");
   // A service user only needs traversal permission above the named root.
   // Keep the read requirement on the final directory and reject symlinks
@@ -206,12 +209,62 @@ class Package {
     Verify(dir, name, sha, 512 * kMiB, nullptr);
   }
 
+  void NativeFiles(const Json& service, const Json& payload) {
+    // This layout is closed. There is no interpreter, script tree or
+    // executable selected by an arbitrary pathname in package metadata.
+    auto images = package::Binding(service, payload);
+    const auto& files = Member(service, "files");
+    const auto& binaries = Member(payload, "files");
+    Same(images,
+         Read(root.Get(), "images.json", Sha(service, "images_sha256")));
+    const auto exact = [&](int dir, std::set<std::string> expected) {
+      DIR* entries = fdopendir(openat(dir, ".", kRead | O_DIRECTORY));
+      Check(entries, kInvalid);
+      auto close = [](DIR* d) { closedir(d); };
+      std::unique_ptr<DIR, decltype(close)> handle(entries, close);
+      for (;;) {
+        errno = 0;
+        auto* row = readdir(entries);
+        if (!row) {
+          Check(!errno && expected.empty(), kInvalid);
+          break;
+        }
+        const std::string name = row->d_name;
+        if (name != "." && name != "..")
+          Check(expected.erase(name) == 1, kInvalid);
+      }
+    };
+    exact(root.Get(), {"bin", "engine", "manifest.json", "images.json",
+                       "profile-primary.json", "profile-light.json",
+                       "gateway-policy.json"});
+    exact(bin.Get(), {package::kControl.begin(), package::kControl.end()});
+    std::set<std::string> expected{"manifest.json"};
+    for (const auto& [key, digest] : binaries.object) expected.insert(key);
+    exact(engine.Get(), expected);
+    const auto image = [&](int dir, const char* name,
+                           const std::string& digest) {
+      auto fd = Open(dir, name, false);
+      unsigned char magic[4]{};
+      Check(pread(fd.Get(), magic, 4, 0) == 4 && magic[0] == 127 &&
+                magic[1] == 'E' && magic[2] == 'L' && magic[3] == 'F',
+            kInvalid);
+      VerifyFile(fd.Get(), entries_.back().info, digest, 64 * kMiB, nullptr);
+      const auto& info = entries_.back().info;
+      Check((info.st_mode & 07777) == 0700 && info.st_nlink == 1, kInvalid);
+    };
+    for (auto name : package::kControl)
+      image(bin.Get(), name, Sha(files, (std::string("bin/") + name).c_str()));
+    image(engine.Get(), "q4t", Sha(binaries, "q4t"));
+    for (auto name : package::kLive)
+      image(engine.Get(), name, Sha(binaries, name));
+  }
+
   Json GatewayPolicy(const std::string& sha) {
     auto policy = Read(root.Get(), "gateway-policy.json", sha);
     const auto& info = entries_.back().info;
-    Check(info.st_nlink == 1 && !(info.st_mode & 0077) &&
-              info.st_size <= 131072,
-          kInvalid);
+    Check(
+        info.st_nlink == 1 && !(info.st_mode & 0077) && info.st_size <= 131072,
+        kInvalid);
     return policy;
   }
 
@@ -452,12 +505,30 @@ Json Profile(Package& package, const Json& files, const Json& registry,
             Sha(receipt, "evidence_sha256") == digest,
         "recovery receipt differs from registry");
   const auto record = package.Read(package.root.Get(), file, digest, true);
-  Check(w::HasKeys(record, {"format", "profile", "identity", "capacity",
+  auto fields = record;
+  if (decision.Has("images_sha256")) {
+    Check(Sha(fields, "images_sha256") == Sha(decision, "images_sha256"),
+          "profile does not cover the managed images");
+    Remove(fields, "images_sha256");
+  }
+  Check(w::HasKeys(fields, {"format", "profile", "identity", "capacity",
                             "capabilities", "configuration", "startup_memory",
                             "business", "environment", "reused_business"}) &&
             Text(record, "profile") == name,
         "wrong recovery evidence record");
-  const std::string scope(ReuseFormat(record));
+  std::string scope;
+  if (decision.Has("images_sha256")) {
+    const auto origin = Text(Member(record, "reused_business"), "format");
+    Check(Text(record, "format") == "q4t-profile-business-native-v1" &&
+              (origin == "q4t-native-primary-v1" ||
+               origin == "q4t-native-fallback-v1"),
+          "native service requires its own profile evidence");
+    scope = origin == "q4t-native-primary-v1"
+                ? "NATIVE_PRIMARY_TLS_PRIMARY_LIGHT"
+                : "NATIVE_FALLBACK_TLS_PRIMARY_LIGHT";
+  } else {
+    scope = ReuseFormat(record);
+  }
   Check(Text(decision, "status") == "PASS_" + scope &&
             Text(decision, "acceptance") == "ACCEPT_" + scope,
         "engine decision does not accept this profile pair");
@@ -522,7 +593,7 @@ Json Profile(Package& package, const Json& files, const Json& registry,
 }
 
 void Programs(Package& package, const Json& files, const Json& engine,
-              const Json& identity) {
+              const Json& identity, bool current) {
   const auto binary = Sha(identity, "binary_sha256");
   const auto& live = Member(engine, "live_workers");
   Check(Sha(Member(engine, "files"), "q4t") == binary &&
@@ -530,6 +601,7 @@ void Programs(Package& package, const Json& files, const Json& engine,
             Text(live, "profile") == "q4t-live-workers-v1" &&
             Sha(engine, "protocol_sha256") == Sha(identity, "protocol_sha256"),
         "qualified engine identity differs");
+  if (current) return;  // NativeFiles already checked all eleven images.
   package.Binary(package.engine.Get(), "q4t", binary);
   const auto& workers = Member(live, "files");
   Check(
@@ -662,14 +734,19 @@ std::vector<std::string> ManagedOptions(Package& package,
 }  // namespace profiles
 
 std::string ManagedProfiles::ProcessLease(const std::string& path,
-                                          const std::string& approved) {
+                                          const std::string& approved,
+                                          Actor actor) {
   using namespace profiles;
   Package package(path);
   auto manifest = package.Read(package.root.Get(), "manifest.json", approved);
+  if (package::Native(manifest) && actor != Actor::kInspect) {
+    const auto* image =
+        actor == Actor::kGuardian ? "bin/q4t-guardian" : "bin/q4t";
+    Check(Hash("/proc/self/exe") == Sha(Member(manifest, "files"), image),
+          "managed operator differs from approved image");
+  }
   const auto lease = Text(manifest, "lock_path");
-  Check(Integer(manifest, "version") == 28 &&
-            Text(manifest, "profile") == "q4t-service-recovery-v28" &&
-            Text(manifest, "ingress_mode") == "native" &&
+  Check(Text(manifest, "ingress_mode") == "native" &&
             Text(manifest, "resource_mode") == "process" &&
             !Flag(manifest, "require_hard_memory_limit") &&
             lease.starts_with('/'),
@@ -686,10 +763,8 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
   Check(AccessHash(expected), "supply an approved manifest SHA-256");
   Package package(path);
   auto manifest = package.Read(package.root.Get(), "manifest.json", expected);
-  Check(Integer(manifest, "version") == 28 &&
-            Text(manifest, "profile") == "q4t-service-recovery-v28" &&
-            Text(manifest, "ingress_mode") == "native",
-        "expected native ingress v28 package");
+  const bool current = package::Native(manifest);
+  Check(Text(manifest, "ingress_mode") == "native", "expected native ingress");
   const auto& files = Member(manifest, "files");
   const auto& registry = Member(manifest, "recovery_profiles");
   const auto& policy = Member(manifest, "recovery_profile_policy");
@@ -713,9 +788,11 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
   Same(light, Member(capacities, "light"));
   const auto engine_sha = Sha(manifest, "engine_manifest_sha256");
   auto engine = package.Read(package.engine.Get(), "manifest.json", engine_sha);
-  Check(Integer(engine, "version") == 11 && Text(engine, "model_dir") == model,
+  if (current) package.NativeFiles(manifest, engine);
+  Check(Integer(engine, "version") == (current ? 12 : 11) &&
+            Text(engine, "model_dir") == model,
         "wrong engine manifest or model directory");
-  Programs(package, files, engine, identity);
+  Programs(package, files, engine, identity, current);
   const auto& settings = Member(engine, "settings");
   Same(Member(settings, "profile"), Member(capacities, "primary"));
   // Supervision fields stay with the controller. Never silently discard a
@@ -751,6 +828,11 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
   Same(Member(engine, "model_files"), Member(identity, "model_files"));
   Same(Member(manifest, "model_assets"), Member(identity, "model_assets"));
   const auto decision = Decision(package, engine);
+  if (current) {
+    Check(Sha(decision, "images_sha256") == Sha(manifest, "images_sha256"),
+          "acceptance does not cover the managed images");
+  } else
+    Check(!decision.Has("images_sha256"), "mixed acceptance formats");
   ManagedProfiles result;
   auto selected = Profile(package, files, registry, decision, "primary",
                           result.capabilities_, result.interruption_);
@@ -847,29 +929,30 @@ Json ManagedProfiles::Gateway(const std::string& path) const {
   const auto& tls = Member(manifest, "tls_configuration");
   const auto policy = package.GatewayPolicy(Sha(files, "gateway-policy.json"));
   const auto& settings = primary.backend_;
-  Check(settings.engine == path + "/engine/q4t" &&
-            Sha(bindings, "registry_sha256") == Digest(Canonical(registry)) &&
-            Sha(identity, "binary_sha256") == settings.engine_hash &&
-            Sha(files, "bin/q4t-ingress") == Sha(bindings, "ingress_sha256") &&
-            Integer(policy, "upstream_port") == settings.port &&
-            Integer(policy, "upstream_operations_port") == settings.operations &&
-            Flag(manifest, "tls") == !tls.IsNull() &&
-            Flag(manifest, "quota_enforced"),
-        "gateway and model inputs differ");
+  Check(
+      settings.engine == path + "/engine/q4t" &&
+          Sha(bindings, "registry_sha256") == Digest(Canonical(registry)) &&
+          Sha(identity, "binary_sha256") == settings.engine_hash &&
+          Sha(files, "bin/q4t-ingress") == Sha(bindings, "ingress_sha256") &&
+          Integer(policy, "upstream_port") == settings.port &&
+          Integer(policy, "upstream_operations_port") == settings.operations &&
+          Flag(manifest, "tls") == !tls.IsNull() &&
+          Flag(manifest, "quota_enforced"),
+      "gateway and model inputs differ");
   auto backend = primary.policy_;
   backend.object.emplace_back("gateway_token", String(std::string(64, '0')));
   package.Finish(path);
-  return Object({
-      {"version", Unsigned(4)},
-      {"native_ingress", String(path + "/bin/q4t-ingress")},
-      {"native_ingress_sha256", Member(files, "bin/q4t-ingress")},
-      {"binary_sha256", String(settings.engine_hash)},
-      {"protocol_sha256", Member(identity, "protocol_sha256")},
-      {"policy", policy},
-      {"backend_policy", std::move(backend)},
-      {"tls", tls},
-      {"capacity_profile", Member(Member(registry, "profiles"), "primary")},
-      {"recovery_profiles", registry}});
+  return Object(
+      {{"version", Unsigned(4)},
+       {"native_ingress", String(path + "/bin/q4t-ingress")},
+       {"native_ingress_sha256", Member(files, "bin/q4t-ingress")},
+       {"binary_sha256", String(settings.engine_hash)},
+       {"protocol_sha256", Member(identity, "protocol_sha256")},
+       {"policy", policy},
+       {"backend_policy", std::move(backend)},
+       {"tls", tls},
+       {"capacity_profile", Member(Member(registry, "profiles"), "primary")},
+       {"recovery_profiles", registry}});
 }
 
 Json VerifyProfiles(const std::string& path, const std::string& expected,
