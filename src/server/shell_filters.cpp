@@ -7,7 +7,9 @@
 #include <charconv>
 #include <cctype>
 #include <cmath>
+#include <deque>
 #include <limits>
+#include <optional>
 #include <set>
 
 namespace q4t::server::detail::shell {
@@ -145,110 +147,151 @@ class Pattern {
   regex_t regex_{};
   std::array<regmatch_t, 10> match_{};
 };
-void Sed(Action& action, std::string& out, const Lines& lines, View script,
-         View options, bool final_newline) {
-  size_t lo = 1, hi = lines.size();
-  auto address = [&]() -> size_t {
-    if (script.starts_with('$')) {
-      script.remove_prefix(1);
-      return lines.size();
-    }
-    View n = script.substr(0, script.find_first_not_of("0123456789"));
-    script.remove_prefix(n.size());
-    return Parse(n);
-  };
-  if (!script.empty() &&
-      (script.front() == '$' ||
-       std::isdigit(static_cast<unsigned char>(script.front())))) {
-    hi = lo = address();
-    if (script.starts_with(',')) {
-      script.remove_prefix(1);
-      hi = address();
-    }
-  }
-  auto section = [&](char delimiter) {
-    std::string result;
-    while (!script.empty()) {
-      char c = script.front();
-      script.remove_prefix(1);
-      if (c == delimiter) return result;
-      if (c == '\\' && !script.empty()) {
-        if (script[0] != delimiter) result += '\\';
-        c = script.front();
+// Compile all expressions before editing a file. They share one pattern
+// space per line, so addresses and captures see earlier substitutions.
+struct SedExpression {
+  size_t lo = 1, hi;
+  char op;
+  bool global = false, print = false;
+  std::string replace;
+  std::optional<Pattern> address_re, search;
+
+  SedExpression(View script, View options, size_t total) : hi(total) {
+    auto address = [&]() -> size_t {
+      if (script.starts_with('$')) {
         script.remove_prefix(1);
+        return total;
       }
-      result += c;
+      View n = script.substr(0, script.find_first_not_of("0123456789"));
+      script.remove_prefix(n.size());
+      return Parse(n);
+    };
+    if (!script.empty() &&
+        (script.front() == '$' ||
+         std::isdigit(static_cast<unsigned char>(script.front())))) {
+      hi = lo = address();
+      if (script.starts_with(',')) {
+        script.remove_prefix(1);
+        hi = address();
+      }
     }
-    throw Failure{"unterminated expression", 1};
-  };
-  std::string address_pattern;
-  if (script.starts_with('/')) {
-    script.remove_prefix(1);
-    address_pattern = section('/');
-  }
-  std::string find, replace;
-  Usage(!script.empty());
-  char op = script[0];
-  script.remove_prefix(1);
-  if (op == 's') {
+    auto section = [&](char delimiter) {
+      std::string result;
+      while (!script.empty()) {
+        char c = script.front();
+        script.remove_prefix(1);
+        if (c == delimiter) return result;
+        if (c == '\\' && !script.empty()) {
+          if (script[0] != delimiter) result += '\\';
+          c = script.front();
+          script.remove_prefix(1);
+        }
+        result += c;
+      }
+      throw Failure{"unterminated expression", 1};
+    };
+    std::string address_pattern;
+    if (script.starts_with('/')) {
+      script.remove_prefix(1);
+      address_pattern = section('/');
+    }
+    std::string find;
     Usage(!script.empty());
-    char delim = script[0];
+    op = script[0];
     script.remove_prefix(1);
-    find = section(delim);
-    replace = section(delim);
-    Usage(script.find_first_not_of("gpIi") == script.npos);
-  } else
-    Usage((op == 'p' || op == 'd' || op == 'q') && script.empty());
-  bool extended = options.contains('E') || options.contains('r');
-  Pattern address_re(address_pattern, false, extended);
-  Pattern pattern(find, script.contains('i') || script.contains('I'), extended);
-  for (size_t i = 0; i < lines.size(); ++i) {
+    if (op == 's') {
+      Usage(!script.empty());
+      char delim = script[0];
+      script.remove_prefix(1);
+      find = section(delim);
+      replace = section(delim);
+      Usage(script.find_first_not_of("gpIi") == script.npos);
+    } else
+      Usage((op == 'p' || op == 'd' || op == 'q') && script.empty());
+    bool extended = options.contains('E') || options.contains('r');
+    if (!address_pattern.empty())
+      address_re.emplace(address_pattern, false, extended);
+    if (op == 's') {
+      global = script.contains('g');
+      print = script.contains('p');
+      search.emplace(find, script.contains('i') || script.contains('I'),
+                     extended);
+    }
+  }
+
+  // Returns whether this instruction takes effect on the current line.
+  bool Apply(Action& action, size_t number, View& line, std::string& storage) {
     action.Check();
-    auto line = lines[i];
-    bool selected = lo <= i + 1 && i + 1 <= hi &&
-                    (address_pattern.empty() || address_re.Search(line));
-    if (selected && op == 'd') continue;
+    if (number < lo || number > hi || (address_re && !address_re->Search(line)))
+      return false;
+    if (op != 's') return true;
+    Pattern& pattern = *search;
     std::string changed;
     bool substituted = false;
-    if (selected && op == 's') {
-      size_t pos = 0;
-      while (pattern.Search(line, pos)) {
-        action.Check();
-        substituted = true;
-        Append(changed, line.substr(pos, pattern.Start() - pos));
-        for (size_t j = 0; j < replace.size(); ++j) {
-          char c = replace[j];
-          if (c == '&')
-            Append(changed, pattern.Group(line));
-          else if (c == '\\' && j + 1 < replace.size()) {
-            c = replace[++j];
-            if (c >= '0' && c <= '9')
-              Append(changed, pattern.Group(line, c - '0'));
-            else
-              Append(changed, c == 'n' ? "\n" : c == 't' ? "\t" : View(&c, 1));
-          } else
-            Append(changed, View(&c, 1));
-        }
-        pos = pattern.End();
-        if (!script.contains('g') || pos == line.size()) break;
-        if (pos == pattern.Start()) Append(changed, line.substr(pos++, 1));
+    size_t pos = 0;
+    while (pattern.Search(line, pos)) {
+      action.Check();
+      substituted = true;
+      Append(changed, line.substr(pos, pattern.Start() - pos));
+      for (size_t j = 0; j < replace.size(); ++j) {
+        char c = replace[j];
+        if (c == '&')
+          Append(changed, pattern.Group(line));
+        else if (c == '\\' && j + 1 < replace.size()) {
+          c = replace[++j];
+          if (c >= '0' && c <= '9')
+            Append(changed, pattern.Group(line, c - '0'));
+          else
+            Append(changed, c == 'n' ? "\n" : c == 't' ? "\t" : View(&c, 1));
+        } else
+          Append(changed, View(&c, 1));
       }
+      pos = pattern.End();
+      if (!global || pos == line.size()) break;
+      if (pos == pattern.Start()) Append(changed, line.substr(pos++, 1));
+    }
+    if (substituted) {
       Append(changed, line.substr(pos));
-      line = changed;
+      storage = std::move(changed);
+      line = storage;
     }
-    if ((selected && op == 'p') || (substituted && script.contains('p'))) {
+    return substituted;
+  }
+};
+void Sed(Action& action, std::string& out, const Lines& lines,
+         const Lines& scripts, View options, bool final_newline) {
+  std::deque<SedExpression> expressions;
+  for (auto script : scripts) {
+    action.Check();
+    expressions.emplace_back(script, options, lines.size());
+  }
+  for (size_t i = 0; i < lines.size(); ++i) {
+    View line = lines[i];
+    std::string storage;
+    auto write = [&] {
       Append(out, line);
       if (i + 1 < lines.size() || final_newline) Append(out, "\n");
+    };
+    bool deleted = false, quit = false;
+    for (auto& expr : expressions) {
+      if (!expr.Apply(action, i + 1, line, storage)) continue;
+      if (expr.op == 'p' || expr.print) write();
+      if (expr.op == 'd') {
+        deleted = true;
+        break;
+      }
+      if (expr.op == 'q') {
+        quit = true;
+        break;
+      }
     }
-    if (!options.contains('n')) {
-      Append(out, line);
-      if (i + 1 < lines.size() || final_newline) Append(out, "\n");
-    }
-    if (selected && op == 'q') break;
+    if (!deleted && !options.contains('n')) write();
+    if (quit) break;
   }
 }
 struct Options {
-  std::string flags, pattern, fields;
+  std::string flags, fields;
+  Lines patterns;
   char delimiter = '\t';
   int count = 10;
   int sort_key = 0;
@@ -259,7 +302,6 @@ struct Options {
 Options ParseOptions(const Args& args) {
   const auto& cmd = args[0];
   Options opts;
-  bool expression = false;
   size_t i = 1;
   for (; i < args.size(); ++i) {
     View arg = args[i];
@@ -316,6 +358,7 @@ Options ParseOptions(const Args& args) {
       if (!valid.contains(c))
         throw Failure{std::string("invalid option -- '") + c + "'"};
       opts.flags += c;
+      // The pinned virtual command accepts -i.bak but writes no backup.
       if (cmd == "sed" && c == 'i' && arg.starts_with('.')) arg = {};
       if (cmd == "sort" && (c == 'k' || c == 't')) {
         if (arg.empty()) {
@@ -344,8 +387,7 @@ Options ParseOptions(const Args& args) {
           arg = args[i];
         }
         if (c == 'e') {
-          opts.pattern = arg;
-          expression = true;
+          opts.patterns.push_back(arg);
         } else if (cmd == "cut") {
           if (c == 'd') {
             Usage(arg.size() == 1);
@@ -361,9 +403,9 @@ Options ParseOptions(const Args& args) {
       }
     }
   }
-  if ((cmd == "sed" || cmd == "grep") && !expression) {
+  if ((cmd == "sed" || cmd == "grep") && opts.patterns.empty()) {
     Usage(i < args.size());
-    opts.pattern = args[i++];
+    opts.patterns.push_back(args[i++]);
   }
   for (; i < args.size(); ++i) opts.files.push_back(args[i]);
   return opts;
@@ -478,7 +520,7 @@ Output Filter(Action& action, State& state, const Args& args, View input) {
       }
     } else if (cmd == "sed") {
       std::string edited;
-      Sed(action, has('i') ? edited : out, lines, opt.pattern, opt.flags,
+      Sed(action, has('i') ? edited : out, lines, opt.patterns, opt.flags,
           bytes.ends_with('\n'));
       if (has('i')) {
         if (file == "-")
@@ -490,12 +532,20 @@ Output Filter(Action& action, State& state, const Args& args, View input) {
         }
       }
     } else if (cmd == "grep") {
-      std::string pattern = opt.pattern;
-      if (has('F')) {
-        pattern.clear();
-        for (char c : opt.pattern) {
-          if (View("[]()|^$.*+?{}\\").contains(c)) pattern += '\\';
+      std::string pattern;
+      for (size_t p = 0; p < opt.patterns.size(); ++p) {
+        if (p) pattern += '|';
+        size_t begin = pattern.size();
+        Usage(opt.patterns[p].size() <= 4096);
+        for (char c : opt.patterns[p]) {
+          if (has('F') && View("[]()|^$.*+?{}\\").contains(c)) pattern += '\\';
           pattern += c;
+        }
+        Usage(pattern.size() <= 4096);
+        // Two malformed patterns must not form one valid expression.
+        if (opt.patterns.size() > 1 && !has('F')) {
+          action.Check();
+          Pattern check(View(pattern).substr(begin), has('i'), true);
         }
       }
       if (has('w')) pattern = "\\<(" + pattern + ")\\>";

@@ -159,7 +159,12 @@ def business(port, gateway, dest):
             save(label, bytes(raw))
 
     stream = {"stream": True, "stream_options": {"include_obfuscation": False}}
-    command = "printf X >> count.txt; cat report.txt"
+    # Appending twice cannot produce the accepted one-byte file. The X only
+    # appears when both expressions see the redirected loop output.
+    command = (
+        "for i in a b; do printf A; break; done >> count.txt; "
+        "sed -i -e s/A/B/ -e s/B/X/ count.txt; cat report.txt"
+    )
     rows, times = live(
         "live", options(reference, prompt([command]), **stream), lambda *_: True
     )
@@ -346,6 +351,7 @@ def business(port, gateway, dest):
         stored_replayed=True,
         continued_without_repeat=True,
         single_write="X",
+        loop_and_edits=True,
         automatic="AUTO",
         direct="AUTOWORK",
         cancelled_prefix=len(prefix),

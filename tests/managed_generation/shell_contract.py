@@ -214,6 +214,19 @@ def cases():
     for streaming in [False, True]:
         tag = "stream" if streaming else "final"
         for key, script in {
+            "break_output": "for i in a; do printf X; break; done >report",
+            "continue_output": 'for i in a b; do printf "$i";continue; echo lost;done >report',
+            "exit_prior": 'for i in a b; do printf "$i";[ "$i" = b ] && exit 3; done >report',
+            "exit_branch": 'for i in a b; do printf "$i";if [ "$i" = b ]; then printf X;exit 2;fi; done',
+            "break_nested": 'for i in a b; do printf "$i"; { printf Z;break; } >report; done',
+            "break_branch": 'for i in a b; do printf "$i"; if [ "$i" = b ];then break;fi; echo X; done',
+            "sed_suffix": "sed -i.bak s/a/z/ input.txt;cat input.txt.bak",
+            "sed_multi_edit": "sed -i -e s/a/z/ -e s/z/P/ input.txt;cat input.txt",
+            "sed_multi": "sed -e s/a/z/ -e s/z/P/ input.txt",
+            "sed_multi_print": "sed -n -e 1p -e 3p input.txt",
+            "grep_multi": "grep -e a -e c input.txt",
+            "grep_multi_number": "grep -e a -e c -n input.txt",
+            "continue_channels": 'printf before;for i in a b; do printf "$i"; echo hey >&2; continue;done;echo last',
             "redirect_exit": "{ printf new; exit 0; } >report",
             "sub_exit": 'v=$(printf x;exit 0);echo "$v"',
             "sub_status": "printf hi; v=$(printf xx;exit 3);echo $?:$v",
@@ -304,6 +317,24 @@ if __name__ == "__main__":
         a, b = run(old, req), run(new, req)
         if a == b and a["rc"] == 0:
             same.append(name)
+            if name.endswith(("/exit_prior", "/break_output", "/continue_output")):
+                report = b"X" if name.endswith("/break_output") else b"ab"
+                assert b["result"] == dict(
+                    files=[
+                        dict(
+                            path="/mnt/data/report",
+                            data=base64.b64encode(report).decode(),
+                        )
+                    ]
+                )
+                assert not b["frames"][-1]["stdout"]
+            if name.endswith("/sed_multi_edit"):
+                assert b["frames"][-1]["stdout"] == "P,b\nc,d\nP,b\n"
+            if name.endswith("/sed_suffix"):
+                assert [row["path"] for row in b["result"]["files"]] == [
+                    "/mnt/data/input.txt"
+                ]
+                assert b["frames"][-1]["outcome"]["exit_code"] == 1
             if name == "timed":
                 assert (
                     a["result"] == {"files": []} and a["frames"][-1]["stdout"] == "next"

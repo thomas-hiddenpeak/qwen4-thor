@@ -323,11 +323,18 @@ class Parser {
   size_t index_ = 0;
 };
 
-struct Terminate {
-  int code;
+// Control transfers carry only the output that has yet to reach its sink.
+struct Transfer {
   Output previous{};
 };
-struct Jump {
+struct Terminate : Transfer {
+  explicit Terminate(int status, Output output = {})
+      : Transfer{std::move(output)}, code(status) {}
+  int code;
+};
+struct Jump : Transfer {
+  explicit Jump(bool stop, Output output = {})
+      : Transfer{std::move(output)}, stop(stop) {}
   bool stop;
 };
 // Integer arithmetic is evaluated on words, never by invoking host code.
@@ -691,8 +698,8 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
   }
   Output part;
   bool exiting = false;
-  // Unwind through the current redirections before propagating exit to the
-  // surrounding list. This keeps redirected data private even on early exit.
+  std::optional<bool> loop_stop;
+  // Apply the current redirections before propagating a transfer outward.
   auto nested = [&](const Node& node) {
     try {
       return Evaluate(node, input, false, depth + 1);
@@ -700,6 +707,9 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
       exiting = true;
       stop.previous.code = stop.code;
       return std::move(stop.previous);
+    } catch (Jump& jump) {
+      loop_stop = jump.stop;
+      return std::move(jump.previous);
     }
   };
   if (wrapped) {
@@ -794,6 +804,7 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
   send(out, part.out);
   send(err, part.err);
   if (exiting) throw Terminate{part.code, std::move(result)};
+  if (loop_stop) throw Jump{*loop_stop, std::move(result)};
   return result;
 }
 
@@ -808,7 +819,17 @@ Output Interpreter::Evaluate(const Node& node, View input, bool publish,
     state_.status = part.code;
   };
   auto child = [&](const Node& n) {
-    return Evaluate(n, input, false, depth + 1);
+    try {
+      return Evaluate(n, input, false, depth + 1);
+    } catch (Transfer& stop) {
+      // Include earlier branches and iterations exactly once. A publishing
+      // chain has already acknowledged its earlier output.
+      if (!publish) {
+        result.Merge(stop.previous);
+        stop.previous = std::move(result);
+      }
+      throw;
+    }
   };
   const auto& children = node.children;
   if (node.kind == Kind::kFunction) {
@@ -849,7 +870,7 @@ Output Interpreter::Evaluate(const Node& node, View input, bool publish,
       Output part;
       try {
         part = Evaluate(chain, input, publish, depth + 1);
-      } catch (Terminate& exit) {
+      } catch (Transfer& exit) {
         if (publish)
           action_.Observe(exit.previous);
         else {
@@ -864,15 +885,7 @@ Output Interpreter::Evaluate(const Node& node, View input, bool publish,
   } else if (node.kind == Kind::kAndOr) {
     for (size_t i = 0; i < children.size(); ++i) {
       if (i && (node.words[i - 1] == "&&") != (result.code == 0)) continue;
-      try {
-        emit(child(children[i]));
-      } catch (Terminate& stop) {
-        if (!publish) {
-          result.Merge(stop.previous);
-          stop.previous = std::move(result);
-        }
-        throw;
-      }
+      emit(child(children[i]));
     }
   } else if (node.kind == Kind::kPipe) {
     bool negate = !node.words.empty() && node.words.front() == "!";
@@ -947,7 +960,8 @@ Output Interpreter::Evaluate(const Node& node, View input, bool publish,
       Require(i < 256);
       try {
         result.Merge(child(children.back()));
-      } catch (const Jump& jump) {
+      } catch (Jump& jump) {
+        result = std::move(jump.previous);
         if (jump.stop) break;
       }
     }

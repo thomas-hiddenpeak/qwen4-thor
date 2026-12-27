@@ -44,7 +44,11 @@ Review found that early exit could skip a redirect or escape command
 substitution, that some options were ignored and that stderr could consume
 the final stdout budget. Regression cases exercise both streaming and final
 output, including in-place edits, word matching and UTF-8 at the limit.
-The revised set has 109 matching full results across all 23 offline commands,
+The next review found lost output across loop transfers and ignored earlier
+expressions in sed and grep. A further 26 comparisons check both modes.
+The pinned virtual sed accepts `-i.bak` but creates no backup. The candidate
+matches this behavior. Do not rely on a suffix to preserve the input.
+The revised set has 135 matching full results across all 23 offline commands,
 shell constructs, file changes, timeouts and resource reads. Three differences
 are checked explicitly. The help heading identifies q4t. When a redirected
 function prints and exits, the reference exposes the text on stdout and leaves
@@ -61,13 +65,16 @@ Packaging initially rejected a group-writable staging parent. A fresh export
 under an owner-only directory passed with the same guard. The first GPU run
 [stopped on a lease conflict](interrupted.json) with the concurrently scheduled
 CPU host test. No GPU context was reported for that test. The [isolated rerun](first-business.json)
-on the same engine and the [revised candidate](business.json) each used one
-model start and completed 19 shell-related HTTP exchanges and Chat.
+on the same engine, the [first revision](second-business.json) and the
+[final candidate](business.json) each used one model start and completed
+19 shell-related HTTP exchanges and Chat. The final run produced the single
+byte `X` through a redirected loop with an early break and two successive
+in-place substitutions. A duplicate append would leave a second byte.
 Direct execution, programmatic dispatch, retrieval and
 resume, forged result denial, tenant isolation, cancellation and exactly one
 write were checked. A test-only gateway token authenticated loopback requests.
 The native gateway, client SDKs, provider services, performance and upgrade
-were outside this L2 check. All three runs exited and released their leases.
+were outside this L2 check. All four runs exited and released their leases.
 
 ## Reproduction
 
