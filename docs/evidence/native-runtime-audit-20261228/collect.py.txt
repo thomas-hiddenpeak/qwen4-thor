@@ -1,0 +1,163 @@
+"""Summarize only test worker mappings, never credentials or command lines."""
+from collections import Counter,defaultdict
+from pathlib import Path
+import re,hashlib,os,platform,json,subprocess,sys
+HERE=Path(__file__).resolve().parent
+ROOT=Path.cwd()
+sys.path.insert(0,str(HERE))
+from workers import read,sha,engines
+import executions
+PAIR=HERE.parent/'native-live-proof-20261228/pair7'
+EVIDENCE=ROOT/'docs/evidence'
+LIVE=EVIDENCE/'native-live-proof-20261228'
+PAIR_PINS=read(LIVE/'candidates.json')['receipt']
+ROLES=('primary','fallback')
+NICE='libgstnice.so'
+SYS=Path('/usr/lib/aarch64-linux-gnu')
+ICE=HERE/'media2/dist/usr/lib/aarch64-linux-gnu/gstreamer-1.0'/NICE
+def require(b):
+    if not b:raise ValueError('unexpected runtime observation')
+def output(name,value):
+    (HERE/name).write_text(json.dumps(value,indent=2,sort_keys=True)+'\n')
+def mappings(lines):
+    result=set()
+    missing=[]
+    for line in lines:
+        if not (line.startswith('mmap(') and 'PROT_EXEC' in line and ' = 0x' in line):continue
+        m=re.search(r'<(/.*?)>,',line)
+        if not m:missing.append(line);continue
+        path=Path(m[1])
+        assert path.resolve(strict=True)==path
+        assert path==ICE or ((path.is_relative_to('/usr') or path==Path('/opt/nvidia/l4t-gpu-libs/openrm/libcuda.so.1.1')) and path.stat().st_uid==0 and not path.stat().st_mode&0o022),path.name
+        result.add(path)
+    return result,missing
+def record():
+    assert __debug__ and os.geteuid()
+    images=engines(PAIR)
+    run=read(HERE/'work1/report.json')
+    media=read(HERE/'media2/report.json')
+    ids=[sha(p) for p in images]
+    assert len(set(ids))==2 and sorted(run)==sorted(media)==sorted(ids)
+    assert run[ids[0]]==run[ids[1]]
+    observed=defaultdict(set)
+    counts=Counter()
+    filtered=Counter()
+    hidden=Counter()
+    raw={}
+    sequences={}
+    rejected=[]
+    codec={}
+    workers={'hosted-python':71,'hosted-shell':28,'program':34,
+             'file-video':1,'file-audio':1,'speech-encode':1,'file-legacy':1}
+    expected=dict(workers,rtc=4,sip=4,scanner=1,tls=1,reader=1)
+    paths=set()
+    for name in ['work1','media2','codec1-primary','codec1-fallback','tls1-primary','tls1-fallback']:
+        directory=HERE/name
+        digest=hashlib.sha256()
+        extra=set()
+        table={}
+        if name.startswith('tls'):
+            tls=read(directory/'result.log')
+            assert tls['ready'] and tls['load_attempt']==tls['generation']==1
+            assert not tls['reader_cleanup_pending'] and not tls['reload_pending']
+        if name.startswith('codec'):
+            rows=(directory/'result.log').read_text().splitlines()
+            sizes={k:int(v) for k,v in (row.split() for row in rows)}
+            assert len(sizes)==len(rows)==4 and all(i>0 for i in sizes.values())
+            codec[name.split('-')[1]]=sizes
+        for log in sorted(directory.glob('trace.*')):
+            digest.update(bytes.fromhex(sha(log)))
+            lines=log.read_text().splitlines()
+            table[int(log.suffix[1:])]=executions.events(lines)
+            events=[line for line in lines if line.startswith(('execve(','execveat(')) and line.endswith(' = 0')]
+            if not events:
+                libs,missing=mappings(lines)
+                assert not missing
+                extra.update(libs)
+                continue
+            cmd=events[-1]
+            executable=Path(cmd.split('"')[1])
+            if executable.is_relative_to(PAIR):
+                role,group,prog=executable.relative_to(PAIR).parts
+                assert role in ROLES
+                if prog=='q4t':
+                    kind=re.search(r'"--([a-z-]+)-worker"',cmd)[1]
+                    assert kind in workers and group=='engine'
+                else:
+                    kind={'q4t-live-webrtc':'rtc','q4t-sip-media':'sip','q4t-ingress':'tls'}[prog]
+                if kind=='tls':
+                    assert len(events)==2 and events[0].startswith('execve("/usr/bin/env"')
+                    lines=lines[lines.index(cmd):]
+                else:assert len(events)==1
+            elif executable.name=='gst-plugin-scanner' and str(PAIR) in cmd:
+                kind='scanner'
+                (role,)=[r for r in ROLES if str(PAIR/r/'engine/q4t-live-webrtc') in cmd]
+                scanner=executable.resolve(strict=True)
+                assert scanner.is_relative_to('/usr/lib') and scanner.stat().st_uid==0
+                paths.add(scanner)
+            elif str(executable)=='/proc/self/exe' and '"--tls-reader"' in cmd:
+                assert name.startswith('tls1-')
+                role=name.split('-')[1];kind='reader'
+            else:
+                # Require the full driver and peer sequences in verify below.
+                assert executable.name in {'python3','dpkg-deb','ldconfig','ldconfig.real','tar','gst-plugin-scanner','codec-1'},executable.name
+                continue
+            key=role+'/'+kind
+            counts[key]+=1
+            if kind in workers:
+                nnp=next(i for i,x in enumerate(lines) if x.startswith('prctl(PR_SET_NO_NEW_PRIVS, 1,') and x.endswith('= 0'))
+                gate=next(i for i,x in enumerate(lines) if x.startswith('seccomp(SECCOMP_SET_MODE_FILTER,') and re.search('= [0-9]+',x))
+                assert nnp<gate
+                filtered[key]+=1
+            libs,missing=mappings(lines)
+            assert libs
+            if missing:
+                assert kind=='sip' and len(missing)==1
+                assert any(x.startswith('prctl(PR_SET_DUMPABLE, SUID_DUMP_DISABLE)') and x.endswith('= 0') for x in lines)
+                assert re.match(r'mmap\(0x[0-9a-f]+, 458944, PROT_READ\|PROT_EXEC, .*?, 4, 0\)',missing[0])
+                hidden[key]+=1
+            assert any(p.name=='libpython3.12.so.1.0' for p in libs)==(kind=='hosted-python')
+            if kind=='hosted-python':
+                assert all('libpython' not in x for x in lines[gate:] if x.startswith('mmap('))
+            observed[key].update(libs)
+            paths.update(libs)
+        sequences[name]=executions.verify(name,table)
+        rejected.extend(executions.controls(name,table))
+        executions.check_threads(name,{p.name for p in extra},
+                                 {p.name for p in observed.get('primary/scanner',set())})
+        if name.startswith('codec'):
+            assert {p.name for p in extra}=={'liblocaledata_en.so','libloglo.so','libstocserviceslo.so'}
+            observed[name.split('-')[1]+'/office-threads']=extra
+            paths.update(extra)
+        else:
+            if name=='media2':
+                assert extra<=observed['primary/scanner']
+                assert ICE in extra
+                rtc_threads=sorted(p.name for p in extra)
+        raw[name]=digest.hexdigest()
+    assert counts=={role+'/'+k:v for role in ROLES for k,v in expected.items()}, counts
+    assert filtered=={role+'/'+k:v for role in ROLES for k,v in workers.items()}
+    assert hidden=={role+'/sip':1 for role in ROLES}
+    for kind in [*expected,'office-threads']:
+        assert observed['primary/'+kind]==observed['fallback/'+kind],kind
+    for p in paths:
+        if 'python' in str(p):
+            assert all(key.endswith('/hosted-python') for key,libs in observed.items() if p in libs)
+        assert not re.search('libjvm[.]|libjava[.]|libnode[.]|libv8[.]|libruby|libperl|liblua|libmozjs|libjavascriptcore',p.name,re.I)
+    assert (SYS/'libssl.so.3').resolve() in observed['primary/tls']|observed['primary/reader']
+    assert ICE in observed['primary/scanner']
+    opus=SYS/'libopus.so.0'
+    assert sha(opus)==read(EVIDENCE/'native-sip-audio-20261227/host.json')['system_opus']
+    for p in images:
+        assert str(opus).encode() in (p.parent/'q4t-sip-media').read_bytes()
+    assert len(paths)==len({p.name for p in paths})
+    groups={k.split('/')[1]:sorted(p.name for p in v) for k,v in observed.items() if k.startswith('primary/')}
+    return paths,dict(executions=sequences,rejections=rejected,rtc_peer_and_worker_threads=rtc_threads,counts=dict(expected),filtered=sum(filtered.values()),worker_images=ids,
+        trace_hashes=raw,groups=groups,redacted_mappings=sum(hidden.values()),
+        system_opus=sha(opus),shell=run[ids[0]],media=media,codec=codec,
+        scanner=scanner.name,installed_nice=(SYS/'gstreamer-1.0'/NICE).exists())
+if __name__=='__main__':
+    paths,result=record()
+    output('probes.json',result)
+    output('paths.json',sorted(map(str,paths)))
+    print(len(paths),result['filtered'],result['installed_nice'])

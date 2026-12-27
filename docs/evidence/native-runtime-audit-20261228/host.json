@@ -1,0 +1,68 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "base": "81d9fe4092804c80835c3c8ee41e6466ead7349a",
+  "manifests": {
+    "primary": "f307ba676956428ccf77cd95e2c433341d732084c4d164140f50a562cc137414",
+    "fallback": "3b33dd378f9e95e2c261817a768cac458798f58e559537b68bdaec3cd47531b0"
+  },
+  "roles": {
+    "primary": {
+      "enabled": true,
+      "ready": true,
+      "load_attempt": 1,
+      "generation": 1,
+      "reader_cleanup_pending": false,
+      "reload_pending": false,
+      "error": ""
+    },
+    "fallback": {
+      "enabled": true,
+      "ready": true,
+      "load_attempt": 1,
+      "generation": 1,
+      "reader_cleanup_pending": false,
+      "reload_pending": false,
+      "error": ""
+    }
+  },
+  "registered": {
+    "revision": 796,
+    "desired": "STOPPED",
+    "files": 42,
+    "locks": 5,
+    "unchanged": true
+  },
+  "inputs": {
+    "executions.py": "6026fef25b3f001c8fade2c89e89ea3b4896ec475270831b4e43b03c17ce8ae4",
+    "workers.py": "591159bee9c3ac78f02f4c656298458fa97cf9f6cc55b10dc67689b7187b0338",
+    "collect.py": "4408cee968224162ed8b84366dd996882d25cd0cabb1e9bc3509be44eb724005",
+    "origin.py": "04671f2457702b14fcfb56876a2d0316aca660c74a633bf26c2beea97cc269bc",
+    "media.py": "e0c69c84a8732b1d68e4d60fa25acbc5d89d27d06c0ffd84a74b0af5426ec609",
+    "capture.sh": "91ef184845e7f6a1406a7e5fc25ff0dba5fb2788e62f26cbf0b89c5823e2fb02",
+    "codec.cpp": "4b1c9966a716b102456f802957dbe546f25a8b867f460aa2ad93b3e34b791a6f",
+    "build-codec.sh": "402b13a4bae453c2d5f5cea9e2633c63520c7ed80b14c562c1c77866a7c099b9",
+    "check-codec.sh": "12c0c1c00ef7e1d299b403542ce6f077343e0609ebf2d4beca0c0bdba25fbf7a",
+    "check-tls.sh": "d4e28b2949bf3561d30b5f996ed66e731bb09258eda8234489a5dd3d8ab6f42f"
+  },
+  "test_program": "07d117c2df1360b95cd2d1850c67a3949494b0e741533b7398397c3a2980e8f4",
+  "first_media_fixture_skipped": 4,
+  "accepted_skips": 0,
+  "strace": {
+    "archive": "41a1f7409e46251b6e66db834456cbda1e4f0bf58c52d015a0130630f6ef0a24",
+    "executable": "33b3ea325915f1213dc477d80e0f0b2b09ffeff5e81d98b25a35320fbcbcaf42"
+  },
+  "nice": {
+    "installed": false,
+    "package": "gstreamer1.0-nice:arm64",
+    "candidate": "0.1.21-2build3",
+    "archive": "1e82a7173412ea0ddfb990de76b94066021c2d15e6ff7a41b106a942b06dbbc4",
+    "add": 1,
+    "upgrades": 0,
+    "removals": 0,
+    "simulated": true
+  },
+  "deployment_authorized": false,
+  "managed_accepted": false,
+  "model_starts": 0
+}

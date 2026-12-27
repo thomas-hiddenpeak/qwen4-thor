@@ -522,6 +522,13 @@ SDK 与 Shell 回执及完整监控记录。保持所有输入不变，不从输
 须保存在私有目录。`managed_service_accepted`、`deployment_authorized` 和
 `model_actions` 皆为 `false`。托管验收、自动回退授权与实际设备登记单独执行。
 
+候选的[运行依赖检查](evidence/native-runtime-audit-20261228/README.md)在独立目录使用
+Ubuntu arm64 的 `gstreamer1.0-nice`。托管模型启动时重新构造进程环境。
+启用 WebRTC 时需要在实际托管进程可发现的位置提供核验过的 ICE 插件。
+仅在 SDK 进程设置插件目录不能保证服务可用。当前设备尚未安装该包。
+安装计划可用 `apt-get --simulate --no-install-recommends --no-remove install gstreamer1.0-nice:arm64`
+查看。缺少该插件仍应允许核心聊天独立运行。
+
 #### 原生修复登记和设备部署
 
 这些操作由独立构建的 C++ 管理程序执行。生产命令自行取得包绑定的租约，

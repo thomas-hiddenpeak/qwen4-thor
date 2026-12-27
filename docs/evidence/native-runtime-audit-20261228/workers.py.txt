@@ -1,0 +1,38 @@
+"""Run synthetic CPU cases only on the exact approved private engine files."""
+import json,os,sys,hashlib
+from pathlib import Path
+ROOT=Path.cwd()
+sys.path.insert(0,str(ROOT/'tests/managed_generation'))
+import workspace_contract as workspace
+import shell_contract as shell
+import shell_parity
+def sha(p):
+    with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def read(p):return json.loads(p.read_bytes())
+def engines(pair):
+    expected=read(ROOT/'docs/evidence/native-live-proof-20261228/candidates.json')['receipt']
+    values=[]
+    for role in ('primary','fallback'):
+        base=pair/role
+        assert sha(base/'manifest.json')==expected[role]['manifest_sha256']
+        assert sha(base/'engine/manifest.json')==expected[role]['engine_manifest_sha256']
+        manifest=read(base/'engine/manifest.json')
+        for key in ['q4t','q4t-live-webrtc','q4t-live-sip','q4t-sip-media']:
+            assert sha(base/'engine'/key)==manifest['files'][key]
+        assert not (base/'engine/hosted-shell').exists()
+        values.append(base/'engine/q4t')
+    assert sha(values[0])!=sha(values[1])
+    return values
+if __name__=='__main__':
+    assert __debug__ and os.geteuid()
+    base,out=map(Path,sys.argv[1:])
+    items=engines(base)
+    results={}
+    for k,engine in enumerate(items):
+        other=items[1-k]
+        checks=workspace.test(other,engine)
+        rejections=shell.neg(engine)
+        pressure=shell_parity.pressure(engine)
+        results[sha(engine)]=dict(workspaces=checks,refusals=rejections,pressure=pressure)
+        print(len(checks),len(rejections),len(pressure),flush=True)
+    with out.open('x') as f:json.dump(results,f,indent=2)
