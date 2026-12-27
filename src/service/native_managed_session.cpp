@@ -361,8 +361,20 @@ bool Session::HandleExit() {
   bool done = false;
   int code = 0;
   Check(ReapProcess(child_.pidfd.Get(), &done, &code).ok() && done, kBad);
+  const auto owner = child_.identity;
   child_ = {};
   if (Stopping()) return false;
+  const auto* versions = std::getenv("Q4T_VERSION_RECOVERY");
+  if (versions && std::string_view(versions) == "1" &&
+      (code == -SIGSEGV || code == -SIGILL || code == -SIGABRT)) {
+    // Report the wait result before the ordinary fault transaction. The
+    // Guardian independently checks its own pidfd, generation, prior signals
+    // and safety observations. This report never authorizes a switch.
+    Event("model_exit", Object({{"model_generation", Unsigned(generation_)},
+                                {"pid", Unsigned(owner.pid)},
+                                {"start_ticks", Unsigned(owner.start_ticks)},
+                                {"signal", Unsigned(-code)}}));
+  }
   if (state_ == State::kStarting && code == EX_TEMPFAIL) {
     const auto result =
         Transaction("retired", Ticket(ticket_, "verified", Boolean(true)));

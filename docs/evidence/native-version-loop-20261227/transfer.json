@@ -1,0 +1,159 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 328,
+    "completed_queries": 328
+  },
+  "programs": {
+    "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+    "q4t": "9235ce58dc5f8118031f9af6ab15f9e3b41b82b91fe9944f3df36f869d095566",
+    "q4t-guardian": "97075e95950b38fbbaba96dcf8b30df1bfca301fbd874f20fcef4ea57f74f486",
+    "q4t-ingress": "40f7bb926fec2df8b225713fcee5b200e918d0c367c0ba4a77f974fce32371ac",
+    "q4t-resource-control": "153b2901ffea37831d3160e694915c687e09a0e5a2dfa5b218d8c33357f4b284",
+    "q4t-resource-enter": "5225191873d55e2b4618b1e6887834dfca5a7f9be634967ffbaf1619fbf877ef"
+  },
+  "result": {
+    "model_starts": 0,
+    "cuts": [
+      [
+        "root-version-transfer.json",
+        "before",
+        1
+      ],
+      [
+        "a.bound",
+        "before",
+        1
+      ],
+      [
+        "a.json",
+        "before",
+        1
+      ],
+      [
+        "policy.json",
+        "before",
+        1
+      ],
+      [
+        "b.json",
+        "before",
+        1
+      ],
+      [
+        "service.json",
+        "after",
+        1
+      ],
+      [
+        "root-version-transfer.json",
+        "after",
+        1
+      ],
+      [
+        "policy.json",
+        "before",
+        1
+      ],
+      [
+        "service.json",
+        "before",
+        1
+      ]
+    ],
+    "rejections": [
+      "missing target pin",
+      "unknown target",
+      "wrong predecessor",
+      "different request",
+      "foreign journal stage",
+      "lost checkpoint"
+    ],
+    "transfers": [
+      {
+        "revision": 4,
+        "pending": false,
+        "terminal": true,
+        "spent": true
+      },
+      {
+        "revision": 6,
+        "pending": true,
+        "terminal": false,
+        "spent": true
+      },
+      {
+        "revision": 8,
+        "pending": false,
+        "terminal": true,
+        "spent": true
+      }
+    ]
+  },
+  "checks": {
+    "mode": "checks",
+    "inspections": [
+      "primary",
+      "pending",
+      "confirmed",
+      "exhausted",
+      "resumed exhausted",
+      "checkpoint"
+    ],
+    "rejected": [
+      "missing cycle pin",
+      "different cycle",
+      "publication on live cycle",
+      "root-version-transfer.json",
+      "root-version-transfer.json.new",
+      "version-selection.json.pending",
+      "version-selection.json.new",
+      "cycle.json.new",
+      "policy.pending",
+      "pending head startup",
+      "duplicate pool",
+      "busy version journal",
+      "busy journal startup",
+      "missing permanent binding",
+      "partial registration startup",
+      "foreign state",
+      "different seed",
+      "different primary path",
+      "different retained controller",
+      "different fallback decision",
+      "wrong permit",
+      "selection without completion",
+      "wrong pending cycle",
+      "missing fault",
+      "lost switch",
+      "foreign switch",
+      "unrecognized fault",
+      "wrong confirmed cycle",
+      "lost role advance",
+      "wrong completion",
+      "exhausted startup",
+      "stale terminal",
+      "exhausted after resume",
+      "running resume",
+      "terminal refund",
+      "full refund",
+      "foreign checkpoint",
+      "lost checkpoint",
+      "missing checkpoint startup"
+    ],
+    "journal_released": true,
+    "outcome": {
+      "model_starts": 0,
+      "stopped": true,
+      "repair_available": true
+    }
+  }
+}

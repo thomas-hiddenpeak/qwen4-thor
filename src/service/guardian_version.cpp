@@ -1,6 +1,11 @@
 #include "q4t/service/guardian_version.h"
 
 #include <signal.h>
+#ifdef Q4T_NATIVE_SERVICE
+#include <fcntl.h>
+#include <unistd.h>
+#include "native_managed_session.h"
+#endif
 
 #include <algorithm>
 #include <stdexcept>
@@ -69,18 +74,31 @@ std::vector<std::string> Command(const Json& value) {
 
 VersionRecovery::VersionRecovery(Json config, std::string python,
                                  std::string directory, std::string service_id,
-                                 std::string boot_id, int lease_fd)
+                                 std::string boot_id, int lease_fd,
+                                 int instance_fd)
     : config_(std::move(config)),
       python_(std::move(python)),
       directory_(std::move(directory)),
       service_id_(std::move(service_id)),
       boot_id_(std::move(boot_id)),
-      lease_fd_(lease_fd) {
+      lease_fd_(lease_fd),
+      instance_fd_(instance_fd) {
+#ifdef Q4T_NATIVE_SERVICE
+  Need(w::HasKeys(config_, {"registry", "payloads", "journal", "cuda_probe",
+                            "probe_sha256"}) &&
+           python_.empty() && instance_fd_ >= 3 &&
+           Text(config_, "cuda_probe").starts_with('/') &&
+           Hash(Text(config_, "probe_sha256")) &&
+           Text(config_, "journal") ==
+               Text(*config_.Find("registry"), "cycle_id"),
+       "invalid native version owner");
+#else
   Need(w::HasKeys(config_, {"registry", "payloads", "journal", "cuda_probe"}),
        "invalid version recovery configuration");
   for (const char* name : {"journal", "cuda_probe"})
     Need(Text(config_, name).starts_with('/'),
          "absolute version helper required");
+#endif
   const auto& registry = *config_.Find("registry");
   Need(w::HasKeys(registry,
                   {"format", "cycle_id", "root_manifest_sha256", "payloads",
@@ -141,7 +159,13 @@ void VersionRecovery::StartWorker(int64_t now) {
   operation_.clear();
   const auto result =
       worker_->Start(python_, Text(config_, "journal"), directory_, service_id_,
-                     now, 5 * kSecond, JournalDomain::kVersion);
+                     now, 5 * kSecond, JournalDomain::kVersion, false,
+#ifdef Q4T_NATIVE_SERVICE
+                     true,
+#else
+                     false,
+#endif
+                     instance_fd_);
   if (!result.ok()) error_ = result.message();
 }
 void VersionRecovery::SetState(const Json& value) {
@@ -270,12 +294,19 @@ bool VersionRecovery::NeedsCleanup() const {
   return !fault_.IsNull() || Protected() ||
          (!prepared_.empty() && prepared_ != Target());
 }
-bool VersionRecovery::CanLaunch() const {
+bool VersionRecovery::Prepared() const {
   return !stopping_ && !state_.IsNull() && !Protected() && fault_.IsNull() &&
-         !prepared_.empty() && prepared_ == Target();
+         prepared_ == Target();
+}
+bool VersionRecovery::CanLaunch() const {
+#ifdef Q4T_NATIVE_SERVICE
+  if (!Available()) return false;
+#endif
+  return Prepared();
 }
 bool VersionRecovery::CanServe() const {
-  return CanLaunch() &&
+  // Losing the observer alone cannot revoke a confirmed live payload.
+  return Prepared() &&
          (Target() == "primary" || !state_.Find("completed")->IsNull());
 }
 Json VersionRecovery::Proof(const VersionFacts& facts,
@@ -298,10 +329,16 @@ bool VersionRecovery::Signal(const std::string& role, uint64_t generation,
                              int signal, int64_t now,
                              const VersionFacts& facts) {
   (void)now;
-  if (!CanLaunch() || !worker_ || worker_->State() != JournalState::kReady ||
-      !boot_resumed_ || !operation_.empty() || !facts.running ||
-      facts.termination_requested || !facts.lease_continuous ||
-      !facts.resources_safe || facts.device_failure ||
+#ifndef Q4T_NATIVE_SERVICE
+  if (!worker_ || worker_->State() != JournalState::kReady || !boot_resumed_ ||
+      !operation_.empty())
+    return false;
+#endif
+  // A verified exit may race a worker restart. Keep the evidence while
+  // drained and wait for the durable snapshot before committing a debit.
+  if (!Prepared() || !facts.running || facts.termination_requested ||
+      !facts.lease_continuous || !facts.resources_safe ||
+      facts.device_failure ||
       (signal != SIGILL && signal != SIGABRT && signal != SIGSEGV) ||
       (role != "controller" && role != "model" && role != "gateway") ||
       generation == 0 || Number(facts.generations, role.c_str()) != generation)
@@ -336,6 +373,11 @@ void VersionRecovery::CheckProbe(int64_t now) {
   }
   if (probe_reaped_) {
     probe_passed_ = code == 0 && !probe_killed_ && !stopping_;
+#ifdef Q4T_NATIVE_SERVICE
+    probe_passed_ = probe_passed_ && now - probe_started_ <= 5 * kSecond &&
+                    native::managed::PositiveProbe(probe_output_.Get());
+    probe_output_.Reset();
+#endif
     if (!probe_passed_) error_ = "version device proof unavailable";
   } else if ((stopping_ || now - probe_started_ >= 5 * kSecond) &&
              !probe_killed_) {
@@ -358,8 +400,27 @@ void VersionRecovery::Cleaned(int64_t now, const VersionFacts& facts) {
       probe_killed_ = false;
       probe_ = ChildProcess{};
       probe_started_ = now;
+#ifdef Q4T_NATIVE_SERVICE
+      const native::managed::ProbeImage probe{Text(config_, "cuda_probe"),
+                                              Text(config_, "probe_sha256")};
+      OwnedFd image(open(probe.path.c_str(),
+                         O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW));
+      int pipes[2];
+      if (!native::managed::PinnedProbe(probe, image.Get()) ||
+          pipe2(pipes, O_CLOEXEC | O_NONBLOCK)) {
+        probe_reaped_ = true;
+        error_ = "version probe identity unavailable";
+        return;
+      }
+      probe_output_.Reset(pipes[0]);
+      OwnedFd output(pipes[1]);
+      const auto result =
+          SpawnProcess({"/proc/self/fd/" + std::to_string(image.Get())}, {},
+                       {lease_fd_, image.Get()}, &probe_, false, output.Get());
+#else
       const auto result =
           SpawnProcess({Text(config_, "cuda_probe")}, {}, {lease_fd_}, &probe_);
+#endif
       if (!result.ok()) {
         probe_reaped_ = probe_.identity.pid < 0;
         error_ = "version device probe could not start";
@@ -400,7 +461,7 @@ void VersionRecovery::Confirm(int64_t now, const VersionFacts& facts) {
          now);
 }
 bool VersionRecovery::BindingMatches(const Json& binding) const {
-  if (!CanLaunch()) return false;
+  if (!Prepared()) return false;
   const auto& expected =
       *config_.Find("payloads")->Find(prepared_)->Find("binding");
   for (const char* key : {"binary_sha256", "protocol_sha256"})

@@ -11,6 +11,8 @@
 #include "native_managed_progress.h"
 
 namespace q4t::service::native::managed {
+bool PinnedProbe(const ProbeImage& probe, int fd);
+bool PositiveProbe(int fd);
 struct Launch {
   FaultKeys faults;
   ProbeImage probe;

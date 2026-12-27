@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <iostream>
 
+#include "native_managed_version.h"
 #include "native_outer.h"
 #include "native_recovery.h"
 #include "native_resource.h"
@@ -22,6 +23,17 @@ Json Result(const Decision& d) {
 }
 Json Evaluate(const Json& request) {
   const auto op = Text(request, "op");
+  if (op == "version")
+    return versions::Advance(Member(request, "value"),
+                             Member(request, "request"), Text(request, "boot"));
+  if (op == "version-replay") {
+    const auto path = (std::filesystem::current_path() / "fixture").string();
+    auto root = recovery::StateRoot(path);
+    versions::Journal journal({path, Text(request, "service"), {}, root.Get()},
+                              true);
+    journal.Replay();
+    return journal.Current();
+  }
   if (op.starts_with("outer-")) {
     constexpr auto id = "00000000-0000-0000-0000-000000000001";
     const auto path = (std::filesystem::current_path() / "fixture").string();

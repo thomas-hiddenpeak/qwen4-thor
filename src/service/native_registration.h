@@ -53,6 +53,7 @@ void CheckLink(int dir, const std::string& name, const std::string& target);
 struct Request {
   std::string state, service, package, manifest, model, id;
   std::string root, expected, release, release_hash, rollback;
+  std::string cycle, target_cycle;
   uint64_t revision = 0;
 };
 struct Bundle {
@@ -83,6 +84,7 @@ enum class Kind {
   Usage,
   Outer,
   Selection,
+  Version,
   Deployment,
   Publication
 };
@@ -108,6 +110,7 @@ class Journal {
 
 // Validate the journal at a prepare/finish boundary. Only the stopped
 // operator may examine a non-stable state.
+Json Rebind(const Json& policy, const Json& source, const Json& target);
 void ValidatePhase(const Json& value, const std::string& service,
                    bool publication);
 void CheckInitial(const Authority& owner, const Json& descriptor);

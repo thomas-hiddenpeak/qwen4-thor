@@ -85,6 +85,8 @@ else()
     "${q4t_service_root}/src/service/native_deployment.cpp"
     "${q4t_service_root}/src/service/native_registration_files.cpp"
     "${q4t_service_root}/src/service/native_managed_version.cpp"
+    "${q4t_service_root}/src/service/native_version_policy.cpp"
+    "${q4t_service_root}/src/service/native_version_transfer.cpp"
     "${q4t_service_root}/src/service/native_registration.cpp"
     "${q4t_service_root}/src/service/native_publication.cpp"
     "${q4t_service_root}/src/trace/sha256.cpp")

@@ -36,8 +36,8 @@
 
 ## 接续与本轮选择
 
-* [#1628 版本周期准入](evidence/native-managed-version-20261227/README.md)已在原生启动和续跑前核验主备资格、回退消耗和终止故障。实机只读对齐 rev796 的 18 份登记，隔离实例完成主包 Chat 和停机，39 项拒绝检查通过。[复核](evidence/native-managed-version-20261227/review.json)已拦截容量错配和回退凭据丢失，同版本合法暂存仅续办一次。设备仍为 STOPPED。自动写入切换意图、备包接管和跨根检查点迁移仍待完成。
-* [#1626 原生停机发布](evidence/native-managed-publication-20261227/README.md)已接通独立 v28 安装的初始化、升级、历史回退和中断续办。实机验证保留密钥撤销与用量，旧管理器可读。[评审修复](evidence/native-managed-publication-20261227/review.json)覆盖暂存冲突、历史丢失、旧入口与完成后重试。设备 rev796 仍为 STOPPED，已登记版本周期的检查点迁移、设备关联与新版资格仍待完成。
+* [#1630 版本故障与接管](evidence/native-version-loop-20261227/README.md)已接通核准周期的 C++ 故障记账、一次自动切换、三类角色接管确认与停机跨版本检查点迁移。Thor 隔离验证覆盖网关、模型和控制器，主备均通过 Chat。再次故障进入保护。三次跨版本切换保留已用机会与终止记录。[评审补验](evidence/native-version-loop-20261227/review.json)从真实崩溃后的未封账状态迁出再回退，原账未改，错误周期不再占用发行目录。[合成回归](evidence/native-version-loop-20261227/early.json)覆盖新模型获准前的网关故障及[获准后、用量开始前](evidence/native-version-loop-20261227/loading.json)的控制器故障。正式设备仍为 rev796、STOPPED。新修复周期签发、设备关联、剩余生产依赖及综合发行待推进。
+* [#1628 周期准入](evidence/native-managed-version-20261227/README.md)与 [#1626 停机发布](evidence/native-managed-publication-20261227/README.md)保留原生启动前核验、首次安装与停机发布的证据。原先仅允许主包的限制已由 #1630 在核准主备对上解除。
 * [#1624 独立后台监护](evidence/native-managed-daemon-20261227/README.md)已将 `--daemon` 接入进程模式和独立资源组托管。启动客户端退出或超时保留原服务。实机确认 1 毫秒超时后仍持锁并接流，资源组正常返回就绪。已复现并修正会话切换信号误停，过期续跑保留原意图。未设置开机自启。正式登记仍为 rev796。
 * [#1622 启动失败与退役写锁](evidence/native-managed-dispatch-20261227/README.md)已保留原监护进程处理创建失败和启动后身份核验失败，保留原扣账与冷却。未发送启动许可时拒绝任何代次变动，停机写入中断时保留原请求。Thor 验证写锁占用时进入保护，锁释放后使用第二张票据恢复并完成 Chat。登记与回退包未变。
 * [#1620 空组恢复](evidence/native-managed-reclaim-20261227/README.md)已在独立资源组核验同次开机的原绑定、内核空组和原进程退出，跨开机须核对续期与清理票据。14 组 CPU 历史逐一核验存活角色，隔离续跑按原预算延迟 30.93 秒，真实 Chat 通过。服务组仍有成员时拒绝清账。设备关联、版本切换和综合发行仍待完成。rev796 保持原登记。

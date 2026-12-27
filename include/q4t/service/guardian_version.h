@@ -21,7 +21,8 @@ struct VersionFacts {
 class VersionRecovery {
  public:
   VersionRecovery(io::Json config, std::string python, std::string directory,
-                  std::string service_id, std::string boot_id, int lease_fd);
+                  std::string service_id, std::string boot_id, int lease_fd,
+                  int instance_fd = -1);
   ~VersionRecovery();
   void Tick(int64_t now);
   void Stop(int64_t now);
@@ -49,13 +50,15 @@ class VersionRecovery {
   void SetState(const io::Json& value);
   void Submit(const char* operation, const io::Json& args, int64_t now);
   void CheckProbe(int64_t now);
+  bool Prepared() const;
   std::string Target() const;
   io::Json Proof(const VersionFacts& facts, bool device_usable) const;
 
   io::Json config_, state_, fault_, fault_proof_;
   std::string python_, directory_, service_id_, boot_id_;
   std::vector<std::string> controllers_[2], gateways_[2];
-  int lease_fd_;
+  int lease_fd_, instance_fd_;
+  OwnedFd probe_output_;
   std::unique_ptr<JournalClient> worker_;
   ChildProcess probe_;
   std::string operation_, prepared_, error_;

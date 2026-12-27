@@ -248,7 +248,7 @@ class Store {
         lock_(openat(dir_.Get(), kWriter, kRead)) {
     Check((family.kind != Journal::kPreview || (!writer && !stopped)) &&
               AccessUuid(binding.service_id) &&
-              (!writer || !family.Version()) &&
+              (!writer || !family.Version() || stopped) &&
               (!writer || !family.Installed() || stopped_),
           kInvalid);
     const auto state = Private(root_.Get(), true);
@@ -284,8 +284,8 @@ class Store {
       // A stopped publication may complete only the successor reconstructed
       // from its immutable request, after checking external prerequisites.
       if (stopped_) {
-        Check(writer &&
-                  (family.Installed() || family.kind == Journal::kSelection),
+        Check(writer && (family.Installed() || family.Version() ||
+                         family.kind == Journal::kSelection),
               kInvalid);
         CheckPredecessor();
         return;
@@ -319,7 +319,9 @@ class Store {
     return head_;
   }
   OwnedFd TakePreview() {
-    Check(family_.kind == Journal::kPreview, kInvalid);
+    Check(family_.kind == Journal::kPreview ||
+              (stopped_ && family_.kind == Journal::kSelection),
+          kInvalid);
     return std::move(lock_);
   }
   int Root() const { return root_.Get(); }
@@ -329,8 +331,8 @@ class Store {
     return head_;
   }
   Json Plan(const Json& candidate, const std::string& id) const {
-    Check(stopped_ &&
-              (family_.Installed() || family_.kind == Journal::kSelection),
+    Check(stopped_ && (family_.Installed() || family_.Version() ||
+                       family_.kind == Journal::kSelection),
           kInvalid);
     auto next = Successor(family_, Predecessor(), id, candidate);
     ValidateHead(next);
@@ -349,6 +351,43 @@ class Store {
       CheckName(dir_.Get(), kPending, before);
     }
     return next;
+  }
+  Json Pending() const {
+    Check(stopped_, kInvalid);
+    CheckPredecessor();
+    if (!registration::Exists(dir_.Get(), kPending)) return {};
+    auto next = Read(dir_.Get(), kPending);
+    ValidateHead(next);
+    const auto& receipts = Receipts(next).array;
+    Check(!receipts.empty() &&
+              Canonical(Successor(family_, head_, Text(receipts.back(), "id"),
+                                  PolicyOf(next))) == Canonical(next),
+          kConflict);
+    return next;
+  }
+  // A version event has no caller to reconstruct a torn request after the
+  // worker dies. Expose only fully written, synced staging records.
+  void Stage(const Json& candidate, const std::string& id) {
+    auto next = Plan(candidate, id);
+    if (!registration::Exists(dir_.Get(), kPending)) {
+      const auto bytes = Canonical(next);
+      OwnedFd fd(openat(dir_.Get(), ".", O_TMPFILE | O_RDWR | O_CLOEXEC, 0600));
+      Check(fd.Get() >= 0, kSync);
+      for (size_t off = 0; off < bytes.size();) {
+        auto n = write(fd.Get(), bytes.data() + off, bytes.size() - off);
+        if (n < 0 && errno == EINTR) continue;
+        Check(n > 0, kSync);
+        off += n;
+      }
+      auto path = "/proc/self/fd/" + std::to_string(fd.Get());
+      CheckPredecessor();
+      Check(!fsync(fd.Get()) &&
+                !linkat(AT_FDCWD, path.c_str(), dir_.Get(), kPending,
+                        AT_SYMLINK_FOLLOW) &&
+                !fsync(dir_.Get()),
+            kSync);
+    }
+    Publish(std::move(next));
   }
   void Install(const Json& candidate, const std::string& id) {
     auto next = Plan(candidate, id);
@@ -1087,6 +1126,8 @@ const profiles::Family& FamilyOf(Kind kind) {
       return profiles::kDeployment;
     case Kind::Publication:
       return profiles::kPublication;
+    case Kind::Version:
+      return profiles::kVersion;
     case Kind::Selection:
       return profiles::kProfiles;
   }
@@ -1172,17 +1213,86 @@ namespace q4t::service::native::versions {
 OwnedFd PinProfile(const profiles::Binding& binding) {
   return profiles::Store(binding, false, profiles::kPreview).TakePreview();
 }
+OwnedFd PrepareProfile(const profiles::Binding& primary, const Json& fallback,
+                       const Json& policy, bool apply, uint64_t* revision) {
+  using namespace profiles;
+  const auto& intent = Member(policy, "switch");
+  const bool spent = !intent.IsNull();
+  if (!spent && !apply) return PinProfile(primary);
+  auto binding = primary;
+  auto journal = std::make_unique<Store>(binding, true, kProfiles,
+                                         deployment::Hold::kAll, true);
+  auto current = PolicyOf(journal->Predecessor());
+  const bool migrated =
+      Sha(current, "registry_sha256") == Sha(fallback, "registry_sha256");
+  Check(spent || !migrated, "unexpected fallback capacity");
+  const auto& existing = migrated ? fallback : primary.profiles;
+  CheckBindings(current, existing);
+  const auto pending = journal->Pending();
+  bool replayed = false;
+  if (!pending.IsNull()) {
+    const auto& next = PolicyOf(pending);
+    if (Sha(next, "registry_sha256") == Sha(current, "registry_sha256")) {
+      CheckBindings(next, existing);
+      CheckTransition(current, next);
+      if (apply)
+        journal->Stage(next, Text(Receipts(pending).array.back(), "id"));
+      current = next;
+      replayed = true;
+    }
+  }
+  if (spent && !migrated) {
+    Check(Member(policy, "completed").IsNull(),
+          "completed fallback lost its capacity");
+    const auto id = registration::Transaction(Text(intent, "request_id"),
+                                              "version-profile-migration");
+    auto candidate = registration::Rebind(current, primary.profiles, fallback);
+    // If the old profile writer stopped just before its rename, preview
+    // both transitions and publish the same-registry step first on apply.
+    if (!replayed || apply) journal->Plan(candidate, id);
+    if (apply) journal->Stage(candidate, id);
+  } else {
+    Check(pending.IsNull() || replayed, "unconfirmed profile migration");
+  }
+  if (apply) {
+    const auto& final = PolicyOf(journal->Head());
+    CheckBindings(final, spent ? fallback : primary.profiles);
+    *revision = Integer(final, "revision");
+  }
+  return journal->TakePreview();
+}
+
 class Journal::Impl {
  public:
-  explicit Impl(const profiles::Binding& binding)
-      : pin(binding), store(pin, false, profiles::kVersion) {}
+  Impl(const profiles::Binding& binding, bool writer)
+      : pin(binding),
+        writable(writer),
+        store(pin, writer, profiles::kVersion, deployment::Hold::kAll, writer) {
+  }
   profiles::Binding pin;
+  bool writable;
   profiles::Store store;
 };
-Journal::Journal(const profiles::Binding& binding)
-    : impl_(std::make_unique<Impl>(binding)) {}
+Journal::Journal(const profiles::Binding& binding, bool writer)
+    : impl_(std::make_unique<Impl>(binding, writer)) {}
 Journal::~Journal() = default;
 const Json& Journal::Current() const {
-  return profiles::PolicyOf(impl_->store.Head());
+  return profiles::PolicyOf(impl_->writable ? impl_->store.Predecessor()
+                                            : impl_->store.Head());
+}
+void Journal::Clean() const { impl_->store.Head(); }
+void Journal::Replay() {
+  auto next = impl_->store.Pending();
+  if (!next.IsNull()) {
+    const auto id = Text(profiles::Receipts(next).array.back(), "id");
+    Commit(profiles::PolicyOf(next), id);
+  }
+  impl_->store.Head();
+}
+void Journal::Commit(const Json& candidate, const std::string& id) {
+  Check(impl_->writable, "version writer required");
+  Transition(Current(), candidate, id);
+  impl_->store.Stage(candidate, id);
+  impl_->store.Head();
 }
 }  // namespace q4t::service::native::versions

@@ -262,16 +262,30 @@ Json Client::Live(const Json& reply) const {
   // The supervisor can cache the last Guardian reply. Only the idle
   // path verifies the journal independently under the instance lock.
   if (state == "STOPPED") state = "DRAINING";
-  return Object(
-      {{"state", String(state)},
-       {"owner", String(outer_ ? "outer" : "guardian")},
-       {"owner_pid", Unsigned(identity_.pid)},
-       {"live_control", Boolean(true)},
-       {"business_ready", Boolean(ready)},
-       {"stop_requested", Boolean(stopping)},
-       {"reported_stop_durable", Boolean(Flag(reply, "stop_durable"))},
-       {"stop_durable", Boolean(false)},
-       {"cleanup_confirmed", Boolean(false)}});
+  auto result =
+      Object({{"state", String(state)},
+              {"owner", String(outer_ ? "outer" : "guardian")},
+              {"owner_pid", Unsigned(identity_.pid)},
+              {"live_control", Boolean(true)},
+              {"business_ready", Boolean(ready)},
+              {"stop_requested", Boolean(stopping)},
+              {"reported_stop_durable", Boolean(Flag(reply, "stop_durable"))},
+              {"stop_durable", Boolean(false)},
+              {"cleanup_confirmed", Boolean(false)}});
+  const auto* version = guardian ? guardian->Find("version_recovery") : nullptr;
+  if (version && !version->IsNull()) {
+    const auto& selected = Member(*version, "selected");
+    Check(selected.IsNull() ||
+              (selected.IsString() &&
+               (selected.str == "primary" || selected.str == "fallback")),
+          kChanged);
+    auto summary = Object({{"selected", selected}});
+    for (const auto* key :
+         {"pending", "fallback_consumed", "protected", "state_available"})
+      summary.object.emplace_back(key, Boolean(Flag(*version, key)));
+    result.object.emplace_back("version_recovery", std::move(summary));
+  }
+  return result;
 }
 
 Json Client::Offline(bool stop) const {

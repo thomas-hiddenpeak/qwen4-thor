@@ -406,15 +406,20 @@ in a separate workspace. Use `managed-init` to create stopped state,
 `managed-publish` to select an approved v28 package and `managed-rollback`
 to return to a retained generation. These C++ commands preserve client
 and recovery records. Retry interrupted writes with the same request ID
-and arguments. Installations with registered version cycles, including
-rev796 on the reference device, still require their original manager.
+and arguments. For a stopped transfer between
+registered roots, supply both cycle IDs. The manager restores the target's
+last verified checkpoint, including any spent fallback or terminal fault.
 
 To [inspect a registered version cycle](docs/SERVE_ACCESS.md#源码版版本周期核验),
 run `q4t service verify-versions` with the approved service, state, package,
-manifest and model directory. The source owner requires `--version-cycle-id`
-on registered starts and resumes. It recognizes the qualified rev796 pair
-and will start only the primary while fallback credit is unused. Once a
-switch begins, keep the paired manager for fallback and repair.
+manifest and model directory. Supply `--version-cycle-id` on registered
+starts and resumes. For the qualified rev796 pair, the C++ Guardian can
+switch once after an independently verified fatal signal. It admits traffic
+only after fresh controller, model and gateway generations confirm takeover.
+A second verified version fault blocks further launches in that cycle.
+Core quarantine takes precedence and survives a transfer. The reference
+device still uses its registered manager. Keep it for rollback and for
+registering a new repair cycle.
 
 For a published v28 installation, the source build now provides a C++
 [status and stop client](docs/SERVE_ACCESS.md#原生查询与停止登记服务).

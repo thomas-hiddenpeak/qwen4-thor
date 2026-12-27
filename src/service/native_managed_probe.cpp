@@ -118,6 +118,9 @@ Outcome Run(int image, int lease, const Session::Guard& live) {
 }
 }  // namespace
 
+bool PinnedProbe(const ProbeImage& probe, int fd) { return Pinned(probe, fd); }
+bool PositiveProbe(int fd) { return Receipt(fd, true) == Outcome::kPassed; }
+
 bool Session::Quarantine(const char* reason) {
   const bool cold = state_ == State::kIdle || state_ == State::kTicket;
   Check(cold || (std::string_view(reason) == "device_failure" &&

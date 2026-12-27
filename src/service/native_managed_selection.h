@@ -12,11 +12,18 @@ struct PublishedBinding {
   bool operator==(const PublishedBinding&) const = default;
 };
 
+// A version switch changes the payload while leaving the operator's
+// published control root, service identity and deployment locks untouched.
+struct RootPin {
+  std::string package, manifest, engine;
+};
+
 class PublishedInputs {
  public:
   static PublishedInputs Prepare(
       const Source& source, ProcessIdentity self, uint64_t gateway_generation,
-      std::optional<PublishedBinding> reopen = std::nullopt);
+      std::optional<PublishedBinding> reopen = std::nullopt,
+      std::optional<RootPin> root = std::nullopt);
   PublishedInputs(const PublishedInputs&) = delete;
   PublishedInputs& operator=(const PublishedInputs&) = delete;
 
@@ -44,16 +51,17 @@ class PublishedInputs {
  private:
   friend class LaunchAttempt;
   void VerifySelection(const Json& policy) const;
-  PublishedInputs(Inputs inputs, PublishedBinding binding, std::string package,
-                  std::string manifest)
+  PublishedInputs(Inputs inputs, PublishedBinding binding, RootPin root,
+                  std::string payload)
       : inputs_(std::move(inputs)),
         binding_(std::move(binding)),
-        package_(std::move(package)),
-        manifest_(std::move(manifest)) {}
+        root_(std::move(root)),
+        payload_(std::move(payload)) {}
 
   Inputs inputs_;
   PublishedBinding binding_;
-  std::string package_, manifest_, selection_;
+  RootPin root_;
+  std::string payload_, selection_;
   std::optional<Launch> pending_;
   bool unavailable_ = false;
 };
