@@ -64,10 +64,13 @@ and the pending 24-hour stability run.
 <a id="离线核对客户端"></a>
 ## Verify client packages offline
 
-Client-only applications can use the [independent tools repository](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/118f3886d868c908fee0a5878645a75a1a2d3ec2/README.md#chat-and-responses-clients)
-at `118f3886d`. Its `tools/client_handoff.py` reproduces all three verified
-archives from a shallow checkout. Keep the issuing archive and checkpoint
-for an existing operation.
+Client-only applications can use the [independent tools repository](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/README.md#chat-and-responses-clients)
+at `84f4e842c`. Its `tools/client_handoff.py` reproduces the three archives
+below from a shallow checkout. The tools repository also offers
+[`--release-lookup`](docs/SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包) for new Chat and Responses
+lookups. Supply an approved record separately. The Node lookup client needs
+Python 3 on the client machine. Keep the original package, directory and
+checkpoints for each existing operation.
 
 From a trusted **engine** checkout, use Python 3.11 or later, Git with
 `archive --mtime` support and GNU gzip to build and verify the

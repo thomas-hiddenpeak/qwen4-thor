@@ -21,8 +21,8 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 | 后续可独立安排的场景 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [#1491 其余工具的依赖](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491) | 先按运行入口区分独立工具、依赖引擎的验证程序与旧证据。核实调用方、许可和回退路径后再逐组迁移。保留签发包、原始操作和受控租约。已登记服务不依赖工具仓 | L1，下一组调用关系核对约 30 分钟。明确可独立交付后再按实际影响估时 |
-| A08、Q01 项目查询 | 复用[本次回放](evidence/serve-response-cache-20261228/README.md)与[随包证据](evidence/serve-signed-service-20261224/README.md)。客户端交付改变时检查是否重复写入、重复工具派发、读错项目或漏掉终态。失败回退到原操作与匹配客户端 | 受影响的客户端回放 L1 约 30 分钟。运行时修复另做独占 L2 短验，预留 1 至 2 小时 |
+| [#1491 通用工具日志与项目查询](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491) | `project_query.py` 和 `agent_tools_demo.py` 共用 `tool_recovery.py`，记录目录仍按原检出定位。先验证新任务能在独立目录中按原合同读取资料、中断对账且不自动重发。旧任务留在原检出，租约和发行复核留在引擎仓 | L1，依赖与可移植性核对约 30 分钟，通过后按实际受影响入口回放 |
+| A08、A12 文件分页客户端 | `files_client` 依赖 Chat 传输和 Responses 读取器，Node 另需写入助手。独立交付前用受影响版本查验末页、游标、身份变化及中断。失败保留原客户端与最后确认的游标 | L1，约 30 至 60 分钟，不依赖服务发行 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条路径](evidence/serve-orphan-boundaries-20261222/README.md)已有独立诊断。故障再次出现时保留断言、时间线和任务链接。保留原时限和失败记录 | 出现现场后 L1 约 30 分钟，运行时改动另做 L2 |
 | 用户准备长稳 | Q03。已核验本版脚本及计划，实际开始前[复查](#当前设备的长稳入口)证据盘至少 12 GiB、连续设备窗口及登记身份。不足时保留原计划，先隔离空间压力 | L1 检查约 1 分钟，用户另排连续 24 小时 |
 
@@ -55,9 +55,11 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 [#1667 缓存字段](evidence/serve-response-cache-20261228/README.md)及
 [#1485 标识与风格](evidence/serve-response-echo-20261228/README.md)已进入单轮 `6577bd903d69`、工具续答 `a3163eb3eec0` 和项目标题 `9cda3453edf6`。
-[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/118f3886d868c908fee0a5878645a75a1a2d3ec2/README.zh-CN.md#chat-和-responses-客户端)已复现三套相同摘要的归档。新任务按[应用目录](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取用。rev798 不附带客户端，[登记时的独立包](evidence/native-device-20261228/clients.json)供对应在途任务使用。
+[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/README.zh-CN.md#chat-和-responses-客户端)已复现三套相同摘要的归档。新任务按[应用目录](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取用。rev798 不附带客户端，[登记时的独立包](evidence/native-device-20261228/clients.json)供对应在途任务使用。
 沿用旧包须自行[核实缓存字段](SDK_METHOD_COMPATIBILITY.md#核对-responses-缓存字段)及[原始标识与风格](SDK_METHOD_COMPATIBILITY.md#核对-responses-用户标识与风格)。
-项目回放已核对首次冲突不认领工具，按原键恢复后只读一次。
+A08、Q01 新建两轮发行记录查询另取[十四文件查询包](SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包)。
+[工具仓主线验证](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/11#issuecomment-8133076796)已核对客户端字节与回放。
+[实机业务](evidence/serve-signed-service-20261224/README.md)按原版本记录，未重新启动模型。
 
 保留的 rev796 [逐文件清单](evidence/serve-tool-registration-20261224/registration/client-channels.json)核对两包各 18 个客户端文件。Chat 与 Responses 独立包 `0d81da1c825a` 的 7 份代码与类型文件与随包相同。完整独立包还包括许可文件。工具续答包 `d5beaabde59a` 和项目标题包 `276e1c1e3023` 各有 3 份和 5 份文件需另取，请使用[完整匹配包](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)，不要混装。完整源码中的项目示例按原验证渠道使用。
 

@@ -39,15 +39,15 @@
 
 ## 选择和核验客户端
 
-只取客户端可从[独立工具仓 `118f3886d`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/118f3886d868c908fee0a5878645a75a1a2d3ec2/README.zh-CN.md#chat-和-responses-客户端)操作。
-该检出的命令是 `python3 -IB tools/client_handoff.py`。本引擎仓的命令是
-`python3 -IB tools/ci/client_handoff.py`。两处都支持 `--build`、`--check` 和 `--check-files`，
-选择参数见[应用目录](#核对应用目录)。工具仓的[完整摘要](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/118f3886d868c908fee0a5878645a75a1a2d3ec2/clients.json)
-与本批三个原包逐件相同。工具续答包不含 Chat 辅助模块。涉及已存 Chat 时取单轮包或项目标题包。
+[独立工具仓 `84f4e842c`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/README.zh-CN.md#chat-和-responses-客户端)使用
+`python3 -IB tools/client_handoff.py`。其中[两轮发行记录查询包](#两轮发行记录查询包)仅在工具仓提供，
+用于新建 Chat 和普通或 beta Responses 查询。另三包与引擎仓的 `python3 -IB tools/ci/client_handoff.py`
+逐件相同。两处都支持 `--build`、`--check` 和 `--check-files`，选项见[应用目录](#核对应用目录)。
+[完整摘要](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/clients.json)按包区分。工具续答包不含 Chat 辅助模块。
 变更版本先核对原操作的完整归档摘要，不能拼装或用较旧的包恢复另一版任务。
 
 [单轮包](evidence/serve-response-cache-20261228/README.md)、[续答包](evidence/serve-response-cache-followup-20261228/README.md)和[项目标题包](evidence/serve-response-cache-title-20261228/README.md)
-都包含缓存字段、用户标识与风格核对。请从同一交付中取得完整文件。三套新包的 Python 读取器也已包含
+都包含缓存字段、用户标识与风格核对。请从同一交付中取得完整文件。这三套包的 Python 读取器也已包含
 [国际化域名和邮箱修正](evidence/native-idna-20261224/README.md)。含 Unicode 15.1 扩展 I 汉字的合法标签，
 旧 Python 读取器可能误拒。
 
@@ -211,7 +211,7 @@ Chat 的[首轮流错误接手](evidence/serve-chat-lookup-errors-20261221/READM
 [终态后断流的跨客户端接手](evidence/serve-project-terminal-loss-20261221/README.md)覆盖普通与 beta 的文本和结构化回答。
 校验通过的终态会约束查回结果。只有正文结束并通过业务检查才产生成功凭据。失败投影缺失输出、诊断或含损坏条目时，接手程序返回 `lookup_invalid`，核实后只查原操作。
 
-[发行记录查询的错误处理](APPLICATION_SERVICE.md#发行记录查询的错误处理)适用于完整源码。
+[发行记录查询的错误处理](APPLICATION_SERVICE.md#发行记录查询的错误处理)适用于[查询包](#两轮发行记录查询包)和匹配的完整源码。
 Python 同步和异步入口通过 `release_lookup_error_code(error)` 取分类。
 Node 先核对异常属于示例导出的 `ReleaseLookupError`。即使 HTTP 409 的服务端错误码
 恰好为 `lookup_refused`，也要按原来的冲突处理。HTTP 200 内的错误事件另归为 `lookup_remote`。
@@ -219,7 +219,7 @@ Node 先核对异常属于示例导出的 `ReleaseLookupError`。即使 HTTP 409
 带有其他调用结果或代理消息时，在资料读取前返回 `lookup_invalid`。保留原操作和最后确认的响应 ID，核对后只查原键或原 ID。
 [两轮查询的流错误](evidence/serve-project-stream-lookup-20261221/README.md)覆盖带类型和旧式嵌套两种诊断。
 Python 用示例的分类函数区分合法服务错误与损坏的协议。Node 的本地进程只回传固定分类与提示。
-重开时以操作目录为准，保留同一租户、普通或 beta 选择与回答格式。此能力只随完整源码提供。
+重开时以操作目录为准，保留同一租户、普通或 beta 选择与回答格式。使用配套的查询示例和读取器。
 普通与 beta Responses 的[六版 SDK 对照](evidence/serve-project-error-codes-20261220/README.md)
 还覆盖了进行中响应、首帧中断后按 ID 取回、拒答与错误发行号。
 确认 [Responses 首轮终态](evidence/serve-project-call-decision-20261220/README.md)后，
@@ -230,7 +230,7 @@ Python 用示例的分类函数区分合法服务错误与损坏的协议。Node
 持久化后可跨入口离线接手。服务报错、缺失结束帧和损坏的流均不会写成这一决定。
 [Chat 工具流与认领](evidence/serve-chat-claim-20261222/README.md)在三种入口间接手时也会核对。
 Python 2.8.1、2.33.0、3.42.1、3.55.1 的异步入口及原生同步入口与 Node 6.34.0、7.47.0 分组双向验证。
-回退到 `90218a563` 时，先人工核对原始工具流、认领和回填。独立包未包含项目查询示例。
+回退到 `90218a563` 时，先人工核对原始工具流、认领和回填。旧版独立包未包含项目查询示例。
 
 独立包的恢复入口沿用[六版 SDK 已验证的行为](evidence/serve-recovery-identity-20261220/README.md)，
 交还首次 401，涵盖按键查回、读取、续流、后台取消和存储写入查回。遇到 401 先核对身份和
@@ -238,21 +238,21 @@ Python 2.8.1、2.33.0、3.42.1、3.55.1 的异步入口及原生同步入口与 
 
 rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输文件和类型声明均来自
 `9d895dd79`。使用本页新版能力时，应用应[单独取包](#生成与复核独立包)并保留相对目录，
-无需覆盖已登记服务包。[项目查询和中断对账](#项目工具中断后逐项对账)使用同版本项目源码，
-八文件独立包不含查询示例、对账助手或本地资料。
+无需覆盖已登记服务包。[通用工具中断对账](#项目工具中断后逐项对账)仍用原项目源码。
+八文件包不含发行记录查询示例、对账助手或本地资料。
 
 同步和异步 Python、Node 的项目查询沿用[事件末尾校验](evidence/serve-project-event-tail-20261220/README.md)。
 Chat 新建 [v5 目录](evidence/serve-chat-answer-ledger-20261222/README.md)，可继续读取 v4 的两种历史。
-在回答历史已落盘、最终凭据缺失时，用同一版完整源码、原身份和原键查回。v5 还核对用量、服务档位和审核。
+在回答历史已落盘、最终凭据缺失时，用原查询客户端、原身份和原键查回。v5 还核对用量、服务档位和审核。
 冲突时同步入口抛出 `UnresolvedRead`，跨进程交接报告 `lookup_unresolved`。保留原件核对，勿重新执行工具。
 只改 `metadata` 可以接续。已有最终凭据时只做本地复核。
 
 Responses 自动查询新建 [v6 目录](evidence/serve-project-structured-20261222/README.md)。
 普通与 beta 在终态后断线时，按原 ID 查回还要核对首份终态的用户标识、服务档位、采样、缓存、工具和格式。
 冲突返回 `lookup_invalid`，保留目录，核实后再恢复。旧记录仍按原版本核对，[v5](evidence/serve-project-restore-ledger-20261222/README.md)
-已检查账目和诊断。回退时保留能处理 Responses v6、Chat v5 和早期 Chat 历史的完整源码。
+已检查账目和诊断。回退时保留能处理 Responses v6、Chat v5 和早期 Chat 历史的原查询客户端。
 普通与 beta 的[首轮轮询记录](evidence/serve-project-call-pin-20261222/README.md)在认领后仍约束恢复和离线答案。
-退到 `b017878c4` 时由应用核对已有轮询记录与认领的响应 ID、原操作摘要。独立客户端包不含这项示例。
+退到 `b017878c4` 时由应用核对已有轮询记录与认领的响应 ID、原操作摘要。当时的独立客户端包不含这项示例。
 [回答查回](evidence/serve-project-answer-pin-20261222/README.md)也区分未写入的 ID 文件和文件内的显式 `null`。
 后者在同步、异步 Python 与 Node 中均按 `lookup_invalid` 停止。请用原任务对账。
 普通和 beta 的离线发行号凭据保留整数类型。Python 手动入口与自动接手共享[第二轮请求核对](evidence/serve-project-followup-20261222/README.md)。
@@ -262,11 +262,11 @@ Chat 工具流、普通和 beta Responses 回答流缺少完整末帧时，恢�
 下方 rev794 的跨客户端业务记录来自当时的源码。新目录另在 Thor 上用六版 SDK 和本地录制验证。
 
 同步 Python 的 [Chat 发行记录查询](evidence/serve-chat-release-schema-20261220/README.md)
-使用 `ChatClient` 和完整源码中的 `ChatReleaseLookup`。可选 `structured=True` 只约束回答轮。
+使用 `ChatClient` 和同版 `ChatReleaseLookup`。可选 `structured=True` 只约束回答轮。
 已存普通任务保留默认值。丢失回答后按原键和原格式查回，见[使用说明](APPLICATION_SERVICE.md#客户端与恢复边界)。
 
 同一目录支持 [Chat 跨客户端交接](evidence/serve-chat-project-async-20261220/README.md)。
-使用同一提交的完整源码、固定密钥和直接连接的 `/v1` 入口，SDK 组织与项目留空。
+使用同一套查询客户端、固定密钥和直接连接的 `/v1` 入口，SDK 组织与项目留空。
 异步 Python 和 Node 都需要本地 Python 进程。下表为 rev794 私有主包更换 TLS 入口前后的实际交接。
 
 | Chat 回答 | 工具流首帧后中断 | 查回工具、读原件，提交回答后丢失正文 | 换入口后按原键查回答 | 在原目录离线复核 |
@@ -279,17 +279,17 @@ Chat 工具流、普通和 beta Responses 回答流缺少完整末帧时，恢�
 
 Chat 也可以[只核对本地凭据](APPLICATION_SERVICE.md#只核对项目查询凭据)，不补写旧任务历史。
 已核对同步 ChatClient、四版异步 Python 和两版 Node 的[210 组对照](evidence/serve-chat-offline-20261223/README.md)。
-仍需更新完整源码。回退旧版时，空值调用可能改写历史，保留原目录和配套读取器。
+旧任务按原版本核实能力。回退旧版时，空值调用可能改写历史，保留原目录和配套读取器。
 
 同步 Python 的[两轮项目查询](evidence/serve-project-lookup-client-20261219/README.md)用同版源码中的
 `ResponsesReleaseLookup` 和读取器。四版 SDK 已核对 307、308、默认查询参数与中断后的原 ID 查询。
-现版示例配合[同一提交的独立包](#生成与复核独立包)中的读取器。
+[查询包](#两轮发行记录查询包)已配套提供两者。
 交接已有任务时保留原版本。旧凭据需按原始回包另查工具身份、输入和输出约束。
 历史搭配 `259d2e7fea06` 仅用于当时的示例。混用 rev794 内置或缺少拒答、工具声明检查的读取器会在创建任务前停止。
 
 普通和 beta 的[项目查询身份核对](evidence/serve-project-scope-20261222/README.md)覆盖 Python 同步、异步和 Node。
-使用同版完整源码，创建或继续业务时传 `capabilities`。检测到密钥、项目或组织变化时停止交付。
-用原身份重开，已确认的事件与工具结果保留。独立包只提供读取器，更新它不能单独更新查询示例。
+使用同版查询客户端，创建或继续业务时传 `capabilities`。检测到密钥、项目或组织变化时停止交付。
+用原身份重开，已确认的事件与工具结果保留。只更新八文件包无法更新查询示例。
 
 [只查本地成功凭据](evidence/serve-project-offline-20261222/README.md)时，Python 使用 `resume()` 或
 `resume_async()`，Node 使用 `resume({})`。新版显式传空值也只读。若应用原先靠空值恢复已知 ID，
@@ -304,7 +304,7 @@ Chat 也可以[只核对本地凭据](APPLICATION_SERVICE.md#只核对项目查�
 
 [跨客户端接手查询](evidence/serve-project-async-20261220/README.md)沿用同一私有目录与两轮原键。
 异步 Python 用 `start_async` 和 `resume_async`。Node 用 `start` 和 `resume`，通过本地 Python 3
-子进程执行核验、目录写入和资料访问。[用法和依赖](APPLICATION_SERVICE.md#客户端与恢复边界)随完整源码提供。
+子进程执行核验、目录写入和资料访问。详见[用法和依赖](APPLICATION_SERVICE.md#客户端与恢复边界)。
 
 | rev794 实测 | 创建后丢失回执 | 按键取回、读资料、回答流中断 | 更换 TLS 入口后 GET | 本地重开 |
 |---|---|---|---|---|
@@ -3104,16 +3104,48 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 | 接续旧版随包客户端 | [rev796 两包的文件清单](evidence/serve-tool-registration-20261224/registration/packages.json)均覆盖 `0d81da1c825a` 的七个代码及类型文件。工具续答和项目标题另取完整独立包。旧版 rev794 对应 `4a8a30dfd0f3`。 |
 | 接手续答任务 | 旧账本继续使用与创建时匹配的工具源码及已审版本组合。先按[持久任务迁移说明](../tools/project_tasks/README.md#双包切换前检查)核对。独立包不会改写旧任务。 |
 
+### 两轮发行记录查询包
+
+从[工具仓的固定版本](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/README.zh-CN.md#恢复两轮发行记录查询)为新任务取包。
+在该仓根目录设置 `archive` 为待验文件，`app` 为新建的空私有目录。若自行构建，使用第一条命令输出的 `archive` 路径。
+
+```sh
+python3 -IB tools/client_handoff.py --release-lookup --build
+python3 -IB tools/client_handoff.py --release-lookup --check "$archive" &&
+  tar -xzf "$archive" -C "$app" &&
+  python3 -IB tools/client_handoff.py --release-lookup --check-files "$app"
+```
+
+两次检查应给出 `files=14`，归档 SHA-256 为
+`e1407c7955b2b36f8bffdec5a11cb12a6d25d0f03297d3e72ff749b7691f7057`。
+`--check-files` 只核对列出的客户端文件。客户机使用 Linux 和 Python 3.11 或更新版本。
+Node 入口也通过本机 Python 子进程核对收据。应用按需提供 SDK，服务端无需安装此包。
+
+* 在解包根目录另备核准的公开文件 `docs/evidence/<name>/issued.json`。
+  `<name>` 须匹配 `[A-Za-z0-9_-]+`。使用可信交接中 64 位小写十六进制的文件摘要。
+  例如[本次回执](evidence/native-device-20261228/issued.json)的文件摘要为
+  `2e2bb27ee6e8e1767879f99d907e9097ab174c18b106a1c463a5ab9654f5665a`。
+  按原路径保留字节与换行，预期引用第 4 至 6 行，版本为 798。登记文件与当前运行状态须分别核对。
+* 参照[示例与恢复边界](APPLICATION_SERVICE.md#客户端与恢复边界)选择 Chat 或 Responses。
+  在解包目录的私有 `.q4t-work/` 或 `build/` 下为新任务指定尚未创建的目录。
+  已有任务保留原客户端、原绝对路径、原用户、原记录与完整操作目录。禁止换包搬迁或重发不确定的写入。
+  结果不明时按[查询错误](APPLICATION_SERVICE.md#发行记录查询的错误处理)对账。
+* 这个包不含通用任务管理、项目标题、单独的写入助手或 `tool_recovery.py`。
+  原引擎检出与查询包各自保留配套实现。工具仓从所选检出的 HEAD 核验，
+  还原时取回原工具仓提交和完整归档。下文 `--source-commit` 仅用于引擎仓的三套旧有入口。
+
 ### 核对应用目录
 
-先在含交付记录的可信 Git 检出中确定版本。下表只列当前登记。旧任务应查原签发时的记录，保留原件和原目录。
+先在含交付记录的可信 Git 检出中确定版本。下表按取包仓库列出已验版本。旧任务应查原签发时的记录，保留原件和原目录。
 
 | 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
 |---|---|---|---|
 | `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-response-cache-20261228/README.md) | [八文件摘要](evidence/serve-response-cache-20261228/readback.json) |
 | `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-response-cache-followup-20261228/README.md) | [十文件摘要和源码](evidence/serve-response-cache-followup-20261228/readback.json) |
 | `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-response-cache-title-20261228/README.md) | [十六文件摘要和源码](evidence/serve-response-cache-title-20261228/readback.json) |
+| `q4t-release-lookup.tar.gz` | 两轮发行记录查询，工具仓 `--release-lookup` | [十四文件包](#两轮发行记录查询包) | [工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/clients.json) |
 
+查询包使用上节的工具仓命令。以下命令用于前三套包。
 收到归档时先用对应的 `--check` 验包。解压到新目录或改用完整源码后，在执行示例或续读前再核对实际文件。
 从可信仓库运行下列命令之一，路径换成包含 `LICENSE` 和 `tools/` 的应用根目录。核对当前工作区时填 `.`。
 
