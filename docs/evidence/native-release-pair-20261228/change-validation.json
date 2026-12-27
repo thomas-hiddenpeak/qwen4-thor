@@ -1,9 +1,9 @@
 {
   "level": 2,
   "inputs": {
-    "src/service/native_image_pack.cpp": "ea4de17323f727c6d12cbb56a343c46404f38835cacdd26d428a8fd656f850ae",
-    "tests/managed_generation/release_pair.py": "a7fd309262db86ae1f37f91e4b89c5b71868238cd8f18edb03cfc5c532857055",
-    "tools/serve_audit/inventory.json": "f24b7793ac07c1708c5329d2be7a3e0a008d98e3010ee8b6225c51726ca8f76f",
+    "src/service/native_image_pack.cpp": "fcac54eda718dbca06f166db81a8491cfb3ba7833046b360fade617d155b879a",
+    "tests/managed_generation/release_pair.py": "dfcb243a81332c3c09bde6d1c437e0b0a65e5c2feaf1a004bb53a6397082b0f8",
+    "tools/serve_audit/inventory.json": "457bcf9a177110869f39445406a0da796119166f334e693d2d3fdec17652d322",
     "cmake/native-control/CMakeLists.txt": "fd043c9e1a1ca52f42e42822d00681fc51b23030bae54cb911f58006ee0cdf81",
     "src/service/native_registration_files.cpp": "adb77e3afbfa1988bc1c0c31063ab3749ad3112d00bb2caea0db6a84bfbb8d0f",
     "src/service/native_profiles.cpp": "350f6d65761a43924e497ed3c3d86bcc2fe3f4d32117e33ee8b93c0c605931e2",
@@ -24,7 +24,7 @@
     "docs/evidence/native-release-pair-20261228/business.json": "84ef23d9509dd58f3d6a34c1fe449ab3bcdf7c7ee9386d3cb7c67b644c3f3802",
     "docs/evidence/native-release-pair-20261228/delta.py": "4262b185d896a80454e0810ee1ba5f90e0fc1a450b89fbf23bd148551a3a03ff",
     "docs/evidence/native-release-pair-20261228/direct.json": "edcc05dc57674eed5947128a430c1ad58cb36e807f7823ef8ecd36ff640b43bb",
-    "docs/evidence/native-release-pair-20261228/host.json": "2b13bc4dfebab4fe398fd8cc8ff827b140ac9f265af1809de95094f6629c9633",
+    "docs/evidence/native-release-pair-20261228/host.json": "f51d55c5b5555b3dd1240cf8850cfeba9653b3d2967df6c10b7d96a8042cc9b3",
     "docs/evidence/native-release-pair-20261228/source.json": "708c6505470432b03514ac103bf917b3768f1a92d1b530dad374d8dc91d33c0e",
     "docs/evidence/native-release-pair-20261228/verify.py": "89c1253375265f3d3793d130fe3cb18b3e51c2c2f59c3ac21a00bc2e52c42f23"
   },

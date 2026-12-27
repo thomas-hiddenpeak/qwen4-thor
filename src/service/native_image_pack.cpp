@@ -249,6 +249,8 @@ class PairMember {
     bin_stat_ = Stat(bin_.Get());
     engine_stat_ = Stat(engine_.Get());
     Check((root_stat_.st_mode & 07777) == 0700 &&
+              (bin_stat_.st_mode & 07777) == 0700 &&
+              (engine_stat_.st_mode & 07777) == 0700 &&
               Names(root_.Get(), 3) ==
                   std::set<std::string>{"images.json", "bin", "engine"},
           kMismatch);

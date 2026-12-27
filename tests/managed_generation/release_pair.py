@@ -189,7 +189,8 @@ if __name__ == "__main__":
             (b, Path(y).absolute()),
             Path(tmp),
         )
-    dest.write_text(json.dumps(result, indent=2) + "\n")
+    with dest.open("x") as receipt:
+        receipt.write(json.dumps(result, indent=2) + "\n")
     print(
         "PASS two verified roles and reverse order,",
         len(result["rejected"]),
