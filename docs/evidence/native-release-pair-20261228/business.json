@@ -1,0 +1,954 @@
+{
+  "stage": "INCOMPLETE",
+  "deployment_authorized": false,
+  "initial": {
+    "lease": {
+      "status": "COMMAND_FAILED",
+      "child_returncode": 1,
+      "lease_inherited_by_child": true,
+      "compute_backend": "nvml",
+      "performance_acceptance": false,
+      "nvml": {
+        "status": "OK",
+        "worker_reaped": true,
+        "queries": 37,
+        "completed_queries": 37
+      },
+      "released": true
+    },
+    "driver_sha256": "1e6845edca08d5a09b38d6ac569e1c331d4fd55f4e5c648d7b92fa756521a4a7",
+    "reason": "rev796 metadata assertion",
+    "observed": {
+      "role": "primary",
+      "profile": "light",
+      "status": "INCOMPLETE",
+      "starts": 1,
+      "model_exit": 0,
+      "ports_free": true,
+      "registered_unchanged": true,
+      "quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 79945722112,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      }
+    }
+  },
+  "combined": {
+    "lease": {
+      "status": "COMMAND_FAILED",
+      "child_returncode": 1,
+      "lease_inherited_by_child": true,
+      "compute_backend": "nvml",
+      "performance_acceptance": false,
+      "nvml": {
+        "status": "OK",
+        "worker_reaped": true,
+        "queries": 210,
+        "completed_queries": 210
+      },
+      "released": true
+    },
+    "driver_sha256": "dd35704e7980497645f05e55eefea1af15dba6718c12731fea3cdc141c57b330",
+    "verifier_sha256": "b54fd956d2681d1f3eda0c0d7d0b885fabe82ed0e2732addf29a50e7ae46252b",
+    "delta_sha256": "4262b185d896a80454e0810ee1ba5f90e0fc1a450b89fbf23bd148551a3a03ff",
+    "protected_files": 20,
+    "light": {
+      "primary": {
+        "role": "primary",
+        "profile": "light",
+        "status": "PASS",
+        "starts": 1,
+        "model_exit": 0,
+        "ports_free": true,
+        "registered_unchanged": true,
+        "quota": {
+          "event": "server_destroyed",
+          "enabled": true,
+          "limit_bytes": 118728574156,
+          "charged_bytes": 0,
+          "live_bytes": 0,
+          "pending_bytes": 0,
+          "unknown_bytes": 0,
+          "peak_bytes": 80111800704,
+          "entries": 0,
+          "poisoned": false,
+          "byte_rejections": 0,
+          "entry_rejections": 0,
+          "stream_rejections": 0,
+          "contract_failures": 0,
+          "backend_failures": 0,
+          "scope": "process_requested_cuda_bytes",
+          "physical_ram_limit": false
+        },
+        "http_calls": 5,
+        "model_requests": 2,
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 112086532404,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 114234016052,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 119038803968
+        },
+        "engine": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+        "protocol": "d7b932e895b0d7f56f800ec0477ebadcb1c29ed8dcf6626d39d7aa09ad70bbb0",
+        "ingress": "2ee6e62bf48b07b385d54a3a7a12357723d0df63e7a06e788a57ccb27f0f5112",
+        "customer_sha256": "5f13b0e836a1670835a9398093cf51126e5de93cc17e4c7d33e017f08612a332",
+        "wire_sha256": "1e44136de8b4e18a34cda1624cee616f10aa635feec7ebb52f6ac36ac2d26d2e",
+        "capabilities": "95a60ab94cbed8aa01afd7ec9e88b2dfc5def58afafa423983f13ad57d16b53b",
+        "configuration": "77fb08e16c42046c11c25197fa7a48bda30d76a7c10232592eb250dd1766045f",
+        "normalized_arguments": "327f4119feb0335bd688697dc7790907a1d8a7a4e5388ab66ac992e5e7f3837f",
+        "sdk": {
+          "official_python": "2.8.1",
+          "stored_matches": true,
+          "foreign_status": 404,
+          "requests": 4,
+          "model_requests": 2
+        }
+      },
+      "fallback": {
+        "role": "fallback",
+        "profile": "light",
+        "status": "PASS",
+        "starts": 1,
+        "model_exit": 0,
+        "ports_free": true,
+        "registered_unchanged": true,
+        "quota": {
+          "event": "server_destroyed",
+          "enabled": true,
+          "limit_bytes": 118728574156,
+          "charged_bytes": 0,
+          "live_bytes": 0,
+          "pending_bytes": 0,
+          "unknown_bytes": 0,
+          "peak_bytes": 80111800704,
+          "entries": 0,
+          "poisoned": false,
+          "byte_rejections": 0,
+          "entry_rejections": 0,
+          "stream_rejections": 0,
+          "contract_failures": 0,
+          "backend_failures": 0,
+          "scope": "process_requested_cuda_bytes",
+          "physical_ram_limit": false
+        },
+        "http_calls": 5,
+        "model_requests": 2,
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 112086532404,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 114234016052,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 118288875520
+        },
+        "engine": "5f22dfff17ab80ee1be73f19554ed0686e36da74f12466195cb1480423d5b4b7",
+        "protocol": "a883e97752590cc6b2847bbd4be6db46bc9ab02b96529dc947e3f14849eb011e",
+        "ingress": "2ee6e62bf48b07b385d54a3a7a12357723d0df63e7a06e788a57ccb27f0f5112",
+        "customer_sha256": "3c788106e0744f6493691ea958dd7712d03b8e88b3fa858e3aab3efa05a31106",
+        "wire_sha256": "7232ce9bd85a5a5f01952685db6c6a5c7442bf49980b370b172c12c7b3cb35f4",
+        "capabilities": "11dc5a92cc0bc81157ded3138a382e0087e07821b5c301b86ab25f50a5ee9585",
+        "configuration": "adb42c47b5239cabc2782297da596cd96a6a4cce8d69e9f4087a7e5967047eab",
+        "normalized_arguments": "327f4119feb0335bd688697dc7790907a1d8a7a4e5388ab66ac992e5e7f3837f",
+        "sdk": {
+          "official_python": "2.33.0",
+          "stored_matches": true,
+          "foreign_status": 404,
+          "requests": 4,
+          "model_requests": 2
+        }
+      }
+    },
+    "primary": {
+      "required_bytes": 120783008684,
+      "driver_reserve_bytes": 536870912,
+      "wait_seconds": 120,
+      "starts": 0
+    },
+    "samples": [
+      {
+        "role": "primary",
+        "cap": "light",
+        "threshold": 114770886964,
+        "available": 119288205312
+      },
+      {
+        "role": "primary",
+        "cap": "light",
+        "threshold": 114770886964,
+        "available": 119334653952
+      },
+      {
+        "role": "primary",
+        "cap": "light",
+        "threshold": 114770886964,
+        "available": 119361400832
+      },
+      {
+        "role": "primary",
+        "cap": "light",
+        "threshold": 114770886964,
+        "available": 119403057152
+      },
+      {
+        "role": "fallback",
+        "cap": "light",
+        "threshold": 114770886964,
+        "available": 118313431040
+      },
+      {
+        "role": "fallback",
+        "cap": "light",
+        "threshold": 114770886964,
+        "available": 118373777408
+      },
+      {
+        "role": "fallback",
+        "cap": "light",
+        "threshold": 114770886964,
+        "available": 118425788416
+      },
+      {
+        "role": "fallback",
+        "cap": "light",
+        "threshold": 114770886964,
+        "available": 118489223168
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119106641920
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119184715776
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119218802688
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119262908416
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119297355776
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119330836480
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119396290560
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119436574720
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119477370880
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119524552704
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119578361856
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119623852032
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119660855296
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119704633344
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119746596864
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119776317440
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119806930944
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119819444224
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119849476096
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119872655360
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119904337920
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119932047360
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119946866688
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119993040896
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120004788224
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120030339072
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120064266240
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120088383488
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120105279488
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120119050240
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120150491136
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120174133248
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120174608384
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120192860160
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120203235328
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120214839296
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120218206208
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120235388928
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120238727168
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120267010048
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120295927808
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120304185344
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120311930880
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120311963648
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120311189504
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120327704576
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120190070784
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120029569024
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120284233728
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120297025536
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120341954560
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120350212096
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120366411776
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120377737216
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120362520576
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120379166720
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120380014592
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120374312960
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120383676416
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120383938560
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120394162176
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120411140096
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120427089920
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120442806272
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120438808576
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120443179008
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120450924544
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120450674688
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120364605440
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120407851008
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120363663360
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120412205056
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120192577536
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120240410624
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120085987328
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119913734144
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119873798144
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119738380288
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119652929536
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120370380800
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120132669440
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119992168448
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119841275904
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120277639168
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120139735040
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119998377984
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119879983104
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119684087808
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119734960128
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119789289472
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119717023744
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119516078080
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119549210624
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119877828608
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119883460608
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120151314432
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120014876672
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120029958144
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119766851584
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119800885248
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119797506048
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119526227968
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119484493824
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119577718784
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119351001088
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119340961792
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119409844224
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119402684416
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119516053504
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119477035008
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119472902144
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119386755072
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119710175232
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119763116032
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119820513280
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119871430656
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119910211584
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119951777792
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 119969943552
+      },
+      {
+        "role": "primary",
+        "cap": "primary",
+        "threshold": 121319879596,
+        "available": 120003739648
+      }
+    ]
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "roles": {
+    "primary": {
+      "base": "c0e67f2dca592ad802d5e3a72c0172e8f3b9db6f",
+      "parent": "c9077343d07fe46a7b0defa6d4e09c9adda58c48",
+      "source": "f09a55ad7a1d81d142dda46dd93e27476b859235",
+      "tree_sha256": "4bcb7b53d2721f66b5a63b5120c4f9e78f0ccb7a7051fd16b2bc6b9cd0da2813",
+      "files": 6273,
+      "bundle_sha256": "bccd0495994e7339c1cc0dac2265cb96b03bceefd7a5bb61250f414fef60f8a1",
+      "incremental_sha256": "6d4b0077c7cddbdfecf944fc5f52647a48e5e50a63e794a1750f7a5afe21a0e4",
+      "options": {
+        "LEGACY_SERVICE": "OFF",
+        "LEGACY_SHELL": "OFF",
+        "NATIVE_TLS": "ON",
+        "XGRAMMAR": "ON"
+      }
+    },
+    "fallback": {
+      "base": "c0e67f2dca592ad802d5e3a72c0172e8f3b9db6f",
+      "parent": "5572ebfa5399cc6ae753967d34418de07154098c",
+      "source": "b006a0f3ab6fbf23bfe7869326010b514825a141",
+      "tree_sha256": "4c7463598160bbba046347b8933ec72651dc61f05faef1fae5a109fac4ffe8dd",
+      "files": 6273,
+      "bundle_sha256": "85f00d994189e5698d45e218c4282ad300ca0f846b0148fef6d2d4fff60784f2",
+      "incremental_sha256": "f76d5ebda0af5c652f748306c5f680b8c4d67b9eec1a0a3362332d98ebd5067e",
+      "options": {
+        "LEGACY_SERVICE": "OFF",
+        "LEGACY_SHELL": "OFF",
+        "NATIVE_TLS": "ON",
+        "XGRAMMAR": "ON"
+      }
+    }
+  },
+  "inactive_legacy_shell": {
+    "cmake/workspace_shell.h.in": {
+      "mode": "100644",
+      "sha256": "be52f20bd1028f395dbcc98ee6f422b4cb6dcfa468efed10c2e2ab9c18f7b3fa"
+    },
+    "src/server/contracts/shell_workspace.sha256": {
+      "mode": "100644",
+      "sha256": "b15645525712b46057b6f27788cc0f9e97be66b3872c666a1d031ca5190751c2"
+    },
+    "src/server/native_shell.cpp": {
+      "mode": "100644",
+      "sha256": "6a9242d3b8e5b727cf7f440ec269092bd85d994732d43ac4b428d523c7b80559"
+    },
+    "src/server/workspace_shell.js": {
+      "mode": "100644",
+      "sha256": "29f7b916835993768d231a8b10473829528c2207115b857a3b9dc9201a68d7be"
+    }
+  },
+  "plan": {
+    "mode": "independent",
+    "source_count": 1215,
+    "fallback_source_count": 1215,
+    "retained_fallback_inputs": {
+      "src/server/eval_model_grading.cpp": "dbe73df8961e707c1eb9532c9f7c05c65f528209d0675f5bd568bb724f9819c6",
+      "src/server/eval_model_grading.h": "76dd86e77adb0f649e8718e845e508abda7a9907c95768285f943acfe836ee35",
+      "src/server/eval_runs.cpp": "fedb4ad353c817122c8511110fd32893ebb63d94c91661228df01d92eb574d37"
+    },
+    "bindings": {
+      "previous": {
+        "primary": {
+          "model": "qwen3.8-flash-next",
+          "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+          "protocol_sha256": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff"
+        },
+        "fallback": {
+          "model": "qwen3.8-flash-next",
+          "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+          "protocol_sha256": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141"
+        }
+      },
+      "candidate": {
+        "primary": {
+          "model": "qwen3.8-flash-next",
+          "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+          "protocol_sha256": "d7b932e895b0d7f56f800ec0477ebadcb1c29ed8dcf6626d39d7aa09ad70bbb0"
+        },
+        "fallback": {
+          "model": "qwen3.8-flash-next",
+          "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+          "protocol_sha256": "a883e97752590cc6b2847bbd4be6db46bc9ab02b96529dc947e3f14849eb011e"
+        }
+      }
+    },
+    "transitions": [
+      {
+        "source": "previous/primary",
+        "target": "candidate/primary",
+        "status": "needs_review",
+        "reason": "protocol_unsupported"
+      },
+      {
+        "source": "previous/primary",
+        "target": "candidate/fallback",
+        "status": "needs_review",
+        "reason": "protocol_unsupported"
+      },
+      {
+        "source": "previous/fallback",
+        "target": "candidate/primary",
+        "status": "needs_review",
+        "reason": "protocol_unsupported"
+      },
+      {
+        "source": "previous/fallback",
+        "target": "candidate/fallback",
+        "status": "needs_review",
+        "reason": "protocol_unsupported"
+      },
+      {
+        "source": "candidate/primary",
+        "target": "candidate/fallback",
+        "status": "needs_review",
+        "reason": "protocol_unsupported"
+      },
+      {
+        "source": "candidate/fallback",
+        "target": "candidate/primary",
+        "status": "needs_review",
+        "reason": "protocol_unsupported"
+      }
+    ],
+    "needs_review": 6
+  }
+}
