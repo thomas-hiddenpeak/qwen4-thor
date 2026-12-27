@@ -36,7 +36,7 @@
 
 ## 接续与本轮选择
 
-* [#1642 引擎验收目录](evidence/native-engine-kit-20261227/README.md)补齐 WebRTC 开发头文件后，四个程序已通过 C++ 封装与原清单读取。三个通话程序均未通过完整直接链接检查，保留 rev796，未签发新主备资格。
+* [#1642 引擎验收目录](evidence/native-engine-kit-20261227/README.md)补齐 WebRTC 开发头文件后，四个程序已通过 C++ 封装与原清单读取。直接检查同一目录的三个通话程序均未通过，保留 rev796，未签发新主备资格。
 * [#1640 SIP 信令](evidence/native-sip-20261227/README.md)已移除源码构建对 Sofia-SIP 的依赖，3 项评审回归修复后通过 44 项隔离验证。干净检出的中继测试可独立构建。安装目录只有信令和电话媒体两项。WebRTC 缺失，系统 TLS、GStreamer 等依赖仍在，保留 rev796。
 * [#1638 FLAC 输出](evidence/native-flac-20261227/README.md)两个语音编码入口已去掉系统 FLAC 插件。15 组逐样本核对和实机音频、SSE、Chat 通过。输入解码和其他媒体依赖仍在。登记未变。
 * [#1636 独立托管包](evidence/native-control-kit-20261227/README.md)七个程序已完成封包、核验和隔离接管。封包前排除旧包和在用登记目录。管理入口不再编入引擎和脚本运行时。网关 TLS、引擎及媒体等生产依赖仍需处理，正式登记未变。

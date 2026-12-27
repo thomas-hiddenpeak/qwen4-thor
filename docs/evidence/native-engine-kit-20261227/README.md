@@ -44,3 +44,13 @@ direct link check alone would still leave static code, dynamic loading,
 subprocesses, external services and the new pair's business and recovery
 qualification to verify. Check the recorded boundary with
 `python3 -IB docs/evidence/native-engine-kit-20261227/verify.py`.
+
+Following independent review, the receipt matches both exact engine fields
+in the earlier business record. Run the same direct ELF check on each
+staged path with `cmake -DBINARY=FILE -DREADELF=/usr/bin/readelf
+-DPROFILE=ROLE -P cmake/NativeLinkAudit.cmake`. Use `engine` for q4t and
+`live` for the other three programs. Verify the kit immediately before and
+after those checks. The same four digests and three dependency failures
+were observed. An isolated CMake fixture removed one requirement at a time.
+Each of the five omissions rejected assembly, strict checks and component
+export. The first fixture command omitted Ninja from PATH and was corrected.

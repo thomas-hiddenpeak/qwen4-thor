@@ -17,8 +17,15 @@ assert selection["profile"] == "q4t-live-workers-v1"
 assert set(selection["files"]) == {"q4t-live-sip", "q4t-live-webrtc", "q4t-sip-media"}
 assert selection["files"]["q4t-live-sip"] == json.loads(
     (here.parent / "native-sip-20261227/host.json").read_bytes())["signal_sha256"]
-assert selection["engine_sha256"] in (
-    here.parent / "native-flac-20261227/business.json").read_text()
+previous = json.loads((here.parent / "native-flac-20261227/business.json").read_bytes())
+assert previous["status"] == "COMPLETED" and previous["child_returncode"] == 0
+assert selection["engine_sha256"] == previous["programs"]["q4t"] == previous["result"]["engine"]
+assert row["gate_images"] == {"q4t": selection["engine_sha256"], **selection["files"]}
+assert set(row["missing_inputs"]) == {
+    "q4t_live_sip", "q4t_sip_media", "q4t_live_webrtc",
+    "Q4T_ENABLE_NATIVE_TLS", "Q4T_ENABLE_XGRAMMAR"}
+for rejected in row["missing_inputs"].values():
+    assert rejected == ["q4t_engine_pack", "q4t_strict_engine_links", "q4t-engine-inputs"]
 raw = json.dumps(selection, sort_keys=True, separators=(",", ":")) + "\n"
 assert hashlib.sha256(raw.encode()).hexdigest() == engine["manifest"]
 assert row["candidate"] == dict(manifest_sha256=engine["manifest"], model_actions=False,

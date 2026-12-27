@@ -21,12 +21,13 @@
     "tools/serve_service/package.py": "34ca63729dc9f347d7153acebc628cddddd9bda60523331a8165721442a678e9",
     "tests/managed_generation/control_kit.py": "fd8c1d129137cfcea222e3ba5b1bb6b0c3186d41a7dfe907b69e114a049bc890",
     "docs/evidence/native-sip-20261227/host.json": "7272954e21a350834564c2fce5f892d7b6cf2da5b6a4773d748c51ff7c2381da",
-    "docs/evidence/native-flac-20261227/business.json": "2ea75349cacf035a6d1c98c6fdffbe4d0906be404f104550a0c461922274f968"
+    "docs/evidence/native-flac-20261227/business.json": "2ea75349cacf035a6d1c98c6fdffbe4d0906be404f104550a0c461922274f968",
+    "docs/evidence/native-control-kit-20261227/host.json": "12bd2752caba795ce057c3fecff4c17bc2abfba663c66c4f1137f14653f260e3"
   },
   "artifacts": {
-    "docs/evidence/native-engine-kit-20261227/README.md": "a3c9e4cba7904dee4759cab31cc69d0baab835dc324c30a115c7493a4dc1878f",
-    "docs/evidence/native-engine-kit-20261227/host.json": "775e7cfc28210f35855166447a7cbf7ee20d2a08572e7f3ff826054a1116dadf",
-    "docs/evidence/native-engine-kit-20261227/verify.py": "687f46531b4e9312dcc07e1c96a643e7cb5f8cc8b2e253e18a83ebbf3fc39d84"
+    "docs/evidence/native-engine-kit-20261227/README.md": "bc5a6e85f8432d414199597b421dee29da552626d509b41d9be54096adb28d75",
+    "docs/evidence/native-engine-kit-20261227/host.json": "62d7a1880e3139d7b6220d1332c208eb4300d31919f7423aa045edc4751c4704",
+    "docs/evidence/native-engine-kit-20261227/verify.py": "2a586a00827c1e0179856241dd246ce15c23a8f2a12546887ed436016319c635"
   },
   "verify": "docs/evidence/native-engine-kit-20261227/verify.py",
   "device": {
