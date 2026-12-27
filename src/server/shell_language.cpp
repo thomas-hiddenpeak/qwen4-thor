@@ -613,6 +613,9 @@ class Interpreter {
   Output Evaluate(const Node& node, View input, bool publish, size_t depth);
   Action& action_;
   State& state_;
+  // Each substitution, pipeline stage and subshell owns a new interpreter.
+  // It can never transfer control to a loop in its caller.
+  size_t active_loops_ = 0;
   int substitution_status_ = 0;
   std::string sub_errors_;
   // Definitions point into this command's immutable parsed tree.
@@ -753,7 +756,8 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
     }
     throw Terminate{code & 255};
   } else if (args[0] == "break" || args[0] == "continue") {
-    throw Jump{args[0] == "break"};
+    // The virtual shell treats a transfer outside a loop as a no-op.
+    if (active_loops_) throw Jump{args[0] == "break"};
   } else if (args[0] == "set") {
     for (size_t i = 1; i < args.size(); ++i) {
       if (args[i] == "pipefail")
@@ -946,19 +950,23 @@ Output Interpreter::Evaluate(const Node& node, View input, bool publish,
         Require(size <= (4 << 20) && fields.size() <= kEntries);
       }
     }
+    ++active_loops_;
+    ScopeExit leave_loop([&] { --active_loops_; });
     for (size_t i = 0;; ++i) {
-      if (node.kind == Kind::kFor) {
-        if (i == fields.size()) break;
-        state_.vars[std::string(node.words[0])] = fields[i];
-      } else {
-        auto cond = child(children[0]);
-        int last = result.code;
-        result.Merge(cond);
-        result.code = last;
-        if ((cond.code == 0) != (node.words[0] == "while")) break;
-      }
-      Require(i < 256);
       try {
+        if (node.kind == Kind::kFor) {
+          if (i == fields.size()) break;
+          state_.vars[std::string(node.words[0])] = fields[i];
+        } else {
+          // A continue in the condition also consumes the loop budget.
+          Require(i <= 256);
+          auto cond = child(children[0]);
+          int last = result.code;
+          result.Merge(cond);
+          result.code = last;
+          if ((cond.code == 0) != (node.words[0] == "while")) break;
+        }
+        Require(i < 256);
         result.Merge(child(children.back()));
       } catch (Jump& jump) {
         result = std::move(jump.previous);

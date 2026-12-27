@@ -48,12 +48,18 @@ The next review found lost output across loop transfers and ignored earlier
 expressions in sed and grep. A further 26 comparisons check both modes.
 The pinned virtual sed accepts `-i.bak` but creates no backup. The candidate
 matches this behavior. Do not rely on a suffix to preserve the input.
-The revised set has 135 matching full results across all 23 offline commands,
-shell constructs, file changes, timeouts and resource reads. Three differences
-are checked explicitly. The help heading identifies q4t. When a redirected
-function prints and exits, the reference exposes the text on stdout and leaves
-an empty file. In both modes the candidate keeps the text in the requested file
-and stdout empty. Another 21 inputs verify rejection and cancellation.
+The next scope check caught a transfer from a command substitution into its
+caller. Each interpreter now tracks its own loops. A transfer outside a loop
+is a no-op, including in a child of an active parent loop. Repeated transfers
+in a loop condition still consume the iteration budget.
+
+The revised set has 153 matching full results across all 23 offline commands,
+shell constructs, file changes, timeouts and resource reads. Eleven differences
+are checked explicitly. The help heading identifies q4t. In both output modes
+the candidate keeps redirected function output in the file on exit. It also
+keeps captured text and pipeline input private on break or continue, even
+when the caller is in a loop. The reference exposes that text on stdout in
+these ten checks. Another 22 inputs verify rejection and cancellation.
 This sample does not establish
 equivalence for all builtin commands, option combinations, regular expressions
 or resource accounting. In particular, the current candidate has a smaller
@@ -65,16 +71,18 @@ Packaging initially rejected a group-writable staging parent. A fresh export
 under an owner-only directory passed with the same guard. The first GPU run
 [stopped on a lease conflict](interrupted.json) with the concurrently scheduled
 CPU host test. No GPU context was reported for that test. The [isolated rerun](first-business.json)
-on the same engine, the [first revision](second-business.json) and the
+on the same engine, the [first](second-business.json) and
+[second revisions](third-business.json) and the
 [final candidate](business.json) each used one model start and completed
-19 shell-related HTTP exchanges and Chat. The final run produced the single
-byte `X` through a redirected loop with an early break and two successive
-in-place substitutions. A duplicate append would leave a second byte.
+19 shell-related HTTP exchanges and Chat. The final run kept a child break
+inside a command substitution. A redirected loop with its own early break
+and two successive in-place substitutions produced the single byte `X`.
+A leaked value or duplicate append would leave extra bytes.
 Direct execution, programmatic dispatch, retrieval and
 resume, forged result denial, tenant isolation, cancellation and exactly one
 write were checked. A test-only gateway token authenticated loopback requests.
 The native gateway, client SDKs, provider services, performance and upgrade
-were outside this L2 check. All four runs exited and released their leases.
+were outside this L2 check. All five runs exited and released their leases.
 
 ## Reproduction
 

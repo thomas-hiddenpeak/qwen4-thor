@@ -162,7 +162,7 @@ def business(port, gateway, dest):
     # Appending twice cannot produce the accepted one-byte file. The X only
     # appears when both expressions see the redirected loop output.
     command = (
-        "for i in a b; do printf A; break; done >> count.txt; "
+        "for i in a b; do v=$(printf hidden; break); printf A; break; done >> count.txt; "
         "sed -i -e s/A/B/ -e s/B/X/ count.txt; cat report.txt"
     )
     rows, times = live(
@@ -352,6 +352,7 @@ def business(port, gateway, dest):
         continued_without_repeat=True,
         single_write="X",
         loop_and_edits=True,
+        scoped_substitution=True,
         automatic="AUTO",
         direct="AUTOWORK",
         cancelled_prefix=len(prefix),

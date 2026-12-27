@@ -93,8 +93,12 @@ assert (
     }
     <= passed[1]
 )
-assert case["changed"] == ["help", "final/private_redirect", "stream/private_redirect"]
-assert len(case["same"]) == len(set(case["same"])) == 135
+assert case["changed"] == ["help"] + [
+    mode + "/private_" + item
+    for mode in ("final", "stream")
+    for item in ("sub_break", "sub_continue", "pipe_break", "pipe_continue", "redirect")
+]
+assert len(case["same"]) == len(set(case["same"])) == 153
 for mode in ("stream", "final"):
     assert {
         mode + "/" + item
@@ -103,7 +107,8 @@ for mode in ("stream", "final"):
             "sed_ro grep_substring grep_unknown bad_option mixed mixed_utf8 mixed_timeout "
             "break_output continue_output exit_prior exit_branch break_nested break_branch "
             "sed_suffix sed_multi_edit sed_multi sed_multi_print grep_multi "
-            "grep_multi_number continue_channels"
+            "grep_multi_number continue_channels sub_no_loop sub_capture subshell_break "
+            "subshell_continue no_loop_break no_loop_continue subshell_tail sub_tail sub_silent"
         ).split()
     } <= set(case["same"])
 assert set(host["first_pass_differences"]) <= set(case["same"] + case["changed"])
@@ -124,8 +129,9 @@ assert {
     "heredoc",
     "function",
 } <= set(case["same"])
-assert len(case["rejected"]) == len(set(case["rejected"])) == 21
+assert len(case["rejected"]) == len(set(case["rejected"])) == 22
 assert {
+    "condition_limit",
     "cancel_stream",
     "cancel_terminal",
     "noncanonical",
@@ -142,12 +148,13 @@ assert interrupted["conflict"] == "q4t_host_tests" and not interrupted["gpu_cont
 assert "workflow" not in initial
 prior = check_lease(read("first-business.json"), "COMPLETED")
 second = check_lease(read("second-business.json"), "COMPLETED")
+third = check_lease(read("third-business.json"), "COMPLETED")
 assert prior["engine"] == initial["engine"]
 result = check_lease(read("business.json"), "COMPLETED")
 assert result["engine"] == case["candidate"]
-assert len({r["engine"] for r in (prior, second, result)}) == 3
+assert len({r["engine"] for r in (prior, second, third, result)}) == 4
 flow = result["workflow"]
-assert flow["loop_and_edits"]
+assert flow["loop_and_edits"] and flow["scoped_substitution"]
 assert flow["exact_nonce"] and flow["frames"] > 0 and flow["stored_replayed"]
 assert flow["cancelled"] == "cancelled" and flow["cancelled_prefix"] > 0
 assert (

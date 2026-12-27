@@ -214,6 +214,19 @@ def cases():
     for streaming in [False, True]:
         tag = "stream" if streaming else "final"
         for key, script in {
+            "sub_no_loop": "v=$(printf hidden;break);printf end",
+            "sub_capture": 'v=$(printf hidden;continue);echo "$v:$?"',
+            "private_sub_break": 'for i in a b;do v=$(printf hidden;break);printf "$i";done',
+            "private_sub_continue": 'for i in a b;do v=$(printf hidden;continue);printf "$i";done',
+            "subshell_break": 'for i in a b;do (printf P;break);printf "$i";done',
+            "subshell_continue": 'for i in a b;do (printf Q;continue);printf "$i";done',
+            "private_pipe_break": 'for i in a b;do { printf hidden;break; }|wc -c; printf "$i";done',
+            "private_pipe_continue": 'for i in a b;do { printf hidden;continue; }|wc -c; printf "$i";done',
+            "no_loop_break": "printf A;break;echo end",
+            "no_loop_continue": "printf B;continue;echo end",
+            "subshell_tail": "printf left; (printf P;break;echo more);echo $?",
+            "sub_tail": 'v=$(printf hidden;break;echo X);echo "$v:$?"',
+            "sub_silent": "v=$(printf hidden;continue;echo X);printf hello",
             "break_output": "for i in a; do printf X; break; done >report",
             "continue_output": 'for i in a b; do printf "$i";continue; echo lost;done >report',
             "exit_prior": 'for i in a b; do printf "$i";[ "$i" = b ] && exit 3; done >report',
@@ -261,6 +274,7 @@ def digest(path):
 def neg(exe):
     rejected = []
     for name, req in {
+        "condition_limit": request("while continue; do echo never; done"),
         "empty": request(),
         "too_many": request(*(["true"] * 65)),
         "too_long": request("x" * 65537),
@@ -313,8 +327,25 @@ if __name__ == "__main__":
     assert not (new.parent / "hosted-shell").exists()
     same = []
     diff = []
+    changed = []
     for name, req in cases():
         a, b = run(old, req), run(new, req)
+        if "/private_sub_" in name or "/private_pipe_" in name:
+            # The reference lets child loop control escape to the outer loop.
+            # Neither captured data nor pipeline input belongs in public frames.
+            assert a["rc"] == b["rc"] == 0
+            assert a["frames"][-1]["stdout"] == "hidden" * (
+                1 if name.endswith("_break") else 2
+            )
+            expected = "ab" if "/private_sub_" in name else "6\na6\nb"
+            row = dict(stdout=expected, stderr="")
+            frames = [dict(index=0, **row)] if req["stream"] else []
+            assert b["frames"] == frames + [
+                dict(**row, outcome=dict(type="exit", exit_code=0))
+            ]
+            assert b["result"] == dict(files=[])
+            changed.append(name)
+            continue
         if a == b and a["rc"] == 0:
             same.append(name)
             if name.endswith(("/exit_prior", "/break_output", "/continue_output")):
@@ -340,6 +371,7 @@ if __name__ == "__main__":
                     a["result"] == {"files": []} and a["frames"][-1]["stdout"] == "next"
                 )
             continue
+        changed.append(name)
         if name.endswith("/private_redirect"):
             # The old engine exposes redirected output when a function exits.
             # Require the intended file content and no stdout in either mode.
@@ -366,7 +398,7 @@ if __name__ == "__main__":
                 asset=digest(asset),
                 candidate=digest(new),
                 same=same,
-                changed=["help", "final/private_redirect", "stream/private_redirect"],
+                changed=changed,
                 rejected=denied,
             ),
             indent=2,
@@ -376,7 +408,9 @@ if __name__ == "__main__":
     print(
         "PASS",
         len(same),
-        "equal, help identity and two private redirects,",
+        "equal,",
+        len(changed),
+        "checked differences,",
         len(denied),
         "rejections",
     )
