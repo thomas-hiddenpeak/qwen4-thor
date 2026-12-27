@@ -62,6 +62,8 @@ assert device['arch'] == 'aarch64' and 'Thor' in device['model']
 assert device['status']['state'] == device['status']['desired'] == 'STOPPED'
 assert device['status']['cleanup_confirmed'] and device['status']['stop_durable']
 assert device['status']['owner'] == 'none' and not device['status']['business_ready']
+assert device['status']['protected'] is False and device['status']['quarantined'] is False
+assert device['receipts']['status-before.json'] == device['receipts']['status-after.json']
 assert not device['status']['reconciliation_required'] and not device['status']['live_control']
 s = device['selection']
 assert s['selected'] == s['launch_payload'] == 'primary'
@@ -79,6 +81,10 @@ assert reg['archive_items'] == 3 and reg['archived_paths'] >= 3
 assert reg['prior_two_generations'] and reg['previous_checkpoint'] and reg['old_bundles_unchanged']
 assert not reg['model_actions']
 valid(actual['generation_sha256'], *device['receipts'].values())
+for name, field in [('installed-approval', 'approval'), ('cycle-proof', 'cycle'),
+                    ('postflight', 'registration')]:
+    raw = json.dumps(device[field], ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+    assert sha256((raw + '\n').encode()).hexdigest() == device['receipts'][name + '.json']
 assert {'deploy.json', 'selection-before.json', 'selection-after.json', 'protected.json',
         'inventory.json', 'status-after.json', 'archive.json'} <= device['receipts'].keys()
 assert reg['archived_paths'] == 10 and reg['read_only'] and reg['inventory_unchanged']
@@ -160,6 +166,41 @@ for i in range(1, 44):
         steps[i]['name'] == 'Diagnose document worker failure' and steps[i]['conclusion'] == 'skipped')
 assert steps[10]['name'] == 'Build with warnings as errors'
 assert steps[11]['name'] == 'Run all public host contracts'
+ledger = read(here.parents[1] / 'serve-master-goals-v2.json')
+queue = ledger['execution_queue']
+history = queue['integrated_group_history']
+group, = [item for item in history if item['revision'] == pub['publication_revision']]
+assert group['revision_before'] == previous['publication']['publication_revision']
+assert group['previous_receipt'] == issued['predecessor']
+assert group['receipt'] == group['last_issued'] == 'evidence/' + here.name + '/issued.json'
+assert group['delivery'] == 'evidence/' + here.name + '/host.json'
+qualification = group['qualification']
+assert qualification['phase'] == issued['source_phase']
+assert qualification['manager'] == read(prior / 'binding.json')['base']
+assert qualification['runtime_by_role'] == {role['role']: role['source'] for role in pair['roles']}
+assert qualification['manifests'] == {key: pub[key] for key in ('primary', 'fallback')}
+assert qualification['approval_sha256'] == pair['proposal']
+assert qualification['pair_sha256'] == pair['pair']
+if queue['registered_baseline'] == group['revision']:
+    assert queue['last_issued_group'] == history[-1] == group
+    assert queue['current_group']['last_issued'] == queue['registration'] == group['receipt']
+    tasks = {row['id']: row for row in ledger['tasks']}
+    for task, field in [('R07', 'current_cold_preflight'), ('Q03', 'current_day_handoff'),
+                        ('Q03', 'current_native_day_handoff')]:
+        assert tasks[task][field]['revision'] == group['revision']
+        current = tasks[task][field]
+        if field == 'current_native_day_handoff' and 'package' in current:
+            assert current['package']['manifest_sha256'] == pub['primary']
+            assert current['plan_sha256'] == tasks[task]['current_day_handoff']['plan_sha256']
+        else:
+            assert current['receipt'] == group['receipt']
+        retained = tasks[task]['retained_rev796_' + field.removeprefix('current_')]
+        assert retained['revision'] == group['revision_before']
+        if field == 'current_native_day_handoff':
+            assert retained['package']['manifest_sha256'] == previous['publication']['primary']
+        else:
+            assert retained['receipt'] == group['previous_receipt']
+        assert retained['plan_sha256'] == previous['cold' if task == 'R07' else 'day']['plan_sha256']
 assert issued['client_channels_sha256'] == digest(here / 'clients.json')
 clients = read(here / 'clients.json')
 assert clients['commit'] == pair['observations']

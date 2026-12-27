@@ -33,7 +33,7 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 | 尚需推进 | 验收级别与影响范围 | 真实依赖与预计时间 |
 |---|---|---|
 | 私有供应商项目资料 | L2，本租户只读、拒绝、分页和记录内容。仅影响该供应商接入 | [固定 HTTPS](evidence/serve-private-record-preflight-20261215/README.md)、[双租户](evidence/serve-private-tenant-reads-20261215/README.md)和[私有 MCP 目录与资源](evidence/serve-mcp-private-read-20261215/README.md)已在本机核对。真实接入需获准地址、TLS 信任、账号及稳定记录，MCP 另需经审核的目录。准备后约半个工作日。[公开路径](evidence/serve-public-project-provider-20261213/README.md) |
-| R07 · NVML 不可用时冷启动 | L2，仅影响此冷启动保证。按用户决定继续暂缓 | 需维护窗口和独立设备独占证据。窗口开放后约半天，单次上限 10 分钟、1 次模型启动、1 次 CUDA 探测、3 条 Chat。[当前交接](SERVE_COLD_START_2026-11-12.md) |
+| R07 · NVML 不可用时冷启动 | L2，仅影响此冷启动保证。按用户决定继续暂缓 | 需先生成并核验本版计划，再安排维护窗口和独立设备独占证据。窗口开放后约半天，单次上限 10 分钟、1 次模型启动、1 次 CUDA 探测、3 条 Chat。[当前交接](SERVE_COLD_START_2026-11-12.md) |
 | R08 · 整服务物理内存硬上限 | L2，需同时证明越额拒绝、健康业务连续和压力解除后恢复 | [独立启动的可信控制进程](evidence/serve-mps-lease-admission-20261215/README.md)及[观察后退出与补位](evidence/serve-mps-reclaim-20261215/README.md)已验。仍需可强制覆盖绕开该工具的导入、服务器和驱动分配的机制。每个新候选约半天筛查，总工期待覆盖范围明确。[现有反例](SERVE_PHYSICAL_RAM_DECISION_2026-11-05.md) |
 | R09 · 实际宿主重启与服务接管 | L2，核对持久意图、启动入口和业务恢复。仅影响此接管组合 | 需部署方选定入口和重启窗口。单一入口预留半天核对持久意图、重启与接管。[可选定时器撤下已验](evidence/serve-host-trigger-removal-20261213/README.md) |
 | 12 个媒体生成或内容来源方法及其下游 | L2，按真实后端验证结果、SDK、Batch、事件与恢复。仅影响相关客户端 | 用户暂未提供生成模型、来源服务或授权账号，资源就绪后分组估时。[逐项清单](evidence/serve-tool-registration-20261224/issued.json) |

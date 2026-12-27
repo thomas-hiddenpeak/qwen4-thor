@@ -1,7 +1,7 @@
 {
   "level": 2,
   "inputs": {
-    "docs/serve-master-goals-v2.json": "012ba72e783fc24fe98e3ee0c7df44b5009c67ae5cf06d8b95abdadea76642a9",
+    "docs/serve-master-goals-v2.json": "ab6004310822553b56785093dbef1d5e87295f1cc24b6d9dd178e1b17eba7c65",
     "src/service/native_approval.cpp": "20966d235475bd316f6ba7e8637b8804a9e75405752e1db8132428e9753b6d81",
     "src/service/native_managed_version.cpp": "0f4f7245bf46b0e1e318163d90fb4b8ba36bceeaafc59c2a9fa7874a5f7c8c07",
     "src/service/native_deployment_capacity.cpp": "cfc8552c4f574919cb6b36f98ff13ab8c780d17198cca03a5defefb93136aeb5",
@@ -49,7 +49,7 @@
     "docs/evidence/native-device-20261228/initial.json": "2a112c158b6beeeef682027520bedb51e39b3420973b52437e7ecd9978b60b07",
     "docs/evidence/native-device-20261228/issued.json": "2e2bb27ee6e8e1767879f99d907e9097ab174c18b106a1c463a5ab9654f5665a",
     "docs/evidence/native-device-20261228/phase.json": "715aa5e573cd0360bd10095df02eb727778f3cb731e2bc8f15b5578a559d3932",
-    "docs/evidence/native-device-20261228/verify.py": "7fd1af976cc09b34dc2d7d6c20991cf143bfd46578d9d828f3b34b208dbabff0"
+    "docs/evidence/native-device-20261228/verify.py": "f844a604c1094c58dfd9cf81b2d47f8e32c9e3b46a43d97365696b3947b159f0"
   },
   "verify": "docs/evidence/native-device-20261228/verify.py",
   "device": {

@@ -2,7 +2,13 @@
 
 ## 当前设备与维护入口
 
-按用户决定，rev796 的冷启动计划只做了准备与只读核验。未安装整机过滤规则，未变更宿主服务。待维护窗口另行安排，届时先核对 R07 的 `current_cold_preflight` 与在机身份。上限为 10 分钟、1 次模型启动、1 次 CUDA 探测、3 条 Chat。 [交接记录](evidence/serve-tool-registration-20261224/issued.json) · [准备时的检查记录](evidence/serve-signed-service-20261224/README.md)
+[rev798](evidence/native-device-20261228/README.md) 已停机登记，R07 继续暂缓。
+本版没有已核验的冷启动计划。后续需要重新核对 v29 管理程序、服务身份、主备包、
+设备独占条件和撤销步骤，获得维护窗口后才能执行。不得对本版套用旧计划或进行整机过滤。
+
+### rev796 历史交接
+
+按用户决定，rev796 的冷启动计划只做了准备与只读核验。未安装整机过滤规则，未变更宿主服务。原始交接保留在 R07 的 `retained_rev796_cold_preflight`，仅适用于相符的旧安装。上限为 10 分钟、1 次模型启动、1 次 CUDA 探测、3 条 Chat。 [交接记录](evidence/serve-tool-registration-20261224/issued.json) · [准备时的检查记录](evidence/serve-signed-service-20261224/README.md)
 
 持有共享 GPU 租约后，rev796 两包与源码版设备域和服务启动入口还会检查同名的
 `.recovery-required` 标记。遇到 `gpu_recovery_required` 或

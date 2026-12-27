@@ -339,7 +339,7 @@ v3、v4 还需匹配启动快照、可变标记、修订号与策略内容摘要
 ```
 
 成功时核对 `cycle_id`、版本日志 `revision` 和包选择。这个修订号独立于核心、
-外层和发布修订。已核准 rev796 主备包的两个方向，分别校验自动回退许可、
+外层和发布修订。rev798 使用本批核准的主备对，保留的 rev796 仍使用原主备对。按所属周期校验自动回退许可、
 容量资格和原业务验收。没有登记周期的独立安装不使用本命令。
 
 | 核验结果 | 处理 |
@@ -349,8 +349,8 @@ v3、v4 还需匹配启动快照、可变标记、修订号与策略内容摘要
 | `selected=fallback` 且未受保护 | 备包已接管，后续仍用原控制根和周期标识启动备包。 |
 | `fallback_consumed=false` | 核对主包容量归属，启动主包。 |
 
-启动或续跑时在下方命令追加 `--version-cycle-id "$cycle_id"`，周期 UUID 取自
-核准的交接记录。前台、后台和独立资源组入口使用同一约束。每次仍要核对服务身份、
+下方启动和续跑示例已带 `--version-cycle-id "$cycle_id"`。将核准记录中的周期 UUID
+与本次 `verify-versions` 的 `cycle_id` 核对一致后再使用。前台、后台和独立资源组入口使用同一约束。每次仍要核对服务身份、
 主备包、容量历史、回退凭据和启动预算。没有登记周期时不传此参数。遇到周期变化、
 文件缺失或资格失败时保留现场。不能去掉参数重试。
 
@@ -682,8 +682,9 @@ rev796 保留原主备的固定摘要。原生 v29 另需管理员核准。签�
 
 已完成发布的 v28 和 v29 安装可使用相应的 `q4t` 查询和停止。使用服务所属账户，
 从核验过的交接记录取得以下四个值。包和服务目录都使用规范绝对路径。
-保持已登记的主备程序、数据和旧版依赖原样，使用独立构建目录的命令。
-这些命令不启动模型，不发送操作系统信号，不执行包里的程序。
+本机 rev798 使用核准包的 `bin/q4t`。以下查询和停机也允许使用另行核验过的独立构建。
+这两个命令不启动模型，不发送操作系统信号。保留原主备、数据和旧版依赖。
+完成查询或停机后，其他 v29 托管操作仍需使用目标包核准的分发器。
 
 仅查询时执行以下命令。
 
@@ -731,6 +732,8 @@ rev796 保留原主备的固定摘要。原生 v29 另需管理员核准。签�
 
 先按上节查询。确认状态为 `STOPPED`、已完成清理、没有隔离或保护。
 把返回的 `revision` 和 `outer_revision` 分别保存为下面两个修订变量。
+[核对版本](#源码版版本周期核验)后，将匹配的周期 UUID 存入 `cycle_id`。
+以下启动与续跑示例仅在原先没有登记过版本周期的安装中省略整个 `--version-cycle-id` 参数对。
 从同一核准包取得只读模型目录和 GPU 锁绝对路径。开发验证时，整段驱动须按
 [评估约定](EVALUATION.md)持有 GPU 租约，并将同一描述符传入。
 
@@ -739,7 +742,8 @@ rev796 保留原主备的固定摘要。原生 v29 另需管理员核准。签�
   --service-id "$registered_service_id" --package "$package_dir" \
   --manifest-sha256 "$approved_manifest_sha256" --model-dir "$model_dir" \
   --lease "$gpu_lease" --expected-revision "$core_revision" \
-  --expected-outer-revision "$outer_revision"
+  --expected-outer-revision "$outer_revision" \
+  --version-cycle-id "$cycle_id"
 ```
 
 另开终端按上节查询和停止。进程保持前台运行，不输出一次性就绪回执。
@@ -837,14 +841,15 @@ Guardian 已退出而其余进程仍在清理时，外层继续持锁并重试�
 若状态为 `INACTIVE` 且原意图为 `RUNNING`，可以直接续跑。它会先完成相同的清理，
 再经过正常的冷却、租约和准入检查。需要启用外层监护并解除所有既有保护。
 手动停机后，续跑无法改变 `STOPPED`。需要重新启动时，按上一节执行明确的启动操作。
-本命令保持前台运行，未安装开机任务。
+本命令保持前台运行，未安装开机任务。先[复核版本周期](#源码版版本周期核验)及当前两份修订。
 
 ```sh
 "$q4t" service managed-resume --state "$managed_state_dir" \
   --service-id "$registered_service_id" --package "$package_dir" \
   --manifest-sha256 "$approved_manifest_sha256" --model-dir "$model_dir" \
   --lease "$gpu_lease" --expected-revision "$core_revision" \
-  --expected-outer-revision "$outer_revision"
+  --expected-outer-revision "$outer_revision" \
+  --version-cycle-id "$cycle_id"
 ```
 
 无资源组且同次开机丢失持有者时，无法仅凭进程消失核实未退役记录。
@@ -1036,14 +1041,15 @@ root 所有，其他用户和组不得有写权限。
 [独立 v2 安装](#独立资源组管理)。安装使用同一个服务 UUID、运行用户和组。
 使用受保护目录内同一构建的 `q4t-resource-enter`、`q4t` 和 `q4t-guardian`。
 先按[托管前台运行](#源码版托管前台运行)核对停机状态、主备身份、租约和两份修订，
-按资源组安装记录核验并固定完整绑定摘要。管理员以 root 启动配套入口。
+按资源组安装记录核验并固定完整绑定摘要。核对版本周期，未登记周期的独立安装省略周期参数对。管理员以 root 启动配套入口。
 
 ```sh
 "$entry" managed-run --state "$managed_state_dir" --directory "$resource_dir" \
   --service-id "$registered_service_id" --binding-sha256 "$approved_resource_binding_sha256" \
   --package "$package_dir" --manifest-sha256 "$approved_manifest_sha256" \
   --model-dir "$model_dir" --lease "$gpu_lease" \
-  --expected-revision "$core_revision" --expected-outer-revision "$outer_revision"
+  --expected-revision "$core_revision" --expected-outer-revision "$outer_revision" \
+  --version-cycle-id "$cycle_id"
 ```
 
 已有 `RUNNING` 意图时，用 `managed-resume` 替换
