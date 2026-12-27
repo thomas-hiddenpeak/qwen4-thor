@@ -5293,7 +5293,7 @@
     "src/service/native_access_reader.h": "bf6e108b64b4b965abd36cbeec416bf768ab08128a986212108101e5e161b3e7",
     "src/service/native_application.cpp": "1fe72d3df790fb9ee055aee93a66af517dd84b6762ab1fbb9aa8aa6df13c5fcc",
     "src/service/native_assets.cpp": "beef26b2169ba220adbf59cc7ebd2db8a501f77ce68cc39477ebc02ec8646170",
-    "src/service/native_business_pack.cpp": "974e945633b1dfb6c11dd451c9f00b0db6955a57505d02a1501391286820725a",
+    "src/service/native_business_pack.cpp": "af5ccfb9d9ef849f97a0d99a3bf4a41d2e15fe8fe62d4fe0721f8dab61e19312",
     "src/service/native_business_pack.h": "123d9707a3456a6dc55e043eae3ef20f1f2fd2e61adb6bc9aa32f23538dcf871",
     "src/service/native_capacity.cpp": "73bf9f498b67628e60c7506ca9cb6c09bcf7607991a2fab7cce159eaf38b2234",
     "src/service/native_capacity_pack.cpp": "36ecfc9e1e6bed33228dcdbfb5175677bd2e77a5d4f2d6e9a0f85fafba234ac4",

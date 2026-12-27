@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(Path(__file__).resolve().parent)]
 from control_kit import run, sha
 from tools.serve_recovery import (profile_contract, profile_duplex_reuse,
-                                  profile_evidence, profile_record)
+                                  profile_evidence, profile_record, profile_requests)
 
 DOCS = ROOT/'docs/evidence'
 REVIEW = DOCS/'native-live-proof-20261228/review.json'
@@ -29,6 +29,18 @@ def read(path):
 
 def put(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2)+'\n')
+
+
+def confirm_requests(directory, fresh):
+    fixed = profile_requests.requests()
+    follow = deepcopy(fixed['tool'])
+    follow['tool_choice'] = 'none'
+    follow['messages'] += [fresh['tool_call']['choices'][0]['message'], fresh['tool_reply']]
+    media = profile_evidence.media_request((ROOT/profile_evidence.MEDIA_FILE).read_bytes())
+    for label, payload in [('schema', fixed['schema']), ('call', fixed['tool']),
+                           ('result', follow), ('embedding', fixed['embedding']),
+                           ('media', media)]:
+        assert read(directory/(label+'-input.json')) == payload
 
 
 def contents(path):
@@ -106,6 +118,7 @@ def confirm(pair, receipt, cap, live, app, bases):
             observed = v['business']
             retained = v['reused_business']['retained']
             fresh = read(app/role/name/'fresh.json')
+            confirm_requests(app/role/name, fresh)
             assert len(retained) == 16 and len(fresh) == 7
             assert set(observed) == set(retained) | fresh.keys() | {'live'}
             assert all(observed[k] == source['business'][k] for k in retained)
@@ -217,6 +230,19 @@ def check(tool, cap, live, app, primary, fallback, old, reserve, pair, report):
         raw('tool-reply','application','fresh.json',lambda v:v['tool_reply'].update(tool_call_id='other'))
         raw('tool-record','application','fresh.json',lambda v:v['tool_source'].update(content='changed'))
         raw('schema-http','application','schema-output.json',lambda v:v.update(status=400))
+        raw('schema-strict','application','schema-input.json',
+            lambda v:v['response_format']['json_schema'].update(strict=False))
+        raw('tool-choice','application','call-input.json',lambda v:v.update(tool_choice='auto'))
+        raw('follow-choice','application','result-input.json',lambda v:v.update(tool_choice='required'))
+        raw('follow-base','application','result-input.json',
+            lambda v:v['messages'][0].update(content='different'))
+        raw('follow-assistant','application','result-input.json',
+            lambda v:v['messages'][1]['tool_calls'][0].update(id='other'))
+        raw('follow-tool','application','result-input.json',
+            lambda v:v['messages'][2].update(content='{}'))
+        raw('follow-order','application','result-input.json',lambda v:v['messages'].reverse())
+        raw('embedding-dimensions','application','embedding-input.json',
+            lambda v:v.update(dimensions=64))
         raw('video-input','application','media-input.json',lambda v:v.update(input=[]))
         raw('capacity','application','configuration.wire',lambda v:v['runtime'].update(mtp_enabled=False))
         raw('wrong-capabilities','application','capabilities.json',lambda v:v.update(model='other'))

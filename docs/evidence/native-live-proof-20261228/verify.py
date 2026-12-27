@@ -97,9 +97,11 @@ def main():
     assert all(digest(HERE/(key+'.py.txt'))==v for key,v in host['drivers'].items())
     assert candidates['review']==digest(HERE/'review.json') and candidates['tool']==host['tool']
     assert candidates['independently_rebuilt'] and candidates['verified_profiles']==4
-    assert candidates['files']==40 and len(set(candidates['rejected']))==40
+    assert candidates['files']==40 and len(set(candidates['rejected']))==48
     assert {'old-arguments','legacy-error','double-terminal','wrong-answer',
-            'retained','changed-port','foreign-engine','wrong-owner'}<=set(candidates['rejected'])
+            'retained','changed-port','foreign-engine','wrong-owner','schema-strict',
+            'tool-choice','follow-choice','follow-base','follow-assistant','follow-tool',
+            'follow-order','embedding-dimensions'}<=set(candidates['rejected'])
     receipt=candidates['receipt']
     assert not any(receipt[k] for k in ('model_actions','managed_service_accepted','deployment_authorized'))
     assert receipt['forward_sha256'] != receipt['reverse_sha256']

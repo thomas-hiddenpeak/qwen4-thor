@@ -327,6 +327,49 @@ Json Live(const Capture& trial, const Json& workers, const Json& approval,
                  {"evidence_sha256", std::move(hashes)}});
 }
 
+// Bind the fixed qualification requests independently of the capture's file
+// digests. native_service_pair.py compares these against profile_requests and
+// the original unlabelled video fixture. Only the follow-up varies per trial.
+void Requests(const Capture& trial, const Json& fresh) {
+  auto fixed = [&](const char* name, const char* pin, const char* field) {
+    auto request = trial.Read(name);
+    const auto& response = Member(fresh, field);
+    const auto& reply = std::string_view(field) == "media"
+                            ? Member(response, "response")
+                            : response;
+    Check(Digest(Canonical(request)) == pin &&
+              Text(request, "model") == Text(reply, "model"),
+          kFailure);
+    return request;
+  };
+  fixed("schema-input.json",
+        "6d632a3807ba6a235536836be75ea73c8a56bba789290e03379fb9db3e50e25c",
+        "schema");
+  fixed("embedding-input.json",
+        "e150572cc993363a9334173065416612e1aa92051e4d23455a7495c112976ca6",
+        "embedding");
+  auto media =
+      fixed("media-input.json",
+            "dcf5080bffd4f31e79d86b12ffaf5cfdefbd17cbf85fb1fa17d44f04446f2f1e",
+            "media");
+  Check(Same(media, Member(Member(fresh, "media"), "request")), kFailure);
+  auto follow =
+      fixed("call-input.json",
+            "ab46bd073472da6642ed7a4d5a069ebfa0fac37f27804b8a6f2caf9d185d4112",
+            "tool_call");
+  const auto& assistant = Chat(Member(fresh, "tool_call"), "tool_calls");
+  const auto& result = Member(fresh, "tool_result");
+  Set(follow, "tool_choice", String("none"));
+  Set(follow, "messages",
+      List({Only(follow, "messages"), assistant, Member(fresh, "tool_reply")}));
+  Check(Text(assistant, "role") == "assistant" &&
+            Same(follow, trial.Read("result-input.json")) &&
+            Text(result, "model") == Text(follow, "model") &&
+            Text(Chat(result), "role") == "assistant" &&
+            !Chat(result).Has("tool_calls"),
+        kFailure);
+}
+
 Json Application(const Capture& trial) {
   const auto& counts = Member(trial.row, "counts");
   Check(Integer(counts, "embeddings") == 1 && Integer(counts, "videos") == 1 &&
@@ -336,20 +379,19 @@ Json Application(const Capture& trial) {
   Check(w::HasKeys(fresh, {"schema", "tool_call", "tool_reply", "tool_result",
                            "tool_source", "embedding", "media"}),
         kFailure);
+  Requests(trial, fresh);
   for (auto [label, field] : {std::pair{"schema", "schema"},
                               {"call", "tool_call"},
                               {"result", "tool_result"},
                               {"embedding", "embedding"},
                               {"media", "media"}}) {
-    const auto input = trial.Read((std::string(label) + "-input.json").c_str());
     const auto output =
         trial.Read((std::string(label) + "-output.json").c_str());
     const auto& actual = Member(fresh, field);
     const bool media = std::string_view(field) == "media";
     Check(Integer(output, "status") == 200 &&
               Same(Member(output, "reply"),
-                   media ? Member(actual, "response") : actual) &&
-              (!media || Same(Member(actual, "request"), input)),
+                   media ? Member(actual, "response") : actual),
           kFailure);
   }
   const auto& schema = Member(fresh, "schema");
@@ -382,9 +424,14 @@ Json Application(const Capture& trial) {
                          {"answer", String(short_id)}})) &&
             Text(Chat(Member(fresh, "tool_result")), "content") == short_id,
         kFailure);
-  const auto& vector =
-      Member(Only(Member(fresh, "embedding"), "data"), "embedding");
-  Check(vector.IsArray() && vector.array.size() == 32, kFailure);
+  const auto& embedding = Member(fresh, "embedding");
+  const auto& item = Only(embedding, "data");
+  const auto& vector = Member(item, "embedding");
+  Check(Text(embedding, "object") == "list" &&
+            Text(item, "object") == "embedding" &&
+            Integer(item, "index") == 0 && vector.IsArray() &&
+            vector.array.size() == 32,
+        kFailure);
   double norm = 0;
   for (const auto& v : vector.array) {
     Check(v.IsNumber(), kFailure);

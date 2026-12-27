@@ -51,7 +51,11 @@
 不改通用元数据上限。第一次形成的双包可通过读取器，独立业务检查发现
 `prompt-voice-capacity.json` 缺失，拒绝采用。修正后逐档核对旧摘要与音色内容，
 明确复用该摘要，其他 Live 记录取自新试验。两次重建 40 份文件逐件一致。
-两个包均通过自身的 `service verify-profiles`。40 个拒绝用例见[清单](candidates.json)。
+两个包均通过自身的 `service verify-profiles`。48 个拒绝用例见[清单](candidates.json)。
+独立评审发现请求与结果的对应关系缺少核对。旧工具错误接受修改严格模式并重新计算摘要的输入。
+修正后用[固定请求](../../../tools/serve_recovery/profile_requests.py)和原始视频核对请求，
+从首轮助手消息、工具结果和原请求重建续答，校验请求策略、顺序和内容。
+仅重跑封包侧检查。此次重建与修正前两包的 40 份文件一致。
 另有[旧合同复核](host.json)和[启动库清单](startup.json)。22 个 ELF 的直接依赖
 与原件一致。系统动态加载器在空环境下解析到 39 个不同库。此清单不包括按需加载、
 插件和短时子进程。运行隔离和后续托管资格仍需单独核实。
@@ -63,7 +67,7 @@
 重用旧控制构建时，在[旧链接命令](../native-capacity-proof-20261228/README.md)
 的容量对象后加入同一版本的 `native_business_pack.cpp.o` 和 `native_service_pack.cpp.o`。
 审核输入必须通过包外渠道独立取得。留存工作区以 `.q4t-work/native-live-proof-20261228`
-为根，`trial-1` 对应 Live，`trial-2` 对应应用，`pair6` 对应最终候选。
+为根，`trial-1` 对应 Live，`trial-2` 对应应用，`pair7` 对应最终候选。
 相同清单的旧重建副本可按需从原始审核输入重建。
 
 `live.py.txt`、`flight.py.txt`、`business.py.txt` 和 `review.py.txt` 是实测驱动快照。

@@ -1,5 +1,5 @@
 {
-  "tool": "bc3760b142150c9b3cfee03cedd2cf33eac584f434e4ddce31d3651758e43f5f",
+  "tool": "d0afee6caf170a56582f0976de3b371736d2980fbd9af9986c1cbd09a69ea649",
   "review": "056f1bd56dabb62e26a281cfee433d42d9cd6b97bbda19939f004c2db2d0bded",
   "receipt": {
     "deployment_authorized": false,
@@ -58,6 +58,14 @@
     "tool-reply",
     "tool-record",
     "schema-http",
+    "schema-strict",
+    "tool-choice",
+    "follow-choice",
+    "follow-base",
+    "follow-assistant",
+    "follow-tool",
+    "follow-order",
+    "embedding-dimensions",
     "video-input",
     "capacity",
     "wrong-capabilities",

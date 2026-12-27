@@ -2,16 +2,17 @@
   "level": 2,
   "inputs": {
     "cmake/native-control/CMakeLists.txt": "ad4da79f1393ef08503257ac715a915a0ca6b10af16a6657402c632819ff1b79",
-    "src/service/native_business_pack.cpp": "974e945633b1dfb6c11dd451c9f00b0db6955a57505d02a1501391286820725a",
+    "src/service/native_business_pack.cpp": "af5ccfb9d9ef849f97a0d99a3bf4a41d2e15fe8fe62d4fe0721f8dab61e19312",
     "src/service/native_business_pack.h": "123d9707a3456a6dc55e043eae3ef20f1f2fd2e61adb6bc9aa32f23538dcf871",
     "src/service/native_capacity_pack.cpp": "36ecfc9e1e6bed33228dcdbfb5175677bd2e77a5d4f2d6e9a0f85fafba234ac4",
     "src/service/native_control_pack.cpp": "d82db8f2c63a304e263d2ef16091cc8d37b72e049b9e8ee8316b758cf46794cd",
     "src/service/native_service_pack.cpp": "e74c89ce883e2744711a872d7ec9528edd8b3c14cfae648c00a1738cbb045875",
-    "tests/managed_generation/native_service_pair.py": "e44f44aa9e4eb297a93c54563ab3ac8f3dc54c3801f970a9f4692c426e782e10",
-    "tools/serve_audit/inventory.json": "1fd75a556a35842b445a902cb5b242a17d6f04d664c2f554c419b22e1cc707f2",
+    "tests/managed_generation/native_service_pair.py": "b16329508c913922959c6cf552ba66f405ebb4a7e80c76ca200abd103337e604",
+    "tools/serve_audit/inventory.json": "ef7f8e9438f2bb08f6774fb95b0c2a3293dfbb2ae758bb09453915ea57604a55",
     "docs/evidence/native-capacity-proof-20261228/comparison.json": "d71aacf1a7a2187097b94c1e02601a593996d970e6f2032fee9c225097e3b0e0",
     "docs/evidence/native-release-pair-20261228/source.json": "708c6505470432b03514ac103bf917b3768f1a92d1b530dad374d8dc91d33c0e",
     "docs/evidence/native-release-pair-20261228/direct.json": "edcc05dc57674eed5947128a430c1ad58cb36e807f7823ef8ecd36ff640b43bb",
+    "tools/serve_recovery/profile_requests.py": "4f443e399d01734a2086307168236edcbbcc1ae58e944f92a61d4534774adf23",
     "tools/serve_recovery/profile_evidence.py": "285adeee13d674440889ce8bd5ee8745429468189142d2e05d333b8b6b357998",
     "tools/serve_recovery/profile_live_reuse.py": "b6fe169edfc628897b383f34e607dc293eabf150850609a0e8d129be49c7a628",
     "tools/serve_recovery/profile_duplex_reuse.py": "bc859bb6d52dcd06b2ce4dd00474dd1edd9a93c504944f4f64333c3f7eda0361",
@@ -38,17 +39,17 @@
     "docs/evidence/native-release-pair-20261228/host.json": "f51d55c5b5555b3dd1240cf8850cfeba9653b3d2967df6c10b7d96a8042cc9b3"
   },
   "artifacts": {
-    "docs/evidence/native-live-proof-20261228/README.md": "84951c5201b6ccdcd0ecd20df2dea73de44c9578f1c079d8825bbcae2b26274f",
+    "docs/evidence/native-live-proof-20261228/README.md": "d4708c8c2e1667847f62a7221761f4a4e38b012e847eb03a8a3ade5305b27945",
     "docs/evidence/native-live-proof-20261228/business.py.txt": "3b91e196c31a6c0c120780f89d6a35b12712d459279abdcbdf1863af1a73e02a",
-    "docs/evidence/native-live-proof-20261228/candidates.json": "e54aaa5662b4519cb9832960b360a4bcb1435fd3009c2273fbf1ffccbf89321c",
+    "docs/evidence/native-live-proof-20261228/candidates.json": "a16a6eadd5ac3e1d38149b9d9f8a0cda94495e56cc0a6c118ed70f7a1ef63ed5",
     "docs/evidence/native-live-proof-20261228/flight.py.txt": "e215b79defb75e0a41b8607439976e5395d04187b1cf31c851f0816c15075e09",
-    "docs/evidence/native-live-proof-20261228/host.json": "0d6eba0e29167992fe50a8efc976f006d63c7946795e4fb61f6f9627ff14a0cc",
+    "docs/evidence/native-live-proof-20261228/host.json": "63ce4c52ebbfd4deb9a047180cc037e98c6a1a8e8850c3b66267741fba63eb78",
     "docs/evidence/native-live-proof-20261228/lease.json": "6350348b6440b1a42fb0aef616921b416281c069fdbef7307d841eca8d6873fc",
     "docs/evidence/native-live-proof-20261228/live.py.txt": "d1e4e419cd9552907a0840049e38f5fd68058c48b5856ff7d62f17e4227e626b",
     "docs/evidence/native-live-proof-20261228/review.json": "056f1bd56dabb62e26a281cfee433d42d9cd6b97bbda19939f004c2db2d0bded",
     "docs/evidence/native-live-proof-20261228/review.py.txt": "aad1b4ec7ac12a19a1d2cdae93296cd1466a57642c84ec2ad021e267af780cfe",
     "docs/evidence/native-live-proof-20261228/startup.json": "346b5800bdc40f45ba62dca1f6028c2588d63b0cde0efc3fbaea4c39dfd8bb36",
-    "docs/evidence/native-live-proof-20261228/verify.py": "e0903a9bed5f0c44786affeea1f4599089c1aaabf43d81d2720c47e9ffcf304c"
+    "docs/evidence/native-live-proof-20261228/verify.py": "0c19f2d6abedbea1c01f9783b62e9e603bb8d6d4c67b6ada1bf1832e40126d8e"
   },
   "verify": "docs/evidence/native-live-proof-20261228/verify.py",
   "device": {
