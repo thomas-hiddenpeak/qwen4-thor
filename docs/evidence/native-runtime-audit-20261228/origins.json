@@ -1,0 +1,1958 @@
+{
+  "objects": {
+    "_bz2.cpython-312-aarch64-linux-gnu.so": {
+      "package": "libpython3.12-stdlib:arm64",
+      "sha256": "4c7e46fd0a30949fd6602304a016e5ba17f298526629157abb60757f1c261511"
+    },
+    "_decimal.cpython-312-aarch64-linux-gnu.so": {
+      "package": "libpython3.12-stdlib:arm64",
+      "sha256": "cefbd39248e53782e9a528a1b703d52b8ce41d35db7049b254c47169c2d83ad1"
+    },
+    "_hashlib.cpython-312-aarch64-linux-gnu.so": {
+      "package": "libpython3.12-minimal:arm64",
+      "sha256": "78b3d7125636432671441c642ff976df84361bb86ee302ede9ffdf3bed34b59f"
+    },
+    "_json.cpython-312-aarch64-linux-gnu.so": {
+      "package": "libpython3.12-stdlib:arm64",
+      "sha256": "83dd464bb84ee42a1e1bf9598e88dd2d0fdd1a39cf2ca51b9e3d3e4d3243dd02"
+    },
+    "_lzma.cpython-312-aarch64-linux-gnu.so": {
+      "package": "libpython3.12-stdlib:arm64",
+      "sha256": "21d1ba56590f4d8c72f93a6564e96748212733987ee29deee587173503713b33"
+    },
+    "gst-plugin-scanner": {
+      "package": "libgstreamer1.0-0:arm64",
+      "sha256": "3b9e7092b4c52926932725eb3cf78bb5ac6afdc04726f47655fe5fc081ed80be"
+    },
+    "libFLAC.so.12.1.0": {
+      "package": "libflac12t64:arm64",
+      "sha256": "a547ee7c9ac918e0432950790bf8beab0f86c6c143a3d6a8e9e5fc35553f6d56"
+    },
+    "libLanguageToollo.so": {
+      "package": "libreoffice-core",
+      "sha256": "10c7581eb607b3758a48588d6d605adb97176e3c8e3aec8b0e35fa2320c1a44d"
+    },
+    "libLerc.so.4": {
+      "package": "liblerc4:arm64",
+      "sha256": "8148fbb2d121a08abf6ffe493a4994086eb43a785059871dbee1647ce115305b"
+    },
+    "libX11-xcb.so.1.0.0": {
+      "package": "libx11-xcb1:arm64",
+      "sha256": "184488e82500e347251f9c31c4a9535b828e669208976c8f8bda6926bc977f7d"
+    },
+    "libX11.so.6.4.0": {
+      "package": "libx11-6:arm64",
+      "sha256": "f26491f53363c4597d4e3928d780d2f16fd174c60e9fccb24f51b6b2e72acbe5"
+    },
+    "libXau.so.6.0.0": {
+      "package": "libxau6:arm64",
+      "sha256": "6fff1a9d4b5bc4d91df752b12600f8aedcd8ac33ea01a48295326675243d68c0"
+    },
+    "libXdmcp.so.6.0.0": {
+      "package": "libxdmcp6:arm64",
+      "sha256": "84b6623297efd8eb43f98af678acbb68ca31de7617dab042a1dcc7c6feb8a2ea"
+    },
+    "libXext.so.6.4.0": {
+      "package": "libxext6:arm64",
+      "sha256": "9201e1e51d6dccd7934d4e74883e9c5fa8628c332ae79fbe163e40d73825bb6e"
+    },
+    "libXrender.so.1.3.0": {
+      "package": "libxrender1:arm64",
+      "sha256": "ec225f2428e5759c5087c0b3fd7233256935da1c2a7dcc2a0e6c3f9b25a44979"
+    },
+    "libabsl_bad_optional_access.so.20220623.0.0": {
+      "package": "libabsl20220623t64:arm64",
+      "sha256": "edd9437b0a27fe9799409d4b7a628685dd1cb5ff34cda56086bc4117c2b8e647"
+    },
+    "libabsl_bad_variant_access.so.20220623.0.0": {
+      "package": "libabsl20220623t64:arm64",
+      "sha256": "5399c82fc42cc2e682a04cfaed2e954ac2d7c120507ab8c7efda46ec99569c9f"
+    },
+    "libabw-0.1.so.1.0.3": {
+      "package": "libabw-0.1-1:arm64",
+      "sha256": "b968ee72f9e567ba3564a73381c10903e7deb66dacdee1f0a3ba9f4fd1d0d212"
+    },
+    "libaom.so.3.8.2": {
+      "package": "libaom3:arm64",
+      "sha256": "8030e287b056821b47a3dc0cec3e7dec2e64c8470b4315a39a30fce42bd860eb"
+    },
+    "libargon2.so.1": {
+      "package": "libargon2-1:arm64",
+      "sha256": "6930483a3efc502e503f95ff7c39182cf32028ed237b4bfe534ed2cb53d35b00"
+    },
+    "libassuan.so.0.8.6": {
+      "package": "libassuan0:arm64",
+      "sha256": "436eb6f36289ffabff387b68ac62df342f7b229783b865c60baa346ecf59e31b"
+    },
+    "libavahi-client.so.3.2.9": {
+      "package": "libavahi-client3:arm64",
+      "sha256": "a9df1287314e79d4f17bc86b1928659b9bd511ca7682362d14a6b1d4b02fff3c"
+    },
+    "libavahi-common.so.3.5.4": {
+      "package": "libavahi-common3:arm64",
+      "sha256": "c0beb4674adcde18ba26c5bdbf0f2cad0e392b3c081ce68624f2bbcd1de694f1"
+    },
+    "libblkid.so.1.1.0": {
+      "package": "libblkid1:arm64",
+      "sha256": "4b0c0835eecf17b9b900f02f7ed76352b7746de7c63ca3e027cbb9df44868dfb"
+    },
+    "libboost_iostreams.so.1.83.0": {
+      "package": "libboost-iostreams1.83.0:arm64",
+      "sha256": "db7aee4093cd0efca59a2314967853eb1ffef78f413230543198a60ea7f5eb1f"
+    },
+    "libboost_locale.so.1.83.0": {
+      "package": "libboost-locale1.83.0:arm64",
+      "sha256": "72f5cd13b80e5d1a3f8831d5a9ef01ce8a20e5939387a01c58509fb46d770f84"
+    },
+    "libboost_thread.so.1.83.0": {
+      "package": "libboost-thread1.83.0:arm64",
+      "sha256": "3e96786c0958227791966d25f2a1289da77922172bf09c09a9f2b418abbe964c"
+    },
+    "libbootstraplo.so": {
+      "package": "ure",
+      "sha256": "3e76a429bff24912dc88597f3f0ce05236196a5e6ddb2306dab1b63237c87759"
+    },
+    "libbrotlicommon.so.1.1.0": {
+      "package": "libbrotli1:arm64",
+      "sha256": "71fdb0eb9f2c43c777ed0e7ab30f0741f76861739798a618ab030c12c792919c"
+    },
+    "libbrotlidec.so.1.1.0": {
+      "package": "libbrotli1:arm64",
+      "sha256": "18ab766ad16cd9806ff65a9397e6c09c6bea15d7e8ef1b7614bb4b6134a25e58"
+    },
+    "libbsd.so.0.12.1": {
+      "package": "libbsd0:arm64",
+      "sha256": "6c5348ee0e1777f13e148b7492fa311b6f65adb0dc21a001a67ebc18948e6b3e"
+    },
+    "libbz2.so.1.0.4": {
+      "package": "libbz2-1.0:arm64",
+      "sha256": "ac19913f44443f68f2e3ca29d79caaa785cd257bb424b028234bb4a2e8745c07"
+    },
+    "libc.so.6": {
+      "package": "libc6:arm64",
+      "sha256": "2544e7902ec1bd3a68b526b6af427c34d2a98e56b9dbf8395b4b498dd2112cd6"
+    },
+    "libcairo.so.2.11800.0": {
+      "package": "libcairo2:arm64",
+      "sha256": "32a3c098b31f6d579ce25c11a95c93e39b1f53732884626c700943c44ed0dbb4"
+    },
+    "libcap.so.2.66": {
+      "package": "libcap2:arm64",
+      "sha256": "1b6d3932cf8b60b2f27f80cdd26d9a296b8a9608fc02b4eccb8fb2fdab73fea2"
+    },
+    "libcdr-0.1.so.1.0.7": {
+      "package": "libcdr-0.1-1:arm64",
+      "sha256": "108198618cb0fcd210d0ff9ae3cc8f6c2f6b2573acd4f827b255bcbcde5ab2aa"
+    },
+    "libclewlo.so": {
+      "package": "libreoffice-core",
+      "sha256": "b7e7a770033ae4889df1382ef79d9423a375e9806321e009378e1b4ad265d28a"
+    },
+    "libclucene-contribs-lib.so.2.3.3.4": {
+      "package": "libclucene-contribs1t64:arm64",
+      "sha256": "aa761e8c56abd541408d31423cd47dd79147b5c9a737f39ef5c1807678260593"
+    },
+    "libclucene-core.so.2.3.3.4": {
+      "package": "libclucene-core1t64:arm64",
+      "sha256": "2bfe085553312710fe3bbc14e2873d260d5c8821ef8e63f9944dba6fe7a67b08"
+    },
+    "libclucene-shared.so.2.3.3.4": {
+      "package": "libclucene-core1t64:arm64",
+      "sha256": "4756b87ee92b0881a92d6911930289e15966c57775c0426e8cdb176ee1c90f81"
+    },
+    "libcom_err.so.2.1": {
+      "package": "libcom-err2:arm64",
+      "sha256": "6a9d07af8817ed06466027a77fc7f2e8972a4a0e68895738d9acdc35470f416e"
+    },
+    "libcrypto.so.3": {
+      "package": "libssl3t64:arm64",
+      "sha256": "b27a2396652ee28629c94d59d667c417dbffdf2dee84e5bf140bd17d3eedb7d9"
+    },
+    "libcublasLt.so.13.5.1.27": {
+      "package": "libcublas-13-3",
+      "sha256": "6c15bfbf538088ce72f9d83d81200b37ecff3409b905fe1696887d0f9084f11f"
+    },
+    "libcuda.so.1.1": {
+      "package": "nvidia-l4t-cuda-openrm",
+      "sha256": "c052fd6522969504193195cb06b6f3044b4b11b16f9e227357ced12c9d45ac1d"
+    },
+    "libcudart.so.13.3.29": {
+      "package": "cuda-cudart-13-3",
+      "sha256": "83b2ccdccdbb285613a97e8be332d1b17cbd55e267e1d2e047adb3081660335e"
+    },
+    "libcups.so.2": {
+      "package": "libcups2t64:arm64",
+      "sha256": "a11d0c8f16d11a2d95bb09b2f1386331d76e4d0e8afab7b7e93d8a0199c67879"
+    },
+    "libcurl-gnutls.so.4.8.0": {
+      "package": "libcurl3t64-gnutls:arm64",
+      "sha256": "a7e095356243fc3fa8e332e2df350d9dbe0f0a0ddd1db2c95d38e15e4efc439c"
+    },
+    "libcurl.so.4.8.0": {
+      "package": "libcurl4t64:arm64",
+      "sha256": "de8d6331f6afe49c077a526ec5e60ff37e13219477d02cf19dc7caffbfe183a2"
+    },
+    "libdb-5.3.so": {
+      "package": "libdb5.3t64:arm64",
+      "sha256": "a50e584493c1cc362bd43be05a30bf8493fc22578e1acdd702163ac6d2ef2e68"
+    },
+    "libdbus-1.so.3.32.4": {
+      "package": "libdbus-1-3:arm64",
+      "sha256": "9b8d0d8b10bdffc68f6699b03e7be99d4dc40552aca189be43b55c5f84753241"
+    },
+    "libdconf.so.1.0.0": {
+      "package": "libdconf1:arm64",
+      "sha256": "cb3fcff732eb32fc356923f6621350a07e7ff03b9f2c29ac134e289da7947756"
+    },
+    "libde265.so.0.1.8": {
+      "package": "libde265-0:arm64",
+      "sha256": "550cb31057ab044b4d529b42d7f4ae2cc3d920387b54b3d6404f69e99918e40d"
+    },
+    "libdeflate.so.0": {
+      "package": "libdeflate0:arm64",
+      "sha256": "fc8c2ebe21ec4eebfccabcd6618b216a1bcf9a55dfc38c5af26e3b0ab835f4eb"
+    },
+    "libdict_zh.so": {
+      "package": "libreoffice-core",
+      "sha256": "f74e20b6fa1b09cb04a3e509c34dece33458f4a0974e922318b9a1eb880ae89a"
+    },
+    "libdl.so.2": {
+      "package": "libc6:arm64",
+      "sha256": "f3b0b0b1e89e3d0e0c0f517ef841d91ae0db4c5996fc20a95c54edb6fc8bf325"
+    },
+    "libdw-0.190.so": {
+      "package": "libdw1t64:arm64",
+      "sha256": "8b2ee5086929d47cb70f2a68b62388d75b8cae6c8b2aa5e7c20953c60a280dac"
+    },
+    "libe-book-0.1.so.1.0.3": {
+      "package": "libe-book-0.1-1:arm64",
+      "sha256": "fcb418d6a19a337fbe5f6be0cff441ff1bd8167468342e360f0c5572a365aba9"
+    },
+    "libelf-0.190.so": {
+      "package": "libelf1t64:arm64",
+      "sha256": "cb8f5d9cc966fcf008e443541eba7f493167bca2901172abd4b76660d62cdae4"
+    },
+    "libeot.so.0.0.0": {
+      "package": "libeot0:arm64",
+      "sha256": "1b8a0fb2987678ad854168e6a6e8b3c5fb1769453c1838226a1af35d64f03009"
+    },
+    "libepoxy.so.0.0.0": {
+      "package": "libepoxy0:arm64",
+      "sha256": "2c0d5baeb64e94446f034f97406daa017bae498385143539d01933186bf655ed"
+    },
+    "libepubgen-0.1.so.1.0.1": {
+      "package": "libepubgen-0.1-1:arm64",
+      "sha256": "8822c5426c32910a569ef2bb82fd6442aa1d57b479df12d0cd883d08c8454586"
+    },
+    "libetonyek-0.1.so.1.0.10": {
+      "package": "libetonyek-0.1-1:arm64",
+      "sha256": "f13d2da2978053def69d85899d84dfe369627a0b0993630a27a2dcaa9e0eb442"
+    },
+    "libexpat.so.1.9.1": {
+      "package": "libexpat1:arm64",
+      "sha256": "b4b445a092ad711e535cfa7241974f709b716194c58227abc75b05e3a3bec7f7"
+    },
+    "libexslt.so.0.8.21": {
+      "package": "libxslt1.1:arm64",
+      "sha256": "65d8fee2131a301d6f7d969eff7a8731c75a5018f029fb9388781482e251685e"
+    },
+    "libexttextcat-2.0.so.0.0.0": {
+      "package": "libexttextcat-2.0-0:arm64",
+      "sha256": "24581e74756db69868268f3de22a8eb475eb2942e01b0cf1ca65ab300355b6e0"
+    },
+    "libfaad.so.2.11.1": {
+      "package": "libfaad2:arm64",
+      "sha256": "e2fc44ed2606a11105bc2fd7ffe6946d171503d5dbae03054801cff9656f8309"
+    },
+    "libffi.so.8.1.4": {
+      "package": "libffi8:arm64",
+      "sha256": "9dd873a938c4d7df76912d01f6a28aa4aa73d583bd20485a0dbfe5aa9673a191"
+    },
+    "libfontconfig.so.1.12.1": {
+      "package": "libfontconfig1:arm64",
+      "sha256": "82c60a33531ebcbc55bb09f6ceab408347c22298f4564d9412cbe0f883254ce7"
+    },
+    "libfreeblpriv3.so": {
+      "package": "libnss3:arm64",
+      "sha256": "e926eb6c7109efc0b0f27be56a91e9a0a0012dfe6774f9a864c7827e6ca76116"
+    },
+    "libfreehand-0.1.so.1.0.2": {
+      "package": "libfreehand-0.1-1",
+      "sha256": "68ee7b4c2d8a9b69c78df4e25b0e7ce3fb82b66f07c991b71bb1930957e7e43c"
+    },
+    "libfreetype.so.6.20.1": {
+      "package": "libfreetype6:arm64",
+      "sha256": "99245e15654c582d5f421034652fd8c2970a23774bc06b84e335b755de45338f"
+    },
+    "libgcc3_uno.so": {
+      "package": "ure",
+      "sha256": "4155bb75a13515b9ab5b0f7a5e53c419a652a1f1231f3ea4938a08bd9a5083c2"
+    },
+    "libgcc_s.so.1": {
+      "package": "libgcc-s1:arm64",
+      "sha256": "f2d3ad2bf0b61f6bc944cc37d7b6ab7f88d2582b41ff989ca164803f56cc5f20"
+    },
+    "libgcrypt.so.20.4.3": {
+      "package": "libgcrypt20:arm64",
+      "sha256": "0021b10f8cf217477b73eb3721ed5711c02f77d9251a346552f6099928329151"
+    },
+    "libgio-2.0.so.0.8000.0": {
+      "package": "libglib2.0-0t64:arm64",
+      "sha256": "b77574415a9d131e0727b1922207184634b709ed56a6bfccc1a561861a215ac3"
+    },
+    "libglib-2.0.so.0.8000.0": {
+      "package": "libglib2.0-0t64:arm64",
+      "sha256": "1003d9edb8f9e860310b2c0ddaa1c29deb2fde3cf7268316fe655f4d44022187"
+    },
+    "libgmodule-2.0.so.0.8000.0": {
+      "package": "libglib2.0-0t64:arm64",
+      "sha256": "39c6275d3174b8b80ab5940babd9faa38e7429f01a34e06e0e773ab981f1dd17"
+    },
+    "libgmp.so.10.5.0": {
+      "package": "libgmp10:arm64",
+      "sha256": "39b6701812ed7135f28df49352b3f6664c7a9f56880a3fe50c1b87cd7681db9b"
+    },
+    "libgnutls.so.30.37.1": {
+      "package": "libgnutls30t64:arm64",
+      "sha256": "17ffd34fd0bc239903ca37e95bb14eab6ee986c8d1260a5a08f16e0bfc669739"
+    },
+    "libgobject-2.0.so.0.8000.0": {
+      "package": "libglib2.0-0t64:arm64",
+      "sha256": "f96292bbc0e05e2b7269350f987e88edc2be6f484d0a650e6aee985e0fbc70a8"
+    },
+    "libgpg-error.so.0.34.0": {
+      "package": "libgpg-error0:arm64",
+      "sha256": "ff2dccba4993ef97775b70c1ed1144f70dfe8581ee48c1eb25c76878c6cdfdf7"
+    },
+    "libgpgme.so.11.27.0": {
+      "package": "libgpgme11t64:arm64",
+      "sha256": "7baa1833c0a56ceccb3ab0cd74254555d877953a80d918fb33743d3e7a793377"
+    },
+    "libgpgmepp.so.6.15.0": {
+      "package": "libgpgmepp6t64:arm64",
+      "sha256": "ad514bf26419271c00f4861484354b97f58446c7a55ff59f9309ea3349fd4981"
+    },
+    "libgraphite2.so.3.2.1": {
+      "package": "libgraphite2-3:arm64",
+      "sha256": "26d512d2a2ca2a524def93057c46e2aa759d5e31990142ea8485e0cf167e87d8"
+    },
+    "libgssapi_krb5.so.2.2": {
+      "package": "libgssapi-krb5-2:arm64",
+      "sha256": "bc7d5e3ea14504c76dc71d9f7466dd3ac2589910d472412689de1d296722b086"
+    },
+    "libgssdp-1.6.so.0.106.3": {
+      "package": "libgssdp-1.6-0:arm64",
+      "sha256": "84cdb368afc0439ad2889f81628e70c7784d295e1c4b8f31a2f473dc927fb748"
+    },
+    "libgstadpcmdec.so": {
+      "package": "gstreamer1.0-plugins-bad:arm64",
+      "sha256": "f70b88985fdcb81158694f94d912e1495e9def676249bbff4876dad4744aad7e"
+    },
+    "libgstalaw.so": {
+      "package": "gstreamer1.0-plugins-good:arm64",
+      "sha256": "c8fe3682a447bfe2951e150826bf499a1bca9beb04f4b4b3133e2c9d3a689a20"
+    },
+    "libgstaom.so": {
+      "package": "gstreamer1.0-plugins-bad:arm64",
+      "sha256": "5ccb33af620517e63ecd40f067b79ad6741bfd709a1ac4d85b0dec60b7d0cc6a"
+    },
+    "libgstapp-1.0.so.0.2402.0": {
+      "package": "libgstreamer-plugins-base1.0-0:arm64",
+      "sha256": "96cd93af960708fe158654a87e077da35491626d4810dfe99f34107df38d6b83"
+    },
+    "libgstapp.so": {
+      "package": "gstreamer1.0-plugins-base:arm64",
+      "sha256": "1f20e9dbdeaed90e45e9a98d86b3826a19f09c5ea5538514408aacd213144ef6"
+    },
+    "libgstaudio-1.0.so.0.2402.0": {
+      "package": "libgstreamer-plugins-base1.0-0:arm64",
+      "sha256": "8870e04cafb1f84b0da3e81b474e31dc3a945631b7f2470e1e0f2e64d796b420"
+    },
+    "libgstaudioconvert.so": {
+      "package": "gstreamer1.0-plugins-base:arm64",
+      "sha256": "7704e780e4235315539cb2a7b06ae15a224b1b351a20ac8f0991bcbd4b4d27f3"
+    },
+    "libgstaudioparsers.so": {
+      "package": "gstreamer1.0-plugins-good:arm64",
+      "sha256": "3e1a24dd54a21c685192990723e92ba2006df6b59489a7ea5d8e8d0149c942c4"
+    },
+    "libgstaudioresample.so": {
+      "package": "gstreamer1.0-plugins-base:arm64",
+      "sha256": "59f87060452c223c681e139257088705cc7a17c8ac31fb28a0f8b1f5f9884694"
+    },
+    "libgstbase-1.0.so.0.2402.0": {
+      "package": "libgstreamer1.0-0:arm64",
+      "sha256": "21c48fee30768151781de629c7c78220009bcbb18330afaf61b9174c0f6af8e9"
+    },
+    "libgstcodecparsers-1.0.so.0.2402.0": {
+      "package": "libgstreamer-plugins-bad1.0-0:arm64",
+      "sha256": "841ae4d85d2e85f6269deac782f937993d64ce22abaa80e0bcbe19b1a49f2927"
+    },
+    "libgstcoreelements.so": {
+      "package": "libgstreamer1.0-0:arm64",
+      "sha256": "57edab6d67f277537cffb2c2f0e5448392541298412a0693651365f4f0206be0"
+    },
+    "libgstde265.so": {
+      "package": "gstreamer1.0-plugins-bad:arm64",
+      "sha256": "072b541e6647aee232a8580178321cf345bce28e2e7d77cd6e3b9d30342e5553"
+    },
+    "libgstdtls.so": {
+      "package": "gstreamer1.0-plugins-bad:arm64",
+      "sha256": "ef93e42b35b340e97d67f7d3e63af08c4c6fbde2a1e750ad482d8da1449ba0ce"
+    },
+    "libgstfaad.so": {
+      "package": "gstreamer1.0-plugins-bad:arm64",
+      "sha256": "406ffca64f2f1bcc42d5bb24c58c41bb5a92b0d732f9d72c76b2c06ce47953e3"
+    },
+    "libgstflac.so": {
+      "package": "gstreamer1.0-plugins-good:arm64",
+      "sha256": "1f984cfdff1f5e4aa08cecc6a091854f322a0e3093c6e0414d546636bd334103"
+    },
+    "libgstisomp4.so": {
+      "package": "gstreamer1.0-plugins-good:arm64",
+      "sha256": "a7863865152badaaebb0a4e6488388bc4b5fdde0a6c8170f4c4aa4dedc6dd7cd"
+    },
+    "libgstlame.so": {
+      "package": "gstreamer1.0-plugins-good:arm64",
+      "sha256": "45d024fc3211a0163790990d5f152bdf0aba63261f3bd3f7434ecc21491607fa"
+    },
+    "libgstmatroska.so": {
+      "package": "gstreamer1.0-plugins-good:arm64",
+      "sha256": "6f3bce2b116065f0d7049aba03ffd79d07b92085bee7e3703148a1f8f68f7c74"
+    },
+    "libgstmpg123.so": {
+      "package": "gstreamer1.0-plugins-good:arm64",
+      "sha256": "df59701c3bee6acfd68d578278c4406e3dfee73f6ae41878a9a7935dc96dec34"
+    },
+    "libgstmulaw.so": {
+      "package": "gstreamer1.0-plugins-good:arm64",
+      "sha256": "b90d4fa018a9caa61d663a64cac20baabe8cdf88eb0a189a115f4b18f441727f"
+    },
+    "libgstnet-1.0.so.0.2402.0": {
+      "package": "libgstreamer1.0-0:arm64",
+      "sha256": "899bb91a25a8f71e4d55ed2dca5f5da83b188c680cf83e9560c35405c8aed45a"
+    },
+    "libgstnice.so": {
+      "package": "gstreamer1.0-nice:arm64",
+      "sha256": "a8b993f1273568281e66479f42a247a862b9e05fe2179b895dd60279efa91d42"
+    },
+    "libgstogg.so": {
+      "package": "gstreamer1.0-plugins-base:arm64",
+      "sha256": "956629989e19cd49894bab3e2e7ebe7c075ac5be8475d28535fa7c312023a0c8"
+    },
+    "libgstopenh264.so": {
+      "package": "gstreamer1.0-plugins-bad:arm64",
+      "sha256": "86a27382a2cdcc7ffaea6b5e86c371116403c06c86797f0820e3d4b6240abb03"
+    },
+    "libgstopus.so": {
+      "package": "gstreamer1.0-plugins-base:arm64",
+      "sha256": "6d794ac8042062932cd5fa6c49762e874ecd8cd355cd73c22757fedd3484eed4"
+    },
+    "libgstpbutils-1.0.so.0.2402.0": {
+      "package": "libgstreamer-plugins-base1.0-0:arm64",
+      "sha256": "bf53e44f776716a87a4662e217286c424697881f4bef3abd4f559f31553147c9"
+    },
+    "libgstpng.so": {
+      "package": "gstreamer1.0-plugins-good:arm64",
+      "sha256": "9705bc90e7f37eeff6bbfb7d86aad554217fe75f61bc99c7dd674aa185aa692e"
+    },
+    "libgstreamer-1.0.so.0.2402.0": {
+      "package": "libgstreamer1.0-0:arm64",
+      "sha256": "c562c927de18fcee372f99fc7e5dc1628ac972e7cf3a322d6e1dfaff81fdfdaa"
+    },
+    "libgstriff-1.0.so.0.2402.0": {
+      "package": "libgstreamer-plugins-base1.0-0:arm64",
+      "sha256": "181f7ecc4182523071dbbb66e038f92b8fffc5999f74022a6615324b47fadfbc"
+    },
+    "libgstrtp-1.0.so.0.2402.0": {
+      "package": "libgstreamer-plugins-base1.0-0:arm64",
+      "sha256": "a6708d938b354e27f07baa27858b55d09e8a079b87fd943f25a309d248585d97"
+    },
+    "libgstrtp.so": {
+      "package": "gstreamer1.0-plugins-good:arm64",
+      "sha256": "cd87b8a997318decf256b5b8f6196298320ced548bd4e17c1f121118d2fbccc3"
+    },
+    "libgstrtpmanager.so": {
+      "package": "gstreamer1.0-plugins-good:arm64",
+      "sha256": "2d7226d35b74b0e292590082d2dc868da8a51b092cc94e405f01e9427d326116"
+    },
+    "libgstsctp-1.0.so.0.2402.0": {
+      "package": "libgstreamer-plugins-bad1.0-0:arm64",
+      "sha256": "27f2cd269e1cdc99bf671fb7dffd49bd67cf348f3856e3191b5e4abc8ec1f084"
+    },
+    "libgstsctp.so": {
+      "package": "gstreamer1.0-plugins-bad:arm64",
+      "sha256": "77e2305fd3f14a0e7f657e79ee7c478cfe638e40912ecd60cd61a74dad49d32d"
+    },
+    "libgstsdp-1.0.so.0.2402.0": {
+      "package": "libgstreamer-plugins-base1.0-0:arm64",
+      "sha256": "faa4799fd8a29161e375e4250136f459d8686cbc3ea46759c3402e2d7010a172"
+    },
+    "libgstsrtp.so": {
+      "package": "gstreamer1.0-plugins-bad:arm64",
+      "sha256": "5ea1021d084a0ed1f6105801b7659cac31e99c7bd2766174aec24fd81be877b0"
+    },
+    "libgsttag-1.0.so.0.2402.0": {
+      "package": "libgstreamer-plugins-base1.0-0:arm64",
+      "sha256": "e65c7b6445f5f2eb5734f73032d3fc8df9c316562cb02d220ae77e97dac16f9e"
+    },
+    "libgstvideo-1.0.so.0.2402.0": {
+      "package": "libgstreamer-plugins-base1.0-0:arm64",
+      "sha256": "6ca03094f4e8a45f63fe427d25b22a760e03566bbee3baf838b80aad71c04ee4"
+    },
+    "libgstvideoconvertscale.so": {
+      "package": "gstreamer1.0-plugins-base:arm64",
+      "sha256": "dcd9b1a76e777fc68fe2e2a39822cf128d60d8a5b75c2e5162e676770ab94d0c"
+    },
+    "libgstvideofilter.so": {
+      "package": "gstreamer1.0-plugins-good:arm64",
+      "sha256": "1761122e5ca74d08d5ea40f2ce74b612fcfeed8c0cb2fc870514149374196322"
+    },
+    "libgstvideoparsersbad.so": {
+      "package": "gstreamer1.0-plugins-bad:arm64",
+      "sha256": "6b8523110912868c168e1c5b85be2883fbafd925c4996bc1069b65915e1d7cf2"
+    },
+    "libgstvoaacenc.so": {
+      "package": "gstreamer1.0-plugins-bad:arm64",
+      "sha256": "76e7d58379c470f2116fea92f5640a37d0db769ef86f8f094c38e6cf4fcb4d98"
+    },
+    "libgstvorbis.so": {
+      "package": "gstreamer1.0-plugins-base:arm64",
+      "sha256": "a8be7358e09cb97dfbd747b2a12c3ee8bbc64995f26b09f9fee2f0639f9114c4"
+    },
+    "libgstvpx.so": {
+      "package": "gstreamer1.0-plugins-good:arm64",
+      "sha256": "d8c008d113e8513af45181808f5167ff8f2db667c99e317b6c650f6895981f01"
+    },
+    "libgstwavparse.so": {
+      "package": "gstreamer1.0-plugins-good:arm64",
+      "sha256": "1267875e3ddaa314310aa8d526d01faf8ae40eafcf758fe3c0edb1d876103d9a"
+    },
+    "libgstwebrtc-1.0.so.0.2402.0": {
+      "package": "libgstreamer-plugins-bad1.0-0:arm64",
+      "sha256": "bb7b321e9f5a61e4155c81e63747f9f73d5a197841b5fba6ace6f935ef912a95"
+    },
+    "libgstwebrtc.so": {
+      "package": "gstreamer1.0-plugins-bad:arm64",
+      "sha256": "910a298f8ac419be62fad1073c138ae579b9bc3919073e4978ffd9f4428c5f50"
+    },
+    "libgstwebrtcnice-1.0.so.0.2402.0": {
+      "package": "libgstreamer-plugins-bad1.0-0:arm64",
+      "sha256": "bd07f38edb897ebf9868d3e0a03996266aabac9510e8f46e6ca22fd37e3a26b1"
+    },
+    "libgupnp-1.6.so.0.106.6": {
+      "package": "libgupnp-1.6-0:arm64",
+      "sha256": "d5c7afc4a9ce23920d9854d05bfae0326bfad5c641abc898ef1f9f5bfd0a7330"
+    },
+    "libgupnp-igd-1.6.so.0.0.0": {
+      "package": "libgupnp-igd-1.6-0:arm64",
+      "sha256": "c997c03322ec50a18ceef14cbfd545f8e4a437fe27caf92f5d173e2e0f44cebc"
+    },
+    "libharfbuzz-icu.so.0.60830.0": {
+      "package": "libharfbuzz-icu0:arm64",
+      "sha256": "928345798b5914da2f6c895a9d02bd9fa96070c245e2cc3ba141369b92df57c2"
+    },
+    "libharfbuzz.so.0.60830.0": {
+      "package": "libharfbuzz0b:arm64",
+      "sha256": "a59db36b314e8b9d03c59c587fe6651c8b46bd4736091f9d6784f5e0166a5907"
+    },
+    "libhogweed.so.6.8": {
+      "package": "libhogweed6t64:arm64",
+      "sha256": "0495ad11a2266d7300436d57859fc8ebceac79e5235a393c42ae91d6fc23ce84"
+    },
+    "libhunspell-1.7.so.0.0.1": {
+      "package": "libhunspell-1.7-0:arm64",
+      "sha256": "7750775f488ced3c75c6f1a6a831a9bd4f68f66db627ecfd0c2a26561eeb30d3"
+    },
+    "libhyphen.so.0.3.0": {
+      "package": "libhyphen0:arm64",
+      "sha256": "7ac53cffdd73807f7cf65e8963e424b2afc7b3dbb6ea041fc4203f97de5f232c"
+    },
+    "libi18nlangtag.so": {
+      "package": "ure",
+      "sha256": "bf544907f0326457fe009eb859bc3f5e2b710ae9bbac78589d0c07415edf881f"
+    },
+    "libicudata.so.74.2": {
+      "package": "libicu74:arm64",
+      "sha256": "96b1154b9ab94cfc908c0fe745edc128ee3f67e444c66e2d7a9cf06664df9255"
+    },
+    "libicui18n.so.74.2": {
+      "package": "libicu74:arm64",
+      "sha256": "7bd69f1141097e7d127cdf3436fa7448dc7925bf2e3da0fdf028e94ec2e69243"
+    },
+    "libicuuc.so.74.2": {
+      "package": "libicu74:arm64",
+      "sha256": "9d58137df08c36a03417445cc39576b0a95b538bdf0733f5455d2255deb9b799"
+    },
+    "libidn2.so.0.4.0": {
+      "package": "libidn2-0:arm64",
+      "sha256": "34a2427db57d47458b460ab15a24e7de73b56fbc7b458af837556445f60ffb4e"
+    },
+    "libintrospectionlo.so": {
+      "package": "ure",
+      "sha256": "dbbefb21678e2639e2223617a2e3514f295771ccc261ebf5674f0ef2e9c86a61"
+    },
+    "libjbig.so.0": {
+      "package": "libjbig0:arm64",
+      "sha256": "edfa3b74da686481be974c3f514dbe8487ad8faf258b634ab4227d98b33cb888"
+    },
+    "libjpeg.so.8.2.2": {
+      "package": "libjpeg-turbo8:arm64",
+      "sha256": "d45014b67ae6df2f15c8fb3e86d37b78375deede47ef73b7c61e8b6b28c8223f"
+    },
+    "libjvmaccesslo.so": {
+      "package": "ure",
+      "sha256": "d0b3d49f76bd8f19d51e900b13141cda06eb295eaae6dda793d324ecd1871072"
+    },
+    "libjvmfwklo.so": {
+      "package": "ure",
+      "sha256": "0184cef7749115ba3c8618e56f32f50492111b659e9a2fd01a889eb88fc4f6f9"
+    },
+    "libk5crypto.so.3.1": {
+      "package": "libk5crypto3:arm64",
+      "sha256": "c6a2380d979bb168328b6dc35ec0d96f50338a7be23fb14f8444497dd8148e05"
+    },
+    "libkeyutils.so.1.10": {
+      "package": "libkeyutils1:arm64",
+      "sha256": "a58e06275e8e2010be20f367b7f2263e56130c04cb83523f29ae94555705ea59"
+    },
+    "libkrb5.so.3.3": {
+      "package": "libkrb5-3:arm64",
+      "sha256": "af6c2e7313dbea842a1912a22f14daab2ea24877dd30e576a525b6becc5c029e"
+    },
+    "libkrb5support.so.0.1": {
+      "package": "libkrb5support0:arm64",
+      "sha256": "6f4ce70567c2c953510bfa5c839f0ce7136330b127cb1746f7ce0ff6f4d4d4f5"
+    },
+    "liblangtag.so.1.4.1": {
+      "package": "liblangtag1:arm64",
+      "sha256": "056f6dd47aa7f1e85b9f2225d192620eb2c4dd352be22ba606ba34b4f685d2b9"
+    },
+    "liblber.so.2.0.200": {
+      "package": "libldap2:arm64",
+      "sha256": "92e756c779c3fa77c4e8ad1ef0d97ebc2eaeccb2f9829da521691c52df4129d5"
+    },
+    "liblcms2.so.2.0.14": {
+      "package": "liblcms2-2:arm64",
+      "sha256": "6047058cdb5ce0c2056cfba8b172c49d6c90fe2b534da32d07e3f93a519cd85d"
+    },
+    "libldap.so.2.0.200": {
+      "package": "libldap2:arm64",
+      "sha256": "6d3332e01734a21c0b1b18e993d6117a31f8227d3859556397704f266e18e262"
+    },
+    "liblocaledata_en.so": {
+      "package": "libreoffice-core",
+      "sha256": "921797561b4e062d60589f422daea8f8078d4aab002b030992e5dc0e42f2f119"
+    },
+    "liblocaledata_others.so": {
+      "package": "libreoffice-core",
+      "sha256": "15e758832d4d2bcbe58d49ba62851dc4acf9e1836f6a28ce6ec96f81537f8950"
+    },
+    "libloglo.so": {
+      "package": "libreoffice-core",
+      "sha256": "1232fae009434b1ce7a2f07d541fc9fb59c6bc2b4d71c8e06c0e26e2cf0fec60"
+    },
+    "libltdl.so.7.3.2": {
+      "package": "libltdl7:arm64",
+      "sha256": "0ad17dfc2ef3f6e322934da1cec6193bfd44ba89c75d77d1e409973cf7f11401"
+    },
+    "liblz4.so.1.9.4": {
+      "package": "liblz4-1:arm64",
+      "sha256": "d1482a2f74152881d8b83708fedae7bca039f5608024f1178dc21a17df9887a7"
+    },
+    "liblzma.so.5.4.5": {
+      "package": "liblzma5:arm64",
+      "sha256": "50e9207a39bea9767f8ceaf464655953622ac3bac7ac5d24433f207f810cbd80"
+    },
+    "libm.so.6": {
+      "package": "libc6:arm64",
+      "sha256": "1bd8c762a2d70a2f6520469f5e014f3ac993bc0e924c7c6eb4cfdfd5e6acfc3b"
+    },
+    "libmd.so.0.1.0": {
+      "package": "libmd0:arm64",
+      "sha256": "30d117046ce9405745e0d0d4722cff121f532913180bbb9425b38d076319ac08"
+    },
+    "libmergedlo.so": {
+      "package": "libreoffice-core",
+      "sha256": "7e504c87b1f5ba71e57df41b4988f88b1d3b300caa822cb2f296b1b15a568c59"
+    },
+    "libmhash.so.2.0.1": {
+      "package": "libmhash2:arm64",
+      "sha256": "45ae83a91485a03d70991c98a175a9c1438046623d1dc1975a3d4a9168cf95a7"
+    },
+    "libmount.so.1.1.0": {
+      "package": "libmount1:arm64",
+      "sha256": "cfa453687fb8eee3c6f8e06de6ab2c1f9dfc59b94d05477593fae99fe7fe1e6d"
+    },
+    "libmp3lame.so.0.0.0": {
+      "package": "libmp3lame0:arm64",
+      "sha256": "2bd9422e3f287a648eb150bc5ee7eeea228a522dfb7d1491a5548fa7842b677e"
+    },
+    "libmpg123.so.0.48.2": {
+      "package": "libmpg123-0t64:arm64",
+      "sha256": "a7e2858dbb474686f75d4082e84f26eca06d942a3982c9f0da5b7dad95c61147"
+    },
+    "libmspub-0.1.so.1.0.4": {
+      "package": "libmspub-0.1-1:arm64",
+      "sha256": "0923af533d9cea899d359e62ff777f498695851521593b12f96b42b3750a9cee"
+    },
+    "libmswordlo.so": {
+      "package": "libreoffice-writer",
+      "sha256": "12cdf67b8e37d7e3bfcc026fcf35e6d197b0f66830f2b8405f87f3bede189e94"
+    },
+    "libmwaw-0.3.so.3.0.22": {
+      "package": "libmwaw-0.3-3:arm64",
+      "sha256": "8937a9e7d7275872124cecd4eb509f4f5197151d208ab111f542f49ae411858d"
+    },
+    "libmythes-1.2.so.0.0.0": {
+      "package": "libmythes-1.2-0:arm64",
+      "sha256": "916536bd4888552ce09ea76b48c35363aa3fdc6579ca3fa92923f47c4d73e9b1"
+    },
+    "libnettle.so.8.8": {
+      "package": "libnettle8t64:arm64",
+      "sha256": "8fd8ed433f1b993fe8b8aa8d3fa5342955ab581dc5ce418381872cd3df3dbb11"
+    },
+    "libnghttp2.so.14.26.0": {
+      "package": "libnghttp2-14:arm64",
+      "sha256": "e856f9cf7add5eda678ed08d493dd5738484a6c96ad561790be64779a2db9a6f"
+    },
+    "libnice.so.10.13.1": {
+      "package": "libnice10:arm64",
+      "sha256": "f189cc7995c8282ace35fbfd0ce5a94978e664642d9c69adceeb21356c4775bf"
+    },
+    "libnspr4.so": {
+      "package": "libnspr4:arm64",
+      "sha256": "badea3d75474ee560b3f6a1f04f07d451ad7dbd2f83a041b0f6588c972697667"
+    },
+    "libnss3.so": {
+      "package": "libnss3:arm64",
+      "sha256": "bf072b6089c9ea4302ecba17d3808a5bdf0adcf066711b36a91395d0e20de334"
+    },
+    "libnssutil3.so": {
+      "package": "libnss3:arm64",
+      "sha256": "0b1ca6eb9efd26e7f963b04e7d2cf0eae6e6c44487fab69761d1e6fd2431f025"
+    },
+    "libnvidia-ml.so.1": {
+      "package": "nvidia-l4t-nvml",
+      "sha256": "e3acf1b05bf55ce5b07fe2d5a7147166fc81da94bb0b7cbcc3135ffd30549a55"
+    },
+    "libodfgen-0.1.so.1.0.8": {
+      "package": "libodfgen-0.1-1:arm64",
+      "sha256": "4a594b69c64d6619c6517eafc3acaad61128dd0290f58ef5e44bcca787af2732"
+    },
+    "libogg.so.0.8.5": {
+      "package": "libogg0:arm64",
+      "sha256": "888224cbf3e81f365449d66c444efcf02b46271c598de929a2e51c77486663f4"
+    },
+    "libooxlo.so": {
+      "package": "libreoffice-core",
+      "sha256": "091c644e39b18db9e85e4ecd4c7aa59a66b1d93e86449ad124581bebab878d36"
+    },
+    "libopenh264.so.2.4.1": {
+      "package": "libopenh264-7:arm64",
+      "sha256": "46506c8c21dba5c3e7ca758bc3e8e67abfab62daf9e9a6c97f8733ffa5524751"
+    },
+    "libopenjp2.so.2.5.0": {
+      "package": "libopenjp2-7:arm64",
+      "sha256": "685c80914ca551b2886acdcb4a238989895350e789d6346f23ef658386c4640e"
+    },
+    "libopus.so.0.9.0": {
+      "package": "libopus0:arm64",
+      "sha256": "a346225ddd7a5964d718b51cd148639f80f6e3e2b17b3c73cc87ac82222314a5"
+    },
+    "liborc-0.4.so.0.38.0": {
+      "package": "liborc-0.4-0t64:arm64",
+      "sha256": "968955fe310079c2d20c2a96f3dd1c33d9782249b5650e882e08619a1030fcbf"
+    },
+    "liborcus-0.18.so.0.0.0": {
+      "package": "liborcus-0.18-0:arm64",
+      "sha256": "f67c0a4699bf8573e92685388788773915067e814ade734a613c2fa57b65a63c"
+    },
+    "liborcus-parser-0.18.so.0.0.0": {
+      "package": "liborcus-parser-0.18-0:arm64",
+      "sha256": "aff84fd80c28969ba505d47eae4b5aece0b258d2640e0e5214600de2d24b6c0b"
+    },
+    "libp11-kit.so.0.3.1": {
+      "package": "libp11-kit0:arm64",
+      "sha256": "d59c4e2e0135960aee4264dcfe21a677c15b8dc3561ace2f0b2297f79a890aec"
+    },
+    "libpagemaker-0.0.so.0.0.4": {
+      "package": "libpagemaker-0.0-0:arm64",
+      "sha256": "c576471f9bc93633975001355316b4cd43b5d0d90bc00faf975a67277af28c9d"
+    },
+    "libpcre2-8.so.0.11.2": {
+      "package": "libpcre2-8-0:arm64",
+      "sha256": "127de4a771344c3fe17cfe896007d618e1fd904dd322a364698fea2d79d363a8"
+    },
+    "libpdfimportlo.so": {
+      "package": "libreoffice-core",
+      "sha256": "52a30833a3918684a2d7a6fb48674d35a2b866f8236364f5aad8d859fd8ed518"
+    },
+    "libpdfiumlo.so": {
+      "package": "libreoffice-core",
+      "sha256": "bf2cf0a9404b6908ebe43d0b7dcda44f250b58752d7988894dedbb5928fb33ba"
+    },
+    "libpixman-1.so.0.42.2": {
+      "package": "libpixman-1-0:arm64",
+      "sha256": "363ba9156d08a0064be9445c0576ca920cc7c2cb9325a106285a03e20e64ff5b"
+    },
+    "libplc4.so": {
+      "package": "libnspr4:arm64",
+      "sha256": "791660a393fa9c7d3159beb8e9be0a6e5125a9491ec132cab56504982e0fa841"
+    },
+    "libplds4.so": {
+      "package": "libnspr4:arm64",
+      "sha256": "4d3e273e173eb68922f80ab77dd7c1cb5bffca03ff12a1c95f20f84abe662b9d"
+    },
+    "libpng16.so.16.43.0": {
+      "package": "libpng16-16t64:arm64",
+      "sha256": "cb6e50ae78b927c643263e7c0ae55f846d2a01986d870d2c27e7b999347058ed"
+    },
+    "libpsl.so.5.3.4": {
+      "package": "libpsl5t64:arm64",
+      "sha256": "95bd0ee93925255421d4f2adc621ac26e451fae04f613c8edd368c288be43488"
+    },
+    "libpthread.so.0": {
+      "package": "libc6:arm64",
+      "sha256": "8a3c40319907930a7705ee88772d6d51f1dfe00ecf048ec48fedc1add09f93a0"
+    },
+    "libpython3.12.so.1.0": {
+      "package": "libpython3.12t64:arm64",
+      "sha256": "96b6d71c77f163145c9790517284119179537253b15bd7f5b79b1422939a9d7f"
+    },
+    "libraptor2.so.0.0.0": {
+      "package": "libraptor2-0:arm64",
+      "sha256": "2df31f6790509e96dd4853c48de3f326dd748aaa70aaac3428abe86413b9fb60"
+    },
+    "librasqal.so.3.0.0": {
+      "package": "librasqal3t64:arm64",
+      "sha256": "c0b7f6b18327fdcb179894a2d2f3229dae3a0cc1688659c6f19c169bb6079e78"
+    },
+    "librdf.so.0.0.0": {
+      "package": "librdf0t64:arm64",
+      "sha256": "3c2f3f80f310d1802bdda803ced0c433c6a7c2e24647c2aa257f4afa23fb48c1"
+    },
+    "libreflectionlo.so": {
+      "package": "ure",
+      "sha256": "2567b1723aa62ac6533039d3b5caa93f61630a7e6429f2644ec041849e9af5c1"
+    },
+    "libreglo.so": {
+      "package": "uno-libs-private",
+      "sha256": "c17857b5063fc1d3e08bfa09d724077bf940602cc5cce4f3bd434bdd5e8d1c2a"
+    },
+    "libresolv.so.2": {
+      "package": "libc6:arm64",
+      "sha256": "9efd7586fcbc32e349ef063395af66ed2385785ce7fa4d674b73e8b7e69a827f"
+    },
+    "librevenge-0.0.so.0.0.5": {
+      "package": "librevenge-0.0-0:arm64",
+      "sha256": "11a1c9d82b98f10516d9215ff615dcec4cd71f594dfe3da06c518de595dbff3e"
+    },
+    "librt.so.1": {
+      "package": "libc6:arm64",
+      "sha256": "f6e1af56444f5dc657d341ded9b140cfa37c06f1c9f7d3e0197f83590162d5cb"
+    },
+    "librtmp.so.1": {
+      "package": "librtmp1:arm64",
+      "sha256": "0e449c6660fb3dc7e06c56034f41106e9cf48a3baf5d30c1e0b53a48276d0c51"
+    },
+    "libsasl2.so.2.0.25": {
+      "package": "libsasl2-2:arm64",
+      "sha256": "f936a889bcc2d8b5ac8b89e2b37e4359bbd87cbbe87bd2b2002358dfffe04cce"
+    },
+    "libscfiltlo.so": {
+      "package": "libreoffice-calc",
+      "sha256": "5716c73126ba5bd77052e17913ce918fd52d2b8a2a970b5e0f1b1c0a7c8c3f19"
+    },
+    "libsclo.so": {
+      "package": "libreoffice-calc",
+      "sha256": "3e60f9bb06c65997a14127608ed323b323fe168f7f1e2348c222bb3f02e1f775"
+    },
+    "libsddlo.so": {
+      "package": "libreoffice-draw",
+      "sha256": "8fe89e565e32c786adcbce41a174b2d08ef36ba5593c12db64b5a67b2e25f64e"
+    },
+    "libselinux.so.1": {
+      "package": "libselinux1:arm64",
+      "sha256": "bc36fbbc9f066f882948ba3429f272cc75840a096e0a3e3461c3badaed18c5ba"
+    },
+    "libsharpyuv.so.0.0.1": {
+      "package": "libsharpyuv0:arm64",
+      "sha256": "aa4617020b4bc450ef4382ea93ab3d6bef6571433498794a9b88a5675d52fe6d"
+    },
+    "libskialo.so": {
+      "package": "libreoffice-core",
+      "sha256": "501f31a071ea09717a407e94286a8c531f8c75026badee478f8d66b64c4cbfaa"
+    },
+    "libsmime3.so": {
+      "package": "libnss3:arm64",
+      "sha256": "425348ba2e4320d44fcbd5b1c0de920fa6e0518c915868cdec8a142aeaee018b"
+    },
+    "libsoftokn3.so": {
+      "package": "libnss3:arm64",
+      "sha256": "cd61a4af18884df31a48e469614bfe3fd03a05f1ff8d822b9898aa23c469b4b5"
+    },
+    "libsoup-3.0.so.0.7.1": {
+      "package": "libsoup-3.0-0:arm64",
+      "sha256": "e45342f0a3c210a2d19c25e8a6d59ef5cb6c208a088f6123da0a387a8216bbbe"
+    },
+    "libsqlite3.so.0.8.6": {
+      "package": "libsqlite3-0:arm64",
+      "sha256": "21d3efd971a6af4cbcb807fad8f08434f1bd942d2b2b81a8a814c5b5cd07c7a8"
+    },
+    "libsrtp2.so.1": {
+      "package": "libsrtp2-1:arm64",
+      "sha256": "7b32efcb7faa36f60d7fa1510bf82d4c34342d2fdb1cf8add71e31b9b5bd5647"
+    },
+    "libssh.so.4.9.6": {
+      "package": "libssh-4:arm64",
+      "sha256": "4128783c7842fa6076f2ab9dd5000772280a09dc0e061634b0261e35e00dc006"
+    },
+    "libssl.so.3": {
+      "package": "libssl3t64:arm64",
+      "sha256": "cd89f6e6eea72583e1f1f98f8ea6b0f5e9281d7a0e4262a2e36f648be789d565"
+    },
+    "libstaroffice-0.0-lo.so.0": {
+      "package": "libreoffice-core",
+      "sha256": "8166250dbb67634b7bddb69f0e53968c60eebe683ea448667cadc3ed85e7239c"
+    },
+    "libstdc++.so.6.0.33": {
+      "package": "libstdc++6:arm64",
+      "sha256": "6e3112d35cfc86db7ee85b27e1746f67408e2837ff8628b46386c3eabd5682a4"
+    },
+    "libstocserviceslo.so": {
+      "package": "ure",
+      "sha256": "c176ddb08f671bbbeb327e6bb5cf4041a03239a7de6b797e797044db33036113"
+    },
+    "libstoragefdlo.so": {
+      "package": "libreoffice-core",
+      "sha256": "7ea7e94feb1116c495255c0065e5a6c4756fa1457849ac262deaf4989102c7a3"
+    },
+    "libstorelo.so": {
+      "package": "uno-libs-private",
+      "sha256": "240172a567c16e0b86391ab6bf58858912719cf5062bf16cf2533016b7d5fc34"
+    },
+    "libsvgfilterlo.so": {
+      "package": "libreoffice-draw",
+      "sha256": "adf3732775c4519d44fe94aa01b2db1da10893876937821428adad287442c0a5"
+    },
+    "libswdlo.so": {
+      "package": "libreoffice-writer",
+      "sha256": "14d2fb07de8c8b071ccadf67df5521c073a9ac9252246d9bc9c0f742a42f0729"
+    },
+    "libswlo.so": {
+      "package": "libreoffice-writer",
+      "sha256": "1435256b259804ff081e92f887eb933d893e7bda55737f186f20d069a982289c"
+    },
+    "libsystemd.so.0.38.0": {
+      "package": "libsystemd0:arm64",
+      "sha256": "6c2255f2d61559d51ef711dae7172555930ad12557def699271549949edc1241"
+    },
+    "libt602filterlo.so": {
+      "package": "libreoffice-writer",
+      "sha256": "6ff07b8212a4ee1ebd52a81ff349def9940a50c6724a460c4a06536a97b96cb4"
+    },
+    "libtasn1.so.6.6.3": {
+      "package": "libtasn1-6:arm64",
+      "sha256": "039d653f8fdfa01240882b0033aca6887e1e9e6dc39acbea51d658fa75437955"
+    },
+    "libtiff.so.6.0.1": {
+      "package": "libtiff6:arm64",
+      "sha256": "77c7228f8a58fa77915555d74727f42e1d1fe0716dda84cb3983c7f891c51f93"
+    },
+    "libucppkg1.so": {
+      "package": "libreoffice-core",
+      "sha256": "bdce176f81e76bdfc43373fac67711eaae6220df5ce838ba6226ba00b6eed69d"
+    },
+    "libunistring.so.5.0.0": {
+      "package": "libunistring5:arm64",
+      "sha256": "639c4c15f94e960450b69475d7282e4760fd5895a6a4f4e85f44bb15b74e512c"
+    },
+    "libuno_cppu.so.3": {
+      "package": "libuno-cppu3t64",
+      "sha256": "db21041bbd2224e34070b0116506bcec09e528406e3185c721ce6c31961d286c"
+    },
+    "libuno_cppuhelpergcc3.so.3": {
+      "package": "libuno-cppuhelpergcc3-3t64",
+      "sha256": "b341eb31f47f0bd357b4c3cb3d1714a773a646c27a2804fcb0ab48917886524a"
+    },
+    "libuno_sal.so.3": {
+      "package": "libuno-sal3t64",
+      "sha256": "93fa466d3ed146ac16647476ffa594b7c28de88bd2b92250875a8bc891895b82"
+    },
+    "libuno_salhelpergcc3.so.3": {
+      "package": "libuno-salhelpergcc3-3t64",
+      "sha256": "0e8d5692e1cf5b9be553685328ea91d51953834dbb9ba97a795f56ffd25a9ab6"
+    },
+    "libunoidllo.so": {
+      "package": "uno-libs-private",
+      "sha256": "5dd6a3d41cc4fa89db0bfa31cffcbeb2d422490c9b6f72ab9d2e9f74b4d198ae"
+    },
+    "libunwind.so.8.0.1": {
+      "package": "libunwind8:arm64",
+      "sha256": "0b507266c28b564c22334b089318888fe04fcdf8221085e7081374be1d704e09"
+    },
+    "libuuid.so.1.3.0": {
+      "package": "libuuid1:arm64",
+      "sha256": "c5e4db4464688e9fa7a67c7219a478927de65450bcb2815fec10cb3e1b5bfc0d"
+    },
+    "libvbaswobjlo.so": {
+      "package": "libreoffice-writer",
+      "sha256": "7c5d913a41864c7f1ed240c209b1fe188d55782b8df8d7a125fc31ff335577eb"
+    },
+    "libvisio-0.1.so.1.0.7": {
+      "package": "libvisio-0.1-1:arm64",
+      "sha256": "154620ac0b77863a4638d6faee6d8740183887d839cf468f0e0eb333d8ec928d"
+    },
+    "libvo-aacenc.so.0.0.4": {
+      "package": "libvo-aacenc0:arm64",
+      "sha256": "c31ad0a2dee0e343904f503cac7ae1f8ad21d3f50fa397d02acc42bb0abce3ee"
+    },
+    "libvorbis.so.0.4.9": {
+      "package": "libvorbis0a:arm64",
+      "sha256": "10601a705b62bfd00ea6741b7a167129b918eb9f5ed9f5bd835ce3d94b0bc156"
+    },
+    "libvorbisenc.so.2.0.12": {
+      "package": "libvorbisenc2:arm64",
+      "sha256": "602d16f3b6e7ff62d4fbfcdf5cfc9a2fc7eae187add4f4313eac4b5380f91ffb"
+    },
+    "libvpx.so.9.0.0": {
+      "package": "libvpx9:arm64",
+      "sha256": "513b7de6e5f64d5c360ac7f4ab1c5dae86310b978d8668c9e4bb32256c6bc649"
+    },
+    "libwebp.so.7.1.8": {
+      "package": "libwebp7:arm64",
+      "sha256": "d921459ab6508b3239218b0e4c2e44dbd2e702aeff4273190bf25d2036373930"
+    },
+    "libwpd-0.10.so.10.0.3": {
+      "package": "libwpd-0.10-10:arm64",
+      "sha256": "c7158ae277c68f85ff27e759b4726482aacd41c61759c559deffd1c3ca4c70d3"
+    },
+    "libwpftcalclo.so": {
+      "package": "libreoffice-calc",
+      "sha256": "7aa9bb9be6490a3434f623b415045e7a152fc5c5f2ddef476a778e7fba4caeb5"
+    },
+    "libwpftdrawlo.so": {
+      "package": "libreoffice-draw",
+      "sha256": "c7f2357046495df557013ee6300d4a22b166b9ec08da610aef8a3ea6f96e30e8"
+    },
+    "libwpftimpresslo.so": {
+      "package": "libreoffice-impress",
+      "sha256": "80e69351d4c35b8f3235b102d9166a0cd8bc2169939a5eefb5197836fa0536b7"
+    },
+    "libwpftwriterlo.so": {
+      "package": "libreoffice-writer",
+      "sha256": "9182f6a576be5afb4392aaa9fb81784edfdc5ad09c3cdd29893b606867c9be0b"
+    },
+    "libwpg-0.3.so.3.0.4": {
+      "package": "libwpg-0.3-3:arm64",
+      "sha256": "bf73b30ff1e4917767aceb75d2febf7e558cab38cf3e177acad38acd8eb03f3d"
+    },
+    "libwps-0.4.so.4.0.14": {
+      "package": "libwps-0.4-4:arm64",
+      "sha256": "62358aac76dc56818b29e97f3e4ae74dd39799b3d4aba0c0a53e9c195a882d9a"
+    },
+    "libwriterperfectlo.so": {
+      "package": "libreoffice-core",
+      "sha256": "f7f3ae6d84c653b4fcec82fec0353f2002c92ee39873c5b82288effa66adcb32"
+    },
+    "libxcb-render.so.0.0.0": {
+      "package": "libxcb-render0:arm64",
+      "sha256": "1b242446c7e12f5026ef2fa9d56494e476d6b33f673bb61ac1b18262634cf7a2"
+    },
+    "libxcb-shm.so.0.0.0": {
+      "package": "libxcb-shm0:arm64",
+      "sha256": "340bbe21b876a3900cf9ba0687b070765c166ce23e1e57b08e13fb15ad46fdc7"
+    },
+    "libxcb.so.1.1.0": {
+      "package": "libxcb1:arm64",
+      "sha256": "cc570b1aff9e2ffe32c1add5aa23cb65b041a3615810566bb32efcc0c3f83f28"
+    },
+    "libxml2.so.2.9.14": {
+      "package": "libxml2:arm64",
+      "sha256": "7740d5c135a38eb40877605dffbb0099c667ec7fdbf1f63346957fb7336712dd"
+    },
+    "libxmlreaderlo.so": {
+      "package": "uno-libs-private",
+      "sha256": "bdf872df31d9cdab3a888653830eeecea926c5320c0cf122131ea8e908821156"
+    },
+    "libxslt.so.1.1.39": {
+      "package": "libxslt1.1:arm64",
+      "sha256": "762ca4ebf0e1552c631fcdfca48af966b7e969413a1fb0a3a9a59c5fcb0c88d9"
+    },
+    "libyajl.so.2.1.0": {
+      "package": "libyajl2:arm64",
+      "sha256": "3789a630313619feb89087e0bb50b05101c27c93dd2cbbf9bd13f4ce683ec999"
+    },
+    "libz.so.1.3": {
+      "package": "zlib1g:arm64",
+      "sha256": "52a1d5c0cbffb3596c7f0636cb1af8e131e00eb77ff92d1353057d5161d420d3"
+    },
+    "libzstd.so.1.5.5": {
+      "package": "libzstd1:arm64",
+      "sha256": "fe726238b170b83aa83bf1f8a79109b8b61b9eb45234304511d093bbe5f5fb20"
+    }
+  },
+  "packages": {
+    "cuda-cudart-13-3": {
+      "notice": "088381bc2d891e719a2a9398645b00bb45f3b24231473a8283ac7e3e66b8a028",
+      "source": "cuda-cudart",
+      "version": "13.3.29-1"
+    },
+    "gstreamer1.0-nice:arm64": {
+      "notice": "7200ff5548f7f1ff60626db8a2aae91e062f86e0d0c8f237dd7234e08cbb9204",
+      "source": "libnice",
+      "version": "0.1.21-2build3"
+    },
+    "gstreamer1.0-plugins-bad:arm64": {
+      "notice": "ad85da1e2e8b58b746a1aee2aebad4b86364e7e3cc4d251725f6dcf6e1b1c77c",
+      "source": "gst-plugins-bad1.0",
+      "version": "1.24.2-1ubuntu4"
+    },
+    "gstreamer1.0-plugins-base:arm64": {
+      "notice": "1562456a438eb6d92bd04548bc136c5459edc486eea33230470a2ca13c18a9ed",
+      "source": "gst-plugins-base1.0",
+      "version": "1.24.2-1ubuntu0.7"
+    },
+    "gstreamer1.0-plugins-good:arm64": {
+      "notice": "c1a226c041d0ae675a5f276a677b55c593b3d00cd24253f3530db388e68acb0f",
+      "source": "gst-plugins-good1.0",
+      "version": "1.24.2-1ubuntu1.8"
+    },
+    "libabsl20220623t64:arm64": {
+      "notice": "99befb809ebab87d8e4bdd686788f50cc2eb01705d8744bd7e740f73f931e501",
+      "source": "abseil",
+      "version": "20220623.1-3.1ubuntu3.2"
+    },
+    "libabw-0.1-1:arm64": {
+      "notice": "5311b6038e3174d5db92e7646ea42681b584b26b860d3a4bd17427d60214f576",
+      "source": "libabw",
+      "version": "0.1.3-1build4"
+    },
+    "libaom3:arm64": {
+      "notice": "ada07e225cadeca52dc7e1abb3def52e5f948f30c8a51691069a1706a224db8a",
+      "source": "aom",
+      "version": "3.8.2-2ubuntu0.2"
+    },
+    "libargon2-1:arm64": {
+      "notice": "6059eb2b0f8f23b5c6023b08f68d4df9addd834665d07e5dcc364d4ae80d9b69",
+      "source": "argon2",
+      "version": "0~20190702+dfsg-4build1"
+    },
+    "libassuan0:arm64": {
+      "notice": "d704d521eb7ba7b9e3d82d85ac6caac4dfb4c784a4762f61a95fbb2733b05ff3",
+      "source": "libassuan",
+      "version": "2.5.6-1build1"
+    },
+    "libavahi-client3:arm64": {
+      "notice": "66849d0ab7cbf0d770e40e00276ed8d264ed8974c0e064fb12814c0f80430c5d",
+      "source": "avahi",
+      "version": "0.8-13ubuntu6.2"
+    },
+    "libavahi-common3:arm64": {
+      "notice": "66849d0ab7cbf0d770e40e00276ed8d264ed8974c0e064fb12814c0f80430c5d",
+      "source": "avahi",
+      "version": "0.8-13ubuntu6.2"
+    },
+    "libblkid1:arm64": {
+      "notice": "3492fb92cb56cf517d9a899828b4f989038421a38736e49e5525ffbd33196eab",
+      "source": "util-linux",
+      "version": "2.39.3-9ubuntu6.6"
+    },
+    "libboost-iostreams1.83.0:arm64": {
+      "notice": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "source": "boost1.83",
+      "version": "1.83.0-2.1ubuntu3.2"
+    },
+    "libboost-locale1.83.0:arm64": {
+      "notice": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "source": "boost1.83",
+      "version": "1.83.0-2.1ubuntu3.2"
+    },
+    "libboost-thread1.83.0:arm64": {
+      "notice": "87ff229c71d391f951383b2246ba630c849e2024ea42a2ac9113dc9646f1e667",
+      "source": "boost1.83",
+      "version": "1.83.0-2.1ubuntu3.2"
+    },
+    "libbrotli1:arm64": {
+      "notice": "24a64e5bb83d0960d1835696a1e23c0896ad6055b0ca47c66ab0eb9a766324b1",
+      "source": "brotli",
+      "version": "1.1.0-2ubuntu0.1"
+    },
+    "libbsd0:arm64": {
+      "notice": "978426553ab7b9cfb4503d98e578a77b8c3142c099100aa9791fd21be5a95f97",
+      "source": "libbsd",
+      "version": "0.12.1-1build1.1"
+    },
+    "libbz2-1.0:arm64": {
+      "notice": "832ed535ff3c3d025a8d2348eb1b697b89addcf2eaadbc17650262040b9145e2",
+      "source": "bzip2",
+      "version": "1.0.8-5.1ubuntu0.1"
+    },
+    "libc6:arm64": {
+      "notice": "d3c95b56fa33e28b57860580f0baf4e4f4de2a268a2b80f1d031a5191bade265",
+      "source": "glibc",
+      "version": "2.39-0ubuntu8.12"
+    },
+    "libcairo2:arm64": {
+      "notice": "408fb9e704e875cd42d432e7c9b3b378f568e3c89db2b5c5ef3d11c025319574",
+      "source": "cairo",
+      "version": "1.18.0-3build1"
+    },
+    "libcap2:arm64": {
+      "notice": "e60a5642e12e340060e4e519a65b2eb0330be2917854841c644e36268f607d54",
+      "source": "libcap2",
+      "version": "1:2.66-5ubuntu2.4"
+    },
+    "libcdr-0.1-1:arm64": {
+      "notice": "1e2a8e0b8beaeb1309ea17116ac78e209b900b1311dd33be0d2a81799a28153f",
+      "source": "libcdr",
+      "version": "0.1.7-1build2"
+    },
+    "libclucene-contribs1t64:arm64": {
+      "notice": "f846618e7747a100cc2c4d7674a01d757687e83555af19138a5289cdc929eb1e",
+      "source": "clucene-core",
+      "version": "2.3.3.4+dfsg-1.2ubuntu2"
+    },
+    "libclucene-core1t64:arm64": {
+      "notice": "f846618e7747a100cc2c4d7674a01d757687e83555af19138a5289cdc929eb1e",
+      "source": "clucene-core",
+      "version": "2.3.3.4+dfsg-1.2ubuntu2"
+    },
+    "libcom-err2:arm64": {
+      "notice": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+      "source": "e2fsprogs",
+      "version": "1.47.0-2.4~exp1ubuntu4.1"
+    },
+    "libcublas-13-3": {
+      "notice": "088381bc2d891e719a2a9398645b00bb45f3b24231473a8283ac7e3e66b8a028",
+      "source": "libcublas",
+      "version": "13.5.1.27-1"
+    },
+    "libcups2t64:arm64": {
+      "notice": "82dabde9d9e18c5929f320e274095627f2ed1c45153fd4744ab884adac65c425",
+      "source": "cups",
+      "version": "2.4.7-1.2ubuntu7.14"
+    },
+    "libcurl3t64-gnutls:arm64": {
+      "notice": "a7c131b21e6e73b3b085a7d9f1637b68f5f92b832cc6f462e0c978fbe7841ccb",
+      "source": "curl",
+      "version": "8.5.0-2ubuntu10.16"
+    },
+    "libcurl4t64:arm64": {
+      "notice": "a7c131b21e6e73b3b085a7d9f1637b68f5f92b832cc6f462e0c978fbe7841ccb",
+      "source": "curl",
+      "version": "8.5.0-2ubuntu10.16"
+    },
+    "libdb5.3t64:arm64": {
+      "notice": "8b53da37d73289d9df7317b3a2dbe16491f1fa9fec8b77b86d69704b40ce2c26",
+      "source": "db5.3",
+      "version": "5.3.28+dfsg2-7"
+    },
+    "libdbus-1-3:arm64": {
+      "notice": "20d4fee565b0a0910670b8202c15f040ed5dd488a685a3008eb04b65d987f89c",
+      "source": "dbus",
+      "version": "1.14.10-4ubuntu4.1"
+    },
+    "libdconf1:arm64": {
+      "notice": "a9d427b6a6e5cb665da3b4115039750c9d1092f558d6dee391d20800fb5c850e",
+      "source": "dconf",
+      "version": "0.40.0-4ubuntu0.1"
+    },
+    "libde265-0:arm64": {
+      "notice": "2dd8bb1cac96311447eeb3b66570ef262437fa7f47b1be667a4f82f3f22ab8be",
+      "source": "libde265",
+      "version": "1.0.15-1ubuntu0.2"
+    },
+    "libdeflate0:arm64": {
+      "notice": "d042743cecafae11357a53f0b5ecd20d3d99fba1be62812836f9c8cc6775e61a",
+      "source": "libdeflate",
+      "version": "1.19-1build1.1"
+    },
+    "libdw1t64:arm64": {
+      "notice": "657e078ed1e718b57ca839cdc38bb93196a0009488bea43cd0f429e7531530fa",
+      "source": "elfutils",
+      "version": "0.190-1.1ubuntu0.1"
+    },
+    "libe-book-0.1-1:arm64": {
+      "notice": "45da3eb0c003e5eac3c72c58e52729bcd1cded6e6349571547eb45beeadbab3b",
+      "source": "libe-book",
+      "version": "0.1.3-2build6"
+    },
+    "libelf1t64:arm64": {
+      "notice": "657e078ed1e718b57ca839cdc38bb93196a0009488bea43cd0f429e7531530fa",
+      "source": "elfutils",
+      "version": "0.190-1.1ubuntu0.1"
+    },
+    "libeot0:arm64": {
+      "notice": "45c992d3cb89cff57afbeabe2ee9d583734483c7818b79957346417c95337655",
+      "source": "libeot",
+      "version": "0.01-5build3"
+    },
+    "libepoxy0:arm64": {
+      "notice": "a8be83fe8a66a6ecc1a9fbcec9cf1b43aacca69d38220a94fb37632f090b611e",
+      "source": "libepoxy",
+      "version": "1.5.10-1build1"
+    },
+    "libepubgen-0.1-1:arm64": {
+      "notice": "9239bafe241a84c9556d9608b6d2e28b8926bfc72065384cead68ede3ecfc5d9",
+      "source": "libepubgen",
+      "version": "0.1.1-1ubuntu6"
+    },
+    "libetonyek-0.1-1:arm64": {
+      "notice": "e3bfa6abfe72f7519d89ad82906409ceba8924ebece33f37b2890d841be11e0a",
+      "source": "libetonyek",
+      "version": "0.1.10-5build1"
+    },
+    "libexpat1:arm64": {
+      "notice": "60919fe1a156395ff14511bb6ff79756c50ade2fff59ac60c9bae1d8a7fe6292",
+      "source": "expat",
+      "version": "2.6.1-2ubuntu0.6"
+    },
+    "libexttextcat-2.0-0:arm64": {
+      "notice": "d366e07dc27346697664a413ef875ac920b3336ebc18f8decec7d7e19e14f5c1",
+      "source": "libexttextcat",
+      "version": "3.4.7-1build1"
+    },
+    "libfaad2:arm64": {
+      "notice": "1ad9054148ca9b5f134a8e452c0555f1cd026b7336d77f2edbfd2f45704edc2c",
+      "source": "faad2",
+      "version": "2.11.1-1build1"
+    },
+    "libffi8:arm64": {
+      "notice": "737ff68f0eb104d3b0d96b291c3a8f40a775a3ec2b53f9b2e4bcfe3188bde118",
+      "source": "libffi",
+      "version": "3.4.6-1build1"
+    },
+    "libflac12t64:arm64": {
+      "notice": "b09e581d4a200e49d0c5e032777a3f9c5cfd164b3dfc90f5071f285df9543f18",
+      "source": "flac",
+      "version": "1.4.3+ds-2.1ubuntu2"
+    },
+    "libfontconfig1:arm64": {
+      "notice": "b215a61cdd3e62b5b17cc28b1852c78acb3dd38be0fb30706f7efc050dba91db",
+      "source": "fontconfig",
+      "version": "2.15.0-1.1ubuntu2"
+    },
+    "libfreehand-0.1-1": {
+      "notice": "ee0e5870b795e47479c9063585ea9cecfac53106af6ed43cfd6e2769f1e9b9c8",
+      "source": "libfreehand",
+      "version": "0.1.2-3build3"
+    },
+    "libfreetype6:arm64": {
+      "notice": "ce6d766883ea111e7f47acc09e9d49be8827daa6a03f2c2707243a425d41f0e9",
+      "source": "freetype",
+      "version": "2.13.2+dfsg-1ubuntu0.2"
+    },
+    "libgcc-s1:arm64": {
+      "notice": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "source": "gcc-14",
+      "version": "14.2.0-4ubuntu2~24.04.1"
+    },
+    "libgcrypt20:arm64": {
+      "notice": "40162167dff80843a4b24aa8d0a4ffc50be5338d004ebe38f86ae3397ba9de3e",
+      "source": "libgcrypt20",
+      "version": "1.10.3-2ubuntu0.2"
+    },
+    "libglib2.0-0t64:arm64": {
+      "notice": "b52574b109fb876dfa71dea7a98b8aee1bb583f6aa90c327d1e4dc0a1d59f211",
+      "source": "glib2.0",
+      "version": "2.80.0-6ubuntu3.10"
+    },
+    "libgmp10:arm64": {
+      "notice": "7d366aef5ba325150246de1d7820c4c9926cd27ca61a69948492b26cd3b61601",
+      "source": "gmp",
+      "version": "2:6.3.0+dfsg-2ubuntu6.1"
+    },
+    "libgnutls30t64:arm64": {
+      "notice": "51da5214308b87d6a0a2fbcaea1f7dbd15510be733e5921d9548ff6b88d84dd8",
+      "source": "gnutls28",
+      "version": "3.8.3-1.1ubuntu3.6"
+    },
+    "libgpg-error0:arm64": {
+      "notice": "0250e9e7cbf6c68c2bd05b6db1ea684988f91cd95da69f2936064cf302729fe5",
+      "source": "libgpg-error",
+      "version": "1.47-3build2.1"
+    },
+    "libgpgme11t64:arm64": {
+      "notice": "51deca7ec94e2ffd48d9e399b4481258f857e451c30a5a9c586bde962794c40c",
+      "source": "gpgme1.0",
+      "version": "1.18.0-4.1ubuntu4"
+    },
+    "libgpgmepp6t64:arm64": {
+      "notice": "51deca7ec94e2ffd48d9e399b4481258f857e451c30a5a9c586bde962794c40c",
+      "source": "gpgme1.0",
+      "version": "1.18.0-4.1ubuntu4"
+    },
+    "libgraphite2-3:arm64": {
+      "notice": "a33017ba0308c41bdbde4751bff349ab7b26af45fadbb1e3e7ac67c372985572",
+      "source": "graphite2",
+      "version": "1.3.14-2ubuntu0.24.04.1"
+    },
+    "libgssapi-krb5-2:arm64": {
+      "notice": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+      "source": "krb5",
+      "version": "1.20.1-6ubuntu2.10"
+    },
+    "libgssdp-1.6-0:arm64": {
+      "notice": "e55a3b537b98b3efb4cd4dc561e4458bb4115afab578e22fd03a73960aef2733",
+      "source": "gssdp",
+      "version": "1.6.3-1build3"
+    },
+    "libgstreamer-plugins-bad1.0-0:arm64": {
+      "notice": "ad85da1e2e8b58b746a1aee2aebad4b86364e7e3cc4d251725f6dcf6e1b1c77c",
+      "source": "gst-plugins-bad1.0",
+      "version": "1.24.2-1ubuntu4"
+    },
+    "libgstreamer-plugins-base1.0-0:arm64": {
+      "notice": "1562456a438eb6d92bd04548bc136c5459edc486eea33230470a2ca13c18a9ed",
+      "source": "gst-plugins-base1.0",
+      "version": "1.24.2-1ubuntu0.7"
+    },
+    "libgstreamer1.0-0:arm64": {
+      "notice": "de00f8e299a9ed1bd23e7a0c2fe31051c8f99546359be75f33b98e3f0328d68a",
+      "source": "gstreamer1.0",
+      "version": "1.24.2-1ubuntu0.2"
+    },
+    "libgupnp-1.6-0:arm64": {
+      "notice": "5dcb9ba9fa629361a3bbf2e91785a9bb6cb62645ebec72f0eda3cafa9476df3e",
+      "source": "gupnp",
+      "version": "1.6.6-1build3"
+    },
+    "libgupnp-igd-1.6-0:arm64": {
+      "notice": "1b727573ad7bb9d2fd4cc1e94c947738525f68b17225d53e678f038024befb0a",
+      "source": "gupnp-igd",
+      "version": "1.6.0-3build3"
+    },
+    "libharfbuzz-icu0:arm64": {
+      "notice": "6ffcef5a169fca847bc886b052bbe9a478754850621d8661ae4ea424b7eeb26e",
+      "source": "harfbuzz",
+      "version": "8.3.0-2build2"
+    },
+    "libharfbuzz0b:arm64": {
+      "notice": "6ffcef5a169fca847bc886b052bbe9a478754850621d8661ae4ea424b7eeb26e",
+      "source": "harfbuzz",
+      "version": "8.3.0-2build2"
+    },
+    "libhogweed6t64:arm64": {
+      "notice": "2cecdc7ac1913beb31299a41a8092fc936d9e6a1d00872fc3bf6e2263aecf842",
+      "source": "nettle",
+      "version": "3.9.1-2.2build1.1"
+    },
+    "libhunspell-1.7-0:arm64": {
+      "notice": "8f5b0b3dbf9cbe743d3156b59a43ade68e80f4ac33bdfc0119581c1a1c28049b",
+      "source": "hunspell",
+      "version": "1.7.2+really1.7.2-10build3"
+    },
+    "libhyphen0:arm64": {
+      "notice": "3419e19f01880c9b319a6e80d89b5975185706a2b568aa634eb0efd6bde0856e",
+      "source": "hyphen",
+      "version": "2.8.8-7build3"
+    },
+    "libicu74:arm64": {
+      "notice": "5bbff5f646ce750ac0a347e7f91793279b7422a1119820b5f75d98879c201c68",
+      "source": "icu",
+      "version": "74.2-1ubuntu3.1"
+    },
+    "libidn2-0:arm64": {
+      "notice": "41702469f28e8ff406345e3d1dd0c741f11bdfca319264f67036efd6aaa79e4b",
+      "source": "libidn2",
+      "version": "2.3.7-2build1.1"
+    },
+    "libjbig0:arm64": {
+      "notice": "89ab20c324a191652e94598f2144a65442faed4f14f77bbd10516130ee20f05a",
+      "source": "jbigkit",
+      "version": "2.1-6.1ubuntu2"
+    },
+    "libjpeg-turbo8:arm64": {
+      "notice": "3821184e23385bf2cdc01f56bd999b34036fc3aa03d5135d41680374eb81bf8a",
+      "source": "libjpeg-turbo",
+      "version": "2.1.5-2ubuntu2"
+    },
+    "libk5crypto3:arm64": {
+      "notice": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+      "source": "krb5",
+      "version": "1.20.1-6ubuntu2.10"
+    },
+    "libkeyutils1:arm64": {
+      "notice": "c62fe37d22203046611112bc10a9e03a39a7f73bec1b061e7c615326166d9ff5",
+      "source": "keyutils",
+      "version": "1.6.3-3build1"
+    },
+    "libkrb5-3:arm64": {
+      "notice": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+      "source": "krb5",
+      "version": "1.20.1-6ubuntu2.10"
+    },
+    "libkrb5support0:arm64": {
+      "notice": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+      "source": "krb5",
+      "version": "1.20.1-6ubuntu2.10"
+    },
+    "liblangtag1:arm64": {
+      "notice": "6450eedb5217948e1aca0fc84195566010661d89eea6214e5bf43854ab45b4ea",
+      "source": "liblangtag",
+      "version": "0.6.7-1build2"
+    },
+    "liblcms2-2:arm64": {
+      "notice": "420fd2c72204652c08a48548a0d1002edab3d9b180d3c416578c61f74092f460",
+      "source": "lcms2",
+      "version": "2.14-2ubuntu0.1"
+    },
+    "libldap2:arm64": {
+      "notice": "b4081907f0d9a4110736fa6540dc8ca9d7d60a20878b5d78f84916cc04907bdc",
+      "source": "openldap",
+      "version": "2.6.10+dfsg-0ubuntu0.24.04.1"
+    },
+    "liblerc4:arm64": {
+      "notice": "192296f2c328deb2e288a7a32f1ba002183c7a2da21af5cdcfb1459d451d0391",
+      "source": "lerc",
+      "version": "4.0.0+ds-4ubuntu2"
+    },
+    "libltdl7:arm64": {
+      "notice": "89186d1b870fc70e23f3cac2ccfa657c1697a53c1386e85dbaaa2042d4b76048",
+      "source": "libtool",
+      "version": "2.4.7-7build1"
+    },
+    "liblz4-1:arm64": {
+      "notice": "d3be0f43fe14da244f97c451bbae789c0acf868612598a69f5f22a289abeca40",
+      "source": "lz4",
+      "version": "1.9.4-1build1.1"
+    },
+    "liblzma5:arm64": {
+      "notice": "a2dc8fac0f496e1c58aff67018cf0c6b88336316afa5642f9335b71642e28aa8",
+      "source": "xz-utils",
+      "version": "5.6.1+really5.4.5-1ubuntu0.4"
+    },
+    "libmd0:arm64": {
+      "notice": "4365ef6255ad553fce69dd4bc0e093472c5d0e41b8ea493a545cc926ce171aa6",
+      "source": "libmd",
+      "version": "1.1.0-2build1.1"
+    },
+    "libmhash2:arm64": {
+      "notice": "7d2676617b1b9bf607818390727339cea90fe94fbafb36ee0db398f38ca876bd",
+      "source": "mhash",
+      "version": "0.9.9.9-9build3"
+    },
+    "libmount1:arm64": {
+      "notice": "3492fb92cb56cf517d9a899828b4f989038421a38736e49e5525ffbd33196eab",
+      "source": "util-linux",
+      "version": "2.39.3-9ubuntu6.6"
+    },
+    "libmp3lame0:arm64": {
+      "notice": "f0e4c5098ffedad31473eec38810c26409223858fb8d63dd7685bf225f96bc5d",
+      "source": "lame",
+      "version": "3.100-6build1"
+    },
+    "libmpg123-0t64:arm64": {
+      "notice": "ba3657ec83ab9af9070bacccc6c9735d1856c8a5adab275708ba3d4c9e41b5f8",
+      "source": "mpg123",
+      "version": "1.32.5-1ubuntu1.1"
+    },
+    "libmspub-0.1-1:arm64": {
+      "notice": "17ae17c2d0adbc2c662934651070c1bb0fad303e5ec65dd4d27d70b6739f4a8b",
+      "source": "libmspub",
+      "version": "0.1.4-3build7"
+    },
+    "libmwaw-0.3-3:arm64": {
+      "notice": "25b242f47b7b21e9aabd49f0daa3e5efed228015482cff715ce8f33b1259208e",
+      "source": "libmwaw",
+      "version": "0.3.22-1build1"
+    },
+    "libmythes-1.2-0:arm64": {
+      "notice": "5220dbb66eb21537c019a7f416f63f222ee415761b3f810b82aceb751dbe5b56",
+      "source": "mythes",
+      "version": "2:1.2.5-1build1"
+    },
+    "libnettle8t64:arm64": {
+      "notice": "2cecdc7ac1913beb31299a41a8092fc936d9e6a1d00872fc3bf6e2263aecf842",
+      "source": "nettle",
+      "version": "3.9.1-2.2build1.1"
+    },
+    "libnghttp2-14:arm64": {
+      "notice": "a34ae32a5eba61e535835a8de7c398f47e420247d339bc400a3b9c618ba29a3d",
+      "source": "nghttp2",
+      "version": "1.59.0-1ubuntu0.4"
+    },
+    "libnice10:arm64": {
+      "notice": "7200ff5548f7f1ff60626db8a2aae91e062f86e0d0c8f237dd7234e08cbb9204",
+      "source": "libnice",
+      "version": "0.1.21-2build3"
+    },
+    "libnspr4:arm64": {
+      "notice": "3c4fcc131809b2b6993513bfe4cf6f1ede391ec84f1d5ceca78fb75537b22452",
+      "source": "nspr",
+      "version": "2:4.35-1.1build1"
+    },
+    "libnss3:arm64": {
+      "notice": "3f450f9453233852b3a469a36a897cc68fb87be3e8b3a5ba64f63a7904528408",
+      "source": "nss",
+      "version": "2:3.98-1ubuntu0.3"
+    },
+    "libodfgen-0.1-1:arm64": {
+      "notice": "63f73b7891e9fc1dce229198670a83bc02050958e247dce091e6e50a86dab286",
+      "source": "libodfgen",
+      "version": "0.1.8-2build3"
+    },
+    "libogg0:arm64": {
+      "notice": "36bb02bf6a764f4fac0ca9d38d2563932513df6015d98bd162624b18feaf096c",
+      "source": "libogg",
+      "version": "1.3.5-3build1"
+    },
+    "libopenh264-7:arm64": {
+      "notice": "54b4ceed35c5586dd8d80adf424f59ff5d624f1c60ef2c8915eadab0f550ad80",
+      "source": "openh264",
+      "version": "2.4.1+dfsg-1"
+    },
+    "libopenjp2-7:arm64": {
+      "notice": "eee37e01db9d8eabac77a49dbacb9ea8962e5cfc98a35b87ee02cc81eef94f40",
+      "source": "openjpeg2",
+      "version": "2.5.0-2ubuntu0.5"
+    },
+    "libopus0:arm64": {
+      "notice": "893be2dfc7b9d827675d69c43e1f172a89ef10d3745ffd15a48514c08470cace",
+      "source": "opus",
+      "version": "1.4-1build1"
+    },
+    "liborc-0.4-0t64:arm64": {
+      "notice": "3601f6d868864e700ffd87005f75c813a8652db0563f32dc3891f8c3e77ac4ca",
+      "source": "orc",
+      "version": "1:0.4.38-1ubuntu0.1"
+    },
+    "liborcus-0.18-0:arm64": {
+      "notice": "897ec29c8bc2e7abe7ba8833ece6c9ffd002cc73c6c0f18bcf5208ec616c460c",
+      "source": "liborcus",
+      "version": "0.19.2-3build3"
+    },
+    "liborcus-parser-0.18-0:arm64": {
+      "notice": "897ec29c8bc2e7abe7ba8833ece6c9ffd002cc73c6c0f18bcf5208ec616c460c",
+      "source": "liborcus",
+      "version": "0.19.2-3build3"
+    },
+    "libp11-kit0:arm64": {
+      "notice": "d33af1e069981d1c1b576cb22e4bc260a134ffa2fce6ddd3cbbbb5b181113f0c",
+      "source": "p11-kit",
+      "version": "0.25.3-4ubuntu2.2"
+    },
+    "libpagemaker-0.0-0:arm64": {
+      "notice": "26027dbf857a77e4c1a6b0fd3682fe33b42ca7931e5b5b4239ab8752bb252832",
+      "source": "libpagemaker",
+      "version": "0.0.4-1build4"
+    },
+    "libpcre2-8-0:arm64": {
+      "notice": "030511beb4d9d620ad09914c369c36ec0528dcf301d1923cc643c948ee7c6a38",
+      "source": "pcre2",
+      "version": "10.42-4ubuntu2.2"
+    },
+    "libpixman-1-0:arm64": {
+      "notice": "1b3fb5690861e15ca4fd6640fd4def4b2576617942eec04b6fcb7d8bc6c4c9da",
+      "source": "pixman",
+      "version": "0.42.2-1build1"
+    },
+    "libpng16-16t64:arm64": {
+      "notice": "4620d402b97601a910946acccbbe2e15bdffac11615bf9046520990d3b00f2b9",
+      "source": "libpng1.6",
+      "version": "1.6.43-5ubuntu0.7"
+    },
+    "libpsl5t64:arm64": {
+      "notice": "bbafb0cf52d34465fc69f5ffd22d724224f6a2f28402c88b045c69d88af06aaf",
+      "source": "libpsl",
+      "version": "0.21.2-1.1build1"
+    },
+    "libpython3.12-minimal:arm64": {
+      "notice": "f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382",
+      "source": "python3.12",
+      "version": "3.12.3-1ubuntu0.17"
+    },
+    "libpython3.12-stdlib:arm64": {
+      "notice": "f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382",
+      "source": "python3.12",
+      "version": "3.12.3-1ubuntu0.17"
+    },
+    "libpython3.12t64:arm64": {
+      "notice": "f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382",
+      "source": "python3.12",
+      "version": "3.12.3-1ubuntu0.17"
+    },
+    "libraptor2-0:arm64": {
+      "notice": "b2145f81eb3939195588b42d1f786e0e617df19309cf6fbe6bd8dee73d204430",
+      "source": "raptor2",
+      "version": "2.0.16-3ubuntu0.1"
+    },
+    "librasqal3t64:arm64": {
+      "notice": "3ce18a45743059032aa5aeda4c5945fb15eaf16a6b37eb7b65262501c0b0c0e1",
+      "source": "rasqal",
+      "version": "0.9.33-2.1build1"
+    },
+    "librdf0t64:arm64": {
+      "notice": "45d354f03a3254ce70b6c5c440605cad2e654487e8f6ca4aa3746a59bb636873",
+      "source": "redland",
+      "version": "1.0.17-3.1ubuntu3"
+    },
+    "libreoffice-calc": {
+      "notice": "b4777b17031e763e0a0bd5684146a810040cad95ab4b098c84079e0708bfa974",
+      "source": "libreoffice",
+      "version": "4:24.2.7-0ubuntu0.24.04.7"
+    },
+    "libreoffice-core": {
+      "notice": "b4777b17031e763e0a0bd5684146a810040cad95ab4b098c84079e0708bfa974",
+      "source": "libreoffice",
+      "version": "4:24.2.7-0ubuntu0.24.04.7"
+    },
+    "libreoffice-draw": {
+      "notice": "b4777b17031e763e0a0bd5684146a810040cad95ab4b098c84079e0708bfa974",
+      "source": "libreoffice",
+      "version": "4:24.2.7-0ubuntu0.24.04.7"
+    },
+    "libreoffice-impress": {
+      "notice": "b4777b17031e763e0a0bd5684146a810040cad95ab4b098c84079e0708bfa974",
+      "source": "libreoffice",
+      "version": "4:24.2.7-0ubuntu0.24.04.7"
+    },
+    "libreoffice-writer": {
+      "notice": "b4777b17031e763e0a0bd5684146a810040cad95ab4b098c84079e0708bfa974",
+      "source": "libreoffice",
+      "version": "4:24.2.7-0ubuntu0.24.04.7"
+    },
+    "librevenge-0.0-0:arm64": {
+      "notice": "cf2e2537a607b08cfc6ed41242559d057f15a9e7435b87ea3df8d551931737f6",
+      "source": "librevenge",
+      "version": "0.0.5-3build1"
+    },
+    "librtmp1:arm64": {
+      "notice": "4302abcc1ea1b6cbe8d19c79b892acf78878030220210707c19006828866207c",
+      "source": "rtmpdump",
+      "version": "2.4+20151223.gitfa8646d.1-2build7"
+    },
+    "libsasl2-2:arm64": {
+      "notice": "ddb128a81d3a140ef5b3574ae000a1a50d0cb9a2ec59917121a155f91b670166",
+      "source": "cyrus-sasl2",
+      "version": "2.1.28+dfsg1-5ubuntu3.1"
+    },
+    "libselinux1:arm64": {
+      "notice": "864f1bb189f609075d580b8c4aada16d85a44546884f1687989e1cacc8c56751",
+      "source": "libselinux",
+      "version": "3.5-2ubuntu2.1"
+    },
+    "libsharpyuv0:arm64": {
+      "notice": "eee23313fcb4cac326f7a3a5c646474062440bd8665f706747b2eba33d72e97f",
+      "source": "libwebp",
+      "version": "1.3.2-0.4build3"
+    },
+    "libsoup-3.0-0:arm64": {
+      "notice": "d567c723cb0876e3f78a034df36a218b458430a89de287d0974efd1032900bc4",
+      "source": "libsoup3",
+      "version": "3.4.4-5ubuntu0.11"
+    },
+    "libsqlite3-0:arm64": {
+      "notice": "78e9df8f8153c91c762ec970b82d224ac4d30f05aa7773e7e17e268141e53873",
+      "source": "sqlite3",
+      "version": "3.45.1-1ubuntu2.9"
+    },
+    "libsrtp2-1:arm64": {
+      "notice": "fab9e1a03ff1a420680ad61431ad465a3db9b91f0fe870d7c0d26cca4bb3f525",
+      "source": "libsrtp2",
+      "version": "2.5.0-3build1"
+    },
+    "libssh-4:arm64": {
+      "notice": "1b33ec0b1d0d521afb21d8e6b98fa4abf52b1ffb69a8461a045db9d586ce141f",
+      "source": "libssh",
+      "version": "0.10.6-2ubuntu0.5"
+    },
+    "libssl3t64:arm64": {
+      "notice": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+      "source": "openssl",
+      "version": "3.0.13-0ubuntu3.16"
+    },
+    "libstdc++6:arm64": {
+      "notice": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "source": "gcc-14",
+      "version": "14.2.0-4ubuntu2~24.04.1"
+    },
+    "libsystemd0:arm64": {
+      "notice": "a7d06854714a1ca99f6dbd1a1641dde5bcf28635be149f6554449618f8f427f3",
+      "source": "systemd",
+      "version": "255.4-1ubuntu8.18"
+    },
+    "libtasn1-6:arm64": {
+      "notice": "572ad60ad184d8f52c6dc66d83a61a68f137db560b3452ce00588c9ecf128a65",
+      "source": "libtasn1-6",
+      "version": "4.19.0-3ubuntu0.24.04.2"
+    },
+    "libtiff6:arm64": {
+      "notice": "d73e31b03a0d7a515851601c19fee5792c7db03a312efacae146ddf9c91f86f1",
+      "source": "tiff",
+      "version": "4.5.1+git230720-4ubuntu2.5"
+    },
+    "libunistring5:arm64": {
+      "notice": "dbbfee567c5eb53ad1c75ce666779e596b5f794b52be7f5834685ddd633185ea",
+      "source": "libunistring",
+      "version": "1.1-2build1.1"
+    },
+    "libuno-cppu3t64": {
+      "notice": "b4777b17031e763e0a0bd5684146a810040cad95ab4b098c84079e0708bfa974",
+      "source": "libreoffice",
+      "version": "4:24.2.7-0ubuntu0.24.04.7"
+    },
+    "libuno-cppuhelpergcc3-3t64": {
+      "notice": "b4777b17031e763e0a0bd5684146a810040cad95ab4b098c84079e0708bfa974",
+      "source": "libreoffice",
+      "version": "4:24.2.7-0ubuntu0.24.04.7"
+    },
+    "libuno-sal3t64": {
+      "notice": "b4777b17031e763e0a0bd5684146a810040cad95ab4b098c84079e0708bfa974",
+      "source": "libreoffice",
+      "version": "4:24.2.7-0ubuntu0.24.04.7"
+    },
+    "libuno-salhelpergcc3-3t64": {
+      "notice": "b4777b17031e763e0a0bd5684146a810040cad95ab4b098c84079e0708bfa974",
+      "source": "libreoffice",
+      "version": "4:24.2.7-0ubuntu0.24.04.7"
+    },
+    "libunwind8:arm64": {
+      "notice": "977d981f5677652884b09cccef6b62f992aa9c74b7a748bfe9863a703f5aed58",
+      "source": "libunwind",
+      "version": "1.6.2-3build1.1"
+    },
+    "libuuid1:arm64": {
+      "notice": "3492fb92cb56cf517d9a899828b4f989038421a38736e49e5525ffbd33196eab",
+      "source": "util-linux",
+      "version": "2.39.3-9ubuntu6.6"
+    },
+    "libvisio-0.1-1:arm64": {
+      "notice": "e6d62d8a5b3e83a180bcee411f13530c69023706c2856dd030485531725cba72",
+      "source": "libvisio",
+      "version": "0.1.7-1build9"
+    },
+    "libvo-aacenc0:arm64": {
+      "notice": "f940f7430a7e557d8bec63c063270e1920d12a9b25d4b57bf10ae9557a0cb875",
+      "source": "vo-aacenc",
+      "version": "0.1.3-2build1"
+    },
+    "libvorbis0a:arm64": {
+      "notice": "47badad9f7f750f92cd12f44db08b6937e5b4d47935ba1cc60de0ea3a2adff9b",
+      "source": "libvorbis",
+      "version": "1.3.7-1build3"
+    },
+    "libvorbisenc2:arm64": {
+      "notice": "47badad9f7f750f92cd12f44db08b6937e5b4d47935ba1cc60de0ea3a2adff9b",
+      "source": "libvorbis",
+      "version": "1.3.7-1build3"
+    },
+    "libvpx9:arm64": {
+      "notice": "d1a1b1f5d4545ebc7d4b9cad97569b0caf2ceb4f28e761d10642eb5cae46fdb4",
+      "source": "libvpx",
+      "version": "1.14.0-1ubuntu2.3"
+    },
+    "libwebp7:arm64": {
+      "notice": "eee23313fcb4cac326f7a3a5c646474062440bd8665f706747b2eba33d72e97f",
+      "source": "libwebp",
+      "version": "1.3.2-0.4build3"
+    },
+    "libwpd-0.10-10:arm64": {
+      "notice": "27d757fbad1aa6bec2c0b1e3da384860155be846fd5bb1914cecd79e28aa6b94",
+      "source": "libwpd",
+      "version": "0.10.3-2build2"
+    },
+    "libwpg-0.3-3:arm64": {
+      "notice": "63c22a70a80afa6da251eac7946d15865e8f8e6c59f0892c8f940b0c1b0de48e",
+      "source": "libwpg",
+      "version": "0.3.4-3build1"
+    },
+    "libwps-0.4-4:arm64": {
+      "notice": "8fdf001f6fd3efb437cb4b9c92a5af5a43c9c13d1b587f839e63409af0145daa",
+      "source": "libwps",
+      "version": "0.4.14-2build1"
+    },
+    "libx11-6:arm64": {
+      "notice": "0b380a7fd5b2228f26e9585e56f14812efd3350f3df307507d2bc055dfd8de3e",
+      "source": "libx11",
+      "version": "2:1.8.7-1ubuntu0.1"
+    },
+    "libx11-xcb1:arm64": {
+      "notice": "0b380a7fd5b2228f26e9585e56f14812efd3350f3df307507d2bc055dfd8de3e",
+      "source": "libx11",
+      "version": "2:1.8.7-1ubuntu0.1"
+    },
+    "libxau6:arm64": {
+      "notice": "118dd263a7b91c8f21c489f949bf13281dff9e766deea92b829dac4dce66601a",
+      "source": "libxau",
+      "version": "1:1.0.9-1build6"
+    },
+    "libxcb-render0:arm64": {
+      "notice": "4f7cb9db6bf6542f5417e3d674c780d3a5fd12291a54d63054fb576ee0cfae80",
+      "source": "libxcb",
+      "version": "1.15-1ubuntu2"
+    },
+    "libxcb-shm0:arm64": {
+      "notice": "4f7cb9db6bf6542f5417e3d674c780d3a5fd12291a54d63054fb576ee0cfae80",
+      "source": "libxcb",
+      "version": "1.15-1ubuntu2"
+    },
+    "libxcb1:arm64": {
+      "notice": "4f7cb9db6bf6542f5417e3d674c780d3a5fd12291a54d63054fb576ee0cfae80",
+      "source": "libxcb",
+      "version": "1.15-1ubuntu2"
+    },
+    "libxdmcp6:arm64": {
+      "notice": "1bcbb50f8603fe8b86d330bfa460b772ea04fbd3c70e4499f0768b5340b9fd6e",
+      "source": "libxdmcp",
+      "version": "1:1.1.3-0ubuntu6"
+    },
+    "libxext6:arm64": {
+      "notice": "bc57e445ca1d9fe082c8d54189dd411ff26caa8552c9c63d44ea06a982f32124",
+      "source": "libxext",
+      "version": "2:1.3.4-1build2"
+    },
+    "libxml2:arm64": {
+      "notice": "ee746b96cfa5be73c3ea3e4cfb1285e9b315d4c9267f99b2ee9c5d911d9fe3f4",
+      "source": "libxml2",
+      "version": "2.9.14+dfsg-1.3ubuntu3.10"
+    },
+    "libxrender1:arm64": {
+      "notice": "ed2a78123a5076b4f11da38cb1ffb85b5cb9fdc26b5746c517b1d7e7a9029704",
+      "source": "libxrender",
+      "version": "1:0.9.10-1.1build1"
+    },
+    "libxslt1.1:arm64": {
+      "notice": "4b82c8dd6e55001a5921bea1d6db20be5c51e5976d892e870324026c23f37b6f",
+      "source": "libxslt",
+      "version": "1.1.39-0exp1ubuntu0.24.04.3"
+    },
+    "libyajl2:arm64": {
+      "notice": "ba9f487cdfba5ab1318f86cb24bd459ee698fb8350aeb4a07d2bef935d07d57f",
+      "source": "yajl",
+      "version": "2.1.0-5build1"
+    },
+    "libzstd1:arm64": {
+      "notice": "35e85e8e9bbb71492c5f5dddf39ed65b68775a02ad8d710c25d097b497f06c49",
+      "source": "libzstd",
+      "version": "1.5.5+dfsg2-2build1.1"
+    },
+    "nvidia-l4t-cuda-openrm": {
+      "notice": "4e29f0123fae75a68c12f121b3b2c0e80dfb702577b82c015ad32918497d7ff4",
+      "source": "nvidia-l4t-cuda-openrm",
+      "version": "39.2.1-20260806224157"
+    },
+    "nvidia-l4t-nvml": {
+      "notice": "f4368661f25a4732717f47502b751be53a14c4d599de7d873f0edffa1c16ed2c",
+      "source": "nvidia-l4t-nvml",
+      "version": "39.2.1-20260806224157"
+    },
+    "uno-libs-private": {
+      "notice": "b4777b17031e763e0a0bd5684146a810040cad95ab4b098c84079e0708bfa974",
+      "source": "libreoffice",
+      "version": "4:24.2.7-0ubuntu0.24.04.7"
+    },
+    "ure": {
+      "notice": "b4777b17031e763e0a0bd5684146a810040cad95ab4b098c84079e0708bfa974",
+      "source": "libreoffice",
+      "version": "4:24.2.7-0ubuntu0.24.04.7"
+    },
+    "zlib1g:arm64": {
+      "notice": "9e5b96d63773a5d177ba264254390f792be07e41748ebd94730981c6cac31cc6",
+      "source": "zlib",
+      "version": "1:1.3.dfsg-3.1ubuntu2.3"
+    }
+  }
+}

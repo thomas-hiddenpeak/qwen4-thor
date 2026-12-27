@@ -1,0 +1,47 @@
+"""Use the project CPU peers, with the approved software plugin set only."""
+import sys,os,unittest
+from pathlib import Path
+sys.path[:0]=[str(Path(__file__).parent.resolve()), str(Path.cwd())]
+from workers import ROOT,read,sha,engines,json
+from tools.serve_live import webrtc_media_acceptance as rtc
+from tools.serve_live import webrtc_fixture_plugins as plugins
+assert __debug__ and os.geteuid()
+base,deps,output=map(Path,sys.argv[1:])
+eng=engines(base)
+os.environ["Q4T_SIP_MEDIA_WORKER"]=str(eng[0].parent/"q4t-sip-media")
+from tools.serve_live import test_sip_media as sip
+sys.path.insert(0,str(deps/'sip-media/deps/root/usr/lib/python3/dist-packages'))
+import pylibsrtp
+archive=deps/'webrtc-media/deps/gstreamer1.0-nice_0.1.21-2build3_arm64.deb'
+assert sha(archive)=='1e82a7173412ea0ddfb990de76b94066021c2d15e6ff7a41b106a942b06dbbc4'
+library=output.parent/'dist/usr/lib/aarch64-linux-gnu/gstreamer-1.0'
+import subprocess
+subprocess.run(['/usr/bin/dpkg-deb','-x',archive,output.parent/'dist'], check=True,timeout=10)
+p=library/'libgstnice.so'
+assert sha(p)=='a8b993f1273568281e66479f42a247a862b9e05fe2179b895dd60279efa91d42'
+for role in ('primary','fallback'):
+    for capacity in ('primary','light'):
+        fixture=read(base.parent/'trial-1'/role/capacity/'plan.json')['ice_fixture']
+        assert sha(Path(fixture['plugin']))==sha(p)==fixture['sha256']
+env={}
+plugins.software_plugins(output.parent/'plugins',env,retained=library,codecs=list(plugins.CODEC_MODULES))
+env.update(GST_REGISTRY_1_0=str(output.parent/'peer.bin'),GST_REGISTRY_UPDATE='yes')
+os.environ.clear()
+os.environ.update(env,LC_ALL='C',PATH='/usr/bin:/bin',CUDA_VISIBLE_DEVICES='',HOME=str(output.parent),TMPDIR=str(output.parent))
+rtc.Gst.init(None)
+actual={}
+for engine in eng:
+    sip.WORKER=str(engine.parent/'q4t-sip-media')
+    binary=str(engine.parent/'q4t-live-webrtc')
+    result=unittest.TextTestRunner(verbosity=1).run(unittest.TestSuite(sip.MediaTest(k) for k in (
+        'test_pcmu_with_separate_rtcp','test_pcma_with_multiplexed_rtcp',
+        'test_opus_with_separate_rtcp','test_no_plugins_bidirectional_voice_and_loaded_objects')))
+    assert result.wasSuccessful() and result.testsRun==4 and not result.skipped
+    os.environ['GST_REGISTRY_1_0']=str(output.parent/(engine.parents[1].name+'.bin'))
+    rtc.exchange(binary,'OPUS',missing_plugins=True)
+    rows=[]
+    for codec in plugins.CODEC_MODULES:
+        rows.append(rtc.exchange(binary,codec))
+        print(engine.parents[1].name,codec,'OK',flush=True)
+    actual[sha(engine)]={'rtc':rows,'absent':True,'sip':result.testsRun}
+with output.open('x') as f:json.dump(actual,f,indent=2)

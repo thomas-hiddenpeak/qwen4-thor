@@ -1,0 +1,9 @@
+set -eu
+umask 077
+d=$(realpath "$(dirname "$0")")
+p=$(realpath "$d/../native-live-proof-20261228/pair7")
+for r in primary fallback; do
+  test "$(sha256sum "$p/$r/manifest.json"|cut -d' ' -f1)" = "$(jq -er ".receipt.$r.manifest_sha256" docs/evidence/native-live-proof-20261228/candidates.json)"
+  x="$d/codec$1-$r"
+  bash "$d/capture.sh" "codec$1-$r" "$d/codec-$2" "$p/$r/engine/q4t" "$x/files"
+done

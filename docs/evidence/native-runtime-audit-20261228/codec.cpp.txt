@@ -1,0 +1,124 @@
+// Offline CPU client for the actual package. Retain the production process
+// owner, isolation protocol and resource broker. Only redirect its self-exec
+// to the already verified package under test.
+#include <spawn.h>
+#include <unistd.h>
+#include <cassert>
+#include <chrono>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <memory>
+#include <string>
+#include <string_view>
+#include "q4t/server/grammar_process.h"
+#include "file_audio_protocol.h"
+#include "file_video_protocol.h"
+#include "speech_encode_protocol.h"
+#include "file_legacy_protocol.h"
+using namespace q4t::server;
+namespace fs = std::filesystem;
+std::string engine;
+extern "C" int __real_posix_spawn(pid_t*, const char*,
+                                  const posix_spawn_file_actions_t*,
+                                  const posix_spawnattr_t*, char* const*,
+                                  char* const*);
+extern "C" int __wrap_posix_spawn(pid_t* p, const char* path,
+                                  const posix_spawn_file_actions_t* a,
+                                  const posix_spawnattr_t* t, char* const* argv,
+                                  char* const* env) {
+  assert(std::string_view(path) == "/proc/self/exe" && !engine.empty());
+  return __real_posix_spawn(p, engine.c_str(), a, t, argv, env);
+}
+std::string Read(const char* path) {
+  std::ifstream f(path, std::ios::binary);
+  assert(f);
+  return {std::istreambuf_iterator<char>(f), {}};
+}
+template <typename Request, typename Result>
+std::string Invoke(const char* entry, Request req, std::string data,
+                   bool office = false, std::string root = {}) {
+  GrammarControl control;
+  control.domain = IsolatedWorkerDomain::kFileParse;
+  auto deadline = std::chrono::steady_clock::now() +
+                  std::chrono::seconds(office ? 120 : 15);
+  control.compile_deadline = deadline;
+  std::unique_ptr<detail::GrammarProcess> proc;
+  assert(detail::GrammarProcess::Start(entry, control, &proc));
+  auto& source = office ? root : data;
+  assert(proc->Transfer(&req, sizeof(req), true, deadline));
+  assert(proc->Transfer(source.data(), source.size(), true, deadline));
+  uint64_t ready = 0;
+  assert(proc->Transfer(&ready, sizeof(ready), false, deadline));
+  assert(ready == 1);
+  WorkerIoBudget budget;
+  if (!office) budget = {0, 0, 16, 128};
+  assert(proc->ReceiveIoBudget(budget, deadline));
+  if (office) assert(proc->Transfer(data.data(), data.size(), true, deadline));
+  std::string out;
+  assert(proc->CollectOutput(&out, (65ULL << 20), deadline));
+  assert(out.size() >= sizeof(Result));
+  Result result;
+  std::memcpy(&result, out.data(), sizeof(result));
+  assert(result.magic == req.magic &&
+         static_cast<uint64_t>(result.failure) == 0);
+  std::cout << entry << " " << out.size() << std::endl;
+  return out;
+}
+template <typename T>
+T Header(std::string& bytes) {
+  T v;
+  assert(bytes.size() >= sizeof(v));
+  std::memcpy(&v, bytes.data(), sizeof(v));
+  bytes.erase(0, sizeof(v));
+  return v;
+}
+int main(int argc, char** argv) {
+  assert(argc == 3 && getuid() != 0);
+  engine = argv[1];
+  assert(fs::path(engine).is_absolute());
+  auto video = Read("tests/fixtures/file_video/transition-vp8.webm");
+  video_detail::Request v;
+  v.bytes = video.size();
+  auto out = Invoke<video_detail::Request, video_detail::Result>(
+      "--file-video-worker", v, video);
+  auto result = Header<video_detail::Result>(out);
+  assert(result.frames >= 2 && result.frames <= 8 &&
+         result.metadata_bytes <= out.size());
+  out.erase(0, result.metadata_bytes);
+  for (size_t i = 0; i < result.frames; ++i) {
+    auto frame = Header<video_detail::Frame>(out);
+    assert(frame.bytes <= out.size() && out.starts_with("\211PNG"));
+    out.erase(0, frame.bytes);
+  }
+  assert(out.empty());
+  auto audio = Read("tests/fixtures/file_audio/mono16.wav");
+  audio_detail::Request a;
+  a.bytes = audio.size();
+  out = Invoke<audio_detail::Request, audio_detail::Result>(
+      "--file-audio-worker", a, audio);
+  auto samples = Header<audio_detail::Result>(out);
+  assert(samples.samples > 0 &&
+         out.size() == samples.metadata_bytes + 4 * samples.samples);
+  speech_encode_detail::Request s;
+  s.samples = 24000;
+  out = Invoke<speech_encode_detail::Request, speech_encode_detail::Result>(
+      "--speech-encode-worker", s, std::string(2 * s.samples, 0));
+  auto mp3 = Header<speech_encode_detail::Result>(out);
+  assert(mp3.bytes > 0 && out.size() == mp3.metadata_bytes + mp3.bytes);
+  std::string root = argv[2];
+  assert(fs::path(root).is_absolute() && fs::create_directory(root));
+  auto document = Read("tests/fixtures/file_legacy/word.doc");
+  legacy_detail::Request req;
+  req.source_bytes = document.size();
+  req.output_bytes = 50000000;
+  req.root_bytes = root.size();
+  std::memset(req.token, 'a', sizeof(req.token));
+  out = Invoke<legacy_detail::Request, legacy_detail::Result>(
+      "--file-legacy-worker", req, document, true, root);
+  auto office = Header<legacy_detail::Result>(out);
+  assert(office.bytes == out.size() && out.starts_with("PK") &&
+         office.format == legacy_detail::Format::kText);
+}

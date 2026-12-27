@@ -1,0 +1,36 @@
+"""Record on-host binary origin and license-file hashes. No library is shipped."""
+from pathlib import Path
+import subprocess,json,sys,os
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from collect import HERE,ICE,NICE,sha,read,output,SYS
+assert __debug__ and os.geteuid()
+paths=[Path(s) for s in read(HERE/'paths.json')]
+assert len(set(paths))==len(paths)
+paths.append((SYS/'nvidia/libnvidia-ml.so.1').resolve(strict=True))
+owner={}
+os_paths={str(p) for p in paths if p!=ICE}
+for listing in Path('/var/lib/dpkg/info').glob('*.list'):
+    for item in os_paths.intersection(listing.read_text(errors='strict').splitlines()):
+        assert item not in owner,item
+        owner[item]=listing.stem
+print('no package',sorted(os_paths-owner.keys())[:15])
+def cmd(*args):return subprocess.check_output(args,text=True,timeout=20).strip()
+packages={}
+rows={}
+missing=[]
+for pkg in sorted(set(owner.values())):
+    status,arch,version,source=cmd('dpkg-query','-W','-f=${db:Status-Status}|${Architecture}|${Version}|${source:Package}',pkg).split('|')
+    assert status=='installed' and arch in ('arm64','all')
+    copyright=Path('/usr/share/doc')/pkg.split(':')[0]/'copyright'
+    if not copyright.is_file():
+        missing.append(pkg)
+    packages[pkg]=dict(version=version,source=source,notice=sha(copyright) if copyright.is_file() else None)
+print('no notice',missing[:12],len(missing))
+native='gstreamer1.0-nice:arm64'
+packages[native]=dict(version='0.1.21-2build3',source='libnice',notice=sha(HERE/'media2/dist/usr/share/doc/gstreamer1.0-nice/copyright'))
+for path in sorted(paths):
+    assert path.is_file() and not path.is_symlink() and not path.stat().st_mode&0o022
+    assert path.name not in rows
+    rows[path.name]={'sha256':sha(path),'package':native if path==ICE else owner.get(str(path))}
+output('origins.json',dict(objects=rows,packages=packages))
+print(len(rows),len(packages))
