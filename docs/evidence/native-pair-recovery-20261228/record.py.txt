@@ -1,0 +1,99 @@
+"""Project private Thor observations to public summaries with no state paths or credentials."""
+from pathlib import Path
+import sys, json, hashlib, os, platform, subprocess, shutil
+root=Path.cwd()
+d=Path(__file__).resolve().parent
+out=root/'docs/evidence'/d.name
+b=d.parent/'native-control-rebind-20261228'
+prior=out.parent/b.name
+sys.path.insert(0,str(root))
+from tools.evalscope.nvml_process_query import verify_lease_samples
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def read(p):return json.loads(p.read_bytes())
+def write(name,value):
+    p=out/name
+    p.write_text(json.dumps(value,indent=2,ensure_ascii=False)+'\n')
+    p.chmod(0o644)
+def pins(where,*names):return {name:sha(where/name) for name in names}
+def lease(path,driver):
+    x=read(path/'exit.json')
+    rows=[json.loads(line) for line in (path/'nvml-queries.jsonl').read_bytes().splitlines()]
+    verify_lease_samples(x,rows)
+    assert x['child_returncode']==0 and x['status']=='COMPLETED' and x['compute_backend']=='nvml'
+    assert x['lease_inherited_by_child'] and x['nvml_session']['worker_reaped']
+    assert str(d/driver) in x['command']
+    assert x['nvml_session']['queries']==len(rows)==x['nvml_session']['completed_queries']
+    return dict(status=x['status'],samples=len(rows),driver=driver,sha256=sha(d/driver),
+                files=pins(path,'exit.json','events.jsonl','nvml-queries.jsonl'))
+def checks(log):
+    lines=log.read_bytes().splitlines()
+    starts=[json.loads(x.split(b'] ',1)[1])['admission'] for x in lines if b'"checkpoint":"before_allocations"' in x]
+    ends=[json.loads(x.split(b'] ',1)[1]) for x in lines if b'"event":"server_destroyed"' in x]
+    assert len(ends)==len(starts)
+    return [dict(admission=start,release=end) for start,end in zip(starts,ends)]
+def gate(file):return [json.loads(v) for v in file.read_bytes().splitlines()][-4:]
+assert __debug__ and not os.path.lexists('/etc/q4t')
+assert read(root/'build/service-native-state/ledger.json')['state']['desired']=='STOPPED'
+assert read(root/'build/service-native-state/service-publication/policy.json')['state']['policy']['revision']==796
+f=d/'recovery-1'
+m=d/'media-1'
+for path in (f,m):
+    assert (path/'pre.log').read_bytes()==(path/'post.log').read_bytes()
+    assert b'rev796 STOPPED' in (path/'post.log').read_bytes()
+plan=read(f/'plan.json')
+proof=read(f/'private-approval.json')
+assert sha(f/'private-approval.json')==plan['approval_sha256'] and proof['stopped_v28']==[]
+assert not any(read(f/'startup.json')[k] for k in ('automatic_start','model_actions'))
+assert read(f/'startup.json')['registered'] and read(f/'startup.json')['desired']=='STOPPED'
+result=read(f/'result.json')
+assert result['plan']==sha(f/'plan.json')
+history=f/'state/version-selection/policy.json'
+assert result['history']==sha(history)
+policy=read(history)['state']['policy']
+assert policy['selected']=='fallback' and len(policy['faults'])==1
+assert read(f/'state/ledger.json')['state']['desired']=='STOPPED'
+assert read(f/'state/client-usage/policy.json')['state']['policy']['phase']=='sealed'
+faults=[{k:x[k] for k in ('generation','kind','payload_sha256','role','signal')}
+        for x in [*policy['faults'],policy['terminal_fault']]]
+assert policy['completed']['generations']==result['generations']
+assert all(sha(Path(k))==v for k,v in read(m/'plan.json')['inputs'].items())
+assert sha(prior/'candidates.json')==sha(b/'checked-one.json')
+assert read(m/'plan.json')['candidate']==read(prior/'candidates.json')['receipt']
+roles=('primary','fallback')
+for i,role in enumerate(roles):
+    path=b/'candidate'/role
+    arc=m/role
+    row=plan['bindings'][i]
+    assert row['manifest']==sha(path/'manifest.json')==faults[i]['payload_sha256']
+    assert row['release']==sha(f/(role+'.private-release.json'))==proof['releases'][role]
+    assert row['decision']==sha(f/(role+'.private-business.json'))
+    assert read(f/(role+'.private-business.json'))['actual_business']['original_sources']==read(prior/'host.json')['business'][role]['records']
+    assert read(arc/'ready.json')['model_binary_sha256']==sha(path/'engine/q4t')
+    assert read(arc/'after.json')['model_pid']==read(arc/'ready.json')['model_pid']
+    assert read(arc/'after.json')['business_ready'] and read(arc/'after.json')['model_generation']==1
+    assert read(arc/'stop.json')['stop_durable'] and read(arc/'stop.json')['cleanup_confirmed']
+    assert read(arc/'test-state/ledger.json')['state']['desired']=='STOPPED'
+    assert read(arc/'test-state/client-usage/policy.json')['state']['policy']['phase']=='sealed'
+    assert read(arc/'observed.json')==read(m/'business.json')[i]
+    assert read(arc/'peer.json')==read(m/'business.json')[i]['data']
+    assert sha(path/'bin/q4t')==read(d/'device.json')['dispatcher']
+write('recovery.json',dict(result=result,faults=faults,revision=policy['revision'],bindings=plan['bindings'],
+      private_pair=proof['pair_sha256'],gate=gate(f/'admission.jsonl'),accounting=checks(f/'service.log'),
+      records=pins(f,'driver.log','admission.jsonl','service.log','startup.json','result.json','plan.json','private-approval.json')))
+lib=Path('/usr/lib/aarch64-linux-gnu/gstreamer-1.0/libgstnice.so')
+version=subprocess.check_output(['dpkg-query','-W','-f=${Status} ${Version}','gstreamer1.0-nice:arm64'],text=True)
+assert lib.stat().st_uid==0 and not lib.is_symlink()
+write('media.json',dict(business=read(m/'business.json'),package=version,library=sha(lib),
+    records=pins(m,'plan.json','driver.log','business.json'),hardware={role:dict(gate=gate(m/role/'available.jsonl'),
+    accounting=checks(m/role/'service.log'),records=pins(m/role,'service.log','ready.json','peer.json','after.json',
+    'observed.json','stop.json')) for role in roles}))
+assert read(d/'device-plan.json')['plan_sha256']==read(d/'device.json')['plan_sha256']
+names=['prepare.py','fault.py','try.sh','media.py','peer.mjs','media.sh','preflight.py','plan.sh','record.py']
+for name in names:
+    target=out/(name+'.txt')
+    shutil.copyfile(d/name,target)
+    target.chmod(0o644)
+write('host.json',dict(arch=platform.machine(),model=Path('/proc/device-tree/model').read_bytes().strip(b'\0').decode(),
+      base=(d/'base').read_text().strip(),device=read(d/'device.json'),inputs=sha(prior/'candidates.json'),
+      installed_approval=False,deployment_authorized=False,
+      leases=dict(recovery=lease(f/'lease','fault.py'),media=lease(m/'lease','media.py'),plan=lease(d/'lease-plan','preflight.py'))))

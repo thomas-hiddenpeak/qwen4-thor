@@ -38,7 +38,7 @@
 
 * [#1491 首版范围](ARCHITECTURE.md#生产依赖边界)先清除 C/C++ 之外的生产依赖，发行后再完成自研替换。保留 OpenSSL，继续核验媒体插件、外部程序和传递依赖。仅隔离执行用户代码可用 CPython、QuickJS 和相应标准库。源码默认工作区和托管 Shell 已迁移。两套程序已组装，完整容量业务、双向恢复资格和设备登记仍待完成。
 
-* [#1655 原生主备重封及工具业务](evidence/native-control-rebind-20261228/README.md)已使用新控制程序。两包在隔离测试安装完成常规容量下的真实托管工具调用、流式和隔离查询。临时核准下的升级、回退、重放和检查点通过，事务回执已绑定四份清单。仍需真实故障接管、托管媒体、正式核准和 L3。设备仍为 rev796、STOPPED。
+* [#1655 原生主备重封及工具业务](evidence/native-control-rebind-20261228/README.md)已使用新控制程序。两包在隔离测试安装完成常规容量下的真实托管工具调用、流式和隔离查询。临时核准下的升级、回退、重放和检查点通过，事务回执已绑定四份清单。[实机故障接管、耗尽保护和托管 WebRTC](evidence/native-pair-recovery-20261228/README.md)通过，六份业务结果可离线复算。尚需正式核准、可逆移存和 L3 登记。设备仍为 rev796、STOPPED。
 
 * [常规容量及六向接续](evidence/native-admission-20261228/README.md)保持原门槛。[原容量试验](evidence/native-capacity-proof-20261228/README.md)沿用旧 Live 参数且未调用通话程序。新试验已核对三项新摘要，旧实测仅按原业务范围复用。
 

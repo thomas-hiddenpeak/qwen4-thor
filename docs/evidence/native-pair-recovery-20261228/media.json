@@ -1,0 +1,197 @@
+{
+  "business": [
+    {
+      "data": {
+        "foreign_hangup": 404,
+        "node": "7.47.0",
+        "opus": 48000,
+        "plugin_sha256": "a8b993f1273568281e66479f42a247a862b9e05fe2179b895dd60279efa91d42",
+        "requests": 2,
+        "service_gst_overrides": false,
+        "session_closed": true,
+        "session_started": true,
+        "status": 201
+      },
+      "dispatcher": "8f9e07ea8faaff0b4a4b3d549e9c3970e280599295433f3d10f8879ba8f9f040",
+      "engine": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+      "http_requests": 2,
+      "manifest_sha256": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+      "model_requests": 0,
+      "model_starts": 1,
+      "owned_processes_gone": true,
+      "ports_free": true,
+      "private_test_publication": true,
+      "role": "primary",
+      "sdk": "7.47.0",
+      "service_release_issued": false,
+      "sources_unchanged": true,
+      "stage": "isolated_managed",
+      "stop_durable": true,
+      "usage_sealed": true
+    },
+    {
+      "data": {
+        "foreign_hangup": 404,
+        "node": "7.47.0",
+        "opus": 48000,
+        "plugin_sha256": "a8b993f1273568281e66479f42a247a862b9e05fe2179b895dd60279efa91d42",
+        "requests": 2,
+        "service_gst_overrides": false,
+        "session_closed": true,
+        "session_started": true,
+        "status": 201
+      },
+      "dispatcher": "8f9e07ea8faaff0b4a4b3d549e9c3970e280599295433f3d10f8879ba8f9f040",
+      "engine": "5f22dfff17ab80ee1be73f19554ed0686e36da74f12466195cb1480423d5b4b7",
+      "http_requests": 2,
+      "manifest_sha256": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea",
+      "model_requests": 0,
+      "model_starts": 1,
+      "owned_processes_gone": true,
+      "ports_free": true,
+      "private_test_publication": true,
+      "role": "fallback",
+      "sdk": "7.47.0",
+      "service_release_issued": false,
+      "sources_unchanged": true,
+      "stage": "isolated_managed",
+      "stop_durable": true,
+      "usage_sealed": true
+    }
+  ],
+  "package": "install ok installed 0.1.21-2build3",
+  "library": "a8b993f1273568281e66479f42a247a862b9e05fe2179b895dd60279efa91d42",
+  "records": {
+    "plan.json": "e0f1ec0a24344604ecca8b2aebf092b7df8d392370f0a04797981a9652025e1a",
+    "driver.log": "cf475e7592c6036426c4eff0ddee116f19c8f2e5dac54234a3e808fae108c53d",
+    "business.json": "b77ef64c00d0111652385998768cc5867dfcae77728813d89f785ab6d4319de8"
+  },
+  "hardware": {
+    "primary": {
+      "gate": [
+        {
+          "ns": 77230,
+          "available": 122982027264,
+          "threshold": 121319879596
+        },
+        {
+          "ns": 1000267551,
+          "available": 123015802880,
+          "threshold": 121319879596
+        },
+        {
+          "ns": 2000532014,
+          "available": 123035832320,
+          "threshold": 121319879596
+        },
+        {
+          "ns": 3000767031,
+          "available": 123053629440,
+          "threshold": 121319879596
+        }
+      ],
+      "accounting": [
+        {
+          "admission": {
+            "state": "admitted",
+            "estimate_bytes": 118635525036,
+            "headroom_bytes": 2147483648,
+            "required_bytes": 120783008684,
+            "observed_total_bytes": 131920637952,
+            "observed_available_bytes": 122566270976
+          },
+          "release": {
+            "event": "server_destroyed",
+            "enabled": true,
+            "limit_bytes": 118728574156,
+            "charged_bytes": 0,
+            "live_bytes": 0,
+            "pending_bytes": 0,
+            "unknown_bytes": 0,
+            "peak_bytes": 86225568960,
+            "entries": 0,
+            "poisoned": false,
+            "byte_rejections": 0,
+            "entry_rejections": 0,
+            "stream_rejections": 0,
+            "contract_failures": 0,
+            "backend_failures": 0,
+            "scope": "process_requested_cuda_bytes",
+            "physical_ram_limit": false
+          }
+        }
+      ],
+      "records": {
+        "service.log": "2012e9e880721ce25e2b35aded9c9aa9e059480faa75c8b0615e058d5d67157d",
+        "ready.json": "0e1f65164d6ee7872d1d05722667728727790ec26e17a08e7e9e47c4790dcb3d",
+        "peer.json": "874645488a9c04bd672cbb2b02a82733d3ebc08ecfe5009e2ecc3aeb1c8212b6",
+        "after.json": "59b2c378814ecc884b76b99347832b2dd1fd8a39aca9731a701ae3828bbe08b3",
+        "observed.json": "ae307a13c06802412950d45f4996004728b8cee08bcda3829e77507f3bfb4e1d",
+        "stop.json": "1cbad56c75bcc308c839c7107d80bb521044ac58694a936d2339db571714b137"
+      }
+    },
+    "fallback": {
+      "gate": [
+        {
+          "ns": 49425,
+          "available": 123030622208,
+          "threshold": 121319879596
+        },
+        {
+          "ns": 1000201308,
+          "available": 123037675520,
+          "threshold": 121319879596
+        },
+        {
+          "ns": 2000387137,
+          "available": 123047194624,
+          "threshold": 121319879596
+        },
+        {
+          "ns": 3000586746,
+          "available": 123059744768,
+          "threshold": 121319879596
+        }
+      ],
+      "accounting": [
+        {
+          "admission": {
+            "state": "admitted",
+            "estimate_bytes": 118635525036,
+            "headroom_bytes": 2147483648,
+            "required_bytes": 120783008684,
+            "observed_total_bytes": 131920637952,
+            "observed_available_bytes": 122545512448
+          },
+          "release": {
+            "event": "server_destroyed",
+            "enabled": true,
+            "limit_bytes": 118728574156,
+            "charged_bytes": 0,
+            "live_bytes": 0,
+            "pending_bytes": 0,
+            "unknown_bytes": 0,
+            "peak_bytes": 86225568960,
+            "entries": 0,
+            "poisoned": false,
+            "byte_rejections": 0,
+            "entry_rejections": 0,
+            "stream_rejections": 0,
+            "contract_failures": 0,
+            "backend_failures": 0,
+            "scope": "process_requested_cuda_bytes",
+            "physical_ram_limit": false
+          }
+        }
+      ],
+      "records": {
+        "service.log": "12e85750bb42107c6fcce9ca5f8c678fa9f737daccec432381a202dd9d215975",
+        "ready.json": "7974b955e91c0f3ee0c32a3d4ebf51248e788cbf90615b30805047fe3ec1851e",
+        "peer.json": "874645488a9c04bd672cbb2b02a82733d3ebc08ecfe5009e2ecc3aeb1c8212b6",
+        "after.json": "ef090d9de02e9ed364d0182982264fe0f5abb1bef73298f2f8d01a776f526322",
+        "observed.json": "5876ba3c99d90314bb53107e17325d037bb761e71f860c0c3fc06181cd7e0279",
+        "stop.json": "1cbad56c75bcc308c839c7107d80bb521044ac58694a936d2339db571714b137"
+      }
+    }
+  }
+}

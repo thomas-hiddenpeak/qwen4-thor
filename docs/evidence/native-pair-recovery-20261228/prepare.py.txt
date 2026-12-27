@@ -1,0 +1,83 @@
+"""Scope genuine managed Responses receipts to this private recovery test only."""
+from pathlib import Path
+import os,sys,uuid,json,hashlib,subprocess,gzip
+root=Path.cwd()
+d=Path(__file__).resolve().parent
+b=d.parent/'native-control-rebind-20261228'
+proof=root/'docs/evidence'
+e=proof/b.name
+s=b/'scoped-1'
+sys.path[:0]=[str(root),str(proof/'serve-reader-provider-release-20261215')]
+from tools.evalscope.nvml_process_query import verify_lease_samples
+import capacity_actor
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def read(p):return json.loads(p.read_bytes())
+def put(p,value):
+    with p.open('xb') as f:
+        f.write((json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':'))+'\n').encode())
+assert __debug__ and os.getuid() and d.is_relative_to(root/'.q4t-work')
+os.umask(0o077)
+work=d/sys.argv[1]
+assert not work.exists() and work.parent==d and sys.argv[1].startswith('recovery-')
+assert not os.path.lexists('/etc/q4t')
+subprocess.run(['/usr/bin/python3','-IB',e/'verify.py'],check=True)
+assert sha(e/'candidates.json')=='91de3088ffa5f4fbc54cc70e9ec72422568ef0289c1d0ed324dfa5cac180ea04'==sha(b/'checked-one.json')
+host=read(e/'host.json')
+for name,digest in host['leases']['business']['files'].items():assert sha(s/'lease'/name)==digest
+verify_lease_samples(read(s/'lease/exit.json'),[json.loads(x) for x in (s/'lease/nvml-queries.jsonl').read_bytes().splitlines()])
+assert read(root/'build/service-native-state/ledger.json')['state']['desired']=='STOPPED'
+assert read(root/'build/service-native-state/service-publication/policy.json')['state']['policy']['revision']==796
+work.mkdir(0o700)
+sid=str(uuid.uuid4())
+bindings=[]
+args=[]
+for role in ('primary','fallback'):
+    receipt=host['business'][role]
+    bundle=b/'candidate'/role
+    actor=s/role
+    for name,digest in receipt['records'].items():assert sha(actor/name)==digest
+    case=read(actor/'observed.json')
+    assert case['data']==read(actor/'client/sdk.json')
+    capacity_actor.check_http(json.loads(gzip.decompress((actor/'client/http.json.gz').read_bytes())),case['data'])
+    assert case['data']['answer']==receipt['answer']==capacity_actor.SOURCE.read_text().splitlines()[0]
+    assert sha(bundle/'manifest.json')==case['manifest_sha256']==receipt['manifest_sha256']
+    assert sha(bundle/'engine/q4t')==case['engine']==receipt['engine']
+    engine=read(bundle/'engine/acceptance.json')
+    assert engine['source_commit']==read(e/'review.json')['sources'][role]['source']
+    assert all(case[k] for k in ('ports_free','owned_processes_gone','sources_unchanged','stop_durable','usage_sealed'))
+    post=dict(ports_free=True,owned_processes_gone=True,sources_unchanged=True,lock_released=True)
+    label='PACKAGED_RESPONSES_GROUP_'+role.upper()
+    status='PASS_'+label
+    shared=dict(scope='isolated recovery only',deployment_authorized=False,acceptance='ACCEPT_'+label,
+                source_head=engine['source_commit'],manifest_sha256=case['manifest_sha256'],
+                engine_binary_sha256=case['engine'])
+    decision=work/(role+'.private-business.json')
+    release=work/(role+'.private-release.json')
+    data=case['data']
+    put(decision,dict(shared,status=status,actual_business=dict(status=status,postflight=post,env_abort=False,
+        model_starts=case['model_starts'],model_requests=case['model_requests'],http_requests=case['http_requests'],
+        answer_matches=True,stored_matches=data['stored_matches'],answer=data['answer'],citation=data['citation'],
+        foreign_status=data['foreign_status'],last_event=data['final_event'],official_python=data['official_python'],
+        original_sources=receipt['records'],lease=host['leases']['business']['files'])))
+    put(release,dict(shared,version=1,package=str(bundle),service_id=sid,state=str(work/'state'),
+                     recovery_accepted=True,profile=read(bundle/'manifest.json')['profile'],
+                     engine_release_sha256=sha(bundle/'engine/q4t.release.json'),acceptance_record=str(decision),
+                     acceptance_sha256=sha(decision)))
+    prefix='--' if role=='primary' else '--fallback-'
+    args.extend([prefix+'package',bundle,prefix+'manifest-sha256',case['manifest_sha256'],
+                 prefix+'release',release,prefix+'release-sha256',sha(release)])
+    bindings.append(dict(manifest=case['manifest_sha256'],release=sha(release),decision=sha(decision)))
+primary=b/'candidate/primary'
+cmd=[primary/'bin/q4t','service','qualify-release','--model-dir',read(primary/'engine/manifest.json')['model_dir'],*args]
+result=json.loads(subprocess.check_output(cmd,env={'PATH':'/nonexistent'}))
+assert not result['deployment_authorized'] and not result['model_actions']
+data=subprocess.check_output([*cmd,'--prepare-approval','none'],env={'PATH':'/nonexistent'})
+proposed=json.loads(data)
+assert not proposed['stopped_v28'] and proposed['qualification']==result['qualification']
+for index,name in enumerate(('forward','reverse')):
+    assert proposed['qualification'][name]['root_manifest_sha256']==bindings[index]['manifest']
+    assert proposed['qualification'][name]['compatibility_sha256']==read(e/'candidates.json')['receipt'][name+'_sha256']
+with (work/'private-approval.json').open('xb') as f:f.write(data)
+put(work/'plan.json',dict(scope='test-only',sid=sid,approval_sha256=sha(work/'private-approval.json'),bindings=bindings,
+    model_starts=2,chat=2,revoked=2,probes=2,max_seconds=580,role_faults=['gateway','gateway'],state='STOPPED'))
+print('PASS scope-limited test credentials, approved inputs and directional permits',result['pair_sha256'])
