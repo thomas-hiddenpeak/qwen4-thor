@@ -223,6 +223,7 @@ function toolSettings(request, id, stored = false) {
     choice: projected == null ? null : toolDigest(projected, id), parallel, limit: limit ?? null,
     promptTools: request.prompt == null ? null : {},
     inheritText: request.text === undefined,
+    selection: cacheSelection(request, id, defaults),
     mayPrewarm: request.prompt_cache_options === undefined,
     stored, emptyCatalog, checkLimit: defaults || limit !== undefined};
 }
@@ -236,15 +237,15 @@ function withRegisteredDefaults(request, catalog) {
 
 function toolPolicy(original, id, cursor, history, proposals, stored, profile, catalog) {
   const request = withRegisteredDefaults(original, catalog);
-  const settings = toolSettings(request, id, stored);
   let pin;
   if (cursor) {
     pin = toolPin(original, id, history, proposals, catalog ? [...profile,catalog] : profile);
     if (cursor._toolPin != null && pin !== cursor._toolPin) {
       throw new ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', id);
     }
-    if (settings.promptTools) Object.assign(settings.promptTools, cursor._promptTools);
   }
+  const settings = toolSettings(request, id, stored);
+  if (cursor && settings.promptTools) Object.assign(settings.promptTools, cursor._promptTools);
   const clientTools = Array.isArray(request.tools) ? [] : null;
   if (clientTools) toolRows(request.tools, id, { clientTools });
   const searches = clientTools ? indexedDeclarations(request.tools, id, true) : [];
@@ -609,14 +610,44 @@ const registeredKeys = [...generationSettings, 'model', 'truncation', 'reasoning
 
 const accessPrograms = ['standard','daybreak_blue','daybreak_red'];
 
+function cacheSelection(request, id, complete = false) {
+  // Omitted settings on a partial request or unexpanded prompt remain unknown.
+  const {prompt_cache_key:key, prompt_cache_retention:retention} = request;
+  if ((key != null && key !== '' && (!shortText(key,2048) || [...key].length > 512)) ||
+      (retention != null && !['in-memory','in_memory','24h'].includes(retention))) {
+    throw new ResponseStreamProtocolError('Invalid prompt cache key or retention', id);
+  }
+  const cache = request.prompt_cache_options;
+  if (cache !== undefined && (!object(cache) || Object.keys(cache).some(k =>
+      cache[k] !== undefined && !['mode','ttl','prewarm','comparison_response_id'].includes(k)) ||
+      (cache.mode !== undefined && !['implicit','explicit'].includes(cache.mode)) ||
+      (cache.ttl !== undefined && !['30m','12h'].includes(cache.ttl)) ||
+      (cache.prewarm !== undefined && typeof cache.prewarm !== 'boolean') ||
+      (cache.comparison_response_id != null && !applicationId(cache.comparison_response_id)))) {
+    throw new ResponseStreamProtocolError('Invalid prompt cache options', id);
+  }
+  const result = {};
+  if (complete || key !== undefined) result.key = key ?? null;
+  if (complete || retention !== undefined) {
+    result.retention = retention === '24h' ? '24h' : 'in_memory';
+    result.explicitRetention = retention !== undefined;
+  }
+  if (complete || cache !== undefined) {
+    // PublicPromptCacheOptions never echoes the execution-only prewarm flag.
+    result.cacheExplicit = cache !== undefined;
+    const {mode='implicit',ttl='30m',comparison_response_id} = cache ?? {};
+    result.cache = {mode,ttl};
+    if (comparison_response_id != null) result.cache.comparison_response_id = comparison_response_id;
+  }
+  return result;
+}
+
 function registeredSelection(request, id, complete = false) {
   // Local constraints only. The server determines the actual access policy.
-  const invalid = new ResponseStreamProtocolError('Invalid registered cache, access or context settings', id);
-  const {prompt_cache_key:key,prompt_cache_retention:retention,access_programs:access={},
-    context_management:context} = request;
-  if ((key != null && key !== '' && (!shortText(key,2048) || [...key].length > 512)) ||
-      (retention != null && !['in-memory','in_memory','24h'].includes(retention)) ||
-      (!keys(access,[]) && !(keys(access,['cyber']) && accessPrograms.includes(access.cyber)))) throw invalid;
+  const result = cacheSelection(request, id, complete);
+  const invalid = new ResponseStreamProtocolError('Invalid registered access or context settings', id);
+  const {access_programs:access={}, context_management:context} = request;
+  if (!keys(access,[]) && !(keys(access,['cyber']) && accessPrograms.includes(access.cyber))) throw invalid;
   // Compaction is pinned in the cursor and has no public response field.
   if (context != null) {
     if (!Array.isArray(context) || context.length > 1) throw invalid;
@@ -626,12 +657,6 @@ function registeredSelection(request, id, complete = false) {
       const n = row.compact_threshold;
       if (n != null && (!Number.isInteger(n) || n < 1 || n > 2147483647)) throw invalid;
     }
-  }
-  const result = {};
-  if (complete || key !== undefined) result.key = key ?? null;
-  if (complete || retention !== undefined) {
-    result.retention = retention === '24h' ? '24h' : 'in_memory';
-    result.explicitRetention = retention !== undefined;
   }
   if (complete || request.access_programs !== undefined) result.access = access.cyber ?? null;
   return result;
@@ -645,8 +670,8 @@ function checkSelection(resource, id, policy, native) {
   const retained = Object.hasOwn(resource,'prompt_cache_retention');
   native ||= modern || retained || ['store','usage','completed_at'].some(key => Object.hasOwn(resource,key));
   // Early Responses snapshots omitted both public cache fields.
-  if (policy.cache && (modern || (native && (policy.cacheExplicit || retained))) &&
-      !isDeepStrictEqual(resource.prompt_cache_options, policy.cache)) {
+  if (settings.cache && (modern || (native && (settings.cacheExplicit || retained))) &&
+      !isDeepStrictEqual(resource.prompt_cache_options, settings.cache)) {
     throw new ResponseStreamProtocolError('Response cache settings differ from prompt', id);
   }
   if (Object.hasOwn(settings,'key') && (native || Object.hasOwn(resource,'prompt_cache_key')) &&
@@ -963,12 +988,6 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
   expected.toolPolicy.review = reviewPolicy(request,id,registered);
   if (promptVersion != null) expected.toolPolicy.selection = registeredSelection(request,id,registered);
   if (registered) expected.toolPolicy.mayPrewarm = false;
-  if (registered || (promptVersion != null && request.prompt_cache_options !== undefined)) {
-    expected.toolPolicy.cacheExplicit = request.prompt_cache_options !== undefined;
-    const {mode='implicit',ttl='30m',comparison_response_id} = request.prompt_cache_options ?? {};
-    expected.toolPolicy.cache = {mode,ttl};
-    if (comparison_response_id != null) expected.toolPolicy.cache.comparison_response_id = comparison_response_id;
-  }
   // Input-only item projections can carry unrelated server limits.
   expected.toolPolicy.projectedLimits = stored || (fresh && (request.input === undefined || request.model != null));
   expected.toolPolicy.localBudget = !stored;
@@ -1209,14 +1228,6 @@ function reviewPolicy(request, id, registered = false) {
   if (request == null) return null;
   if (!object(request)) throw new ResponseStreamProtocolError('Expected the original request options', id);
   const extra = (value, allowed) => Object.keys(value).some(k => value[k] !== undefined && !allowed.includes(k));
-  const cache = request.prompt_cache_options;
-  if (cache !== undefined && (!object(cache) || extra(cache,['mode','ttl','prewarm','comparison_response_id']) ||
-      (cache.mode !== undefined && !['implicit','explicit'].includes(cache.mode)) ||
-      (cache.ttl !== undefined && !['30m','12h'].includes(cache.ttl)) ||
-      (cache.prewarm !== undefined && typeof cache.prewarm !== 'boolean') ||
-      (cache.comparison_response_id != null && !applicationId(cache.comparison_response_id)))) {
-    throw new ResponseStreamProtocolError('Invalid prompt cache options', id);
-  }
   const options = request.moderation;
   // An incomplete projection cannot prove a policy was disabled.
   if (options == null) return registered || options === null ? false : null;

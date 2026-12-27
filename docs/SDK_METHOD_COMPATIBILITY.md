@@ -18,6 +18,23 @@
 遇到冲突时停止交付回答和工具，保留原请求、已确认的断点和原始记录。不要采用冲突回包提供的新 ID，
 不要重新提交写入。只用原键查回或从已核实的 ID 恢复。标识回显不能替代鉴权。
 
+## 核对 Responses 缓存字段
+
+使用完整创建体查回结果。只持有部分选项时，只能确认这些选项。引用注册提示时，
+同时保留[原版本定义](#核对注册提示的缓存压缩与访问设置)，显式给出的同名选项整体替换继承值。
+只有提示 ID 时，不推断模板中的省略值。
+
+| 原请求 | 读取器核对的公开字段 |
+|---|---|
+| `prompt_cache_key` | 最多 512 个 Unicode 码点，逐字核对。空字符串必须保留，`null` 表示未设置键 |
+| `prompt_cache_retention` | `in-memory` 与 `in_memory` 等价。省略或 `null` 使用后者。`24h` 单独核对 |
+| `prompt_cache_options` | `mode` 默认 `implicit`，`ttl` 默认 `30m`，可分别指定 `explicit` 和 `12h`。非空 `comparison_response_id` 必须一致。`prewarm` 控制执行，不出现在公开选项中 |
+
+原生资源同时提供保留策略和公开选项。两者都未显式请求时，兼容未提供这两项的早期快照。
+仅含 ID 与状态的通知可省略缓存字段。任何已知字段冲突均停止交付，保留原请求、操作键和
+最后确认的断点。工具事件尚未提交时，从确认位置重放，勿重新创建任务。
+这些核对不能证明缓存实际命中或保留时长。
+
 ## 选择和核验客户端
 
 [单轮包](evidence/serve-response-echo-20261228/README.md)、[续答包](evidence/serve-response-echo-followup-20261228/README.md)和[项目标题包](evidence/serve-response-echo-title-20261228/README.md)

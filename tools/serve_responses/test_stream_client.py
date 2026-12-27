@@ -2037,7 +2037,8 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                      input_tokens_details=dict(cached_tokens=1, cache_write_tokens=2),
                      output_tokens_details=dict(reasoning_tokens=1))
         end = dict(base, status='completed', usage=usage, completed_at=21,
-                   temperature=0, prompt_cache_retention='in_memory')
+                   temperature=0, prompt_cache_retention='in_memory',
+                   prompt_cache_options=dict(mode='implicit', ttl='30m'))
 
         def frames(reply):
             return [dict(type='response.created', sequence_number=0, response=base),
@@ -2056,9 +2057,13 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
         for change in (dict(usage=dict(usage, input_tokens=9, output_tokens=3)),
                        dict(usage=dict(usage, input_tokens_details=dict(cached_tokens=2, cache_write_tokens=1))),
                        dict(completed_at=21.5), dict(temperature=0.1), dict(instructions='Other'),
-                       dict(prompt_cache_retention='24h'), dict(access_programs=['other'])):
+                       dict(access_programs=['other'])):
             with self.subTest(change=change), self.assertRaisesRegex(ResponseStreamProtocolError, 'Replay differs'):
                 replay(**change)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'cache retention differs'):
+            replay(prompt_cache_retention='24h')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt cache'):
+            replay(prompt_cache_options=None)
         reply = replay(completed_at=21.0, temperature=-0.0, prompt_cache_retention='in-memory')
         self.assertEqual(reply['usage'], usage)
         self.assertEqual(observed, saved)
@@ -2239,11 +2244,15 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
         options = dict(key='k', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
         request = dict(input='Q', background=True, metadata={'run': '02', 'key': '会话'},
                        user='subject', safety_identifier='client', personality='friendly',
+                       prompt_cache_key='', prompt_cache_retention='in-memory',
+                       prompt_cache_options=dict(mode='explicit', ttl='12h'),
                        instructions='Read only', max_output_tokens=32, temperature=0, top_p=0.7)
         resource = dict(request, id='resp_pending', object='response', status='queued', store=True,
                         output=[], metadata={'key': '会话', 'run': '02'})
         for fields in ({}, dict(background=1), dict(background=False), dict(metadata=None),
                        dict(user='other'), dict(safety_identifier='other'), dict(personality='pragmatic'),
+                       dict(prompt_cache_key=None), dict(prompt_cache_retention='24h'),
+                       dict(prompt_cache_options=dict(ttl='12h', mode='implicit')),
                        dict(metadata={'key': '会话', 'run': '01'}), dict(metadata=[]),
                        dict(instructions='Changed'), dict(temperature=False),
                        dict(top_p=0.5), dict(max_output_tokens=31)):
@@ -2265,6 +2274,14 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
         for patch in (dict(user=1), dict(safety_identifier=[]), dict(personality=None)):
             client = Mock()
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'original Response field'):
+                recover_stored_response(client, dict(request, **patch), **options)
+            client.with_options.assert_not_called()
+
+        for patch in (dict(prompt_cache_key=1), dict(prompt_cache_key='𐀀' * 513),
+                      dict(prompt_cache_retention='30m'), dict(prompt_cache_options=None),
+                      dict(prompt_cache_options=dict(prewarm=1))):
+            client = Mock()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'cache'):
                 recover_stored_response(client, dict(request, **patch), **options)
             client.with_options.assert_not_called()
 
@@ -8395,6 +8412,54 @@ class ResponseCallTests(unittest.TestCase):
             dict(type='response.completed', response=self.response)]
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
+
+    def test_original_cache_options_before_dispatch_or_cursor_commit(self):
+        fields = dict(prompt_cache_key='𐀀' * 512, prompt_cache_retention='in-memory',
+                      prompt_cache_options=dict(mode='explicit', ttl='12h', comparison_response_id='resp_p'))
+        body = dict(self.request, input='Q', extra_body=fields)
+        usage = dict(input_tokens=1, output_tokens=1, total_tokens=2,
+                     input_tokens_details=dict(cached_tokens=0, cache_write_tokens=0),
+                     output_tokens_details=dict(reasoning_tokens=0))
+        reply = dict(self.response, usage=usage, **fields)
+        reply['prompt_cache_retention'] = 'in_memory'
+        self.assertEqual(response_client_calls(reply, request=body), [self.call])
+        for key in fields:
+            missing = dict(reply)
+            del missing[key]
+            with self.subTest(key=key), self.assertRaisesRegex(ResponseStreamProtocolError, 'cache'):
+                response_client_calls(missing, request=body)
+        for change in (dict(prompt_cache_key='private-cache'), dict(prompt_cache_retention='24h'),
+                       dict(prompt_cache_options=dict(mode='explicit', ttl='12h')),
+                       dict(prompt_cache_options=dict(fields['prompt_cache_options'], prewarm=False))):
+            bad = dict(reply, **change)
+            cursor = ResponseStreamCursor()
+            events = self.events[:-1] + [dict(self.events[-1], response=bad)]
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'cache') as error:
+                read_response_terminal(events, request=body, cursor=cursor)
+            self.assertNotIn('private-cache', str(error.exception))
+            # Pending tool events are private until the terminal is verified.
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (0, False))
+            recovered = self.events[1:-1] + [dict(self.events[-1], response=reply)]
+            self.assertIs(read_response_terminal(recovered, request=body, cursor=cursor), reply)
+
+    def test_cache_defaults_only_from_known_request_fields(self):
+        body = dict(self.request, input='Q')
+        old = dict(self.response, store=True)
+        self.assertEqual(response_client_calls(old, request=body), [self.call])
+        unexpected = dict(old, prompt_cache_key='')
+        for fields in ({}, dict(prompt_cache_key=None)):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'cache'):
+                response_client_calls(unexpected, request=dict(body, **fields))
+        for fields in (dict(prompt_cache_retention='24h'), dict(prompt_cache_options={})):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'cache'):
+                response_client_calls(old, request=dict(body, **fields))
+        self.assertEqual(response_client_calls(unexpected, request=self.request), [self.call])
+        self.assertEqual(response_client_calls(unexpected, request=dict(body, prompt_cache_key='')), [self.call])
+        partial = dict(self.request, prompt_cache_key='secret')
+        sdk = SimpleNamespace(**old, model_extra={'prompt_cache_key':'secret'}, model_fields_set=set(old))
+        self.assertIs(read_response_resource(sdk, request=partial), sdk)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'cache key'):
+            read_response_resource(dict(old, model_extra=sdk.model_extra), request=partial)
 
     def test_prompt_restricts_actual_dispatch_without_granting_calls(self):
         body = dict(self.request, prompt=dict(id='pmpt_a', version='1'))

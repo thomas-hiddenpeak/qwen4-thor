@@ -45,6 +45,8 @@
 
 ## 接续与本轮选择
 
+* [#1667 普通请求缓存字段](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1667)已在两端读取器接入。待核实三个独立包及旧任务查回。
+
 * [#1485 的三套独立客户端](evidence/serve-response-echo-20261228/README.md)已按原请求核对用户标识与风格，普通与 beta 六版 SDK 离线对照通过。未使用注册模板时的[缓存字段错配](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1667)仍待修正。
 
 * [#1491 首版依赖边界](ARCHITECTURE.md#生产依赖边界)已落实到本机托管包。管理程序、工作区和默认 Shell 使用 C/C++。仅隔离执行用户程序时可用 CPython 或 QuickJS。OpenSSL、GStreamer 等原生库暂留，逐项自研替换仍待完成。

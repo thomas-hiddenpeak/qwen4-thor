@@ -658,6 +658,7 @@ def _tool_settings(request, rid, *, stored=False):
                 parallel=parallel, limit=limit, stored=stored, empty_catalog=empty_catalog,
                 prompt_tools={} if request.get('prompt') is not None else None,
                 inherit_text='text' not in request,
+                selection=_cache_selection(request, rid, complete=defaults),
                 may_prewarm='prompt_cache_options' not in request,
                 check_limit=defaults or 'max_tool_calls' in request)
 
@@ -666,7 +667,6 @@ def _tool_policy(request, rid, cursor, history, proposals, stored, prompt_scores
     original = request
     if catalog is not None:
         request = {**catalog[0], **request}
-    settings = _tool_settings(request, rid, stored=stored)
     pin = None
     if cursor is not None:
         # Keep the submitted JSON distinct from the inherited settings.
@@ -674,8 +674,9 @@ def _tool_policy(request, rid, cursor, history, proposals, stored, prompt_scores
         pin = _tool_pin(original, rid, history, proposals, profile)
         if cursor._tool_pin is not None and cursor._tool_pin != pin:
             raise ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', rid)
-        if settings['prompt_tools'] is not None:
-            settings['prompt_tools'].update(cursor._prompt_tools)
+    settings = _tool_settings(request, rid, stored=stored)
+    if cursor is not None and settings['prompt_tools'] is not None:
+        settings['prompt_tools'].update(cursor._prompt_tools)
     client_tools = None
     searches = ()
     if isinstance(request.get('tools'), (list, tuple)):
@@ -1066,14 +1067,43 @@ _REGISTERED_OPTIONS = (*_GENERATION_SETTINGS, 'model', 'truncation', 'reasoning'
 _ACCESS_PROGRAMS = ('standard', 'daybreak_blue', 'daybreak_red')
 
 
-def _registered_selection(request, rid, *, complete=False):
-    """Local constraints only. The server determines the actual access policy."""
-    invalid = ResponseStreamProtocolError('Invalid registered cache, access or context settings', rid)
+def _cache_selection(request, rid, *, complete=False):
+    # An unexpanded prompt or partial request can supply only explicit constraints.
     key = request.get('prompt_cache_key')
     retention = request.get('prompt_cache_retention')
     if (key is not None and (not isinstance(key, str) or len(key) > 512 or key and not _short_text(key, 2048))
             or retention not in (None, 'in-memory', 'in_memory', '24h')):
-        raise invalid
+        raise ResponseStreamProtocolError('Invalid prompt cache key or retention', rid)
+    cache = {}
+    if 'prompt_cache_options' in request:
+        cache = _supplied_fields(request['prompt_cache_options'], rid, 'prompt cache')
+        comparison = cache.get('comparison_response_id')
+        if (cache.keys() - {'mode', 'ttl', 'prewarm', 'comparison_response_id'}
+                or cache.get('mode', 'implicit') not in ('implicit', 'explicit')
+                or cache.get('ttl', '30m') not in ('30m', '12h')
+                or type(cache.get('prewarm', False)) is not bool
+                or comparison is not None and not _application_id(comparison)):
+            raise ResponseStreamProtocolError('Invalid prompt cache options', rid)
+    result = {}
+    if complete or 'prompt_cache_key' in request:
+        result['key'] = key
+    if complete or 'prompt_cache_retention' in request:
+        result['retention'] = '24h' if retention == '24h' else 'in_memory'
+        result['explicit_retention'] = 'prompt_cache_retention' in request
+    if complete or 'prompt_cache_options' in request:
+        result['cache_explicit'] = 'prompt_cache_options' in request
+        # Prewarm controls execution and is absent from PublicPromptCacheOptions.
+        public = dict(mode=cache.get('mode', 'implicit'), ttl=cache.get('ttl', '30m'))
+        if cache.get('comparison_response_id') is not None:
+            public['comparison_response_id'] = cache['comparison_response_id']
+        result['cache'] = public
+    return result
+
+
+def _registered_selection(request, rid, *, complete=False):
+    """Local constraints only. The server determines the actual access policy."""
+    result = _cache_selection(request, rid, complete=complete)
+    invalid = ResponseStreamProtocolError('Invalid registered access or context settings', rid)
     access = _supplied_fields(request.get('access_programs', {}), rid, 'access programs')
     if access and (set(access) != {'cyber'} or access['cyber'] not in _ACCESS_PROGRAMS):
         raise invalid
@@ -1090,12 +1120,6 @@ def _registered_selection(request, rid, *, complete=False):
                     or threshold is not None and (type(threshold) not in (int, float)
                         or not 1 <= threshold <= 2**31 - 1 or int(threshold) != threshold)):
                 raise invalid
-    result = {}
-    if complete or 'prompt_cache_key' in request:
-        result['key'] = key
-    if complete or 'prompt_cache_retention' in request:
-        result['retention'] = '24h' if retention == '24h' else 'in_memory'
-        result['explicit_retention'] = 'prompt_cache_retention' in request
     if complete or 'access_programs' in request:
         result['access'] = access.get('cyber')
     return result
@@ -1103,7 +1127,7 @@ def _registered_selection(request, rid, *, complete=False):
 
 def _check_selection(resource, rid, policy, native):
     settings = policy.get('selection')
-    if settings is None:
+    if not settings:
         return None
     # 2.x and 3.x expose different subsets of these fields in model_extra.
     # A raw JSON object never grants special meaning to a "model_extra" key.
@@ -1115,9 +1139,9 @@ def _check_selection(resource, rid, policy, native):
     native = native or modern or retained or any(
         _progress_has(resource, key) for key in ('store', 'usage', 'completed_at'))
     # Early Responses snapshots omitted both public cache fields.
-    if 'cache' in policy and (modern or native and (policy['cache_explicit'] or retained)):
+    if 'cache' in settings and (modern or native and (settings['cache_explicit'] or retained)):
         echo = _wire_fields(_field(resource, 'prompt_cache_options'), rid, 'prompt cache')
-        if echo != policy['cache']:
+        if echo != settings['cache']:
             raise ResponseStreamProtocolError('Response cache settings differ from prompt', rid)
     has_key = _progress_has(resource, 'prompt_cache_key')
     if 'key' in settings and (native or has_key) and _field(resource, 'prompt_cache_key') != settings['key']:
@@ -1505,13 +1529,6 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
         expected['tool_policy']['selection'] = _registered_selection(request, response_id, complete=registered)
     if registered:
         expected['tool_policy']['may_prewarm'] = False
-    if registered or (prompt_version is not None and 'prompt_cache_options' in request):
-        expected['tool_policy']['cache_explicit'] = 'prompt_cache_options' in request
-        cache = _supplied_fields(request.get('prompt_cache_options', {}), response_id, 'prompt cache')
-        public = dict(mode=cache.get('mode', 'implicit'), ttl=cache.get('ttl', '30m'))
-        if cache.get('comparison_response_id') is not None:
-            public['comparison_response_id'] = cache['comparison_response_id']
-        expected['tool_policy']['cache'] = public
     if profile is not None:
         expected['prompt_scores'] = profile
     # Input-only item projections can carry unrelated server limits.
@@ -1789,16 +1806,6 @@ def _check_usage(resource, response_id):
 
 
 def _review_policy(request, response_id, *, registered=False):
-    cache = {}
-    if 'prompt_cache_options' in request:
-        cache = _supplied_fields(request['prompt_cache_options'], response_id, 'prompt cache')
-        comparison = cache.get('comparison_response_id')
-        if (cache.keys() - {'mode', 'ttl', 'prewarm', 'comparison_response_id'}
-                or cache.get('mode', 'implicit') not in ('implicit', 'explicit')
-                or cache.get('ttl', '30m') not in ('30m', '12h')
-                or type(cache.get('prewarm', False)) is not bool
-                or comparison is not None and not _application_id(comparison)):
-            raise ResponseStreamProtocolError('Invalid prompt cache options', response_id)
     options = request.get('moderation')
     if options is None:
         # An incomplete projection cannot prove a policy was disabled.
@@ -1816,7 +1823,7 @@ def _review_policy(request, response_id, *, registered=False):
         if set(rule) != {'mode'} or rule['mode'] not in ('score', 'block'):
             raise ResponseStreamProtocolError('Invalid moderation mode', response_id)
         modes.append(rule['mode'])
-    return (*modes, cache.get('prewarm', False))
+    return (*modes, _field(request.get('prompt_cache_options'), 'prewarm') is True)
 
 
 def _short_text(value, limit):
