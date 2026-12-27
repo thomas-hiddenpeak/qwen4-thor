@@ -53,6 +53,26 @@ manager files. No Python worker runs the new operations.
   build repeated only that affected admission path. The two business runs
   used four model starts and four successful chats in total.
 
+## Independent review follow-up
+
+The [first review](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1633#pullrequestreview-6520477661)
+identified two stopped recovery gaps. The [mount check](mounts.json)
+injects a different Linux mount ID for the generation directory without
+changing its device number. Both plan and apply refuse before writing.
+The private archive and restore sequence passes with normal identities.
+The reference device plan again finds the same 472 unchanged paths.
+
+[Stopped replay](replay.json) checks a staged version debit and a profile
+migration constructed with the original approval. A foreign request with
+recomputed checksums, a wrong cycle, a foreign migration, a read-only plan
+with pending work and a stale revision all fail without writes. A forced
+exit before profile rename leaves the same staged bytes. Recovery publishes
+those exact bytes once and preserves the original debit through repair.
+Run `tests/managed_generation/repair_replay.py EXE WORK PAIR` with the same
+test library and exclusive driver as below. Neither follow-up starts a model.
+The business receipt remains tied to the preceding runtime build. The
+follow-ups exercise stopped operations only.
+
 ## Reproduce and recover
 
 Build the native executables in an independent directory and keep the

@@ -1192,6 +1192,7 @@ Journal::~Journal() = default;
 Json Journal::Current() const {
   return profiles::PolicyOf(impl_->store.Predecessor());
 }
+Json Journal::Pending() const { return impl_->store.Pending(); }
 void Journal::Clean() const { impl_->store.Head(); }
 void Journal::CheckCommit(const Json& candidate, const std::string& id) const {
   impl_->store.Plan(candidate, id);

@@ -57,7 +57,7 @@ struct Request {
   std::string cycle, target_cycle;
   std::string fallback, fallback_manifest, fallback_release, fallback_hash;
   std::string plan, operation;
-  bool first = false, repair = false;
+  bool first = false, repair = false, replay = false;
   uint64_t version_revision = 0;
   uint64_t revision = 0;
 };
@@ -107,6 +107,9 @@ class Journal {
   Journal(const Authority& owner, Kind kind);
   ~Journal();
   Json Current() const;
+  // Only a complete, valid successor can be replayed without an operator
+  // request to reconstruct its prefix.
+  Json Pending() const;
   void Clean() const;
   void CheckCommit(const Json& candidate, const std::string& id) const;
   void Commit(const Json& candidate, const std::string& id);
@@ -125,6 +128,7 @@ void ValidatePhase(const Json& value, const std::string& service,
                    bool publication);
 void CheckInitial(const Authority& owner, const Json& descriptor);
 Json Register(const Authority& owner, const Bundle& bundle);
+Json ReplayVersion(const Authority& owner, const Bundle& bundle);
 Json Capacity(const Authority& owner, const std::string& action);
 Json Publish(const Authority& owner, const Bundle& target);
 }  // namespace q4t::service::native::registration

@@ -129,6 +129,10 @@ def capacity(exe, work, path):
     f.call(change(move,'--plan-sha256','b'*64),1)
     f.call(change(move,'--expected-revision','4'),1)
     f.call(undo,1)
+    # EXDEV on the last move must be caught before retiring the first.
+    for cmd in (plan, move):
+        f.call(cmd,1,cut=('distinct-mount','before',1))
+        assert before == inventory(f.state, f.default)
     with (f.state/'guardian.lock').open('rb') as busy:
         fcntl.flock(busy, fcntl.LOCK_EX | fcntl.LOCK_NB)
         f.call(move,1)
@@ -190,7 +194,7 @@ def capacity(exe, work, path):
     assert f.call(['verify-versions',*f.identity(1),'--model-dir',f.model])['registrations']==18
     assert (f.default/'service').resolve()==f.packages[1][0]
     return dict(before=full, archived=smaller, restored=True, cuts=2, stale_refused=True,
-                reversed_retry_refused=True, busy_refused=True, pending_unchanged=True, active_reference_refused=True,
+                mount_refused_before_writes=True, reversed_retry_refused=True, busy_refused=True, pending_unchanged=True, active_reference_refused=True,
                 publication=4, version_revision=current['revision'], protected=True, model_starts=0)
 
 

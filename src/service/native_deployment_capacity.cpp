@@ -4,6 +4,7 @@
 #include "native_repair.h"
 
 #include <fcntl.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include <algorithm>
@@ -178,7 +179,10 @@ class Inventory {
     RequestSlot();
     CycleSlot();
     GenerationSlot();
-    if (!moves.empty()) CheckReferences();
+    if (!moves.empty()) {
+      CheckMounts();
+      CheckReferences();
+    }
     auto list = List();
     for (const auto& item : moves) list.array.push_back(item.Row());
     return Object({{"format", String("q4t-native-deployment-plan-v1")},
@@ -202,6 +206,7 @@ class Inventory {
     return it == parked.end() ? Location{pools.at(pool).Get(), name}
                               : Location{archive.Get(), it->second};
   }
+  void CheckMounts() const;
   void CheckReferences() const;
   void RequestSlot();
   void GenerationSlot();
@@ -223,6 +228,34 @@ class Inventory {
   std::vector<Action> moves;
   std::string inventory;
 };
+
+// A bind mount can have the same device number yet reject renameat2
+// with EXDEV. Check every parent and entry before committing to a plan.
+// A partially applied operation must never strand the stopped service.
+void Inventory::CheckMounts() const {
+  constexpr auto error = "retirement requires one writable mount";
+  auto mount = [&](int dir, const char* name = "") {
+    struct statx info {};
+    Check(!statx(dir, name, AT_EMPTY_PATH | AT_SYMLINK_NOFOLLOW, STATX_MNT_ID,
+                 &info) &&
+              (info.stx_mask & STATX_MNT_ID),
+          error);
+    return info.stx_mnt_id;
+  };
+  const auto expected = mount(state);
+  if (Exists(state, kArchive)) {
+    auto home = Child(state, kArchive, false);
+    Check(mount(home.Get()) == expected, error);
+    if (archive.Get() >= 0) Check(mount(archive.Get()) == expected, error);
+  }
+  for (const auto& item : moves) {
+    const auto [parent, name] = Find(item.pool, item.name);
+    Check(mount(pools.at(item.pool).Get()) == expected &&
+              mount(parent) == expected &&
+              mount(parent, name.c_str()) == expected,
+          error);
+  }
+}
 
 // History rows contain snapshots, but a path in a live state or release
 // can still reference a retired file. Walk only private, pinned directories.
@@ -445,6 +478,7 @@ void Inventory::Apply(const Json& plan, bool restore) {
     Check(!restore, kStale);
     auto base = Child(state, kArchive, true);
     archive = Child(base.Get(), req.plan, true);
+    CheckMounts();
     Create(archive.Get(), "plan.json", plan);
   }
   owner.BeginOperation();

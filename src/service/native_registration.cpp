@@ -451,6 +451,7 @@ Json Execute(const std::string& action,
   Request req{};
   req.first = action == "managed-register";
   req.repair = action == "managed-deploy";
+  req.replay = action == "managed-replay-version";
   const bool plan = action == "managed-deployment-plan";
   const bool maintenance =
       plan || action == "managed-archive" || action == "managed-restore";
@@ -465,13 +466,14 @@ Json Execute(const std::string& action,
   if (req.first) count = 12;
   if (req.repair) count = 17;
   if (maintenance) count = plan ? 8 : 9;
+  if (req.replay) count = 8;
   Check(options.size() == count, kInvalid);
   req.state = options.at("--state");
   req.service = options.at("--service-id");
   req.package = options.at("--package");
   req.manifest = options.at("--manifest-sha256");
   req.model = options.at("--model-dir");
-  if (!maintenance) req.id = options.at("--request-id");
+  if (!maintenance && !req.replay) req.id = options.at("--request-id");
   if (req.first || req.repair) {
     req.fallback = options.at("--fallback-package");
     req.fallback_manifest = options.at("--fallback-manifest-sha256");
@@ -481,15 +483,15 @@ Json Execute(const std::string& action,
           kInvalid);
     req.target_cycle = req.id;
   }
-  if (maintenance || req.first) {
+  if (maintenance || req.first || req.replay) {
     req.root = options.at("--root");
     req.revision = Number(options.at("--expected-revision"), (1ULL << 53) - 3);
     Check(req.revision && !(req.revision % 2) && AccessUuid(req.service),
           kInvalid);
-    if (maintenance) {
+    if (maintenance || req.replay) {
       req.cycle = options.at("--version-cycle-id");
       Check(AccessUuid(req.cycle), kInvalid);
-      if (!plan) {
+      if (maintenance && !plan) {
         req.plan = options.at("--plan-sha256");
         Check(AccessHash(req.plan), kInvalid);
       }
@@ -500,6 +502,7 @@ Json Execute(const std::string& action,
                             {"manifest_sha256", String(req.manifest)}});
     Bundle bundle(req, selected);
     Authority owner(req, lease, false);
+    if (req.replay) return ReplayVersion(owner, bundle);
     return maintenance ? Capacity(owner, action) : Register(owner, bundle);
   }
   Check(!req.repair || transfer, kInvalid);

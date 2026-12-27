@@ -74,8 +74,8 @@ void Stopped::Verify() const {
         kConflict);
   for (const auto& row : Member(core, "active").object)
     Check(row.second.IsNull(), kConflict);
-  for (const auto* journal : {&outer, &keys, &limits, &usage, &selection})
-    journal->Clean();
+  for (const auto* journal : {&outer, &keys, &limits, &usage}) journal->Clean();
+  if (!req.replay) selection.Clean();
   deployment.Agree(publication);
   deployment::Descriptor(desc, req.service);
   Check(Same(ReadJson(root, "service.json"), desc) &&
@@ -94,6 +94,80 @@ void Stopped::Verify() const {
               Same(Member(init, "binding"), owner.Binding()),
           kChanged);
   }
+}
+
+// Finish only already staged runtime writes under the original cycle.
+// A new deployment cannot grant itself authority over this predecessor.
+Json ReplayVersion(const Authority& owner, const Bundle& bundle) {
+  const auto& req = owner.req;
+  Stopped stopped(owner);
+  bundle.Clients(stopped.keys.Current(), stopped.limits.Current());
+  Journal version(owner, Kind::Version);
+  auto& profile = stopped.selection;
+  const auto prior = version.Current();
+  Check(Text(Member(prior, "registry"), "cycle_id") == req.cycle, kConflict);
+  auto rows = versions::detail::History(owner.Root(), owner.Binding(), prior);
+  const auto pair = versions::detail::Qualify(rows.selected, req);
+  const auto& primary = Member(pair, "primary");
+  const auto& fallback = Member(pair, "fallback");
+  const auto current = profile.Current();
+  const bool migrated =
+      Sha(current, "registry_sha256") == Sha(fallback, "registry_sha256");
+  const auto& source = migrated ? fallback : primary;
+  profiles::CheckBindings(current, source);
+  const auto& intent = Member(prior, "switch");
+  Check((!migrated || !intent.IsNull()) &&
+            (migrated || Member(prior, "completed").IsNull()),
+        kConflict);
+
+  // Both pending envelopes and both identities must validate before writing
+  // either head. In particular an uncommitted debit cannot authorize a move.
+  auto receipt = [](const Json& entry) {
+    return Text(Member(Member(entry, "state"), "receipts").array.back(), "id");
+  };
+  const auto staged = version.Pending();
+  const auto capacity = profile.Pending();
+  const auto next =
+      staged.IsNull() ? prior : Member(Member(staged, "state"), "policy");
+  if (!staged.IsNull()) {
+    versions::Transition(prior, next, receipt(staged));
+    version.CheckCommit(next, receipt(staged));
+    Check(migrated || Member(next, "completed").IsNull(), kConflict);
+    versions::detail::History(owner.Root(), owner.Binding(), next);
+  }
+  if (!capacity.IsNull()) {
+    const auto& target = Member(Member(capacity, "state"), "policy");
+    const auto id = receipt(capacity);
+    if (Sha(current, "registry_sha256") == Sha(target, "registry_sha256")) {
+      profiles::CheckBindings(target, source);
+      profiles::CheckTransition(current, target);
+    } else {
+      Check(!migrated && !intent.IsNull() &&
+                Member(prior, "completed").IsNull() &&
+                id == Transaction(Text(intent, "request_id"),
+                                  "version-profile-migration") &&
+                Same(target, Rebind(current, primary, fallback)),
+            kConflict);
+    }
+    profile.CheckCommit(target, id);
+  }
+  stopped.Verify();
+  if (!staged.IsNull()) version.Commit(next, receipt(staged));
+  version.Clean();
+  Check(Same(version.Current(), next), kChanged);
+  if (!capacity.IsNull())
+    profile.Commit(Member(Member(capacity, "state"), "policy"),
+                   receipt(capacity));
+  profile.Clean();
+  stopped.Verify();
+  return Object({{"desired", String("STOPPED")},
+                 {"version_replayed", Boolean(!staged.IsNull())},
+                 {"profile_replayed", Boolean(!capacity.IsNull())},
+                 {"version_revision", Member(next, "revision")},
+                 {"profile_revision", Member(profile.Current(), "revision")},
+                 {"cycle_id", String(req.cycle)},
+                 {"model_actions", Boolean(false)},
+                 {"automatic_start", Boolean(false)}});
 }
 
 Json Register(const Authority& owner, const Bundle& bundle) {

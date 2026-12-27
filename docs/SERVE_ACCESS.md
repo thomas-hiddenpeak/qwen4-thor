@@ -399,6 +399,14 @@ Guardian 对三类角色的 SIGILL、SIGABRT、SIGSEGV 核对代次与进程身�
   --fallback-release-sha256 "$fallback_release_sha256"
 ```
 
+**先接续旧周期写入。** 如停机前有完整的版本或容量暂存写入，在预检或部署前，
+按下面的计划命令提供同一组当前身份和修订参数，将子命令改为
+`managed-replay-version`。先核对原周期 UUID，再执行。它只完成已经暂存且符合原
+状态转换的写入。自动容量迁移必须对应原周期已记账的切换及其唯一请求 ID。
+成功后检查 `version_replayed`、`profile_replayed`，重新读取版本和容量修订。
+没有暂存写入时两项均为假。遇到部分记录、异源写入或未完成的部署时保留现场，
+用产生该记录的原事务继续。此命令不会补造切换、授权启动或代办部署。
+
 **核对容量。** 已有周期时，以当前控制根运行只读计划。核对服务、周期、
 `revision`、`version_revision`、`entries` 及 `plan_sha256`。
 计划只核对当前安装与可移动的历史记录，目标资格在部署时另行核验。
@@ -414,7 +422,7 @@ Guardian 对三类角色的 SIGILL、SIGABRT、SIGSEGV 核对代次与进程身�
 空清单跳过归档。上限为 128 份发布意图、32 个程序代和 16+2 份版本登记。
 每个满额目录组只列出一份可移出的记录。逐项核准并保存计划后，把上面命令的
 `managed-deployment-plan` 改为 `managed-archive` 并追加
-`--plan-sha256 "$approved_plan_sha256"`。原件在同一文件系统上移到
+`--plan-sha256 "$approved_plan_sha256"`。原件须位于同一挂载点，跨挂载时写入前拒绝。原件移到
 状态目录下的 `native-deployment-archive/<摘要>/`，不删除、不压缩，
 只释放登记位置。当前代、回退历史、已有检查点和活动引用受保护。
 没有安全位置或有未决写入时先核对原因。中断须先按原方向完成。

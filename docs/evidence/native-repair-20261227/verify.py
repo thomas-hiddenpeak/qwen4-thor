@@ -111,4 +111,18 @@ for key in ('installation', 'versions'):
     assert device[key] == prior[key]
 assert device['installation']['result']['state'] == 'STOPPED'
 assert device['versions']['revision'] == 327 and not device['versions']['fallback_consumed']
+mounts, replay = read('mounts.json'), read('replay.json')
+for row in (mounts['capacity'], mounts['device'], replay):
+    check_lease(row, True)
+    check_build(row)
+    assert row['direct'] == business['direct']
+assert mounts['checks'] == replay['checks'] == 42
+assert mounts['capacity']['programs'] == mounts['device']['programs']
+assert mounts['capacity']['result'] == dict(capacity['result'], mount_refused_before_writes=True)
+assert mounts['device']['result'] == device['result']
+assert replay['result'] == dict(model_starts=0, staged_debit=True, automatic_profile=True,
+    interrupted=True, refusals=5, exact_heads=True, prior_switch_preserved=True,
+    repair_revision=2, protected=True)
+assert mounts['capacity']['postflight'] == replay['postflight'] == contract['postflight']
+assert replay['installation'] == device['installation'] and replay['versions'] == device['versions']
 print('PASS native repair, interrupted deployment, retirement, takeover and stopped device')
