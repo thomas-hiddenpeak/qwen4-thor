@@ -27,6 +27,58 @@
     "speech-encode": 1,
     "tls": 1
   },
+  "executions": {
+    "codec1-fallback": {
+      "exec_success": {
+        "codec-1": 1,
+        "q4t": 4
+      },
+      "tar_lookup_misses": 0
+    },
+    "codec1-primary": {
+      "exec_success": {
+        "codec-1": 1,
+        "q4t": 4
+      },
+      "tar_lookup_misses": 0
+    },
+    "media2": {
+      "exec_success": {
+        "dpkg-deb": 1,
+        "gst-plugin-scanner": 3,
+        "ldconfig": 2,
+        "ldconfig.real": 2,
+        "python3": 1,
+        "q4t-live-webrtc": 8,
+        "q4t-sip-media": 8,
+        "tar": 1
+      },
+      "tar_lookup_misses": 14
+    },
+    "tls1-fallback": {
+      "exec_success": {
+        "env": 1,
+        "exe": 1,
+        "q4t-ingress": 1
+      },
+      "tar_lookup_misses": 0
+    },
+    "tls1-primary": {
+      "exec_success": {
+        "env": 1,
+        "exe": 1,
+        "q4t-ingress": 1
+      },
+      "tar_lookup_misses": 0
+    },
+    "work1": {
+      "exec_success": {
+        "python3": 1,
+        "q4t": 266
+      },
+      "tar_lookup_misses": 0
+    }
+  },
   "filtered": 274,
   "groups": {
     "file-audio": [
@@ -702,6 +754,18 @@
     }
   },
   "redacted_mappings": 2,
+  "rejections": [
+    "extra-driver",
+    "extra-interpreter",
+    "wrong-driver-path",
+    "wrong-driver-script",
+    "preceding-interpreter",
+    "foreign-thread-work1",
+    "foreign-thread-tls1-primary",
+    "foreign-thread-codec1-primary",
+    "foreign-thread-media2",
+    "missing-launcher"
+  ],
   "rtc_peer_and_worker_threads": [
     "libcrypto.so.3",
     "libfreeblpriv3.so",

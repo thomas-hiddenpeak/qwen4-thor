@@ -16,7 +16,12 @@
 | WebRTC、SIP | WebRTC 三种音频编码 OPUS、PCMU、PCMA 分别验证本机双向音调、数据通道和回收。无插件时拒绝。SIP 四项包含三种编码和无插件双向通话。首次测试在导入后才传 SIP 路径，跳过四项，驱动拒绝计入。修正导入顺序后两端均无跳过 |
 | TLS | 两份实际 ingress 用原短验的私有配置各执行一次 `--check-tls`。初次读取成功，无遗留读取器。没有证书或配置进入本目录 |
 
-开发端只跟踪本次合成任务的子进程。274 个用户程序、Shell 和编解码工作进程均先设置
+开发端只跟踪本次合成任务的子进程。独立评审发现按文件名排除测试程序会漏掉额外进程。
+补充[执行序列复核](executions.py.txt)，逐组验证路径、参数、每个进程的完整执行序列与次数。
+原始六组记录共 309 次成功执行，仅两次启动 Python，分别为工作区和媒体测试驱动。
+提取夹具时 `tar` 在找到系统路径前有 14 次路径查找失败，均未执行。线程映射按组核验。
+在内存中注入额外解释器、同名异路径、执行序列和线程库错配等 10 个反例，全部拒绝。
+没有额外模型或媒体运行。274 个用户程序、Shell 和编解码工作进程均先设置
 `no_new_privs`，再安装 seccomp。两组对应程序的已识别映射相同。
 Python 动态库和 Python 扩展只出现在用户 Python 工作进程。
 QuickJS 静态编入程序引擎，其执行范围另见[工作区源码与验收](../native-workspace-20261227/README.md)。
@@ -55,15 +60,19 @@ Ubuntu 24.04 插件，独立目录仅放行本次软件音频模块。
 
 新测量使用新的私有副本。先核对两份清单及程序，使用普通账户、完整断言、
 系统工具、原生引擎、已授权夹具和专用的只读测试配置。所有编译和输出均在
-`.q4t-work`。以下为本轮调用顺序，`d`、`pair` 和 `peers` 均为绝对路径。
+`.q4t-work`。[插件夹具](../../../tools/serve_live/webrtc_fixture_plugins.py)优先使用系统插件。
+已安装 NICE 的环境应另录部署结果。要回放历史夹具须使用原始环境。
+原采集路径、文件描述符号、程序参数、归档工具查找次数均用于复核本轮记录。
+现场发生变化时须重新核验，不能直接沿用本轮执行清单。以下为本轮调用顺序，`d`、`pair` 和 `peers` 均为绝对路径。
 前者指向恢复原名的测试快照和本地跟踪器，`pair` 指向同级
 `native-live-proof-20261228/pair7`，`peers` 指向 `serve-live-20261123`。
 过期凭据需要新的独立 TLS 资格。不要在生产目录执行测试或将其作为启动条件。
 
 ```bash
 umask 077
-bash "$d/capture.sh" work1 python3 -IB "$d/workers.py" "$pair" "$d/work1/report.json"
-bash "$d/capture.sh" media2 python3 -IB "$d/media.py" "$pair" "$peers" "$d/media2/report.json"
+local_dir=.q4t-work/native-runtime-audit-20261228
+bash "$d/capture.sh" work1 python3 -IB "$local_dir/workers.py" "$pair" "$local_dir/work1/report.json"
+bash "$d/capture.sh" media2 python3 -IB "$local_dir/media.py" "$pair" "$peers" "$d/media2/report.json"
 bash "$d/build-codec.sh" 1
 bash "$d/check-codec.sh" 1 1
 bash "$d/check-tls.sh" 1

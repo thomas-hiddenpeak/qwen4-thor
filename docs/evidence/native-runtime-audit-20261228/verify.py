@@ -46,6 +46,21 @@ def verify(host, runs, catalog):
     assert runs['counts'] == {'file-audio': 1, 'file-legacy': 1, 'file-video': 1,
         'hosted-python': 71, 'hosted-shell': 28, 'program': 34, 'reader': 1,
         'rtc': 4, 'scanner': 1, 'sip': 4, 'speech-encode': 1, 'tls': 1}
+    executions = {
+        'work1': {'python3': 1, 'q4t': 266},
+        'media2': {'python3': 1, 'dpkg-deb': 1, 'tar': 1, 'gst-plugin-scanner': 3,
+                   'ldconfig': 2, 'ldconfig.real': 2, 'q4t-live-webrtc': 8, 'q4t-sip-media': 8}}
+    for role in ROLES:
+        executions['codec1-'+role] = {'codec-1': 1, 'q4t': 4}
+        executions['tls1-'+role] = {'env': 1, 'exe': 1, 'q4t-ingress': 1}
+    assert set(executions) == set(runs['trace_hashes'])
+    assert runs['executions'] == {
+        k: dict(exec_success=v, tar_lookup_misses=14 if k == 'media2' else 0)
+        for k, v in executions.items()}
+    assert len(runs['rejections']) == 10 and set(runs['rejections']) == {
+        'extra-driver', 'extra-interpreter', 'wrong-driver-path', 'wrong-driver-script',
+        'preceding-interpreter', 'missing-launcher', 'foreign-thread-work1',
+        'foreign-thread-tls1-primary', 'foreign-thread-codec1-primary', 'foreign-thread-media2'}
     assert runs['filtered'] == 274 and runs['redacted_mappings'] == 2
     cases = runs['shell']
     assert len(set(cases['workspaces'])) == 55
