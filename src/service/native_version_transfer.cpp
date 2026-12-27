@@ -145,6 +145,10 @@ Transfer::Transfer(const r::Authority& owner, const Json& task,
   const auto& req = owner.req;
   history_ =
       History(owner.Root(), binding_, current_, complete ? nullptr : &req);
+  if (req.repair) {
+    Repair(previous, target, complete);
+    return;
+  }
   const auto& a = Lookup(history_, req.cycle);
   const auto& b = Lookup(history_, req.target_cycle);
   LatestRegistration(history_, previous, a);
@@ -190,6 +194,82 @@ Transfer::Transfer(const r::Authority& owner, const Json& task,
                        ? "primary"
                        : "fallback");
 }
+void Transfer::Repair(const Json& previous, const Json& target, bool complete) {
+  const auto& req = owner_.req;
+  const auto& origin = Lookup(history_, req.cycle);
+  LatestRegistration(history_, previous, origin);
+  auto from = req;
+  from.package = Text(previous, "package");
+  from.manifest = Sha(previous, "manifest_sha256");
+  source_ = detail::Qualify(Reg(origin), from);
+  Check(from.manifest != req.manifest &&
+            req.fallback_manifest == from.manifest &&
+            req.fallback == from.package &&
+            Text(target, "deployment_id") == req.id &&
+            Text(target, "package") == req.package &&
+            Sha(target, "manifest_sha256") == req.manifest,
+        kConflict);
+  // A retained version must use its checkpoint. A different UUID does not
+  // turn a rollback or a copy of a known root into a repair.
+  for (const auto& [cycle, row] : history_.cycles)
+    Check(cycle == req.id ||
+              Sha(Member(Reg(row), "root"), "manifest_sha256") != req.manifest,
+          "use retained recovery cycle");
+  const bool advanced = Cycle(current_) == req.id;
+  Check(advanced || (!complete && Cycle(current_) == req.cycle), kConflict);
+  Json saved;
+  for (auto name : {"version-registrations", "version-registrations-reserve"}) {
+    const size_t limit =
+        std::string_view(name) == "version-registrations" ? 16 : 2;
+    if (!r::Exists(owner_.Root(), name)) {
+      if (pool_.empty()) pool_ = name;
+      continue;
+    }
+    auto dir = r::Child(owner_.Root(), name, false);
+    auto names = r::Names(dir.Get(), limit);
+    if (names.contains(req.id + ".json")) {
+      Check(saved.IsNull(), kConflict);
+      saved = r::ReadJson(dir.Get(), req.id + ".json");
+      pool_ = name;
+    } else if (pool_.empty() && names.size() < limit)
+      pool_ = name;
+  }
+  Check(!pool_.empty() && (!advanced || !saved.IsNull()),
+        "version registration capacity reached");
+  const auto& before = advanced ? Member(saved, "previous") : current_;
+  Check(Cycle(before) == req.cycle &&
+            Integer(before, "revision") == req.version_revision,
+        kConflict);
+  Extends(Member(origin.intent, "candidate"), before);
+  if (!origin.checkpoint.IsNull()) Extends(origin.checkpoint, before);
+  repair_ = detail::NewIntent(owner_, before, saved);
+  const auto& candidate = Member(repair_, "candidate");
+  const auto& registration = Member(repair_, "registration");
+  Check(
+      Sha(Member(Member(Member(Reg(origin), "payloads"), "primary"), "binding"),
+          "binary_sha256") !=
+          Sha(Member(Member(Member(registration, "payloads"), "primary"),
+                     "binding"),
+              "binary_sha256"),
+      kConflict);
+  // The v28 intent retains the complete old policy. There is no root
+  // transfer receipt for a fresh cycle.
+  receipt_ = Object(
+      {{"transfer", Object({{"before", before}, {"candidate", candidate}})}});
+  id_ = req.id;
+  if (advanced) {
+    journal_.Clean();
+    Extends(candidate, current_);
+    Check(complete || (Same(current_, candidate) && journal_.Last(id_)),
+          kConflict);
+  } else
+    journal_.CheckCommit(candidate, id_);
+  target_ = Member(detail::Qualify(registration, req),
+                   Member(advanced ? current_ : candidate, "switch").IsNull()
+                       ? "primary"
+                       : "fallback");
+}
+
 const Json& Transfer::Task() const { return Part(receipt_, "deployment"); }
 void Transfer::CheckUsage(const Json& usage, const Json& core) const {
   if (Text(usage, "phase") != "active") return;
@@ -295,6 +375,10 @@ void Transfer::Checkpoint(const Json& value) {
 
 void Transfer::Save() {
   owner_.Verify();
+  if (!repair_.IsNull()) {
+    detail::InstallIntent(owner_, repair_, pool_);
+    return;
+  }
   const auto& old = history_.receipt;
   r::Persist(owner_.Root(), kReceipt, Canonical(receipt_),
              old.IsNull() ? nullptr : &old);
@@ -304,7 +388,7 @@ void Transfer::Save() {
 void Transfer::Commit() {
   const auto& candidate = Part(receipt_, "candidate");
   if (!Same(current_, candidate)) journal_.Commit(candidate, id_);
-  Checkpoint(candidate);
+  if (repair_.IsNull()) Checkpoint(candidate);
   Verify();
 }
 
@@ -314,9 +398,17 @@ void Transfer::Verify() const {
   const auto head = journal_.Current();
   Extends(Part(receipt_, "candidate"), head);
   const auto final = History(owner_.Root(), binding_, head);
-  Check(Same(final.receipt, receipt_) &&
-            final.cycles.size() == history_.cycles.size(),
-        kChanged);
+  if (!repair_.IsNull()) {
+    Check(Same(final.receipt, history_.receipt) &&
+              Same(Lookup(final, id_).intent, repair_) &&
+              final.cycles.size() ==
+                  history_.cycles.size() + !history_.cycles.contains(id_),
+          kChanged);
+  } else {
+    Check(Same(final.receipt, receipt_) &&
+              final.cycles.size() == history_.cycles.size(),
+          kChanged);
+  }
   for (const auto& [id, row] : history_.cycles) {
     const auto& after = Lookup(final, id);
     Check(row.digest == after.digest && row.pool == after.pool, kChanged);

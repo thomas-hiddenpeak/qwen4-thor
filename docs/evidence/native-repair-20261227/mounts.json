@@ -1,0 +1,119 @@
+{
+  "capacity": {
+    "status": "COMPLETED",
+    "child_returncode": 0,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "released": true,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 29,
+      "completed_queries": 29
+    },
+    "programs": {
+      "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+      "q4t": "e39ba2d587c9c7dc72b8b372d4c7a68c395c93bbfafe6cfc2be1d086c27add04",
+      "q4t-guardian": "0513988f9cbaeb7f228edd60937c9e94534fb7918535a2be79ce9e2a3a2cc6a3",
+      "q4t-ingress": "40f7bb926fec2df8b225713fcee5b200e918d0c367c0ba4a77f974fce32371ac",
+      "q4t-resource-control": "153b2901ffea37831d3160e694915c687e09a0e5a2dfa5b218d8c33357f4b284",
+      "q4t-resource-enter": "eac4a5d9e42d754bbd2d3faa78e49380c10d774f15161b4418ed6556ef64b762"
+    },
+    "direct": [
+      "entry",
+      "resource",
+      "guardian",
+      "ingress",
+      "engine"
+    ],
+    "result": {
+      "before": {
+        "revision": 2,
+        "version_revision": 327,
+        "intents": 128,
+        "generations": 32,
+        "registrations": 18,
+        "desired": "STOPPED",
+        "pools": [
+          "generations",
+          "service-publication-intents",
+          "version-registrations"
+        ]
+      },
+      "archived": {
+        "revision": 2,
+        "version_revision": 327,
+        "intents": 127,
+        "generations": 31,
+        "registrations": 17,
+        "desired": "STOPPED",
+        "pools": []
+      },
+      "restored": true,
+      "cuts": 2,
+      "stale_refused": true,
+      "mount_refused_before_writes": true,
+      "reversed_retry_refused": true,
+      "busy_refused": true,
+      "pending_unchanged": true,
+      "active_reference_refused": true,
+      "publication": 4,
+      "version_revision": 328,
+      "protected": true,
+      "model_starts": 0
+    },
+    "postflight": {
+      "stopped": true,
+      "starts": 0,
+      "clean": true
+    }
+  },
+  "device": {
+    "status": "COMPLETED",
+    "child_returncode": 0,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "released": true,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 6,
+      "completed_queries": 6
+    },
+    "programs": {
+      "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+      "q4t": "e39ba2d587c9c7dc72b8b372d4c7a68c395c93bbfafe6cfc2be1d086c27add04",
+      "q4t-guardian": "0513988f9cbaeb7f228edd60937c9e94534fb7918535a2be79ce9e2a3a2cc6a3",
+      "q4t-ingress": "40f7bb926fec2df8b225713fcee5b200e918d0c367c0ba4a77f974fce32371ac",
+      "q4t-resource-control": "153b2901ffea37831d3160e694915c687e09a0e5a2dfa5b218d8c33357f4b284",
+      "q4t-resource-enter": "eac4a5d9e42d754bbd2d3faa78e49380c10d774f15161b4418ed6556ef64b762"
+    },
+    "direct": [
+      "entry",
+      "resource",
+      "guardian",
+      "ingress",
+      "engine"
+    ],
+    "result": {
+      "revision": 796,
+      "version_revision": 327,
+      "intents": 128,
+      "generations": 32,
+      "registrations": 18,
+      "desired": "STOPPED",
+      "pools": [
+        "generations",
+        "service-publication-intents",
+        "version-registrations"
+      ],
+      "unchanged": 472,
+      "model_starts": 0
+    }
+  },
+  "checks": 42
+}

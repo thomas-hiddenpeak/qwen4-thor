@@ -417,9 +417,13 @@ starts and resumes. For the qualified rev796 pair, the C++ Guardian can
 switch once after an independently verified fatal signal. It admits traffic
 only after fresh controller, model and gateway generations confirm takeover.
 A second verified version fault blocks further launches in that cycle.
-Core quarantine takes precedence and survives a transfer. The reference
-device still uses its registered manager. Keep it for rollback and for
-registering a new repair cycle.
+Core quarantine takes precedence and survives a transfer. The source build adds
+[stopped registration and repair deployment](docs/SERVE_ACCESS.md#原生修复登记和设备部署).
+Use `managed-register` for the first cycle and `managed-deploy` for a
+different, qualified primary with the old primary as backup. Inspect full
+history pools with `managed-deployment-plan`. Archiving requires the
+reviewed plan digest. Only the qualified rev796 pair is accepted. The
+reference device retains its registered manager and rollback packages.
 
 For a published v28 installation, the source build now provides a C++
 [status and stop client](docs/SERVE_ACCESS.md#原生查询与停止登记服务).
