@@ -37,8 +37,8 @@
 
 ## 选择和核验客户端
 
-[单轮包](evidence/serve-response-echo-20261228/README.md)、[续答包](evidence/serve-response-echo-followup-20261228/README.md)和[项目标题包](evidence/serve-response-echo-title-20261228/README.md)
-都包含上述三项核对。请从同一交付中取得完整文件。三套新包的 Python 读取器也已包含
+[单轮包](evidence/serve-response-cache-20261228/README.md)、[续答包](evidence/serve-response-cache-followup-20261228/README.md)和[项目标题包](evidence/serve-response-cache-title-20261228/README.md)
+都包含缓存字段、用户标识与风格核对。请从同一交付中取得完整文件。三套新包的 Python 读取器也已包含
 [国际化域名和邮箱修正](evidence/native-idna-20261224/README.md)。含 Unicode 15.1 扩展 I 汉字的合法标签，
 旧 Python 读取器可能误拒。
 
@@ -66,6 +66,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [单轮 `cdaab999ef03`](evidence/serve-response-echo-20261228/README.md)、[续答 `f09aa99d7a18`](evidence/serve-response-echo-followup-20261228/README.md)、[项目标题 `16040a13be30`](evidence/serve-response-echo-title-20261228/README.md) | 将原请求与[缓存字段](#核对-responses-缓存字段)逐项比对，再确认 ID、游标、工具或回答。 |
 | [单轮 `55214cec603d`](evidence/native-idna-20261224/README.md)、[续答 `d5beaabde59a`](evidence/serve-response-local-target-package-20261223/README.md)、[项目标题 `276e1c1e3023`](evidence/serve-response-local-target-title-20261223/README.md) | 交付结果、记下 ID、推进游标或调用工具前自行[核实原请求标识和风格](#核对-responses-用户标识与风格)。 |
 | [`767cdb69646c`](evidence/serve-followup-program-reader-20261223/README.md) | [查回前核对本地原件](#查回前核对本地原件)，旧版可能在发送后才发现已有的 ID 或派发冲突。 |
 | [`abdf52c7f792`](evidence/serve-registered-target-reader-20261223/README.md) | [继承注册版输出约束](#核对继承的输出格式)时保留新版和当时的版本原件。 |
@@ -3100,9 +3101,9 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 
 | 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
 |---|---|---|---|
-| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-response-echo-20261228/README.md) | [八文件摘要](evidence/serve-response-echo-20261228/readback.json) |
-| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-response-echo-followup-20261228/README.md) | [十文件摘要和源码](evidence/serve-response-echo-followup-20261228/readback.json) |
-| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-response-echo-title-20261228/README.md) | [十六文件摘要和源码](evidence/serve-response-echo-title-20261228/readback.json) |
+| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-response-cache-20261228/README.md) | [八文件摘要](evidence/serve-response-cache-20261228/readback.json) |
+| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-response-cache-followup-20261228/README.md) | [十文件摘要和源码](evidence/serve-response-cache-followup-20261228/readback.json) |
+| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-response-cache-title-20261228/README.md) | [十六文件摘要和源码](evidence/serve-response-cache-title-20261228/readback.json) |
 
 收到归档时先用对应的 `--check` 验包。解压到新目录或改用完整源码后，在执行示例或续读前再核对实际文件。
 从可信仓库运行下列命令之一，路径换成包含 `LICENSE` 和 `tools/` 的应用根目录。核对当前工作区时填 `.`。

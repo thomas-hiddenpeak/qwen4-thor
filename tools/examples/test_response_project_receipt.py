@@ -1208,13 +1208,19 @@ class ResponsesRecoveryTests(unittest.TestCase):
         return self.job().resume(capabilities=self.caps)
 
     def test_unexpected_user_never_authorizes_a_read_or_recreates_the_call(self):
-        self.api.call['user'] = 'unrelated'
-        with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, 'user'):
+        self.check_unexpected_field('user', 'user')
+
+    def test_unexpected_cache_key_never_authorizes_a_read_or_recreates_the_call(self):
+        self.check_unexpected_field('prompt_cache_key', 'cache key')
+
+    def check_unexpected_field(self, field, reason):
+        self.api.call[field] = 'unrelated'
+        with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, reason):
             self.job().start(capabilities=self.caps)
         self.read.assert_not_called()
         for name in ('claim', 'result', 'final', 'call-id'):
             self.assertFalse((self.root / name).exists())
-        del self.api.call['user']
+        del self.api.call[field]
         proof = self.resume()
         self.assertEqual(proof['publication_revision'], 792)
         self.assertEqual(self.resume(), proof)
@@ -2166,7 +2172,8 @@ class ResponsesRecoveryTests(unittest.TestCase):
         original = deepcopy(self.api.answer)
         for key, value in (("user", "another-user"), ("safety_identifier", "other"), ("personality", "friendly"),
                            ("top_p", 0.7), ("service_tier", "priority"), ("truncation", "auto"),
-                           ("prompt_cache_key", "another-cache"), ("prompt_cache_retention", "24h")):
+                           ("prompt_cache_key", "another-cache"), ("prompt_cache_retention", "24h"),
+                           ("prompt_cache_options", {"mode": "explicit", "ttl": "30m"})):
             with self.subTest(key=key):
                 self.api.answer = dict(original, **{key: value})
                 # Reject conflicting echoes before comparing the terminal ledger.
@@ -2175,7 +2182,9 @@ class ResponsesRecoveryTests(unittest.TestCase):
                 elif key in ("top_p", "service_tier", "truncation"):
                     reason = f"native default: {key}$"
                 else:
-                    reason = "terminal details"
+                    reason = {"prompt_cache_key": "cache key differs",
+                              "prompt_cache_retention": "cache retention differs",
+                              "prompt_cache_options": "cache settings differ"}[key]
                 with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, reason):
                     job.resume(capabilities=self.caps)
                 self.assertEqual(saved, {p.name: p.read_bytes() for p in self.root.iterdir()})
@@ -2183,7 +2192,7 @@ class ResponsesRecoveryTests(unittest.TestCase):
         proof = job.resume(capabilities=self.caps)
         self.assertEqual(proof["publication_revision"], 792)
         self.assertEqual(job.resume(capabilities=None), proof)
-        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create"] + ["answer-get"] * 9)
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create"] + ["answer-get"] * 10)
         self.read.assert_called_once()
 
     def test_answer_settings_bind_terminal_only_fields_and_do_not_store_identifiers(self):

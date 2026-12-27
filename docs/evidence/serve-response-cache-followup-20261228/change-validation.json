@@ -1,0 +1,26 @@
+{
+  "level": 1,
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-response-cache-20261228/verify.py": "6c2c0afdf5f8d6a5cf959f23f953d1778c57315a65b38712448681c55da76335",
+    "docs/evidence/serve-response-echo-followup-20261228/readback.json": "0b8177b17d7ebe5bdf8fe0158e4ba255b53585b40ca1830d6c575c921f968808",
+    "docs/evidence/serve-response-local-target-20261223/after.json.gz": "6883bca25d2c3374661343a6c4371ca5a1c45e7e454e21ea19d9fdccf7db0ccc",
+    "tools/ci/client_handoff.py": "e6b0dd93ee551c0928fdb5d01729c8983c663c28e34ae39695cf8c946455d190",
+    "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
+    "tools/serve_responses/stream_client.mjs": "7d831e6f15cfbd01e715b350925b88c2195900bacb9f902d74c34210a528166c",
+    "tools/serve_responses/stream_client.py": "e8a3cb693f900014280cce1fea01fc569c2d2d557f028f4f44b74c057225b141",
+    "tools/serve_responses/tool_input_recovery.d.mts": "512d12634f582013ad1aaf21c1121708b7eb5b773c91e7d9e459360e69f26a76",
+    "tools/serve_responses/tool_input_recovery.mjs": "2b9ed01c29f49f49e7be517e28120abf3a5dd9980bb95b9e44128e28b9c0e114",
+    "tools/serve_responses/tool_input_recovery.py": "37105ab3545354c336373922637403cbe7bf3d6b6ace57e7682a9e4eb962850c",
+    "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+    "tools/serve_responses/write_client.mjs": "65c88e6f9345efffc1a3854c9d47f2df17b4a42c9bdeac0d8a99719248f70e18",
+    "tools/serve_responses/write_client.py": "6b40e085a03e9064d15c393f3bfc085a7214d8d8e4d1cad9e33eb3992c0ba2b9"
+  },
+  "artifacts": {
+    "docs/evidence/serve-response-cache-followup-20261228/README.md": "7b26cf60ea1585e6bcddeca5aff3f6622805ed22ad1dbf8738c4ecf6168e97f9",
+    "docs/evidence/serve-response-cache-followup-20261228/project.json.gz": "6883bca25d2c3374661343a6c4371ca5a1c45e7e454e21ea19d9fdccf7db0ccc",
+    "docs/evidence/serve-response-cache-followup-20261228/readback.json": "f8ef9d8944100919ceaea38d77e4d26f90874faff827ad76d8458b2cc7ba9e93",
+    "docs/evidence/serve-response-cache-followup-20261228/verify.py": "cdfab7c1001ba9ec132df1b96a4a79fc2e5f5737899923ff9a454c51dfba198e"
+  },
+  "verify": "docs/evidence/serve-response-cache-followup-20261228/verify.py"
+}
