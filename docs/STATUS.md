@@ -36,6 +36,7 @@
 
 ## 接续与本轮选择
 
+* [#1634 发行资格](evidence/native-release-20261227/README.md)已从 rev796 主备包和两份业务记录重新生成双向资格，登记和启动分别核对独立批准值。隔离接管首次超时，原时限复核通过。新原生封包、剩余生产依赖、L3 双包和正式换版仍待完成。
 * [#1632 修复登记和部署](evidence/native-repair-20261227/README.md)已接通核准 rev796 主备对的 C++ 首次登记、新修复周期签发、停机部署与满额归档还原。隔离实机完成主备 Chat、终止保护和回切。[评审补验](evidence/native-repair-20261227/replay.json)覆盖停机重放，归档前拒绝跨挂载移动。正式设备只读核对 472 项，发布 796、版本 327、STOPPED，未移动登记记录。新包资格、剩余生产依赖和实际换包留待综合发行。
 * [#1630 版本故障与接管](evidence/native-version-loop-20261227/README.md)已接通核准周期的 C++ 故障记账、一次自动切换、三类角色接管确认与停机跨版本检查点迁移。Thor 隔离验证覆盖网关、模型和控制器，主备均通过 Chat。再次故障进入保护。三次跨版本切换保留已用机会与终止记录。[评审补验](evidence/native-version-loop-20261227/review.json)从真实崩溃后的未封账状态迁出再回退，原账未改，错误周期不再占用发行目录。[合成回归](evidence/native-version-loop-20261227/early.json)覆盖新模型获准前的网关故障及[获准后、用量开始前](evidence/native-version-loop-20261227/loading.json)的控制器故障。正式设备仍为 rev796、STOPPED。
 * [#1628 周期准入](evidence/native-managed-version-20261227/README.md)与 [#1626 停机发布](evidence/native-managed-publication-20261227/README.md)保留原生启动前核验、首次安装与停机发布的证据。原先仅允许主包的限制已由 #1630 在核准主备对上解除。

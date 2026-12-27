@@ -194,7 +194,7 @@ class Package {
       if (path[0] != "business") return true;
       if (path[1] != "live") return false;
       return path.size() == 2 || path[2] == "workers" ||
-             path[2] == "acceptance_sha256";
+             path[2] == "evidence_sha256" || path[2] == "acceptance_sha256";
     };
     Check(io::ParseJsonProjection(raw, &parsed, retain, limits).ok() &&
               parsed.IsObject(),
@@ -418,8 +418,9 @@ Json Decision(Package& package, const Json& engine) {
   return receipt;
 }
 
-void CompareCapabilities(Json caps, const Json& receipt, const Json& capacity,
-                         const std::string& protocol, bool primary) {
+std::string CompareCapabilities(Json caps, const Json& receipt,
+                                const Json& capacity,
+                                const std::string& protocol, bool primary) {
   auto runtime = Member(caps, "runtime");
   Check(Flag(runtime, "mtp_enabled") == primary &&
             Flag(runtime, "media_enabled") == Flag(capacity, "allow_media") &&
@@ -430,10 +431,15 @@ void CompareCapabilities(Json caps, const Json& receipt, const Json& capacity,
   caps.object.emplace_back("runtime", std::move(runtime));
   Check(Digest(Canonical(caps)) == Sha(receipt, "capabilities_sha256"),
         "recovery application capabilities differ");
+  // Implementations retain their own protocol digest. The automatic
+  // migration contract compares every remaining advertised feature.
+  Remove(caps, "protocol_source_sha256");
+  return Digest(Canonical(caps));
 }
 
 Json Profile(Package& package, const Json& files, const Json& registry,
-             const Json& decision, const char* name) {
+             const Json& decision, const char* name, std::string& semantics,
+             unsigned& interruption) {
   const bool primary = std::string_view(name) == "primary";
   const auto& identity = Member(registry, "identity");
   const auto& capacity = Member(Member(registry, "profiles"), name);
@@ -496,8 +502,16 @@ Json Profile(Package& package, const Json& files, const Json& registry,
   Check(Sha(observed, "protocol_sha256") == protocol,
         "recovery protocol differs");
   Configuration(capacity, observed, primary);
-  CompareCapabilities(Member(record, "capabilities"), receipt, capacity,
-                      protocol, primary);
+  const auto observed_caps = CompareCapabilities(
+      Member(record, "capabilities"), receipt, capacity, protocol, primary);
+  if (primary) semantics = observed_caps;
+  Check(semantics == observed_caps, "recovery profile capabilities differ");
+  const auto& support = Member(live, "evidence_sha256");
+  Check(support.IsObject(), "missing live evidence inventory");
+  if (support.Has("interruption.json")) {
+    Sha(support, "interruption.json");
+    interruption |= primary ? 1u : 2u;
+  }
   Environment(Member(record, "environment"));
   const auto bytes = Memory(Member(record, "startup_memory"), capacity);
   Check(Integer(receipt, "startup_required_bytes") == bytes,
@@ -737,8 +751,11 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
   Same(Member(engine, "model_files"), Member(identity, "model_files"));
   Same(Member(manifest, "model_assets"), Member(identity, "model_assets"));
   const auto decision = Decision(package, engine);
-  auto selected = Profile(package, files, registry, decision, "primary");
-  auto reduced = Profile(package, files, registry, decision, "light");
+  ManagedProfiles result;
+  auto selected = Profile(package, files, registry, decision, "primary",
+                          result.capabilities_, result.interruption_);
+  auto reduced = Profile(package, files, registry, decision, "light",
+                         result.capabilities_, result.interruption_);
   const auto& a = Member(receipts, "primary");
   const auto& b = Member(receipts, "light");
   Check(Text(selected, "record_format") == Text(reduced, "record_format") &&
@@ -759,7 +776,6 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
   std::string token_hash;
   const auto clients = ManagedClients(package, engine, token_hash);
   const auto options = ManagedOptions(package, path, engine, models);
-  ManagedProfiles result;
   result.probe_ = {path + "/bin/q4t-cuda-probe",
                    Sha(files, "bin/q4t-cuda-probe")};
   auto prepare = [&](const char* role, ManagedModel& plan) {

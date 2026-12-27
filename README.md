@@ -419,6 +419,9 @@ only after fresh controller, model and gateway generations confirm takeover.
 A second verified version fault blocks further launches in that cycle.
 Core quarantine takes precedence and survives a transfer. The source build adds
 [stopped registration and repair deployment](docs/SERVE_ACCESS.md#原生修复登记和设备部署).
+Run `q4t service qualify-release` to derive both directions of a sealed
+pair from the two manifests and their acceptance records. This is a
+read-only comparison. Registration also requires independent approval.
 Use `managed-register` for the first cycle and `managed-deploy` for a
 different, qualified primary with the old primary as backup. Inspect full
 history pools with `managed-deployment-plan`. Archiving requires the

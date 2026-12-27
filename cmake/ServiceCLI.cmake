@@ -88,6 +88,7 @@ else()
     "${q4t_service_root}/src/service/native_version_policy.cpp"
     "${q4t_service_root}/src/service/native_version_transfer.cpp"
     "${q4t_service_root}/src/service/native_repair.cpp"
+    "${q4t_service_root}/src/service/native_release.cpp"
     "${q4t_service_root}/src/service/native_deployment_capacity.cpp"
     "${q4t_service_root}/src/service/native_registration.cpp"
     "${q4t_service_root}/src/service/native_publication.cpp"

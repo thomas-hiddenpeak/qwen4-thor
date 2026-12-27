@@ -61,6 +61,8 @@ struct ManagedProfiles {
   friend class managed::Inputs;
   friend struct registration::Bundle;
   managed::ProbeImage probe_;
+  std::string capabilities_;
+  unsigned interruption_ = 0;
   ManagedProfiles() = default;
   Json Gateway(const std::string& package) const;
 };

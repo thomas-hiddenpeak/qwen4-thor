@@ -57,12 +57,14 @@ struct Request {
   std::string cycle, target_cycle;
   std::string fallback, fallback_manifest, fallback_release, fallback_hash;
   std::string plan, operation;
-  bool first = false, repair = false, replay = false;
+  bool first = false, repair = false, replay = false, offline = false;
   uint64_t version_revision = 0;
   uint64_t revision = 0;
 };
 struct Bundle {
   Json bindings, manifest, engine, access, limits;
+  std::string capabilities;
+  unsigned interruption = 0;
   Bundle(const Request& request, const Json& desc);
   void Compatible(const Bundle& next) const;
   void Clients(const Json& keys, const Json& quotas) const;
@@ -128,6 +130,8 @@ void ValidatePhase(const Json& value, const std::string& service,
                    bool publication);
 void CheckInitial(const Authority& owner, const Json& descriptor);
 Json Register(const Authority& owner, const Bundle& bundle);
+Json QualifyRelease(const std::map<std::string, std::string>& options);
+Json AutomaticPermit(const Bundle& from, const Bundle& to);
 Json ReplayVersion(const Authority& owner, const Bundle& bundle);
 Json Capacity(const Authority& owner, const std::string& action);
 Json Publish(const Authority& owner, const Bundle& target);
