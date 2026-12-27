@@ -419,6 +419,10 @@ only after fresh controller, model and gateway generations confirm takeover.
 A second verified version fault blocks further launches in that cycle.
 Core quarantine takes precedence and survives a transfer. The source build adds
 [stopped registration and repair deployment](docs/SERVE_ACCESS.md#原生修复登记和设备部署).
+The [standalone control kit](docs/SERVE_ACCESS.md#独立托管包) builds the
+managed operator independently of the engine. Its `bin/q4t` accepts
+managed service and inspection commands. Use the engine for direct serving
+and local instances. The gateway still requires OpenSSL for TLS.
 Run `q4t service qualify-release` to derive both directions of a sealed
 pair from the two manifests and their acceptance records. This is a
 read-only comparison. Registration also requires independent approval.

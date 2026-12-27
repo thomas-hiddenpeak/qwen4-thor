@@ -1,0 +1,92 @@
+{
+  "sources": 124,
+  "programs": {
+    "bin/q4t": "d37655da6db2d3a63eabb17861a423f4b1012af1231748537f63caaa785b64ae",
+    "bin/q4t-cuda-probe": "bda285e8c3313f335e147a65d146012c92206241191a654e77fc239a450e1c9e",
+    "bin/q4t-device-control": "2b5bcca53acde882bb3b4511c2dd92722816719d79f01145b28ca2d426279bac",
+    "bin/q4t-guardian": "77474292a12ec36b299fd2b6692621a217cbd64b1c0ebfd57426153f6c578803",
+    "bin/q4t-ingress": "8f5995a96f2c5aeea22bc581ce42ec8d55a16f6c6bbeeb6ab0b042f2db845028",
+    "bin/q4t-resource-control": "153b2901ffea37831d3160e694915c687e09a0e5a2dfa5b218d8c33357f4b284",
+    "bin/q4t-resource-enter": "56b364573e9ec8e83b89a448d8d4ed1e73c9bebf43f36343e59351d895d503be"
+  },
+  "needed": {
+    "q4t": [
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "q4t-cuda-probe": [
+      "libcudart.so.13",
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "q4t-device-control": [
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "q4t-guardian": [
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "q4t-ingress": [
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "q4t-resource-control": [
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "q4t-resource-enter": [
+      "libstdc++.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ]
+  },
+  "digest": "350b7e1fd08b72d1a87f8b53728bf06a0828e295736c0e67311b5659dafa5c40",
+  "rejected": [
+    "unknown digest",
+    "replace",
+    "missing digest",
+    "alias",
+    "q4t",
+    "q4t-cuda-probe",
+    "q4t-device-control",
+    "q4t-guardian",
+    "q4t-ingress",
+    "q4t-resource-control",
+    "q4t-resource-enter",
+    "manifest",
+    "self approval",
+    "extra executable",
+    "extra directory",
+    "nonprivate",
+    "hard link",
+    "symlink",
+    "source changed",
+    "partial",
+    "serve",
+    "local init"
+  ],
+  "packager": "e00f20d3b922679b7df4c169b1036fe4f9642222b8c46c0e7b7943b19cc56ad5",
+  "inventory": 42,
+  "options_rejected": [
+    "LEGACY_SERVICE=ON",
+    "NATIVE_TLS=OFF"
+  ],
+  "same_engine": true
+}

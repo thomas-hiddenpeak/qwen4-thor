@@ -102,6 +102,7 @@ constexpr char kHelp[] =
     "q4t service verify-profiles --package DIR --manifest-sha256 SHA "
     "--model-dir DIR [--selection-state DIR --service-id UUID] "
     "[--deployment required] (read only, pinned v28 recovery evidence)\n"
+#ifndef Q4T_MANAGED_ONLY
     "q4t service init --state NEW_DIR --model-dir DIR --port PORT --lease "
     "FILE [--capacity-config JSON_FILE] [--client-policy-file FILE] "
     "[--ingress-config FILE] [--application-state-config FILE] "
@@ -123,6 +124,7 @@ constexpr char kHelp[] =
     "q4t service rollback --state DIR --expected-selection ID\n"
     "Run upgrade with the new q4t. Stop before switching. The engine and "
     "Guardian must be installed together in a separate directory.\n"
+#endif
     "Loopback backend. Remote ingress requires TLS. Use the same GPU lock "
     "for all instances. Keep q4t-guardian next to q4t. Use the pinned "
     "manager to start and upgrade registered packages.\n";
@@ -713,6 +715,9 @@ Json Dispatch(int argc, char** argv) {
     }
     return verified;
   }
+#ifdef Q4T_MANAGED_ONLY
+  throw std::runtime_error("use an inference build for local operations");
+#endif
   Check(options.contains("--state"), "--state required");
   const auto directory =
       fs::absolute(options.at("--state")).lexically_normal().string();

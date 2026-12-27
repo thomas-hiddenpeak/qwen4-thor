@@ -370,6 +370,42 @@ Guardian 对三类角色的 SIGILL、SIGABRT、SIGSEGV 核对代次与进程身�
 未替换正式设备的登记程序。
 详见[运行与迁移回执](evidence/native-version-loop-20261227/README.md)。
 
+#### 独立托管包
+
+从源码构建时可单独生成管理程序。它支持下文的 `managed-*`、`verify-*` 和
+`qualify-release`，不承担 `serve` 或本机实例的 `init`。引擎原有入口保留。
+此构建只需 C++、CUDA 探测器工具链、CMake、构建工具和网关 TLS 依赖。
+仍需 OpenSSL 3 运行库和开发头，监控仍使用 NVML。准备干净的私有工作目录后执行
+
+```sh
+umask 077
+control_work="$PWD/.q4t-work/managed-control"
+mkdir -p "$control_work"
+cmake -S cmake/native-control -B "$control_work/build" \
+  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++-14 \
+  -DCMAKE_CUDA_HOST_COMPILER=g++-14 -DQ4T_CUDA_ARCHITECTURES=110a
+cmake --build "$control_work/build" --parallel 12
+pack="$control_work/build/tools/q4t-control-pack"
+kit="$control_work/new-kit"
+"$pack" pack "$control_work/build/bin" "$kit"
+```
+
+`pack` 只接收本次构建的七个程序。输出位置及同名 `.partial` 均须不存在。
+请将新包放在已有封包、默认发布和登记状态目录之外。封包完成前只写暂存目录，发生中断先保留现场，复核后选新目录。
+将构建侧核验程序和返回的 `manifest_sha256` 单独归档，交接时从可信记录取得
+`approved_control_sha256`。在服务账户下核验，核验成功后才使用管理命令。
+
+```sh
+"$pack" verify "$approved_control_sha256" "$kit" &&
+  "$kit/bin/q4t" service --help
+```
+
+设备和资源管理程序涉及管理员权限。不得从服务账户可改写的目录提权运行。
+正式部署仍须使用管理员独立核准和保护的入口。这个包仅含控制程序，
+不含服务配置、SDK、引擎或模型。已有登记继续使用原配套管理器。
+[实机范围](evidence/native-control-kit-20261227/README.md)限于新控制包配合旧版已核准载荷。
+
 #### 原生修复登记和设备部署
 
 这些操作由独立构建的 C++ 管理程序执行。生产命令自行取得包绑定的租约，

@@ -107,6 +107,9 @@ void Execute(int argc, char** argv) {
   const bool reconcile = op == "managed-reconcile";
   const bool managed =
       reconcile || op == "managed-run" || op == "managed-resume";
+#ifdef Q4T_MANAGED_ONLY
+  Check(managed, kInput);
+#endif
   const bool daemon = managed && !reconcile && argc > 2 &&
                       std::string_view(argv[2]) == "--daemon";
   const int extra_count = argc - 22 - daemon;
@@ -210,8 +213,10 @@ void Execute(int argc, char** argv) {
 int main(int argc, char** argv) {
   if (argc == 2 && std::string_view(argv[1]) == "--help") {
     std::puts(
+#ifndef Q4T_MANAGED_ONLY
         "q4t-resource-enter check|start|run --directory DIR "
         "--service-id UUID --binding-sha256 SHA --state DIR\n"
+#endif
         "q4t-resource-enter managed-reconcile --directory DIR "
         "--service-id UUID --binding-sha256 SHA --state DIR --package DIR "
         "--manifest-sha256 SHA --expected-revision N --expected-outer-revision "
