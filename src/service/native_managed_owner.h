@@ -9,6 +9,7 @@ struct Bootstrap {
   int instance_fd, lease_fd;
   ProcessIdentity launcher;
   std::vector<std::string> controller;
+  Json versions;
 };
 
 int Supervise(int argc, char** argv);

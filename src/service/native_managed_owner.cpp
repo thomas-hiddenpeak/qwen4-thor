@@ -427,8 +427,6 @@ int Supervise(int argc, char** argv) {
     if (domain) resources::Outer(*domain, id, true);
   }
   outer::Tree tree(state, descriptor);
-  versions::Gate gate(root.Get(), state, id, package, manifest, model);
-  gate.RequirePrimary(cycle);
   Operator control(id, manifest, std::move(notify));
   managed_access::Inspect(state, id);
   managed_limits::Inspect(state, id);
@@ -436,11 +434,42 @@ int Supervise(int argc, char** argv) {
   // Validate the model and all published inputs before setting intent.
   bool first = true;
   while (!control.Stopping()) {
+    versions::Gate gate(root.Get(), state, id, package, manifest, model, cycle);
+    gate.RequireCycle(cycle);
     Run run(root.Get(), state);
     const Source source{package, manifest,   model,      id,
                         state,   run.Path(), root.Get(), run.Fd()};
     const auto inputs = PublishedInputs::Prepare(source, Identify(getpid()), 1);
     const auto& pin = inputs.Binding();
+    std::unique_ptr<Run> backup;
+    Json versions;
+    if (!cycle.empty()) {
+      const auto& reg = gate.Registration();
+      const auto& alt =
+          Member(Member(Member(reg, "payloads"), "fallback"), "descriptor");
+      backup = std::make_unique<Run>(root.Get(), state);
+      Source second{Text(alt, "package"),
+                    Text(alt, "manifest_sha256"),
+                    model,
+                    id,
+                    state,
+                    backup->Path(),
+                    root.Get(),
+                    backup->Fd()};
+      auto payload = PublishedInputs::Prepare(
+          second, Identify(getpid()), 1, std::nullopt,
+          RootPin{package, manifest, inputs.Plan().engine});
+      const auto& b = payload.Binding();
+      versions = Object({{"registry", Member(reg, "registry")},
+                         {"payloads", Member(reg, "payloads")},
+                         {"engine", String(inputs.Plan().engine)},
+                         {"probe", String(gate.Probe())},
+                         {"run", String(backup->Path())},
+                         {"gateway", String(b.gateway)},
+                         {"publication", String(b.publication)},
+                         {"device", Unsigned(b.device)},
+                         {"inode", Unsigned(b.inode)}});
+    }
     device();
     if (!first) control.Poll("STARTING", 0);
     if (control.Stopping()) {
@@ -496,7 +525,9 @@ int Supervise(int argc, char** argv) {
       const auto until = Now() + kSecond;
       while (Now() < until && !control.Stopping()) control.Poll("WAITING");
     }
+    gate.Release();
     run.Dispatch();
+    if (backup) backup->Dispatch();
     bool sent = false;
     if (tree.Recorded() && !control.Stopping()) {
       try {
@@ -511,7 +542,8 @@ int Supervise(int argc, char** argv) {
                                      {"gateway", String(pin.gateway)},
                                      {"publication", String(pin.publication)},
                                      {"device", Unsigned(pin.device)},
-                                     {"inode", Unsigned(pin.inode)}}));
+                                     {"inode", Unsigned(pin.inode)},
+                                     {"versions", versions}}));
         sent = true;
       } catch (const std::exception&) {
         // Never resend a bootstrap after a lost acknowledgement.
@@ -537,6 +569,7 @@ int Supervise(int argc, char** argv) {
       control.Poll("DRAINING", protect ? 200 : 50, protect);
     }
     run.Clean();
+    if (backup) backup->Clean();
     if (control.Stopping()) break;
     // A failed bootstrap is never resent. A replacement requires a new
     // charged ticket with the normal cooldown and circuit breaker.
@@ -606,6 +639,47 @@ Bootstrap OpenRoot(int argc, char** argv) {
   if (!domain.IsNull()) {
     out.controller.push_back(Text(domain, "directory"));
     out.controller.push_back(Text(msg, "domain"));
+  }
+  const auto& versions = Member(msg, "versions");
+  if (!versions.IsNull()) {
+    const auto& registry = Member(versions, "registry");
+    auto list = [](const std::vector<std::string>& command) {
+      Json result;
+      result.type = Json::Type::kArray;
+      for (const auto& value : command) result.array.push_back(String(value));
+      return result;
+    };
+    const auto hash = Hash("/proc/self/exe");
+    auto commands = [&](const char* name, const Json& pin, bool alternate) {
+      const auto& row = Member(Member(versions, "payloads"), name);
+      const auto& desc = Member(row, "descriptor");
+      auto controller = out.controller;
+      if (alternate) {
+        controller[2] = Text(desc, "package");
+        controller[3] = Text(desc, "manifest_sha256");
+        controller[7] = Text(pin, "run");
+        controller[8] = Text(pin, "gateway");
+        controller[9] = Text(pin, "publication");
+        controller[10] = std::to_string(Integer(pin, "device"));
+        controller[11] = std::to_string(Integer(pin, "inode"));
+        controller.insert(
+            controller.end(),
+            {"--version-payload", package, manifest, Text(versions, "engine")});
+      }
+      return Object({{"binding", Member(row, "binding")},
+                     {"controller", list(controller)},
+                     {"gateway", list({"/proc/self/exe", "--managed-gateway",
+                                       hash, Text(pin, "gateway"), "--config",
+                                       Text(pin, "run") + "/gateway.json"})}});
+    };
+    out.versions = Object(
+        {{"registry", registry},
+         {"journal", Member(registry, "cycle_id")},
+         {"cuda_probe", String(package + "/bin/q4t-cuda-probe")},
+         {"probe_sha256", Member(versions, "probe")},
+         {"payloads",
+          Object({{"primary", commands("primary", msg, false)},
+                  {"fallback", commands("fallback", versions, true)}})}});
   }
   return out;
 }

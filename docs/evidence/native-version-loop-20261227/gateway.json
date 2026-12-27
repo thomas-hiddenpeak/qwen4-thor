@@ -1,0 +1,332 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 111,
+    "completed_queries": 111
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "programs": {
+    "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+    "q4t": "9235ce58dc5f8118031f9af6ab15f9e3b41b82b91fe9944f3df36f869d095566",
+    "q4t-guardian": "97075e95950b38fbbaba96dcf8b30df1bfca301fbd874f20fcef4ea57f74f486",
+    "q4t-ingress": "40f7bb926fec2df8b225713fcee5b200e918d0c367c0ba4a77f974fce32371ac",
+    "q4t-resource-control": "153b2901ffea37831d3160e694915c687e09a0e5a2dfa5b218d8c33357f4b284",
+    "q4t-resource-enter": "5225191873d55e2b4618b1e6887834dfca5a7f9be634967ffbaf1619fbf877ef"
+  },
+  "result": {
+    "chats": [
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 87
+      },
+      {
+        "http": 200,
+        "text": "42",
+        "finish": "stop",
+        "tokens": 87
+      }
+    ],
+    "stages": [
+      [
+        "STARTING",
+        0,
+        0,
+        0,
+        false,
+        null,
+        false,
+        false,
+        0,
+        false
+      ],
+      [
+        "STARTING",
+        0,
+        0,
+        0,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "STARTING",
+        0,
+        0,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "STARTING",
+        0,
+        1,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "WAIT_DEPENDENCY",
+        0,
+        1,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "WAIT_DEPENDENCY",
+        1,
+        1,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "READY",
+        1,
+        1,
+        1,
+        true,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "READY_DEGRADED",
+        1,
+        1,
+        1,
+        true,
+        "primary",
+        false,
+        false,
+        0,
+        false
+      ],
+      [
+        "READY",
+        1,
+        1,
+        1,
+        true,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "RECOVERING",
+        1,
+        1,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        0,
+        true
+      ],
+      [
+        "RECOVERING",
+        1,
+        1,
+        1,
+        false,
+        "primary",
+        false,
+        false,
+        1,
+        true
+      ],
+      [
+        "RECOVERING",
+        1,
+        1,
+        1,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "STARTING",
+        1,
+        1,
+        1,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "STARTING",
+        1,
+        1,
+        2,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "STARTING",
+        1,
+        2,
+        2,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "WAIT_DEPENDENCY",
+        1,
+        2,
+        2,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "WAIT_DEPENDENCY",
+        2,
+        2,
+        2,
+        false,
+        "primary",
+        true,
+        false,
+        1,
+        true
+      ],
+      [
+        "READY",
+        2,
+        2,
+        2,
+        true,
+        "fallback",
+        false,
+        false,
+        1,
+        true
+      ],
+      [
+        "RECOVERING",
+        2,
+        2,
+        2,
+        false,
+        "fallback",
+        false,
+        false,
+        1,
+        true
+      ],
+      [
+        "RECOVERING",
+        2,
+        2,
+        2,
+        false,
+        "fallback",
+        false,
+        false,
+        2,
+        true
+      ],
+      [
+        "QUARANTINED",
+        2,
+        2,
+        2,
+        false,
+        "fallback",
+        false,
+        true,
+        2,
+        true
+      ]
+    ],
+    "observer_replaced": true,
+    "model_starts": 2,
+    "retired": true,
+    "terminal": true,
+    "revoked": 401,
+    "stopped": true,
+    "sealed": true,
+    "generations": {
+      "controller": 2,
+      "gateway": 2,
+      "model": 2
+    },
+    "roles": [
+      "gateway",
+      "gateway"
+    ],
+    "inherited": true
+  },
+  "postflight": {
+    "stopped": true,
+    "starts": 2,
+    "clean": true,
+    "usage": "sealed",
+    "inherited": true,
+    "terminal": true,
+    "role": "gateway",
+    "first": "gateway",
+    "completed": {
+      "controller": 2,
+      "gateway": 2,
+      "model": 2
+    }
+  }
+}

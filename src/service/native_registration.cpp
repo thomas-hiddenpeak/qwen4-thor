@@ -406,7 +406,8 @@ void Authority::Verify() const {
       kChanged);
   // A registered version cycle needs a coordinated root checkpoint transfer.
   // Do not write a publication alone or infer an absent cycle from corruption.
-  Check(!versions::Present(Root()), "managed version transfer required");
+  Check(versions::Present(Root()) == !req.cycle.empty(),
+        "managed version transfer required");
   for (const auto& [name, fd] : locks_) {
     struct stat held {
     }, named{};
@@ -443,7 +444,12 @@ Json Execute(const std::string& action,
              const std::map<std::string, std::string>& options, int lease) {
   const bool init = action == "managed-init";
   const bool rollback = action == "managed-rollback";
-  Check(options.size() == (init ? 6u : rollback ? 10u : 11u), kInvalid);
+  const bool transfer = !init && options.contains("--version-cycle-id");
+  Check(options.size() == (init       ? 6u
+                           : rollback ? 10u
+                                      : 11u) +
+                              (transfer ? 2u : 0u),
+        kInvalid);
   Request req{};
   req.state = options.at("--state");
   req.service = options.at("--service-id");
@@ -457,6 +463,14 @@ Json Execute(const std::string& action,
     req.revision = Number(options.at("--expected-revision"), (1ULL << 53) - 3);
     req.expected = options.at("--expected-manifest-sha256");
     Check(!(req.revision % 2) && AccessHash(req.expected), kInvalid);
+    if (transfer) {
+      req.cycle = options.at("--version-cycle-id");
+      req.target_cycle = options.at("--target-version-cycle-id");
+      Check(req.revision && req.manifest != req.expected &&
+                req.cycle != req.target_cycle && AccessUuid(req.cycle) &&
+                AccessUuid(req.target_cycle),
+            kInvalid);
+    }
     if (rollback) {
       req.rollback = options.at("--generation-sha256");
       Check(req.revision && AccessHash(req.rollback), kInvalid);

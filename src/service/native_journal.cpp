@@ -1,5 +1,8 @@
 #include "native_state.h"
 #include "native_recovery.h"
+#include "native_access.h"
+#include "native_managed_version.h"
+#include "native_registration.h"
 
 #include <poll.h>
 #include <pthread.h>
@@ -78,7 +81,8 @@ bool StartSampler(int fd, [[maybe_unused]] const std::string& directory) {
 }  // namespace
 
 int RunJournal(int argc, char** argv) {
-  Check(argc == 7, "invalid native journal invocation");
+  const bool version = std::string_view(argv[1]) == "--managed-version-journal";
+  Check(argc == (version ? 9 : 7), "invalid native journal invocation");
   const int fd = Number(argv[2], 1'000'000);
   CheckPeer(fd, {static_cast<pid_t>(Number(argv[3], INT32_MAX)),
                  Number(argv[4], INT64_MAX)});
@@ -91,7 +95,44 @@ int RunJournal(int argc, char** argv) {
   OwnedFd lock;
   Json state;
   std::unique_ptr<recovery::Writer> managed;
-  if (std::string_view(argv[1]) == "--managed-journal") {
+  OwnedFd root, instance;
+  std::unique_ptr<versions::Gate> gate;
+  auto check_owner = [&] {
+    Check(CheckInheritedLease(instance.Get(),
+                              std::string(argv[5]) + "/guardian.lock")
+                  .ok() &&
+              getppid() == static_cast<pid_t>(Number(argv[3], INT32_MAX)) &&
+              std::filesystem::equivalent(
+                  "/proc/" + std::string(argv[3]) + "/exe", "/proc/self/exe"),
+          "version owner unavailable");
+  };
+  if (version) {
+    namespace r = registration;
+    const std::string directory = argv[5], id = argv[6], cycle = argv[7];
+    instance.Reset(Number(argv[8], 1'000'000));
+    check_owner();
+    Check(AccessUuid(cycle), "invalid version cycle");
+    root = recovery::StateRoot(directory);
+    auto desc = r::ReadJson(root.Get(), "service.json");
+    deployment::Descriptor(desc, id);
+    const auto package = Text(desc, "package");
+    const auto sha = profiles::Sha(desc, "manifest_sha256");
+    deployment::View view(directory, root.Get(), id, package, sha,
+                          deployment::Mode::kPublished);
+    view.Verify();
+    const auto manifest = r::Decode(r::File(package + "/manifest.json", sha));
+    const auto engine =
+        r::Decode(r::File(package + "/engine/manifest.json",
+                          profiles::Sha(manifest, "engine_manifest_sha256")));
+    gate =
+        std::make_unique<versions::Gate>(root.Get(), directory, id, package,
+                                         sha, Text(engine, "model_dir"), cycle);
+    const auto& head = gate->Snapshot();
+    state = w::Object({{"service_id", w::String(id)},
+                       {"policy", profiles::Member(head, "format")},
+                       {"revision", profiles::Member(head, "revision")},
+                       {"state", head}});
+  } else if (std::string_view(argv[1]) == "--managed-journal") {
     managed = std::make_unique<recovery::Writer>(argv[5], argv[6]);
   } else {
     settings = Load(argv[5]);
@@ -138,6 +179,11 @@ int RunJournal(int argc, char** argv) {
               Integer(message, "version") == 1 &&
               Integer(message, "sequence") == ++sequence,
           "invalid journal sequence");
+    if (gate) {
+      check_owner();
+      respond("receipt", gate->Transact(*message.Find("request"), boot));
+      continue;
+    }
     if (managed) {
       respond("receipt", managed->Transact(*message.Find("request"),
                                             {boot, Now()}));

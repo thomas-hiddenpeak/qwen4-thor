@@ -209,6 +209,7 @@ Config ManagedConfig(int argc, char** argv) {
   config.native_instance_fd = config.outer_instance_fd = launch.instance_fd;
   config.launcher = launch.launcher;
   config.controller = std::move(launch.controller);
+  config.versions = std::move(launch.versions);
   config.gateway = {"/proc/self/exe", "--managed-gateway",
                     n::Hash("/proc/self/exe"), launch.digest,
                     "--config", launch.file};
@@ -525,7 +526,7 @@ class Guardian {
     if (!config_.versions.IsNull()) {
       versions_ = std::make_unique<s::VersionRecovery>(
           config_.versions, config_.python, config_.directory,
-          config_.service_id, config_.boot_id, lease_.Get());
+          config_.service_id, config_.boot_id, lease_.Get(), instance_.Get());
     }
     const auto status =
         journal_.Start(config_.python, config_.journal, config_.directory,
@@ -2374,6 +2375,9 @@ class Guardian {
           version_draining_ = false;
           recovering_ = gateway_recovering_ = false;
           stop_handoff_ = false;
+          // The retired payload has no tickets left. Its spent grace must
+          // not deprive the replacement of a final quota snapshot.
+          quota_handoff_grace_ = {};
         }
       }
       return;
@@ -2551,7 +2555,8 @@ int main(int argc, char** argv) {
     if (argc >= 2 && std::string(argv[1]) == "--native-model")
       return s::native::RunModel(argc, argv);
     if (argc >= 2 && (std::string(argv[1]) == "--native-journal" ||
-                      std::string(argv[1]) == "--managed-journal"))
+                      std::string(argv[1]) == "--managed-journal" ||
+                      std::string(argv[1]) == "--managed-version-journal"))
       return s::native::RunJournal(argc, argv);
     if (argc == 3 && std::string(argv[1]) == "--native-ingress")
       return s::native::ExecIngress(argv[2]);

@@ -3,7 +3,7 @@
 #include "native_managed_version.h"
 
 #include "native_access.h"
-#include "native_registration.h"
+#include "native_version_history.h"
 
 namespace q4t::service::native::versions {
 namespace {
@@ -21,7 +21,6 @@ constexpr auto kInvalid = "invalid managed version cycle";
 constexpr auto kChanged = "managed version binding changed";
 constexpr auto kPending = "managed version transaction needs recovery";
 constexpr auto kProtected = "managed version recovery exhausted";
-constexpr auto kFallback = "registered fallback needs paired recovery owner";
 constexpr const char* kRoles[] = {"controller", "model", "gateway"};
 
 void Fault(const Json& fault, const Json& payload) {
@@ -134,7 +133,7 @@ bool Present(int root) {
   return false;
 }
 
-namespace {
+namespace detail {
 void Extends(const Json& prior, const Json& current) {
   const auto previous = Integer(prior, "revision");
   const auto live = Integer(current, "revision");
@@ -196,24 +195,22 @@ void Intent(const Json& row, const Json& binding, const std::string& cycle,
   if (Text(old, "cycle_id") == active) Extends(previous, head);
 }
 
-struct Snapshot {
-  Json selected;
-  std::map<std::string, std::string> hashes;
-  std::set<uint64_t> revisions;
-  std::string DigestOf() const {
-    std::string data;
-    for (const auto& [key, hash] : hashes) data += key + "=" + hash + "\n";
-    return Digest(data);
-  }
-};
-
-Snapshot History(int root, const Json& binding, const Json& policy) {
+Snapshot History(int root, const Json& binding, const Json& policy,
+                 const r::Request* transfer) {
   Snapshot out;
   const auto active = Text(Member(policy, "registry"), "cycle_id");
   for (auto name :
-       {"version-selection.json.pending", "version-selection.json.new",
-        "root-version-transfer.json", "root-version-transfer.json.new"})
+       {"version-selection.json.pending", "version-selection.json.new"})
     Check(!r::Exists(root, name), kPending);
+  Check(transfer || !r::Exists(root, "root-version-transfer.json.new"),
+        kPending);
+  if (r::Exists(root, kReceipt)) {
+    out.receipt = r::ReadOnly(root, kReceipt, 68 * 1024, out.hashes[kReceipt]);
+  }
+  const bool replay =
+      transfer && !out.receipt.IsNull() &&
+      Text(Member(Member(out.receipt, "transfer"), "deployment"), "request") ==
+          transfer->id;
   std::set<std::string> cycles;
   for (bool reserve : {false, true}) {
     const auto pool =
@@ -236,17 +233,23 @@ Snapshot History(int root, const Json& binding, const Json& policy) {
                 .second,
             kChanged);
         out.hashes[std::string(pool) + "/" + name] = rows[id];
+        out.cycles.emplace(id, Record{row, {}, rows[id], saved});
         if (id == active) out.selected = Member(row, "registration");
       }
     }
     if (!r::Exists(root, saved)) continue;
     auto dir = r::Child(root, saved, false);
-    auto files = r::Names(dir.Get(), 2 * limit);
+    auto files = r::Names(dir.Get(), (replay ? 4 : 2) * limit);
     for (const auto& name : files) {
       auto id = name.substr(0, 36);
-      Check(rows.contains(id) &&
-                (name == id + ".bound" || name == id + ".json") &&
-                files.contains(id + ".bound") && files.contains(id + ".json"),
+      const bool repairing =
+          replay && (id == transfer->cycle || id == transfer->target_cycle);
+      Check(rows.contains(id), kPending);
+      if (repairing && (name == id + ".bound.new" || name == id + ".json.new"))
+        continue;
+      Check((name == id + ".bound" || name == id + ".json") &&
+                files.contains(id + ".bound") &&
+                (repairing || files.contains(id + ".json")),
             kPending);
       if (name.ends_with(".bound")) continue;
       auto marker = Object({{"format", String("q4t-version-checkpoint-v1")},
@@ -266,10 +269,14 @@ Snapshot History(int root, const Json& binding, const Json& policy) {
                 Text(Member(prior, "registry"), "cycle_id") == id &&
                 Integer(prior, "revision") <= Integer(policy, "revision"),
             kChanged);
+      auto& row = out.cycles.at(id);
+      Extends(Member(row.intent, "candidate"), prior);
+      row.checkpoint = prior;
       if (id == active) Extends(prior, policy);
     }
   }
   Check(out.selected.IsObject(), kChanged);
+  if (!out.receipt.IsNull()) CheckReceipt(out, binding, policy, replay);
   return out;
 }
 
@@ -358,17 +365,22 @@ Json Qualify(const Json& reg, const r::Request& request) {
       "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2";
   constexpr std::string_view fallback =
       "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a";
-  constexpr std::string_view permit =
-      "28d20799ca6566daa938e3370d614bfd9170aaa10b0d2b0689001b015103e2dc";
-  constexpr std::string_view qualification =
-      "d83b1935a69c7f292dfaf758deed10f19c4eda700a159d8a592572dbaa479a14";
+  const bool reverse = request.manifest == fallback;
+  const std::string_view permit =
+      reverse
+          ? "c66bf3d272b0a4feee0a0701eb79762bd8a5ba22c0e9b30f0051c3818cdbaba3"
+          : "28d20799ca6566daa938e3370d614bfd9170aaa10b0d2b0689001b015103e2dc";
+  const std::string_view qualification =
+      reverse
+          ? "6f3e026310f94bfb481a4e40b06520e02fc7d61c5e5fd1e3705feaab5df2486d"
+          : "d83b1935a69c7f292dfaf758deed10f19c4eda700a159d8a592572dbaa479a14";
   Check(w::HasKeys(items, {"primary", "fallback"}) &&
             Same(root, Member(first, "descriptor")) &&
             Text(root, "package") == request.package &&
             Sha(root, "manifest_sha256") == request.manifest &&
             Sha(registry, "root_manifest_sha256") == request.manifest &&
-            request.manifest == primary &&
-            Sha(backup, "manifest_sha256") == fallback &&
+            (reverse || request.manifest == primary) &&
+            Sha(backup, "manifest_sha256") == (reverse ? primary : fallback) &&
             Sha(registry, "compatibility_sha256") == permit &&
             Sha(registry, "qualification_sha256") == qualification,
         "unqualified managed version pair");
@@ -382,20 +394,28 @@ Json Qualify(const Json& reg, const r::Request& request) {
       Object({{"service_acceptance", receipt}, {"profiles", evidence}});
   Check(Digest(Canonical(proof)) == qualification, kChanged);
   Acceptance(receipt, backup, b);
-  return a.bindings;
+  return Object({{"primary", a.bindings},
+                 {"fallback", b.bindings},
+                 {"probe_sha256",
+                  Member(Member(a.manifest, "files"), "bin/q4t-cuda-probe")}});
 }
-}  // namespace
+}  // namespace detail
+using detail::History;
+using detail::Qualify;
 
 Gate::Gate(int root, const std::string& state, const std::string& service,
            const std::string& package, const std::string& manifest,
-           const std::string& model)
+           const std::string& model, const std::string& writer_cycle)
     : root_(root) {
-  if (!Present(root)) return;
+  if (!Present(root)) {
+    Check(writer_cycle.empty(), kChanged);
+    return;
+  }
   binding_ = Object({{"state_directory", String(state)},
                      {"service_id", String(service)},
                      {"state_identity", r::Identity(root)}});
-  journal_ =
-      std::make_unique<Journal>(profiles::Binding{state, service, {}, root});
+  journal_ = std::make_unique<Journal>(
+      profiles::Binding{state, service, {}, root}, !writer_cycle.empty());
   const auto snapshot = History(root, binding_, journal_->Current());
   count_ = snapshot.revisions.size();
   history_ = snapshot.DigestOf();
@@ -408,7 +428,16 @@ Gate::Gate(int root, const std::string& state, const std::string& service,
   qualify_ = [reg = snapshot.selected, request] {
     return Qualify(reg, request);
   };
-  primary_ = profiles::Binding{state, service, qualify_(), root};
+  registration_ = snapshot.selected;
+  pair_ = qualify_();
+  primary_ = profiles::Binding{state, service, Member(pair_, "primary"), root};
+  fallback_ = Member(pair_, "fallback");
+  if (!writer_cycle.empty()) {
+    Check(Text(Member(registration_, "registry"), "cycle_id") == writer_cycle,
+          "expected managed version cycle required");
+    journal_->Replay();
+    Verify();
+  }
 }
 
 void Gate::Verify() const {
@@ -418,7 +447,7 @@ void Gate::Verify() const {
   }
   Check(History(root_, binding_, journal_->Current()).DigestOf() == history_,
         kChanged);
-  journal_->Current();
+  journal_->Clean();
 }
 
 Json Gate::Inspect() const {
@@ -442,7 +471,7 @@ Json Gate::Inspect() const {
        {"role_launch_authority", Boolean(false)}});
 }
 
-void Gate::RequirePrimary(const std::string& expected_cycle) const {
+void Gate::RequireCycle(const std::string& expected_cycle) const {
   Verify();
   if (!journal_) {
     Check(expected_cycle.empty(), kChanged);
@@ -452,16 +481,47 @@ void Gate::RequirePrimary(const std::string& expected_cycle) const {
   Check(expected_cycle == Text(Member(head, "registry"), "cycle_id"),
         "expected managed version cycle required");
   Check(Member(head, "terminal_fault").IsNull(), kProtected);
-  Check(Member(head, "switch").IsNull(), kFallback);
 }
 
 OwnedFd Gate::Hold(const std::string& cycle, bool dispatch) const {
-  RequirePrimary(cycle);
+  RequireCycle(cycle);
   if (!journal_) return {};
   if (dispatch) {
-    Check(Same(qualify_(), primary_.profiles), kChanged);
+    Check(Same(qualify_(), pair_), kChanged);
     Verify();
   }
-  return PinProfile(primary_);
+  return PrepareProfile(primary_, fallback_, journal_->Current(), false,
+                        nullptr);
+}
+
+const Json& Gate::Snapshot() const {
+  Check(journal_ != nullptr, kChanged);
+  return journal_->Current();
+}
+
+Json Gate::Transact(const Json& request, const std::string& boot) {
+  Verify();
+  auto next = Advance(Snapshot(), request, boot);
+  Json result = Object({{"state", next}});
+  OwnedFd hold;
+  if (Text(request, "operation") == "prepare") {
+    Check(Same(qualify_(), pair_), kChanged);
+    Verify();
+    uint64_t revision = 0;
+    hold = PrepareProfile(primary_, fallback_, next, true, &revision);
+    const auto name = Text(Member(request, "args"), "payload");
+    const auto& payload =
+        Member(Member(Member(next, "registry"), "payloads"), name.c_str());
+    result.object.emplace_back(
+        "preparation",
+        Object({{"payload", String(name)},
+                {"manifest_sha256", Member(payload, "manifest_sha256")},
+                {"binding_sha256", Member(payload, "binding_sha256")},
+                {"profile_registry_sha256",
+                 Member(Member(pair_, name.c_str()), "registry_sha256")},
+                {"profile_revision", Unsigned(revision)}}));
+  }
+  journal_->Commit(next, Text(request, "id"));
+  return Object({{"revision", Member(next, "revision")}, {"result", result}});
 }
 }  // namespace q4t::service::native::versions

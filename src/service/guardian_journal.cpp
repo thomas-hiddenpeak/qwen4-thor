@@ -77,15 +77,19 @@ Status JournalClient::Start(const std::string& python,
                             const std::string& directory,
                             const std::string& service_id, int64_t now_ns,
                             int64_t timeout_ns, JournalDomain domain,
-                            bool observe_memory, bool native_core) {
+                            bool observe_memory, bool native_core,
+                            [[maybe_unused]] int instance_fd) {
   if (state_ != JournalState::kNew || !ValidTime(now_ns, timeout_ns) ||
       timeout_ns == 0 || service_id.size() != 36) {
     return Status::Fail("invalid journal startup");
   }
 #ifdef Q4T_NATIVE_SERVICE
-  if (!native_core || (domain != JournalDomain::kCore &&
-                       domain != JournalDomain::kManagedCore) || !python.empty() ||
-      !script.empty())
+  const bool version = domain == JournalDomain::kVersion;
+  if (!native_core || !python.empty() ||
+      (version ? instance_fd < 3 || script.size() != 36 || observe_memory
+               : (domain != JournalDomain::kCore &&
+                  domain != JournalDomain::kManagedCore) ||
+                     !script.empty()))
     return Freeze("native Guardian requires the internal core journal");
 #else
   if (native_core || domain == JournalDomain::kManagedCore)
@@ -110,13 +114,16 @@ Status JournalClient::Start(const std::string& python,
   auto status = ReadProcess(getpid(), &self);
   if (!status.ok()) return Freeze(status.message());
 #ifdef Q4T_NATIVE_SERVICE
-  const std::vector<std::string> argv{
-      "/proc/self/exe",
-      domain == JournalDomain::kManagedCore ? "--managed-journal"
-                                            : "--native-journal",
-      std::to_string(child_socket.Get()),
-      std::to_string(self.identity.pid),
-      std::to_string(self.identity.start_ticks), directory, service_id};
+  std::vector<std::string> argv{"/proc/self/exe",
+                                version ? "--managed-version-journal"
+                                : domain == JournalDomain::kManagedCore
+                                    ? "--managed-journal"
+                                    : "--native-journal",
+                                std::to_string(child_socket.Get()),
+                                std::to_string(self.identity.pid),
+                                std::to_string(self.identity.start_ticks),
+                                directory,
+                                service_id};
 #else
   const std::vector<std::string> argv{
       python, "-I", "-B", script, "--fd", std::to_string(child_socket.Get()),
@@ -126,6 +133,13 @@ Status JournalClient::Start(const std::string& python,
 #endif
   OwnedFd memory_peer;
   std::vector<int> pass{child_socket.Get()};
+#ifdef Q4T_NATIVE_SERVICE
+  if (version) {
+    argv.push_back(script);  // The registered cycle, never an executable.
+    argv.push_back(std::to_string(instance_fd));
+    pass.push_back(instance_fd);
+  }
+#endif
   std::vector<std::string> env;
   if (observe_memory && domain != JournalDomain::kVersion &&
       socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC | SOCK_NONBLOCK, 0,

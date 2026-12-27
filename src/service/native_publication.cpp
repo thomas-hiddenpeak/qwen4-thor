@@ -10,6 +10,7 @@
 
 #include "native_access.h"
 #include "native_recovery.h"
+#include "native_version_history.h"
 
 namespace q4t::service::native::registration {
 namespace {
@@ -257,19 +258,28 @@ Json History(const Request& req, const Json& base) {
 
 // The operator never credits downtime or resets either profile's history.
 // A completed migration on a retry must still be the last receipt.
-Json Migration(const Journal& journal, const Bundle& old, const Bundle& next,
+Json Migration(const Journal& journal, const Json& old, const Json& next,
                const std::string& id, bool may_have_run, bool finished) {
   auto policy = journal.Current();
-  const auto from = Sha(old.bindings, "registry_sha256");
-  const auto to = Sha(next.bindings, "registry_sha256");
+  const auto from = Sha(old, "registry_sha256");
+  const auto to = Sha(next, "registry_sha256");
   if (from == to || Sha(policy, "registry_sha256") == to) {
     Check(from == to || (may_have_run && journal.Last(id)), kConflict);
     journal.Clean();
-    profiles::CheckBindings(policy, next.bindings);
+    profiles::CheckBindings(policy, next);
     return {};
   }
   Check(!finished, kConflict);
-  profiles::CheckBindings(policy, old.bindings);
+  auto value = Rebind(policy, old, next);
+  journal.CheckCommit(value, id);
+  return value;
+}
+}  // namespace
+
+Json Rebind(const Json& policy, const Json& source, const Json& target) {
+  const auto from = Sha(source, "registry_sha256");
+  const auto to = Sha(target, "registry_sha256");
+  profiles::CheckBindings(policy, source);
   const auto& clock = Member(policy, "clock");
   auto value = profiles::Resume(
       policy, {Text(clock, "boot_id"), Integer(clock, "monotonic_ns")});
@@ -307,11 +317,9 @@ Json Migration(const Journal& journal, const Bundle& old, const Bundle& next,
   if (!Member(value, "light_since_ns").IsNull())
     preserve(Integer(value, "light_since_ns"), "minimum_light_seconds");
   Set(value, "not_before_ns", Unsigned(wait));
-  profiles::CheckBindings(value, next.bindings);
-  journal.CheckCommit(value, id);
+  profiles::CheckBindings(value, target);
   return value;
 }
-}  // namespace
 
 void ValidatePhase(const Json& policy, const std::string& service,
                    bool publish) {
@@ -417,7 +425,8 @@ Json Publish(const Authority& owner, const Bundle& target) {
           kConflict);
     deployment.Clean();
     selection.Clean();
-    profiles::CheckBindings(selection.Current(), source.bindings);
+    if (req.cycle.empty())
+      profiles::CheckBindings(selection.Current(), source.bindings);
     if (fresh) {
       Check(!marked, kChanged);
       if (has_dir)
@@ -477,8 +486,11 @@ Json Publish(const Authority& owner, const Bundle& target) {
   deployment::Stable(finished, req.service, true);
   deployment::Generation::CheckStaged(req.state, root, previous, base);
   deployment::Generation::CheckStaged(req.state, root, desc, finished);
-  if (!has_dir) intents = Child(root, kIntents, true);
-  Persist(intents.Get(), name, Canonical(frozen));
+  auto save_intent = [&] {
+    if (!has_dir) intents = Child(root, kIntents, true);
+    Persist(intents.Get(), name, Canonical(frozen));
+  };
+  if (req.cycle.empty()) save_intent();
   if (!publication) {
     Journal::Seed(owner, Kind::Publication, base, true);
     publication = std::make_unique<Journal>(owner, Kind::Publication);
@@ -514,20 +526,34 @@ Json Publish(const Authority& owner, const Bundle& target) {
       deployment.CheckCommit(task, prepare_id);
   }
   if (!started && !complete) publication->CheckCommit(prepared, prepare_id);
+  std::unique_ptr<versions::Transfer> transfer;
+  if (!req.cycle.empty()) {
+    transfer = std::make_unique<versions::Transfer>(owner, task, previous, desc,
+                                                    complete);
+    if (deployed)
+      Check(Same(Finish(transfer->Task(), false), current), kConflict);
+  }
+  const auto& destination = transfer ? transfer->Target() : target.bindings;
   Json change;
   if (complete) {
     // A later run can legitimately advance the selection receipt. Only the
     // two finished, agreeing journals prove this is now a read-only replay.
     deployment.Agree(*publication);
     selection.Clean();
-    profiles::CheckBindings(selection.Current(), target.bindings);
+    profiles::CheckBindings(selection.Current(), destination);
   } else {
-    change = Migration(selection, source, target, migration,
+    const auto origin =
+        transfer ? transfer->Source(selection.Current()) : source.bindings;
+    change = Migration(selection, origin, destination, migration,
                        pending || deployed, deployed);
   }
   Check(!switched || change.IsNull(), kConflict);
   if (!fresh && !switched)
     deployment::Generation(req.state, root, previous, base).Verify();
+  if (transfer) {
+    save_intent();
+    if (deployed) transfer->Verify();
+  }
   auto verify = [&] {
     defaults.Verify();
     writer.ManagedSnapshot();
@@ -539,15 +565,18 @@ Json Publish(const Authority& owner, const Bundle& target) {
   if (!started && !complete) publication->Commit(prepared, prepare_id);
   if (!deployed) {
     if (!pending) deployment.Commit(task, prepare_id);
+    if (transfer) transfer->Save();
     if (!change.IsNull()) selection.Commit(change, migration);
-    profiles::CheckBindings(selection.Current(), target.bindings);
+    profiles::CheckBindings(selection.Current(), destination);
     selection.Clean();
+    if (transfer) transfer->Commit();
     verify();
     Persist(root, "service.json", Canonical(desc), &previous);
   }
   defaults.Select(base, snapshot, deployed);
   auto selected = [&] {
     verify();
+    if (transfer) transfer->Verify();
     Check(Same(ReadJson(root, "service.json"), desc), kChanged);
     deployment::Generation(req.state, root, desc, finished).Verify();
   };

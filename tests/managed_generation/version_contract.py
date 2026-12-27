@@ -183,7 +183,7 @@ class Registered(Fixture):
         fail(initial, 'primary', 1)
         pending = self.compare('pending')
         assert pending['selected'] == 'primary'
-        self.reject_launch('pending startup', 'registered fallback')
+        self.reject_launch('wrong pending cycle', 'expected managed version cycle', uid())
         self.policy_edit('missing fault', lambda v: v.update(faults=[]))
         self.policy_edit('lost switch', lambda v: v.update(switch=None))
         self.policy_edit('foreign switch', lambda v: v['switch']['generations'].update(model=2))
@@ -193,7 +193,7 @@ class Registered(Fixture):
         self.commit(policy.finish(pending, proof('fallback', 2),
                                   pending['registry']['payloads']['fallback']['binding_sha256']))
         confirmed = self.compare('confirmed')
-        self.reject_launch('confirmed startup', 'registered fallback')
+        self.reject_launch('wrong confirmed cycle', 'expected managed version cycle', uid())
         self.policy_edit('lost role advance',
                          lambda v: v['completed']['generations'].update(gateway=1))
         self.policy_edit('wrong completion',
@@ -266,7 +266,9 @@ if __name__ == '__main__':
             assert not pending.exists()
             assert [r['id'] for r in read(current)['state']['receipts']].count(token) == 1
             outcome['profile_replayed_once'] = True
-        assert sha(fixture.head) == before
+        assert sha(fixture.head) != before
+        result = read(fixture.head)['state']['policy']
+        assert result == dict(initial, revision=initial['revision'] + 2)
         fixture.compare('stopped')
     else:
         fixture.checks()

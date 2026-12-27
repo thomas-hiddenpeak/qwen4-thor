@@ -10,47 +10,56 @@ using profiles::Canonical;
 constexpr auto kChanged = "published managed selection changed";
 
 PublishedBinding Capture(const deployment::View& view, const Inputs& inputs,
-                         const std::string& package,
-                         const std::string& manifest) {
+                         const RootPin& root, const std::string& payload) {
   const auto& plan = inputs.Plan();
   inputs.Verify();
   struct stat run {};
   const auto report = view.Verify();
   Check(!fstat(plan.run.Get(), &run) &&
-            profiles::Sha(report, "engine_sha256") == plan.engine,
+            profiles::Sha(report, "engine_sha256") == root.engine,
         kChanged);
   auto identity = w::Object({{"publication", report},
-                             {"package", w::String(package)},
-                             {"manifest", w::String(manifest)}});
+                             {"package", w::String(root.package)},
+                             {"manifest", w::String(root.manifest)},
+                             {"payload", w::String(payload)},
+                             {"engine", w::String(plan.engine)}});
   return {Digest(Canonical(identity)), inputs.GatewayDigest(), run.st_dev,
           run.st_ino};
 }
 }  // namespace
 
-PublishedInputs PublishedInputs::Prepare(
-    const Source& source, ProcessIdentity self, uint64_t gateway_generation,
-    std::optional<PublishedBinding> reopen) {
+PublishedInputs PublishedInputs::Prepare(const Source& source,
+                                         ProcessIdentity self,
+                                         uint64_t gateway_generation,
+                                         std::optional<PublishedBinding> reopen,
+                                         std::optional<RootPin> root) {
+  auto pin = root.value_or(RootPin{source.package, source.manifest, {}});
   deployment::View view(source.state, source.state_fd, source.service,
-                        source.package, source.manifest,
+                        pin.package, pin.manifest,
                         deployment::Mode::kPublished);
   auto inputs =
       Inputs::Prepare(source, self, gateway_generation,
                       reopen ? std::optional(reopen->gateway) : std::nullopt);
-  auto binding = Capture(view, inputs, source.package, source.manifest);
+  if (!root) pin.engine = inputs.Plan().engine;
+  const auto payload =
+      Digest(Canonical(w::Object({{"package", w::String(source.package)},
+                                  {"manifest", w::String(source.manifest)}})));
+  auto binding = Capture(view, inputs, pin, payload);
   Check(!reopen || binding == *reopen, kChanged);
-  return PublishedInputs(std::move(inputs), std::move(binding), source.package,
-                         source.manifest);
+  return PublishedInputs(std::move(inputs), std::move(binding), std::move(pin),
+                         payload);
 }
 
 void PublishedInputs::VerifySelection(const Json& policy) const {
   Check(!unavailable_ && !pending_, kChanged);
   const auto& plan = Plan();
-  deployment::View view(plan.state, plan.root.Get(), plan.service, package_,
-                        manifest_, deployment::Mode::kPublished);
+  deployment::View view(plan.state, plan.root.Get(), plan.service,
+                        root_.package, root_.manifest,
+                        deployment::Mode::kPublished);
   profiles::SelectionLease lease(
       {plan.state, plan.service, Profiles(), plan.root.Get()});
   Check(Canonical(lease.Current()) == Canonical(policy) &&
-            Capture(view, inputs_, package_, manifest_) == binding_,
+            Capture(view, inputs_, root_, payload_) == binding_,
         kChanged);
 }
 
@@ -62,9 +71,10 @@ bool PublishedInputs::WithLaunch(uint64_t generation, Json policy,
   const auto decision = preflight();
   if (!decision.ready) return false;
   const auto& plan = Plan();
-  deployment::View view(plan.state, plan.root.Get(), plan.service, package_,
-                        manifest_, deployment::Mode::kPublished);
-  Check(Capture(view, inputs_, package_, manifest_) == binding_, kChanged);
+  deployment::View view(plan.state, plan.root.Get(), plan.service,
+                        root_.package, root_.manifest,
+                        deployment::Mode::kPublished);
+  Check(Capture(view, inputs_, root_, payload_) == binding_, kChanged);
   profiles::SelectionLease lease(
       {plan.state, plan.service, Profiles(), plan.root.Get()});
   const auto capacity = lease.Capacity(policy, generation, decision);
@@ -86,12 +96,12 @@ bool PublishedInputs::WithLaunch(uint64_t generation, Json policy,
   auto verify = [&] {
     const auto current = preflight();
     if (!current.ready) return false;
-    Check(Capture(view, inputs_, package_, manifest_) == binding_ &&
+    Check(Capture(view, inputs_, root_, payload_) == binding_ &&
               lease.Capacity(policy, generation, current) == capacity,
           kChanged);
     return true;
   };
-  Check(Capture(view, inputs_, package_, manifest_) == binding_ &&
+  Check(Capture(view, inputs_, root_, payload_) == binding_ &&
             Digest(Canonical(lease.Current())) == selection,
         kChanged);
   const bool consumed = visit(request, verify);

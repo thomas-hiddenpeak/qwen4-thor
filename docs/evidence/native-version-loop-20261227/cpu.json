@@ -1,0 +1,30 @@
+{
+  "deployment": {
+    "comparisons": 19,
+    "fixtures": 14,
+    "rejections": 87,
+    "starts": 2
+  },
+  "versions": {
+    "matches": 26,
+    "rejections": 55,
+    "interrupted": 3
+  },
+  "selection": [
+    516,
+    205
+  ],
+  "inventory": 42,
+  "qualified_pairs": [
+    {
+      "root_manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+      "compatibility_sha256": "28d20799ca6566daa938e3370d614bfd9170aaa10b0d2b0689001b015103e2dc",
+      "qualification_sha256": "d83b1935a69c7f292dfaf758deed10f19c4eda700a159d8a592572dbaa479a14"
+    },
+    {
+      "root_manifest_sha256": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+      "compatibility_sha256": "c66bf3d272b0a4feee0a0701eb79762bd8a5ba22c0e9b30f0051c3818cdbaba3",
+      "qualification_sha256": "6f3e026310f94bfb481a4e40b06520e02fc7d61c5e5fd1e3705feaab5df2486d"
+    }
+  ]
+}

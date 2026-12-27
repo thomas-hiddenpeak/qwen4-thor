@@ -67,10 +67,12 @@ void Set(Json& object, const char* key, Json value) {
 bool Same(const Json& a, const Json& b) { return Canonical(a) == Canonical(b); }
 
 // The v28 journal uses UUIDv5(request, stage) for its idempotency keys.
-// Each of the three fixed names fits a single padded SHA-1 block.
+// Each of the fixed names fits a single padded SHA-1 block.
 std::string Transaction(const std::string& request, std::string_view stage) {
   Check(AccessUuid(request) && (stage == "prepare" || stage == "finish" ||
-                                stage == "profile-migration"),
+                                stage == "profile-migration" ||
+                                stage == "version-profile-migration" ||
+                                stage == "preserve-root-version-cycle"),
         kInvalid);
   uint8_t block[64]{};
   size_t n = 0;

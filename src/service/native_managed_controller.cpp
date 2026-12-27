@@ -199,6 +199,12 @@ bool Serve(Session& session, const PublishedInputs& inputs, Watch& watch,
 }  // namespace
 
 int Control(int argc, char** argv) {
+  std::optional<RootPin> pin;
+  if (argc == 16 || argc == 18) {
+    argc -= 4;
+    Check(std::string_view(argv[argc]) == "--version-payload", kInvalid);
+    pin = RootPin{argv[argc + 1], argv[argc + 2], argv[argc + 3]};
+  }
   Check(argc == 12 || argc == 14, kInvalid);
   struct sigaction action {};
   action.sa_handler = Interrupt;
@@ -222,7 +228,8 @@ int Control(int argc, char** argv) {
                       argv[6], argv[7], root.Get(), run.Get()};
   const PublishedBinding binding{argv[9], argv[8], Number(argv[10], UINT64_MAX),
                                  Number(argv[11], UINT64_MAX)};
-  auto inputs = PublishedInputs::Prepare(source, self.identity, 1, binding);
+  auto inputs =
+      PublishedInputs::Prepare(source, self.identity, 1, binding, pin);
   Session session(inputs.Plan(), Stopping);
   bool pressure = false;
   while (!Stopping()) {
