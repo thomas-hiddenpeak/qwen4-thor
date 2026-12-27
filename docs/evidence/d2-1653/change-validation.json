@@ -54,7 +54,9 @@
     "src/server/worker_io_broker.cpp": "bb7ead8d038868af5bdca8148bec08d313eeb685fefaf57c502ee97e0a29830a",
     "src/trace/sha256.cpp": "6541e093e0e023c16450ae7ce45c37411fbf7fa06cbf9feda44ad51efc599634",
     "tests/model_sequence_test.cpp": "1b9e714f0c6e5b3a2c3a10f1a6d9dc6b3de740b604dac4e462d2fc0a4fdcf0b6",
-    "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9"
+    "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9",
+    "docs/serve-input-semantics-v1.json": "7d85469047dcbc7f565d968d0dee7ceeb356d27f40dc6c11a2cb76bfbc2d19f5",
+    "tools/serve_audit/inventory.json": "ae2c6466c570604ce98fd3b0cfd90e7cc8ca77b8c14853f52841f5b3ea037680"
   },
   "artifacts": {
     "docs/evidence/d2-1653/compile.txt": "b5d878b28d5bc4f02ade95b58a867d4cabae76b7271e731ae2ea719f5174366e",
