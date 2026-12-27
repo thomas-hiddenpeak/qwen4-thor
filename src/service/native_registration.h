@@ -17,6 +17,10 @@ using w::Boolean;
 using w::Object;
 using w::String;
 using w::Unsigned;
+inline constexpr std::string_view kLegacyPrimary =
+    "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2";
+inline constexpr std::string_view kLegacyFallback =
+    "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a";
 inline constexpr std::string_view kRev794 =
     "8b3a4cc195577603d661a3f8b78a3c9469eaf7ec44b830d0d23c23562681431c";
 inline constexpr auto kInvalid = "invalid managed registration";
@@ -63,10 +67,10 @@ struct Request {
 };
 struct Bundle {
   Json bindings, manifest, engine, access, limits;
-  std::string capabilities;
+  std::string digest, capabilities;
   unsigned interruption = 0;
   Bundle(const Request& request, const Json& desc);
-  void Compatible(const Bundle& next) const;
+  void Compatible(const Bundle& next, bool stopped_transfer = false) const;
   void Clients(const Json& keys, const Json& quotas) const;
 };
 

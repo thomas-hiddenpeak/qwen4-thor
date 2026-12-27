@@ -6,6 +6,8 @@
 #include <unistd.h>
 
 #include "native_access.h"
+#include "native_approval.h"
+#include "native_package_format.h"
 
 namespace q4t::service::native::registration {
 void Create(int dir, const std::string& name, const Json& value) {
@@ -175,6 +177,8 @@ Json Register(const Authority& owner, const Bundle& bundle) {
   const int root = owner.Root();
   Stopped stopped(owner);
   bundle.Clients(stopped.keys.Current(), stopped.limits.Current());
+  if (package::Native(bundle.manifest))
+    CheckApprovedRoot(Member(stopped.current, "current"), bundle.digest);
   const std::string pool = "version-registrations";
   const std::string name = req.id + ".json";
   constexpr auto bootstrap = versions::detail::kBootstrap;

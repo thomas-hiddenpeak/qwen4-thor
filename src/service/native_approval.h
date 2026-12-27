@@ -1,0 +1,24 @@
+// Offline device approvals are installed by the administrator. No package,
+// operator argument, process environment or recovery ledger can issue one.
+#pragma once
+
+#include "native_registration.h"
+
+namespace q4t::service::native::registration {
+struct ApprovedPair {
+  Json direction;
+  std::string release;
+  std::string alternate;
+};
+
+// The input is an already verified native service manifest. Both copies of
+// the external record must agree. An older root is a STOPPED-only bridge.
+ApprovedPair ReadApproval(const std::string& manifest,
+                          std::string_view previous = {});
+void CheckApprovedRoot(const Json& snapshot, const std::string& manifest);
+void CheckUpgrade(const Request& req, const std::string& previous);
+void CheckBridgePolicies(const Bundle& a, const Bundle& b);
+void CheckApprovedPair(const Bundle& a, const Bundle& b, const Json& receipt,
+                       const Json& payloads, const std::string& permit,
+                       const std::string& qualification);
+}  // namespace q4t::service::native::registration

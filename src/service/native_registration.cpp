@@ -16,6 +16,7 @@
 #include "native_outer.h"
 #include "native_recovery.h"
 #include "native_package_format.h"
+#include "native_approval.h"
 
 namespace q4t::service::native::registration {
 namespace {
@@ -260,7 +261,7 @@ Json Initialize(const Authority& owner, const Bundle& bundle,
 
 Bundle::Bundle(const Request& request, const Json& desc) {
   const auto path = Text(desc, "package");
-  const auto digest = Sha(desc, "manifest_sha256");
+  digest = Sha(desc, "manifest_sha256");
   manifest = Decode(File(path + "/manifest.json", digest));
   const auto repository = Text(manifest, "repository");
   if (!request.offline) WorkPath(request.state, repository);
@@ -353,7 +354,7 @@ void Bundle::Clients(const Json& keys, const Json& quotas) const {
     Check(known.contains(Text(row, "id")), kConflict);
 }
 
-void Bundle::Compatible(const Bundle& next) const {
+void Bundle::Compatible(const Bundle& next, bool stopped_transfer) const {
   for (auto key :
        {"repository", "lock_path", "recovery_profile_policy", "model_assets"})
     Check(Same(Member(manifest, key), Member(next.manifest, key)), kChanged);
@@ -366,7 +367,27 @@ void Bundle::Compatible(const Bundle& next) const {
       kChanged);
   auto from = Sha(bindings, "registry_sha256");
   auto to = Sha(next.bindings, "registry_sha256");
-  Check(package::Native(manifest) == package::Native(next.manifest), kChanged);
+  const bool native = package::Native(manifest);
+  const bool target = package::Native(next.manifest);
+  if (native || target) {
+    if (digest == next.digest) return;
+    Check(Same(access, next.access) && Same(limits, next.limits), kChanged);
+    if (native && target) {
+      const auto approved = ReadApproval(digest);
+      const auto& payloads = Member(approved.direction, "payloads");
+      Check(
+          Sha(Member(payloads, "fallback"), "manifest_sha256") == next.digest &&
+              Digest(Canonical(AutomaticPermit(*this, next))) ==
+                  Sha(approved.direction, "compatibility_sha256"),
+          kChanged);
+    } else {
+      Check(stopped_transfer, "versioned stopped transfer required");
+      CheckBridgePolicies(*this, next);
+      ReadApproval(native ? digest : next.digest,
+                   native ? next.digest : digest);
+    }
+    return;
+  }
   if (from == to) return;
   // Exact v28 registry pairs reviewed by the existing migration verifier.
   // A future qualification cannot inherit the permit by matching a format.

@@ -1,0 +1,36 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/ServiceCLI.cmake": "965025706cd682b90d9388f4216d39f55a8dfb4c556851865e7706f1a56b67d8",
+    "src/service/native_approval.cpp": "35560a2dbc8f5640ac87dd7ea53ab5370d8fb35dd9dbd86b5e2d8ec338a7e90e",
+    "src/service/native_approval.h": "95a70952407e3bda51e697fef96b1831b96064307f1954d476577518593503b2",
+    "src/service/native_cli.cpp": "173c519ed68d5530340d53c327183c202d059e0750441bebe24c503137c8ba42",
+    "src/service/native_managed_version.cpp": "0f4f7245bf46b0e1e318163d90fb4b8ba36bceeaafc59c2a9fa7874a5f7c8c07",
+    "src/service/native_publication.cpp": "dddb35c43f63e58d6b20191c0e5fa631b96546f8fd4813f70235ee10c9732b51",
+    "src/service/native_registration.cpp": "6e5a1b6914cef6ef101b5a761cae934211de2f9aa81373f228300fe31444525b",
+    "src/service/native_registration.h": "621b72afe3b8373b3b50a9f267838bb0d35d199ee8e5a49125a3dc16ca00dbb1",
+    "src/service/native_release.cpp": "fedd469f2698a95713737a2a718a16d37542ee381e9f97d2ef0567b88c0adb37",
+    "src/service/native_repair.cpp": "d6a2c2fd5418ccd1118a98f94c4fe0457c22a72de5ee4b9bc66b1ebb7d3728e3",
+    "src/service/native_version_transfer.cpp": "8f8e05fc13d1a67d8492238d20335b649aceabbc7498fc4505d6304b90942f87",
+    "tests/managed_generation/native_transition.cpp": "03a43c50c914079d72a197cc813e66d017dab74bbe1bfda44142d503b6ca7a0d",
+    "tests/managed_generation/transition_contract.py": "53757baf3a5b35641854c02086164cd6110929cb16fb2e56c38d3fa558d6574f",
+    "tools/serve_audit/inventory.json": "28ad674c3af28f93c4fd27bc411a73a7a1645d08f8c200715bba768b00aede45",
+    "tests/managed_generation/qualification_contract.py": "5c35c4b4eea33322f2ac7620499d1376540da480d078febd90eaa6840014e38b",
+    "tests/native_service_host/selection_contract.py": "12d3d31dc288f47886d50e3f4c0281bd013bac1eebde7e9dc463cf3ffeae29fb",
+    "tests/native_service_host/version_contract.py": "dc35a2d1dddd0c1969d2dd95b6ddcfa75bf93c7c3ed5cf5f0fc1a96c12ac7ffe",
+    "tests/native_service_host/deployment_contract.py": "946d680c55aab5858c8dd64adff943e025bdfbb930ee56ca8e58ae99b50f6501",
+    "src/service/native_package_format.h": "0f3451fd26efd776c3807abed5349f5d4b1f2f13d9ebf5345afc420672f245e2",
+    "src/service/native_deployment.cpp": "1cd2895c3ddcde793c0e37512fb6142dec74e71bfb42259ca2e30c275709c9c6",
+    "docs/evidence/native-live-proof-20261228/candidates.json": "a16a6eadd5ac3e1d38149b9d9f8a0cda94495e56cc0a6c118ed70f7a1ef63ed5"
+  },
+  "artifacts": {
+    "docs/evidence/native-transition-20261228/README.md": "9b0cefd8403ba0192f96388c6093b0d1c0b94b5d45760d302c707828adc358b8",
+    "docs/evidence/native-transition-20261228/host.json": "2eebfd59e12eb57ac0ec9707cc088ebfd1cc8cd4f798db0ff902085f4a8452bc",
+    "docs/evidence/native-transition-20261228/verify.py": "a5d9dda2954c9cbaa7b45686ee43bcefaa3c5b1ef181405be3959d566e995a75"
+  },
+  "verify": "docs/evidence/native-transition-20261228/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/native-transition-20261228/host.json"
+  }
+}

@@ -539,7 +539,7 @@ Ubuntu arm64 的 `gstreamer1.0-nice`。托管模型启动时重新构造进程�
 
 **确认目标。** 在核准记录中取得两个包、主备清单摘要、模型目录、
 服务 UUID、状态和默认目录、发行说明及其 SHA-256。原始验收决定也须可用。
-当前只认 rev796 的两种已核准主备顺序。签发恢复周期不会为任意新程序授予发行资格。
+rev796 保留原主备的固定摘要。原生 v29 另需管理员核准。签发恢复周期不会为任意新程序授予发行资格。
 发布修订取自 `deployment.publication_revision`，版本修订和来源周期来自
 `verify-versions`。每次签发先保存新的请求 UUID，它同时是新周期 ID。
 
@@ -560,6 +560,24 @@ Ubuntu arm64 的 `gstreamer1.0-nice`。托管模型启动时重新构造进程�
 `pair_sha256` 标识本次有序对。逐向比对独立核准的清单、兼容和资格摘要。
 `deployment_authorized` 始终为 `false`。命令不读取安装状态或签发恢复周期，
 不会运行模型。输入、资格或独立核准不符时保留当前登记，先复核原始验收。
+
+**准备原生核准文件。** 在上述只读命令末尾追加
+`--prepare-approval none`，将完整标准输出另存于私有工作目录。
+需要与原 rev796 主备停机交接时使用 `--prepare-approval rev796`。
+按实际主、备次序输入。输出改为 `q4t-native-release-approval-v1` 提案，
+含原双向资格、两份发行文件摘要和明确允许的旧包清单摘要。该命令没有安装权限。
+真实业务决定需与引擎提交、主备角色、包清单和容量证据一致。
+隔离试验和模拟数据不能用于正式核准。
+
+设备管理员应独立核对原始业务、双向切换与恢复结果，核对两个发行文件和
+`pair_sha256`，确认范围后在停机窗口安装。由管理员持有
+`/etc/q4t/approvals/` 及父目录，属主 UID 0，组和其他用户不可写。
+将同一份提案按两份清单各自的 64 位小写十六进制摘要命名为
+`<清单摘要>.json`，分别安装为 UID 0 的普通文件，权限 `0444`，
+保留原规范 JSON 和结尾换行。禁止软硬链接。两份独立副本逐字节一致后再登记。
+保留所有仍需恢复的版本及其原核准。缺件、错配或权限变化时停止新授权，
+检查旧登记并恢复经复核的原件。停止服务的入口保持可用。
+[隔离验证范围](evidence/native-transition-20261228/README.md)中未安装设备核准。
 
 **首次登记。** 在 `managed-init` 和首次 `managed-publish` 完成后，
 仅对还没有版本周期的安装运行。`package_dir` 是已发布的当前主包。
@@ -606,7 +624,10 @@ Ubuntu arm64 的 `gstreamer1.0-nice`。托管模型启动时重新构造进程�
 若决定取消，仍在同一发布和版本状态时可改用 `managed-restore`，
 保留原参数与原计划摘要。发布后回退使用跨版本迁移。
 
-**签发并部署。** 目标必须是未登记过的不同主程序，备包必须是原控制根。
+**签发并部署。** 目标必须是未登记过的不同主程序。旧版修复沿用原控制根作为备包，
+此时令 `fallback_dir` 和 `fallback_manifest` 对应原控制根。
+从 rev796 切到已核准的 v29 时，两者须指向本批原生备包。旧控制根只作停机回退，
+保留旧周期和检查点，禁止把旧包用作新程序的自动备包。
 若目标已保留，按上节迁移，不能靠换 UUID 重获机会。`release_file` 和
 `approved_release_sha256` 对应目标安装，备包凭据取自获准的回退记录。
 用一次操作登记新周期、保留旧周期完整结果、迁移容量并发布新控制根。
@@ -621,8 +642,8 @@ Ubuntu arm64 的 `gstreamer1.0-nice`。托管模型启动时重新构造进程�
   --package "$repair_dir" --manifest-sha256 "$repair_manifest" \
   --model-dir "$model_dir" --release "$release_file" \
   --release-sha256 "$approved_release_sha256" \
-  --fallback-package "$package_dir" \
-  --fallback-manifest-sha256 "$approved_manifest_sha256" \
+  --fallback-package "$fallback_dir" \
+  --fallback-manifest-sha256 "$fallback_manifest" \
   --fallback-release "$fallback_release" \
   --fallback-release-sha256 "$fallback_release_sha256"
 ```
