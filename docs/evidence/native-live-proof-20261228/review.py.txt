@@ -1,0 +1,160 @@
+"""Private workstation verifier. Export only counters and content digests."""
+import hashlib
+import sys
+from pathlib import Path
+import json
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import business
+import flight
+from live import (ROOT, PAIR, OLD, STORE, PHASE, EXPECTED, GATES, ORDER, DOCS,
+                  prior, sha, read, protected, profile_contract, contracts)
+from tools.evalscope.nvml_process_query import verify_lease_samples
+from tools.serve_recovery import profile_record, profile_evidence
+
+OUT = DOCS/PHASE.name
+SRC = DOCS/PAIR.name
+LEASE_FILES = ('exit.json','events.jsonl','nvml-queries.jsonl')
+BASE = ('plan.json','model-identity.json','cleanup.json','result.json','quota.json',
+        'configuration.wire','capabilities.json','available.jsonl','final-drained.json')
+LIVE = ('observation.json','interruption.json','core-after.wire')
+REQUESTS = ('schema','call','result','embedding','media')
+APP = ('observed-args.json','fresh.json') + tuple(
+    kind+'-'+suffix+'.json' for kind in REQUESTS for suffix in ('input','output'))
+RETAINED = ('asr','asr_auxiliary','chat_audio','conversation','prompt','prompt_voice',
+            'realtime','realtime_duplex','realtime_mcp','realtime_speech','realtime_tracing',
+            'semantic_vad','separator','speaker','tts','voice')
+
+
+def lines(path):
+    return [json.loads(line) for line in path.read_bytes().splitlines()]
+
+
+def pick(obj, fields):
+    return {k: obj[k] for k in fields.split()}
+
+
+def audit_lease(path, owners):
+    status = read(path/'exit.json')
+    nvml = status['nvml_session']
+    events = lines(path/'events.jsonl')
+    samples = lines(path/'nvml-queries.jsonl')
+    assert events[0]['event']=='lease_acquired' and events[-1]['event']=='lease_released'
+    assert events[-1]['status']==status['status']=='COMPLETED'
+    assert not any(e.get('conflicts') or e.get('unreadable_processes') for e in events)
+    verify_lease_samples(status,samples)
+    sequence = []
+    for sample in samples:
+        assert len(sample['pids']) <= 1
+        for pid in sample['pids']:
+            if not sequence or pid != sequence[-1]:
+                sequence.append(pid)
+    assert sequence == owners and len(set(owners)) == 4
+    return dict(**pick(status,'status child_returncode compute_backend lease_inherited_by_child performance_acceptance'),
+                nvml_session=pick(nvml,'status queries completed_queries worker_reaped worker_returncode'),
+                released=True,seconds=round(events[-1]['monotonic']-events[0]['monotonic'],3),
+                sha256={f:sha(path/f) for f in LEASE_FILES})
+
+
+def row_at(out, r, n, app, case):
+    d = out/r/n
+    plan = read(d/'plan.json')
+    assert case['plans'][r+'-'+n] == sha(d/'plan.json')
+    assert plan['role']==r and plan['name']==n
+    current = business.original(r,n,read(d/'fresh.json') if app else None)
+    cfg = read(d/'configuration.wire')
+    pid = read(d/'model-identity.json')
+    assert plan['command'] == pid['argv'] == read(d/'model-command.json')
+    assert sha(d/'engine/q4t') == plan['binary_sha256'] == EXPECTED[r]['engine_sha256']
+    assert all(sha(d/'engine'/key)==v for key,v in EXPECTED['live_worker_files'].items())
+    assert read(d/'capabilities.json') == current['capabilities']
+    assert profile_contract.startup_memory(cfg['startup_memory']['checks']['before_allocations']) == GATES[n]
+    profile_contract.configuration(current['capacity'],contracts.configuration(cfg,version=5))
+    assert cfg['application_state']['live_recordings'] is not app
+    cleanup = read(d/'cleanup.json')
+    assert cleanup['remaining']==[] and cleanup['ports_released'] and cleanup['lease_continuously_held']
+    assert cleanup['model_exit']==0 and cleanup['owned'][str(pid['pid'])]['start_ticks']==pid['start_ticks']
+    result = read(d/'result.json')
+    assert result['status']=='PASS' and result['default_unchanged'] and result['seconds']<300
+    for key, value in result['counts'].items():
+        if key != 'controls':
+            assert value == plan['limits'][key]
+    samples = lines(d/'available.jsonl')
+    assert all(a['threshold']==GATES[n]+512*2**20 for a in samples)
+    assert len(samples)>=4 and all(a['available']>=a['threshold'] for a in samples[-4:])
+    assert samples[-1]['ns']<120*10**9
+    assert all(b['ns']-a['ns']>=10**9 for a,b in zip(samples,samples[1:]))
+    facts = dict(role=r,profile=n,pid=pid['pid'],seconds=round(result['seconds'],3),
+        files={f:sha(d/f) for f in BASE+(APP if app else LIVE)},
+        threshold=samples[0]['threshold'],available=[a['available'] for a in samples],
+        sample_offsets_us=[(a['ns']-samples[0]['ns'])//1000 for a in samples],
+        memory=cfg['startup_memory'],quota=read(d/'quota.json'),counts=result['counts'])
+    if app:
+        assert read(d/'observed-args.json') == read(d/'expected-args.json')
+        old = read(PAIR/'business-first'/r/n/'process-arguments.json')
+        new = read(d/'observed-args.json')
+        index = new.index('--live-worker-sha256')+1
+        assert [i for i,(a,b) in enumerate(zip(old,new,strict=True)) if a!=b] == [index]
+        fresh = read(d/'fresh.json')
+        for key, field in zip(REQUESTS, ('schema','tool_call','tool_result','embedding','media')):
+            response = read(d/(key+'-output.json'))
+            assert response['status']==200
+            assert response['reply'] == (fresh[field]['response'] if key=='media' else fresh[field])
+        assert fresh['media']['request']==read(d/'media-input.json')
+        assert sha(ROOT/business.DOCUMENT) == plan['sources'][business.DOCUMENT]
+        facts.update(https=5,schema=42,tool_digest=sha(ROOT/business.DOCUMENT),embedding=32,
+                     media=['red','blue'],previous_arguments_sha256=sha(PAIR/'business-first'/r/n/'process-arguments.json'))
+    else:
+        obs = read(d/'observation.json')
+        proof = read(d/'interruption.json')
+        sdk = proof['sdk']
+        assert sdk['replay']==['response.failed'] and sdk['other']==404
+        assert sdk['error']['code']=='server_error' and sdk['error']['type']=='background_execution_interrupted'
+        src, dest, info = prior.fixture(d,flight.legacy_input(plan))
+        target = d/'terminal-object.json' if n=='primary' else dest
+        assert sha(src)==proof['original_sha256'] and sha(target)==proof['terminal_sha256']
+        before, after = read(src)['record'],read(target)['record']
+        assert before['id']==after['id']==sdk['id'] and before['owner']==after['owner']
+        assert before['data']['events']==after['data']['events'][:-1]
+        assert before['data']['response']['output']==after['data']['response']['output']
+        assert after['data']['events'][-1]['type']=='response.failed'
+        assert proof['from_revision']==before['revision']==5 and proof['to_revision']==after['revision']==6
+        facts.update(**pick(obs,'media_created session_closed conversation returned_chat recordings_enabled'),
+                     other=sdk['other'],terminal=sdk['replay'],cause=sdk['error']['type'],
+                     error_code=sdk['error']['code'],original_sha256=sha(src),terminal_sha256=sha(target))
+    return facts
+
+
+def group(i, app):
+    out = PHASE/('trial-'+str(i))
+    planfile = out/('business.json' if app else 'plan.json')
+    case = read(planfile)
+    assert case['protected'] == protected()
+    assert case['driver'] == sha(PHASE/'live.py')
+    flight_record = read(out/'flight.json')
+    assert flight_record['plan']==sha(planfile)
+    if app:
+        assert case['business']==flight_record['business']==sha(PHASE/'business.py')
+    assert (case if app else flight_record)['flight']==sha(PHASE/'flight.py')
+    rows = [row_at(out,r,n,app,case) for r,n in ORDER]
+    return dict(lease=audit_lease(out/'lease',[row['pid'] for row in rows]),rows=rows,
+                plan_sha256=sha(planfile),flight_sha256=sha(out/'flight.json'),commit=case['git'])
+
+
+def main():
+    assert __debug__ and sha(business.CAP)==business.CAP_SHA
+    sources = read(SRC/'source.json')['roles']
+    summary = dict(format='q4t-native-business-review-v1',images=EXPECTED,
+        capacity_sha256=sha(business.CAP),sources=sources,retained=list(RETAINED),
+        live=group(1,False),application=group(2,True),deployment_authorized=False)
+    out = OUT/'review.json'
+    payload = (json.dumps(summary,indent=2)+'\n').encode()
+    if out.exists():
+        assert out.read_bytes()==payload
+    else:
+        out.write_bytes(payload)
+    print('Review',sha(out),'four Live and four application profiles')
+
+
+if __name__=='__main__':
+    main()

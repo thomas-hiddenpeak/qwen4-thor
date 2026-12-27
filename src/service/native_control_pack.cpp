@@ -1,4 +1,5 @@
 // Operator pins are independent of any model build.
+#include "native_business_pack.h"
 #include "native_capacity_pack.h"
 #include "native_image_pack.h"
 #include "native_registration.h"
@@ -32,7 +33,12 @@ int main(int argc, char** argv) {
   const ImageKit kit{"q4t-control-pack", "bin", kImages, Manifest()};
   if (argc > 1 && std::string_view(argv[1]) == "prepare-capacity")
     return RunCapacityTool(argc, argv, kit);
+  if (argc > 1 && std::string_view(argv[1]) == "stage-pair")
+    return RunServiceTool(argc, argv, kit);
   const int status = RunImageTool(argc, argv, kit);
-  if (status == 2) PrintCapacityUsage(kit);
+  if (status == 2) {
+    PrintCapacityUsage(kit);
+    PrintServiceUsage(kit);
+  }
   return status;
 }

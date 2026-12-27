@@ -15,20 +15,18 @@
 #include <sstream>
 #include <stdexcept>
 
+#include "native_business_pack.h"
 #include "native_package_format.h"
 #include "native_registration.h"
 
 namespace q4t::service::native::registration {
-namespace {
-using Path = std::filesystem::path;
+namespace evidence {
 constexpr auto kLease = "incomplete capacity lease";
 constexpr auto kMemory = "capacity admission differs";
 constexpr auto kBusiness = "incomplete capacity business";
 constexpr auto kSettings = "capacity settings differ";
 constexpr auto kOutput = "expected a new private capacity file";
 constexpr uint64_t kMiB = 1024 * 1024;
-constexpr std::array kRoles{"primary", "fallback"};
-constexpr std::array kProfiles{"primary", "light"};
 
 uint64_t Scalar(const Json& n) {
   uint64_t number = 0;
@@ -55,7 +53,6 @@ void Completed(const Json& lease) {
 // A different, successfully completed lease cannot cover these requests.
 // Reconcile the raw execution results and the ordered GPU owners before
 // discarding their local process identifiers.
-using Processes = std::array<uint64_t, 4>;
 Processes Executions(const Json& runs, const Json& rows) {
   Check(w::HasKeys(runs, {"primary", "fallback"}), kBusiness);
   Processes processes{};
@@ -572,7 +569,7 @@ std::string Prepare(const ImageKit& kit,
   Publish(output, bytes);
   return Digest(bytes);
 }
-}  // namespace
+}  // namespace evidence
 
 void PrintCapacityUsage(const ImageKit& kit) {
   std::fprintf(
@@ -593,7 +590,7 @@ int RunCapacityTool(int argc, char** argv, const ImageKit& kit) {
     Check(geteuid() != 0, "run as the service owner");
     std::array<const char*, 12> args;
     std::copy_n(argv + 2, args.size(), args.begin());
-    const auto hash = Prepare(kit, args);
+    const auto hash = evidence::Prepare(kit, args);
     std::printf(
         "{\"capacity_evidence_sha256\":\"%s\",\"model_actions\":false,"
         "\"business_qualified\":false,\"deployment_authorized\":false}\n",

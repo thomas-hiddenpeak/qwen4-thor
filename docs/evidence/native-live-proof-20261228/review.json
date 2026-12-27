@@ -1,0 +1,1050 @@
+{
+  "format": "q4t-native-business-review-v1",
+  "images": {
+    "control_manifest_sha256": "4e7f5b118256c86201d8c30e205a6d14cd535a8fa460671c4f1340e1a45a99f2",
+    "deployment_authorized": false,
+    "fallback": {
+      "engine_sha256": "5f22dfff17ab80ee1be73f19554ed0686e36da74f12466195cb1480423d5b4b7",
+      "images_sha256": "9dbbee852b311430e56b73bbf8d9127840250f4726ad059c10fa461c98561862"
+    },
+    "format": "q4t-managed-image-pair-v1",
+    "live_worker_files": {
+      "q4t-live-sip": "0200069bb990090da6b2ff5aa7be480fbbffb421e0685406fd43398cb0fe11e4",
+      "q4t-live-webrtc": "e438ea92763a42105130f76ad692c87b06275c5f4ecf6d9514d0ddf85be84087",
+      "q4t-sip-media": "a620d244f5943c647fff9b552d29a695c60311520f3d6e2ae310c1b39f06df83"
+    },
+    "model_actions": false,
+    "primary": {
+      "engine_sha256": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+      "images_sha256": "348b9c0deb8ba92a9f46c39f782baa322390d05ed250315dfa216db2c5891e98"
+    }
+  },
+  "capacity_sha256": "6e57027362e16651bc32914a0656c6c28478a5cf4bae28bb5e2053e03b76b3a0",
+  "sources": {
+    "primary": {
+      "base": "c0e67f2dca592ad802d5e3a72c0172e8f3b9db6f",
+      "parent": "c9077343d07fe46a7b0defa6d4e09c9adda58c48",
+      "source": "f09a55ad7a1d81d142dda46dd93e27476b859235",
+      "tree_sha256": "4bcb7b53d2721f66b5a63b5120c4f9e78f0ccb7a7051fd16b2bc6b9cd0da2813",
+      "files": 6273,
+      "bundle_sha256": "bccd0495994e7339c1cc0dac2265cb96b03bceefd7a5bb61250f414fef60f8a1",
+      "incremental_sha256": "6d4b0077c7cddbdfecf944fc5f52647a48e5e50a63e794a1750f7a5afe21a0e4",
+      "options": {
+        "LEGACY_SERVICE": "OFF",
+        "LEGACY_SHELL": "OFF",
+        "NATIVE_TLS": "ON",
+        "XGRAMMAR": "ON"
+      }
+    },
+    "fallback": {
+      "base": "c0e67f2dca592ad802d5e3a72c0172e8f3b9db6f",
+      "parent": "5572ebfa5399cc6ae753967d34418de07154098c",
+      "source": "b006a0f3ab6fbf23bfe7869326010b514825a141",
+      "tree_sha256": "4c7463598160bbba046347b8933ec72651dc61f05faef1fae5a109fac4ffe8dd",
+      "files": 6273,
+      "bundle_sha256": "85f00d994189e5698d45e218c4282ad300ca0f846b0148fef6d2d4fff60784f2",
+      "incremental_sha256": "f76d5ebda0af5c652f748306c5f680b8c4d67b9eec1a0a3362332d98ebd5067e",
+      "options": {
+        "LEGACY_SERVICE": "OFF",
+        "LEGACY_SHELL": "OFF",
+        "NATIVE_TLS": "ON",
+        "XGRAMMAR": "ON"
+      }
+    }
+  },
+  "retained": [
+    "asr",
+    "asr_auxiliary",
+    "chat_audio",
+    "conversation",
+    "prompt",
+    "prompt_voice",
+    "realtime",
+    "realtime_duplex",
+    "realtime_mcp",
+    "realtime_speech",
+    "realtime_tracing",
+    "semantic_vad",
+    "separator",
+    "speaker",
+    "tts",
+    "voice"
+  ],
+  "live": {
+    "lease": {
+      "status": "COMPLETED",
+      "child_returncode": 0,
+      "compute_backend": "nvml",
+      "lease_inherited_by_child": true,
+      "performance_acceptance": false,
+      "nvml_session": {
+        "status": "OK",
+        "queries": 162,
+        "completed_queries": 162,
+        "worker_reaped": true,
+        "worker_returncode": 0
+      },
+      "released": true,
+      "seconds": 163.05,
+      "sha256": {
+        "exit.json": "a5113bba814468090758f3db07715551d369afc79832a0b02e8ebfa7a0bc1301",
+        "events.jsonl": "7395143ddbba6ac6fa4174751f452f7052ebb51fceea80e8608464ea2a063331",
+        "nvml-queries.jsonl": "0c5a6a3db21df877ac1ae01a94bdf4d1728da346f2c9fb5c172aa211cd373b4c"
+      }
+    },
+    "rows": [
+      {
+        "role": "primary",
+        "profile": "primary",
+        "pid": 2658855,
+        "seconds": 38.177,
+        "files": {
+          "plan.json": "8100c99387fae9095acc90c2a0842056724020d19dc115f75c5a6263d7da31d6",
+          "model-identity.json": "43bb0386d897c9ba67528b12abd3f6d8a934f4f1e59fdc23caafdb81aa7565c0",
+          "cleanup.json": "cf01d12111304d047e0c628b966f7cc10f082f447bb1701b3531285a2d3f32b0",
+          "result.json": "6a24043f01f2766c52e18fcb40f54ee0ee01556d58966c10f75bb74db05e69b8",
+          "quota.json": "02f45f69c5f54187c2f62e4230e0031298c32d84449a9f315e485908298ee65c",
+          "configuration.wire": "67ead4b6e3e957ff8a279b8504824c68994b384bd7d79c7585d4f1833d80468f",
+          "capabilities.json": "512937a45db149709553823c2a8ab04d4afe50cade1483f4853f5f382bb0530f",
+          "available.jsonl": "beff9769261061ddc3f63808c076ec5fb0631bddece09e2e09734ae2a3f99af5",
+          "final-drained.json": "3b2fd582c05518abc3a4af83794fe47911b3865f11133fb1668b9ac50e9d74d1",
+          "observation.json": "0c7be52fa6edcc2f799c168959cc25494eeb1c14d0f42dc2e734835bf3ba244d",
+          "interruption.json": "1c51699accd642ccaed18b040c964a9b8c04ac37ca76f02e69544f36295e5810",
+          "core-after.wire": "657cfffc171ae66de4a5701027fdb32d66a1612a25f898b0d581901df615caa4"
+        },
+        "threshold": 121319879596,
+        "available": [
+          123176259584,
+          123195596800,
+          123208040448,
+          123217911808
+        ],
+        "sample_offsets_us": [
+          0,
+          1000163,
+          2000379,
+          3000585
+        ],
+        "memory": {
+          "enabled": true,
+          "headroom_mib": {
+            "requested": 2048,
+            "effective": 2048,
+            "source": "cli",
+            "resolution": "zero_disables"
+          },
+          "source": "linux_global_mem_available",
+          "estimate": "allocation_budget_peak",
+          "failure_policy": "stop_startup",
+          "snapshot_is_reservation": false,
+          "hard_limit": false,
+          "checks": {
+            "before_metadata": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 123120537600
+            },
+            "before_allocations": {
+              "state": "admitted",
+              "estimate_bytes": 118635525036,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 120783008684,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 122699329536
+            },
+            "before_ready": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 33580621824
+            }
+          }
+        },
+        "quota": {
+          "event": "server_destroyed",
+          "enabled": true,
+          "limit_bytes": 118728574156,
+          "charged_bytes": 0,
+          "live_bytes": 0,
+          "pending_bytes": 0,
+          "unknown_bytes": 0,
+          "peak_bytes": 86612308096,
+          "entries": 0,
+          "poisoned": false,
+          "byte_rejections": 0,
+          "entry_rejections": 0,
+          "stream_rejections": 0,
+          "contract_failures": 0,
+          "backend_failures": 0,
+          "scope": "process_requested_cuda_bytes",
+          "physical_ram_limit": false
+        },
+        "counts": {
+          "starts": 1,
+          "ingress_starts": 1,
+          "sdk_posts": 1,
+          "chats": 1,
+          "controls": 72
+        },
+        "media_created": 201,
+        "session_closed": true,
+        "conversation": "created",
+        "returned_chat": "42",
+        "recordings_enabled": true,
+        "other": 404,
+        "terminal": [
+          "response.failed"
+        ],
+        "cause": "background_execution_interrupted",
+        "error_code": "server_error",
+        "original_sha256": "f8566bf5cf59b336d85b3763fbaf84a55e267313cf00ac0a3d9379d46ddd0c17",
+        "terminal_sha256": "f14651c10a2e2b5aafb063b200d4a045bf107d635ffe410ccf35a2700983fca6"
+      },
+      {
+        "role": "fallback",
+        "profile": "primary",
+        "pid": 2659769,
+        "seconds": 38.546,
+        "files": {
+          "plan.json": "ab9a852ada31f5d088c23e2df5ad3cd564e1eda9df5f181ad46c31f364d075c9",
+          "model-identity.json": "c427fd266203e372d628f8ce0d242988439d774d63ef8ebe92dc525162feb39b",
+          "cleanup.json": "c0b672ff01e963df840a9d10d5a77c84311e63cf016398d767d51f5d605e5a87",
+          "result.json": "d9c6e2793c0dad6cc1e63faf713ed000255070df2f3dfe2f9a6fc360bf0dc324",
+          "quota.json": "02f45f69c5f54187c2f62e4230e0031298c32d84449a9f315e485908298ee65c",
+          "configuration.wire": "100dcde01523268782668ecaa8497ca39a19e5c7bf3647b1bb46017012abce7b",
+          "capabilities.json": "06ee650f78afe8c3be12f6818fe1d0a6b92940ca4057279ca10ebfd6eb4f325c",
+          "available.jsonl": "e89b3d390656be8781d5931ebd2b265453f754be4486b56f358e93f96446b87a",
+          "final-drained.json": "0d4f0f682dffd57b83bb84040e8d66af342e37e46c5703152836cd8ec51a8208",
+          "observation.json": "6a1b69de424f200aea0f44f8ce87f876dba94ed4614d0b05eef762f47daa9ad4",
+          "interruption.json": "426425ff5e9f7ec4bebbcc594c581ff4c2ce3cee0a4ce36f6afce443c9fce090",
+          "core-after.wire": "b9b9835c53645959799f1fa79cfc0aff568b3431eddc41bb37c2e812fe11888e"
+        },
+        "threshold": 121319879596,
+        "available": [
+          123249393664,
+          123252883456,
+          123253702656,
+          123255799808
+        ],
+        "sample_offsets_us": [
+          0,
+          1000194,
+          2000377,
+          3000486
+        ],
+        "memory": {
+          "enabled": true,
+          "headroom_mib": {
+            "requested": 2048,
+            "effective": 2048,
+            "source": "cli",
+            "resolution": "zero_disables"
+          },
+          "source": "linux_global_mem_available",
+          "estimate": "allocation_budget_peak",
+          "failure_policy": "stop_startup",
+          "snapshot_is_reservation": false,
+          "hard_limit": false,
+          "checks": {
+            "before_metadata": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 123167371264
+            },
+            "before_allocations": {
+              "state": "admitted",
+              "estimate_bytes": 118635525036,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 120783008684,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 122716311552
+            },
+            "before_ready": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 33588645888
+            }
+          }
+        },
+        "quota": {
+          "event": "server_destroyed",
+          "enabled": true,
+          "limit_bytes": 118728574156,
+          "charged_bytes": 0,
+          "live_bytes": 0,
+          "pending_bytes": 0,
+          "unknown_bytes": 0,
+          "peak_bytes": 86612308096,
+          "entries": 0,
+          "poisoned": false,
+          "byte_rejections": 0,
+          "entry_rejections": 0,
+          "stream_rejections": 0,
+          "contract_failures": 0,
+          "backend_failures": 0,
+          "scope": "process_requested_cuda_bytes",
+          "physical_ram_limit": false
+        },
+        "counts": {
+          "starts": 1,
+          "ingress_starts": 1,
+          "sdk_posts": 1,
+          "chats": 1,
+          "controls": 74
+        },
+        "media_created": 201,
+        "session_closed": true,
+        "conversation": "created",
+        "returned_chat": "42",
+        "recordings_enabled": true,
+        "other": 404,
+        "terminal": [
+          "response.failed"
+        ],
+        "cause": "background_execution_interrupted",
+        "error_code": "server_error",
+        "original_sha256": "f8566bf5cf59b336d85b3763fbaf84a55e267313cf00ac0a3d9379d46ddd0c17",
+        "terminal_sha256": "a8aed44dd857411e926e4f6ef1465ce1da6dc19376ceec61e2c47d05a66d7fbd"
+      },
+      {
+        "role": "primary",
+        "profile": "light",
+        "pid": 2660809,
+        "seconds": 34.885,
+        "files": {
+          "plan.json": "0eae1b164c71b59ab2b2f0768a642626e2d9b9cd0bd9e14d4e9243881bde09a5",
+          "model-identity.json": "77ab5c67031bf3976c7aea3d0558a917535b4dcb17f8c6f0caf428513949c8d8",
+          "cleanup.json": "08563573bfc9662cc0114aced898eb2b40ea78b7426036d4402b0712b08e260f",
+          "result.json": "67e67ec2800859d46810131a480594f3488f3ebc41826a98ac01be7e88d6d200",
+          "quota.json": "31b7d91d1c9673393f7eb7bbf2664a3ed81414932d43e72339fd1f829961f3f4",
+          "configuration.wire": "f963ff690a63cd6eaaa7dd0de6ef2e8b1bc4e3bbc6cd76b6cbd6817be11511e4",
+          "capabilities.json": "090e55ba6d8c25e38ec5cc17977d5940a2fcb3ffca7b2fec342588ab76fb46e1",
+          "available.jsonl": "85c2331f18b786e9d4590d7ca8a508288e41567d05d4e9ec4c1b27bff6a7f015",
+          "final-drained.json": "a7c6536396d5635480f01c4daa49cebdee61a7372b07a0f9e5373aad921866b7",
+          "observation.json": "29e39cfa2258c2c53ce85b33f575ecf07a9db7c35c004ac4b978b3f1b9de1456",
+          "interruption.json": "b84005c425b6ac3e6d5219de2d2e75894106326447cedd9775ed2280fd298b49",
+          "core-after.wire": "b6152af9ec5de9a440e2141af81a377673d9680a8fa8ef2d04fa87b2ac6a2a3d"
+        },
+        "threshold": 114770886964,
+        "available": [
+          123142770688,
+          123145355264,
+          123148713984,
+          123151634432
+        ],
+        "sample_offsets_us": [
+          0,
+          1000165,
+          2000336,
+          3000442
+        ],
+        "memory": {
+          "enabled": true,
+          "headroom_mib": {
+            "requested": 2048,
+            "effective": 2048,
+            "source": "cli",
+            "resolution": "zero_disables"
+          },
+          "source": "linux_global_mem_available",
+          "estimate": "allocation_budget_peak",
+          "failure_policy": "stop_startup",
+          "snapshot_is_reservation": false,
+          "hard_limit": false,
+          "checks": {
+            "before_metadata": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 123042689024
+            },
+            "before_allocations": {
+              "state": "admitted",
+              "estimate_bytes": 112086532404,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 114234016052,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 122621218816
+            },
+            "before_ready": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 39854981120
+            }
+          }
+        },
+        "quota": {
+          "event": "server_destroyed",
+          "enabled": true,
+          "limit_bytes": 118728574156,
+          "charged_bytes": 0,
+          "live_bytes": 0,
+          "pending_bytes": 0,
+          "unknown_bytes": 0,
+          "peak_bytes": 80059950976,
+          "entries": 0,
+          "poisoned": false,
+          "byte_rejections": 0,
+          "entry_rejections": 0,
+          "stream_rejections": 0,
+          "contract_failures": 0,
+          "backend_failures": 0,
+          "scope": "process_requested_cuda_bytes",
+          "physical_ram_limit": false
+        },
+        "counts": {
+          "starts": 1,
+          "ingress_starts": 1,
+          "sdk_posts": 1,
+          "chats": 1,
+          "controls": 71
+        },
+        "media_created": 201,
+        "session_closed": true,
+        "conversation": "recovered",
+        "returned_chat": "42",
+        "recordings_enabled": true,
+        "other": 404,
+        "terminal": [
+          "response.failed"
+        ],
+        "cause": "background_execution_interrupted",
+        "error_code": "server_error",
+        "original_sha256": "f8566bf5cf59b336d85b3763fbaf84a55e267313cf00ac0a3d9379d46ddd0c17",
+        "terminal_sha256": "8edb645999b55ef5eeb4b530d13a8653dae7a5dc700ecafda88b0267c913c511"
+      },
+      {
+        "role": "fallback",
+        "profile": "light",
+        "pid": 2661747,
+        "seconds": 34.076,
+        "files": {
+          "plan.json": "a2185ba01b063df2bdd24d5674e764ccb4f2e7cd2340999a30ede8f873389441",
+          "model-identity.json": "3996e4766971744a793defbc7bad8880f875facdd2b56fcf6c6cbea6d04c60a0",
+          "cleanup.json": "8a7a4df2f248795735f1c93dab74e540aa068c0ef93d625e854cacc980a95105",
+          "result.json": "1a8090d03c9a91762612668fe27edbe6d501b63a29e0b3b712b75faca71880d7",
+          "quota.json": "31b7d91d1c9673393f7eb7bbf2664a3ed81414932d43e72339fd1f829961f3f4",
+          "configuration.wire": "467f62acdd46bf7164ff27924a54a30728c6c788d9b5b2783cdbc32b69341a56",
+          "capabilities.json": "c740565738109beb88eb846dee5b9d56889650a7558c5285d9ffa1ce926aa435",
+          "available.jsonl": "1992c32b89baa7fba13f7bb2f14b9cfdc56dfe53bdb566a98a5d01c3facffc0c",
+          "final-drained.json": "3d09ac161877b3fdd41819207bcc5a4d946a0a7b74765a62502cfb29cdee185b",
+          "observation.json": "f397b2d04a4a81bb02048bc8802a6be4485d868727d92dc497a0df1eb5c34504",
+          "interruption.json": "e07213289608095feb725cf3daab0202aa62d75458704a9b92507a9b6b7eebb7",
+          "core-after.wire": "d7b662d24e52ac03e454f844d38ca4ea36ccf753364412355f9486f019dee8d4"
+        },
+        "threshold": 114770886964,
+        "available": [
+          122280505344,
+          122297044992,
+          122307788800,
+          122315825152
+        ],
+        "sample_offsets_us": [
+          0,
+          1000208,
+          2000466,
+          3000710
+        ],
+        "memory": {
+          "enabled": true,
+          "headroom_mib": {
+            "requested": 2048,
+            "effective": 2048,
+            "source": "cli",
+            "resolution": "zero_disables"
+          },
+          "source": "linux_global_mem_available",
+          "estimate": "allocation_budget_peak",
+          "failure_policy": "stop_startup",
+          "snapshot_is_reservation": false,
+          "hard_limit": false,
+          "checks": {
+            "before_metadata": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 122312396800
+            },
+            "before_allocations": {
+              "state": "admitted",
+              "estimate_bytes": 112086532404,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 114234016052,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 121928245248
+            },
+            "before_ready": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 39151689728
+            }
+          }
+        },
+        "quota": {
+          "event": "server_destroyed",
+          "enabled": true,
+          "limit_bytes": 118728574156,
+          "charged_bytes": 0,
+          "live_bytes": 0,
+          "pending_bytes": 0,
+          "unknown_bytes": 0,
+          "peak_bytes": 80059950976,
+          "entries": 0,
+          "poisoned": false,
+          "byte_rejections": 0,
+          "entry_rejections": 0,
+          "stream_rejections": 0,
+          "contract_failures": 0,
+          "backend_failures": 0,
+          "scope": "process_requested_cuda_bytes",
+          "physical_ram_limit": false
+        },
+        "counts": {
+          "starts": 1,
+          "ingress_starts": 1,
+          "sdk_posts": 1,
+          "chats": 1,
+          "controls": 71
+        },
+        "media_created": 201,
+        "session_closed": true,
+        "conversation": "recovered",
+        "returned_chat": "42",
+        "recordings_enabled": true,
+        "other": 404,
+        "terminal": [
+          "response.failed"
+        ],
+        "cause": "background_execution_interrupted",
+        "error_code": "server_error",
+        "original_sha256": "f8566bf5cf59b336d85b3763fbaf84a55e267313cf00ac0a3d9379d46ddd0c17",
+        "terminal_sha256": "429e6851492b9bde0d38874db466a8240b741159846b267fe92c73f25bdd3ee7"
+      }
+    ],
+    "plan_sha256": "fc9fcdab225c9d92dffa47a1dec36f0a99a16c844148754a84390b6eb5089370",
+    "flight_sha256": "3d793f225d4de9f83dc8f53d980cd0e05fd0f36ece56face5534e17612ce8668",
+    "commit": "1d853c2b1641f1edacd6236aa9c0e43adc81d6ae"
+  },
+  "application": {
+    "lease": {
+      "status": "COMPLETED",
+      "child_returncode": 0,
+      "compute_backend": "nvml",
+      "lease_inherited_by_child": true,
+      "performance_acceptance": false,
+      "nvml_session": {
+        "status": "OK",
+        "queries": 190,
+        "completed_queries": 190,
+        "worker_reaped": true,
+        "worker_returncode": 0
+      },
+      "released": true,
+      "seconds": 191.653,
+      "sha256": {
+        "exit.json": "c747aab188052e23841785be999e933a64a93dbe13513e6ea8d1a3736d25aebd",
+        "events.jsonl": "246e95c4c17c83181d62357d7b5d9bb1b2bd65e49108ff346f0747ca7342d4a4",
+        "nvml-queries.jsonl": "ef0b3cff46ce890dfa012369cadc4a12401fc5c31cd45acc2dbdabfa55833215"
+      }
+    },
+    "rows": [
+      {
+        "role": "primary",
+        "profile": "primary",
+        "pid": 2664140,
+        "seconds": 45.67,
+        "files": {
+          "plan.json": "10645aa78b5f14ecc7a364932f5344a8599c25d3e1cca5afcf67663da6813620",
+          "model-identity.json": "637a1849230c5d344376d776c82e153902e86a40c466328faea2eaea924fcff6",
+          "cleanup.json": "dcc4e5ca4da4248ae971c830ab08c8556b2c1474588a87f518dbf4db8aab8cdc",
+          "result.json": "157be1d1bfb1e78eb80f76613ffed881598d1ca86548fa3ef7b342229636f29c",
+          "quota.json": "aa3c8b67480925d60a472f439de28be73b97ac654c6bb95ecf38a65a4e49b0f0",
+          "configuration.wire": "80e43d30966020e4f482f100f44b3c743f737995f3134b97d34868d7607aa37e",
+          "capabilities.json": "512937a45db149709553823c2a8ab04d4afe50cade1483f4853f5f382bb0530f",
+          "available.jsonl": "f56599948cb101cf4cad64502f382cb9413644ccfd08170ecbaf47a0bc6ca3dd",
+          "final-drained.json": "1667819366f9f7fd29363302d852533e3e72fa6bc226979d4aa7ae25cd9fce08",
+          "observed-args.json": "e3c7248ceade66fad18ec2d9d7dc7ceacb245ff6894eb688bdc29ef35c3f2717",
+          "fresh.json": "4f11caa8262f9b7f32a19f77187ffa35b40dc50f211e43dd7539d76618a28302",
+          "schema-input.json": "0d7018592efcb8e7c41ff511b0c9a5fb77aa1388d51bc9b5f0689347d2a60628",
+          "schema-output.json": "21f0064e492d0b537e6971ccee0db4e45c372b337a6b3a75656fa35df0f17334",
+          "call-input.json": "f777d2d6e9b89efcb6df0ebde6c7c8f01c99bdb26a2acd806906b1cb5494126d",
+          "call-output.json": "6a78f5dd06ff148f4b13e52ff57e6b57848f901af7525f5426c86ba3586cc4ba",
+          "result-input.json": "372b4165d62e342fba4e5ed534dd71e03bbe7b97e575ebb8d695bef2b3f80a4e",
+          "result-output.json": "6cdcc3ce4d15f41ac8bfe76ea45d8fe99ec0222cccb1ae690604b009e7e3c495",
+          "embedding-input.json": "17228f265b9e75a8a61df1ebd4fe05588af76f14e4e9886d25e8973799d43323",
+          "embedding-output.json": "8f2dd6daa05db2381c75dc5933132d49ca4910e76729e08e767075afcbee5be0",
+          "media-input.json": "d895319bbd8b5259bffb9194bb8b93aedec6376d5ea2f0dc7b78971e278aab00",
+          "media-output.json": "9921b6c2e23be858ca07f38b3b2f1edc740ab2f778ec0cd9c185bc1722e5a660"
+        },
+        "threshold": 121319879596,
+        "available": [
+          123167854592,
+          123181236224,
+          123189403648,
+          123202633728
+        ],
+        "sample_offsets_us": [
+          0,
+          1000172,
+          2000340,
+          3000478
+        ],
+        "memory": {
+          "enabled": true,
+          "headroom_mib": {
+            "requested": 2048,
+            "effective": 2048,
+            "source": "cli",
+            "resolution": "zero_disables"
+          },
+          "source": "linux_global_mem_available",
+          "estimate": "allocation_budget_peak",
+          "failure_policy": "stop_startup",
+          "snapshot_is_reservation": false,
+          "hard_limit": false,
+          "checks": {
+            "before_metadata": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 123105972224
+            },
+            "before_allocations": {
+              "state": "admitted",
+              "estimate_bytes": 118635525036,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 120783008684,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 122697166848
+            },
+            "before_ready": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 33779630080
+            }
+          }
+        },
+        "quota": {
+          "event": "server_destroyed",
+          "enabled": true,
+          "limit_bytes": 118728574156,
+          "charged_bytes": 0,
+          "live_bytes": 0,
+          "pending_bytes": 0,
+          "unknown_bytes": 0,
+          "peak_bytes": 87517803840,
+          "entries": 0,
+          "poisoned": false,
+          "byte_rejections": 0,
+          "entry_rejections": 0,
+          "stream_rejections": 0,
+          "contract_failures": 0,
+          "backend_failures": 0,
+          "scope": "process_requested_cuda_bytes",
+          "physical_ram_limit": false
+        },
+        "counts": {
+          "starts": 1,
+          "ingress_starts": 1,
+          "chats": 3,
+          "embeddings": 1,
+          "videos": 1,
+          "controls": 32
+        },
+        "https": 5,
+        "schema": 42,
+        "tool_digest": "2265eb26d4cbfd2a5fe87b86afdeae5276555299cafad0c6f60bae240f82dbdb",
+        "embedding": 32,
+        "media": [
+          "red",
+          "blue"
+        ],
+        "previous_arguments_sha256": "765d2d44b93895675e7c67ca755568fa3c0cf4f77724bc8e34c4b3c6c0481e0d"
+      },
+      {
+        "role": "fallback",
+        "profile": "primary",
+        "pid": 2665432,
+        "seconds": 45.338,
+        "files": {
+          "plan.json": "97a961c6ce40ef05d17206b30190520bc81045a8fae8e1c7cd3d49076336cab7",
+          "model-identity.json": "486142daed4637882bfd39acf38dcb4fc0bca8d27fdb964f35a40bb61052c619",
+          "cleanup.json": "1cf8fc96be02a4a8363c29b4593cc05c6138aa1e0155ea0fd0c9afb15ad5fc26",
+          "result.json": "10c4e62fc5da2fecf37bcb62e2c6396580cf9500bc9fa8f5582485944103dbec",
+          "quota.json": "aa3c8b67480925d60a472f439de28be73b97ac654c6bb95ecf38a65a4e49b0f0",
+          "configuration.wire": "f4cb349758d52c6c52e1db7ac1b6a9b6f35efcbc6b853d073877b260f20ffc56",
+          "capabilities.json": "06ee650f78afe8c3be12f6818fe1d0a6b92940ca4057279ca10ebfd6eb4f325c",
+          "available.jsonl": "6e93fa2f7f6e66b497482370162dbf16f0fe10945aa9a009bbb8c7959f827588",
+          "final-drained.json": "7f8683b1edb90d7da464b6a6539f18536fcee1d35b5d93e72f83dd99354ce153",
+          "observed-args.json": "e3c7248ceade66fad18ec2d9d7dc7ceacb245ff6894eb688bdc29ef35c3f2717",
+          "fresh.json": "16f5d9c1049630a2bf3badcd5fe8ac61bcaf895810cce7917d80c36a69634ace",
+          "schema-input.json": "0d7018592efcb8e7c41ff511b0c9a5fb77aa1388d51bc9b5f0689347d2a60628",
+          "schema-output.json": "3c6e6e4c8f17d8a9d2f43200febe022d732174f94829773c31c97f7c0abea2ce",
+          "call-input.json": "f777d2d6e9b89efcb6df0ebde6c7c8f01c99bdb26a2acd806906b1cb5494126d",
+          "call-output.json": "40100f555a21f5345e3e4f1aeb479f91e381f96ab03c3befb0baafb73947f337",
+          "result-input.json": "89541e018c2a9b1bfb9b9fb7bf1a4c21a9d271c108d18502d5617922e25202ed",
+          "result-output.json": "2afec56611dc34e5beec7bf040da8e382d9ba7b52f98bdf8c761adab149e6eb9",
+          "embedding-input.json": "17228f265b9e75a8a61df1ebd4fe05588af76f14e4e9886d25e8973799d43323",
+          "embedding-output.json": "8f2dd6daa05db2381c75dc5933132d49ca4910e76729e08e767075afcbee5be0",
+          "media-input.json": "d895319bbd8b5259bffb9194bb8b93aedec6376d5ea2f0dc7b78971e278aab00",
+          "media-output.json": "56f898ee38733b838ab274d484a08f0ca51c0c39022fd69394505926c1096a63"
+        },
+        "threshold": 121319879596,
+        "available": [
+          123118735360,
+          123126726656,
+          123141480448,
+          123153129472
+        ],
+        "sample_offsets_us": [
+          0,
+          1000196,
+          2000382,
+          3000622
+        ],
+        "memory": {
+          "enabled": true,
+          "headroom_mib": {
+            "requested": 2048,
+            "effective": 2048,
+            "source": "cli",
+            "resolution": "zero_disables"
+          },
+          "source": "linux_global_mem_available",
+          "estimate": "allocation_budget_peak",
+          "failure_policy": "stop_startup",
+          "snapshot_is_reservation": false,
+          "hard_limit": false,
+          "checks": {
+            "before_metadata": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 123057336320
+            },
+            "before_allocations": {
+              "state": "admitted",
+              "estimate_bytes": 118635525036,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 120783008684,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 122630832128
+            },
+            "before_ready": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 33658720256
+            }
+          }
+        },
+        "quota": {
+          "event": "server_destroyed",
+          "enabled": true,
+          "limit_bytes": 118728574156,
+          "charged_bytes": 0,
+          "live_bytes": 0,
+          "pending_bytes": 0,
+          "unknown_bytes": 0,
+          "peak_bytes": 87517803840,
+          "entries": 0,
+          "poisoned": false,
+          "byte_rejections": 0,
+          "entry_rejections": 0,
+          "stream_rejections": 0,
+          "contract_failures": 0,
+          "backend_failures": 0,
+          "scope": "process_requested_cuda_bytes",
+          "physical_ram_limit": false
+        },
+        "counts": {
+          "starts": 1,
+          "ingress_starts": 1,
+          "chats": 3,
+          "embeddings": 1,
+          "videos": 1,
+          "controls": 32
+        },
+        "https": 5,
+        "schema": 42,
+        "tool_digest": "2265eb26d4cbfd2a5fe87b86afdeae5276555299cafad0c6f60bae240f82dbdb",
+        "embedding": 32,
+        "media": [
+          "red",
+          "blue"
+        ],
+        "previous_arguments_sha256": "765d2d44b93895675e7c67ca755568fa3c0cf4f77724bc8e34c4b3c6c0481e0d"
+      },
+      {
+        "role": "primary",
+        "profile": "light",
+        "pid": 2666875,
+        "seconds": 41.453,
+        "files": {
+          "plan.json": "0e4102968d8d4ca464fa92ad15628b439a5584a5a149f0a18c81a41da1687eac",
+          "model-identity.json": "27c03a3a9a05d2c52fa3b2bce6dc7c2d80b562c67b8114edb567dae3252e7706",
+          "cleanup.json": "2562314fdc5faa13bd812639c2d40848d80d5880cc4d6ff9e5080efaba69676b",
+          "result.json": "9b1ac8767b313e97c200db548c7e155ded77f06649c68424838b46bacd3e39e0",
+          "quota.json": "113daef5ed8722749f91be332b5552d504f42ee64b766e0e2e965b5759011415",
+          "configuration.wire": "1fa9f2c0b02d19888c7a43f6b1cd1fd87dfda4456fa43b4493cdc87f529c059c",
+          "capabilities.json": "090e55ba6d8c25e38ec5cc17977d5940a2fcb3ffca7b2fec342588ab76fb46e1",
+          "available.jsonl": "b83a74c49955e239eff203498be3b8ebe0237b9915be28a8b2f966d0fe950a0d",
+          "final-drained.json": "81cef448075e1b043fc183fd453c54d9653a2a8a4eedc8a3b38ac44a54f89e49",
+          "observed-args.json": "41d509583d10b3bfd51e4597edecf7f3b722afc144659faab7c03369b26c9461",
+          "fresh.json": "fe9cca0c1e40f7797caf32ac268e389c036f1703ebddd8a2dd9cb634336fcf20",
+          "schema-input.json": "0d7018592efcb8e7c41ff511b0c9a5fb77aa1388d51bc9b5f0689347d2a60628",
+          "schema-output.json": "ace4d3ca68e8b0f56e67d5f4dc05e4189f5077ae59e338bce024c3cde37f46fd",
+          "call-input.json": "f777d2d6e9b89efcb6df0ebde6c7c8f01c99bdb26a2acd806906b1cb5494126d",
+          "call-output.json": "830af22e85be4f1a6ad4467acd8fbc858f41c53eef4ec9bce06bc42c8b3b64f8",
+          "result-input.json": "58b119c344768b0467c6a03df538ca49e43202d2a5b69cd1593f18ea38658112",
+          "result-output.json": "c6d43ead879cf0299e2aa091d4b46f92961aa03e479581addd8138854fcbdbdb",
+          "embedding-input.json": "17228f265b9e75a8a61df1ebd4fe05588af76f14e4e9886d25e8973799d43323",
+          "embedding-output.json": "8f2dd6daa05db2381c75dc5933132d49ca4910e76729e08e767075afcbee5be0",
+          "media-input.json": "d895319bbd8b5259bffb9194bb8b93aedec6376d5ea2f0dc7b78971e278aab00",
+          "media-output.json": "0efd7ddd7eb583380c68701506f9f8716872b5b3e002f63b7f2866caf7be99d1"
+        },
+        "threshold": 114770886964,
+        "available": [
+          123120148480,
+          123103498240,
+          123066425344,
+          123040550912
+        ],
+        "sample_offsets_us": [
+          0,
+          1000247,
+          2000560,
+          3000872
+        ],
+        "memory": {
+          "enabled": true,
+          "headroom_mib": {
+            "requested": 2048,
+            "effective": 2048,
+            "source": "cli",
+            "resolution": "zero_disables"
+          },
+          "source": "linux_global_mem_available",
+          "estimate": "allocation_budget_peak",
+          "failure_policy": "stop_startup",
+          "snapshot_is_reservation": false,
+          "hard_limit": false,
+          "checks": {
+            "before_metadata": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 122937737216
+            },
+            "before_allocations": {
+              "state": "admitted",
+              "estimate_bytes": 112086532404,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 114234016052,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 122610499584
+            },
+            "before_ready": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 37918416896
+            }
+          }
+        },
+        "quota": {
+          "event": "server_destroyed",
+          "enabled": true,
+          "limit_bytes": 118728574156,
+          "charged_bytes": 0,
+          "live_bytes": 0,
+          "pending_bytes": 0,
+          "unknown_bytes": 0,
+          "peak_bytes": 81355769664,
+          "entries": 0,
+          "poisoned": false,
+          "byte_rejections": 0,
+          "entry_rejections": 0,
+          "stream_rejections": 0,
+          "contract_failures": 0,
+          "backend_failures": 0,
+          "scope": "process_requested_cuda_bytes",
+          "physical_ram_limit": false
+        },
+        "counts": {
+          "starts": 1,
+          "ingress_starts": 1,
+          "chats": 3,
+          "embeddings": 1,
+          "videos": 1,
+          "controls": 28
+        },
+        "https": 5,
+        "schema": 42,
+        "tool_digest": "2265eb26d4cbfd2a5fe87b86afdeae5276555299cafad0c6f60bae240f82dbdb",
+        "embedding": 32,
+        "media": [
+          "red",
+          "blue"
+        ],
+        "previous_arguments_sha256": "327f4119feb0335bd688697dc7790907a1d8a7a4e5388ab66ac992e5e7f3837f"
+      },
+      {
+        "role": "fallback",
+        "profile": "light",
+        "pid": 2668479,
+        "seconds": 41.445,
+        "files": {
+          "plan.json": "4a78239fd919d9ccbe8349978501b215f82ff10ebffd869320b49ed218731cd0",
+          "model-identity.json": "69df98241eb7b4dacd3f20cdfb9d8d5c248360db1baab2850f00b368708dd9f2",
+          "cleanup.json": "aad761025cf4fbbeeb2415635679bc137423ec3eb906886ffffc853ffb40a1fe",
+          "result.json": "2c609f2c4d53854a6e634743e48bbe179395ffe961a4dda7f8f900c7f046d843",
+          "quota.json": "113daef5ed8722749f91be332b5552d504f42ee64b766e0e2e965b5759011415",
+          "configuration.wire": "808cfd689a8cfc8b9f85a2b31d347600ba0e5b23f6f5eca95851cc5e011e9f67",
+          "capabilities.json": "c740565738109beb88eb846dee5b9d56889650a7558c5285d9ffa1ce926aa435",
+          "available.jsonl": "270caf878826ef89ea8bb9eb13294caabdd42ce40efe5af70bf5916dc5796d00",
+          "final-drained.json": "188f7ea97ada5c74ae99745bcd72c2f6265cc22392e8f1fd427ed8e84fa5f04b",
+          "observed-args.json": "41d509583d10b3bfd51e4597edecf7f3b722afc144659faab7c03369b26c9461",
+          "fresh.json": "a93d9177d10c04e9b1dc91046686e1d93912edde7d8c0c60a9ecbd64937d2f95",
+          "schema-input.json": "0d7018592efcb8e7c41ff511b0c9a5fb77aa1388d51bc9b5f0689347d2a60628",
+          "schema-output.json": "8291897ac0be6fc91be5eeb1183b6d775b10edd4dc877d90f5d5bc03f8d18253",
+          "call-input.json": "f777d2d6e9b89efcb6df0ebde6c7c8f01c99bdb26a2acd806906b1cb5494126d",
+          "call-output.json": "f7e709530737d286db2b0fb081c7364e4e9a9905fac8c2996a070bd710ace264",
+          "result-input.json": "fd69059d77b5d2feb0489632ca0811a992fc7d92cb7e20d3fa635b2610ad4a53",
+          "result-output.json": "c5bea33e895c5aa5676b68debaea389dedfefc6d728661254fae75d063f296fd",
+          "embedding-input.json": "17228f265b9e75a8a61df1ebd4fe05588af76f14e4e9886d25e8973799d43323",
+          "embedding-output.json": "8f2dd6daa05db2381c75dc5933132d49ca4910e76729e08e767075afcbee5be0",
+          "media-input.json": "d895319bbd8b5259bffb9194bb8b93aedec6376d5ea2f0dc7b78971e278aab00",
+          "media-output.json": "5c141e6165f167e29185b7415949670962714eabc2e1eee00660e058b72a1df8"
+        },
+        "threshold": 114770886964,
+        "available": [
+          121806405632,
+          121822453760,
+          121847234560,
+          121876750336
+        ],
+        "sample_offsets_us": [
+          0,
+          1000237,
+          2000518,
+          3000814
+        ],
+        "memory": {
+          "enabled": true,
+          "headroom_mib": {
+            "requested": 2048,
+            "effective": 2048,
+            "source": "cli",
+            "resolution": "zero_disables"
+          },
+          "source": "linux_global_mem_available",
+          "estimate": "allocation_budget_peak",
+          "failure_policy": "stop_startup",
+          "snapshot_is_reservation": false,
+          "hard_limit": false,
+          "checks": {
+            "before_metadata": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 121914118144
+            },
+            "before_allocations": {
+              "state": "admitted",
+              "estimate_bytes": 112086532404,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 114234016052,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 121534816256
+            },
+            "before_ready": {
+              "state": "admitted",
+              "estimate_bytes": null,
+              "headroom_bytes": 2147483648,
+              "required_bytes": 2147483648,
+              "observed_total_bytes": 131920637952,
+              "observed_available_bytes": 39361495040
+            }
+          }
+        },
+        "quota": {
+          "event": "server_destroyed",
+          "enabled": true,
+          "limit_bytes": 118728574156,
+          "charged_bytes": 0,
+          "live_bytes": 0,
+          "pending_bytes": 0,
+          "unknown_bytes": 0,
+          "peak_bytes": 81355769664,
+          "entries": 0,
+          "poisoned": false,
+          "byte_rejections": 0,
+          "entry_rejections": 0,
+          "stream_rejections": 0,
+          "contract_failures": 0,
+          "backend_failures": 0,
+          "scope": "process_requested_cuda_bytes",
+          "physical_ram_limit": false
+        },
+        "counts": {
+          "starts": 1,
+          "ingress_starts": 1,
+          "chats": 3,
+          "embeddings": 1,
+          "videos": 1,
+          "controls": 28
+        },
+        "https": 5,
+        "schema": 42,
+        "tool_digest": "2265eb26d4cbfd2a5fe87b86afdeae5276555299cafad0c6f60bae240f82dbdb",
+        "embedding": 32,
+        "media": [
+          "red",
+          "blue"
+        ],
+        "previous_arguments_sha256": "327f4119feb0335bd688697dc7790907a1d8a7a4e5388ab66ac992e5e7f3837f"
+      }
+    ],
+    "plan_sha256": "d7b156a3212319ef3c6299c67d898cb64db13b2405e120e8b546e207d8bb80b5",
+    "flight_sha256": "939f250353fbc6e61cab7846bbd257db43ead3a8b66e2aa2f34f11c795778652",
+    "commit": "1d853c2b1641f1edacd6236aa9c0e43adc81d6ae"
+  },
+  "deployment_authorized": false
+}
