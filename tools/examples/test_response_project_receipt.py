@@ -1207,6 +1207,21 @@ class ResponsesRecoveryTests(unittest.TestCase):
     def resume(self):
         return self.job().resume(capabilities=self.caps)
 
+    def test_unexpected_user_never_authorizes_a_read_or_recreates_the_call(self):
+        self.api.call['user'] = 'unrelated'
+        with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, 'user'):
+            self.job().start(capabilities=self.caps)
+        self.read.assert_not_called()
+        for name in ('claim', 'result', 'final', 'call-id'):
+            self.assertFalse((self.root / name).exists())
+        del self.api.call['user']
+        proof = self.resume()
+        self.assertEqual(proof['publication_revision'], 792)
+        self.assertEqual(self.resume(), proof)
+        self.read.assert_called_once()
+        self.assertEqual([r[0] for r in self.api.requests], ['call-create', 'call-lookup', 'answer-create'])
+        self.assertEqual(self.api.requests[0][1], self.api.requests[1][1])
+
     def test_proof_only_never_repairs_a_stream_or_retrieves_by_id(self):
         job = self.job()
         self.api.cut = 4
@@ -2149,15 +2164,18 @@ class ResponsesRecoveryTests(unittest.TestCase):
             job.start(capabilities=self.caps)
         saved = {p.name: p.read_bytes() for p in self.root.iterdir()}
         original = deepcopy(self.api.answer)
-        for key, value in (("user", "another-user"), ("safety_identifier", "other"),
+        for key, value in (("user", "another-user"), ("safety_identifier", "other"), ("personality", "friendly"),
                            ("top_p", 0.7), ("service_tier", "priority"), ("truncation", "auto"),
                            ("prompt_cache_key", "another-cache"), ("prompt_cache_retention", "24h")):
             with self.subTest(key=key):
                 self.api.answer = dict(original, **{key: value})
-                # Deterministic generation conflicts stop in the reader before
-                # the project ledger compares the remaining terminal fields.
-                reason = (f"native default: {key}$" if key in ("top_p", "service_tier", "truncation")
-                          else "terminal details")
+                # Reject conflicting echoes before comparing the terminal ledger.
+                if key in ("user", "safety_identifier", "personality"):
+                    reason = f"Response differs from original field: {key}$"
+                elif key in ("top_p", "service_tier", "truncation"):
+                    reason = f"native default: {key}$"
+                else:
+                    reason = "terminal details"
                 with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, reason):
                     job.resume(capabilities=self.caps)
                 self.assertEqual(saved, {p.name: p.read_bytes() for p in self.root.iterdir()})
@@ -2165,7 +2183,7 @@ class ResponsesRecoveryTests(unittest.TestCase):
         proof = job.resume(capabilities=self.caps)
         self.assertEqual(proof["publication_revision"], 792)
         self.assertEqual(job.resume(capabilities=None), proof)
-        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create"] + ["answer-get"] * 8)
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create"] + ["answer-get"] * 9)
         self.read.assert_called_once()
 
     def test_answer_settings_bind_terminal_only_fields_and_do_not_store_identifiers(self):
