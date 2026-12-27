@@ -268,6 +268,33 @@ Options ParseOptions(const Args& args) {
       break;
     }
     if (!arg.starts_with('-') || arg == "-") break;
+    if (arg.starts_with("--")) {
+      if (cmd == "grep" && arg == "--word-regexp")
+        opts.flags += "w";
+      else if (cmd == "grep" && arg == "--ignore-case")
+        opts.flags += "i";
+      else if (cmd == "grep" && arg == "--fixed-strings")
+        opts.flags += "F";
+      else if (cmd == "grep" && arg == "--line-number")
+        opts.flags += "n";
+      else if (cmd == "grep" && arg == "--invert-match")
+        opts.flags += "v";
+      else if (cmd == "grep" && arg == "--count")
+        opts.flags += "c";
+      else if (cmd == "grep" && arg == "--extended-regexp")
+        opts.flags += "E";
+      else if (cmd == "sed" && arg == "--in-place")
+        opts.flags += "i";
+      else if (cmd == "sort" && arg == "--reverse")
+        opts.flags += "r";
+      else if (cmd == "sort" && arg == "--numeric-sort")
+        opts.flags += "n";
+      else if (cmd == "sort" && arg == "--unique")
+        opts.flags += "u";
+      else
+        throw Failure{"unrecognized option '" + std::string(arg) + "'"};
+      continue;
+    }
     arg.remove_prefix(1);
     if ((cmd == "head" || cmd == "tail") &&
         std::isdigit(static_cast<unsigned char>(arg.front()))) {
@@ -277,7 +304,19 @@ Options ParseOptions(const Args& args) {
     while (!arg.empty()) {
       char c = arg.front();
       arg.remove_prefix(1);
+      View valid = cmd == "cat"    ? "nbE"
+                   : cmd == "grep" ? "iEvFqnlwchoxe"
+                   : cmd == "uniq" ? "cdiu"
+                   : cmd == "sort" ? "nrfukt"
+                   : cmd == "tr"   ? "cds"
+                   : cmd == "wc"   ? "mclw"
+                   : cmd == "cut"  ? "dfbcs"
+                   : cmd == "sed"  ? "nreEi"
+                                   : "cn";
+      if (!valid.contains(c))
+        throw Failure{std::string("invalid option -- '") + c + "'"};
       opts.flags += c;
+      if (cmd == "sed" && c == 'i' && arg.starts_with('.')) arg = {};
       if (cmd == "sort" && (c == 'k' || c == 't')) {
         if (arg.empty()) {
           Usage(++i < args.size());
@@ -342,6 +381,8 @@ Output Filter(Action& action, State& state, const Args& args, View input) {
                     opt.files.size() == 2 ? opt.files[1] : "");
     return result;
   }
+  if (cmd == "sed" && has('i') && opt.files.empty())
+    throw Failure{"-i requires at least one file argument"};
   if (opt.files.empty()) opt.files.emplace_back("-");
   if (cmd == "grep") result.code = 1;
   for (auto& file : opt.files) {
@@ -435,9 +476,20 @@ Output Filter(Action& action, State& state, const Args& args, View input) {
         if (has('E')) put("$");
         if (x.data() + x.size() != bytes.data() + bytes.size()) put("\n");
       }
-    } else if (cmd == "sed")
-      Sed(action, out, lines, opt.pattern, opt.flags, bytes.ends_with('\n'));
-    else if (cmd == "grep") {
+    } else if (cmd == "sed") {
+      std::string edited;
+      Sed(action, has('i') ? edited : out, lines, opt.pattern, opt.flags,
+          bytes.ends_with('\n'));
+      if (has('i')) {
+        if (file == "-")
+          throw Failure{"-i requires at least one file argument"};
+        try {
+          action.fs.Write(Resolve(state.cwd, file), edited, false);
+        } catch (const Failure&) {
+          throw Failure{file + ": No such file or directory"};
+        }
+      }
+    } else if (cmd == "grep") {
       std::string pattern = opt.pattern;
       if (has('F')) {
         pattern.clear();
@@ -446,6 +498,7 @@ Output Filter(Action& action, State& state, const Args& args, View input) {
           pattern += c;
         }
       }
+      if (has('w')) pattern = "\\<(" + pattern + ")\\>";
       if (has('x')) pattern = "^(" + pattern + ")$";
       Pattern re(pattern, has('i'), true);
       size_t matches = 0;

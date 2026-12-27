@@ -40,10 +40,17 @@ scenarios ten initially differed. Another 25 combinations caught seven more
 differences, including read position in a loop, local variables and exit after
 partial output. The fixes were rerun with the complete bounded set.
 
-The final set has 83 matching full results across all 23 offline commands,
-shell constructs, file changes, timeouts and resource reads. One additional
-check requires the help heading to identify q4t in place of just-bash. Another
-21 inputs verify rejection and cancellation. This sample does not establish
+Review found that early exit could skip a redirect or escape command
+substitution, that some options were ignored and that stderr could consume
+the final stdout budget. Regression cases exercise both streaming and final
+output, including in-place edits, word matching and UTF-8 at the limit.
+The revised set has 109 matching full results across all 23 offline commands,
+shell constructs, file changes, timeouts and resource reads. Three differences
+are checked explicitly. The help heading identifies q4t. When a redirected
+function prints and exits, the reference exposes the text on stdout and leaves
+an empty file. In both modes the candidate keeps the text in the requested file
+and stdout empty. Another 21 inputs verify rejection and cancellation.
+This sample does not establish
 equivalence for all builtin commands, option combinations, regular expressions
 or resource accounting. In particular, the current candidate has a smaller
 builtins list and uses libc regular expressions. These gaps keep the default
@@ -53,13 +60,14 @@ worker to compensate for a missing command.
 Packaging initially rejected a group-writable staging parent. A fresh export
 under an owner-only directory passed with the same guard. The first GPU run
 [stopped on a lease conflict](interrupted.json) with the concurrently scheduled
-CPU host test. No GPU context was reported for that test. The [isolated rerun](business.json)
-on the same engine used one model start and completed 19 shell-related HTTP
-exchanges and Chat. Direct execution, programmatic dispatch, retrieval and
+CPU host test. No GPU context was reported for that test. The [isolated rerun](first-business.json)
+on the same engine and the [revised candidate](business.json) each used one
+model start and completed 19 shell-related HTTP exchanges and Chat.
+Direct execution, programmatic dispatch, retrieval and
 resume, forged result denial, tenant isolation, cancellation and exactly one
 write were checked. A test-only gateway token authenticated loopback requests.
 The native gateway, client SDKs, provider services, performance and upgrade
-were outside this L2 check. Both runs exited and released their leases.
+were outside this L2 check. All three runs exited and released their leases.
 
 ## Reproduction
 

@@ -211,6 +211,35 @@ def cases():
     }.items():
         yield name, request(script)
 
+    for streaming in [False, True]:
+        tag = "stream" if streaming else "final"
+        for key, script in {
+            "redirect_exit": "{ printf new; exit 0; } >report",
+            "sub_exit": 'v=$(printf x;exit 0);echo "$v"',
+            "sub_status": "printf hi; v=$(printf xx;exit 3);echo $?:$v",
+            "printf_exit": "printf a;printf b;exit 2",
+            "sed_inline": "sed -i 's/a/b/' input.txt",
+            "sed_inline_read": "printf x >in;sed -i s/x/ab/ in;cat in",
+            "sed_ro": 'sed -i "s/A/Z/" /mnt/skills/foo/SKILL.md',
+            "grep_substring": 'printf "ab\\na\\na1 a\\n" | grep -w a',
+            "grep_unknown": "grep --bogus hello input.txt",
+            "bad_option": "cat -z input.txt",
+        }.items():
+            yield tag + "/" + key, request(script, stream=streaming)
+        for key, script in {
+            "mixed": "printf E >&2;printf O",
+            "mixed_utf8": "printf 界 >&2;printf 上",
+            "mixed_timeout": "printf E >&2;printf O;sleep 0.2",
+        }.items():
+            yield (
+                tag + "/" + key,
+                request(script, stream=streaming, per_command=1, timeout_ms=70),
+            )
+        yield (
+            tag + "/private_redirect",
+            request("f() { printf X; exit 2; };f >file;echo no", stream=streaming),
+        )
+
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -280,6 +309,15 @@ if __name__ == "__main__":
                     a["result"] == {"files": []} and a["frames"][-1]["stdout"] == "next"
                 )
             continue
+        if name.endswith("/private_redirect"):
+            # The old engine exposes redirected output when a function exits.
+            # Require the intended file content and no stdout in either mode.
+            assert a["rc"] == b["rc"] == 0 and a["frames"][-1]["stdout"] == "X"
+            assert b["frames"] == [
+                dict(stdout="", stderr="", outcome=dict(type="exit", exit_code=2))
+            ]
+            assert b["result"] == dict(files=[dict(path="/mnt/data/file", data="WA==")])
+            continue
         if name == "help":
             assert a["frames"][0]["stdout"] == "just-bash shell builtins\n"
             assert b["frames"][0]["stdout"] == "q4t shell builtins\n"
@@ -297,11 +335,17 @@ if __name__ == "__main__":
                 asset=digest(asset),
                 candidate=digest(new),
                 same=same,
-                changed=["help"],
+                changed=["help", "final/private_redirect", "stream/private_redirect"],
                 rejected=denied,
             ),
             indent=2,
         )
         + "\n"
     )
-    print("PASS", len(same), "equal, help identity,", len(denied), "rejections")
+    print(
+        "PASS",
+        len(same),
+        "equal, help identity and two private redirects,",
+        len(denied),
+        "rejections",
+    )

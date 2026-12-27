@@ -93,8 +93,16 @@ assert (
     }
     <= passed[1]
 )
-assert case["changed"] == ["help"]
-assert len(case["same"]) == len(set(case["same"])) == 83
+assert case["changed"] == ["help", "final/private_redirect", "stream/private_redirect"]
+assert len(case["same"]) == len(set(case["same"])) == 109
+for mode in ("stream", "final"):
+    assert {
+        mode + "/" + item
+        for item in (
+            "redirect_exit sub_exit sub_status printf_exit sed_inline sed_inline_read "
+            "sed_ro grep_substring grep_unknown bad_option mixed mixed_utf8 mixed_timeout"
+        ).split()
+    } <= set(case["same"])
 assert set(host["first_pass_differences"]) <= set(case["same"] + case["changed"])
 assert {
     "timed",
@@ -129,8 +137,10 @@ interrupted = read("interrupted.json")
 initial = check_lease(interrupted, "ENV_ABORT")
 assert interrupted["conflict"] == "q4t_host_tests" and not interrupted["gpu_context"]
 assert "workflow" not in initial
+prior = check_lease(read("first-business.json"), "COMPLETED")
+assert prior["engine"] == initial["engine"]
 result = check_lease(read("business.json"), "COMPLETED")
-assert result["engine"] == initial["engine"] == case["candidate"]
+assert result["engine"] == case["candidate"] != prior["engine"]
 flow = result["workflow"]
 assert flow["exact_nonce"] and flow["frames"] > 0 and flow["stored_replayed"]
 assert flow["cancelled"] == "cancelled" and flow["cancelled_prefix"] > 0

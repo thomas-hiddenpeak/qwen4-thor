@@ -462,7 +462,14 @@ class Interpreter {
   }
   std::string Substitution(View script, size_t depth) {
     State local = state_;
-    auto output = Interpreter(action_, local).Script(script, false, depth + 1);
+    Output output;
+    try {
+      output = Interpreter(action_, local).Script(script, false, depth + 1);
+    } catch (Terminate& stop) {
+      output = std::move(stop.previous);
+      output.code = stop.code;
+    }
+    substitution_status_ = output.code;
     Append(sub_errors_, output.err);
     while (output.out.ends_with('\n')) output.out.pop_back();
     return std::move(output.out);
@@ -599,6 +606,7 @@ class Interpreter {
   Output Evaluate(const Node& node, View input, bool publish, size_t depth);
   Action& action_;
   State& state_;
+  int substitution_status_ = 0;
   std::string sub_errors_;
   // Definitions point into this command's immutable parsed tree.
   std::map<std::string, const Node*> functions_;
@@ -622,6 +630,7 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
   Target out{1, {}}, err{2, {}};
   std::string stdin_bytes;
   sub_errors_.clear();
+  substitution_status_ = 0;
   size_t used = 0;
   Variables assignments;
   for (size_t i = 0; i < tokens.size(); ++i) {
@@ -681,13 +690,26 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
     }
   }
   Output part;
+  bool exiting = false;
+  // Unwind through the current redirections before propagating exit to the
+  // surrounding list. This keeps redirected data private even on early exit.
+  auto nested = [&](const Node& node) {
+    try {
+      return Evaluate(node, input, false, depth + 1);
+    } catch (Terminate& stop) {
+      exiting = true;
+      stop.previous.code = stop.code;
+      return std::move(stop.previous);
+    }
+  };
   if (wrapped) {
     size_t previous = consumed_;
     consumed_ = 0;
-    part = Evaluate(*wrapped, input, false, depth + 1);
+    part = nested(*wrapped);
     consumed_ = previous;
   } else if (args.empty() || args[0] == "export" || args[0] == "unset" ||
              args[0] == "local") {
+    if (args.empty()) part.code = substitution_status_;
     for (size_t i = 1; i < args.size(); ++i) {
       auto pos = args[i].find('=');
       auto name = args[i].substr(0, pos);
@@ -753,7 +775,7 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
     });
 
     parameters_.assign(args.begin() + 1, args.end());
-    part = Evaluate(*it->second, input, false, depth + 1);
+    part = nested(*it->second);
     for (auto& [name, old] : saved) {
       if (old)
         state_.vars[name] = std::move(*old);
@@ -771,6 +793,7 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
   };
   send(out, part.out);
   send(err, part.err);
+  if (exiting) throw Terminate{part.code, std::move(result)};
   return result;
 }
 
@@ -827,8 +850,12 @@ Output Interpreter::Evaluate(const Node& node, View input, bool publish,
       try {
         part = Evaluate(chain, input, publish, depth + 1);
       } catch (Terminate& exit) {
-        result.Merge(exit.previous);
-        exit.previous = std::move(result);
+        if (publish)
+          action_.Observe(exit.previous);
+        else {
+          result.Merge(exit.previous);
+          exit.previous = std::move(result);
+        }
         throw;
       }
       result.Merge(part);
@@ -837,7 +864,15 @@ Output Interpreter::Evaluate(const Node& node, View input, bool publish,
   } else if (node.kind == Kind::kAndOr) {
     for (size_t i = 0; i < children.size(); ++i) {
       if (i && (node.words[i - 1] == "&&") != (result.code == 0)) continue;
-      emit(child(children[i]));
+      try {
+        emit(child(children[i]));
+      } catch (Terminate& stop) {
+        if (!publish) {
+          result.Merge(stop.previous);
+          stop.previous = std::move(result);
+        }
+        throw;
+      }
     }
   } else if (node.kind == Kind::kPipe) {
     bool negate = !node.words.empty() && node.words.front() == "!";

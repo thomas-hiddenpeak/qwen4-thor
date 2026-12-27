@@ -86,32 +86,52 @@ std::string Action::Resource(View url, View auth) {
 }
 // Count Unicode scalars across both streams in the same order as the parent.
 // Do not expose substitutions, redirected output or intermediate pipeline data.
-void Action::Observe(const Output& part) {
+namespace {
+Output Limit(Action& action, const Output& part) {
   auto take = [&](const std::string& text) {
     auto normal = NormalizeUtf8(text);
     size_t n = 0;
-    while (n < normal.size() && allowance) {
-      Require(left > 0);
-      --allowance;
-      --left;
+    while (n < normal.size() && action.allowance) {
+      Require(action.left > 0);
+      --action.allowance;
+      --action.left;
       ++n;
       while (n < normal.size() && (normal[n] & 0xc0) == 0x80) ++n;
     }
     normal.resize(n);
     return normal;
   };
-  Output row{take(part.out), take(part.err)};
+  // Non-streaming output and remaining stream tails consume stdout first.
+  return {take(part.out), take(part.err)};
+}
+}  // namespace
+void Action::Observe(const Output& part) {
+  if (!stream || frames >= 384) {
+    pending.Merge(part);
+    return;
+  }
+  // Only ASCII prefixes are final before the command completes. After the
+  // first non-ASCII byte hold back that channel, preserving its byte order.
+  auto prefix = [](const std::string& text, std::string& delayed) {
+    size_t count = 0;
+    if (delayed.empty())
+      while (count < text.size() &&
+             static_cast<unsigned char>(text[count]) < 128)
+        ++count;
+    Append(delayed, View(text).substr(count));
+    return text.substr(0, count);
+  };
+  auto row = Limit(
+      *this, {prefix(part.out, pending.out), prefix(part.err, pending.err)});
   if (row.out.empty() && row.err.empty()) return;
   sent.Merge(row);
-  if (!stream) return;
-  if (frames < 384) {
-    Emit(index, row);
-    ++frames;
-  } else
-    pending.Merge(row);
+  Emit(index, row);
+  ++frames;
 }
 void Action::Finish(int code, bool timeout) {
-  if (!pending.out.empty() || !pending.err.empty()) Emit(index, pending);
+  auto tail = Limit(*this, pending);
+  sent.Merge(tail);
+  if (stream && (!tail.out.empty() || !tail.err.empty())) Emit(index, tail);
   Json outcome =
       timeout ? Object({{"type", String("timeout")}})
               : Object({{"type", String("exit")}, {"exit_code", Number(code)}});
