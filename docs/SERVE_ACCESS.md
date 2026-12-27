@@ -435,8 +435,9 @@ cmake --build "$build_dir" --target q4t_strict_engine_links
 ```
 
 组件导出要求目录尚不存在。中断留下的 `.partial` 目录按现场保留，重试时使用新路径。
-最后一条命令覆盖引擎和全部通话程序的直接链接。当前版本在此拒绝 OpenSSL 和
-GStreamer，见[实机检查](evidence/native-engine-kit-20261227/README.md)。
+最后一条命令覆盖引擎和全部通话程序的直接链接，同时拒绝通话程序导入动态加载器。
+[当前检查](evidence/native-sip-audio-20261227/README.md)拒绝信令的 OpenSSL、
+WebRTC 的 GStreamer 和 SIP 媒体加载系统 Opus 所需的加载器。
 仍需清除静态和动态依赖、补齐两侧业务与恢复资格并完成综合发行。保留原登记。
 
 #### 原生修复登记和设备部署

@@ -1,246 +1,302 @@
 #include "sip_media_audio.h"
 
-#include <gst/app/gstappsink.h>
-#include <gst/app/gstappsrc.h>
-#include <sys/eventfd.h>
+#include <algorithm>
+#include <array>
+#include <cmath>
 
-#include <string>
+#include "q4t/server/realtime_audio_export.h"
+#include "q4t/server/realtime_pcm.h"
 
 namespace q4t::service {
 namespace {
-GstFlowReturn Wake(GstAppSink*, gpointer user) {
-  eventfd_write(GPOINTER_TO_INT(user), 1);
-  return GST_FLOW_OK;
+using namespace std::chrono_literals;
+constexpr size_t kMaxBytes = 131072;
+int16_t Linear(float f) {
+  return std::clamp(std::lround(f * 32768.), -32768L, 32767L);
 }
-// An idle telephone-event source has no natural EOS. The voice payloader's
-// serialized EOS follows all queued audio, including the resampler tail.
-GstPadProbeReturn VoiceEos(GstPad*, GstPadProbeInfo* info, gpointer output) {
-  if (GST_EVENT_TYPE(GST_PAD_PROBE_INFO_EVENT(info)) != GST_EVENT_EOS)
-    return GST_PAD_PROBE_OK;
-  gst_pad_push_event(GST_PAD(output), gst_event_new_eos());
-  return GST_PAD_PROBE_DROP;
+void Append(SipPacket& pcm, int16_t sample) {
+  pcm.push_back(uint16_t(sample) & 255);
+  pcm.push_back(uint16_t(sample) >> 8);
 }
 }  // namespace
-SipMediaAudio::~SipMediaAudio() {
-  if (pipe_) {
-    // A live RTP session has three source branches. Release streaming waits
-    // before joining its RTCP thread during transition to NULL.
-    gst_element_send_event(pipe_, gst_event_new_flush_start());
-    gst_element_set_state(pipe_, GST_STATE_NULL);
+
+bool SipMediaAudio::Prepare(const LiveRtpCodec& codec,
+                            const SipDtmfFormat& dtmf, bool transmit,
+                            std::span<const LiveRtpCodec> formats) {
+  codec_ = codec;
+  dtmf_ = dtmf;
+  transmit_ = transmit;
+  split_ = dtmf.payload >= 0 && dtmf.rate != codec.rate;
+  receive_codecs_.assign(formats.begin(), formats.end());
+  if (receive_codecs_.empty()) receive_codecs_.push_back(codec);
+  for (const auto& fmt : receive_codecs_) {
+    if (fmt.rate == 48000) return opus_.Open(transmit && codec.rate == 48000);
   }
-  for (auto*& e : sources_) gst_clear_object(&e);
-  for (auto*& e : sinks_) gst_clear_object(&e);
-  gst_clear_object(&tones_);
-  gst_clear_object(&bus_);
-  gst_clear_object(&pipe_);
+  return true;
 }
-GstCaps* SipMediaAudio::PayloadMap(GstElement*, guint pt, gpointer self) {
-  for (const auto& c : static_cast<SipMediaAudio*>(self)->receive_codecs_) {
-    if (pt != static_cast<guint>(c.payload)) continue;
-    return gst_caps_new_simple("application/x-rtp", "media", G_TYPE_STRING,
-                               "audio", "payload", G_TYPE_INT, c.payload,
-                               "encoding-name", G_TYPE_STRING, c.name,
-                               "clock-rate", G_TYPE_INT, c.rate, nullptr);
+
+bool SipMediaAudio::Start() {
+  const auto now = SipClock::now();
+  report_ = now + 1s;
+  return rtp_.Start(codec_.rate, dtmf_.rate, now);
+}
+
+bool SipMediaAudio::Tone(unsigned number, bool start) {
+  if (!transmit_ || !dtmf_.Allows(number)) return false;
+  if (!start) {
+    if (events_.empty() || events_.back().number != number) return false;
+    events_.back().ends = 3;
+    return true;
   }
-  return nullptr;
+  if (events_.size() >= 2) return false;
+  const auto now = SipClock::now();
+  events_.push_back({rtp_.Stamp(true, now), uint8_t(number), now, now});
+  return true;
 }
-bool SipMediaAudio::Prepare(const LiveRtpCodec& c, const SipDtmfFormat& dtmf,
-                            bool transmit, int wake_fd,
-                            std::span<const LiveRtpCodec> receive_codecs) {
-  const auto rate = std::to_string(c.rate), payload = std::to_string(c.payload);
-  const std::string rtp =
-      "application/x-rtp,media=audio,encoding-name=" + std::string(c.name) +
-      ",payload=(int)" + payload + ",clock-rate=(int)" + rate;
-  const std::string raw =
-      "audio/x-raw,format=S16LE,layout=interleaved,channels=1,rate=24000";
-  const std::string sink =
-      "appsink sync=false async=false wait-on-eos=false max-buffers=16 "
-      "emit-signals=true name=";
-  const std::string source =
-      "appsrc is-live=true format=time do-timestamp=true max-bytes=131072 "
-      "name=";
-  const bool events = dtmf.payload >= 0;
-  const bool split = events && dtmf.rate != c.rate;
-  std::string output = " ! session.send_rtp_sink ";
-  std::string rtp_output = "session.send_rtp_src ! ";
-  std::string rtcp_output = "session.send_rtcp_src ! ";
-  std::string rtcp_input = " ! session.recv_rtcp_sink";
-  if (events) {
-    const std::string generator =
-        transmit ? "rtpdtmfsrc name=tones pt=" + std::to_string(dtmf.payload) +
-                       " clock-rate=" + std::to_string(dtmf.rate) +
-                       " packet-redundancy=3 ! "
-                 : "";
-    if (split) {
-      // Different RTP clocks require separate sender SSRCs and sender reports.
-      output +=
-          "rtpsession name=keys rtcp-min-interval=1000000000 " +
-          (transmit ? generator + "keys.send_rtp_sink " : "") + source +
-          "event_in "
-          "caps=application/x-rtp,media=audio,encoding-name=TELEPHONE-EVENT,"
-          "payload=(int)" +
-          std::to_string(dtmf.payload) + ",clock-rate=(int)" +
-          std::to_string(dtmf.rate) +
-          " ! keys.recv_rtp_sink keys.recv_rtp_src ! fakesink sync=false "
-          "async=false ";
-      if (transmit)
-        rtp_output =
-            "keys.send_rtp_src ! tones_mux.sink_1 session.send_rtp_src ! "
-            "tones_mux.sink_0 funnel name=tones_mux ! ";
-      rtcp_output =
-          "keys.send_rtcp_src ! reports.sink_1 session.send_rtcp_src ! "
-          "reports.sink_0 funnel name=reports ! ";
-      rtcp_input =
-          " ! tee name=feedback feedback. ! session.recv_rtcp_sink "
-          "feedback. ! keys.recv_rtcp_sink";
-    } else if (transmit) {
-      // Preserve simultaneous speech and keys in one RTP sequence space.
-      output =
-          " ! tones_mux.sink_0 rtpmux name=tones_mux ! session.send_rtp_sink " +
-          generator + "tones_mux.sink_1 ";
+
+SipPacket SipMediaAudio::Event(SipTime now) {
+  // End reports have fresh sequence numbers and identical timestamps and
+  // durations. A new key may start after the first confirmed end.
+  for (auto it = events_.begin(); it != events_.end(); ++it) {
+    if (now < it->next) continue;
+    const auto elapsed =
+        std::chrono::duration_cast<std::chrono::milliseconds>(now - it->begin)
+            .count();
+    const auto ms = it->ends ? 120 : std::min<int64_t>(120, elapsed + 20);
+    const int duration = std::max<int>(1, dtmf_.rate * ms / 1000);
+    const std::array<uint8_t, 4> payload{
+        it->number, uint8_t(10 | (it->ends ? 128 : 0)), uint8_t(duration >> 8),
+        uint8_t(duration)};
+    auto result =
+        rtp_.Packet(true, dtmf_.payload, it->first, it->stamp, payload);
+    it->first = false;
+    it->next = now + 20ms;
+    if (it->ends && !--it->ends) events_.erase(it);
+    return result;
+  }
+  return {};
+}
+
+bool SipMediaAudio::QueueVoice(SipBytes pcm) {
+  const bool opus = codec_.rate == 48000;
+  if (!transmit_ || draining_ || pcm.size() % 2 ||
+      voice_.size() * (opus ? 2 : 6) + pcm.size() > kMaxBytes)
+    return false;
+  voice_end_ = SipClock::now() + 60ms;
+  if (!opus && !down_)
+    down_.emplace(24000, 24000 * audio::AudioSessionSeconds(kMax), 8000, true,
+                  kMax);
+  std::array<float, 480> input;
+  std::array<float, 200> output;
+  while (!pcm.empty()) {
+    const size_t count = std::min(input.size(), pcm.size() / 2);
+    for (size_t i = 0; i < count; ++i) {
+      const int16_t sample = int16_t(pcm[2 * i] | (pcm[2 * i + 1] << 8));
+      if (opus)
+        voice_.push_back(sample);
+      else
+        input[i] = float(sample) / 32768.f;
     }
+    if (!opus) {
+      audio::ResampleProgress progress;
+      if (!down_->Process(std::span(input).first(count), output, &progress) ||
+          progress.consumed != count)
+        return false;
+      for (float f : std::span(output).first(progress.produced))
+        voice_.push_back(Linear(f));
+    }
+    pcm = pcm.subspan(2 * count);
   }
-  // An answer may keep several offered formats. Each negotiated payload
-  // shares the receiving RTP session and has its own jitter buffer and decoder.
-  receive_codecs_.assign(receive_codecs.begin(), receive_codecs.end());
-  const bool multi = receive_codecs_.size() > 1;
-  std::string incoming;
-  if (multi) {
-    incoming =
-        "rtp_in caps=application/x-rtp,media=audio ! session.recv_rtp_sink "
-        "session.recv_rtp_src ! identity name=voice_jitter ! "
-        "rtpptdemux name=formats funnel name=decoded ! " +
-        sink + "pcm_out ";
-    for (const auto& fmt : receive_codecs_) {
-      incoming += "formats.src_" + std::to_string(fmt.payload) +
-                  " ! rtpjitterbuffer latency=60 drop-on-latency=true ! " +
-                  fmt.depay + " ! " + fmt.decoder +
-                  " ! audioconvert ! audioresample ! " + raw + " ! decoded. ";
+  return true;
+}
+
+void SipMediaAudio::EndAudio() {
+  draining_ = true;
+  jitter_.clear();
+  queued_ = 0;
+  if (!events_.empty() && !events_.back().ends) events_.back().ends = 3;
+  FlushVoice();
+}
+
+// A short final burst can be followed by silence without a hangup.
+// Drain the resampler and the Opus lookahead before the next talkspurt.
+void SipMediaAudio::FlushVoice() {
+  if (!voice_end_) return;
+  voice_end_.reset();
+  if (codec_.rate == 48000) {
+    voice_.insert(voice_.end(), opus_.Delay(), 0);
+    while (voice_.size() % 480) voice_.push_back(0);
+    return;
+  }
+  std::array<float, 64> tail;
+  size_t n = 0;
+  healthy_ = down_->Finish(tail, &n) && down_->Drained();
+  down_.reset();
+  for (float f : std::span(tail).first(n)) voice_.push_back(Linear(f));
+}
+
+SipPacket SipMediaAudio::Voice(SipTime now) {
+  const bool opus = codec_.rate == 48000;
+  const size_t frame = opus ? 480 : 160;
+  if (voice_end_ && now >= *voice_end_) FlushVoice();
+  if (!healthy_ || voice_.empty() ||
+      (!draining_ && ((voice_end_ && voice_.size() < frame) || now < next_)))
+    return {};
+  const size_t count = std::min(frame, voice_.size());
+  std::array<int16_t, 480> linear{};
+  std::copy_n(voice_.begin(), count, linear.begin());
+  voice_.erase(voice_.begin(), voice_.begin() + count);
+  std::array<uint8_t, 1500> bytes;
+  int n = count;
+  if (opus) {
+    n = opus_.Encode(linear, bytes);
+    if (n <= 0) {
+      healthy_ = false;
+      return {};
     }
   } else {
-    incoming =
-        "rtp_in caps=" + rtp +
-        " ! session.recv_rtp_sink "
-        "session.recv_rtp_src ! rtpjitterbuffer name=voice_jitter latency=60 "
-        "drop-on-latency=true ! " +
-        rtp + " ! " + c.depay + " ! " + c.decoder +
-        " ! audioconvert ! audioresample ! " + raw + " ! " + sink + "pcm_out ";
+    bool mu = std::string_view(codec_.name) == "PCMU";
+    for (size_t i = 0; i < count; ++i)
+      bytes[i] = server::EncodeRealtimeG711(linear[i], mu);
   }
-  // Element names come only from the compiled codec table.
-  const std::string graph =
-      "rtpsession name=session rtcp-min-interval=1000000000 " + source +
-      "pcm_in " + (dtmf.payload >= 0 ? "max-latency=250000000 " : "") +
-      "caps=" + raw +
-      " ! audioconvert ! audioresample ! audio/x-raw,rate=" + rate + " ! " +
-      c.encoder + " ! " + c.pay + " pt=" + payload + " max-ptime=20000000 ! " +
-      rtp + output + rtp_output + sink + "rtp_out " + rtcp_output + sink +
-      "rtcp_out " + source + incoming + source +
-      "rtcp_in caps=application/x-rtcp" + rtcp_input;
-  g_autoptr(GError) error = nullptr;
-  pipe_ = gst_parse_launch(graph.c_str(), &error);
-  if (!pipe_ || error || !GST_IS_PIPELINE(pipe_)) return false;
-  if (multi) {
-    for (const char* name : {"session", "formats"}) {
-      g_autoptr(GstElement) element = gst_bin_get_by_name(GST_BIN(pipe_), name);
-      if (!element) return false;
-      g_signal_connect(element, "request-pt-map", G_CALLBACK(PayloadMap), this);
+  const bool marker = !sent_ || now > next_ + 60ms;
+  if (marker) {
+    next_ = now;
+    stamp_ = rtp_.Stamp(false, now);
+  }
+  auto data = rtp_.Packet(false, codec_.payload, marker, stamp_,
+                          std::span(bytes).first(n));
+  stamp_ += codec_.rate / 50;
+  next_ += 20ms;
+  sent_ = true;
+  return data;
+}
+
+bool SipMediaAudio::Push(int lane, SipBytes data) {
+  if (data.empty() || data.size() > 65535) return false;
+  if (lane == kPcm) return QueueVoice(data);
+  const auto now = SipClock::now();
+  if (lane == kRtcp) {
+    rtp_.Feedback(data, now);
+    return true;
+  }
+  const auto header = SipRtpHeader::Parse(data);
+  if (!header) return true;
+  if (lane == kEvent) {
+    rtp_.Received(*header, dtmf_.rate, now);
+    return true;
+  }
+  auto it =
+      std::ranges::find(receive_codecs_, data[1] & 127, &LiveRtpCodec::payload);
+  if (it == receive_codecs_.end()) return true;
+  const auto seq = rtp_.Received(*header, it->rate, now);
+  if (seq <= delivered_ || jitter_.contains(seq)) return true;
+  // Keep the authenticated replay window and the old appsrc byte limit.
+  auto payload = header->payload;
+  jitter_.emplace(seq,
+                  Frame{{payload.begin(), payload.end()}, *it, now + 60ms});
+  queued_ += payload.size();
+  while (queued_ > kMaxBytes || jitter_.size() > 128) {
+    queued_ -= jitter_.begin()->second.bytes.size();
+    delivered_ = jitter_.begin()->first;
+    jitter_.erase(jitter_.begin());
+  }
+  return true;
+}
+
+SipPacket SipMediaAudio::FlushInput() {
+  std::array<float, 160> tail;
+  size_t n = 0;
+  healthy_ = up_->Finish(tail, &n) && up_->Drained();
+  up_.reset();
+  input_end_.reset();
+  SipPacket pcm;
+  for (float f : std::span(tail).first(n)) Append(pcm, Linear(f));
+  return pcm;
+}
+
+SipPacket SipMediaAudio::Decode(SipTime now) {
+  if (draining_) return {};
+  if (input_end_ && now >= *input_end_ && jitter_.empty()) return FlushInput();
+  while (!jitter_.empty()) {
+    const auto first = jitter_.begin();
+    if (now < first->second.due) return {};
+    if (up_ && first->second.codec.rate == 48000) return FlushInput();
+    delivered_ = first->first;
+    auto frame = std::move(first->second);
+    jitter_.erase(first);
+    queued_ -= frame.bytes.size();
+    SipPacket pcm;
+    if (frame.codec.rate == 48000) {
+      std::array<int16_t, 2880> linear;
+      const int n = opus_.Decode(frame.bytes, linear);
+      if (n <= 0) continue;
+      for (int i = 0; i < n; ++i) Append(pcm, linear[i]);
+    } else {
+      if (!up_)
+        up_.emplace(8000, 8000 * audio::AudioSessionSeconds(kMax), 24000, true,
+                    kMax);
+      input_end_ = now + 60ms;
+      using server::RealtimeAudioEncoding;
+      const auto encoding = std::string_view(frame.codec.name) == "PCMU"
+                                ? RealtimeAudioEncoding::kMuLaw
+                                : RealtimeAudioEncoding::kALaw;
+      std::array<float, 160> input;
+      std::array<float, 512> output;
+      SipBytes data = frame.bytes;
+      while (!data.empty()) {
+        const size_t count = std::min(data.size(), input.size());
+        for (size_t i = 0; i < count; ++i)
+          input[i] = server::DecodeRealtimeSample(encoding, data[i]);
+        audio::ResampleProgress progress;
+        if (!up_->Process(std::span(input).first(count), output, &progress) ||
+            progress.consumed != count) {
+          healthy_ = false;
+          return {};
+        }
+        for (float f : std::span(output).first(progress.produced))
+          Append(pcm, Linear(f));
+        data = data.subspan(count);
+      }
     }
+    if (!pcm.empty()) return pcm;
   }
-  tones_ = gst_bin_get_by_name(GST_BIN(pipe_), "tones");
-  if (tones_) {
-    g_autoptr(GstElement) mux =
-        gst_bin_get_by_name(GST_BIN(pipe_), "tones_mux");
-    g_autoptr(GstPad) voice = gst_element_get_static_pad(mux, "sink_0");
-    auto* out = gst_element_get_static_pad(mux, "src");
-    if (!voice || !out) {
-      gst_clear_object(&out);
-      return false;
-    }
-    gst_pad_add_probe(voice, GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM, VoiceEos, out,
-                      gst_object_unref);
+  return {};
+}
+
+SipPacket SipMediaAudio::Pull(int lane) {
+  const auto now = SipClock::now();
+  if (!healthy_ || ended_) return {};
+  if (lane == kPcm) return Decode(now);
+  if (lane == kRtp) {
+    auto event = Event(now);
+    if (!event.empty()) return event;
+    return Voice(now);
   }
-  if (split) {
-    sources_[kEvent] = gst_bin_get_by_name(GST_BIN(pipe_), "event_in");
-    g_autoptr(GstElement) voice =
-        gst_bin_get_by_name(GST_BIN(pipe_), "session");
-    g_autoptr(GstElement) keys = gst_bin_get_by_name(GST_BIN(pipe_), "keys");
-    GstStructure* sdes = nullptr;
-    g_object_get(voice, "sdes", &sdes, nullptr);
-    if (sdes) {
-      g_object_set(keys, "sdes", sdes, nullptr);
-      gst_structure_free(sdes);
-    }
-  } else if (events) {
-    // Count authenticated event packets in the shared RTP session, then
-    // remove them before the speech jitter buffer and decoder.
-    g_autoptr(GstElement) jitter =
-        gst_bin_get_by_name(GST_BIN(pipe_), "voice_jitter");
-    g_autoptr(GstPad) pad = gst_element_get_static_pad(jitter, "sink");
-    gst_pad_add_probe(
-        pad, GST_PAD_PROBE_TYPE_BUFFER,
-        [](GstPad*, GstPadProbeInfo* info, gpointer pt) {
-          unsigned char header[2];
-          auto* buffer = GST_PAD_PROBE_INFO_BUFFER(info);
-          if (gst_buffer_extract(buffer, 0, header, 2) != 2 ||
-              (header[1] & 127) == GPOINTER_TO_INT(pt))
-            return GST_PAD_PROBE_DROP;
-          return GST_PAD_PROBE_OK;
-        },
-        GINT_TO_POINTER(dtmf.payload), nullptr);
+  const bool finish = draining_ && voice_.empty() && events_.empty();
+  if (!finish && now < report_) return {};
+  auto packet = rtp_.Report(report_index_, now, finish);
+  if (report_index_++ == size_t(split_)) {
+    report_index_ = 0;
+    report_ = now + 1s;
+    ended_ = finish;
   }
-  bus_ = gst_element_get_bus(pipe_);
-  const char* inputs[] = {"pcm_in", "rtp_in", "rtcp_in"};
-  const char* outputs[] = {"pcm_out", "rtp_out", "rtcp_out"};
-  for (int i = 0; i < 3; ++i) {
-    sources_[i] = gst_bin_get_by_name(GST_BIN(pipe_), inputs[i]);
-    sinks_[i] = gst_bin_get_by_name(GST_BIN(pipe_), outputs[i]);
-    if (!sources_[i] || !sinks_[i]) return false;
-    g_signal_connect(sinks_[i], "new-sample", G_CALLBACK(Wake),
-                     GINT_TO_POINTER(wake_fd));
-  }
-  return gst_element_set_state(pipe_, GST_STATE_READY) !=
-         GST_STATE_CHANGE_FAILURE;
+  return packet;
 }
-bool SipMediaAudio::Tone(unsigned number, bool start) {
-  if (!tones_) return false;
-  auto* shape = gst_structure_new(
-      "dtmf-event", "type", G_TYPE_INT, 1, "method", G_TYPE_INT, 1, "start",
-      G_TYPE_BOOLEAN, start, "number", G_TYPE_INT, static_cast<int>(number),
-      "volume", G_TYPE_INT, 10, nullptr);
-  g_autoptr(GstPad) pad = gst_element_get_static_pad(tones_, "src");
-  return gst_pad_send_event(
-      pad, gst_event_new_custom(GST_EVENT_CUSTOM_UPSTREAM, shape));
-}
-bool SipMediaAudio::Start() {
-  return gst_element_set_state(pipe_, GST_STATE_PLAYING) !=
-         GST_STATE_CHANGE_FAILURE;
-}
-bool SipMediaAudio::Push(int lane, std::span<const unsigned char> data) {
-  if (lane == kEvent && !sources_[lane]) lane = kRtp;
-  auto* src = GST_APP_SRC(sources_[lane]);
-  if (data.empty() || data.size() > 65535 ||
-      gst_app_src_get_current_level_bytes(src) > 131072 - data.size())
-    return false;
-  auto* buf = gst_buffer_new_allocate(nullptr, data.size(), nullptr);
-  if (!buf) return false;
-  gst_buffer_fill(buf, 0, data.data(), data.size());
-  if (lane == kPcm)
-    GST_BUFFER_DURATION(buf) =
-        gst_util_uint64_scale(data.size(), GST_SECOND, 48000);
-  return gst_app_src_push_buffer(src, buf) == GST_FLOW_OK;
-}
-GstSample* SipMediaAudio::Pull(int lane) {
-  return gst_app_sink_try_pull_sample(GST_APP_SINK(sinks_[lane]), 0);
-}
-bool SipMediaAudio::Healthy() const {
-  g_autoptr(GstMessage) error = gst_bus_pop_filtered(bus_, GST_MESSAGE_ERROR);
-  return !error;
-}
-void SipMediaAudio::EndAudio() {
-  for (auto* source : sources_)
-    if (source) gst_app_src_end_of_stream(GST_APP_SRC(source));
-}
-bool SipMediaAudio::OutputEnded() const {
-  return gst_app_sink_is_eos(GST_APP_SINK(sinks_[kRtp]));
+
+int SipMediaAudio::Timeout() const {
+  const auto now = SipClock::now();
+  auto due = std::min(now + 250ms, report_);
+  if (!jitter_.empty()) due = std::min(due, jitter_.begin()->second.due);
+  if (draining_ && !voice_.empty()) return 0;
+  if (input_end_ && jitter_.empty() && !draining_)
+    due = std::min(due, *input_end_);
+  if (voice_end_) due = std::min(due, *voice_end_);
+  if ((!voice_end_ && !voice_.empty()) ||
+      voice_.size() >= (codec_.rate == 48000 ? 480u : 160u))
+    due = std::min(due, next_);
+  for (const auto& key : events_) due = std::min(due, key.next);
+  if (due <= now) return 0;
+  return std::chrono::ceil<std::chrono::milliseconds>(due - now).count();
 }
 }  // namespace q4t::service

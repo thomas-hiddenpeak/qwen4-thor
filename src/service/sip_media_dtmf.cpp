@@ -1,27 +1,17 @@
 #include "sip_media_dtmf.h"
 
 #include <algorithm>
-#include <charconv>
 
 namespace q4t::service {
 namespace {
-int Decimal(std::string_view text) {
-  int result = -1;
-  const auto [end, ec] =
-      std::from_chars(text.data(), text.data() + text.size(), result);
-  return ec == std::errc{} && end == text.data() + text.size() ? result : -1;
-}
-
 // Missing fmtp defaults to DTMF events 0-15. For an explicit event list,
 // answer only with the intersection of the offered set and the SDK keys.
-uint16_t Events(const GstSDPMedia* media, int pt, int max_event = 255) {
+uint16_t Events(const SipSdpMedia& media, int pt, int max_event = 255) {
   std::optional<uint16_t> mask;
-  for (guint i = 0;
-       const char* attr = gst_sdp_media_get_attribute_val_n(media, "fmtp", i);
-       ++i) {
-    std::string_view row(attr);
+  for (auto [key, row] : media.attributes) {
+    if (key != "fmtp") continue;
     const auto space = row.find_first_of(" \t");
-    if (Decimal(row.substr(0, space)) != pt) continue;
+    if (SipSdpNumber(row.substr(0, space)) != pt) continue;
     if (mask || space == row.npos) return 0;
     auto list = row.substr(space);
     const auto first = list.find_first_not_of(" \t");
@@ -32,9 +22,9 @@ uint16_t Events(const GstSDPMedia* media, int pt, int max_event = 255) {
       const auto comma = list.find(',');
       auto range = list.substr(0, comma);
       const auto dash = range.find('-');
-      const int low = Decimal(range.substr(0, dash));
+      const int low = SipSdpNumber(range.substr(0, dash));
       const int high =
-          dash == range.npos ? low : Decimal(range.substr(dash + 1));
+          dash == range.npos ? low : SipSdpNumber(range.substr(dash + 1));
       if (low < 0 || high < low || high > max_event) return 0;
       for (int n = low; n <= std::min(high, 15); ++n) *mask |= 1u << n;
       if (comma == list.npos) break;
@@ -45,27 +35,25 @@ uint16_t Events(const GstSDPMedia* media, int pt, int max_event = 255) {
 }
 }  // namespace
 
-bool ValidSipDtmfAnswer(const GstSDPMedia* media,
+bool ValidSipDtmfAnswer(const SipSdpMedia& media,
                         const SipDtmfFormat& offered) {
   const auto events = Events(media, offered.payload, 15);
   return events && (events & ~offered.events) == 0;
 }
 
-SipDtmfFormat SelectSipDtmf(const GstSDPMedia* media,
+SipDtmfFormat SelectSipDtmf(const SipSdpMedia& media,
                             const LiveRtpCodec& audio) {
   SipDtmfFormat selected;
-  for (guint i = 0; i < gst_sdp_media_formats_len(media); ++i) {
-    int pt = Decimal(gst_sdp_media_get_format(media, i));
+  for (auto format : media.formats) {
+    const int pt = SipSdpNumber(format);
     if (pt < 96 || pt > 127 || pt == audio.payload) continue;
-    g_autoptr(GstCaps) caps = gst_sdp_media_get_caps_from_media(media, pt);
-    if (!caps || gst_caps_is_empty(caps)) continue;
-    const auto* fields = gst_caps_get_structure(caps, 0);
-    const auto* name = gst_structure_get_string(fields, "encoding-name");
-    int rate = 0;
-    if (!name || g_ascii_strcasecmp(name, "TELEPHONE-EVENT") ||
-        !gst_structure_get_int(fields, "clock-rate", &rate) || rate <= 0 ||
-        rate > 192000)
-      continue;
+    auto map = media.mappings[pt];
+    constexpr std::string_view prefix = "telephone-event/";
+    if (!SipSdpEqual(map.substr(0, prefix.size()), prefix)) continue;
+    auto clock = map.substr(prefix.size());
+    if (clock.ends_with("/1")) clock.remove_suffix(2);
+    const int rate = SipSdpNumber(clock);
+    if (rate <= 0 || rate > 192000) continue;
     const auto mask = Events(media, pt);
     if (!mask) continue;
     if (selected.payload < 0 || rate == audio.rate) selected = {pt, rate, mask};

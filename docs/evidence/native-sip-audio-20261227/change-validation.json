@@ -1,0 +1,45 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/NativeLinkAudit.cmake": "2da9cb65f8e805b06cc2e2aecb905d04c44c87c41a9d25fcafc60608ffdb9833",
+    "cmake/NativeSip.cmake": "c9268f0fa04c43d30392e9f6e563a542eb8758afed94e7147ed23ad163523799",
+    "src/service/live_rtp_codec.h": "7b92d2df0b355c49b8681fa03faf19b058a3e49bbf59aaf39975eff9db634591",
+    "src/service/rtp_formats.h": "349c429b244e0a0ea3afbf76d388fc7680b3604a129ec9e304dcd825871b45e9",
+    "src/service/sip_media_audio.cpp": "8251665360be17af8c78107af3573f134611f8b43eed696b6fcc3091d4d2a830",
+    "src/service/sip_media_audio.h": "c2ca162edf2c8bc6935b94989252d832d47d80db6597cf421dc94cd58c2bbc4c",
+    "src/service/sip_media_dtmf.cpp": "59d467c50389eddf5084b9b4a669f8a3eb711abe5414d29aa8d29b7765826cab",
+    "src/service/sip_media_dtmf.h": "8019bb5dc566833ac9e3090fe3fb5699eb9028fa5ec985acddebc407d303e30b",
+    "src/service/sip_media_main.cpp": "b5e229afccfa9361eeb399c233fd6a077f19746de1d4be63da919fb703bf4659",
+    "src/service/sip_media_offer.cpp": "a3d43f83546c5d2594699fd6ae60425f6e3833493590d3381e2fd875ade5bcaa",
+    "src/service/sip_opus.cpp": "9fdcaffeb0c1ec3d4a17a7f6de2360ea4361b68356e5ebd4893d61659a8041e0",
+    "src/service/sip_opus.h": "b3be992b6acee88ede86d5164ef5154d8b2f571616bad6dc91a69fbfac9643e2",
+    "src/service/sip_rtp.cpp": "d4654a186755d31e5d62d3f0ae55217f4040c718d8630ebb5c476cafad50de19",
+    "src/service/sip_rtp.h": "8de2472ab2eeb6fe7e4085ec39e58cf5f6d92e82b5d3becb4e4cfb7ca32ca7e6",
+    "src/service/sip_sdp.cpp": "3523c62c599d56a09f2d42bce51a0bfe29723dc445a304022b99f5f5210c896c",
+    "src/service/sip_sdp.h": "8392c345f94e580325cdb52c823855a8e43874c9964723b27ac9474b1331fed6",
+    "tools/serve_audit/inventory.json": "c89445aa0e579db25fdc051fa6670c6c3b03090f985685ea59bee140e3e0b9f7",
+    "tools/serve_live/sip_media_vectors.cpp": "30055bc1034a101283facf0364f907d00abaa7f8eee802f21004e213e9ba685c",
+    "tools/serve_live/test_sip_dtmf.py": "56087c5a17c8aec847420890d97d80b6cc9c1c7f78e3c60eccec5dd02792a047",
+    "tools/serve_live/test_sip_media.py": "6624b73eeb4658d18ee26dbb3ecb5f7b90af842904488cc1b6387f5cd5a4613f",
+    "src/service/sip_srtp.cpp": "8e59880556178fc07325b3894752d5d321d1bf4d638dd89d43b13ce2a25db921",
+    "src/service/sip_srtp.h": "0089b8e5ee99f40633c92fae29aac7df3ae834ca49d7f4d5882034a8a2fd2d06",
+    "src/service/sip_media_offer.h": "00d10df2d46e965e635aa4a760fcc31cfe75c2f7f7cac63395b3a14d120a1d35",
+    "src/audio/stream_resample.cpp": "ef67ecfb6aedd43e15dabeaeebff61bf3619d2b7ed308ec8aad1a1e4feef8d2a",
+    "src/server/realtime_audio_export.cpp": "7a8f2c6f437452debd09f7e321374e136b1d3347213844d733c98c5b51e8cd95",
+    "src/server/realtime_pcm.cpp": "8ed235147c6a04b5949c4edc807cf1dffd74bb260d13798c4df02bf224342323",
+    "include/q4t/io/base64.h": "d916127827b8d27eed24312265559673bb8aebd71627b3376bb97c5f0b74813c",
+    "tools/serve_live/test_sip_dialog.py": "2bae47bcc1ccabee35c78be5bc0417ade249100bfe42af8ed907afaf909fe2a1",
+    "tools/serve_live/test_sip_outbound.py": "e63b56b752bbeaf8198e3a048ec6c17301e49b05cc89707321186d42dd11d60a",
+    "docs/evidence/native-engine-kit-20261227/host.json": "62d7a1880e3139d7b6220d1332c208eb4300d31919f7423aa045edc4751c4704"
+  },
+  "artifacts": {
+    "docs/evidence/native-sip-audio-20261227/README.md": "fbefd3a26c5f3d49522d4fc42cca119b676a84768e6637894d8de392682905f6",
+    "docs/evidence/native-sip-audio-20261227/host.json": "64ea30fcd625e82bb89d55a4b1676660827d1835dca7b98cd52a7c2152906574",
+    "docs/evidence/native-sip-audio-20261227/verify.py": "461ed3d6f14ffff85a5052527a47a41bba869318f4f1d6a877028a8577d3d96f"
+  },
+  "verify": "docs/evidence/native-sip-audio-20261227/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/native-sip-audio-20261227/host.json"
+  }
+}
