@@ -61,6 +61,9 @@ n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主�
 新建 Chat 与 Responses 发行记录查询还可选工具仓的 [`--release-lookup`](docs/SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包)。
 核准的记录需另行提供。Node 查询客户端需在客户机上使用 Python 3。已有操作保留原签发包、目录和断点。
 
+新任务需要[项目查询、日志对账、Files 分页与旧函数转换](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ba8a6413d74970d86edc789d1c48a12a6d23be0/README.zh-CN.md#项目查询日志对账与文件分页)时，请使用工具仓 `1ba8a6413` 的源码检出。
+原四套归档内容不变。请在应用端运行这些客户端，妥善保管核准的资料与私有日志。
+
 在可信的**引擎仓**检出中，用 Python 3.11 或更新版、支持 `archive --mtime` 的 Git
 和 GNU gzip 生成独立 Python、Node 客户端包并核对。
 这一步无需模型、GPU 或运行中的服务。

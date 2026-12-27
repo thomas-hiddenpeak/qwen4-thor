@@ -28,7 +28,8 @@ rev794 使用原操作记录对账，保留未决状态。需要切换到另一�
 
 ### 文件列表自动缩页
 
-使用同版完整源码，保留 `files_client`、`write_client` 及其依赖。
+可用[独立工具仓源码](SDK_METHOD_COMPATIBILITY.md#工具仓源码客户端)或原引擎检出，
+保留同版 `files_client`、`write_client`、读取器及传输模块。四份客户端归档均未包含 Files 分页助手。
 [容器与文件列表](SDK_METHOD_COMPATIBILITY.md#跨页读取容器与文件列表)固定一次遍历的项目配置。
 Python 检出共享传输默认头变化时停止。已交付的页面仍按原游标处理，勿把中断当作结束。
 
