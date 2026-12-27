@@ -74,7 +74,7 @@ def control(path, digest, action):
 
 def require_isolated(plan):
     require(os.geteuid() != 0 and [name for _, name in socket.if_nameindex()] == ['lo']
-            and all(os.stat('/proc/self/ns/'+n).st_ino != os.stat('/proc/1/ns/'+n).st_ino
+            and all(os.stat('/proc/self/ns/'+n).st_ino != int(os.environ['Q4T_SOAK_HOST_'+n.upper()])
                     for n in ('mnt', 'net')), 'private mount and network namespaces required')
     mounts = {s.split()[4] for s in Path('/proc/self/mountinfo').read_text().splitlines()}
     require(all(str(p) in mounts for p in managed_guard.images(plan['package']['package'])),

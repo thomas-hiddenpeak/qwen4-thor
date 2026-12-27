@@ -52,7 +52,8 @@ os.set_inheritable(fd, True)
 os.chdir(sys.argv[7])
 os.execve('/usr/bin/python3', ['/usr/bin/python3', '-IB', *sys.argv[8:]],
           dict(HOME=account.pw_dir, USER=account.pw_name, NO_PROXY='*',
-               PATH='/usr/bin:/bin', Q4T_VALIDATION_EXEC_FD=str(fd)))
+               PATH='/usr/bin:/bin', Q4T_VALIDATION_EXEC_FD=str(fd),
+               Q4T_SOAK_HOST_MNT=sys.argv[3], Q4T_SOAK_HOST_NET=sys.argv[4]))
 """
 
 

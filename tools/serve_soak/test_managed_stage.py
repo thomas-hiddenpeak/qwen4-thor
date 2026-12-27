@@ -63,6 +63,13 @@ class ManagedTests(unittest.TestCase):
             self.assertEqual(struct.unpack('=iI', kernel.recv(8)), (fd, 1 if allowed else 2))
         self.assertEqual(gate.allowed, 1)
 
+    def test_host_namespaces_cannot_pass_as_isolated(self):
+        parent = {'Q4T_SOAK_HOST_'+n.upper(): str(os.stat('/proc/self/ns/'+n).st_ino)
+                  for n in ('mnt', 'net')}
+        with mock.patch.dict(os.environ, parent), mock.patch.object(
+                socket, 'if_nameindex', return_value=[(1, 'lo')]), self.assertRaises(ValueError):
+            stage.require_isolated({})
+
     def test_stale_stop_or_unsafe_recovery_is_refused(self):
         clean = dict(desired='STOPPED', state='STOPPED', owner='none', stop_durable=True,
                      cleanup_confirmed=True, live_control=False, protected=False,
