@@ -82,8 +82,11 @@ void Inventory(int dir, bool shell) {
   }
 }
 
-void Acceptance(const std::string& state, const Json& desc, const Json& record,
-                const Json& metadata, const Json& decision) {
+}  // namespace
+
+void CheckAcceptance(const std::string& state, const Json& desc,
+                     const Json& record, const Json& metadata,
+                     const Json& decision) {
   const auto acceptance = Text(metadata, "acceptance");
   const auto status = Text(decision, "status");
   Check(Flag(metadata, "recovery_accepted") &&
@@ -106,7 +109,6 @@ void Acceptance(const std::string& state, const Json& desc, const Json& record,
     if (decision.Has(key))
       Check(Sha(decision, key) == Sha(record, key), kChanged);
 }
-}  // namespace
 
 void Descriptor(const Json& value, const std::string& service) {
   const auto version = Integer(value, "version");
@@ -184,7 +186,7 @@ void Stable(const Json& policy, const std::string& service, bool publication) {
 class Generation::Files {
  public:
   Files(const std::string& state, int state_fd, const Json& desc,
-        const Json& publication) {
+        const Json& publication, bool staged = false) {
     const auto& selected = Member(publication, "current");
     const auto& root = Path(publication, "root");
     const auto path = Path(desc, "package");
@@ -219,10 +221,12 @@ class Generation::Files {
 
     const auto generation = Sha(selected, "generation_sha256");
     const int dir = Directory(Directory(priv, "generations"), generation);
-    Link(priv, "current", "generations/" + generation);
-    for (auto name :
-         {"q4t", "q4t.release.json", "service", "service.release.json"})
-      Link(parent, name, std::string(".q4t-publication/current/") + name);
+    if (!staged) {
+      Link(priv, "current", "generations/" + generation);
+      for (auto name :
+           {"q4t", "q4t.release.json", "service", "service.release.json"})
+        Link(parent, name, std::string(".q4t-publication/current/") + name);
+    }
     Link(dir, "service", path);
     const auto active = Private(dir, "generation.json");
     const auto& files = Member(active, "files");
@@ -250,11 +254,11 @@ class Generation::Files {
     Read(dir, "q4t", Sha(files, "q4t"), nullptr);
     std::string bytes;
     Read(dir, "q4t.release.json", Sha(files, "q4t.release.json"), &bytes);
-    Acceptance(state, desc, selected,
-               Metadata(dir, "service.release.json",
-                        Sha(files, "service.release.json")),
-               Metadata(dir, "service.acceptance.json",
-                        Sha(files, "service.acceptance.json")));
+    CheckAcceptance(state, desc, selected,
+                    Metadata(dir, "service.release.json",
+                             Sha(files, "service.release.json")),
+                    Metadata(dir, "service.acceptance.json",
+                             Sha(files, "service.acceptance.json")));
     struct stat st {};
     const bool shell = !fstatat(dir, "hosted-shell", &st, AT_SYMLINK_NOFOLLOW);
     Check(shell ? base.Has("hosted_shell") : errno == ENOENT, kChanged);
@@ -368,6 +372,10 @@ Generation::Generation(const std::string& state, int root, const Json& desc,
                        const Json& publication)
     : files_(std::make_unique<Files>(state, root, desc, publication)) {}
 Generation::~Generation() = default;
+void Generation::CheckStaged(const std::string& state, int root,
+                             const Json& desc, const Json& publication) {
+  Files(state, root, desc, publication, true);
+}
 void Generation::Verify() const { files_->Verify(); }
 
 }  // namespace q4t::service::native::deployment

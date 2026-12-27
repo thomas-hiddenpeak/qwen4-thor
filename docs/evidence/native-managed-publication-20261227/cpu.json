@@ -1,0 +1,35 @@
+{
+  "deployment": {
+    "comparisons": 19,
+    "fixtures": 14,
+    "rejections": 87,
+    "starts": 2
+  },
+  "selection": [
+    516,
+    205
+  ],
+  "inventory": 42,
+  "qualified": {
+    "retained-primary": {
+      "kind": "q4t-profile-migration-permit-v7",
+      "sha256": "6948ab380fd262fb8c6e3893ec19284cc6d1a84a87a777d4e2c7aac8dc5d99ce"
+    },
+    "primary-fallback": {
+      "kind": "q4t-profile-migration-permit-v1",
+      "sha256": "8d3eb607f3a111a45e1d032751786e57e24098737fb67ad50bc9b3451fb4f159"
+    },
+    "fallback-primary": {
+      "kind": "q4t-profile-migration-permit-v1",
+      "sha256": "3ff6cfbbfcc1c171f33b5d62054feae2ea9edcf3311b7f3a3c3dcd8f8be1d1f3"
+    },
+    "retained-fallback": {
+      "kind": "q4t-profile-migration-permit-v7",
+      "sha256": "b5d2b796222a6f014d6a88ca755c212c925e255d2dd55d7fb9cc2b41d6c570f0"
+    }
+  },
+  "refused": [
+    "primary-retained",
+    "fallback-retained"
+  ]
+}

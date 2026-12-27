@@ -7,6 +7,9 @@
 #include "native_selection.h"
 
 namespace q4t::service::native::deployment {
+void CheckAcceptance(const std::string& state, const Json& desc,
+                     const Json& record, const Json& metadata,
+                     const Json& decision);
 void Descriptor(const Json& value, const std::string& service);
 void Stable(const Json& policy, const std::string& service, bool publication);
 
@@ -39,6 +42,10 @@ class Generation {
   Generation(const std::string& state, int root, const Json& descriptor,
              const Json& publication);
   ~Generation();
+  // Verify an immutable candidate before selecting it. Does not certify
+  // the current pointer or any alias and cannot create a live View.
+  static void CheckStaged(const std::string& state, int root,
+                          const Json& descriptor, const Json& publication);
   void Verify() const;
 
  private:

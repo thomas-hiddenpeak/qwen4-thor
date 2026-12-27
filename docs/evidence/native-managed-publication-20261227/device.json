@@ -1,0 +1,218 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 32,
+    "completed_queries": 32
+  },
+  "programs": {
+    "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+    "q4t": "23b625d53f3747a2f91ff0cbe355516e6ad5eeb75a35cf6b2b8c32f9dc8a5e0e",
+    "q4t-guardian": "ad2056969f83d1933a6da7dcac0e7803e0399ac5a59ed8ffdba501071ded046f",
+    "q4t-ingress": "40f7bb926fec2df8b225713fcee5b200e918d0c367c0ba4a77f974fce32371ac",
+    "q4t-resource-control": "153b2901ffea37831d3160e694915c687e09a0e5a2dfa5b218d8c33357f4b284",
+    "q4t-resource-enter": "4113768a685771b80b1595d8ffc817b6bc0cf73583b877e514512c9c218f9e8f"
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "installation": {
+    "revision": 796,
+    "files": 42,
+    "unchanged": true,
+    "operation": "managed-status",
+    "result": {
+      "state": "STOPPED",
+      "desired": "STOPPED",
+      "owner": "none",
+      "live_control": false,
+      "business_ready": false,
+      "stop_durable": true,
+      "cleanup_confirmed": true,
+      "reconciliation_required": false,
+      "revision": 0,
+      "quarantined": false,
+      "outer_revision": 1,
+      "charged_total": 0,
+      "protected": false
+    },
+    "access": {
+      "configured": true,
+      "revision": 0,
+      "sha256": "709bff2cf21755a681ade52443a08b4e7f8e5e0ee862aa85b788648293a8ad64",
+      "clients": 2,
+      "active_keys": 2,
+      "revoked_clients": 0,
+      "history_keys": 2,
+      "credential_values_redacted": true,
+      "format": "q4t-managed-access-v1"
+    },
+    "cases": [
+      "valid",
+      "foreign",
+      "missing",
+      "duplicate",
+      "write option"
+    ]
+  },
+  "interrupt": {
+    "mode": "interrupt",
+    "rejected": [
+      "changed init",
+      "published journal missing",
+      "wrong release hash",
+      "failed decision",
+      "foreign pending",
+      "stale revision",
+      "wrong predecessor",
+      "absent history",
+      "wrong rollback target",
+      "running intent",
+      "publication.lock",
+      "deployment.lock",
+      "outer-runtime.lock",
+      "guardian.lock",
+      "writer.lock",
+      "client-access/writer.lock",
+      "profile-selection/writer.lock",
+      "version cycle",
+      "checkpoint reserve",
+      "foreign descriptor stage",
+      "competing publication",
+      "changed rollback generation",
+      "spent request",
+      "changed release"
+    ],
+    "cuts": [
+      [
+        "ledger.json",
+        "before",
+        1
+      ],
+      [
+        "client-usage.json",
+        "after",
+        1
+      ],
+      [
+        "service.json",
+        "before",
+        1
+      ],
+      [
+        "q4t",
+        "before",
+        1
+      ],
+      [
+        "service-publication.json",
+        "after",
+        1
+      ],
+      [
+        "policy.json",
+        "before",
+        1
+      ],
+      [
+        "service.json",
+        "after",
+        1
+      ],
+      [
+        "policy.json",
+        "after",
+        1
+      ],
+      [
+        "policy.json",
+        "after",
+        1
+      ],
+      [
+        "policy.json",
+        "before",
+        1
+      ],
+      [
+        "service.json",
+        "before",
+        1
+      ],
+      [
+        "current",
+        "before",
+        1
+      ],
+      [
+        "current",
+        "after",
+        1
+      ],
+      [
+        "policy.json",
+        "after",
+        1
+      ],
+      [
+        "policy.json",
+        "before",
+        1
+      ],
+      [
+        "service.json",
+        "after",
+        1
+      ],
+      [
+        "policy.json",
+        "after",
+        1
+      ]
+    ],
+    "revisions": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "model_starts": 0,
+    "preserved": 6,
+    "stopped": true,
+    "rollback": true,
+    "leases_released": 5
+  },
+  "retained": {
+    "mode": "retained",
+    "rejected": [
+      "unqualified reverse migration"
+    ],
+    "cuts": [],
+    "revisions": [
+      0,
+      2,
+      4,
+      4
+    ],
+    "model_starts": 0,
+    "history_bound": true,
+    "protected": true
+  },
+  "original": {
+    "deployment_ready": true,
+    "publication_revision": 6,
+    "manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "rollback": true
+  }
+}

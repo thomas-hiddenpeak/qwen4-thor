@@ -16,6 +16,7 @@
 #include "native_managed_limits.h"
 #include "native_managed_usage.h"
 #include "native_recovery.h"
+#include "native_registration.h"
 
 namespace q4t::service::native::profiles {
 namespace {
@@ -176,23 +177,12 @@ void ValidateReceipts(const Family& family, const Json& head) {
         kInvalid);
 }
 
-// Reconstruct the entire next envelope from the existing state. Checking
-// only the last revision would allow a changed receipt prefix on recovery.
-Json Next(const Family& family, const Json& head, const std::string& id,
-          const Json& candidate) {
+Json Successor(const Family& family, const Json& head, const std::string& id,
+               const Json& candidate) {
   const auto& policy = PolicyOf(head);
-  if (family.Usage()) {
-    managed_usage::CheckTransition(policy, candidate);
-    // The original Store.transact also accepts caller-supplied UUIDs.
-    // Preserve their exact bytes, history and request fingerprints.
-  } else if (family.Access())
-    managed_access::CheckTransition(policy, candidate);
-  else if (family.Limits())
-    managed_limits::CheckTransition(policy, candidate);
-  else if (family.Outer())
-    outer::CheckTransition(policy, candidate);
-  else
-    CheckTransition(policy, candidate);
+  Check(AccessUuid(id) &&
+            Integer(candidate, "revision") == Integer(policy, "revision") + 1,
+        kConflict);
   auto receipts = Receipts(head);
   for (const auto& row : receipts.array)
     Check(Text(row, "id") != id, kConflict);
@@ -214,18 +204,40 @@ Json Next(const Family& family, const Json& head, const std::string& id,
                  {"state", state}});
 }
 
+// Reconstruct the entire next envelope from the existing state. Checking
+// only the last revision would allow a changed receipt prefix on recovery.
+Json Next(const Family& family, const Json& head, const std::string& id,
+          const Json& candidate) {
+  const auto& policy = PolicyOf(head);
+  if (family.Usage()) {
+    managed_usage::CheckTransition(policy, candidate);
+    // The original Store.transact also accepts caller-supplied UUIDs.
+    // Preserve their exact bytes, history and request fingerprints.
+  } else if (family.Access())
+    managed_access::CheckTransition(policy, candidate);
+  else if (family.Limits())
+    managed_limits::CheckTransition(policy, candidate);
+  else if (family.Outer())
+    outer::CheckTransition(policy, candidate);
+  else
+    CheckTransition(policy, candidate);
+  return Successor(family, head, id, candidate);
+}
+
 // A missing head is never an initialization instruction. The sole writer
 // takes the legacy flock for the entire verify, reconcile and commit cycle.
 class Store {
  public:
   Store(const Binding& binding, bool writer, const Family& family = kProfiles,
-        deployment::Hold hold = deployment::Hold::kAll)
+        deployment::Hold hold = deployment::Hold::kAll, bool stopped = false)
       : binding_(binding),
         family_(family),
+        stopped_(stopped),
         root_(family_.Open(binding.directory)),
         dir_(openat(root_.Get(), family_.directory, kRead | O_DIRECTORY)),
         lock_(openat(dir_.Get(), kWriter, kRead)) {
-    Check(AccessUuid(binding.service_id) && (!writer || !family.Installed()),
+    Check(AccessUuid(binding.service_id) &&
+              (!writer || !family.Installed() || stopped_),
           kInvalid);
     const auto state = Private(root_.Get(), true);
     if (binding.pinned_root >= 0)
@@ -257,6 +269,15 @@ class Store {
     ValidateHead(head_);
     struct stat pending {};
     if (fstatat(dir_.Get(), kPending, &pending, AT_SYMLINK_NOFOLLOW) == 0) {
+      // A stopped publication may complete only the successor reconstructed
+      // from its immutable request, after checking external prerequisites.
+      if (stopped_) {
+        Check(writer &&
+                  (family.Installed() || family.kind == Journal::kSelection),
+              kInvalid);
+        CheckPredecessor();
+        return;
+      }
       Check(writer, "recovery journal needs authorized reconciliation");
       auto next = Read(dir_.Get(), kPending, false, nullptr, family_.Access());
       ValidateHead(next);
@@ -276,6 +297,51 @@ class Store {
     return head_;
   }
   int Root() const { return root_.Get(); }
+  const Json& Predecessor() const {
+    Check(stopped_, kInvalid);
+    CheckPredecessor();
+    return head_;
+  }
+  Json Plan(const Json& candidate, const std::string& id) const {
+    Check(stopped_ &&
+              (family_.Installed() || family_.kind == Journal::kSelection),
+          kInvalid);
+    auto next = Successor(family_, Predecessor(), id, candidate);
+    ValidateHead(next);
+    const auto bytes = Canonical(next);
+    Check(bytes.size() <= w::kMaxFrame, kInvalid);
+    if (registration::Exists(dir_.Get(), kPending)) {
+      OwnedFd fd(openat(dir_.Get(), kPending, kRead));
+      const auto before = Private(fd.Get(), false);
+      Check(before.st_size >= 0 && size_t(before.st_size) <= bytes.size(),
+            kConflict);
+      std::string prefix(before.st_size, '\0');
+      Check(
+          pread(fd.Get(), prefix.data(), prefix.size(), 0) == before.st_size &&
+              bytes.starts_with(prefix),
+          kConflict);
+      CheckName(dir_.Get(), kPending, before);
+    }
+    return next;
+  }
+  void Install(const Json& candidate, const std::string& id) {
+    auto next = Plan(candidate, id);
+    const auto bytes = Canonical(next);
+    OwnedFd fd(openat(dir_.Get(), kPending,
+                      O_RDWR | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC | O_CREAT,
+                      0600));
+    const auto before = Private(fd.Get(), false);
+    Plan(candidate, id);
+    CheckName(dir_.Get(), kPending, before);
+    for (size_t off = before.st_size; off < bytes.size();) {
+      auto n = pwrite(fd.Get(), bytes.data() + off, bytes.size() - off, off);
+      if (n < 0 && errno == EINTR) continue;
+      Check(n > 0, kSync);
+      off += n;
+    }
+    CheckName(dir_.Get(), kPending, Private(fd.Get(), false));
+    Publish(std::move(next));
+  }
 
   void Commit(const Json& request) {
     Check(!family_.Installed() && !family_.Limits() && !family_.Access(), kInvalid);
@@ -373,9 +439,12 @@ class Store {
     }
     CheckName(dir_.Get(), kWriter, writer_);
   }
-  void CheckCurrent() const {
+  void CheckPredecessor() const {
     CheckBound();
     CheckName(dir_.Get(), kCurrent, current_);
+  }
+  void CheckCurrent() const {
+    CheckPredecessor();
     struct stat unused {};
     Check(fstatat(dir_.Get(), kPending, &unused, AT_SYMLINK_NOFOLLOW) < 0 &&
               errno == ENOENT,
@@ -390,8 +459,10 @@ class Store {
               Sha(head, "sha256") == Digest(Canonical(state)),
           kInvalid);
     if (family_.Installed()) {
-      deployment::Stable(PolicyOf(head), binding_.service_id,
-                         family_.kind == Journal::kPublication);
+      const auto validate =
+          stopped_ ? registration::ValidatePhase : deployment::Stable;
+      validate(PolicyOf(head), binding_.service_id,
+               family_.kind == Journal::kPublication);
     } else if (family_.Access()) {
       managed_access::Parse(PolicyOf(head));
     } else if (family_.Limits()) {
@@ -402,6 +473,9 @@ class Store {
       outer::Validate(PolicyOf(head), binding_.service_id);
       if (!Integer(PolicyOf(head), "revision"))
         Check(Canonical(PolicyOf(head)) == seed_, kChanged);
+    } else if (stopped_) {
+      // The locked migration checks both the old and new bindings.
+      ValidatePolicy(PolicyOf(head));
     } else {
       CheckBindings(PolicyOf(head), binding_.profiles);
     }
@@ -432,12 +506,12 @@ class Store {
       const auto& policy = PolicyOf(head);
       const auto revision = Integer(policy, "revision");
       const auto& receipts = Receipts(head).array;
-      Check(revision && !(revision % 2) &&
+      Check((stopped_ || (revision && !(revision % 2))) &&
                 receipts.size() == std::min<uint64_t>(revision, kReceipts) &&
                 Member(policy, "history").array.size() ==
                     std::min<uint64_t>(revision / 2, 16) &&
-                Sha(receipts.back(), "request_sha256") ==
-                    Fingerprint(revision - 1, policy),
+                (!revision || Sha(receipts.back(), "request_sha256") ==
+                                  Fingerprint(revision - 1, policy)),
             kInvalid);
       uint64_t next = revision - receipts.size();
       for (const auto& row : receipts)
@@ -462,6 +536,7 @@ class Store {
 
   const Binding& binding_;
   const Family& family_;
+  const bool stopped_;
   struct stat intent_ {};
   std::string seed_;
   OwnedFd root_, dir_, lock_;
@@ -966,3 +1041,100 @@ View::View(const std::string& path, int root, const std::string& service,
 View::~View() = default;
 Json View::Verify() const { return impl_->Verify(); }
 }  // namespace q4t::service::native::deployment
+
+namespace q4t::service::native::registration {
+namespace {
+const profiles::Family& FamilyOf(Kind kind) {
+  switch (kind) {
+    case Kind::Access:
+      return profiles::kAccess;
+    case Kind::Limits:
+      return profiles::kLimits;
+    case Kind::Usage:
+      return profiles::kUsage;
+    case Kind::Outer:
+      return profiles::kOuter;
+    case Kind::Deployment:
+      return profiles::kDeployment;
+    case Kind::Publication:
+      return profiles::kPublication;
+    case Kind::Selection:
+      return profiles::kProfiles;
+  }
+  throw std::runtime_error(kInvalid);
+}
+}  // namespace
+
+void Journal::Seed(const Authority& owner, Kind kind, const Json& policy,
+                   bool create) {
+  const auto& family = FamilyOf(kind);
+  const int root = owner.Root();
+  auto marker = [&](const char* format) {
+    return Object({{"format", String(format)},
+                   {"service_id", String(owner.req.service)},
+                   {"state_identity", Identity(root)}});
+  };
+  const auto binding = marker(family.binding);
+  const auto writer = marker(family.format);
+  const auto data = Object({{"policy", policy}, {"receipts", List()}});
+  auto head = writer;
+  head.object.emplace_back("state", data);
+  head.object.emplace_back("sha256", String(Digest(Canonical(data))));
+  head.object.emplace_back("previous_sha256", Json{});
+  if (kind == Kind::Outer) {
+    const auto& clock = Member(policy, "clock");
+    const auto configured =
+        outer::Change(policy, "configure", Object({{"enabled", Boolean(true)}}),
+                      {Text(clock, "boot_id"), Integer(clock, "monotonic_ns")});
+    head = profiles::Next(family, head, owner.req.id, configured);
+  }
+  // The irreversible marker is always last. Even during initial setup a
+  // marked family must never be reconstructed from its registration seeds.
+  create = create && !Exists(root, family.marker);
+  const auto child = Child(root, family.directory, create);
+  auto ensure = [create](int dir, const char* name, const Json& value) {
+    if (create)
+      Persist(dir, name, Canonical(value));
+    else
+      Check(Same(profiles::Read(dir, name, true, nullptr, true), value) &&
+                !Exists(dir, std::string(name) + ".new"),
+            kChanged);
+  };
+  Check(!Exists(child.Get(), profiles::kPending), kConflict);
+  ensure(child.Get(), profiles::kWriter, writer);
+  ensure(child.Get(), profiles::kCurrent, head);
+  ensure(root, family.marker, binding);
+}
+
+class Journal::Impl {
+ public:
+  Impl(const Authority& owner, Kind kind)
+      : authority(owner),
+        binding{owner.req.state, owner.req.service, {}, owner.Root()},
+        store(binding, true, FamilyOf(kind), deployment::Hold::kAll, true) {}
+  const Authority& authority;
+  profiles::Binding binding;
+  profiles::Store store;
+};
+Journal::Journal(const Authority& owner, Kind kind)
+    : impl_(std::make_unique<Impl>(owner, kind)) {}
+Journal::~Journal() = default;
+Json Journal::Current() const {
+  return profiles::PolicyOf(impl_->store.Predecessor());
+}
+void Journal::Clean() const { impl_->store.Head(); }
+void Journal::CheckCommit(const Json& candidate, const std::string& id) const {
+  impl_->store.Plan(candidate, id);
+}
+void Journal::Commit(const Json& candidate, const std::string& id) {
+  impl_->authority.Verify();
+  impl_->store.Install(candidate, id);
+}
+bool Journal::Last(const std::string& id) const {
+  const auto& receipts = profiles::Receipts(impl_->store.Predecessor()).array;
+  return !receipts.empty() && Text(receipts.back(), "id") == id;
+}
+void Journal::Agree(const Journal& publication) const {
+  deployment::Agree(impl_->store.Head(), publication.impl_->store.Head());
+}
+}  // namespace q4t::service::native::registration
