@@ -1,0 +1,100 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "original": {
+    "plan.json": "dbd04069ffdc1c16f1d03b5ac56b569f758d790d4d828fd1e5fafb3c6dbd7507",
+    "lease/exit.json": "87e8fa2273118ab42ef970bf8cae361ccd7d6549cd260110beb0f0bead79c983",
+    "run.json": "22f591522995c70328458455068e3f5cac479b0a233ca8aa11a51acdc64c5a2b",
+    "seal.json": "530b5669aca2cbfcf8ee30bf719e57fd34993857084ac219a79ffd2061070c3b",
+    "verified.json": "78070e3f9c2033578634725ec34bbdba7bb5e98daf3bd27113952932e5806db1",
+    "execution/status.jsonl": "e6fc497ed0e4403fcfb91dd131e3961dd01a4bad429a863044b86cd1ea0bb740",
+    "execution/managed-stop.json": "efd55333759c30b7ff8bfc93c6c0ab6f189942a60efd4bd3699889e7341ae428",
+    "execution/managed-status.json": "efd55333759c30b7ff8bfc93c6c0ab6f189942a60efd4bd3699889e7341ae428",
+    "execution/executions.jsonl": "769d72831b4789c953c86957054e259db909cb600c9bee106461027e659025ba",
+    "execution/result.json": "e8d3b67bcc9106d992620f9da5f7eb7fdd3985aea6f1f31a3ff9e08d429afec9",
+    "execution/cleanup.json": "3a2d9c32f3bc948155793f9634744a9bcd4bb1348bca11d0edea52e3b42db38e",
+    "execution/client-usage.json": "4a7f7cb228fa612eff3b1bd31b21471cc1c7cf9fdadee3b669932c5959ce9f96",
+    "execution/stopped-ledger.json": "fa0aa264a8f457e09fcbc5263658840e0e405ee7bf1a049aa0f5e54b7f1ba3fa",
+    "execution/outer-recovery.json": "c188855dad28e85543dfc580628eea775773e4ee38302c1c934358c7443d8c64",
+    "execution/generation-check-metrics.json": "10d60b65eadec682648b1cbd3ec91b1f517fd4e6da035a3c23777e94f452f0e8",
+    "capture/nvml-queries.jsonl": "720d203d66bb8ee98f33c2d2d176f8bced827cc88b3be10f1d80f5cb7ac21a90",
+    "capture/events.jsonl": "40f60452151a07727e47e871b153fccb7b038d0e32c4a41cfd07b7b2c1a4fe31"
+  },
+  "private_sealed_files": 94,
+  "source": "ef20e0fdbf5df5be173e8bff89319cf86922ae7c",
+  "manifest": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+  "engine": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+  "controller": "8f9e07ea8faaff0b4a4b3d549e9c3970e280599295433f3d10f8879ba8f9f040",
+  "approval": "e8f8babe1381937e438ac129cab48a3a677d12c5ccc8e837f97dfa184ec4fcc9",
+  "protected": 14,
+  "lease": {
+    "compute_backend": "nvml",
+    "status": "COMPLETED",
+    "child_returncode": 0,
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false
+  },
+  "checked_after_stop": true,
+  "production_desired": "STOPPED",
+  "isolated_status": {
+    "state": "READY",
+    "owner": "outer",
+    "live_control": true,
+    "business_ready": true
+  },
+  "stopped": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "owner": "none",
+    "live_control": false,
+    "business_ready": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "reconciliation_required": false,
+    "revision": 14,
+    "quarantined": false,
+    "outer_revision": 4,
+    "charged_total": 1,
+    "protected": false
+  },
+  "model_exec": 1,
+  "engine_children": 23,
+  "probe_exec": 0,
+  "admission": [
+    {
+      "elapsed": 0.00010396260768175125,
+      "available": 122966622208,
+      "threshold": 121319879596
+    },
+    {
+      "elapsed": 1.000305893830955,
+      "available": 122978557952,
+      "threshold": 121319879596
+    },
+    {
+      "elapsed": 2.000590414740145,
+      "available": 122987315200,
+      "threshold": 121319879596
+    },
+    {
+      "elapsed": 3.0007728412747383,
+      "available": 123002036224,
+      "threshold": 121319879596
+    }
+  ],
+  "volumes": [
+    {
+      "verified": 229,
+      "restored": 229,
+      "released": 4755853312,
+      "protected": 22
+    },
+    {
+      "verified": 11,
+      "restored": 11,
+      "released": 1877663744,
+      "protected": 22
+    }
+  ],
+  "isolated_fixture_only": true
+}

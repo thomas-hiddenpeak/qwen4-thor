@@ -2,6 +2,7 @@
 import argparse
 from datetime import datetime, timezone
 import json
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -18,6 +19,65 @@ from tools.serve_audit.refresh_release_handoff import checked_plan, day_readines
 from tools.serve_service.package import decode_metadata
 
 STATUS = 'docs/STATUS.md'
+
+
+def operator_record(ledger, record, read):
+    """Attach a later, tracked operator receipt without rewriting the issuance."""
+    queue = ledger['execution_queue']
+    operator = queue.get('current_soak_operator') or {}
+    if 'supplement' not in operator:
+        return record
+    ref = operator['supplement']
+    if 'day' in record or not re.fullmatch(r'evidence/[a-z0-9-]+/day[.]json', ref):
+        raise ValueError('Expected a separate managed plan for this issuance')
+    raw = read('docs/'+ref)
+    if hashlib.sha256(raw.encode()).hexdigest() != digest(operator['supplement_sha256']):
+        raise ValueError('Managed day receipt differs from the queue')
+    day = decode_metadata(raw)
+    pub = record['publication']
+    if (day['format'] != 'q4t-managed-soak-v1' or
+            day['registration'] != queue['registration'] or
+            day['publication'] != pub or day['approval'] != record['approval_sha256'] or
+            day['package'] != dict(manifest_sha256=pub['primary']) or
+            not day_readiness(day)['checked'] or day['day_owned_by'] != 'user' or
+            operator['owned_by'] != 'user' or 'hours_run' not in operator or
+            day['hours_executed'] != 0 or day['model_starts'] != 0 or
+            day['business_requests'] != 7250 or day['first_hour_business'] != 304 or
+            day['audio_pairs'] != 25 or day['styles'] != ['fast', 'slow']):
+        raise ValueError('Managed day receipt does not bind the registered primary and workload')
+    native, = (r['current_native_day_handoff'] for r in ledger['tasks'] if r['id'] == 'Q03')
+    if (native['revision'] != pub['publication_revision'] or
+            native['plan_sha256'] != digest(day['plan_sha256']) or
+            native['package'] != day['package'] or native['hours_executed'] != operator['hours_run']
+            or native['owner'] != 'user' or native['source'] != day['source'] or
+            native['supplement'] != ref):
+        raise ValueError('Q03 native operator differs from its supplement')
+    return dict(record, day=day)
+
+
+def private_day(day, installed):
+    """Resolve only project-relative files under the original private workspace."""
+    path = Path(day['plan'])
+    if (path.parts[:1] != ('.q4t-work',) or '..' in path.parts or path.name != 'plan.json'):
+        raise ValueError('Expected a private managed plan')
+    path = installed.resolve(strict=True).parent/path
+    if path.resolve(strict=True) != path:
+        raise ValueError('Linked managed plan')
+    local = dict(day, plan=str(path), package=dict(day['package'],
+                 package=str((installed/'service').resolve(strict=True))))
+    for name, field in [('operator', 'operator_sha256'), ('handoff.json', 'handoff_sha256')]:
+        target = path.parent/name
+        if (target.is_symlink() or not target.is_file() or
+                (name == 'operator' and not os.access(target, os.X_OK)) or
+                hashlib.sha256(target.read_bytes()).hexdigest() != digest(day[field])):
+            raise ValueError('Managed operator or instructions changed')
+    _, plan = checked_plan(local)
+    if (plan['managed']['publication'] != day['publication'] or
+            plan['managed']['approval'] != day['approval'] or
+            plan['managed']['format'] != day['format'] or
+            plan['managed']['qualification'] != day['qualification']):
+        raise ValueError('Private managed plan belongs to another registration')
+    return local
 
 
 def check_identity(ledger, record):
@@ -120,6 +180,8 @@ def observe_soak_space(day, operator, primary, installed):
     if not operator or 'hours_run' not in operator or not day:
         raise ValueError('No verified Q03 day plan for this registration')
     day_readiness(day)
+    if 'supplement' in operator:
+        day = private_day(day, installed)
     required = day['minimum_evidence_free_bytes']
     if type(required) is not int or required != DISK_RESERVE_BYTES:
         raise ValueError('Day evidence reserve differs from the local space check')
@@ -191,6 +253,7 @@ def snapshot(root, ref, *, check=False, installed=None, soak_space=False):
     if not receipt.startswith('evidence/') or not receipt.endswith('/issued.json'):
         raise ValueError('Expected a project issuance receipt')
     record = decode_metadata(read('docs/' + receipt))
+    record = operator_record(ledger, record, read)
     pub = check_identity(ledger, record)
     warning = None
     try:

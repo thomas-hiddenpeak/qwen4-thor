@@ -1,0 +1,64 @@
+{
+  "format": "q4t-managed-soak-v1",
+  "registration": "evidence/native-device-20261228/issued.json",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 798,
+    "desired": "STOPPED",
+    "engine": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+    "fallback": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea",
+    "model_starts": 0,
+    "previous_profile_revision": 198,
+    "primary": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+    "profile_budget_preserved": true,
+    "profile_revision": 199,
+    "protected_files": 13,
+    "version_revision": 328
+  },
+  "approval": "e8f8babe1381937e438ac129cab48a3a677d12c5ccc8e837f97dfa184ec4fcc9",
+  "qualification": "88401ce58bb6c35a3cbbc05d73ba935c2890c9bc2caca728c7c22e7fd4d59a7d",
+  "source": "ef20e0fdbf5df5be173e8bff89319cf86922ae7c",
+  "package": {
+    "manifest_sha256": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f"
+  },
+  "checked": true,
+  "minimum_evidence_free_bytes": 12884901888,
+  "disk_preflight": {
+    "ready": true,
+    "required_free_bytes": 12884901888,
+    "observed_free_bytes": 15522422784,
+    "observed": "2026-12-28T05:54:20.459698+08:00"
+  },
+  "plan": ".q4t-work/native-soak-20261228/driver-05/.q4t-work/day-01/plan.json",
+  "plan_sha256": "e9348f60b27605b5cf0f04b07496c0d1a9c5fd39b2b57535a0a45dd7e84a0301",
+  "operator_sha256": "210391a4c1e1b42d8709c4111d6c92165f98fafe9edce6a7bdf518f309da1128",
+  "handoff_sha256": "dc758eb6303116d188dbc6e0ca09e2c89e4978406e3d18c4de62afda86534efe",
+  "day_owned_by": "user",
+  "hours_executed": 0,
+  "model_starts": 0,
+  "business_requests": 7250,
+  "first_hour_business": 304,
+  "audio_pairs": 25,
+  "styles": [
+    "fast",
+    "slow"
+  ],
+  "limits": {
+    "starts": 1,
+    "chats": 7251,
+    "probes": 0,
+    "controls": 500000,
+    "seconds": 87900
+  },
+  "cycles": 1440,
+  "interval": 60,
+  "warmup": 16,
+  "growth": {
+    "rss": 67108864,
+    "anon": 134217728,
+    "fds": 2,
+    "threads": 2
+  },
+  "sources_verified": 2582,
+  "short_plan_sha256": "dbd04069ffdc1c16f1d03b5ac56b569f758d790d4d828fd1e5fafb3c6dbd7507"
+}
