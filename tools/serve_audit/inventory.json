@@ -5448,6 +5448,7 @@
     "src/vision/webp_scale.cpp": "4264ad9fd13ec6b01ed07edb7acf35bdadb0958ea60ee8f03594ac21288c088f",
     "src/vision/webp_tables.h": "7ebeb28491c116d9e3bb14d1923dcc0293a90080a3864911f64d1b56efe16caf",
     "third_party/wordnet/meteor-3.0.zlib": "fe649820402b5d695d52527419c0aafd378ecca06591b9cd3418ba3b2121ca9e",
+    "tools/evalscope/nvml_process_query.py": "0c7fff41c009a455ebfdfb4b84bae814b553647bea594f0f58e3a92eba5495da",
     "tools/native_tts/builtin_voice_prompts.py": "151deaa149f59af872a58e4d6851e073ff6850d1235be28c2afed449285ef8a5",
     "tools/serve_gateway/client_policy.py": "85357f0b6f697842b258b76019c332eea1ec700fbce5d3a1e450f96d0796f221",
     "tools/serve_gateway/gateway.py": "236365252948090fd049352eea64c2685b8725fba8b18497a1ee3bd70452055e",
@@ -5664,11 +5665,16 @@
     "tools/serve_service/supplement.py": "7da3cd37f6a0c1bf746aa8856570b9c7724ba155745c2b9910f5ffc2e8d65d57",
     "tools/serve_service/telemetry.py": "4008e6d8454e68b11465048da7a04b6f4bf88098e8cc925d216343e5e1f8969f",
     "tools/serve_soak/evidence.py": "539023f8386e27daadea71bd0b4eacd1a883d202c1db5e10f9b10994a4f58eec",
+    "tools/serve_soak/managed_actor.py": "1f65315219286185c6dbc5a618b18738deedad7d50eb839534779c50b7c049ac",
+    "tools/serve_soak/managed_guard.py": "7d98c49f5715f328588e195bc7e54063dccf8eb1a60b1d9e75dabffe73172c2a",
+    "tools/serve_soak/managed_plan.py": "4c3f9ed4fff3d0b1d814867d991d9b3b7d225ea9772da53e995b90896eab0a84",
+    "tools/serve_soak/managed_report.py": "1b9ad435cdb15250fb898ac883e3d551de00877110ea0b74923247d12ecf63f8",
+    "tools/serve_soak/managed_stage.py": "f7bcf83513800ea4cb8d7754a9adf6b2e97e70b7c16f9d1c4b96b1e7e07c1193",
     "tools/serve_soak/native_audio.py": "e77d29d67a7990658d6ffa788d5f707ac0314a04b9e3e3872fee6d76ffe60b82",
     "tools/serve_soak/native_contract.py": "54c3d6928259e10d1294dc92360a3cff2768e288add2d0b399449031f26451ad",
-    "tools/serve_soak/native_observations.py": "28d242959f851dc00f3025b0e32773ed05a6c231c925f4e0b722066f27d236a8",
-    "tools/serve_soak/native_report.py": "a8304945c3e5f73c4ed1ad5f688a3e13cbd99e61b5dc7b2ec790c0564fd77a7c",
-    "tools/serve_soak/native_stage.py": "b45d6bcdc430b0993cf8c8251b653996ea9b572cc288ae02333d77356036466b"
+    "tools/serve_soak/native_observations.py": "7e2c7ede9fd552e9c534fd085121bb8f793db6858bc0194d0a778bcb72279c88",
+    "tools/serve_soak/native_report.py": "7c7735517e7157c28c9f824299aaa9ac4a6904f6e3ad33bc3f49b128db91b32c",
+    "tools/serve_soak/native_stage.py": "994320d10fd72965b14667852940c7668be32662313acf9732d06047a124e957"
   },
   "mcp_audio_and_worker_review_20261211": {
     "reviewed_sources": 21,

@@ -16,6 +16,8 @@
     "tools/evalscope/test_nvml_session.py": "e3dab3c63f389e90b802d1eabb9ce5bb5997d5af9ef9eba083176cf55be961b2",
     "tools/examples/chat_client.py": "4502e66b2eef669c684c38b66254a90da390098f957010900161cbc3e18ff9ed",
     "tools/native_tts/builtin_voice_prompts.py": "151deaa149f59af872a58e4d6851e073ff6850d1235be28c2afed449285ef8a5",
+    "tools/serve_audit/check_inventory.py": "90717e7a687245fb55e3fc34d864d47c58c24ff5074b2490c0100284cfdaae96",
+    "tools/serve_audit/inventory.json": "d5268a5de202c58feab144b07f44eb5880e13e700b2a5f877c90b369208ac5a6",
     "tools/serve_audit/refresh_release_handoff.py": "538663961c01796ca96195f6c84cc949fea6470922b15dbf2cbc98c50e37f8d7",
     "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
     "tools/serve_ops/transport.py": "98d3c326baaa7731078aa706911c743ae10b2278763d5de86f2bc7828650e2aa",
