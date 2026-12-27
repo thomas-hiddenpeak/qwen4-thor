@@ -1,0 +1,496 @@
+{
+  "registered": 796,
+  "requested": "both",
+  "maximum_generations": 14,
+  "maximum_public_requests": 52,
+  "maximum_starts": 4,
+  "driver_sha256": "06259fe93d8e137857ea999da73c7bb28daeffa0951d611eb3ed2967190aea51",
+  "implementation_delta_sha256": "4262b185d896a80454e0810ee1ba5f90e0fc1a450b89fbf23bd148551a3a03ff",
+  "actor_sha256": "c1a71f9c8c4e7475c282bbdbe3015e389d3cc183943ae3073313dd60406f4b9b",
+  "sdk_actor_sha256": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+  "shell_sha256": "671425ef1c51089c1dac6752c1913da827c9c321f27d4cf41036bea96d673eb4",
+  "delegated_sha256": "c81e7cd8b75e1413be68b7fb0698a04b12629e1e84b68276e093554464177ad9",
+  "issued_sha256": "eeff7733034db4e43a169e54c9e2e25f4439bffefb105ed3595b3e7e7badce6c",
+  "source_sha256": "456506b88868bd23efb357dd58a4e3ab968b677f3a96025963fa315a4c8fee15",
+  "rows": [
+    {
+      "role": "primary",
+      "profile": "primary",
+      "status": "PASS",
+      "starts": 1,
+      "model_exit": 0,
+      "ports_free": true,
+      "registered_unchanged": true,
+      "quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 86288959808,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      },
+      "http_calls": 21,
+      "model_requests": 5,
+      "engine": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+      "protocol": "d7b932e895b0d7f56f800ec0477ebadcb1c29ed8dcf6626d39d7aa09ad70bbb0",
+      "ingress": "2ee6e62bf48b07b385d54a3a7a12357723d0df63e7a06e788a57ccb27f0f5112",
+      "customer_sha256": "abd766dedf80e6935fc34aae6cae464f5a07b345f4dff94c9a95450343fc72be",
+      "wire_sha256": "3450291411030e9265bd83a43c6122d421541789d0c0f6a64f98d1277f919169",
+      "capabilities": "a891259a0121c8f9f01e66648707ffee07a884dbd7d6c645f68c49045c3f6879",
+      "configuration": "2c14eb4abab3854d2bfe046633ecfab197ab2b25b0a0f3938d43c5514405c7c1",
+      "normalized_arguments": "765d2d44b93895675e7c67ca755568fa3c0cf4f77724bc8e34c4b3c6c0481e0d",
+      "sdk": {
+        "source_sha256": "456506b88868bd23efb357dd58a4e3ab968b677f3a96025963fa315a4c8fee15",
+        "official_python": "2.8.1",
+        "transport": "https",
+        "capacity": "primary",
+        "final_event": "response.completed",
+        "reason": "completed",
+        "stored_matches": true,
+        "foreign_status": 404,
+        "requests": 4,
+        "model_requests": 2
+      },
+      "memory": {
+        "enabled": true,
+        "headroom_mib": {
+          "requested": 2048,
+          "effective": 2048,
+          "source": "cli",
+          "resolution": "zero_disables"
+        },
+        "source": "linux_global_mem_available",
+        "estimate": "allocation_budget_peak",
+        "failure_policy": "stop_startup",
+        "snapshot_is_reservation": false,
+        "hard_limit": false,
+        "checks": {
+          "before_metadata": {
+            "state": "admitted",
+            "estimate_bytes": null,
+            "headroom_bytes": 2147483648,
+            "required_bytes": 2147483648,
+            "observed_total_bytes": 131920637952,
+            "observed_available_bytes": 121249386496
+          },
+          "before_allocations": {
+            "state": "admitted",
+            "estimate_bytes": 118635525036,
+            "headroom_bytes": 2147483648,
+            "required_bytes": 120783008684,
+            "observed_total_bytes": 131920637952,
+            "observed_available_bytes": 121011089408
+          },
+          "before_ready": {
+            "state": "admitted",
+            "estimate_bytes": null,
+            "headroom_bytes": 2147483648,
+            "required_bytes": 2147483648,
+            "observed_total_bytes": 131920637952,
+            "observed_available_bytes": 33028079616
+          }
+        }
+      },
+      "shell_sha256": "3355fe295acb0b2f30e0f42c1b878b2a023412e7c982714675cf17b966c4e5e7",
+      "shell": {
+        "direct": 200,
+        "direct-stored": 200,
+        "direct-replay": 200,
+        "direct-file": 200,
+        "direct-download": 200,
+        "direct-foreign": 404,
+        "program": 200,
+        "program-stored": 200,
+        "program-replay": 200,
+        "program-file": 200,
+        "program-download": 200,
+        "program-foreign": 404
+      },
+      "delegated": {
+        "create_events": 24,
+        "replayed_events": 24,
+        "foreign": 404,
+        "requests": 4,
+        "generations": 1,
+        "wire_sha256": "babb733d3d9c3dafa1678234f8de821f656df084c6eb11b110afcb3fdc96dd4f"
+      },
+      "threshold": 121319879596,
+      "available": [
+        121167273984,
+        121186725888,
+        121200099328,
+        121231368192,
+        121259040768,
+        121275883520,
+        121294176256,
+        121331830784,
+        121340989440,
+        121354612736,
+        121361256448
+      ],
+      "wait_span_seconds": 10.003,
+      "sample_offsets_us": [
+        0,
+        1000243,
+        2000480,
+        3000715,
+        4000941,
+        5001214,
+        6001570,
+        7001939,
+        8002182,
+        9002426,
+        10002739
+      ]
+    },
+    {
+      "role": "fallback",
+      "profile": "primary",
+      "status": "PASS",
+      "starts": 1,
+      "model_exit": 0,
+      "ports_free": true,
+      "registered_unchanged": true,
+      "quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 86288959808,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      },
+      "http_calls": 21,
+      "model_requests": 5,
+      "engine": "5f22dfff17ab80ee1be73f19554ed0686e36da74f12466195cb1480423d5b4b7",
+      "protocol": "a883e97752590cc6b2847bbd4be6db46bc9ab02b96529dc947e3f14849eb011e",
+      "ingress": "2ee6e62bf48b07b385d54a3a7a12357723d0df63e7a06e788a57ccb27f0f5112",
+      "customer_sha256": "ac1c57b0bf9d7ee660b5f9fab6e1429f975be694328cccfb06f48227dd29d65c",
+      "wire_sha256": "d891b316c716d9a5911d1676fe8b6f77c5257982153af64f1d4a9a2f03f4f74f",
+      "capabilities": "0d753bca0553b66e8ec216e2c0ec87a5b3e0b670151c478ea06e7af70838f720",
+      "configuration": "f1326ede3e8512bf65da17e03c71299df73161edd3a4c47150897375d64d80fc",
+      "normalized_arguments": "765d2d44b93895675e7c67ca755568fa3c0cf4f77724bc8e34c4b3c6c0481e0d",
+      "sdk": {
+        "source_sha256": "456506b88868bd23efb357dd58a4e3ab968b677f3a96025963fa315a4c8fee15",
+        "official_python": "2.33.0",
+        "transport": "https",
+        "capacity": "primary",
+        "final_event": "response.completed",
+        "reason": "completed",
+        "stored_matches": true,
+        "foreign_status": 404,
+        "requests": 4,
+        "model_requests": 2
+      },
+      "memory": {
+        "enabled": true,
+        "headroom_mib": {
+          "requested": 2048,
+          "effective": 2048,
+          "source": "cli",
+          "resolution": "zero_disables"
+        },
+        "source": "linux_global_mem_available",
+        "estimate": "allocation_budget_peak",
+        "failure_policy": "stop_startup",
+        "snapshot_is_reservation": false,
+        "hard_limit": false,
+        "checks": {
+          "before_metadata": {
+            "state": "admitted",
+            "estimate_bytes": null,
+            "headroom_bytes": 2147483648,
+            "required_bytes": 2147483648,
+            "observed_total_bytes": 131920637952,
+            "observed_available_bytes": 121434398720
+          },
+          "before_allocations": {
+            "state": "admitted",
+            "estimate_bytes": 118635525036,
+            "headroom_bytes": 2147483648,
+            "required_bytes": 120783008684,
+            "observed_total_bytes": 131920637952,
+            "observed_available_bytes": 121085177856
+          },
+          "before_ready": {
+            "state": "admitted",
+            "estimate_bytes": null,
+            "headroom_bytes": 2147483648,
+            "required_bytes": 2147483648,
+            "observed_total_bytes": 131920637952,
+            "observed_available_bytes": 33192722432
+          }
+        }
+      },
+      "shell_sha256": "338eb946fe30d222f9aaafa42f09cb238185e181b6f0099f12aa478d2b580649",
+      "shell": {
+        "direct": 200,
+        "direct-stored": 200,
+        "direct-replay": 200,
+        "direct-file": 200,
+        "direct-download": 200,
+        "direct-foreign": 404,
+        "program": 200,
+        "program-stored": 200,
+        "program-replay": 200,
+        "program-file": 200,
+        "program-download": 200,
+        "program-foreign": 404
+      },
+      "delegated": {
+        "create_events": 24,
+        "replayed_events": 24,
+        "foreign": 404,
+        "requests": 4,
+        "generations": 1,
+        "wire_sha256": "ad12f7ea6bf8f0898149c978b73c357f92917943cacc794bb20fd962a660192c"
+      },
+      "threshold": 121319879596,
+      "available": [
+        121610403840,
+        121567563776,
+        121559121920,
+        121549975552
+      ],
+      "wait_span_seconds": 3.001,
+      "sample_offsets_us": [
+        0,
+        1000350,
+        2000736,
+        3001090
+      ]
+    },
+    {
+      "role": "primary",
+      "profile": "light",
+      "status": "PASS",
+      "starts": 1,
+      "model_exit": 0,
+      "ports_free": true,
+      "registered_unchanged": true,
+      "quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 80111800704,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      },
+      "http_calls": 5,
+      "model_requests": 2,
+      "engine": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+      "protocol": "d7b932e895b0d7f56f800ec0477ebadcb1c29ed8dcf6626d39d7aa09ad70bbb0",
+      "ingress": "2ee6e62bf48b07b385d54a3a7a12357723d0df63e7a06e788a57ccb27f0f5112",
+      "customer_sha256": "94b504702f0ca85b2cbb95e24f16645e591f2bdb3c08f2968592e47c2108e5f9",
+      "wire_sha256": "03554a6b2c485bc6431fe32698a4279c8b28eb1eebaf49487fb5139410fe5042",
+      "capabilities": "95a60ab94cbed8aa01afd7ec9e88b2dfc5def58afafa423983f13ad57d16b53b",
+      "configuration": "6b4641f7d74b002fd1a0e0e435fe12690342b19c60a21ccdd79fd151b4155344",
+      "normalized_arguments": "327f4119feb0335bd688697dc7790907a1d8a7a4e5388ab66ac992e5e7f3837f",
+      "sdk": {
+        "source_sha256": "456506b88868bd23efb357dd58a4e3ab968b677f3a96025963fa315a4c8fee15",
+        "official_python": "2.8.1",
+        "transport": "https",
+        "capacity": "light",
+        "final_event": "response.completed",
+        "reason": "completed",
+        "stored_matches": true,
+        "foreign_status": 404,
+        "requests": 4,
+        "model_requests": 2
+      },
+      "memory": {
+        "enabled": true,
+        "headroom_mib": {
+          "requested": 2048,
+          "effective": 2048,
+          "source": "cli",
+          "resolution": "zero_disables"
+        },
+        "source": "linux_global_mem_available",
+        "estimate": "allocation_budget_peak",
+        "failure_policy": "stop_startup",
+        "snapshot_is_reservation": false,
+        "hard_limit": false,
+        "checks": {
+          "before_metadata": {
+            "state": "admitted",
+            "estimate_bytes": null,
+            "headroom_bytes": 2147483648,
+            "required_bytes": 2147483648,
+            "observed_total_bytes": 131920637952,
+            "observed_available_bytes": 121656242176
+          },
+          "before_allocations": {
+            "state": "admitted",
+            "estimate_bytes": 112086532404,
+            "headroom_bytes": 2147483648,
+            "required_bytes": 114234016052,
+            "observed_total_bytes": 131920637952,
+            "observed_available_bytes": 121301528576
+          },
+          "before_ready": {
+            "state": "admitted",
+            "estimate_bytes": null,
+            "headroom_bytes": 2147483648,
+            "required_bytes": 2147483648,
+            "observed_total_bytes": 131920637952,
+            "observed_available_bytes": 37559562240
+          }
+        }
+      },
+      "threshold": 114770886964,
+      "available": [
+        121771433984,
+        121758224384,
+        121757495296,
+        121757499392
+      ],
+      "wait_span_seconds": 3.001,
+      "sample_offsets_us": [
+        0,
+        1000368,
+        2000696,
+        3001009
+      ]
+    },
+    {
+      "role": "fallback",
+      "profile": "light",
+      "status": "PASS",
+      "starts": 1,
+      "model_exit": 0,
+      "ports_free": true,
+      "registered_unchanged": true,
+      "quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 80111800704,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      },
+      "http_calls": 5,
+      "model_requests": 2,
+      "engine": "5f22dfff17ab80ee1be73f19554ed0686e36da74f12466195cb1480423d5b4b7",
+      "protocol": "a883e97752590cc6b2847bbd4be6db46bc9ab02b96529dc947e3f14849eb011e",
+      "ingress": "2ee6e62bf48b07b385d54a3a7a12357723d0df63e7a06e788a57ccb27f0f5112",
+      "customer_sha256": "dd8ff4bc8a6e1b4311910e10845afcb5b9d087c651bcee157c2ed4917a82f389",
+      "wire_sha256": "70235912e645597454e777879273c18c0d86d69a30aaaa321840142f0452e176",
+      "capabilities": "11dc5a92cc0bc81157ded3138a382e0087e07821b5c301b86ab25f50a5ee9585",
+      "configuration": "10027a3f53924ab8cb14ca121074a07bb4f2f8849f659fefd984572d488df3f3",
+      "normalized_arguments": "327f4119feb0335bd688697dc7790907a1d8a7a4e5388ab66ac992e5e7f3837f",
+      "sdk": {
+        "source_sha256": "456506b88868bd23efb357dd58a4e3ab968b677f3a96025963fa315a4c8fee15",
+        "official_python": "2.33.0",
+        "transport": "https",
+        "capacity": "light",
+        "final_event": "response.completed",
+        "reason": "completed",
+        "stored_matches": true,
+        "foreign_status": 404,
+        "requests": 4,
+        "model_requests": 2
+      },
+      "memory": {
+        "enabled": true,
+        "headroom_mib": {
+          "requested": 2048,
+          "effective": 2048,
+          "source": "cli",
+          "resolution": "zero_disables"
+        },
+        "source": "linux_global_mem_available",
+        "estimate": "allocation_budget_peak",
+        "failure_policy": "stop_startup",
+        "snapshot_is_reservation": false,
+        "hard_limit": false,
+        "checks": {
+          "before_metadata": {
+            "state": "admitted",
+            "estimate_bytes": null,
+            "headroom_bytes": 2147483648,
+            "required_bytes": 2147483648,
+            "observed_total_bytes": 131920637952,
+            "observed_available_bytes": 120396365824
+          },
+          "before_allocations": {
+            "state": "admitted",
+            "estimate_bytes": 112086532404,
+            "headroom_bytes": 2147483648,
+            "required_bytes": 114234016052,
+            "observed_total_bytes": 131920637952,
+            "observed_available_bytes": 120075608064
+          },
+          "before_ready": {
+            "state": "admitted",
+            "estimate_bytes": null,
+            "headroom_bytes": 2147483648,
+            "required_bytes": 2147483648,
+            "observed_total_bytes": 131920637952,
+            "observed_available_bytes": 37396373504
+          }
+        }
+      },
+      "threshold": 114770886964,
+      "available": [
+        120392990720,
+        120427360256,
+        120444387328,
+        120469385216
+      ],
+      "wait_span_seconds": 3.001,
+      "sample_offsets_us": [
+        0,
+        1000393,
+        2000731,
+        3001039
+      ]
+    }
+  ],
+  "protected": 20,
+  "prior_driver": "dd35704e7980497645f05e55eefea1af15dba6718c12731fea3cdc141c57b330",
+  "approved_for_deployment": false
+}

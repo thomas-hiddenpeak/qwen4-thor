@@ -627,6 +627,72 @@
       "release": "pair-reserve-main-6d3997e34",
       "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
       "to_protocol_sha256": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff"
+    },
+    {
+      "archive_sha256": "0346ab81e1dd7f7799e019cdf95ce4d5333d1277756ef7d963e03f0441d960c3",
+      "basis": "Read-only project Chat task with a saved tool result. Check both wire messages, historical budgets, model, template, credentials and endpoint across the native tokenizer, schema and workspace changes. No permission to execute pending tools, retry unknown work or migrate Responses. Only this directed protocol pair is reviewed.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/native-admission-20261228/records.tar.gz",
+      "from_protocol_sha256": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-main-main-d7b932e89",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "d7b932e895b0d7f56f800ec0477ebadcb1c29ed8dcf6626d39d7aa09ad70bbb0"
+    },
+    {
+      "archive_sha256": "0346ab81e1dd7f7799e019cdf95ce4d5333d1277756ef7d963e03f0441d960c3",
+      "basis": "Read-only project Chat task with a saved tool result. Check both wire messages, historical budgets, model, template, credentials and endpoint across the native tokenizer, schema and workspace changes. No permission to execute pending tools, retry unknown work or migrate Responses. Only this directed protocol pair is reviewed.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/native-admission-20261228/records.tar.gz",
+      "from_protocol_sha256": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-main-reserve-a883e9775",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "a883e97752590cc6b2847bbd4be6db46bc9ab02b96529dc947e3f14849eb011e"
+    },
+    {
+      "archive_sha256": "0346ab81e1dd7f7799e019cdf95ce4d5333d1277756ef7d963e03f0441d960c3",
+      "basis": "Read-only project Chat task with a saved tool result. Check both wire messages, historical budgets, model, template, credentials and endpoint across the native tokenizer, schema and workspace changes. No permission to execute pending tools, retry unknown work or migrate Responses. Only this directed protocol pair is reviewed.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/native-admission-20261228/records.tar.gz",
+      "from_protocol_sha256": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-main-d7b932e89",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "d7b932e895b0d7f56f800ec0477ebadcb1c29ed8dcf6626d39d7aa09ad70bbb0"
+    },
+    {
+      "archive_sha256": "0346ab81e1dd7f7799e019cdf95ce4d5333d1277756ef7d963e03f0441d960c3",
+      "basis": "Read-only project Chat task with a saved tool result. Check both wire messages, historical budgets, model, template, credentials and endpoint across the native tokenizer, schema and workspace changes. No permission to execute pending tools, retry unknown work or migrate Responses. Only this directed protocol pair is reviewed.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/native-admission-20261228/records.tar.gz",
+      "from_protocol_sha256": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-reserve-a883e9775",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "a883e97752590cc6b2847bbd4be6db46bc9ab02b96529dc947e3f14849eb011e"
+    },
+    {
+      "archive_sha256": "0346ab81e1dd7f7799e019cdf95ce4d5333d1277756ef7d963e03f0441d960c3",
+      "basis": "Read-only project Chat task with a saved tool result. Check both wire messages, historical budgets, model, template, credentials and endpoint across the native tokenizer, schema and workspace changes. No permission to execute pending tools, retry unknown work or migrate Responses. Only this directed protocol pair is reviewed.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/native-admission-20261228/records.tar.gz",
+      "from_protocol_sha256": "d7b932e895b0d7f56f800ec0477ebadcb1c29ed8dcf6626d39d7aa09ad70bbb0",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-main-reserve-a883e9775",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "a883e97752590cc6b2847bbd4be6db46bc9ab02b96529dc947e3f14849eb011e"
+    },
+    {
+      "archive_sha256": "0346ab81e1dd7f7799e019cdf95ce4d5333d1277756ef7d963e03f0441d960c3",
+      "basis": "Read-only project Chat task with a saved tool result. Check both wire messages, historical budgets, model, template, credentials and endpoint across the native tokenizer, schema and workspace changes. No permission to execute pending tools, retry unknown work or migrate Responses. Only this directed protocol pair is reviewed.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/native-admission-20261228/records.tar.gz",
+      "from_protocol_sha256": "a883e97752590cc6b2847bbd4be6db46bc9ab02b96529dc947e3f14849eb011e",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-reserve-main-d7b932e89",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "d7b932e895b0d7f56f800ec0477ebadcb1c29ed8dcf6626d39d7aa09ad70bbb0"
     }
   ]
 }
