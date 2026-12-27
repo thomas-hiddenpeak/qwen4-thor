@@ -54,7 +54,7 @@ class ManagedTests(unittest.TestCase):
             gate = guard.ExecutionGate(self.out, self.out)
         for image, allowed in ((1, False), (0, True), (0, False)):
             fd = os.open(paths[image], os.O_RDONLY)
-            kernel.sendall(gate.header.pack(24, 3, 0, 24, 0x40000, fd, 42))
+            kernel.sendall(gate.header.pack(24, 3, 0, 24, 0x40000, fd, os.getpid()))
             if allowed:
                 gate.poll(0)
             else:
@@ -62,6 +62,20 @@ class ManagedTests(unittest.TestCase):
                     gate.poll(0)
             self.assertEqual(struct.unpack('=iI', kernel.recv(8)), (fd, 1 if allowed else 2))
         self.assertEqual(gate.allowed, 1)
+
+    def test_helper_must_be_a_direct_child_of_the_original_model(self):
+        initial = dict(controller_pid=7, controller_start_ticks=11,
+                       model_pid=8, model_start_ticks=12)
+        model = dict(pid=8, ticks=12, parent=7, parent_ticks=11, model=True,
+                     worker=False, probe=False, permitted=True, monotonic=1.5)
+        worker = dict(model, pid=9, ticks=15, parent=8, parent_ticks=12, model=False,
+                      worker=True, monotonic=2.)
+        check = managed_report.verify_executions
+        self.assertEqual(check(iter([model, worker]), initial, 1), model)
+        for row in (model, dict(worker, parent=7), dict(worker, parent_ticks=13),
+                    dict(worker, probe=True), dict(worker, permitted=False)):
+            with self.assertRaises(ValueError):
+                check(iter([model, row]), initial, 1)
 
     def test_admission_retains_every_sample_and_resets_the_streak(self):
         actor = stage.managed_actor

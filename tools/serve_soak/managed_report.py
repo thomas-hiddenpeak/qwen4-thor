@@ -12,6 +12,27 @@ RECORDS = ('before.json', 'managed-init.json', 'managed-publish.json', 'owner.js
            'outer-recovery.json', 'client-usage.json', 'service.log')
 
 
+def verify_executions(events, initial, lease_start):
+    event = next(events, None)
+    require(event and event['model'] is event['permitted'] is True and
+            event['probe'] is event['worker'] is False and
+            (event['pid'], event['ticks']) ==
+            (initial['model_pid'], initial['model_start_ticks']) and
+            (event['parent'], event['parent_ticks']) ==
+            (initial['controller_pid'], initial['controller_start_ticks']) and
+            timestamp(event) >= lease_start,
+            'permitted execution does not match the ready process')
+    last = timestamp(event)
+    for row in events:
+        require(row['model'] is row['probe'] is False and
+                row['worker'] is row['permitted'] is True and
+                (row['parent'], row['parent_ticks']) == (event['pid'], event['ticks'])
+                and row['pid'] != event['pid'] and timestamp(row) >= last,
+                'unexpected execution or replacement')
+        last = timestamp(row)
+    return event
+
+
 def verify(execution, plan, initial, lease_start):
     def read(name):
         return binding.read(execution/(name+'.json'))
@@ -36,10 +57,8 @@ def verify(execution, plan, initial, lease_start):
                             'profile-primary.json')['startup_memory']['required_bytes']
     require(len(samples) >= 4 and all(s['available'] >= s['threshold'] == required+512*1024**2
             for s in samples[-4:]), 'missing regular capacity observations')
-    event, = records(execution/'executions.jsonl')
-    require(event['model'] is event['permitted'] is True and event['probe'] is False
-            and event['pid'] == initial['model_pid'] and timestamp(event) >= lease_start,
-            'permitted execution does not match the ready process')
+    events = records(execution/'executions.jsonl')
+    event = verify_executions(events, initial, lease_start)
     ready = None
     for row in records(execution/'status.jsonl'):
         require(not row['cold_probe_used'] and row['probe_used_for_generation'] == 0

@@ -70,6 +70,11 @@ def enter(package, root, command):
         root, *command])
 
 
+def process(pid):
+    fields = Path(f'/proc/{pid}/stat').read_text().rsplit(')', 1)[1].split()
+    return int(fields[1]), int(fields[19])
+
+
 class ExecutionGate:
     """Permit the registered model once. Deny even a first probe at exec."""
     header = struct.Struct('=IBBHQii')
@@ -80,6 +85,7 @@ class ExecutionGate:
         self.programs = [path.stat() for path in images(package)]
         self.log = output/'execution/executions.jsonl'
         self.allowed = 0
+        self.model = None
 
     def close(self):
         os.close(self.fd)
@@ -95,10 +101,19 @@ class ExecutionGate:
         permit = False
         try:
             image = os.fstat(fd)
-            model, probe = (os.path.samestat(image, s) for s in self.programs)
-            ok = model and not probe and self.allowed == 0
+            engine, probe = (os.path.samestat(image, s) for s in self.programs)
+            parent, ticks = process(pid)
+            parent_ticks = process(parent)[1]
+            model = engine and self.model is None
+            # The pinned engine uses posix_spawn("/proc/self/exe") for
+            # isolated CPU jobs. Only direct children of that same running
+            # process can be workers. A replacement is controller-owned.
+            worker = (engine and self.model == (parent, parent_ticks) and
+                      os.path.samestat(os.stat(f'/proc/{parent}/exe'), image))
+            ok = (model or worker) and not probe
             with self.log.open('a') as stream:
-                stream.write(json.dumps(dict(pid=pid, model=model, probe=probe,
+                stream.write(json.dumps(dict(pid=pid, ticks=ticks, parent=parent,
+                    parent_ticks=parent_ticks, model=model, worker=worker, probe=probe,
                     permitted=ok, monotonic=time.monotonic()))+'\n')
             permit = ok
         finally:
@@ -107,4 +122,6 @@ class ExecutionGate:
             finally:
                 os.close(fd)
         require(permit, 'model or CUDA probe execution budget exceeded')
-        self.allowed += 1
+        if model:
+            self.model = (pid, ticks)
+            self.allowed += 1
