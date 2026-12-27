@@ -2408,7 +2408,8 @@ test('full replay compares accounting and resolved settings', async () => {
     input_tokens_details: { cached_tokens: 1, cache_write_tokens: 2 },
     output_tokens_details: { reasoning_tokens: 1 } };
   const end = { ...base, status: 'completed', usage, completed_at: 21,
-    temperature: 0, prompt_cache_retention: 'in_memory' };
+    temperature: 0, prompt_cache_retention: 'in_memory',
+    prompt_cache_options: { mode: 'implicit', ttl: '30m' } };
   const frames = response => [
     { type: 'response.created', sequence_number: 0, response: base },
     { type: 'response.completed', sequence_number: 1, response },
@@ -2423,10 +2424,12 @@ test('full replay compares accounting and resolved settings', async () => {
     { usage: { ...usage, input_tokens: 9, output_tokens: 3 } },
     { usage: { ...usage, input_tokens_details: { cached_tokens: 2, cache_write_tokens: 1 } } },
     { completed_at: 21.5 }, { temperature: 0.1 }, { instructions: 'Other' },
-    { prompt_cache_retention: '24h' }, { access_programs: ['other'] },
+    { access_programs: ['other'] },
   ]) {
     await assert.rejects(replay(change), /Replay differs/);
   }
+  await assert.rejects(replay({prompt_cache_retention:'24h'}), /cache retention differs/);
+  await assert.rejects(replay({prompt_cache_options:null}), /cache settings/);
   const reply = await replay({ completed_at: 21.0, temperature: -0, prompt_cache_retention: 'in-memory' });
   assert.deepEqual(reply.usage, usage);
   assert.deepEqual(observed, saved);
@@ -2600,11 +2603,15 @@ test('lookup checks inference settings before returning a pending ID', async () 
 test('only the original operation can yield a pending ID', async () => {
   const request = { input: 'Q', background: true, metadata: { run: '02', key: '会话' },
     user: 'subject', safety_identifier: 'client', personality: 'friendly',
+    prompt_cache_key:'', prompt_cache_retention:'in-memory',
+    prompt_cache_options:{mode:'explicit',ttl:'12h'},
     instructions: 'Read only', max_output_tokens: 32, temperature: 0, top_p: 0.7 };
   const pending = { ...request, id: 'resp_pending', object: 'response', status: 'queued', store: true,
     output: [], metadata: { key: '会话', run: '02' } };
   for (const fields of [{}, { background: 1 }, { background: false }, { metadata: null },
     { user: 'other' }, { safety_identifier: 'other' }, { personality: 'pragmatic' },
+    { prompt_cache_key:null }, { prompt_cache_retention:'24h' },
+    { prompt_cache_options:{mode:'implicit',ttl:'12h'} },
     { metadata: { key: '会话', run: '01' } }, { metadata: [] }, { instructions: 'Changed' },
     { temperature: false }, { top_p: 0.5 }, { max_output_tokens: 31 }]) {
     let attempts = 0;
@@ -2623,6 +2630,11 @@ test('only the original operation can yield a pending ID', async () => {
   for (const change of [{user:1},{safety_identifier:[]},{personality:null}]) {
     const client = {responses:{create:() => assert.fail('sent an invalid request')}};
     await assert.rejects(recoverStoredResponse(client,{...request,...change},lookup),/original Response field/);
+  }
+  for (const change of [{prompt_cache_key:1},{prompt_cache_key:'𐀀'.repeat(513)},
+    {prompt_cache_retention:'30m'},{prompt_cache_options:null},{prompt_cache_options:{prewarm:1}}]) {
+    const client = {responses:{create:() => assert.fail('sent an invalid request')}};
+    await assert.rejects(recoverStoredResponse(client,{...request,...change},lookup),/cache/);
   }
 });
 
@@ -4102,6 +4114,66 @@ function callFixture() {
   ].map((event, sequence_number) => ({ ...event, sequence_number }));
   return { request, call, response, events };
 }
+
+test('bind original cache fields before dispatch and cursor commit', async () => {
+  const {request, response, call, events} = callFixture();
+  const fields = {prompt_cache_key:'𐀀'.repeat(512),prompt_cache_retention:'in-memory',
+    prompt_cache_options:{mode:'explicit',ttl:'12h',comparison_response_id:'resp_p'}};
+  const body = {...request,input:'Q',...fields};
+  const usage = {input_tokens:1, output_tokens:1, total_tokens:2,
+    input_tokens_details:{cached_tokens:0,cache_write_tokens:0},output_tokens_details:{reasoning_tokens:0}};
+  const reply = {...response,usage,...fields,prompt_cache_retention:'in_memory'};
+  assert.deepEqual(responseClientCalls(reply,{request:body}),[call]);
+  for (const key of Object.keys(fields)) {
+    const missing = {...reply};
+    delete missing[key];
+    assert.throws(() => responseClientCalls(missing,{request:body}),/cache/);
+  }
+  for (const change of [{prompt_cache_key:'private-cache'},{prompt_cache_retention:'24h'},
+    {prompt_cache_options:{mode:'explicit',ttl:'12h'}},
+    {prompt_cache_options:{...fields.prompt_cache_options,prewarm:false}}]) {
+    const cursor = new ResponseStreamCursor();
+    const frames = [...events.slice(0,-1),{...events.at(-1),response:{...reply,...change}}];
+    await assert.rejects(readResponseTerminal(frames,{request:body,cursor}), error =>
+      error instanceof ResponseStreamProtocolError && /cache/.test(error.message) &&
+      !error.message.includes('private-cache'));
+    // Pending tool events are private until the terminal is verified.
+    assert.deepEqual([cursor.sequence_number,cursor.terminal],[0,false]);
+    const recovered = [...events.slice(1,-1),{...events.at(-1),response:reply}];
+    assert.equal(await readResponseTerminal(recovered,{request:body,cursor}),reply);
+  }
+});
+
+test('output cannot hide requested fields by omitting the envelope', async () => {
+  const {request:original, response, events} = callFixture();
+  const fields = {user:'u',safety_identifier:'s',personality:'friendly',prompt_cache_key:'',
+    prompt_cache_retention:'24h',prompt_cache_options:{mode:'explicit'}};
+  const message = {type:'message',role:'assistant',content:[{type:'output_text',text:'A'}]};
+  for (const [key,value] of Object.entries(fields)) {
+    const request = {...original,input:'Q',[key]:value};
+    const reason = key.startsWith('prompt_cache_') ? /cache/ : new RegExp(key);
+    assert.throws(() => responseClientCalls(response,{request}),reason);
+    assert.throws(() => readResponseResource({...response,output:[message]},{request}),reason);
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(events,{request,cursor}),reason);
+    assert.deepEqual([cursor.response_id,cursor.sequence_number,cursor.terminal],[response.id,0,false]);
+  }
+});
+
+test('cache defaults require a known original request', () => {
+  const {request, response, call} = callFixture();
+  const body = {...request,input:'Q'}, old = {...response,store:true};
+  assert.deepEqual(responseClientCalls(old,{request:body}),[call]);
+  const unexpected = {...old,prompt_cache_key:''};
+  for (const fields of [{},{prompt_cache_key:null}]) {
+    assert.throws(() => responseClientCalls(unexpected,{request:{...body,...fields}}),/cache/);
+  }
+  for (const fields of [{prompt_cache_retention:'24h'},{prompt_cache_options:{}}]) {
+    assert.throws(() => responseClientCalls(old,{request:{...body,...fields}}),/cache/);
+  }
+  assert.deepEqual(responseClientCalls(unexpected,{request}),[call]);
+  assert.deepEqual(responseClientCalls(unexpected,{request:{...body,prompt_cache_key:''}}),[call]);
+});
 
 test('prompt restricts actual dispatch without granting calls', () => {
   const { request, call, response } = callFixture();
@@ -5596,7 +5668,11 @@ test('required preserves refusals, prewarm and unsuccessful results', () => {
   request.prompt_cache_options = { prewarm: true };
   const empty = { ...response, output: [] };
   assert.equal(readResponseResource(empty, { request }), empty);
-  assert.throws(() => readResponseResource(response, { request }), /prewarm/);
+  assert.throws(() => readResponseResource(response, { request }), /cache/);
+  const output = {...response, prompt_cache_options:{mode:'implicit',ttl:'30m'},
+    prompt_cache_retention:'in_memory',usage:{input_tokens:1,output_tokens:0,total_tokens:1,
+      input_tokens_details:{cached_tokens:0,cache_write_tokens:0},output_tokens_details:{reasoning_tokens:0}}};
+  assert.throws(() => readResponseResource(output, { request }), /prewarm/);
 });
 
 test('program children neither consume nor satisfy the direct call limit', () => {
@@ -9203,7 +9279,9 @@ test('preserve omitted identifiers, projections and accepted old work', () => {
   delete reply.created_at;
   for (const [key,value] of [['user','x'],['safety_identifier','x'],['personality','friendly']]) {
     const request = {...body,[key]:value};
-    assert.equal(readResponseResource(reply,{request}),reply);
+    assert.throws(() => readResponseResource(reply,{request}),/Missing original Response field/);
+    const matching = {...reply,[key]:value};
+    assert.equal(readResponseResource(matching,{request}),matching);
     assert.throws(() => responseClientCalls({...reply,[key]:'other'},{request}),ResponseStreamProtocolError);
   }
 });
