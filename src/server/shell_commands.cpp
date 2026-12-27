@@ -434,10 +434,17 @@ Output Execute(Action& action, State& state, Args args, View input) {
         auto date = synthetic ? std::time_t{0} : std::time(nullptr);
         std::tm utc{};
         Require(gmtime_r(&date, &utc) != nullptr);
+        Text label = Decimal(item->bytes.size());
+        if (has('h') && item->bytes.size() >= 1024) {
+          size_t unit = item->bytes.size() >= (1u << 20) ? (1u << 20) : 1024;
+          auto tenths = (item->bytes.size() * 10 + unit / 2) / unit;
+          label = Decimal(tenths / 10) + "." + Decimal(tenths % 10) +
+                  (unit == 1024 ? "K" : "M");
+        }
         char buffer[96];
         int size = std::snprintf(
-            buffer, sizeof(buffer), "%s 1 user user %5zu %.3s %2d %02d:%02d ",
-            item->directory ? "drwxr-xr-x" : "-rw-r--r--", item->bytes.size(),
+            buffer, sizeof(buffer), "%s 1 user user %5s %.3s %2d %02d:%02d ",
+            item->directory ? "drwxr-xr-x" : "-rw-r--r--", label.c_str(),
             "JanFebMarAprMayJunJulAugSepOctNovDec" + 3 * utc.tm_mon,
             utc.tm_mday, utc.tm_hour, utc.tm_min);
         Require(size > 0 && size < static_cast<int>(sizeof(buffer)));

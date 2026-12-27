@@ -103,7 +103,22 @@ assert (
     and parity["asset"] == case["asset"]
 )
 assert parity["groups"] == dict(
-    composition=30, language=70, scope=44, introspection=28, filters=69, options=53
+    utility=27,
+    composition=30,
+    language=70,
+    scope=44,
+    introspection=28,
+    filters=69,
+    options=53,
+)
+assert parity["routes"] == dict(
+    same=28,
+    corrected=[
+        mode + "/" + case
+        for mode in ("final", "stream")
+        for case in ("private_diagnostic", "nested_diagnostic", "source_input")
+    ],
+    loop_denied=True,
 )
 assert parity["identity"] == "help -s" and parity["license"] == "Apache-2.0"
 assert len(set(parity["help_topics"])) == len(parity["help_topics"]) == 59
@@ -160,6 +175,11 @@ assert {
     "expansion",
     "writable_skill",
 } <= set(case["rejected"])
+prior = check_lease(read("pre-review.json"), "COMPLETED")
+assert (
+    prior["engine"]
+    == "f36c8b1f7edb4341a756290fd06fd147022add447e98a853649043c0ae12a7b1"
+)
 result = check_lease(read("business.json"), "COMPLETED")
 assert result["engine"] == case["candidate"]
 

@@ -926,6 +926,16 @@ class Interpreter {
     } else
       add(value);
   }
+  struct Target {
+    int fd;
+    Text path;
+  };
+  struct Frame {
+    Target out{1, {}}, err{2, {}};
+    bool new_input = false;
+  };
+  Output Dispatch(const Words& tokens, View input, size_t depth,
+                  const Node* wrapped, Frame& frame);
   Output Simple(const Words& tokens, View input, size_t depth,
                 const Node* wrapped);
   Output Evaluate(const Node& node, View input, bool publish, size_t depth);
@@ -942,7 +952,14 @@ class Interpreter {
   std::pmr::deque<Node> trees_;
   size_t source_depth_ = 0;
   size_t consumed_ = 0, argument_bytes_ = 0;
-  using Locals = std::pmr::map<Text, std::optional<Text>>;
+  // Keep the outer binding in its existing nodes. Restoration during abort
+  // must not allocate, and must include array values and declaration flags.
+  struct Saved {
+    Variables::node_type scalar;
+    decltype(State::arrays)::node_type array;
+    decltype(State::readonly)::node_type readonly, integer, exported;
+  };
+  using Locals = std::pmr::map<Text, Saved>;
   Locals* locals_ = nullptr;
 };
 Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
@@ -950,17 +967,57 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
   Require(++action_.commands <= 512);
   argument_bytes_ = 0;
   auto& fs = action_.fs;
+  Frame frame;
+  auto prior_errors = std::exchange(sub_errors_, Text{});
+  int prior_status = std::exchange(substitution_status_, 0);
+  size_t prior_offset = consumed_;
+  ScopeExit restore([&] {
+    sub_errors_ = std::move(prior_errors);
+    substitution_status_ = prior_status;
+    if (frame.new_input) consumed_ = prior_offset;
+  });
+  // All command paths, including early errors, obey the descriptors in
+  // effect. Nested commands have their own substitution diagnostics.
+  auto route = [&](const Output& part) {
+    Output result{{}, {}, part.code};
+    auto send = [&](const Target& dest, View bytes) {
+      if (bytes.empty()) return;
+      if (dest.fd == 0)
+        fs.Write(dest.path, bytes, true);
+      else
+        Append(dest.fd == 1 ? result.out : result.err, bytes);
+    };
+    send(frame.err, sub_errors_);
+    send(frame.out, part.out);
+    send(frame.err, part.err);
+    return result;
+  };
+  Output part;
+  try {
+    part = Dispatch(tokens, input, depth, wrapped, frame);
+  } catch (Transfer& stop) {
+    stop.previous = route(stop.previous);
+    throw;
+  } catch (const Failure& error) {
+    throw Terminate(error.code, route({"", error.reason + "\n", error.code}));
+  }
+  return route(part);
+}
+
+Output Interpreter::Dispatch(const Words& tokens, View input, size_t depth,
+                             const Node* wrapped, Frame& frame) {
+  auto& fs = action_.fs;
   Args args;
   // Resolve each descriptor at the point of redirection, so 2>&1 follows
   // the previous stdout and never acquires a later file redirection.
-  struct Target {
-    int fd;
-    Text path;
-  };
-  Target out{1, {}}, err{2, {}};
+  auto& out = frame.out;
+  auto& err = frame.err;
   Text stdin_bytes;
-  sub_errors_.clear();
-  substitution_status_ = 0;
+  auto open_input = [&] {
+    input = stdin_bytes;
+    consumed_ = 0;
+    frame.new_input = true;
+  };
   size_t used = 0;
   Variables assignments;
   for (size_t i = 0; i < tokens.size(); ++i) {
@@ -1013,7 +1070,7 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
     if (word == "<<" || word == "<<'") {
       View doc = tokens[++i];
       stdin_bytes = word == "<<" ? Expand(doc, true, depth) : Text(doc);
-      input = stdin_bytes;
+      open_input();
       continue;
     }
     auto arg = Expand(tokens[++i], false, depth);
@@ -1023,14 +1080,14 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
     }
     if (word == "<<<") {
       stdin_bytes = arg + "\n";
-      input = stdin_bytes;
+      open_input();
       continue;
     }
     try {
       auto path = Resolve(state_.cwd, arg);
       if (word == "<") {
         stdin_bytes = fs.Read(path);
-        input = stdin_bytes;
+        open_input();
         continue;
       }
       if (state_.options.contains("noclobber") && fs.Get(path) &&
@@ -1076,10 +1133,7 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
     }
   };
   if (wrapped) {
-    size_t previous = consumed_;
-    consumed_ = 0;
     part = nested(*wrapped);
-    consumed_ = previous;
   } else if (args.empty() ||
              OneOf(args[0], {"export", "unset", "local", "declare", "typeset",
                              "readonly"})) {
@@ -1144,12 +1198,15 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
       if (args[0] == "local") {
         if (!locals_)
           return {"", "bash: local: can only be used in a function\n", 1};
-        if (!locals_->contains(name)) {
-          auto it = state_.vars.find(name);
-          if (it == state_.vars.end())
-            locals_->emplace(name, std::nullopt);
-          else
-            locals_->emplace(name, it->second);
+        state_.Writable(name);
+        auto [it, inserted] = locals_->try_emplace(name);
+        if (inserted) {
+          auto& old = it->second;
+          old.scalar = state_.vars.extract(name);
+          old.array = state_.arrays.extract(name);
+          old.readonly = state_.readonly.extract(name);
+          old.integer = state_.integers.extract(name);
+          old.exported = state_.exported.extract(name);
         }
       }
       if (args[0] == "unset") {
@@ -1233,11 +1290,9 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
     // The virtual shell treats a transfer outside a loop as a no-op.
     if (active_loops_) throw Jump{args[0] == "break"};
   } else if (OneOf(args[0], {"read", "readarray", "mapfile"})) {
-    size_t local = 0;
     auto it = assignments.find("IFS");
     Text separators = it == assignments.end() ? state_.vars["IFS"] : it->second;
-    part = ReadValues(state_, args, input,
-                      stdin_bytes.empty() ? &consumed_ : &local, separators);
+    part = ReadValues(state_, args, input, &consumed_, separators);
   } else if (auto it = functions_.find(args[0]);
              !bypass && it != functions_.end()) {
     auto previous = std::move(state_.positional);
@@ -1247,31 +1302,26 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
     ScopeExit restore([&] {
       state_.positional = std::move(previous);
       locals_ = restore_locals;
+      for (auto& [name, old] : saved) {
+        auto reset = [&](auto& table, auto& node) {
+          table.erase(name);
+          if (node) table.insert(std::move(node));
+        };
+        reset(state_.vars, old.scalar);
+        reset(state_.arrays, old.array);
+        reset(state_.readonly, old.readonly);
+        reset(state_.integers, old.integer);
+        reset(state_.exported, old.exported);
+      }
     });
-
     state_.positional.assign(args.begin() + 1, args.end());
     part = nested(*it->second, true);
-    for (auto& [name, old] : saved) {
-      if (old)
-        state_.vars[name] = std::move(*old);
-      else
-        state_.vars.erase(name);
-    }
   } else
     part = Execute(action_, state_, std::move(args), input);
-  Output result{"", std::move(sub_errors_), part.code};
-  auto send = [&](const Target& dest, View bytes) {
-    if (dest.fd == 0)
-      fs.Write(dest.path, bytes, true);
-    else
-      Append(dest.fd == 1 ? result.out : result.err, bytes);
-  };
-  send(out, part.out);
-  send(err, part.err);
-  if (exiting) throw Terminate{part.code, std::move(result)};
-  if (returning) throw Returning{Transfer{std::move(result)}};
-  if (loop_stop) throw Jump{*loop_stop, std::move(result)};
-  return result;
+  if (exiting) throw Terminate{part.code, std::move(part)};
+  if (returning) throw Returning{Transfer{std::move(part)}};
+  if (loop_stop) throw Jump{*loop_stop, std::move(part)};
+  return part;
 }
 
 Output Interpreter::Evaluate(const Node& node, View input, bool publish,

@@ -1,5 +1,6 @@
 """Compare real isolated workers. Use only a trusted, pinned previous build."""
 
+import base64
 import json
 import os
 import sys
@@ -10,6 +11,35 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from shell_contract import digest, file, request, run
 
 GROUPS = {
+    "utility": [
+        "sed -n '1h;2g;2p' input.txt",
+        "sed -n '1~2p' input.txt",
+        "printf 'a 2\\nb 1\\n'|sort -k2,2 -k1,1",
+        "for i in {1..64};do echo 012345678901234567890;done >big;ls -lh",
+        "printf 's/a/z/g\\n' > script; sed -f script -e 's/z/P/g' input.txt",
+        "sed -n '1h;2H;3g;3p' input.txt",
+        "sed -n '1h;2G;2p' input.txt",
+        "sed -n '1h;2x;2p;3x;3p' input.txt",
+        "sed 'n;s/c/C/' input.txt",
+        "sed 'N;s/\\n/ /' input.txt",
+        "sed 'y/abc/ABC/' input.txt",
+        "sed -n '=' input.txt",
+        "sed -n 'l' input.txt",
+        "sed -n '1b end; p; :end' input.txt",
+        "sed -n 's/a/z/; t end; p; :end' input.txt",
+        "sed -n 's/a/z/; T end; p; :end' input.txt",
+        "sed '2Q' input.txt",
+        "sed '2q' input.txt",
+        "sed -n 'N;P;D' input.txt",
+        "printf 'b 2\\nc 1\\na 2\\n'|sort -k2,2n -k1,1r",
+        "sed '1,2c changed' input.txt",
+        "sed 's/a/A/2' input.txt",
+        "printf 'abcabc\\n'|sed 's/a/A/2'",
+        "sed -n '1p;3p' input.txt",
+        "sed -n '$p' input.txt",
+        "sed '1a ADD' input.txt",
+        "sed -n '1h; 2H; 3g; 3p' input.txt",
+    ],
     "composition": [
         'set -eu; echo "$unassigned"; echo tail',
         'set -u;echo "${never:-ok}";echo "$never";echo end',
@@ -353,7 +383,7 @@ def compare(previous, candidate):
             before = int(time.time() / 60)
             a = run(previous, request(script))
             b = run(candidate, request(script))
-            if script == "ls -lh" and int(time.time() / 60) != before:
+            if script.endswith("ls -lh") and int(time.time() / 60) != before:
                 a = run(previous, request(script))
                 b = run(candidate, request(script))
             if script == "help -s":
@@ -396,6 +426,85 @@ def compare(previous, candidate):
         identity="help -s",
         license="Apache-2.0",
     )
+
+
+ROUTES = [
+    "source missing 2>diag",
+    "builtin nonexistent 2>diag",
+    "builtin nonexistent 2>/dev/null",
+    "source missing 2>&1",
+    "f() { source missing; }; f 2>diag",
+    "source missing 2>diag; cat diag",
+    "local x=abc 2>diag",
+    "source missing 2>diag; echo end",
+    "printf '%s' \"$(source missing)\" 2>diag",
+    'f() { echo hi; };f "$(source missing)" 2>diag',
+    'f() { read x; echo "$x"; }; f <input.txt; f <input.txt',
+    'x=(public old); f() { local x=private; }; f; echo "$x / ${x[0]}"',
+    'f() { local -i n=1; }; f; n=abc;echo "$n"',
+    'f() { local -r x=private;return 2; }; f; x=y;echo "$x"',
+    "printf 'read x;echo \"$x\"\\n' >load;source load <input.txt;source load <input.txt",
+    "eval 'read x;echo \"$x\"' <input.txt;eval 'read x;echo \"$x\"' <input.txt",
+    '{ read x; { read y; echo "$y"; } >file;read z;echo "$x:$z"; } <input.txt;cat file',
+]
+
+
+def routes(previous, candidate):
+    # Check public output, private bytes and terminal frames, including
+    # deliberate corrections to the reference worker in both modes.
+    same = 0
+    corrected = []
+    error = "bash: missing: No such file or directory\n"
+    for stream in (False, True):
+        for i, script in enumerate(ROUTES):
+            a, b = (
+                run(exe, request(script, stream=stream))
+                for exe in (previous, candidate)
+            )
+            assert a["rc"] == b["rc"] == 0
+            if i not in (8, 9, 14):
+                assert a == b, (stream, script, a, b)
+                same += 1
+                continue
+            if i == 14:
+                assert a["frames"][-1]["stdout"] == "\n\n"
+                parts = ["a,b\n", "a,b\n"]
+                expected = dict(
+                    path="/mnt/data/load",
+                    data=base64.b64encode(b'read x;echo "$x"\n').decode(),
+                )
+            else:
+                assert a["frames"][-1]["stderr"] == (error if i == 8 else "")
+                assert a["result"] == dict(files=[dict(path="/mnt/data/diag", data="")])
+                parts = [] if i == 8 else ["hi\n"]
+                expected = dict(
+                    path="/mnt/data/diag",
+                    data=base64.b64encode(error.encode()).decode(),
+                )
+            frames = (
+                [dict(index=0, stdout=part, stderr="") for part in parts]
+                if stream
+                else []
+            )
+            frames.append(
+                dict(
+                    stdout="".join(parts),
+                    stderr="",
+                    outcome=dict(type="exit", exit_code=0),
+                )
+            )
+            assert b["frames"] == frames and b["result"] == dict(files=[expected])
+            corrected.append(
+                ("stream" if stream else "final")
+                + "/"
+                + {8: "private_diagnostic", 9: "nested_diagnostic", 14: "source_input"}[
+                    i
+                ]
+            )
+    # A branch back to a label must not evade the action work budget.
+    row = run(candidate, request("echo staged > file; sed ':again;b again' input.txt"))
+    assert row == dict(rc=4, result=None, frames=[]), row
+    return dict(same=same, corrected=corrected, loop_denied=True)
 
 
 def pressure(candidate):
@@ -461,6 +570,7 @@ if __name__ == "__main__":
         engine=digest(new),
         asset=digest(asset),
         pressure=pressure(new),
+        routes=routes(old, new),
         **compare(old, new),
     )
     path.write_text(json.dumps(results, indent=2) + "\n")

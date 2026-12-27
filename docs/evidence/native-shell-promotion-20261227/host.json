@@ -23,16 +23,16 @@
   ],
   "tests": 79,
   "control_manifest": "4e7f5b118256c86201d8c30e205a6d14cd535a8fa460671c4f1340e1a45a99f2",
-  "engine_manifest": "e63cb3623c8fb05f5d387aa5576e0528cf2405cf68568250beba56ef839cabe7",
+  "engine_manifest": "4cbd40ce9d73529725fcc154732b0a14820003594ff1dc3886da29db00e2836a",
   "assembly": {
-    "images_sha256": "59e88c3469ae2bd8fdbc8fc5d4fb60b9a63763f8699f512c18f2b4fa7116c7ed",
+    "images_sha256": "29ab887c74cdff27ea75806a30e6caf5c084e00f16ee45c89abece798e1c4ecb",
     "model_actions": false,
     "deployment_authorized": false
   },
   "contract": {
     "previous": "3841a2ac51b2b50d20a948e7557f705db0ed706a46e28f4210d07de8a93bd3c7",
     "asset": "53e40c38a310868881dfac5abbd179e6977a30732c333e7154d6dade0371c389",
-    "candidate": "f36c8b1f7edb4341a756290fd06fd147022add447e98a853649043c0ae12a7b1",
+    "candidate": "0814ba1f4c47057bfd3ff7dc0217f601f7e70611085d506efdd6966c29b59dc5",
     "same": [
       "cwd",
       "basename",
@@ -228,7 +228,7 @@
   },
   "parity": {
     "previous": "3841a2ac51b2b50d20a948e7557f705db0ed706a46e28f4210d07de8a93bd3c7",
-    "engine": "f36c8b1f7edb4341a756290fd06fd147022add447e98a853649043c0ae12a7b1",
+    "engine": "0814ba1f4c47057bfd3ff7dc0217f601f7e70611085d506efdd6966c29b59dc5",
     "asset": "53e40c38a310868881dfac5abbd179e6977a30732c333e7154d6dade0371c389",
     "pressure": [
       "file",
@@ -237,7 +237,20 @@
       "over_budget",
       "new_worker"
     ],
+    "routes": {
+      "same": 28,
+      "corrected": [
+        "final/private_diagnostic",
+        "final/nested_diagnostic",
+        "final/source_input",
+        "stream/private_diagnostic",
+        "stream/nested_diagnostic",
+        "stream/source_input"
+      ],
+      "loop_denied": true
+    },
     "groups": {
+      "utility": 27,
       "composition": 30,
       "language": 70,
       "scope": 44,

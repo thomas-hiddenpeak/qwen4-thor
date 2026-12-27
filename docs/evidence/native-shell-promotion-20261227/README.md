@@ -42,22 +42,39 @@ Run `help --license` in the virtual shell for its notice.
 - The [worker comparisons](host.json) cover 153 identical original cases,
   11 checked differences and 22 denials. The differences retain the q4t
   title and protect private output during control transfers. The extended
-  suite compares all frames and file changes for 294 scripts. One help title
+  suite compares all frames and file changes for 321 scripts. One help title
   is checked separately. It also compares 59 help topics and all 23 program
-  help invocations. The last 30 scripts exposed ten differences in variable
+  help invocations. The 30 composition scripts exposed ten differences in variable
   checking, array operations, child function scope, brace ranges and
   conditional captures. After repair all 30 matched. These are bounded
   comparisons against the pinned virtual shell. They cannot establish
   equivalence for arbitrary Bash scripts or all patterns.
+- [Independent review](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1654#pullrequestreview-6522280422)
+  identified incorrect diagnostic routing, input position and local variable
+  restoration. The first 17 checks reproduced 14 differences. The fixes
+  route early failures through the active descriptors, scope input position
+  to each open and restore scalar, indexed and declaration state together.
+  Both streaming and final output matched the reference in 28 cases.
+  Six additional cases assert corrected results. Substitution diagnostics
+  go to the requested file even when the reference leaks or drops them.
+  A sourced script reads the first line on each new input redirect, where
+  the reference read nothing. Earlier successful help comparisons had missed
+  actual utility behavior. The added 27 utility examples cover sed hold
+  space, numeric and stepped addressing, labels, control flow, mixed scripts,
+  transliteration, multi-key sort and human-readable sizes. Mixed sed options
+  retain the pinned order of inline expressions followed by scripts from
+  files. A label cycle hit the work limit and returned no staged file.
 - Five worker probes exercise one and two 8 MiB inputs, eight cycles of
   reading and releasing a 6 MiB array, failure while retaining arrays after a
   staged write, and a fresh worker. The rejected worker returned no files.
-- The assembled engine completed [one leased model start](business.json).
+- The [initial leased run](pre-review.json) preceded the default switch.
+  The default build produced the same program bytes and protocol source
+  hashes. After review, the revised default engine completed a
+  [second leased run](business.json). Each started the model once.
   Nineteen HTTP observations include streamed Responses, file contents
   after two edits, exact private-token recovery, replay without re-execution,
   cross-client isolation, forged output rejection and cancellation. Chat
-  returned 42. Cleanup released the lease and ports. The default build then
-  produced the same program bytes and protocol source hashes.
+  returned 42. Cleanup released the lease and ports each time.
 - The rollback configuration was checked separately with the same document
   development headers after an initial missing-header error. Its selected
   source paths match the preceding legacy build. The previous pinned binary

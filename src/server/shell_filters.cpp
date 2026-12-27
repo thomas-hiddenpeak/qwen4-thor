@@ -113,10 +113,18 @@ Text Translate(View src, View flags, View from, View to) {
   return out;
 }
 
+View TakeRune(View& bytes) {
+  size_t n = 1;
+  while (n < bytes.size() && (bytes[n] & 0xc0) == 0x80) ++n;
+  auto first = bytes.substr(0, n);
+  bytes.remove_prefix(n);
+  return first;
+}
 // Compile all expressions before editing a file. They share one pattern
 // space per line, so addresses and captures see earlier substitutions.
 struct SedExpression {
-  size_t lo = 1, hi;
+  size_t lo = 1, hi, step = 1, occurrence = 1;
+  std::pmr::map<Text, Text> translation;
   char op;
   bool global = false, print = false;
   Text replace;
@@ -137,7 +145,12 @@ struct SedExpression {
         (script.front() == '$' ||
          std::isdigit(static_cast<unsigned char>(script.front())))) {
       hi = lo = address();
-      if (script.starts_with(',')) {
+      if (script.starts_with('~')) {
+        script.remove_prefix(1);
+        step = address();
+        Usage(step > 0);
+        hi = total;
+      } else if (script.starts_with(',')) {
         script.remove_prefix(1);
         hi = address();
       }
@@ -176,13 +189,42 @@ struct SedExpression {
       script.remove_prefix(1);
       find = section(delim);
       replace = section(delim);
+      auto flags = script;
+      if (auto at = script.find_first_of("0123456789"); at != View::npos) {
+        auto digits = script.substr(at);
+        digits = digits.substr(0, digits.find_first_not_of("0123456789"));
+        auto n = Parse(digits);
+        Usage(n > 0 &&
+              script.substr(0, at).find_first_not_of("gpIi") == View::npos);
+        occurrence = n;
+        script.remove_prefix(at + digits.size());
+      }
       Usage(script.find_first_not_of("gpIi") == script.npos);
+      script = flags;
+    } else if (op == 'y') {
+      Usage(!script.empty());
+      auto delim = script.front();
+      script.remove_prefix(1);
+      auto from = section(delim);
+      auto to = section(delim);
+      View a = from, b = to;
+      Usage(script.empty() && !a.empty());
+      while (!a.empty()) {
+        Usage(!b.empty());
+        auto key = TakeRune(a);
+        translation[Text(key)] = TakeRune(b);
+      }
+      Usage(b.empty());
+    } else if (View("btT:").contains(op)) {
+      auto first = script.find_first_not_of(" \t");
+      if (first != View::npos) replace = script.substr(first);
+      Usage(op != ':' || !replace.empty());
     } else if (View("iac").contains(op)) {
       if (script.starts_with(' ')) script.remove_prefix(1);
       if (script.starts_with('\\')) script.remove_prefix(1);
       replace = script;
     } else
-      Usage((op == 'p' || op == 'd' || op == 'q') && script.empty());
+      Usage(View("pdqQhHgGxnN=lPD").contains(op) && script.empty());
     bool extended = options.contains('E') || options.contains('r');
     if (!address_pattern.empty())
       address_re.emplace(address_pattern, false, extended);
@@ -197,33 +239,37 @@ struct SedExpression {
   // Returns whether this instruction takes effect on the current line.
   bool Apply(Action& action, size_t number, View& line, Text& storage) {
     action.Check();
-    bool selected = number >= lo && number <= hi &&
+    bool selected = number >= lo && number <= hi && (number - lo) % step == 0 &&
                     (!address_re || address_re->Search(line));
     if (selected == invert) return false;
     if (op != 's') return true;
     Pattern& pattern = *search;
     Text changed;
     bool substituted = false;
-    size_t pos = 0;
+    size_t pos = 0, count = 0;
     while (pattern.Search(line, pos)) {
       action.Check();
-      substituted = true;
       Append(changed, line.substr(pos, pattern.Start() - pos));
-      for (size_t j = 0; j < replace.size(); ++j) {
-        char c = replace[j];
-        if (c == '&')
-          Append(changed, pattern.Group(line));
-        else if (c == '\\' && j + 1 < replace.size()) {
-          c = replace[++j];
-          if (c >= '0' && c <= '9')
-            Append(changed, pattern.Group(line, c - '0'));
-          else
-            Append(changed, c == 'n' ? "\n" : c == 't' ? "\t" : View(&c, 1));
-        } else
-          Append(changed, View(&c, 1));
+      if (++count < occurrence)
+        Append(changed, pattern.Group(line));
+      else {
+        substituted = true;
+        for (size_t j = 0; j < replace.size(); ++j) {
+          char c = replace[j];
+          if (c == '&')
+            Append(changed, pattern.Group(line));
+          else if (c == '\\' && j + 1 < replace.size()) {
+            c = replace[++j];
+            if (c >= '0' && c <= '9')
+              Append(changed, pattern.Group(line, c - '0'));
+            else
+              Append(changed, c == 'n' ? "\n" : c == 't' ? "\t" : View(&c, 1));
+          } else
+            Append(changed, View(&c, 1));
+        }
       }
       pos = pattern.End();
-      if (!global || pos == line.size()) break;
+      if ((substituted && !global) || pos == line.size()) break;
       if (pos == pattern.Start()) {
         auto begin = pos++;
         while (pos < line.size() && (line[pos] & 0xc0) == 0x80) ++pos;
@@ -260,10 +306,10 @@ void Sed(Action& action, Text& out, const Lines& lines, const Lines& scripts,
         ++n;
         section('/');
       } else
-        while (n < script.size() && View("0123456789,$").contains(script[n]))
+        while (n < script.size() && View("0123456789,$~").contains(script[n]))
           ++n;
       if (n < script.size() && script[n] == '!') ++n;
-      if (n + 1 < script.size() && script[n] == 's') {
+      if (n + 1 < script.size() && View("sy").contains(script[n])) {
         char delimiter = script[n + 1];
         n += 2;
         section(delimiter);
@@ -271,11 +317,22 @@ void Sed(Action& action, Text& out, const Lines& lines, const Lines& scripts,
       }
       size_t cut = script.find_first_of(";\n", n);
       auto expression = script.substr(0, cut);
+      if (n >= expression.size() || !View("iac").contains(expression[n]))
+        expression =
+            expression.substr(0, expression.find_last_not_of(" \t\r") + 1);
+      Require(expressions.size() < kEntries);
       expressions.emplace_back(expression, options, lines.size());
       if (cut == View::npos) break;
       script.remove_prefix(cut + 1);
     }
   }
+  std::pmr::map<Text, size_t> labels;
+  for (size_t i = 0; i < expressions.size(); ++i)
+    if (expressions[i].op == ':') labels[expressions[i].replace] = i + 1;
+  for (auto& expr : expressions)
+    if (View("btT").contains(expr.op) && !expr.replace.empty())
+      Usage(labels.contains(expr.replace));
+  Text hold;
   for (size_t i = 0; i < lines.size(); ++i) {
     View line = lines[i];
     Text storage;
@@ -285,8 +342,95 @@ void Sed(Action& action, Text& out, const Lines& lines, const Lines& scripts,
     };
     Text after;
     bool deleted = false, quit = false;
-    for (auto& expr : expressions) {
+    bool substituted = false;
+    for (size_t pc = 0; pc < expressions.size();) {
+      auto& expr = expressions[pc++];
       if (!expr.Apply(action, i + 1, line, storage)) continue;
+      const char op = expr.op;
+      if (op == 's') substituted = true;
+      if (op == 'h') hold = line;
+      if (op == 'H') {
+        Append(hold, "\n");
+        Append(hold, line);
+      }
+      if (op == 'g') {
+        storage = hold;
+        line = storage;
+      }
+      if (op == 'x') {
+        Text old(line);
+        storage = std::move(hold);
+        hold = std::move(old);
+        line = storage;
+      }
+      if (op == 'G' || op == 'N') {
+        if (op == 'N' && i + 1 == lines.size()) break;
+        Text joined(line);
+        Append(joined, "\n");
+        if (op == 'G')
+          Append(joined, hold);
+        else {
+          Append(joined, lines[++i]);
+          substituted = false;
+        }
+        storage = std::move(joined);
+        line = storage;
+      }
+      if (op == 'n') {
+        if (!options.contains('n')) write();
+        if (i + 1 == lines.size()) {
+          deleted = true;
+          break;
+        }
+        line = lines[++i];
+        substituted = false;
+      }
+      if (op == 'P') {
+        Append(out, line.substr(0, line.find('\n')));
+        Append(out, "\n");
+      }
+      if (op == 'D') {
+        auto first = line.find('\n');
+        if (first == View::npos) {
+          deleted = true;
+          break;
+        }
+        line.remove_prefix(first + 1);
+        pc = 0;
+      }
+      if (op == 'y') {
+        Text changed;
+        View remaining = line;
+        while (!remaining.empty()) {
+          auto ch = TakeRune(remaining);
+          auto it = expr.translation.find(Text(ch));
+          Append(changed, it == expr.translation.end() ? ch : View(it->second));
+        }
+        storage = std::move(changed);
+        line = storage;
+      }
+      if (op == '=') Append(out, Decimal(i + 1) + "\n");
+      if (op == 'l') {
+        for (char c : line)
+          Append(out, c == '\t'   ? "\\t"
+                      : c == '\n' ? "\\n"
+                      : c == '\r' ? "\\r"
+                      : c == '\\' ? "\\\\"
+                                  : View(&c, 1));
+        Append(out, "$\n");
+      }
+      if (op == 'b' || op == 't' || op == 'T') {
+        bool branch = op == 'b' || (op == 't') == substituted;
+        if (op != 'b') substituted = false;
+        if (branch)
+          pc = expr.replace.empty() ? expressions.size()
+                                    : labels.at(expr.replace);
+      }
+      if (op == 'Q') {
+        deleted = true;
+        quit = true;
+        break;
+      }
       if (expr.op == 'p' || expr.print) write();
       if (expr.op == 'i' || expr.op == 'c') {
         Append(out, expr.replace);
@@ -310,16 +454,19 @@ void Sed(Action& action, Text& out, const Lines& lines, const Lines& scripts,
     if (quit) break;
   }
 }
+struct SortKey {
+  int first = 0, last = 0;
+  size_t offset = 0;
+  View flags;
+};
 struct Options {
   Text flags, fields, output;
   Args pattern_files, includes, excludes, excluded_dirs;
-  size_t key_offset = 0;
+  std::pmr::vector<SortKey> keys;
   size_t before = 0, after = 0, maximum = View::npos;
-  int last_key = 0;
   Lines patterns;
   char delimiter = '\t';
   int count = 10;
-  int sort_key = 0;
   bool positive = false;
   Args files;
   bool Has(char c) const { return flags.contains(c); }
@@ -496,27 +643,30 @@ Options ParseOptions(const Args& args) {
           opts.delimiter = arg[0];
         } else {
           auto part = arg.substr(0, arg.find_first_not_of("0123456789"));
-          opts.sort_key = Parse(part);
-          Usage(opts.sort_key > 0);
+          SortKey key;
+          key.first = Parse(part);
+          Usage(key.first > 0);
           auto flags = arg.substr(part.size());
           if (flags.starts_with('.')) {
             flags.remove_prefix(1);
             auto col = flags.substr(0, flags.find_first_not_of("0123456789"));
             auto n = Parse(col);
             Usage(n > 0);
-            opts.key_offset = n - 1;
+            key.offset = n - 1;
             flags.remove_prefix(col.size());
           }
           if (flags.starts_with(',')) {
             flags.remove_prefix(1);
             auto digits =
                 flags.substr(0, flags.find_first_not_of("0123456789"));
-            opts.last_key = Parse(digits);
-            Usage(opts.last_key >= opts.sort_key);
+            key.last = Parse(digits);
+            Usage(key.last >= key.first);
             flags.remove_prefix(digits.size());
           }
           Usage(flags.find_first_not_of("fnr") == View::npos);
-          opts.flags += flags;
+          key.flags = flags;
+          Require(opts.keys.size() < 128);
+          opts.keys.push_back(key);
         }
         arg = {};
         continue;
@@ -897,9 +1047,9 @@ Output Filter(Action& action, State& state, const Args& args, View input) {
         put("\n");
       }
     } else if (cmd == "uniq" || cmd == "sort") {
-      auto field = [&](View value) {
-        if (!opt.sort_key) return value;
-        for (int k = 1; k < opt.sort_key; ++k) {
+      auto field = [&](View value, const SortKey& order) {
+        if (!order.first) return value;
+        for (int k = 1; k < order.first; ++k) {
           if (!has('t'))
             value.remove_prefix(
                 std::min(value.size(), value.find_first_not_of(" \t")));
@@ -911,10 +1061,10 @@ Output Filter(Action& action, State& state, const Args& args, View input) {
         if (!has('t'))
           value.remove_prefix(
               std::min(value.size(), value.find_first_not_of(" \t")));
-        if (opt.last_key) {
+        if (order.last) {
           View tail = value;
           size_t end = 0;
-          for (int k = opt.sort_key; k <= opt.last_key; ++k) {
+          for (int64_t k = order.first; k <= order.last; ++k) {
             auto n =
                 has('t') ? tail.find(opt.delimiter) : tail.find_first_of(" \t");
             if (n == View::npos) return value;
@@ -925,10 +1075,13 @@ Output Filter(Action& action, State& state, const Args& args, View input) {
         }
         return value;
       };
-      auto compare = [&](View x, View y) {
+      auto compare_key = [&](View x, View y, const SortKey& order) {
+        auto has = [&](char c) {
+          return opt.Has(c) || order.flags.contains(c);
+        };
         auto key = [&](View text) {
-          text = field(text);
-          text.remove_prefix(std::min(text.size(), opt.key_offset));
+          text = field(text, order);
+          text.remove_prefix(std::min(text.size(), order.offset));
           if (has('b'))
             text.remove_prefix(
                 std::min(text.size(), text.find_first_not_of(" \t")));
@@ -998,6 +1151,18 @@ Output Filter(Action& action, State& state, const Args& args, View input) {
           return a == b ? 0 : a < b ? -1 : 1;
         }
         return has('i') || has('f') ? Lower(x).compare(Lower(y)) : x.compare(y);
+      };
+      auto compare = [&](View x, View y) {
+        if (opt.keys.empty()) return compare_key(x, y, SortKey{});
+        for (auto& order : opt.keys) {
+          auto diff = compare_key(x, y, order);
+          if (diff != 0) {
+            int direction = diff < 0 ? -1 : 1;
+            return order.flags.contains('r') && !has('r') ? -direction
+                                                          : direction;
+          }
+        }
+        return 0;
       };
       if (cmd == "sort") {
         auto less = [&](View a, View b) {
