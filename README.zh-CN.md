@@ -336,6 +336,11 @@ v3 和 v4 策略在计划停机时将结清的用量保存在私有状态目录�
 写入中断后用同一请求 UUID 和原参数重试。已登记版本周期的安装仍需原管理器，
 包括参考设备的 rev796。
 
+[核验已登记的版本周期](docs/SERVE_ACCESS.md#源码版版本周期核验)时，
+向 `q4t service verify-versions` 提供核准的服务、状态目录、包、清单摘要和模型目录。
+源码版启动和续跑已登记周期时须提供 `--version-cycle-id`。目前识别已核准的
+rev796 主备对，只在回退机会未用时启动主包。开始切换后须用原配套管理器处理备包与修复。
+
 已发布的 v28 安装可使用源码版 C++ [查询和停机命令](docs/SERVE_ACCESS.md#原生查询与停止登记服务)。
 以服务所属账户运行 `q4t service managed-status`，从已核验的交接记录提供
 `--state`、`--service-id`、`--package` 和 `--manifest-sha256`。

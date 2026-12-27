@@ -409,6 +409,13 @@ and recovery records. Retry interrupted writes with the same request ID
 and arguments. Installations with registered version cycles, including
 rev796 on the reference device, still require their original manager.
 
+To [inspect a registered version cycle](docs/SERVE_ACCESS.md#源码版版本周期核验),
+run `q4t service verify-versions` with the approved service, state, package,
+manifest and model directory. The source owner requires `--version-cycle-id`
+on registered starts and resumes. It recognizes the qualified rev796 pair
+and will start only the primary while fallback credit is unused. Once a
+switch begins, keep the paired manager for fallback and repair.
+
 For a published v28 installation, the source build now provides a C++
 [status and stop client](docs/SERVE_ACCESS.md#原生查询与停止登记服务).
 Run `q4t service managed-status` as the service owner. Supply `--state`,

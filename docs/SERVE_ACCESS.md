@@ -311,6 +311,35 @@ v3、v4 还需匹配启动快照、可变标记、修订号与策略内容摘要
 达到容量上限需按对应版本的维护流程处理。使用限制和隔离实机结果见
 [原生停机发布回执](evidence/native-managed-publication-20261227/README.md)。
 
+### 源码版版本周期核验
+
+对已登记版本恢复周期的 v28 安装，以服务账户用独立构建的程序核验。
+从原交接记录取得服务身份、主包目录、清单摘要和模型目录。下面的命令只读，
+无需 GPU 租约，不能授予启动权限。
+
+```sh
+"$q4t" service verify-versions --state "$managed_state_dir" \
+  --service-id "$registered_service_id" --package "$package_dir" \
+  --manifest-sha256 "$approved_manifest_sha256" --model-dir "$model_dir"
+```
+
+成功时核对 `cycle_id`、版本日志 `revision` 和包选择。这个修订号独立于核心、
+外层和发布修订。当前只核准 rev796 的确切主备包、自动回退许可与原业务验收。
+换包、移动验收记录或登记中断时保留现场，按原管理器的恢复流程处理。
+没有版本周期的独立安装不适用本命令。
+
+| 核验结果 | 处理 |
+|---|---|
+| `protected=true` | 备包已发生终止故障，保留故障和预算。须有明确的修复版本和新周期才能重新启动。 |
+| `fallback_consumed=true` 且未受保护 | 由配套管理器处理备包。即使 `selected=primary`，切换可能已开始，此时 `pending=true` 且 `launch_payload=fallback`。 |
+| `protected=false`、`fallback_consumed=false`、`launch_payload=primary` | 隔离验证可在以下启动或续跑命令追加 `--version-cycle-id "$cycle_id"`。仍须符合全部原有启动条件。 |
+
+对有版本周期的安装，前台、后台和独立资源组入口均要求该参数。使用交接时核对过的
+周期 UUID。遇到标记缺失、周期变化或校验失败时不要去掉参数重试。独立安装没有周期时
+不传此参数。查询、停止和离线清理保留原接口。运行中版本核验不会触发模型重启。
+本次未替换已登记程序，正式设备继续使用原配套管理器。详见
+[版本周期核验回执](evidence/native-managed-version-20261227/README.md)。
+
 ### 原生查询与停止登记服务
 
 已完成发布的 v28 安装可使用新编译的 `q4t` 查询和停止。使用服务所属账户，

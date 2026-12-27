@@ -12,6 +12,7 @@
 #include "native_managed_access.h"
 #include "native_managed_limits.h"
 #include "native_managed_model.h"
+#include "native_managed_version.h"
 #include "native_outer.h"
 #include "native_recovery.h"
 
@@ -405,12 +406,7 @@ void Authority::Verify() const {
       kChanged);
   // A registered version cycle needs a coordinated root checkpoint transfer.
   // Do not write a publication alone or infer an absent cycle from corruption.
-  for (auto file :
-       {"version-registrations", "version-registrations-reserve",
-        "version-selection.json", "version-selection", "version-checkpoints",
-        "version-checkpoints-reserve", "version-selection.json.pending",
-        "root-version-transfer.json", "root-version-transfer.json.new"})
-    Check(!Exists(Root(), file), "managed version transfer required");
+  Check(!versions::Present(Root()), "managed version transfer required");
   for (const auto& [name, fd] : locks_) {
     struct stat held {
     }, named{};

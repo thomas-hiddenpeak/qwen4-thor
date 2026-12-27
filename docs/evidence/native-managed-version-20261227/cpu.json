@@ -1,0 +1,33 @@
+{
+  "deployment": {
+    "comparisons": 19,
+    "fixtures": 14,
+    "rejections": 87,
+    "starts": 2
+  },
+  "selection": [
+    516,
+    205
+  ],
+  "inventory": 42,
+  "entry": {
+    "parsed": 12,
+    "refused": 8
+  },
+  "proof": {
+    "compatibility_sha256": "28d20799ca6566daa938e3370d614bfd9170aaa10b0d2b0689001b015103e2dc",
+    "format": "q4t-version-registry-v1",
+    "payloads": {
+      "fallback": {
+        "binding_sha256": "474786f079a5c9d8bedb31e755e7375ef66232c8aafb8c7bef10a76a05bbd9be",
+        "manifest_sha256": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a"
+      },
+      "primary": {
+        "binding_sha256": "84fc3f9c47656ce9b04eabe29e995fb16d9ec41c9a6f466dd96a246f9c809889",
+        "manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2"
+      }
+    },
+    "qualification_sha256": "d83b1935a69c7f292dfaf758deed10f19c4eda700a159d8a592572dbaa479a14",
+    "root_manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2"
+  }
+}
