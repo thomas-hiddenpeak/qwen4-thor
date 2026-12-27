@@ -2238,10 +2238,12 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
         from unittest.mock import AsyncMock, Mock
         options = dict(key='k', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
         request = dict(input='Q', background=True, metadata={'run': '02', 'key': '会话'},
+                       user='subject', safety_identifier='client', personality='friendly',
                        instructions='Read only', max_output_tokens=32, temperature=0, top_p=0.7)
         resource = dict(request, id='resp_pending', object='response', status='queued', store=True,
                         output=[], metadata={'key': '会话', 'run': '02'})
         for fields in ({}, dict(background=1), dict(background=False), dict(metadata=None),
+                       dict(user='other'), dict(safety_identifier='other'), dict(personality='pragmatic'),
                        dict(metadata={'key': '会话', 'run': '01'}), dict(metadata=[]),
                        dict(instructions='Changed'), dict(temperature=False),
                        dict(top_p=0.5), dict(max_output_tokens=31)):
@@ -2260,6 +2262,11 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                     client.with_options.assert_called_once_with(max_retries=0)
                     create.assert_called_once()
                     self.assertEqual(caught.exception.response_id, None if fields else 'resp_pending')
+        for patch in (dict(user=1), dict(safety_identifier=[]), dict(personality=None)):
+            client = Mock()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'original Response field'):
+                recover_stored_response(client, dict(request, **patch), **options)
+            client.with_options.assert_not_called()
 
     async def test_lookup_checks_inference_options_before_returning_a_pending_id(self):
         from unittest.mock import AsyncMock, Mock
@@ -2383,6 +2390,75 @@ class PromptBindingTests(unittest.TestCase):
                 response_client_calls(bad, request=request)
         with self.assertRaises(ResponseStreamProtocolError):
             response_client_calls(dict(resource, truncation='auto'), request=request)
+
+    def test_original_text_fields_before_tool_dispatch_or_stream_commit(self):
+        frames = self.frames()
+        reply = frames[-1]['response']
+        body = {key: reply[key] for key in ('prompt', 'model', 'tools', 'tool_choice',
+                                             'parallel_tool_calls', 'background')}
+        body['stream'] = True
+        fields = dict(user='', safety_identifier='𐀀' * 128, personality='pragmatic')
+        request = dict(body, extra_body=fields)
+        for event in frames:
+            if 'response' in event:
+                event['response'].update(fields)
+        self.assertEqual(response_client_calls(reply, request=request), reply['output'])
+        self.assertIs(read_response_terminal(frames, request=request), reply)
+        for key in fields:
+            unexpected = dict(body, **{k: v for k, v in fields.items() if k != key})
+            with self.subTest(key=key), self.assertRaisesRegex(ResponseStreamProtocolError, key):
+                response_client_calls(reply, request=unexpected)
+            for value in (None, 'private-conflict', 'friendly', 1):
+                with self.assertRaisesRegex(ResponseStreamProtocolError, key) as caught:
+                    response_client_calls(dict(reply, **{key: value}), request=request)
+                self.assertNotIn('private-conflict', str(caught.exception))
+            for index, position in ((0, None), (1, 0), (2, 1), (-1, 2)):
+                changed = deepcopy(frames)
+                del changed[index]['response'][key]
+                cursor = ResponseStreamCursor()
+                with self.subTest(key=key, index=index), self.assertRaisesRegex(ResponseStreamProtocolError, key):
+                    read_response_terminal(changed, request=request, cursor=cursor)
+                self.assertEqual(cursor.sequence_number, position)
+                self.assertFalse(cursor.terminal)
+                if index == 0:
+                    self.assertIsNone(cursor.response_id)
+
+    def test_original_text_fields_preserve_omission_projection_and_accepted_old_work(self):
+        resource = self.frames()[-1]['response']
+        body = dict(prompt=resource['prompt'])
+        for key in ('user', 'safety_identifier'):
+            empty = dict(body, **{key: None})
+            self.assertIs(read_response_resource(resource, request=empty), resource)
+            for value in ('', '𐀀' * 4096):
+                old = dict(resource, **{key: value})
+                self.assertIs(read_response_resource(old, request=dict(body, **{key: value})), old)
+                self.assertIs(read_response_resource(old, request=body), old)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, key):
+                    response_client_calls(old, request=empty)
+            for invalid in ('𐀀' * 4097, '\ud800', 1, False):
+                with self.assertRaisesRegex(ResponseStreamProtocolError, key):
+                    response_client_calls(resource, request=dict(body, **{key: invalid}))
+        for invalid in (None, '', 'other', True):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'personality'):
+                read_response_resource(resource, request=dict(body, personality=invalid))
+        del resource['created_at']
+        for key, value in [('user', 'x'), ('safety_identifier', 'x'), ('personality', 'friendly')]:
+            request = dict(body, **{key: value})
+            raw = dict(resource, model_extra={key: 'other'})
+            self.assertIs(read_response_resource(raw, request=request), raw)
+            sdk = SimpleNamespace(**raw, model_fields_set=set(resource))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, key):
+                read_response_resource(sdk, request=request)
+            sdk.model_extra = {key: value}
+            self.assertIs(read_response_resource(sdk, request=request), sdk)
+
+    def test_text_conflict_before_binding_a_terminal_only_notification(self):
+        frame = dict(type='response.completed', sequence_number=0,
+                     response=dict(id='resp_bad', status='completed', user='other'))
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'user'):
+            read_response_terminal([frame], request=dict(user='local'), cursor=cursor)
+        self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), (None, None, False))
 
     def test_operation_settings_on_direct_tools(self):
         resource = self.frames()[-1]['response']

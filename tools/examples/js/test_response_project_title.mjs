@@ -13,6 +13,17 @@ test('checked title leaves the inputs intact', () => {
   assert.deepEqual({reply, expected, ...options}, original);
 });
 
+test('title and citation require the original attribution', () => {
+  const {reply, expected, ...options} = structuredClone(original);
+  const fields = {user: 'x', safety_identifier: 'y', personality: 'friendly'};
+  Object.assign(options.submitted, fields);
+  Object.assign(reply, fields);
+  assert.deepEqual(verifiedProjectTitle(reply, options), expected);
+  for (const key of Object.keys(fields)) {
+    assert.throws(() => verifiedProjectTitle({...reply, [key]: 'pragmatic'}, options), new RegExp(key));
+  }
+});
+
 test('require the original approval, target and exact reason', () => {
   const {reply, review, ...options} = structuredClone(original);
   for (const change of [{approve: false}, {approve: 1}, {reason: null}, {reason: ''},

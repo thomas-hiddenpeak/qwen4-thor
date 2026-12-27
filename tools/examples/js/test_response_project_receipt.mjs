@@ -118,6 +118,20 @@ function setup(t, { beta = false, defaults } = {}) {
 }
 
 for (const beta of [false, true]) {
+  test('unexpected user cannot authorize a read or recreate the call, beta=' + beta, async t => {
+    const f = setup(t, { beta });
+    f.onCall = call => Response.json({ ...call, user: 'unrelated' });
+    await assert.rejects(f.job().start(f), hasCode('lookup_invalid'));
+    for (const name of ['claim', 'result', 'final', 'call-id']) {
+      assert.ok(!existsSync(join(f.directory, name)));
+    }
+    f.onCall = null;
+    const proof = await f.job().resume(f);
+    assert.equal(proof.publication_revision, 792);
+    assert.deepEqual(await f.job().resume({}), proof);
+    assert.deepEqual(f.requests, ['call-create', 'call-lookup', 'answer-create']);
+  });
+
   test('proof only neither repairs a pin nor sends a GET, beta=' + beta, async t => {
     const f = setup(t, { beta });
     f.onAnswer = data => data.slice(0, 4).join('');

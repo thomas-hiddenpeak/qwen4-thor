@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import unittest
 
 from tools.examples.response_project_title import ProjectTitleMismatch, verified_project_title
+from tools.serve_responses.stream_client import ResponseStreamProtocolError
 
 DATA = (Path(__file__).resolve().parents[2] / "docs/evidence" /
         "serve-followup-structured-20261222/unit.json")
@@ -23,6 +24,17 @@ class ProjectTitleTests(unittest.TestCase):
             self.assertEqual(verified_project_title(**self.sample, retrieval_include=selector),
                              self.expected)
         self.assertEqual(self.sample, before)
+
+    def test_title_and_citation_require_the_original_attribution(self):
+        request, reply = self.sample['submitted'], self.sample['reply']
+        request.update(user='x', safety_identifier='y', personality='friendly')
+        for key in ('user', 'safety_identifier', 'personality'):
+            reply[key] = request[key]
+        self.assertEqual(verified_project_title(**self.sample), self.expected)
+        for key in ('user', 'safety_identifier', 'personality'):
+            changed = dict(reply, **{key: 'pragmatic'})
+            with self.assertRaisesRegex(ResponseStreamProtocolError, key):
+                verified_project_title(**dict(self.sample, reply=changed))
 
     def test_original_approval_and_reason_must_agree(self):
         for value in (dict(approve=False), dict(approve=1), dict(reason=None), dict(reason="")):

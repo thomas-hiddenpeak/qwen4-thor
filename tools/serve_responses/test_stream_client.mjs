@@ -2599,10 +2599,12 @@ test('lookup checks inference settings before returning a pending ID', async () 
 
 test('only the original operation can yield a pending ID', async () => {
   const request = { input: 'Q', background: true, metadata: { run: '02', key: '会话' },
+    user: 'subject', safety_identifier: 'client', personality: 'friendly',
     instructions: 'Read only', max_output_tokens: 32, temperature: 0, top_p: 0.7 };
   const pending = { ...request, id: 'resp_pending', object: 'response', status: 'queued', store: true,
     output: [], metadata: { key: '会话', run: '02' } };
   for (const fields of [{}, { background: 1 }, { background: false }, { metadata: null },
+    { user: 'other' }, { safety_identifier: 'other' }, { personality: 'pragmatic' },
     { metadata: { key: '会话', run: '01' } }, { metadata: [] }, { instructions: 'Changed' },
     { temperature: false }, { top_p: 0.5 }, { max_output_tokens: 31 }]) {
     let attempts = 0;
@@ -2617,6 +2619,10 @@ test('only the original operation can yield a pending ID', async () => {
       Object.keys(fields).length ? error instanceof ResponseStreamProtocolError && error.response_id == null
         : error instanceof ResponsePending && error.response_id === pending.id);
     assert.equal(attempts, 1);
+  }
+  for (const change of [{user:1},{safety_identifier:[]},{personality:null}]) {
+    const client = {responses:{create:() => assert.fail('sent an invalid request')}};
+    await assert.rejects(recoverStoredResponse(client,{...request,...change},lookup),/original Response field/);
   }
 });
 
@@ -9146,6 +9152,69 @@ function promptFrames() {
   return readFileSync(url, 'utf8').split(/\r?\n/).filter(line => line.startsWith('data:'))
     .map(line => JSON.parse(line.slice(5)));
 }
+
+test('bind original text fields before tool dispatch or stream commit', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const fields = {user:'', safety_identifier:'𐀀'.repeat(128), personality:'pragmatic'};
+  const {prompt,model,tools,tool_choice,parallel_tool_calls,background} = reply;
+  const request = {prompt,model,tools,tool_choice,parallel_tool_calls,background,stream:true,...fields};
+  for (const event of frames) if (event.response) Object.assign(event.response,fields);
+  assert.deepEqual(responseClientCalls(reply,{request}),reply.output);
+  assert.equal(await readResponseTerminal(frames,{request}),reply);
+  for (const key of Object.keys(fields)) {
+    const mismatch = error => error instanceof ResponseStreamProtocolError &&
+      error.message.includes(key) && !error.message.includes('private-conflict');
+    const omitted = {...request};
+    delete omitted[key];
+    assert.throws(() => responseClientCalls(reply,{request:omitted}),mismatch);
+    for (const value of [null,'private-conflict','friendly',1]) {
+      assert.throws(() => responseClientCalls({...reply,[key]:value},{request}),mismatch);
+    }
+    for (const [index,position] of [[0,null],[1,0],[2,1],[-1,2]]) {
+      const changed = structuredClone(frames), cursor = new ResponseStreamCursor();
+      delete changed.at(index).response[key];
+      await assert.rejects(readResponseTerminal(changed,{request,cursor}),mismatch);
+      assert.equal(cursor.sequence_number,position);
+      assert.equal(cursor.terminal,false);
+      if (index === 0) assert.equal(cursor.response_id,null);
+    }
+  }
+});
+
+test('preserve omitted identifiers, projections and accepted old work', () => {
+  const reply = promptFrames().at(-1).response, body = {prompt:reply.prompt};
+  for (const key of ['user','safety_identifier']) {
+    const empty = {request:{...body,[key]:null}};
+    assert.equal(readResponseResource(reply,empty),reply);
+    for (const value of ['', '𐀀'.repeat(4096)]) {
+      const old = {...reply,[key]:value};
+      assert.equal(readResponseResource(old,{request:{...body,[key]:value}}),old);
+      assert.equal(readResponseResource(old,{request:body}),old);
+      assert.throws(() => responseClientCalls(old,empty),ResponseStreamProtocolError);
+    }
+    for (const invalid of ['𐀀'.repeat(4097),'\ud800',1,false]) {
+      assert.throws(() => responseClientCalls(reply,{request:{...body,[key]:invalid}}),
+        ResponseStreamProtocolError);
+    }
+  }
+  for (const personality of [null,'','other',true]) {
+    assert.throws(() => readResponseResource(reply,{request:{...body,personality}}),/personality/);
+  }
+  delete reply.created_at;
+  for (const [key,value] of [['user','x'],['safety_identifier','x'],['personality','friendly']]) {
+    const request = {...body,[key]:value};
+    assert.equal(readResponseResource(reply,{request}),reply);
+    assert.throws(() => responseClientCalls({...reply,[key]:'other'},{request}),ResponseStreamProtocolError);
+  }
+});
+
+test('reject text conflict before binding a terminal only notification', async () => {
+  const cursor = new ResponseStreamCursor();
+  const event = {type:'response.completed',sequence_number:0,
+    response:{id:'resp_bad',status:'completed',user:'other'}};
+  await assert.rejects(readResponseTerminal([event],{request:{user:'local'},cursor}),/user/);
+  assert.deepEqual([cursor.response_id,cursor.sequence_number,cursor.terminal],[null,null,false]);
+});
 
 test('replay requires prompt call events and the same progress identity', async () => {
   const frames = promptFrames(), reply = frames.at(-1).response;
