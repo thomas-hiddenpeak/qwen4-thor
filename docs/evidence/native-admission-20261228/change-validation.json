@@ -1,0 +1,43 @@
+{
+  "level": 2,
+  "inputs": {
+    "tools/project_tasks/compatible_protocols.json": "2a68cc70ee7b8eae3c45816b117d3c320ff52b1e3ad938e9897f72ed3aa4710a",
+    "tools/project_tasks/compatible_runtimes.json": "e3e71c2c9d93b8780889c5887b2a15aaf4285fd579f4cda487cd5ac1b663ba3d",
+    "src/runtime/memory_budget.cpp": "b199bfd366703d878ad2e5ad71fe8772dc1541c11195a3e36cafb5b6e25f489b",
+    "src/server/chat_server.cpp": "a26939c631aac8dbb4730dd53e150f1a00a1b58b0342442f9fd65ebe5c4862a5",
+    "tools/ci/release_preflight.py": "2191f36aa551e7f4faf065f35520776b21cd993b5e14698b99c71a50a9d964f6",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "tools/project_tasks/migration.py": "57d123d3b61dbb01cc6eabc8c7d4a099987f8f5dc9c340d26236655af3a65be3",
+    "tools/project_tasks/protocol.py": "223478974f4c31932196a24262a09305684d42bf1f053f7f414f27072b168dc2",
+    "tools/project_tasks/engine.py": "5f7afb5d2797fefda495a15bddbb7d03a473f27071874c0afd658b950bd08ede",
+    "docs/MODEL.md": "456506b88868bd23efb357dd58a4e3ab968b677f3a96025963fa315a4c8fee15",
+    "docs/evidence/serve-tool-registration-20261224/issued.json": "eeff7733034db4e43a169e54c9e2e25f4439bffefb105ed3595b3e7e7badce6c",
+    "docs/evidence/native-release-pair-20261228/host.json": "f51d55c5b5555b3dd1240cf8850cfeba9653b3d2967df6c10b7d96a8042cc9b3",
+    "docs/evidence/native-release-pair-20261228/source.json": "708c6505470432b03514ac103bf917b3768f1a92d1b530dad374d8dc91d33c0e",
+    "docs/evidence/native-release-pair-20261228/business.json": "84ef23d9509dd58f3d6a34c1fe449ab3bcdf7c7ee9386d3cb7c67b644c3f3802",
+    "docs/evidence/serve-tool-summary-continuity-20261223/records.tar.gz": "61b33b99500927f16a34137d5ef7bf1afe094846a089bd134acf294beaf33527"
+  },
+  "artifacts": {
+    "docs/evidence/native-admission-20261228/README.md": "f1f03113885403518edb6ad9e94af5ed087bfc8664ec223898289e372317f9f8",
+    "docs/evidence/native-admission-20261228/baseline.json": "50eb786bae5aa8b4205b8fb344fa6583aef9dd39c7d33eb30986b5467e200989",
+    "docs/evidence/native-admission-20261228/capacity.json": "5d6df03be59749032c8c0045caf948380b55ca39e5caf9786c33e2f84e9237ea",
+    "docs/evidence/native-admission-20261228/check_rejections.py": "b1b45eaa0219672908fa2cecfd12afff8e210c0473ea9e4d9718add5a4bb587c",
+    "docs/evidence/native-admission-20261228/contracts.json": "7ef90a299022dfe467b863a55b701fb10e1e6c559f256a50946ae1281cd21ed3",
+    "docs/evidence/native-admission-20261228/contracts.py": "957659f2bb396df31d1472d3fb58ef592531314b88655ed39ae451d876664bb4",
+    "docs/evidence/native-admission-20261228/device.py": "1c019e3bf2ffec697ff2db72c83d1c3f3d3f63d4403d17e278e7d3d7b5dadd3a",
+    "docs/evidence/native-admission-20261228/lease.json": "ada2508bb3e78bf5ec4cc8736e7edcd0d658b4abdfec77a7d1edffad42772a3c",
+    "docs/evidence/native-admission-20261228/migration-lease.json": "1074250f086a65ae23538e5177b63d5af4ceefc7d4ff5229fcdc9d5a3a844168",
+    "docs/evidence/native-admission-20261228/migration.json": "9f1d4fd4c51beb2ce7bbc41fc1c7a13ba3f0bdc0c9cc6d912c20ed2bc35a1a49",
+    "docs/evidence/native-admission-20261228/records.tar.gz": "0346ab81e1dd7f7799e019cdf95ce4d5333d1277756ef7d963e03f0441d960c3",
+    "docs/evidence/native-admission-20261228/roundtrip.json": "9dd9ba73bed91a77a2dc063d737f1ba8e09c8eb182416de2cf63bfbbd0e49f12",
+    "docs/evidence/native-admission-20261228/roundtrip.py": "7266acf4788686c664ec13e4d5e8b35c6e20b6b0abb5e8acbb4077a253fa21d6",
+    "docs/evidence/native-admission-20261228/source-history.tar.gz": "57b5a09f1945bc272ae1b2bc0c7a77ced29b5a9ad744bd712f91ef691dac59d4",
+    "docs/evidence/native-admission-20261228/targeted.log": "77bc6d85e67af4e3e6d0ff9a8b969ae2d17b9fe238869e0d5455f6e117b9d92f",
+    "docs/evidence/native-admission-20261228/verify.py": "548fd5c5a5bd385e8e3a5aa8ca380d1cd8dbfd8c1d9df15640221eb901d876a8"
+  },
+  "verify": "docs/evidence/native-admission-20261228/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-admission-20261228/lease.json"
+  }
+}

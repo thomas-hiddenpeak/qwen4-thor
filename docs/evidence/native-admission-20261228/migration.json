@@ -1,0 +1,486 @@
+{
+  "status": "PASS",
+  "publication": 796,
+  "servers": {
+    "step-0": {
+      "role": "old-main",
+      "ingress": "597e5c80b88819936390d10dcc9b3f87f687751f03311e2d6cf591931b52b439",
+      "servers": [
+        {
+          "binary": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+          "protocol": "6d3997e346796db5e7813475cbd0828ee31983ca8d002d53566a4353990056ff",
+          "aliases": 0,
+          "ready_after_tasks": true,
+          "exit": 0
+        }
+      ],
+      "quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 85721335960,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      },
+      "completed": 2
+    },
+    "step-1": {
+      "role": "old-reserve",
+      "ingress": "597e5c80b88819936390d10dcc9b3f87f687751f03311e2d6cf591931b52b439",
+      "servers": [
+        {
+          "binary": "434920f5b8c9fdde82fdd6c692267a634a6afc29ba8458a88eeb6ca584fa7cd8",
+          "protocol": "8b9766fe4949cc5f2df9fb6a915ff3490e3a14907af267b4b5c45d3af46a6141",
+          "aliases": 0,
+          "ready_after_tasks": true,
+          "exit": 0
+        }
+      ],
+      "quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 85721335960,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      },
+      "completed": 2
+    },
+    "step-2": {
+      "role": "reserve",
+      "ingress": "2ee6e62bf48b07b385d54a3a7a12357723d0df63e7a06e788a57ccb27f0f5112",
+      "servers": [
+        {
+          "binary": "5f22dfff17ab80ee1be73f19554ed0686e36da74f12466195cb1480423d5b4b7",
+          "protocol": "a883e97752590cc6b2847bbd4be6db46bc9ab02b96529dc947e3f14849eb011e",
+          "aliases": 0,
+          "ready_after_tasks": true,
+          "exit": 0
+        }
+      ],
+      "quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 85741082200,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      },
+      "completed": 3
+    },
+    "step-3": {
+      "role": "main",
+      "ingress": "2ee6e62bf48b07b385d54a3a7a12357723d0df63e7a06e788a57ccb27f0f5112",
+      "servers": [
+        {
+          "binary": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+          "protocol": "d7b932e895b0d7f56f800ec0477ebadcb1c29ed8dcf6626d39d7aa09ad70bbb0",
+          "aliases": 0,
+          "ready_after_tasks": true,
+          "exit": 0
+        }
+      ],
+      "quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 85741082200,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      },
+      "completed": 4
+    },
+    "step-4": {
+      "role": "reserve",
+      "ingress": "2ee6e62bf48b07b385d54a3a7a12357723d0df63e7a06e788a57ccb27f0f5112",
+      "servers": [
+        {
+          "binary": "5f22dfff17ab80ee1be73f19554ed0686e36da74f12466195cb1480423d5b4b7",
+          "protocol": "a883e97752590cc6b2847bbd4be6db46bc9ab02b96529dc947e3f14849eb011e",
+          "aliases": 0,
+          "ready_after_tasks": true,
+          "exit": 0
+        }
+      ],
+      "quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 85741082200,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      },
+      "completed": 1
+    }
+  },
+  "starts_limit": 5,
+  "chat_limit": 12,
+  "ports_free": true,
+  "protected_unchanged": true,
+  "protected_files": 13,
+  "driver_sha256": "1c019e3bf2ffec697ff2db72c83d1c3f3d3f63d4403d17e278e7d3d7b5dadd3a",
+  "wire_sha256": "42664fea6ce8a94b8aa7df373336d5d24e27cc1d5bbb14f3821e74cfc5a71825",
+  "attempt_one": {
+    "accepted": false,
+    "reason": "incomplete_monitoring",
+    "samples": 105,
+    "business": "PASS"
+  },
+  "tasks": {
+    "main-reserve": {
+      "events": [
+        "run",
+        "preflight_started",
+        "preflight_result",
+        "request",
+        "response",
+        "plan",
+        "tool_started",
+        "tool_result",
+        "migration",
+        "run",
+        "history",
+        "preflight_started",
+        "preflight_result",
+        "request",
+        "response",
+        "final"
+      ],
+      "reader_source": "c361b29fa7c0c9402ac11c068947eff1eea9dba3dde1ecb41a7ea2f5f8edce99",
+      "writer_source": "c361b29fa7c0c9402ac11c068947eff1eea9dba3dde1ecb41a7ea2f5f8edce99",
+      "served_model": "qwen3.8-flash-next",
+      "release": "pair-main-reserve-a883e9775",
+      "previous_state": "TOOLS_PENDING",
+      "original_counters": {
+        "preflight_checks": 1,
+        "requests": 1,
+        "runs": 1,
+        "tool_attempts": 1,
+        "tool_results": 1
+      },
+      "writer_exit": -9,
+      "repeated_apply_unchanged": true,
+      "read_sha256": "60fbe1ffef45fa4274908cee32dc5b0fd8b18fb03e767601870ddcdde181f60c",
+      "source_release": "current",
+      "final": {
+        "state": "COMPLETED",
+        "outcome": "ANSWERED",
+        "runs": 2,
+        "preflight_checks": 2,
+        "requests": 2,
+        "tool_attempts": 1,
+        "saved_tool_results": 1,
+        "migrations": 1,
+        "read_repetitions": 0,
+        "remaining_requests": 0,
+        "remaining_tools": 0
+      },
+      "answer_sha256": "626959339d5000a489c228ee149d66f05f9d4c3657a84729ce2463732f25d191"
+    },
+    "old-main-main": {
+      "events": [
+        "run",
+        "preflight_started",
+        "preflight_result",
+        "request",
+        "response",
+        "plan",
+        "tool_started",
+        "tool_result",
+        "migration",
+        "run",
+        "history",
+        "preflight_started",
+        "preflight_result",
+        "request",
+        "response",
+        "final"
+      ],
+      "reader_source": "c361b29fa7c0c9402ac11c068947eff1eea9dba3dde1ecb41a7ea2f5f8edce99",
+      "writer_source": "63c5dff59f4c24dbe9ecde909c18ec74c1f04825838be81a174943cdaff01c7e",
+      "served_model": "qwen3.8-flash-next",
+      "release": "pair-old-main-main-d7b932e89",
+      "previous_state": "TOOLS_PENDING",
+      "original_counters": {
+        "preflight_checks": 1,
+        "requests": 1,
+        "runs": 1,
+        "tool_attempts": 1,
+        "tool_results": 1
+      },
+      "writer_exit": -9,
+      "repeated_apply_unchanged": true,
+      "read_sha256": "eb944adb9f9ecdb2858ce68f4718ab25890c2ef71ca25735dd7c976c087ca228",
+      "source_release": "pr1655-main-bfc065262",
+      "final": {
+        "state": "COMPLETED",
+        "outcome": "ANSWERED",
+        "runs": 2,
+        "preflight_checks": 2,
+        "requests": 2,
+        "tool_attempts": 1,
+        "saved_tool_results": 1,
+        "migrations": 1,
+        "read_repetitions": 0,
+        "remaining_requests": 0,
+        "remaining_tools": 0
+      },
+      "answer_sha256": "626959339d5000a489c228ee149d66f05f9d4c3657a84729ce2463732f25d191"
+    },
+    "old-main-reserve": {
+      "events": [
+        "run",
+        "preflight_started",
+        "preflight_result",
+        "request",
+        "response",
+        "plan",
+        "tool_started",
+        "tool_result",
+        "migration",
+        "run",
+        "history",
+        "preflight_started",
+        "preflight_result",
+        "request",
+        "response",
+        "final"
+      ],
+      "reader_source": "c361b29fa7c0c9402ac11c068947eff1eea9dba3dde1ecb41a7ea2f5f8edce99",
+      "writer_source": "63c5dff59f4c24dbe9ecde909c18ec74c1f04825838be81a174943cdaff01c7e",
+      "served_model": "qwen3.8-flash-next",
+      "release": "pair-old-main-reserve-a883e9775",
+      "previous_state": "TOOLS_PENDING",
+      "original_counters": {
+        "preflight_checks": 1,
+        "requests": 1,
+        "runs": 1,
+        "tool_attempts": 1,
+        "tool_results": 1
+      },
+      "writer_exit": -9,
+      "repeated_apply_unchanged": true,
+      "read_sha256": "e5d88f139ba13b9255e0c754ca1d8bf956154e9ea79071368ef2dfcc669c9b3d",
+      "source_release": "pr1655-main-bfc065262",
+      "final": {
+        "state": "COMPLETED",
+        "outcome": "ANSWERED",
+        "runs": 2,
+        "preflight_checks": 2,
+        "requests": 2,
+        "tool_attempts": 1,
+        "saved_tool_results": 1,
+        "migrations": 1,
+        "read_repetitions": 0,
+        "remaining_requests": 0,
+        "remaining_tools": 0
+      },
+      "answer_sha256": "626959339d5000a489c228ee149d66f05f9d4c3657a84729ce2463732f25d191"
+    },
+    "old-reserve-main": {
+      "events": [
+        "run",
+        "preflight_started",
+        "preflight_result",
+        "request",
+        "response",
+        "plan",
+        "tool_started",
+        "tool_result",
+        "migration",
+        "run",
+        "history",
+        "preflight_started",
+        "preflight_result",
+        "request",
+        "response",
+        "final"
+      ],
+      "reader_source": "c361b29fa7c0c9402ac11c068947eff1eea9dba3dde1ecb41a7ea2f5f8edce99",
+      "writer_source": "63c5dff59f4c24dbe9ecde909c18ec74c1f04825838be81a174943cdaff01c7e",
+      "served_model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-main-d7b932e89",
+      "previous_state": "TOOLS_PENDING",
+      "original_counters": {
+        "preflight_checks": 1,
+        "requests": 1,
+        "runs": 1,
+        "tool_attempts": 1,
+        "tool_results": 1
+      },
+      "writer_exit": -9,
+      "repeated_apply_unchanged": true,
+      "read_sha256": "0154b335e937e4894df2190d0fcbead013a70ff2143ba77f4d3e16bfe890743c",
+      "source_release": "pr1655-main-bfc065262",
+      "final": {
+        "state": "COMPLETED",
+        "outcome": "ANSWERED",
+        "runs": 2,
+        "preflight_checks": 2,
+        "requests": 2,
+        "tool_attempts": 1,
+        "saved_tool_results": 1,
+        "migrations": 1,
+        "read_repetitions": 0,
+        "remaining_requests": 0,
+        "remaining_tools": 0
+      },
+      "answer_sha256": "626959339d5000a489c228ee149d66f05f9d4c3657a84729ce2463732f25d191"
+    },
+    "old-reserve-reserve": {
+      "events": [
+        "run",
+        "preflight_started",
+        "preflight_result",
+        "request",
+        "response",
+        "plan",
+        "tool_started",
+        "tool_result",
+        "migration",
+        "run",
+        "history",
+        "preflight_started",
+        "preflight_result",
+        "request",
+        "response",
+        "final"
+      ],
+      "reader_source": "c361b29fa7c0c9402ac11c068947eff1eea9dba3dde1ecb41a7ea2f5f8edce99",
+      "writer_source": "63c5dff59f4c24dbe9ecde909c18ec74c1f04825838be81a174943cdaff01c7e",
+      "served_model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-reserve-a883e9775",
+      "previous_state": "TOOLS_PENDING",
+      "original_counters": {
+        "preflight_checks": 1,
+        "requests": 1,
+        "runs": 1,
+        "tool_attempts": 1,
+        "tool_results": 1
+      },
+      "writer_exit": -9,
+      "repeated_apply_unchanged": true,
+      "read_sha256": "9787fe8dad5f79c13608128ad34bab3faef3836570f45d2089f742d2a826562d",
+      "source_release": "pr1655-main-bfc065262",
+      "final": {
+        "state": "COMPLETED",
+        "outcome": "ANSWERED",
+        "runs": 2,
+        "preflight_checks": 2,
+        "requests": 2,
+        "tool_attempts": 1,
+        "saved_tool_results": 1,
+        "migrations": 1,
+        "read_repetitions": 0,
+        "remaining_requests": 0,
+        "remaining_tools": 0
+      },
+      "answer_sha256": "626959339d5000a489c228ee149d66f05f9d4c3657a84729ce2463732f25d191"
+    },
+    "reserve-main": {
+      "events": [
+        "run",
+        "preflight_started",
+        "preflight_result",
+        "request",
+        "response",
+        "plan",
+        "tool_started",
+        "tool_result",
+        "migration",
+        "run",
+        "history",
+        "preflight_started",
+        "preflight_result",
+        "request",
+        "response",
+        "final"
+      ],
+      "reader_source": "c361b29fa7c0c9402ac11c068947eff1eea9dba3dde1ecb41a7ea2f5f8edce99",
+      "writer_source": "c361b29fa7c0c9402ac11c068947eff1eea9dba3dde1ecb41a7ea2f5f8edce99",
+      "served_model": "qwen3.8-flash-next",
+      "release": "pair-reserve-main-d7b932e89",
+      "previous_state": "TOOLS_PENDING",
+      "original_counters": {
+        "preflight_checks": 1,
+        "requests": 1,
+        "runs": 1,
+        "tool_attempts": 1,
+        "tool_results": 1
+      },
+      "writer_exit": -9,
+      "repeated_apply_unchanged": true,
+      "read_sha256": "dda8574fbfc9a65fac710c88e3fc34df52397523d684bd2b9484503298ac8acd",
+      "source_release": "current",
+      "final": {
+        "state": "COMPLETED",
+        "outcome": "ANSWERED",
+        "runs": 2,
+        "preflight_checks": 2,
+        "requests": 2,
+        "tool_attempts": 1,
+        "saved_tool_results": 1,
+        "migrations": 1,
+        "read_repetitions": 0,
+        "remaining_requests": 0,
+        "remaining_tools": 0
+      },
+      "answer_sha256": "626959339d5000a489c228ee149d66f05f9d4c3657a84729ce2463732f25d191"
+    }
+  }
+}
