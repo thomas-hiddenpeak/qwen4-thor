@@ -92,8 +92,10 @@ CMake 启动器依赖 Python，可直接使用原生 CMake 程序。
 GDN、MRoPE 参考实现、预填充估算、图像与视频预处理夹具生成器和本机 Chat 负载工具。
 引擎构建和运行均不会拉取该仓库。
 
-项目要求生产路径在操作系统、C++ 运行时和必需的 CUDA 接口之外实现零外部依赖。
-[依赖清单](docs/ARCHITECTURE.md#生产依赖边界)记录尚未消除的部分。默认构建拒绝新增
+首个正式版的目标是清除生产构建、部署、服务和恢复路径中 C/C++ 之外的语言依赖。
+OpenSSL 等第三方 C/C++ 库经核验后可暂留，发行后再逐项自研替换。
+操作系统、C/C++ 标准运行库和必需的 CUDA 接口构成平台基础。
+[依赖清单](docs/ARCHITECTURE.md#生产依赖边界)记录剩余工作。默认构建拒绝新增
 ELF 直接依赖。[原生分词扫描器](docs/evidence/native-text-20261224/README.md)
 实现两套固定切分规则。[原生 Unicode 处理](docs/evidence/unicode-native-20261224/README.md)
 提供 NFC、字符属性和大小写折叠。[日语和韩语音频对齐](docs/evidence/native-wordbreak-20261224/README.md)

@@ -108,9 +108,13 @@ provide GDN and MRoPE references, prefill estimates, image and video preprocessi
 fixtures and a local Chat workload.
 Building or running the engine never fetches that repository.
 
-The production goal is zero external dependencies beyond the OS, C++ runtime and
-required CUDA interfaces. The [dependency inventory](docs/ARCHITECTURE.md#生产依赖边界)
-lists the remaining gaps. The default build rejects new direct ELF dependencies.
+The first formal release targets a C/C++ production stack. Reviewed C and C++
+libraries such as OpenSSL may remain while we remove dependencies on other
+languages from the build, deployment, service and recovery paths. We plan to
+replace the remaining third-party libraries after that release. The OS, standard
+C/C++ runtimes and required CUDA interfaces form the platform baseline.
+The [dependency inventory](docs/ARCHITECTURE.md#生产依赖边界) tracks the remaining
+work. The default build rejects new direct ELF dependencies.
 The [native tokenizer scanner](docs/evidence/native-text-20261224/README.md)
 implements both pinned split patterns. [Native Unicode processing](docs/evidence/unicode-native-20261224/README.md)
 provides NFC, character properties and case folding. [Japanese and Korean
