@@ -68,7 +68,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
-| [单轮 `cdaab999ef03`](evidence/serve-response-echo-20261228/README.md)、[续答 `f09aa99d7a18`](evidence/serve-response-echo-followup-20261228/README.md)、[项目标题 `16040a13be30`](evidence/serve-response-echo-title-20261228/README.md) | 将原请求与[缓存字段](#核对-responses-缓存字段)逐项比对，再确认 ID、游标、工具或回答。 |
+| [单轮 `cdaab999ef03`](evidence/serve-response-echo-20261228/README.md)、[续答 `f09aa99d7a18`](evidence/serve-response-echo-followup-20261228/README.md)、[项目标题 `16040a13be30`](evidence/serve-response-echo-title-20261228/README.md) | 逐项比对[缓存字段](#核对-responses-缓存字段)。有输出的精简终态也要另核对原始标识和风格，再确认 ID、游标、工具或回答。 |
 | [单轮 `55214cec603d`](evidence/native-idna-20261224/README.md)、[续答 `d5beaabde59a`](evidence/serve-response-local-target-package-20261223/README.md)、[项目标题 `276e1c1e3023`](evidence/serve-response-local-target-title-20261223/README.md) | 交付结果、记下 ID、推进游标或调用工具前自行[核实原请求标识和风格](#核对-responses-用户标识与风格)。 |
 | [`767cdb69646c`](evidence/serve-followup-program-reader-20261223/README.md) | [查回前核对本地原件](#查回前核对本地原件)，旧版可能在发送后才发现已有的 ID 或派发冲突。 |
 | [`abdf52c7f792`](evidence/serve-registered-target-reader-20261223/README.md) | [继承注册版输出约束](#核对继承的输出格式)时保留新版和当时的版本原件。 |

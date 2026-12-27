@@ -3,15 +3,15 @@
 [#1667](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1667) · [字段合同](../../SDK_METHOD_COMPATIBILITY.md#核对-responses-缓存字段) · [文件清单](readback.json) · [L1 回执](change-validation.json)
 
 从可信检出生成独立包，核实收到的归档。解包到新的应用目录后再用[逐文件检查](../../SDK_METHOD_COMPATIBILITY.md#核对应用目录)核实实际文件。
-本包源码为 `b59effbd5056c2fc341db327b8c0c28648d72ca8`，不替换设备程序。
+本包源码为 `d19bdabb869be1f67c48c84fb5efa25a18f8e591`，不替换设备程序。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/51c538ce7eb7672c77d35fb9900c27f2ad9a3b1c8ecb7ea1f41f8eaaf921fa93/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/6577bd903d691bc5d5cd30eeca154d89684531d963156db73d6afe5e3db8fc84/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-response-cache-20261228/verify.py
 ```
 
-使用[前版](../serve-response-echo-20261228/README.md)时，应用须先按原请求自行核实缓存键、保留策略和公开选项。
+使用[前版](../serve-response-echo-20261228/README.md)时，应用须先核实缓存设置。带输出的精简终态另须核实用户标识和风格。
 保留签发时的整个包、操作键和断点，不能把不同版本的文件拼成一个包。回退可用以下命令。
 
 ```sh
@@ -30,6 +30,18 @@ python3 -IB tools/ci/client_handoff.py --source-commit b9b5e5b0924156d7c00516e1d
 早期资源可同时缺少保留策略和公开选项。原始请求显式提供的设置必须可核实。
 精简通知可省略未提供的快照字段。未展开的提示不能用默认值代替未知的继承设置。
 访问策略和模板的核对保持既有边界。未改服务端数据、生产程序、设备登记、写入或重试策略。
+
+### 精简结果的补验
+
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1669#pullrequestreview-6524211158)
+发现带实际输出的终态仍能漏掉显式设置。原候选未交付。补验同时覆盖
+[#1485](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1485) 的用户、安全标识和风格。
+只保留对象、ID、状态和工具调用的投影时，六个字段逐项缺失在 Python 直接派发和流式路径
+原来均被放行。现在 [Python](../../../tools/serve_responses/test_stream_client.py) 与
+[Node](../../../tools/serve_responses/test_stream_client.mjs) 分别核对六项设置、工具调用、
+回答和流式终态，拒绝缺失，游标停在已确认的进度。空输出预热保留。直接读取的异常
+可能包含未经确认的 ID，不能凭此恢复。新包已重新执行下述 SDK 对照，结果逐项相同。
+精简结果反例属于单元检查，单独计数。
 
 ## 复核办法
 

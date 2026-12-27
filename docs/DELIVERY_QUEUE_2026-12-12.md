@@ -54,7 +54,7 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 ## 已核验的源码与独立客户端
 
 [#1667 缓存字段](evidence/serve-response-cache-20261228/README.md)及
-[#1485 标识与风格](evidence/serve-response-echo-20261228/README.md)已进入单轮 `51c538ce7eb7`、工具续答 `9f3c2ca44e3a` 和项目标题 `95590889c440`。
+[#1485 标识与风格](evidence/serve-response-echo-20261228/README.md)已进入单轮 `6577bd903d69`、工具续答 `a3163eb3eec0` 和项目标题 `9cda3453edf6`。
 新任务按[应用目录](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取用。rev798 不附带客户端，[登记时的独立包](evidence/native-device-20261228/clients.json)供对应在途任务使用。
 沿用旧包须自行[核实缓存字段](SDK_METHOD_COMPATIBILITY.md#核对-responses-缓存字段)及[原始标识与风格](SDK_METHOD_COMPATIBILITY.md#核对-responses-用户标识与风格)。
 项目回放已核对首次冲突不认领工具，按原键恢复后只读一次。

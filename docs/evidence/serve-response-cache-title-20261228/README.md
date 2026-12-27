@@ -3,15 +3,15 @@
 [#1667](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1667) · [字段合同](../../SDK_METHOD_COMPATIBILITY.md#核对-responses-缓存字段) · [文件清单](readback.json) · [L1 回执](change-validation.json)
 
 从可信检出生成独立包，核实收到的归档。解包到新的应用目录后再用[逐文件检查](../../SDK_METHOD_COMPATIBILITY.md#核对应用目录)核实实际文件。
-本包源码为 `b59effbd5056c2fc341db327b8c0c28648d72ca8`，不替换设备程序。
+本包源码为 `d19bdabb869be1f67c48c84fb5efa25a18f8e591`，不替换设备程序。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --project-title --build
-python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/95590889c440462622bf02b4c8d0db2f4e85b902b49f510f4aa526296cd1b674/q4t-responses-project-title.tar.gz
+python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/9cda3453edf684a107fa2aca442eb3c5eea7a8e51e528e8a7a4aa81ce3b955f3/q4t-responses-project-title.tar.gz
 python3 -IB docs/evidence/serve-response-cache-title-20261228/verify.py
 ```
 
-使用[前版](../serve-response-echo-title-20261228/README.md)时，应用须先按原请求自行核实缓存键、保留策略和公开选项。
+使用[前版](../serve-response-echo-title-20261228/README.md)时，应用须先核实缓存设置。带输出的精简终态另须核实用户标识和风格。
 保留签发时的整个包、操作键和断点，不能把不同版本的文件拼成一个包。回退可用以下命令。
 
 ```sh
