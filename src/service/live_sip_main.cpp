@@ -100,7 +100,7 @@ struct Call {
   int final_status = 0;
   std::string realtime_id;
   bool realtime_delivered = false;
-  bool established = false;
+  bool established = false, remote_bye = false;
   std::string target, routes;
   uint32_t remote_cseq = 0, local_cseq = 0;
   std::string bye, refer, operation;
@@ -264,6 +264,10 @@ class SipTrunk final : private SipListener::Owner {
   bool Active(uint64_t id) const override {
     return std::ranges::any_of(
         calls_, [id](const auto& item) { return item.second.carrier == id; });
+  }
+  void ByeWritten(const std::string& id) override {
+    const auto it = calls_.find(id);
+    if (it != calls_.end() && it->second.remote_bye) End(it, true);
   }
   void Closed(uint64_t id) override {
     for (auto it = calls_.begin(); it != calls_.end();) {
@@ -453,7 +457,8 @@ class SipTrunk final : private SipListener::Owner {
       const auto& invite = call.invite;
       if (invite.call_id != sip.call_id) continue;
       if (sip.status) {
-        if (id == call.carrier && sip.from_tag == call.tag) {
+        if (id == call.carrier && !call.remote_bye &&
+            sip.from_tag == call.tag) {
           Response(it, sip);
           return;
         }
@@ -477,6 +482,11 @@ class SipTrunk final : private SipListener::Owner {
         return;
       }
       if (sip.to_tag != call.tag) continue;
+      if (call.remote_bye) {
+        if (method != "ACK")
+          reply(method == "BYE" && sip.cseq == call.remote_cseq ? 200 : 481);
+        return;
+      }
       if (method == "ACK") {
         if (!call.established && call.final_status > 0 &&
             sip.cseq == invite.cseq && (call.final_status == 200 || original)) {
@@ -496,9 +506,10 @@ class SipTrunk final : private SipListener::Owner {
         return;
       }
       call.remote_cseq = sip.cseq;
-      if (method == "BYE")
-        End(it, reply(200));
-      else if (method == "OPTIONS")
+      if (method == "BYE") {
+        call.remote_bye = true;
+        if (!listener_.Send(id, sip.Reply(200), call.id)) End(it, false);
+      } else if (method == "OPTIONS")
         reply(200);
       else if (method == "NOTIFY")
         reply(TransferNotify(call, sip));
@@ -518,6 +529,7 @@ class SipTrunk final : private SipListener::Owner {
     for (auto it = calls_.begin(); it != calls_.end();) {
       auto current = it++;
       auto& call = current->second;
+      if (call.remote_bye) continue;
       if (!call.refer.empty() && now >= call.refer_deadline) {
         Notify("REFER_RESPONSE " + call.operation + " 0");
         call.refer.clear();
@@ -584,7 +596,7 @@ class SipTrunk final : private SipListener::Owner {
     }
     auto& call = it->second;
     if (hangup || refer) {
-      if (!call.established || !call.bye.empty())
+      if (call.remote_bye || !call.established || !call.bye.empty())
         Notify(result + "conflict");
       else if (refer)
         Notify(result + BeginRefer(call, args[1], answer));

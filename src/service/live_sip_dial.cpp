@@ -155,9 +155,7 @@ class Dial {
       auto boundary = input_.find("\r\n\r\n");
       if ((boundary == input_.npos ? input_.size() : boundary) > kMaxHeader)
         return Fail("sip_invalid_response");
-      auto size = SipFrameSize(input_, kMaxHeader + 4 + kMaxBody);
-      if (size && *size && *size - boundary - 4 > kMaxBody)
-        return Fail("sip_invalid_response");
+      auto size = SipFrameSize(input_, kMaxHeader + 4 + kMaxBody, kMaxBody);
       if (!size) return Fail("sip_invalid_response");
       if (*size) {
         Private frame{input_.substr(0, *size)};

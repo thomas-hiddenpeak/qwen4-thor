@@ -39,6 +39,8 @@ int main() {
                               "l: 1\r\n 0\r\n", "l: 65536\r\n", "l: -1\r\n"})
     assert(!SipFrameSize(prefix + invalid + suffix));
   assert(!SipFrameSize(prefix + "\r\n"));
+  assert(!SipFrameSize(prefix + "l: 49153\r\n\r\n", 81924, 49152));
+  assert(SipFrameSize(prefix + "l: 49152\r\n\r\n", 81924, 49152) == 0);
   assert(!SipFrameSize(prefix + "l: 99999999999999999999999\r\n\r\n"));
   assert(!SipFrameSize(std::string(65535, 'a')));
   assert(!ParseSip(prefix + "l: 1\r\n\r\n"));

@@ -22,6 +22,7 @@ class SipListener {
   class Owner {
    public:
     virtual void Receive(uint64_t id, SipMessage message) = 0;
+    virtual void ByeWritten(const std::string& call) = 0;
     virtual void Closed(uint64_t id) = 0;
     virtual bool Active(uint64_t id) const = 0;
 
@@ -33,7 +34,7 @@ class SipListener {
   int Start(const std::string& address, int port, const std::string& directory,
             const std::string& peer);
   bool Step(Owner& owner, pollfd& control, pollfd& webhook);
-  bool Send(uint64_t id, std::string packet);
+  bool Send(uint64_t id, std::string packet, std::string bye_call = {});
   std::string Address(uint64_t id) const;
   void Flush();
 
@@ -43,7 +44,10 @@ class SipListener {
     int fd = -1;
     std::unique_ptr<SSL, decltype(&SSL_free)> tls{nullptr, SSL_free};
     std::string address, input;
-    std::deque<std::string> output;
+    struct Pending {
+      std::string bytes, bye_call;
+    };
+    std::deque<Pending> output;
     size_t queued = 0;
     short handshake = POLLIN;
     short writing = POLLOUT;
@@ -51,7 +55,7 @@ class SipListener {
     bool failed = false;
     Clock::time_point idle = Clock::now(), started = idle, sending = idle;
     ~Channel();
-    bool Write();
+    bool Write(Owner* owner);
     bool Ready(int events, Owner& owner, uint64_t id);
     bool Expired(bool active) const;
     bool Buffered() const;

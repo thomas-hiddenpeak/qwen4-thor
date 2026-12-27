@@ -29,7 +29,8 @@ short Retry(SSL* tls, int rc) {
 
 SipListener::Channel::~Channel() {
   explicit_bzero(input.data(), input.size());
-  for (auto& packet : output) explicit_bzero(packet.data(), packet.size());
+  for (auto& packet : output)
+    explicit_bzero(packet.bytes.data(), packet.bytes.size());
   if (fd >= 0) close(fd);
 }
 SipListener::~SipListener() {
@@ -118,9 +119,9 @@ void SipListener::Accept() {
     channels_.erase(serial_);
 }
 
-bool SipListener::Channel::Write() {
+bool SipListener::Channel::Write(Owner* owner) {
   while (!output.empty()) {
-    auto& front = output.front();
+    auto& front = output.front().bytes;
     ERR_clear_error();
     const int n = SSL_write(tls.get(), front.data(), front.size());
     if (n <= 0) {
@@ -131,12 +132,16 @@ bool SipListener::Channel::Write() {
     writing = POLLOUT;
     queued -= front.size();
     explicit_bzero(front.data(), front.size());
+    // A remote hangup is acknowledged only once the entire response has
+    // been accepted by TLS. A close before this point reports LOST.
+    if (owner && !output.front().bye_call.empty())
+      owner->ByeWritten(output.front().bye_call);
     output.pop_front();
     sending = Clock::now();
   }
   return true;
 }
-bool SipListener::Send(uint64_t id, std::string packet) {
+bool SipListener::Send(uint64_t id, std::string packet, std::string bye_call) {
   auto it = channels_.find(id);
   if (it == channels_.end()) return false;
   auto& c = it->second;
@@ -147,7 +152,7 @@ bool SipListener::Send(uint64_t id, std::string packet) {
   }
   if (c.output.empty()) c.sending = Clock::now();
   c.queued += packet.size();
-  c.output.push_back(std::move(packet));
+  c.output.push_back({std::move(packet), std::move(bye_call)});
   return true;
 }
 std::string SipListener::Address(uint64_t id) const {
@@ -179,7 +184,7 @@ bool SipListener::Channel::Ready(int events, Owner& owner, uint64_t id) {
       return false;
     handshake = 0;
   }
-  if (!output.empty() && (events & writing) && !Write()) return false;
+  if (!output.empty() && (events & writing) && !Write(&owner)) return false;
   if (!(events & reading) && !Buffered()) return !(events & POLLHUP);
   std::array<char, 8192> bytes;
   ERR_clear_error();
@@ -205,8 +210,9 @@ bool SipListener::Channel::Ready(int events, Owner& owner, uint64_t id) {
     if (!length) return false;
     if (!*length) break;
     auto sip = ParseSip(remaining.substr(0, *length));
-    if (!sip) return false;
-    owner.Receive(id, std::move(*sip));
+    // Ambiguous framing terminates this stream. Once the end of a frame is
+    // known, a malformed transaction must not evict the other dialogs.
+    if (sip) owner.Receive(id, std::move(*sip));
     if (failed) return false;
     remaining.remove_prefix(*length);
     consumed += *length;
@@ -252,6 +258,6 @@ bool SipListener::Step(Owner& owner, pollfd& control, pollfd& webhook) {
 
 void SipListener::Flush() {
   for (auto& [id, c] : channels_)
-    if (!c.handshake && !c.failed) c.Write();
+    if (!c.handshake && !c.failed) c.Write(nullptr);
 }
 }  // namespace q4t::service

@@ -10,8 +10,8 @@ namespace q4t::service {
 
 // On a stream, only a complete, unambiguous Content-Length delimits a frame.
 // Return zero for incomplete input and nullopt for a framing error.
-std::optional<size_t> SipFrameSize(std::string_view bytes,
-                                   size_t limit = 65535);
+std::optional<size_t> SipFrameSize(std::string_view bytes, size_t limit = 65535,
+                                   size_t max_body = 65535);
 
 struct SipMessage {
   int status = 0;  // Zero identifies a request.

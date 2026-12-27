@@ -221,7 +221,8 @@ bool Decode(SipMessage& sip, const std::string& name, std::string_view value) {
 }
 }  // namespace
 
-std::optional<size_t> SipFrameSize(std::string_view bytes, size_t limit) {
+std::optional<size_t> SipFrameSize(std::string_view bytes, size_t limit,
+                                   size_t max_body) {
   const auto end = bytes.find("\r\n\r\n");
   if (end == bytes.npos) {
     if (bytes.size() >= limit) return {};
@@ -244,7 +245,7 @@ std::optional<size_t> SipFrameSize(std::string_view bytes, size_t limit) {
     after_length = Name(field.substr(0, colon)) == "content-length";
     if (!after_length) continue;
     size_t n = 0;
-    if (length || !Number(Trim(field.substr(colon + 1)), &n) ||
+    if (length || !Number(Trim(field.substr(colon + 1)), &n) || n > max_body ||
         n > limit - end - 4)
       return {};
     length = n;

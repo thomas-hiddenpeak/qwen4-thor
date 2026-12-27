@@ -27,7 +27,7 @@ class Peer:
         self.target = target
 
     def send(self, method, token, *, to_tag='', extra=b'', body=b'',
-             fragmented=False, branch=None, seq=1, target=None):
+             fragmented=False, branch=None, seq=1, target=None, trailing=b''):
         to = f'<sips:other-customer@{self.target}>'
         if to_tag:
             to += ';tag=' + to_tag
@@ -46,7 +46,7 @@ class Peer:
             self.sock.sendall(wire_headers[split:] + b'\r\n')
             self.sock.sendall(body)
         else:
-            self.sock.sendall(wire_headers + b'\r\n' + body)
+            self.sock.sendall(wire_headers + b'\r\n' + body + trailing)
         return wire_headers
 
     def dialog_request(self, method, token, tag):
@@ -374,6 +374,37 @@ class TrunkTest(TrunkFixture, unittest.TestCase):
                 self.quiet()
         self.invite(self.peer(self.good))
 
+
+    def test_invalid_transaction_preserves_other_calls_on_same_connection(self):
+        peer = self.peer(self.good)
+        calls = [self.invite(peer), self.invite(peer)]
+        peer.send('INVITE', secrets.token_hex(8), extra=b'CSeq: 1 CANCEL\r\n')
+        self.quiet()
+        for token, tag, live in calls:
+            self.reject(SCOPE, live, 486, 'submitted')
+            peer.response(486, 'INVITE', token)
+            peer.send('ACK', token, to_tag=tag)
+            self.assertEqual(self.event(), ['ACK', SCOPE, live, '486'])
+
+    def test_lost_before_bye_flush_does_not_report_ended(self):
+        peer = self.peer(self.good)
+        token = secrets.token_hex(8)
+        sdp = b'v=0\r\ns=fixture\r\nt=0 0\r\n'
+        peer.send('INVITE', token, extra=b'Content-Type: application/sdp\r\n', body=sdp)
+        tag = peer.response(180, 'INVITE', token)
+        live = self.event()[2]
+        self.control.send(f'ACCEPT op {SCOPE} {live}\n'.encode() + sdp)
+        self.assertEqual(self.event(), ['FINAL', SCOPE, live, '200'])
+        self.assertEqual(self.event(), ['RESULT', 'op', 'submitted'])
+        peer.response(200, 'INVITE', token)
+        peer.send('ACK', token, to_tag=tag, branch='ack')
+        self.assertEqual(self.event(), ['ACK', SCOPE, live, '200'])
+        # Conflicting lengths in the same TLS record close the carrier
+        # before a queued 200 can reach SSL_write.
+        peer.send('BYE', token, to_tag=tag, branch='bye', seq=2,
+                  trailing=b'OPTIONS sips:a@b SIP/2.0\r\nl: 1\r\nl: 2\r\n\r\n')
+        self.assertEqual(self.event(), ['LOST', SCOPE, live])
+        self.quiet()
 
     def test_parallel_authenticated_peer_cannot_take_over(self):
         first, other = self.peer(self.good), self.peer(self.good)

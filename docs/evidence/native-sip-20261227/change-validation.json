@@ -2,19 +2,19 @@
   "level": 2,
   "inputs": {
     "cmake/NativeSip.cmake": "73cebee049ef3c589926e45600a14ca70e36308ced4fbb7dbcebe1a8424f4987",
-    "src/service/live_sip_dial.cpp": "bbde8335a36ab92d92bc340b983eea42e350313eadfc2acc3ae6e231e2a39a07",
+    "src/service/live_sip_dial.cpp": "acaacde76b1440e37c7b572a6b528cdd8faa2b74a974eba89ad4233267739684",
     "src/service/live_sip_digest.cpp": "391832ff1bf02256916f42c3a2b6c6ee0809b05bb3410638a1aa0dc8ee446d27",
     "src/service/live_sip_digest.h": "2766723287394cbae5737650c4d110a16e56bf7d674c04dfeba3d7bd91da01d8",
-    "src/service/live_sip_invite.cpp": "38f94d1189b60a98a4b1bab075c4361ee59e4d9c6ed94390e4c7686642267074",
-    "src/service/live_sip_invite.h": "4b53040fe011b4c947ee374b6008800c512eb2f1b23da099f4cb76ac4b317183",
-    "src/service/live_sip_main.cpp": "c17cd3c0534e7f0ec32b7b17f10644fd250334658d3b72d2774c081f84af0d83",
-    "src/service/live_sip_transport.cpp": "7d73407ef981555c18be24e6b5dbddafe7eb56dbd896d08d6717a28e1ad19b31",
-    "src/service/live_sip_transport.h": "4ca7dad4d90b39747ef5e6eed23d2b6e407150158075075f3fe7a22a66087277",
-    "tests/live_sip_message.cpp": "ae46c04bae40db17e61b38b3bd72c1894693264c86668114630884c75a7e6f9f",
-    "tools/serve_audit/inventory.json": "8b005d9ea19e7dee2e7459a7a25d6e6773187740bf6de18de9f110afff7096ad",
-    "tools/serve_live/test_sip_trunk.py": "7a1c5a0129eee72a7abcc2023395f8a709aad2ca7333c5a8fd319f7f281b866a",
+    "src/service/live_sip_invite.cpp": "27e25f5e04202c8674f91cc8db36f76df9729725ae1ea8e693cac2a7410c5f4b",
+    "src/service/live_sip_invite.h": "33c704cd7c5ad1d2507796a51bfdbb7193c6a76b625097bc48f679e78c20f0ce",
+    "src/service/live_sip_main.cpp": "e3b7e099267b41c6355a9fc8e49d5ba26e31883e83df71c4ae967dee893aafcb",
+    "src/service/live_sip_transport.cpp": "939af9e844a8bf2aeadba3dacaa98325d995c3681d6542b76a48b6e6b581f690",
+    "src/service/live_sip_transport.h": "98fc36e184084e54ed6252d5f67730b98bcee9b1be9067cad18b1dcaed563e9c",
+    "tests/live_sip_message.cpp": "71fdca80a5ee26283b85fa82e6fcce2bb77d43e9534c1941e8568085179daa15",
+    "tools/serve_audit/inventory.json": "b9328a6278f66c723734886bf2f4311d8b7f20414ab64d4037a9041ca026f863",
+    "tools/serve_live/test_sip_outbound.py": "e63b56b752bbeaf8198e3a048ec6c17301e49b05cc89707321186d42dd11d60a",
+    "tools/serve_live/test_sip_trunk.py": "ad8cd92b6331130f736dc03f66c92e823a789be58ddc381ccf3bf7546cb03d3f",
     "tools/serve_live/test_sip_dialog.py": "2bae47bcc1ccabee35c78be5bc0417ade249100bfe42af8ed907afaf909fe2a1",
-    "tools/serve_live/test_sip_outbound.py": "f001a9e38892af2957cb809ee993feee52b8ac5aaba99a0ca33c49bafb5b4a8e",
     "tools/serve_live/test_sip_media.py": "100fef9e77d5dbff1c93df452e69bf8fa071b305030e36c49c2b5979b711d2e4",
     "tools/serve_live/test_sip_webhook.py": "a9db0a7ccd0be74fd5b5030a64734b056108a7b0fd81520626d1d2511f444ec7",
     "tools/serve_live/sip_webhook_peer.mjs": "6db813c6f9b5d43f7db594cdd90e84de69d8b48f97241fdae8395af55f1b6d4a",
@@ -29,9 +29,9 @@
     "include/q4t/service/public_address.h": "7505c8ac392bfb7b008d46961f661d1ed07a25744c953a8ee7b22b19027090b3"
   },
   "artifacts": {
-    "docs/evidence/native-sip-20261227/README.md": "3c87477fcac67f72036fbee932902eca8b8ba8827d0b5e7f31b3392a7975f4f7",
-    "docs/evidence/native-sip-20261227/host.json": "28c738d365362606fdc27ba7d5fcaea1eea767b4c3fc9d0e07cd83b0d84b9873",
-    "docs/evidence/native-sip-20261227/verify.py": "c2ca136a864aaa9050de575d5e110227f333a23bdf56328b4e3bc67f6b1fb894"
+    "docs/evidence/native-sip-20261227/README.md": "3da4211afd7ef095352070207259fcb2a6ba4dbda984552db16194bc02eebcc9",
+    "docs/evidence/native-sip-20261227/host.json": "7272954e21a350834564c2fce5f892d7b6cf2da5b6a4773d748c51ff7c2381da",
+    "docs/evidence/native-sip-20261227/verify.py": "28ac22413a796c64d3491be77c533d3517a72a1e3eccfee472c514aa5a150f8c"
   },
   "verify": "docs/evidence/native-sip-20261227/verify.py",
   "device": {
