@@ -15,6 +15,7 @@
 #include "native_managed_access.h"
 #include "native_managed_limits.h"
 #include "native_managed_usage.h"
+#include "native_managed_version.h"
 #include "native_recovery.h"
 #include "native_registration.h"
 
@@ -26,7 +27,8 @@ using w::String;
 using w::Unsigned;
 // These journals use the same private envelope and 128-receipt history.
 // Choose the family in code, never from a file or a caller-supplied path.
-enum class Journal { kSelection, kUsage, kLimits, kAccess, kOuter, kDeployment, kPublication };
+enum class Journal { kSelection, kUsage, kLimits, kAccess, kOuter,
+                     kDeployment, kPublication, kVersion, kPreview };
 struct Family {
   const char* marker;
   const char* directory;
@@ -37,18 +39,22 @@ struct Family {
   bool Limits() const { return kind == Journal::kLimits; }
   bool Usage() const { return kind == Journal::kUsage; }
   bool Outer() const { return kind == Journal::kOuter; }
+  bool Version() const { return kind == Journal::kVersion; }
   bool Installed() const {
     return kind == Journal::kDeployment || kind == Journal::kPublication;
   }
   OwnedFd Open(const std::string& path) const {
-    return kind == Journal::kSelection ? Directory(path)
-                                       : recovery::StateRoot(path);
+    return kind == Journal::kSelection || kind == Journal::kPreview
+               ? Directory(path) : recovery::StateRoot(path);
   }
 };
 constexpr Family kProfiles{"profile-selection.json", "profile-selection",
                            "q4t-profile-selection-binding-v1",
                            "q4t-profile-selection-store-v1",
                            Journal::kSelection};
+constexpr Family kPreview{kProfiles.marker, kProfiles.directory,
+                          kProfiles.binding, kProfiles.format,
+                          Journal::kPreview};
 constexpr Family kAccess{"client-access.json", "client-access",
                          "q4t-client-access-binding-v1",
                          "q4t-client-access-store-v1", Journal::kAccess};
@@ -61,6 +67,9 @@ constexpr Family kUsage{"client-usage.json", "client-usage",
 constexpr Family kOuter{"outer-recovery.json", "outer-recovery",
                         "q4t-outer-recovery-binding-v1",
                         "q4t-outer-recovery-store-v1", Journal::kOuter};
+constexpr Family kVersion{"version-selection.json", "version-selection",
+                          "q4t-version-selection-binding-v1",
+                          "q4t-version-selection-store-v1", Journal::kVersion};
 constexpr Family kDeployment{"service-deployment.json", "service-deployment",
                              "q4t-service-deployment-binding-v1",
                              "q4t-service-deployment-store-v1",
@@ -110,6 +119,7 @@ Json Read(int parent, const char* name, bool sync = false,
                              std::string_view(name) == kLimits.marker ||
                              std::string_view(name) == kAccess.marker ||
                              std::string_view(name) == kOuter.marker ||
+                             std::string_view(name) == kVersion.marker ||
                              std::string_view(name) == kDeployment.marker ||
                              std::string_view(name) == kPublication.marker
                          ? 1024
@@ -236,7 +246,9 @@ class Store {
         root_(family_.Open(binding.directory)),
         dir_(openat(root_.Get(), family_.directory, kRead | O_DIRECTORY)),
         lock_(openat(dir_.Get(), kWriter, kRead)) {
-    Check(AccessUuid(binding.service_id) &&
+    Check((family.kind != Journal::kPreview || (!writer && !stopped)) &&
+              AccessUuid(binding.service_id) &&
+              (!writer || !family.Version()) &&
               (!writer || !family.Installed() || stopped_),
           kInvalid);
     const auto state = Private(root_.Get(), true);
@@ -278,13 +290,23 @@ class Store {
         CheckPredecessor();
         return;
       }
-      Check(writer, "recovery journal needs authorized reconciliation");
-      auto next = Read(dir_.Get(), kPending, false, nullptr, family_.Access());
+      const bool preview = family.kind == Journal::kPreview;
+      Check(writer || preview, "recovery journal needs authorized reconciliation");
+      auto next = Read(dir_.Get(), kPending, false, &pending, family_.Access());
       ValidateHead(next);
       const auto& receipts = Receipts(next).array;
       Check(!receipts.empty(), kInvalid);
-      Publish(
-          Next(family_, head_, Text(receipts.back(), "id"), PolicyOf(next)));
+      auto expected =
+          Next(family_, head_, Text(receipts.back(), "id"), PolicyOf(next));
+      if (preview) {
+        // The profile worker can recover exactly this same-registry write.
+        // A preview may neither publish it nor bless a migration.
+        Check(Canonical(expected) == Canonical(next), kConflict);
+        CheckPredecessor();
+        CheckName(dir_.Get(), kPending, pending);
+        return;
+      }
+      Publish(std::move(expected));
     } else {
       Check(errno == ENOENT, kInvalid);
     }
@@ -295,6 +317,10 @@ class Store {
   const Json& Head() const {
     CheckCurrent();
     return head_;
+  }
+  OwnedFd TakePreview() {
+    Check(family_.kind == Journal::kPreview, kInvalid);
+    return std::move(lock_);
   }
   int Root() const { return root_.Get(); }
   const Json& Predecessor() const {
@@ -458,7 +484,9 @@ class Store {
               w::HasKeys(state, {"policy", "receipts"}) &&
               Sha(head, "sha256") == Digest(Canonical(state)),
           kInvalid);
-    if (family_.Installed()) {
+    if (family_.Version()) {
+      versions::Validate(PolicyOf(head));
+    } else if (family_.Installed()) {
       const auto validate =
           stopped_ ? registration::ValidatePhase : deployment::Stable;
       validate(PolicyOf(head), binding_.service_id,
@@ -484,7 +512,8 @@ class Store {
     else
       Sha(head, "previous_sha256");
     ValidateReceipts(family_, head);
-    if (family_.Usage() || family_.Limits() || family_.Access()) {
+    if (family_.Usage() || family_.Limits() || family_.Access() ||
+        family_.Version()) {
       const auto& policy = PolicyOf(head);
       const auto revision = Integer(policy, "revision");
       const auto& receipts = Receipts(head).array;
@@ -1138,3 +1167,22 @@ void Journal::Agree(const Journal& publication) const {
   deployment::Agree(impl_->store.Head(), publication.impl_->store.Head());
 }
 }  // namespace q4t::service::native::registration
+
+namespace q4t::service::native::versions {
+OwnedFd PinProfile(const profiles::Binding& binding) {
+  return profiles::Store(binding, false, profiles::kPreview).TakePreview();
+}
+class Journal::Impl {
+ public:
+  explicit Impl(const profiles::Binding& binding)
+      : pin(binding), store(pin, false, profiles::kVersion) {}
+  profiles::Binding pin;
+  profiles::Store store;
+};
+Journal::Journal(const profiles::Binding& binding)
+    : impl_(std::make_unique<Impl>(binding)) {}
+Journal::~Journal() = default;
+const Json& Journal::Current() const {
+  return profiles::PolicyOf(impl_->store.Head());
+}
+}  // namespace q4t::service::native::versions

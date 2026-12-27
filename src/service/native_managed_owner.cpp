@@ -23,6 +23,7 @@
 #include "native_managed_limits.h"
 #include "native_managed_selection.h"
 #include "native_managed_usage.h"
+#include "native_managed_version.h"
 #include "native_recovery.h"
 #include "native_resource.h"
 #include "native_resource_join.h"
@@ -371,6 +372,12 @@ int Supervise(int argc, char** argv) {
       replay || std::string_view(argv[1]) == "--managed-reconcile";
   const bool resume =
       op == "--managed-resume" || op == "--managed-resume-daemon";
+  const auto timeout = daemon ? argv[argc] : nullptr;
+  std::string cycle;
+  if (!offline && (argc == 12 || argc == 14)) {
+    cycle = argv[--argc];
+    Check(AccessUuid(cycle), kInvalid);
+  }
   const bool bound = !replay && argc == (offline ? 10 : 13);
   Check(bound || argc == (replay ? 6 : offline ? 8 : 11), kInvalid);
   if (!daemon) OwnerSignals();
@@ -412,7 +419,7 @@ int Supervise(int argc, char** argv) {
   OwnedFd notify;
   if (daemon) {
     const auto rc = Detach(lease, runtime, notify, id, manifest,
-                           Number(argv[argc], 600'000));
+                           Number(timeout, 600'000));
     if (rc >= 0) return rc;
     device();
     Check(CheckInheritedLease(runtime.Get(), state + "/outer-runtime.lock").ok(),
@@ -420,6 +427,8 @@ int Supervise(int argc, char** argv) {
     if (domain) resources::Outer(*domain, id, true);
   }
   outer::Tree tree(state, descriptor);
+  versions::Gate gate(root.Get(), state, id, package, manifest, model);
+  gate.RequirePrimary(cycle);
   Operator control(id, manifest, std::move(notify));
   managed_access::Inspect(state, id);
   managed_limits::Inspect(state, id);
@@ -439,11 +448,16 @@ int Supervise(int argc, char** argv) {
     }
     if (domain) resources::Outer(*domain, id, true);
     if (first && resume) {
+      auto profile = gate.Hold(cycle, false);
       const auto receipt = tree.Recover(core, revision, true, domain);
       revision = Integer(receipt, "outer_revision");
     } else if (first) {
+      auto profile = gate.Hold(cycle, false);
       tree.Activate(core, revision);
-    } else if (!WaitForJournal(control, [&] { tree.Rearm(revision); })) {
+    } else if (!WaitForJournal(control, [&] {
+                   auto profile = gate.Hold(cycle, false);
+                   tree.Rearm(revision);
+                 })) {
       return FinishStop(tree, control);
     }
     first = false;
@@ -453,8 +467,18 @@ int Supervise(int argc, char** argv) {
       std::string reason;
       try {
         device();
+        OwnedFd profile;
+        auto before_charge = [&] {
+          profile = gate.Hold(cycle, true);
+          if (!cycle.empty()) {
+            control.Poll("WAITING", 0);
+            if (control.Stopping()) return false;
+            device();
+          }
+          return true;
+        };
         reason = tree.Start(revision, lease.Get(), &revision,
-                            domain ? &*domain : nullptr);
+                            domain ? &*domain : nullptr, before_charge);
       } catch (const outer::Tree::DispatchFailed&) {
         // This attempted start is spent. Reap the child if fork succeeded.
         break;
@@ -462,6 +486,7 @@ int Supervise(int argc, char** argv) {
         control.Poll("WAITING", 200, true);
         continue;
       }
+      if (reason == "stop_requested") return FinishStop(tree, control);
       if (reason.empty()) break;
       if (reason != "cooldown") {
         if (reason == "operator_intent") return 0;

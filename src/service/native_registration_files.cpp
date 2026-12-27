@@ -144,6 +144,15 @@ std::set<std::string> Names(int fd, size_t limit) {
     Check(result.size() <= limit, "managed registration capacity reached");
   }
 }
+Json ReadOnly(int dir, const std::string& name, size_t limit,
+              std::string& digest) {
+  OwnedFd fd(openat(dir, name.c_str(), kOpen | O_RDONLY));
+  auto data = Bytes(dir, name, fd.Get(), limit);
+  digest = Digest(data);
+  Json value;
+  Check(w::Parse(data, &value).ok() && value.IsObject(), kInvalid);
+  return value;
+}
 Json ReadJson(int dir, const std::string& name) {
   OwnedFd fd(openat(dir, name.c_str(), kOpen | O_RDONLY));
   auto data = Bytes(dir, name, fd.Get(), w::kMaxFrame);

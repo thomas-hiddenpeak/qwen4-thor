@@ -26,6 +26,7 @@
 #include "native_managed_access.h"
 #include "native_managed_limits.h"
 #include "native_managed_usage.h"
+#include "native_managed_version.h"
 #include "native_guardian_pin.h"
 #ifdef Q4T_PINNED_INGRESS
 #include "native_ingress_pin.h"
@@ -58,10 +59,13 @@ constexpr char kHelp[] =
     "N]] --state DIR --service-id UUID "
     "--package DIR "
     "--manifest-sha256 SHA --model-dir DIR --lease FILE "
-    "--expected-revision N --expected-outer-revision N (foreground by default, "
+    "[--version-cycle-id UUID] --expected-revision N --expected-outer-revision N "
+    "(foreground by default, "
     "use q4t-resource-enter for bound domains)\n"
     "q4t service managed-status|managed-stop --state DIR --service-id UUID "
     "--package DIR --manifest-sha256 SHA (published managed service)\n"
+    "q4t service verify-versions --state DIR --service-id UUID --package DIR "
+    "--manifest-sha256 SHA --model-dir DIR (read only)\n"
     "q4t service verify-access --state DIR --service-id UUID "
     "(read only, managed credential journal)\n"
     "q4t service verify-limits --state DIR --service-id UUID "
@@ -520,6 +524,20 @@ Json Dispatch(int argc, char** argv) {
         options.at("--package"), options.at("--manifest-sha256")));
     return registration::Execute(op, options, lease.Get());
   }
+  if (op == "verify-versions") {
+    Check(options.size() == 5, "expected published version identity");
+    const auto& state = options.at("--state");
+    const auto& id = options.at("--service-id");
+    const auto& package = options.at("--package");
+    const auto& manifest = options.at("--manifest-sha256");
+    auto root = recovery::StateRoot(state);
+    deployment::View view(state, root.Get(), id, package, manifest,
+                          deployment::Mode::kPublished);
+    versions::Gate gate(root.Get(), state, id, package, manifest,
+                        options.at("--model-dir"));
+    view.Verify();
+    return gate.Inspect();
+  }
   const bool replay = op == "managed-replay";
   const bool offline = replay || op == "managed-reconcile";
   if (launch || offline) {
@@ -531,8 +549,9 @@ Json Dispatch(int argc, char** argv) {
     }
     const bool domain = !replay && options.contains("--resource-directory") &&
                         options.contains("--resource-binding-sha256");
+    const bool cycle = launch && options.contains("--version-cycle-id");
     const auto required = replay ? 4u : offline ? 6u : 8u;
-    Check(options.size() == required + (domain ? 2u : 0u) &&
+    Check(options.size() == required + (domain ? 2u : 0u) + cycle &&
               !std::getenv("Q4T_RESOURCE_DIRECTORY") &&
               !std::getenv("Q4T_RESOURCE_ENTRY_FD"),
           "expected published host-managed service");
@@ -565,6 +584,11 @@ Json Dispatch(int argc, char** argv) {
     if (!replay) {
       command.push_back(options.at("--expected-revision"));
       command.push_back(options.at("--expected-outer-revision"));
+    }
+    if (cycle) {
+      const auto& id = options.at("--version-cycle-id");
+      Check(AccessUuid(id), "invalid managed version cycle");
+      command.push_back(id);
     }
     if (daemon) {
       command[1] = op == "managed-run" ? "--managed-daemon"

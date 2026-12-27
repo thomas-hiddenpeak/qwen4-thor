@@ -2,6 +2,7 @@
 // An in-memory owner cannot be reconstructed from an on-disk witness.
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -38,9 +39,12 @@ class Tree {
   // Finish only verified pending renames when read-only status is UNKNOWN.
   Json Replay();
   // A cross-boot cooldown may commit a new clock origin without a start.
+  // The final guard runs only for an eligible ticket, before any debit.
+  using BeforeCharge = std::function<bool()>;
   std::string Start(uint64_t expected_revision, int lease = -1,
                     uint64_t* deferred_revision = nullptr,
-                    const Json* resource = nullptr);
+                    const Json* resource = nullptr,
+                    const BeforeCharge& before_charge = {});
   static Json VerifyChild(const std::string& path, const std::string& service,
                           int root, ProcessIdentity parent,
                           const std::string& manifest);

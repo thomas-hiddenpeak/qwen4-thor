@@ -109,8 +109,10 @@ void Execute(int argc, char** argv) {
       reconcile || op == "managed-run" || op == "managed-resume";
   const bool daemon = managed && !reconcile && argc > 2 &&
                       std::string_view(argv[2]) == "--daemon";
-  const bool timed = daemon && argc == 25;
-  Check(managed ? argc == (reconcile ? 18 : 22 + daemon + 2 * timed)
+  const int extra_count = argc - 22 - daemon;
+  Check(managed ? (reconcile ? argc == 18
+                             : extra_count >= 0 && extra_count % 2 == 0 &&
+                                   extra_count <= (daemon ? 4 : 2))
                 : argc == 10 && (op == "check" || op == "start" || op == "run"),
         kInput);
   const auto lease = CloseInherited(op == "check" || reconcile);
@@ -127,13 +129,17 @@ void Execute(int argc, char** argv) {
                                  "--expected-outer-revision"};
   if (managed && !reconcile)
     extra.insert(extra.end(), {"--model-dir", "--lease"});
-  if (timed) {
-    Check(options.contains("--startup-timeout-ms") &&
-              Number(options.at("--startup-timeout-ms"), 600'000),
+  if (managed && !reconcile && options.contains("--version-cycle-id")) {
+    Check(AccessUuid(options.at("--version-cycle-id")), kInput);
+    extra.push_back("--version-cycle-id");
+  }
+  if (daemon && options.contains("--startup-timeout-ms")) {
+    Check(Number(options.at("--startup-timeout-ms"), 600'000),
           kInput);
     extra.push_back("--startup-timeout-ms");
   }
   if (managed) {
+    Check(options.size() == 4 + extra.size(), kInput);
     for (const auto* key : extra) Check(options.contains(key), kInput);
     Check(options.at("--package").front() == '/', kInput);
     if (!reconcile)
@@ -214,6 +220,7 @@ int main(int argc, char** argv) {
         "[--startup-timeout-ms N]] --directory DIR "
         "--service-id UUID --binding-sha256 SHA --state DIR --package DIR "
         "--manifest-sha256 SHA --model-dir DIR --lease FILE "
+        "[--version-cycle-id UUID] "
         "--expected-revision N --expected-outer-revision N");
     return 0;
   }

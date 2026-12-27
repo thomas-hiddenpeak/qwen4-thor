@@ -36,6 +36,8 @@ bool Exists(int fd, const std::string& name);
 OwnedFd Child(int fd, const std::string& name, bool create);
 std::set<std::string> Names(int fd, size_t limit);
 Json ReadJson(int fd, const std::string& name);
+Json ReadOnly(int fd, const std::string& name, size_t limit,
+              std::string& digest);
 std::string File(const std::string& path, const std::string& hash,
                  bool executable = false);
 Json Decode(const std::string& data);
