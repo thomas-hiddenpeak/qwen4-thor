@@ -16,6 +16,9 @@ std::string Sha(const Json& j, const char* key);
 std::string Canonical(const Json& value);
 bool Flag(const Json& value, const char* key);
 Json ModelCapacity(Json capacity);
+void Configuration(Json capacity, const Json& observed, bool primary);
+uint64_t Memory(const Json& memory, const Json& capacity);
+void Environment(const Json& env);
 void VerifyFile(int fd, const struct stat& start, const std::string& sha,
                 size_t limit, std::string* raw);
 void VerifyImage(int fd, const struct stat& start, const std::string& sha);

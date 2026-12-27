@@ -1,0 +1,91 @@
+{
+  "tool": "09573c28077209e996607e017a2ca41b2d663b15092c356057e0beda20d7ba85",
+  "runs": {
+    "primary": {
+      "primary": {
+        "projection": "eb1bbc330d1b2b92e8c5f9c755a7a5d5c4c6081d410c37d50aa24736c1e24a8d",
+        "configuration": "bee7cabfb6e8399401ced841669e25e871b3ad1101095b15671496f4deaa9a65",
+        "capabilities": "4d58e697716ce37b079f3ce79e82359f51a886132972ff8905d159077dcadead",
+        "identity": "df21305a1650ef11ce5fe2b10c7b160b17a7812a4897512986d3a64e99663e0a",
+        "capacity": "627ebdd0badbf29d0b185e98939e8ee5e3e50cef8c49e543ec0b504b62702c1e",
+        "required": 120783008684
+      },
+      "light": {
+        "projection": "7b53e6bb3cba91623a1304cdf6786bd75c2250347f7901f312d3be5d8b524a2f",
+        "configuration": "f0b4a10f8ba7068892da9541eeac0a3de2b7998b08e2747b8f671f161b897e43",
+        "capabilities": "4d58e697716ce37b079f3ce79e82359f51a886132972ff8905d159077dcadead",
+        "identity": "df21305a1650ef11ce5fe2b10c7b160b17a7812a4897512986d3a64e99663e0a",
+        "capacity": "a14aef7989723d111d5ff116c9e0be7928eef5339350cef45f94a11a500bc839",
+        "required": 114234016052
+      }
+    },
+    "fallback": {
+      "primary": {
+        "projection": "5b513838290c6b91296a955ca660bb480f08539944100f53a56cf06a92317e4f",
+        "configuration": "687c35724aecf43ef0420195f23de06a18a343b6e5587cbe4a6935cef27c1196",
+        "capabilities": "c47f2883c316378b17b29091f9b847209e3f46233f2519ff748f0e042af68595",
+        "identity": "4c72250ca47f1427bc98e309e80b4f01f9cbac242972345736e405cd0a4669f9",
+        "capacity": "627ebdd0badbf29d0b185e98939e8ee5e3e50cef8c49e543ec0b504b62702c1e",
+        "required": 120783008684
+      },
+      "light": {
+        "projection": "5545e7c9f578cebfb27513e0f0171694e7eec3bf1ceeedc990281588c3b48d5e",
+        "configuration": "0eb67b5101f605ebe73d74944c0783cf6b1a1a778a4d770a433faa208ae59439",
+        "capabilities": "c47f2883c316378b17b29091f9b847209e3f46233f2519ff748f0e042af68595",
+        "identity": "4c72250ca47f1427bc98e309e80b4f01f9cbac242972345736e405cd0a4669f9",
+        "capacity": "a14aef7989723d111d5ff116c9e0be7928eef5339350cef45f94a11a500bc839",
+        "required": 114234016052
+      }
+    }
+  },
+  "receipt": {
+    "capacity_evidence_sha256": "6e57027362e16651bc32914a0656c6c28478a5cf4bae28bb5e2053e03b76b3a0",
+    "model_actions": false,
+    "business_qualified": false,
+    "deployment_authorized": false
+  },
+  "rejected": [
+    "existing",
+    "pin-2",
+    "pin-3",
+    "pin-4",
+    "pin-12",
+    "role-6",
+    "role-8",
+    "symlink-input",
+    "symlink-output",
+    "inside-package",
+    "too-few",
+    "too-fast",
+    "too-late",
+    "threshold",
+    "no-streak",
+    "superfluous",
+    "lease-status",
+    "lease-release",
+    "worker",
+    "exit",
+    "event",
+    "sample",
+    "owner",
+    "owner-id",
+    "exit-code",
+    "pending",
+    "live",
+    "overshoot",
+    "duplicate",
+    "foreign",
+    "terminal",
+    "actor",
+    "shell",
+    "missing",
+    "budget",
+    "mtp",
+    "drift",
+    "startup",
+    "config",
+    "alias",
+    "late-ready",
+    "soft-limit"
+  ]
+}

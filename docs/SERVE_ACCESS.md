@@ -480,6 +480,28 @@ target="$engine_work/managed-images"
 成功回执为 `q4t-managed-image-pair-v1`。它不启动程序、不授予迁移或部署资格，
 也不能替代实际主备业务测试与正式登记。
 
+#### 生成原生容量记录
+
+在已核准的两套程序完成常规、轻量业务后，使用**与这批程序匹配的外置封包器**。
+`review` 中的 `baseline.json`、`capacity.json`、`lease.json` 和
+`business/executions.json` 分别使用独立审核的四个 SHA-256。使用绝对路径。
+`previous_primary` 和 `previous_fallback` 指向原 v28 主备包。两个
+`images` 目录为组装得到的新程序。`business` 和 `lease` 保留同一轮原始观测、
+SDK 与 Shell 回执及完整监控记录。保持所有输入不变，不从输入现场自批摘要。
+
+```bash
+"$control_pack" prepare-capacity "$baseline_sha" "$capacity_sha" "$lease_sha" \
+  "$review" "$primary_images" "$fallback_images" \
+  "$previous_primary" "$previous_fallback" "$business" "$lease" \
+  "$executions_sha" "$out/capacity-evidence.json"
+```
+
+输出使用包外的新文件名，父目录须归服务用户所有，文件系统支持匿名临时文件和
+同目录硬链接。结果权限 0600，已有文件不覆盖。命令失败或返回摘要不符时，
+保留现场并停止使用输出。核对[实测记录与复现条件](evidence/native-capacity-proof-20261228/README.md)。
+这里的 `business_qualified` 与 `deployment_authorized` 均为 `false`。
+记录只用于后续签封，不可直接传给登记、发布或启动命令。
+
 #### 原生修复登记和设备部署
 
 这些操作由独立构建的 C++ 管理程序执行。生产命令自行取得包绑定的租约，
