@@ -358,9 +358,17 @@ class ServeHandoffTest(unittest.TestCase):
             return handoff.operator_record(self.ledger, self.record, {'docs/'+ref: raw}.__getitem__)
         handoff.check_identity(self.ledger, attached(day))
         self.assertNotIn('day', self.record)
+        for hours in (24, False, 0.0):
+            with (self.subTest(hours=hours),
+                  patch.dict(operator, hours_run=hours),
+                  patch.dict(self.rows[-1]['current_day_handoff'], hours_run=hours),
+                  patch.dict(native, hours_executed=hours),
+                  self.assertRaisesRegex(ValueError, 'Q03')):
+                handoff.check_identity(self.ledger, attached(day))
         for key, value in [('approval', 'e'*64), ('checked', False), ('plan_sha256', 'a'*64),
                            ('registration', 'other'), ('styles', ['slow']), ('audio_pairs', 2),
-                           ('hours_executed', 24), ('day_owned_by', 'agent')]:
+                           ('hours_executed', 24), ('hours_executed', False),
+                           ('hours_executed', 0.0), ('day_owned_by', 'agent')]:
             with self.subTest(key=key), self.assertRaises(ValueError):
                 attached(dict(day, **{key: value}))
         with self.assertRaises(ValueError):

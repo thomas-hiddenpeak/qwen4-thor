@@ -35,21 +35,26 @@ def operator_record(ledger, record, read):
         raise ValueError('Managed day receipt differs from the queue')
     day = decode_metadata(raw)
     pub = record['publication']
+    task, = (r for r in ledger['tasks'] if r['id'] == 'Q03')
+    native = task['current_native_day_handoff']
+    hours = (day.get('hours_executed'), operator.get('hours_run'),
+             task['current_day_handoff'].get('hours_run'), native.get('hours_executed'))
+    # This supplement issues a plan. Elapsed time requires a separate run receipt.
+    if any(type(value) is not int or value != 0 for value in hours):
+        raise ValueError('Q03 hours must match the unexecuted day receipt')
     if (day['format'] != 'q4t-managed-soak-v1' or
             day['registration'] != queue['registration'] or
             day['publication'] != pub or day['approval'] != record['approval_sha256'] or
             day['package'] != dict(manifest_sha256=pub['primary']) or
             not day_readiness(day)['checked'] or day['day_owned_by'] != 'user' or
-            operator['owned_by'] != 'user' or 'hours_run' not in operator or
-            day['hours_executed'] != 0 or day['model_starts'] != 0 or
+            operator['owned_by'] != 'user' or day['model_starts'] != 0 or
             day['business_requests'] != 7250 or day['first_hour_business'] != 304 or
             day['audio_pairs'] != 25 or day['styles'] != ['fast', 'slow']):
         raise ValueError('Managed day receipt does not bind the registered primary and workload')
-    native, = (r['current_native_day_handoff'] for r in ledger['tasks'] if r['id'] == 'Q03')
     if (native['revision'] != pub['publication_revision'] or
             native['plan_sha256'] != digest(day['plan_sha256']) or
-            native['package'] != day['package'] or native['hours_executed'] != operator['hours_run']
-            or native['owner'] != 'user' or native['source'] != day['source'] or
+            native['package'] != day['package'] or native['owner'] != 'user' or
+            native['source'] != day['source'] or
             native['supplement'] != ref):
         raise ValueError('Q03 native operator differs from its supplement')
     return dict(record, day=day)
