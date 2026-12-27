@@ -406,6 +406,39 @@ kit="$control_work/new-kit"
 不含服务配置、SDK、引擎或模型。已有登记继续使用原配套管理器。
 [实机范围](evidence/native-control-kit-20261227/README.md)限于新控制包配合旧版已核准载荷。
 
+#### 原生引擎验收目录
+
+源码版从同一次构建提取引擎和三个通话程序，用配套的 `q4t-engine-pack` 在新私有目录生成
+`q4t-live-workers-v1` 清单。清单绑定四个可执行文件的完整字节。工具只做封装和复核，
+不会自动签发业务资格、迁移许可或部署授权。它与独立托管包的核验器各自匹配自己的构建。
+
+使用已配置的单配置 Release 构建，启用原生管理、TLS 和结构化输出。
+当前完整构建还需 OpenSSL 和 GStreamer 开发文件，含 WebRTC。使用服务账号，
+确保输入与输出均位于自己的私有工作目录中，避开原登记和所有既有包。
+
+```bash
+build_dir="$PWD/.q4t-work/dev-build"
+engine_work=$(mktemp -d "$PWD/.q4t-work/engine-kit.XXXXXXXX")
+cmake --build "$build_dir" --target q4t_engine_pack --parallel
+cmake --install "$build_dir" --component q4t-engine-inputs \
+  --prefix "$engine_work/inputs"
+pack="$build_dir/tools/q4t-engine-pack"
+"$pack" pack "$engine_work/inputs" "$engine_work/candidate"
+```
+
+把可信构建输出的 `manifest_sha256` 独立留存。复查时从该记录设置
+`ENGINE_STAGE_SHA256`，核对完成后才使用 `candidate/engine` 内的四个程序。
+
+```bash
+"$pack" verify "$ENGINE_STAGE_SHA256" "$engine_work/candidate"
+cmake --build "$build_dir" --target q4t_strict_engine_links
+```
+
+组件导出要求目录尚不存在。中断留下的 `.partial` 目录按现场保留，重试时使用新路径。
+最后一条命令覆盖引擎和全部通话程序的直接链接。当前版本在此拒绝 OpenSSL 和
+GStreamer，见[实机检查](evidence/native-engine-kit-20261227/README.md)。
+仍需清除静态和动态依赖、补齐两侧业务与恢复资格并完成综合发行。保留原登记。
+
 #### 原生修复登记和设备部署
 
 这些操作由独立构建的 C++ 管理程序执行。生产命令自行取得包绑定的租约，

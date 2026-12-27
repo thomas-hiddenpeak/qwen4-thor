@@ -65,9 +65,11 @@ foreach(role IN ITEMS control guardian ingress cuda_probe device_control
       "-DOUTPUT=${header}" -P "${pin}" VERBATIM)
   list(APPEND headers "${header}")
 endforeach()
-add_executable(q4t_control_pack "${service}/native_control_pack.cpp" ${headers})
+add_executable(q4t_control_pack "${service}/native_control_pack.cpp"
+  "${service}/native_image_pack.cpp" ${headers})
 set_target_properties(q4t_control_pack PROPERTIES OUTPUT_NAME q4t-control-pack
   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/tools")
 target_link_libraries(q4t_control_pack PRIVATE q4t_native_state)
+target_compile_options(q4t_control_pack PRIVATE -Wall -Wextra -Werror)
 target_include_directories(q4t_control_pack PRIVATE "${pins}")
 q4t_check_native_links(q4t_control_pack control)

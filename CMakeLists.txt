@@ -865,6 +865,7 @@ add_executable(q4t src/main.cpp src/service/live_worker_exec.cpp
 q4t_link_structured_output(q4t)
 if(NOT Q4T_ENABLE_LEGACY_SERVICE)
   q4t_check_native_links(q4t engine)
+  include(cmake/NativeEngineKit.cmake)
   set(entry_dir "${CMAKE_CURRENT_BINARY_DIR}/entry-pin/$<CONFIG>")
   set(entry_pin "${entry_dir}/native_resource_pin.h")
   set(entry_script "${CMAKE_CURRENT_SOURCE_DIR}/cmake/NativeResourcePin.cmake")

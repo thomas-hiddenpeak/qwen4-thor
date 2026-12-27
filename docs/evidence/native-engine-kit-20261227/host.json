@@ -1,0 +1,243 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "engine": {
+    "manifest": "5c2e5f9542632f749222074b28220f26cedcdb4e90d769f1dbf44a34ce4a2baf",
+    "selection": {
+      "engine_sha256": "a41a43a74c32d87f6074abba3e3b1038c7f3989dbb0627f124e0ef9fb9aaf4f0",
+      "files": {
+        "q4t-live-sip": "0200069bb990090da6b2ff5aa7be480fbbffb421e0685406fd43398cb0fe11e4",
+        "q4t-live-webrtc": "e438ea92763a42105130f76ad692c87b06275c5f4ecf6d9514d0ddf85be84087",
+        "q4t-sip-media": "61dbf1f2f1c70e6d53d50d8ace9255c298f2ef7bf1291d07f70a37ffff45abef"
+      },
+      "profile": "q4t-live-workers-v1"
+    },
+    "rejected": [
+      "digest",
+      "replace",
+      "inside stage",
+      "inside engine",
+      "inside inputs",
+      "interrupted",
+      "existing registration",
+      "altered q4t",
+      "self-repin q4t",
+      "missing q4t",
+      "alias q4t",
+      "mixed q4t",
+      "altered q4t-live-sip",
+      "self-repin q4t-live-sip",
+      "missing q4t-live-sip",
+      "alias q4t-live-sip",
+      "mixed q4t-live-sip",
+      "altered q4t-live-webrtc",
+      "self-repin q4t-live-webrtc",
+      "missing q4t-live-webrtc",
+      "alias q4t-live-webrtc",
+      "mixed q4t-live-webrtc",
+      "altered q4t-sip-media",
+      "self-repin q4t-sip-media",
+      "missing q4t-sip-media",
+      "alias q4t-sip-media",
+      "mixed q4t-sip-media",
+      "extra source",
+      "extra stage",
+      "extra root",
+      "linked engine",
+      "public engine"
+    ],
+    "needed": {
+      "q4t": [
+        "libcudart.so.13",
+        "libcublasLt.so.13",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "q4t-live-sip": [
+        "libssl.so.3",
+        "libcrypto.so.3",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "q4t-live-webrtc": [
+        "libgstwebrtc-1.0.so.0",
+        "libgstapp-1.0.so.0",
+        "libgstsdp-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgobject-2.0.so.0",
+        "libglib-2.0.so.0",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "q4t-sip-media": [
+        "libgstapp-1.0.so.0",
+        "libgstsdp-1.0.so.0",
+        "libgstreamer-1.0.so.0",
+        "libgobject-2.0.so.0",
+        "libglib-2.0.so.0",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    "packager": "e0a1154d0b0a5cf3bb7dbe61c3fbdb54c131071359089eee50af117f6f9c13e6",
+    "packager_needed": [
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ]
+  },
+  "control": {
+    "sources": 125,
+    "programs": {
+      "bin/q4t": "d37655da6db2d3a63eabb17861a423f4b1012af1231748537f63caaa785b64ae",
+      "bin/q4t-cuda-probe": "10e9b463e0a4360030d044d15df890236e4d2562d43fd1289758205391331b16",
+      "bin/q4t-device-control": "2b5bcca53acde882bb3b4511c2dd92722816719d79f01145b28ca2d426279bac",
+      "bin/q4t-guardian": "77474292a12ec36b299fd2b6692621a217cbd64b1c0ebfd57426153f6c578803",
+      "bin/q4t-ingress": "8f5995a96f2c5aeea22bc581ce42ec8d55a16f6c6bbeeb6ab0b042f2db845028",
+      "bin/q4t-resource-control": "153b2901ffea37831d3160e694915c687e09a0e5a2dfa5b218d8c33357f4b284",
+      "bin/q4t-resource-enter": "56b364573e9ec8e83b89a448d8d4ed1e73c9bebf43f36343e59351d895d503be"
+    },
+    "needed": {
+      "q4t": [
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "q4t-cuda-probe": [
+        "libcudart.so.13",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "q4t-device-control": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "q4t-guardian": [
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "q4t-ingress": [
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "q4t-resource-control": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "q4t-resource-enter": [
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    "digest": "8527dd30fef4241e68d23cb5add9aa9901bc0627ab22a5bfac8e474647a5a117",
+    "rejected": [
+      "unknown digest",
+      "replace",
+      "nested kit",
+      "nested bin",
+      ".q4t-publication",
+      "service-deployment.json",
+      "missing digest",
+      "alias",
+      "q4t",
+      "q4t-cuda-probe",
+      "q4t-device-control",
+      "q4t-guardian",
+      "q4t-ingress",
+      "q4t-resource-control",
+      "q4t-resource-enter",
+      "manifest",
+      "self approval",
+      "extra executable",
+      "extra directory",
+      "nonprivate",
+      "hard link",
+      "symlink",
+      "source changed",
+      "partial",
+      "serve",
+      "local init"
+    ],
+    "packager": "94245432b35feaf4872385e24cdafdb17bf9cd345a690305dba6fe0eca7eeac5"
+  },
+  "previous": {
+    "manifest_sha256": "350b7e1fd08b72d1a87f8b53728bf06a0828e295736c0e67311b5659dafa5c40",
+    "model_actions": false,
+    "deployment_authorized": false
+  },
+  "probe_changed_bytes": 4,
+  "export_rejections": 4,
+  "missing": "q4t_live_webrtc",
+  "strict_failures": {
+    "q4t-live-sip": "libssl.so.3",
+    "q4t-live-webrtc": "libgstwebrtc-1.0.so.0",
+    "q4t-sip-media": "libgstapp-1.0.so.0"
+  },
+  "registration": "rev796 STOPPED",
+  "candidate": {
+    "manifest_sha256": "5c2e5f9542632f749222074b28220f26cedcdb4e90d769f1dbf44a34ce4a2baf",
+    "model_actions": false,
+    "deployment_authorized": false
+  },
+  "inventory": 42,
+  "gate_images": {
+    "q4t": "a41a43a74c32d87f6074abba3e3b1038c7f3989dbb0627f124e0ef9fb9aaf4f0",
+    "q4t-live-sip": "0200069bb990090da6b2ff5aa7be480fbbffb421e0685406fd43398cb0fe11e4",
+    "q4t-live-webrtc": "e438ea92763a42105130f76ad692c87b06275c5f4ecf6d9514d0ddf85be84087",
+    "q4t-sip-media": "61dbf1f2f1c70e6d53d50d8ace9255c298f2ef7bf1291d07f70a37ffff45abef"
+  },
+  "missing_inputs": {
+    "q4t_live_sip": [
+      "q4t_engine_pack",
+      "q4t_strict_engine_links",
+      "q4t-engine-inputs"
+    ],
+    "q4t_sip_media": [
+      "q4t_engine_pack",
+      "q4t_strict_engine_links",
+      "q4t-engine-inputs"
+    ],
+    "q4t_live_webrtc": [
+      "q4t_engine_pack",
+      "q4t_strict_engine_links",
+      "q4t-engine-inputs"
+    ],
+    "Q4T_ENABLE_NATIVE_TLS": [
+      "q4t_engine_pack",
+      "q4t_strict_engine_links",
+      "q4t-engine-inputs"
+    ],
+    "Q4T_ENABLE_XGRAMMAR": [
+      "q4t_engine_pack",
+      "q4t_strict_engine_links",
+      "q4t-engine-inputs"
+    ]
+  }
+}
