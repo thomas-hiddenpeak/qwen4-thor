@@ -1,0 +1,50 @@
+{
+  "full": {
+    "gstreamer_headers": true,
+    "tests": [
+      "speech_encode_native_pcm_wave_uses_no_codec_worker",
+      "speech_encode_mp3_real_roundtrip",
+      "speech_encode_aac_real_roundtrip",
+      "speech_encode_aac_partial_tail_contains_actual_signal",
+      "speech_encode_opus_real_roundtrip",
+      "speech_encode_flac_lossless_roundtrip",
+      "speech_encode_invalid_input_is_atomic_before_worker",
+      "speech_encode_budgets_and_child_thread_failure_are_bounded",
+      "speech_encode_dependency_and_crash_preserve_parent_and_native_output",
+      "speech_encode_cancel_and_deadline_reap_owned_worker",
+      "speech_output_native_stream_matches_complete_pcm_and_real_wave_header",
+      "speech_output_wave_requires_natural_length_and_checks_actual_count",
+      "speech_output_compressed_composition_matches_complete_encoder",
+      "speech_output_failure_cancel_budget_and_source_fault_never_finish",
+      "speech_stream_mp3_progressive_roundtrip",
+      "speech_stream_aac_progressive_roundtrip",
+      "speech_stream_opus_progressive_roundtrip",
+      "speech_stream_flac_lossless_and_packet_independent",
+      "speech_stream_aac_partial_tail_keeps_actual_signal",
+      "speech_stream_invalid_input_and_capacity_preserve_state",
+      "speech_stream_output_budget_thread_failure_and_empty_eof_are_bounded",
+      "speech_stream_faults_reap_and_next_request_succeeds",
+      "speech_stream_cancel_and_codec_deadline_reap_owned_process",
+      "speech_stream_overall_deadline_includes_producer_idle_time",
+      "speech_stream_corrupt_protocol_never_publishes_completion",
+      "speech_native_flac_full_scale_short_blocks_and_frame_numbers"
+    ],
+    "executable_sha256": "efd428a9245082e06b53a6d539ab6b4d570cfcb3ba42b00977925719a85294e4"
+  },
+  "isolated": {
+    "gstreamer_headers": false,
+    "tests": [
+      "speech_encode_native_pcm_wave_uses_no_codec_worker",
+      "speech_encode_invalid_input_is_atomic_before_worker",
+      "speech_stream_invalid_input_and_capacity_preserve_state",
+      "speech_stream_corrupt_protocol_never_publishes_completion",
+      "speech_native_flac_full_scale_short_blocks_and_frame_numbers"
+    ],
+    "executable_sha256": "03995d868da8dc66d2fa4e92e3af1ce78c80a0f102ce8afb807be441a28ba211"
+  },
+  "inventory": 42,
+  "initial": {
+    "passed": 3,
+    "failed": "speech_stream_output_budget_thread_failure_and_empty_eof_are_bounded"
+  }
+}

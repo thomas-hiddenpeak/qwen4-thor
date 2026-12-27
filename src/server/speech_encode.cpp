@@ -5,6 +5,7 @@
 #include "object_protocol.h"
 #include "q4t/audio/pcm_output.h"
 #include "speech_encode_protocol.h"
+#include "speech_flac.h"
 
 namespace q4t::server {
 namespace {
@@ -148,7 +149,6 @@ ObjectReply EncodeSpeech(std::span<const float> pcm, SpeechFormat format,
                         .reject_duplicate_keys = true}))
       return Failed(GrammarFailure::kWorker);
     const auto& meta = next.encoding;
-    const auto* modules = meta.GetArray("modules");
     if (meta.GetString("format") != "q4t.speech_encode.v1" ||
         meta.GetString("codec") != SpeechFormatName(format) ||
         meta.GetInt("samples", -1) != int64_t(pcm.size()) ||
@@ -157,7 +157,8 @@ ObjectReply EncodeSpeech(std::span<const float> pcm, SpeechFormat format,
         meta.GetString("source_pcm16_sha256") != Digest(source) ||
         meta.GetString("output_sha256") != Digest(next.bytes) ||
         meta.GetInt("output_bytes", -1) != int64_t(next.bytes.size()) ||
-        !modules || modules->array.size() < 3 || modules->array.size() > 32)
+        !speech_encode_detail::ValidCodecModules(format,
+                                                 meta.GetArray("modules")))
       return Failed(GrammarFailure::kWorker);
     if (format == SpeechFormat::kAac &&
         (meta.GetInt("encoder_tail_samples", -1) !=

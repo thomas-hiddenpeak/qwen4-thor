@@ -14,6 +14,7 @@
 #include "object_protocol.h"
 #include "q4t/server/lifetime.h"
 #include "speech_encode_protocol.h"
+#include "speech_flac.h"
 
 namespace q4t::server {
 namespace {
@@ -91,10 +92,6 @@ Failure Encode(Runtime& api, const Request& request, const std::string& source,
       output_caps =
           "audio/mpeg,mpegversion=4,stream-format=adts,rate=24000,channels=1";
       break;
-    case SpeechFormat::kFlac:
-      names.insert(names.end(), {"flacenc", "capsfilter"});
-      output_caps = "audio/x-flac,rate=24000,channels=1";
-      break;
     case SpeechFormat::kOpus:
       names.insert(names.end(), {"opusenc", "oggmux"});
       break;
@@ -142,8 +139,6 @@ Failure Encode(Runtime& api, const Request& request, const std::string& source,
   if (request.format == SpeechFormat::kOpus)
     api.g_object_set_fn(nodes[1], "audio-type", gint{2048}, "bitrate",
                         gint{64000}, nullptr);
-  if (request.format == SpeechFormat::kFlac)
-    api.g_object_set_fn(nodes[1], "quality", gint{5}, nullptr);
   if (output_caps) {
     caps = api.gst_caps_from_string_fn(output_caps);
     if (!caps) return Failure::kCapacity;
@@ -213,6 +208,21 @@ Failure Encode(Runtime& api, const Request& request, const std::string& source,
   return Failure::kNone;
 }
 #endif
+Failure NativeFlac(const Request& request, std::string_view pcm,
+                   EncodedSpeech* output) {
+  FlacEncoder encoder(request.limits);
+  while (!pcm.empty()) {
+    const auto part = pcm.substr(0, 4096);
+    pcm.remove_prefix(part.size());
+    std::string packet;
+    const auto status = encoder.Append(part, pcm.empty(), &packet);
+    if (status != Failure::kNone) return status;
+    output->bytes += packet;
+  }
+  output->encoding = encoder.Receipt(false);
+  return Failure::kNone;
+}
+
 int Run(int argc, char** argv, bool missing) {
   if (!detail::EnterGrammarWorker(argc, argv)) return 2;
   if (!detail::TightenWorkerLimit(RLIMIT_CPU, 30)) return 2;
@@ -230,28 +240,34 @@ int Run(int argc, char** argv, bool missing) {
   Result result;
   EncodedSpeech encoded;
   int listener = -1;
+  bool available = request.format == SpeechFormat::kFlac;
 #ifdef Q4T_HAVE_GSTREAMER_HEADERS
   Runtime api;
-  if (!missing && api.Load(media_detail::CodecDomain::kSpeech)) {
-    listener = video_detail::EnterVideoSandbox();
-    ready = listener >= 0 ? Ready::kReady : Ready::kSandbox;
-  }
+  if (!available && !missing)
+    available = api.Load(media_detail::CodecDomain::kSpeech);
 #else
   (void)missing;
 #endif
+  if (available) {
+    listener = video_detail::EnterVideoSandbox();
+    ready = listener >= 0 ? Ready::kReady : Ready::kSandbox;
+  }
   if (!detail::WorkerTransfer(&ready, sizeof(ready), true)) return 3;
   if (ready != Ready::kReady) return 0;
   if (!detail::SendWorkerIoListener(listener)) return 3;
   close(listener);
-#ifdef Q4T_HAVE_GSTREAMER_HEADERS
   try {
-    result.failure = Encode(api, request, source, &encoded);
+    if (request.format == SpeechFormat::kFlac)
+      result.failure = NativeFlac(request, source, &encoded);
+#ifdef Q4T_HAVE_GSTREAMER_HEADERS
+    else
+      result.failure = Encode(api, request, source, &encoded);
+#endif
   } catch (const std::bad_alloc&) {
     result.failure = Failure::kCapacity;
   } catch (...) {
     result.failure = Failure::kInvalid;
   }
-#endif
   const auto metadata = result.failure == Failure::kNone
                             ? OutputJson(encoded.encoding)
                             : std::string{};

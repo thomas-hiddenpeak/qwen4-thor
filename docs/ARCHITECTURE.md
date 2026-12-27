@@ -218,6 +218,10 @@ rev790 主备包均带有可选媒体程序，实际启用取决于所选传输�
 [托管通话](evidence/serve-live-media-discovery-20261201/managed.json)与
 [组件部署](SERVE_LIVE_2026-11-21.md#托管包的可选媒体程序)。[创建与媒体](evidence/serve-live-media-create-20261123/README.md)、[旁路验收](evidence/serve-live-sideband-20261123/README.md)。
 
+源码版[语音 FLAC 输出](evidence/native-flac-20261227/README.md)在既有隔离进程内使用原生帧编码器，
+不加载系统音频插件。完整与流式工作进程共用同一实现，父进程核对实现、PCM 与输出摘要。
+FLAC 输入解码、其他压缩语音格式和实时通话的依赖单独计算。
+
 源码版按通话启动的[电话媒体进程](evidence/native-srtp-20261225/README.md)使用项目 C++ 处理 SDES 协商下的 SRTP 和 SRTCP。音频、抖动缓冲和 RTP 会话仍使用 GStreamer。rev796 电话媒体进程仍需要系统 libSRTP2。部署提供本地地址和可信媒体对端地址，密钥只经私有套接字与加密信令传递。[媒体进程实测](evidence/serve-sip-secure-media-20261123/README.md)。
 
 入站电话按部署启用。独立的 SIP 中继进程链接 Sofia-SIP 与系统 OpenSSL，原生 serve 管理客户与来电的归属。通知通过独立进程投递，签名密钥和网络访问策略来自服务账号的私有文件。[电话配置与回执](SERVE_LIVE_2026-11-21.md#在原生-serve-中启用入站电话)。

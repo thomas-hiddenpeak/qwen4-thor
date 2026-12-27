@@ -21,7 +21,7 @@ struct EncodedSpeech {
 bool ValidSpeechEncodeLimits(const SpeechEncodeLimits& limits);
 // One complete bounded waveform. Streaming synthesis/encoding is separate.
 // On failure, output is unchanged. No filesystem writes or codec subprocess
-// executables; the owned child loads only registered system codec libraries.
+// executables. The child uses native FLAC or registered system codecs.
 ObjectReply EncodeSpeech(std::span<const float> pcm, SpeechFormat format,
                          const SpeechEncodeLimits& limits,
                          const BinaryAccess& access, EncodedSpeech* out,

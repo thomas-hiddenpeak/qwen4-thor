@@ -299,8 +299,11 @@ Q4T_TEST(speech_stream_output_budget_thread_failure_and_empty_eof_are_bounded) {
     if (test == 1) limits.max_thread_creations = 0;
     Result result;
     const auto reply =
-        Run(SpeechFormat::kFlac, test == 2 ? std::span<const float>{} : source,
-            limits, control, &result);
+        // MP3 requires a codec thread. The native FLAC path also works
+        // with no additional threads and has a separate exact test.
+        Run(test == 1 ? SpeechFormat::kMp3 : SpeechFormat::kFlac,
+            test == 2 ? std::span<const float>{} : source, limits, control,
+            &result);
     Q4T_CHECK(!reply.ok() && Clean(control));
     if (test == 0) Q4T_CHECK(reply.http_status == 413);
     Q4T_CHECK(result.metadata.GetString("format").empty());
@@ -394,6 +397,86 @@ Q4T_TEST(speech_stream_corrupt_protocol_never_publishes_completion) {
                  reply.http_status, reply.code.c_str());
     Q4T_CHECK(reply.http_status == 503 && Clean(control) &&
               stream.Metadata().GetString("format").empty());
+  }
+  return true;
+}
+
+Q4T_TEST(speech_native_flac_full_scale_short_blocks_and_frame_numbers) {
+  ScopeExit restore([] {
+    detail::SetSpeechEncodeEntryForTesting({});
+    detail::SetSpeechCodecStreamEntryForTesting({});
+  });
+  detail::SetSpeechEncodeEntryForTesting("--speech-encode-missing-worker");
+  detail::SetSpeechCodecStreamEntryForTesting(
+      "--speech-codec-stream-missing-worker");
+  const auto format = SpeechFormat::kFlac;
+  for (size_t length : {1, 2, 15, 16, 255, 256, 1023, 1024, 1025, 2049, 4096,
+                        131073, 2098177}) {
+    auto source = Signal(length);
+    uint32_t seed = 31;
+    for (size_t i = 0; i < source.size(); ++i) {
+      seed = seed * 1664525 + 1013904223;
+      switch ((i / 1024) % 5) {
+        case 0:
+          source[i] = i % 2 ? 1.0f : -1.0f;
+          break;
+        case 1:
+          source[i] = 0;
+          break;
+        case 2:
+          source[i] = float(int(seed >> 16) - 32768) / 32768;
+          break;
+        case 3:
+          source[i] = float(i % 1024) / 1024;
+          break;
+      }
+    }
+    SpeechEncodeLimits limits;
+    limits.max_thread_creations = 0;
+    limits.max_samples = length;
+    std::string pcm;
+    Q4T_CHECK(q4t::audio::EncodeSpeechPcm(source, false, length * 2, &pcm));
+    auto control = Control();
+    EncodedSpeech encoded;
+    Q4T_CHECK(
+        Ok(EncodeSpeech(source, format, limits, Access(), &encoded, control)));
+    Q4T_CHECK(Clean(control) && encoded.bytes.starts_with("fLaC") &&
+              encoded.encoding.GetString("source_pcm16_sha256") == Digest(pcm));
+    const auto* modules = encoded.encoding.GetArray("modules");
+    Q4T_CHECK(modules && modules->array.size() == 1 &&
+              modules->array[0].GetString("name") == "q4t-flac");
+    const auto id = modules->array[0].GetString("sha256");
+    Q4T_CHECK(id.size() == 64);
+    control = Control();
+    Result stream;
+    limits.max_output_bytes = encoded.bytes.size();
+    Q4T_CHECK(Ok(Run(format, source, limits, control, &stream,
+                     length > 65536 ? 2048 : 257, length % 2 == 0)));
+    Q4T_CHECK(Clean(control) && stream.bytes == encoded.bytes &&
+              stream.metadata.GetString("source_pcm16_sha256") == Digest(pcm));
+    if (length > 4096) Q4T_CHECK(!stream.before_final.empty());
+    const char* root = std::getenv("Q4T_TEST_OUTPUT_DIR");
+    if (root && *root) {
+      auto path =
+          std::filesystem::path(root) / ("native-" + std::to_string(length));
+      std::ofstream(path.string() + ".flac", std::ios::binary) << stream.bytes;
+      std::ofstream(path.string() + ".pcm", std::ios::binary) << pcm;
+    }
+    if (length == 4096) {
+      --limits.max_output_bytes;
+      control = Control();
+      EncodedSpeech original;
+      original.bytes = "previous";
+      Q4T_CHECK(
+          EncodeSpeech(source, format, limits, Access(), &original, control)
+                  .http_status == 413 &&
+          Clean(control) && original.bytes == "previous");
+      Result reject;
+      control = Control();
+      Q4T_CHECK(Run(format, source, limits, control, &reject).http_status ==
+                    413 &&
+                Clean(control) && reject.metadata.GetString("format").empty());
+    }
   }
   return true;
 }

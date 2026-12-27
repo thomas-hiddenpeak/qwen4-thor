@@ -141,9 +141,13 @@ Live 提供按会话录制。启动 `q4t serve` 或托管 `prepare` 时使用
 音频codec在隔离worker复用系统GStreamer音频库/固定插件，核心不
 链接或加载它们，不启动外部解码程序；插件按系统包保留LGPL等许可。
 Speech 的压缩输出复用同一隔离机制。MP3 用 LAME、AAC 用
-VisualOn AAC、Opus/FLAC使用对应系统插件；PCM/WAV保持原生。
-这些库只在选择压缩格式时由子进程加载，其缺失/失败不影响健康
-核心或原生PCM/WAV，不增加nginx、FFmpeg命令行或Python服务依赖。
+VisualOn AAC、Opus 用系统插件，PCM/WAV 保持原生。
+当前源码对 [FLAC 输出](evidence/native-flac-20261227/README.md)采用内置 C++ 编码。
+完整与流式路径都在隔离工作进程中运行，无需额外编码线程。24 kHz 单声道音频不补尾样本。
+流式头部不预报总样本数，完成回执记录实际样本数、输入和输出摘要以及
+`q4t-flac` 实现摘要。收到成功终态前不要将已收分块当作完整录音。
+FLAC 输入解码和原登记版仍使用系统插件。系统插件故障不影响健康核心，
+源码版 PCM/WAV/FLAC 输出也不依赖这些插件。
 真实Speech HTTP及生成流式已完成针对性验收；4倍语速保留直接
 ASR质量限制，并按用户确认做速度归一化内容复核，正常听感仍待验。
 原生对齐与VAD不增加PyTorch/ONNX运行依赖。Qwen3-ASR和ForcedAligner

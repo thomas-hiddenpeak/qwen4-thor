@@ -6,6 +6,7 @@
 #include "q4t/audio/pcm_output.h"
 #include "q4t/trace/sha256.h"
 #include "speech_codec_stream_protocol.h"
+#include "speech_flac.h"
 
 namespace q4t::server {
 namespace {
@@ -221,7 +222,6 @@ ObjectReply SpeechCodecStream::Advance(SpeechCodecStep* step,
                       .max_string_bytes = 16384,
                       .reject_duplicate_keys = true}))
     return s.Fail(GrammarFailure::kWorker);
-  const auto* modules = meta.GetArray("modules");
   const auto samples = s.input_hash.bytes() / 2;
   if (meta.GetString("format") != "q4t.speech_stream.v1" ||
       meta.GetString("codec") != SpeechFormatName(s.format) ||
@@ -233,7 +233,8 @@ ObjectReply SpeechCodecStream::Advance(SpeechCodecStep* step,
           trace::HexDigest(s.output_hash.Snapshot()) ||
       meta.GetInt("output_bytes", -1) !=
           static_cast<int64_t>(s.output_hash.bytes()) ||
-      !modules || modules->array.size() < 3 || modules->array.size() > 32)
+      !speech_encode_detail::ValidCodecModules(s.format,
+                                               meta.GetArray("modules")))
     return s.Fail(GrammarFailure::kWorker);
   if (s.format == SpeechFormat::kAac &&
       (meta.GetInt("encoder_tail_samples", -1) !=
@@ -250,7 +251,7 @@ ObjectReply SpeechCodecStream::Advance(SpeechCodecStep* step,
     // The complete payload was already accounted for. Bytes after Done are
     // a corrupt worker protocol, not an oversized client audio request.
     return s.Fail(failure == GrammarFailure::kResource ? GrammarFailure::kWorker
-                                                      : failure);
+                                                       : failure);
   }
   s.process.reset();
   s.metadata = std::move(meta);

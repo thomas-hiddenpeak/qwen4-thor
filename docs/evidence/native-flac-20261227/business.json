@@ -1,0 +1,77 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 78,
+    "completed_queries": 78
+  },
+  "programs": {
+    "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+    "q4t": "a41a43a74c32d87f6074abba3e3b1038c7f3989dbb0627f124e0ef9fb9aaf4f0",
+    "q4t-guardian": "77474292a12ec36b299fd2b6692621a217cbd64b1c0ebfd57426153f6c578803",
+    "q4t-ingress": "8f5995a96f2c5aeea22bc581ce42ec8d55a16f6c6bbeeb6ab0b042f2db845028",
+    "q4t-resource-control": "153b2901ffea37831d3160e694915c687e09a0e5a2dfa5b218d8c33357f4b284",
+    "q4t-resource-enter": "49e2008b846076c7361b32b5777f8528c0c6a94b97803297afc88d606467f3ee"
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "result": {
+    "engine": "a41a43a74c32d87f6074abba3e3b1038c7f3989dbb0627f124e0ef9fb9aaf4f0",
+    "starts": 1,
+    "tts": {
+      "model": "qwen3-tts-12hz-1.7b-customvoice",
+      "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+      "weight_sha256": "38b1d5971bdbd982b561cccec982669a53b0537c3cf5e9bd4778ed07bb2f5137",
+      "codec_weight_sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+    },
+    "speech": [
+      {
+        "wire": "audio",
+        "http": 200,
+        "mime": "audio/flac",
+        "samples": 61440,
+        "raw_sha256": "337c7755b6d764da7e8fd59966c215533275c3e8336d1067ea71907b2d8c6087",
+        "output_sha256": "de6b2c52a013d0f15b8b1268bacf5826d9ae5ec6c0d765051c2f8382fb03a8b1",
+        "output_bytes": 66354
+      },
+      {
+        "wire": "sse",
+        "http": 200,
+        "mime": "text/event-stream",
+        "events": 61,
+        "usage": {
+          "input_tokens": 23,
+          "output_tokens": 513,
+          "total_tokens": 536
+        },
+        "samples": 61440,
+        "raw_sha256": "337c7755b6d764da7e8fd59966c215533275c3e8336d1067ea71907b2d8c6087",
+        "output_sha256": "de6b2c52a013d0f15b8b1268bacf5826d9ae5ec6c0d765051c2f8382fb03a8b1",
+        "output_bytes": 66354
+      }
+    ],
+    "chat": {
+      "http": 200,
+      "answer": "42",
+      "finish": "stop",
+      "ready": true
+    },
+    "postflight": {
+      "installed_unchanged": true,
+      "ports_free": true,
+      "returncode": 0
+    }
+  }
+}
