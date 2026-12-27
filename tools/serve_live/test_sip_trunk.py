@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import secrets
 import select
+import shutil
 import socket
 import ssl
 import subprocess
@@ -26,7 +27,7 @@ class Peer:
         self.target = target
 
     def send(self, method, token, *, to_tag='', extra=b'', body=b'',
-             fragmented=False, branch=None, seq=1, target=None):
+             fragmented=False, branch=None, seq=1, target=None, trailing=b''):
         to = f'<sips:other-customer@{self.target}>'
         if to_tag:
             to += ';tag=' + to_tag
@@ -45,7 +46,7 @@ class Peer:
             self.sock.sendall(wire_headers[split:] + b'\r\n')
             self.sock.sendall(body)
         else:
-            self.sock.sendall(wire_headers + b'\r\n' + body)
+            self.sock.sendall(wire_headers + b'\r\n' + body + trailing)
         return wire_headers
 
     def dialog_request(self, method, token, tag):
@@ -115,8 +116,11 @@ class Peer:
 
 
 class TrunkFixture:
+    binary = BINARY
+
     @classmethod
     def setUpClass(cls):
+        (ROOT / '.q4t-work').mkdir(exist_ok=True)
         cls.tmp = tempfile.TemporaryDirectory(dir=ROOT / '.q4t-work')
         cls.addClassCleanup(cls.tmp.cleanup)
         cls.root = Path(cls.tmp.name)
@@ -150,7 +154,7 @@ class TrunkFixture:
         with child, self.publisher() as publisher:
             optional = [] if publisher is None else [publisher.fileno()]
             self.proc = subprocess.Popen(
-                [BINARY, str(child.fileno()), '127.0.0.1', '0',
+                [self.binary, str(child.fileno()), '127.0.0.1', '0',
                  str(self.pki), PEER, SCOPE, *map(str, optional)],
                 pass_fds=(child.fileno(), *optional),
                 stderr=self.log, stdout=subprocess.DEVNULL)
@@ -208,8 +212,26 @@ class TrunkFixture:
             self.assertEqual(self.event(), ['FINAL', SCOPE, live, str(code)])
         self.assertEqual(self.event(), ['RESULT', 'op', expected])
 
-@unittest.skipUnless(BINARY, 'set Q4T_SIP_WORKER to the built telephone worker')
 class TrunkTest(TrunkFixture, unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        if cls.binary:
+            return
+        # A clean checkout can run every trunk case without a model,
+        # CUDA toolkit or pre-existing engine build.
+        build = cls.root / 'build'
+        (cls.root / 'CMakeLists.txt').write_text(
+            'cmake_minimum_required(VERSION 3.25)\n'
+            'project(SipTrunkFixture LANGUAGES CXX)\n'
+            f'include("{ROOT.as_posix()}/cmake/NativeSip.cmake")\n')
+        cxx = os.environ.get('CXX') or shutil.which('g++-14') or 'c++'
+        subprocess.run(['cmake', '-S', cls.root, '-B', build,
+                        f'-DCMAKE_CXX_COMPILER={cxx}'], check=True, timeout=60)
+        subprocess.run(['cmake', '--build', build, '--target', 'q4t_live_sip',
+                        '--parallel', '3'], check=True, timeout=120)
+        cls.binary = build / 'q4t-live-sip'
+
     def test_authenticated_reject_duplicate_ack_and_scope(self):
         peer = self.peer(self.good)
         token, tag, live = self.invite(peer)
@@ -335,7 +357,7 @@ class TrunkTest(TrunkFixture, unittest.TestCase):
             control, child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
             with control, child:
                 result = subprocess.run(
-                    [BINARY, str(child.fileno()), '127.0.0.1', '0',
+                    [self.binary, str(child.fileno()), '127.0.0.1', '0',
                      bad, PEER, SCOPE], pass_fds=(child.fileno(),),
                     capture_output=True, timeout=3)
                 self.assertEqual(result.returncode, 1)
@@ -351,6 +373,85 @@ class TrunkTest(TrunkFixture, unittest.TestCase):
                     peer.response(180, 'INVITE', token)
                 self.quiet()
         self.invite(self.peer(self.good))
+
+
+    def test_invalid_transaction_preserves_other_calls_on_same_connection(self):
+        peer = self.peer(self.good)
+        calls = [self.invite(peer), self.invite(peer)]
+        peer.send('INVITE', secrets.token_hex(8), extra=b'CSeq: 1 CANCEL\r\n')
+        self.quiet()
+        for token, tag, live in calls:
+            self.reject(SCOPE, live, 486, 'submitted')
+            peer.response(486, 'INVITE', token)
+            peer.send('ACK', token, to_tag=tag)
+            self.assertEqual(self.event(), ['ACK', SCOPE, live, '486'])
+
+    def test_lost_before_bye_flush_does_not_report_ended(self):
+        peer = self.peer(self.good)
+        token = secrets.token_hex(8)
+        sdp = b'v=0\r\ns=fixture\r\nt=0 0\r\n'
+        peer.send('INVITE', token, extra=b'Content-Type: application/sdp\r\n', body=sdp)
+        tag = peer.response(180, 'INVITE', token)
+        live = self.event()[2]
+        self.control.send(f'ACCEPT op {SCOPE} {live}\n'.encode() + sdp)
+        self.assertEqual(self.event(), ['FINAL', SCOPE, live, '200'])
+        self.assertEqual(self.event(), ['RESULT', 'op', 'submitted'])
+        peer.response(200, 'INVITE', token)
+        peer.send('ACK', token, to_tag=tag, branch='ack')
+        self.assertEqual(self.event(), ['ACK', SCOPE, live, '200'])
+        # Conflicting lengths in the same TLS record close the carrier
+        # before a queued 200 can reach SSL_write.
+        peer.send('BYE', token, to_tag=tag, branch='bye', seq=2,
+                  trailing=b'OPTIONS sips:a@b SIP/2.0\r\nl: 1\r\nl: 2\r\n\r\n')
+        self.assertEqual(self.event(), ['LOST', SCOPE, live])
+        self.quiet()
+
+    def test_parallel_authenticated_peer_cannot_take_over(self):
+        first, other = self.peer(self.good), self.peer(self.good)
+        token, tag, live = self.invite(first)
+        other.send('INVITE', token)
+        other.response(482, 'INVITE', token)
+        other.send('CANCEL', token)
+        other.response(481, 'CANCEL', token)
+        first.send('CANCEL', token, branch='wrong')
+        first.response(481, 'CANCEL', token, branch='wrong')
+        self.quiet()
+        self.reject(SCOPE, live, 603, 'submitted')
+        first.response(603, 'INVITE', token)
+        for peer, params in [(other, {}), (first, {'branch': 'different'}),
+                             (first, {'seq': 2})]:
+            peer.send('ACK', token, to_tag=tag, **params)
+        self.quiet()
+        first.send('ACK', token, to_tag=tag)
+        self.assertEqual(self.event(), ['ACK', SCOPE, live, '603'])
+
+    def test_partial_frames_and_bad_length_stay_on_their_connection(self):
+        pending = self.peer(self.good)
+        pending.sock.sendall(b'INVITE sips:incomplete@peer SIP/2.0\r\n')
+        malformed = self.peer(self.good)
+        token = secrets.token_hex(8)
+        malformed.send('INVITE', token, extra=b'l: 0\r\n')
+        with self.assertRaises((EOFError, ConnectionError, ssl.SSLError)):
+            malformed.response(180, 'INVITE', token)
+        self.quiet()
+        healthy = self.peer(self.good)
+        healthy.send('INVITE', token, extra=b'Require: unknown-feature\r\n')
+        healthy.response(420, 'INVITE', token)
+        self.assertEqual(healthy.headers['unsupported'], 'unknown-feature')
+        self.invite(healthy)
+
+    def test_connection_close_releases_exactly_owned_calls(self):
+        first, second = self.peer(self.good), self.peer(self.good)
+        _, _, live = self.invite(first)
+        keep, tag, other = self.invite(second)
+        first.reader.close()
+        first.sock.close()
+        self.assertEqual(self.event(), ['LOST', SCOPE, live])
+        self.reject(SCOPE, live, 603, 'not_found')
+        self.reject(SCOPE, other, 603, 'submitted')
+        second.response(603, 'INVITE', keep)
+        second.send('ACK', keep, to_tag=tag)
+        self.assertEqual(self.event(), ['ACK', SCOPE, other, '603'])
 
 
 if __name__ == '__main__':

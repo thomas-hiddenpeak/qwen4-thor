@@ -148,7 +148,7 @@ L05 已从真实来电投递 `live.transport.incoming` 签名 HTTPS 通知。接
 
 ### 在原生 serve 中启用入站电话
 
-为需要电话接入的候选部署构建 `q4t-live-sip`，把它放在 `q4t` 同目录，并让该辅助进程能够加载 Sofia-SIP。启动 `q4t serve` 时传入已有的 `--client-policy-file` 和 `--sip-trunks-file /etc/q4t/sip-trunks.json`。省略电话配置时不会打开电话端口。配置文件须为服务账号所有的私有普通文件（例如 0600）。下例中的地址、证书和密钥为占位值。
+构建目标 `q4t_live_sip`，把 `q4t-live-sip` 放在 `q4t` 同目录。源码版在进程内处理 SIP 事务，依赖系统 OpenSSL 3。[本机隔离验证](evidence/native-sip-20261227/README.md)涵盖呼入与外呼。启动 `q4t serve` 时传入已有的 `--client-policy-file` 和 `--sip-trunks-file /etc/q4t/sip-trunks.json`。省略电话配置时不会打开电话端口。配置文件须为服务账号所有的私有普通文件（例如 0600）。下例中的地址、证书和密钥为占位值。
 
 ```json
 {
@@ -173,7 +173,7 @@ L05 已从真实来电投递 `live.transport.incoming` 签名 HTTPS 通知。接
 }
 ```
 
-每个监听端口绑定一个已配置的客户。TLS 目录中的 `agent.pem` 包含监听证书和私钥，`cafile.pem` 保存受信中继 CA。`peer_subject` 约束来电中继的证书身份。通知接收端先用签名密钥核验原始 HTTP 正文与请求头，再用该客户的 API Key 调用 `client.live.sessions.reject(event.data.session_id, {status_code: 486})`。接收端可在拒接完成后返回 204。
+每个监听端口绑定一个已配置的客户。TLS 目录中的 `agent.pem` 包含监听证书和私钥，`cafile.pem` 保存受信中继 CA。源码版要求对端证书的 SAN 与 `peer_subject` 指定的 DNS 名称或 IPv4 地址匹配，禁用通配符和 CN 回退。一个监听进程最多保持 64 条连接和 64 路通话。握手、未收全的报文与写入停滞各限 10 秒。单条呼入报文上限为 65,535 字节。每路通话固定到原认证连接，断线时该连接名下的通话报告失联。通知接收端先用签名密钥核验原始 HTTP 正文与请求头，再用该客户的 API Key 调用 `client.live.sessions.reject(event.data.session_id, {status_code: 486})`。接收端可在拒接完成后返回 204。
 
 拒接码范围为 300–699。收到同一 SIP 事务的 ACK 后 HTTP 返回空正文 200。其他客户或已结束的来电返回 404；已经提交、尚待确认的拒接返回 409；五秒内缺少最终回执返回 504，此时电话对端可能已收到拒接。本机运维端点 `GET /v1/config` 的 `sip` 字段列出已配置与就绪中继数量、启动失败数、成功通知数与通知失败数。接听与挂断见下文；转接与托管发行另有待验收项。
 
@@ -289,4 +289,4 @@ const grant = await client.realtime.clientSecrets.create({
 
 ### 托管包的可选媒体程序
 
-用 `cmake --install BUILD --component q4t-live-workers --prefix DIR` 安装已构建的媒体组件。`q4t service prepare --live-workers-dir DIR` 从已核验的引擎验收决定读取 `live_workers`，其中的 `profile` 为 `q4t-live-workers-v1`，`engine_sha256` 对应所选模型程序，`files` 逐一绑定三个安装文件的 SHA-256。部署包复制已核验的字节，子进程在每次使用时核验并执行同一份密封镜像。`service check` 的 `live_worker_files` 报告各文件的完整性；运行库和网络须在目标环境验证。支持此合同的新发行省略选项时会显式禁用这三个程序。启用 SIP 中继还需对应配置、证书和 Sofia-SIP 运行库，WebRTC 需可用的 GStreamer/NICE 插件。自动回退比较两侧选中的媒体文件。
+用 `cmake --install BUILD --component q4t-live-workers --prefix DIR` 安装已构建的媒体组件。`q4t service prepare --live-workers-dir DIR` 从已核验的引擎验收决定读取 `live_workers`，其中的 `profile` 为 `q4t-live-workers-v1`，`engine_sha256` 对应所选模型程序，`files` 逐一绑定三个安装文件的 SHA-256。部署包复制已核验的字节，子进程在每次使用时核验并执行同一份密封镜像。`service check` 的 `live_worker_files` 报告各文件的完整性；运行库和网络须在目标环境验证。支持此合同的新发行省略选项时会显式禁用这三个程序。启用 SIP 中继还需对应配置、证书和 OpenSSL 3，已登记 rev796 另需 Sofia-SIP，WebRTC 需可用的 GStreamer/NICE 插件。自动回退比较两侧选中的媒体文件。

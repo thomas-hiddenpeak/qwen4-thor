@@ -224,7 +224,7 @@ FLAC 输入解码、其他压缩语音格式和实时通话的依赖单独计算
 
 源码版按通话启动的[电话媒体进程](evidence/native-srtp-20261225/README.md)使用项目 C++ 处理 SDES 协商下的 SRTP 和 SRTCP。音频、抖动缓冲和 RTP 会话仍使用 GStreamer。rev796 电话媒体进程仍需要系统 libSRTP2。部署提供本地地址和可信媒体对端地址，密钥只经私有套接字与加密信令传递。[媒体进程实测](evidence/serve-sip-secure-media-20261123/README.md)。
 
-入站电话按部署启用。独立的 SIP 中继进程链接 Sofia-SIP 与系统 OpenSSL，原生 serve 管理客户与来电的归属。通知通过独立进程投递，签名密钥和网络访问策略来自服务账号的私有文件。[电话配置与回执](SERVE_LIVE_2026-11-21.md#在原生-serve-中启用入站电话)。
+入站电话按部署启用。[源码版 SIP 信令进程](evidence/native-sip-20261227/README.md)使用 C++ 处理呼入、呼出、事务与对话，TLS 与摘要计算仍链接系统 OpenSSL。rev796 保留 Sofia-SIP。原生 serve 管理客户与来电的归属。通知通过独立进程投递，签名密钥和网络访问策略来自服务账号的私有文件。[电话配置与回执](SERVE_LIVE_2026-11-21.md#在原生-serve-中启用入站电话)。
 
 2026-11-08用户明确：项目设计应尽量减少外部依赖，兼容nginx前置，
 但不能强制绑定。原生入口及后续TLS已完成CPU和真实模型短验，

@@ -75,15 +75,34 @@ bool TokenListHas(std::string_view list, std::string_view wanted) {
 }  // namespace
 
 std::optional<SipDigestChallenge> SipDigestChallenge::Select(
-    const msg_auth_t* headers) {
+    const std::vector<std::string>& headers) {
   std::optional<SipDigestChallenge> selected;
   int strength = 0;
-  for (auto* h = headers; h; h = h->au_next) {
-    if (!h->au_scheme || http::Lower(h->au_scheme) != "digest") continue;
+  for (std::string_view h : headers) {
+    auto space = h.find_first_of(" \t");
+    if (space == h.npos || http::Lower(h.substr(0, space)) != "digest")
+      continue;
+    h = http::Trim(h.substr(space + 1));
     std::map<std::string, std::string> args;
     bool valid = true;
-    for (auto p = h->au_params; p && *p; ++p) {
-      std::string_view field(*p);
+    while (!h.empty()) {
+      size_t i = 0;
+      bool quoted = false;
+      for (; i < h.size(); ++i) {
+        if (quoted && h[i] == '\\') {
+          if (++i == h.size()) break;
+        } else if (h[i] == '"') {
+          quoted = !quoted;
+        } else if (!quoted && h[i] == ',') {
+          break;
+        }
+      }
+      if (quoted || i + 1 == h.size()) {
+        valid = false;
+        break;
+      }
+      auto field = h.substr(0, i);
+      h = i == h.size() ? std::string_view{} : http::Trim(h.substr(i + 1));
       const auto sep = field.find('=');
       if (sep == field.npos) {
         valid = false;

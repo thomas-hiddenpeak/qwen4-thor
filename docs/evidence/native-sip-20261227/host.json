@@ -1,0 +1,91 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "mutation_checks": 42,
+  "signal_sha256": "0200069bb990090da6b2ff5aa7be480fbbffb421e0685406fd43398cb0fe11e4",
+  "needed": [
+    "libssl.so.3",
+    "libcrypto.so.3",
+    "libstdc++.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "media_sha256": "61dbf1f2f1c70e6d53d50d8ace9255c298f2ef7bf1291d07f70a37ffff45abef",
+  "publisher_sha256": "a41a43a74c32d87f6074abba3e3b1038c7f3989dbb0627f124e0ef9fb9aaf4f0",
+  "staged": [
+    "q4t-live-sip",
+    "q4t-sip-media"
+  ],
+  "complete_live_set": false,
+  "network": {
+    "interfaces": [
+      "lo"
+    ],
+    "default_routes": 0,
+    "external_calls": 0
+  },
+  "first_attempt": "test included the blank separator in header bytes, corrected the assertion to the existing owner contract",
+  "parser": {
+    "asan": true,
+    "ubsan": true,
+    "sha256": "fbc6bb36a0a9799bae57cff71abf34b856202f6d2103090a593300cb15daa76b",
+    "passed": true
+  },
+  "passed": [
+    "tools.serve_live.test_sip_dialog.DialogTest.test_bye_after_answer_before_ack_does_not_activate_media",
+    "tools.serve_live.test_sip_dialog.DialogTest.test_call_answer_ack_secure_audio_and_carrier_hangup",
+    "tools.serve_live.test_sip_dialog.DialogTest.test_cancel_before_answer_keeps_cancel_disposition",
+    "tools.serve_live.test_sip_dialog.DialogTest.test_carrier_disconnect_during_hangup_has_no_success_receipt",
+    "tools.serve_live.test_sip_dialog.DialogTest.test_expired_transfer_receipt_leaves_original_dialog_usable",
+    "tools.serve_live.test_sip_dialog.DialogTest.test_local_hangup_waits_for_final_carrier_response",
+    "tools.serve_live.test_sip_dialog.DialogTest.test_remote_failure_is_preserved_on_local_hangup",
+    "tools.serve_live.test_sip_dialog.DialogTest.test_transfer_receipt_and_subscription_are_independent",
+    "tools.serve_live.test_sip_outbound.DialTest.test_answer_keeps_two_speech_payloads_and_remote_switches",
+    "tools.serve_live.test_sip_outbound.DialTest.test_authentication_ringing_and_remote_busy",
+    "tools.serve_live.test_sip_outbound.DialTest.test_control_cancels_the_actual_invite",
+    "tools.serve_live.test_sip_outbound.DialTest.test_declared_oversize_response_rejected_before_body",
+    "tools.serve_live.test_sip_outbound.DialTest.test_declines_answers_outside_local_offer",
+    "tools.serve_live.test_sip_outbound.DialTest.test_delayed_offer_retry_uses_new_key_and_same_call",
+    "tools.serve_live.test_sip_outbound.DialTest.test_different_dialog_cannot_supply_final_answer",
+    "tools.serve_live.test_sip_outbound.DialTest.test_only_one_delayed_offer_retry",
+    "tools.serve_live.test_sip_outbound.DialTest.test_provisional_answer_is_bound_to_the_confirmed_dialog",
+    "tools.serve_live.test_sip_outbound.DialTest.test_rejects_private_destination",
+    "tools.serve_live.test_sip_outbound.DialTest.test_repeated_rejected_credentials_end_without_redial",
+    "tools.serve_live.test_sip_outbound.DialTest.test_ringing_rejection_never_redials",
+    "tools.serve_live.test_sip_outbound.DialTest.test_srtp_two_way_audio_transfer_and_bye",
+    "tools.serve_live.test_sip_outbound.DialTest.test_two_hours_of_connected_media_end_with_acknowledged_bye",
+    "tools.serve_live.test_sip_outbound.DialTest.test_untrusted_carrier_receives_no_sip_credentials",
+    "tools.serve_live.test_sip_outbound.StreamParserTest.test_native_sip_stream_contract",
+    "tools.serve_live.test_sip_trunk.TrunkTest.test_answer_deadline_and_slot_release",
+    "tools.serve_live.test_sip_trunk.TrunkTest.test_authenticated_reject_duplicate_ack_and_scope",
+    "tools.serve_live.test_sip_trunk.TrunkTest.test_bad_credentials_fail_before_ready",
+    "tools.serve_live.test_sip_trunk.TrunkTest.test_cancel_one_of_two_calls",
+    "tools.serve_live.test_sip_trunk.TrunkTest.test_connection_close_releases_exactly_owned_calls",
+    "tools.serve_live.test_sip_trunk.TrunkTest.test_invalid_transaction_preserves_other_calls_on_same_connection",
+    "tools.serve_live.test_sip_trunk.TrunkTest.test_lost_before_bye_flush_does_not_report_ended",
+    "tools.serve_live.test_sip_trunk.TrunkTest.test_offerless_and_wrong_content_type",
+    "tools.serve_live.test_sip_trunk.TrunkTest.test_original_invite_headers_and_private_offer",
+    "tools.serve_live.test_sip_trunk.TrunkTest.test_owner_loss_ends_pending_invitation",
+    "tools.serve_live.test_sip_trunk.TrunkTest.test_parallel_authenticated_peer_cannot_take_over",
+    "tools.serve_live.test_sip_trunk.TrunkTest.test_partial_frames_and_bad_length_stay_on_their_connection",
+    "tools.serve_live.test_sip_trunk.TrunkTest.test_slow_control_reader_preserves_previous_calls",
+    "tools.serve_live.test_sip_trunk.TrunkTest.test_untrusted_trunks_cannot_publish",
+    "tools.serve_live.test_sip_webhook.WebhookTest.test_callback_independent_of_final_ack",
+    "tools.serve_live.test_sip_webhook.WebhookTest.test_explicit_retry_preserves_event",
+    "tools.serve_live.test_sip_webhook.WebhookTest.test_publish_after_admission",
+    "tools.serve_live.test_sip_webhook.WebhookTest.test_realtime_delivery_does_not_consume_live_retry",
+    "tools.serve_live.test_sip_webhook.WebhookTest.test_untrusted_subscriber",
+    "tools.serve_live.test_sip_webhook.WebhookTest.test_worker_exit_leaves_trunk_running"
+  ],
+  "installed_before_after": "rev796 STOPPED",
+  "registered_candidate": false,
+  "regressions": {
+    "original_sha256": "2c571283734db077148df8a3e0cb26e1b46ff260e35f391912d74905736e0a72",
+    "before": [
+      "test_invalid_transaction_preserves_other_calls_on_same_connection",
+      "test_lost_before_bye_flush_does_not_report_ended",
+      "test_declared_oversize_response_rejected_before_body"
+    ]
+  }
+}

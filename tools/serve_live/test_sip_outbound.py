@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import secrets
 import select
+import shutil
 import socket
 import ssl
 import struct
@@ -61,6 +62,21 @@ class Carrier:
             fields['to'] += ';tag=carrier-answer'
         fields.update(extra or {})
         self.send(f'SIP/2.0 {status}', fields, body)
+
+class StreamParserTest(unittest.TestCase):
+    def test_native_sip_stream_contract(self):
+        root = Path(__file__).resolve().parents[2]
+        build = root / '.q4t-work'
+        build.mkdir(exist_ok=True)
+        cxx = os.environ.get('CXX') or shutil.which('g++-14') or 'c++'
+        with tempfile.TemporaryDirectory(dir=build) as tmp:
+            program = Path(tmp) / 'sip-stream'
+            subprocess.run([cxx, '-std=c++23', '-Wall', '-Wextra', '-Werror',
+                            '-Isrc/service', '-Iinclude', 'tests/live_sip_message.cpp',
+                            'src/service/live_sip_invite.cpp', 'src/service/live_sip_digest.cpp',
+                            '-l:libcrypto.so.3', '-o', program], cwd=root, check=True, timeout=90)
+            subprocess.run([program], cwd=root, check=True, timeout=10)
+
 
 @unittest.skipUnless(IP and WORKER and MEDIA_WORKER, 'isolated carrier and two native workers required')
 class DialTest(MediaFixture, unittest.TestCase):
@@ -216,6 +232,15 @@ class DialTest(MediaFixture, unittest.TestCase):
         self.assertEqual(self.signal.recv(96), b'Fsip_authentication_failed')
         self.assertEqual(self.dial.wait(4), 1)
         self.assertEqual(self.wire.reader.read(1), b'')
+
+    def test_declared_oversize_response_rejected_before_body(self):
+        self.launch()
+        self.connect()
+        self.request('INVITE')
+        self.wire.socket.sendall(b'SIP/2.0 200 OK\r\nContent-Length: 49153\r\n\r\n')
+        self.assertTrue(select.select([self.signal], [], [], 1)[0])
+        self.assertEqual(self.signal.recv(96), b'Fsip_invalid_response')
+        self.assertEqual(self.dial.wait(4), 1)
 
     def test_control_cancels_the_actual_invite(self):
         self.launch()
