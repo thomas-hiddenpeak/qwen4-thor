@@ -1,6 +1,7 @@
 #include "shell_workspace.h"
 
-#include <fnmatch.h>
+#include "shell_pattern.h"
+#include <deque>
 
 #include <algorithm>
 #include <charconv>
@@ -10,7 +11,7 @@
 
 namespace q4t::server::detail::shell {
 namespace {
-using Words = std::vector<View>;
+using Words = std::pmr::vector<View>;
 bool NameChar(char c) {
   return std::isalnum(static_cast<unsigned char>(c)) || c == '_';
 }
@@ -54,7 +55,7 @@ size_t Match(View s, size_t start, size_t depth) {
   }
   throw Failure{
       "bash: line " +
-          std::to_string(1 + std::count(s.begin(), s.begin() + start, '\n')) +
+          Decimal(1 + std::count(s.begin(), s.begin() + start, '\n')) +
           ": unexpected EOF while looking for matching `" + close + "'",
       2};
 }
@@ -68,7 +69,7 @@ Words Tokenize(View s) {
   size_t i = 0;
   // Record a here-document as an opaque input word. Its lines never become
   // tokens in the surrounding command, even if they contain operators.
-  std::vector<std::pair<size_t, View>> documents;
+  std::pmr::vector<std::pair<size_t, View>> documents;
   while (i < s.size()) {
     char c = s[i];
     if (c == '\n') {
@@ -101,6 +102,27 @@ Words Tokenize(View s) {
       continue;
     }
     size_t start = i;
+    // In a conditional, grouping and alternation belong to the regex.
+    if (tokens.size() >= 3 && tokens[tokens.size() - 3] == "[[" &&
+        tokens.back() == "=~") {
+      while (i < s.size() && !View(" \r\t\n").contains(s[i])) {
+        if (s[i] == '\\')
+          Syntax(++i < s.size());
+        else if (s[i] == '\'' || s[i] == '"' || s[i] == '`')
+          i = Match(s, i, 0);
+        else if (s[i] == '$' && i + 1 < s.size() &&
+                 View("({").contains(s[i + 1]))
+          i = Match(s, i + 1, 0);
+        ++i;
+      }
+      add(s.substr(start, i - start));
+      continue;
+    }
+    if (s.substr(i).starts_with("((")) {
+      i = Match(s, i, 0) + 1;
+      add(s.substr(start, i - start));
+      continue;
+    }
     for (View op : kOperators)
       if (s.substr(i).starts_with(op)) {
         Syntax(op != "&");
@@ -136,6 +158,9 @@ Words Tokenize(View s) {
         i = Match(s, i + 1, 0);
       ++i;
     }
+    if (i < s.size() && s[i] == '(' && i > start + 1 && s[i - 1] == '=' &&
+        Variable(s.substr(start, i - 1 - start - (s[i - 2] == '+'))))
+      i = Match(s, i, 0) + 1;
     Syntax(i > start);
     add(s.substr(start, i - start));
   }
@@ -153,6 +178,8 @@ enum class Kind {
   kIf,
   kWhile,
   kFor,
+  kArithmeticFor,
+  kArithmetic,
   kCase,
   kFunction,
   kExtended,
@@ -162,7 +189,7 @@ struct Node {
   explicit Node(Kind op) : kind(op) {}
   Kind kind;
   Words words;
-  std::vector<Node> children;
+  std::pmr::vector<Node> children;
 };
 class Parser {
  public:
@@ -240,6 +267,23 @@ class Parser {
     return node;
   }
   Node Command(size_t depth) {
+    if (Current().starts_with("((") && Current().ends_with("))")) {
+      Node out(Kind::kArithmetic);
+      auto word = Take();
+      out.words.push_back(word.substr(2, word.size() - 4));
+      return out;
+    }
+    if (Eat("function")) {
+      Syntax(Variable(Current()));
+      Node node(Kind::kFunction);
+      node.words.push_back(Take());
+      if (Eat("(")) Syntax(Eat(")"));
+      Eat(";");
+      Syntax(Eat("{"));
+      node.children.push_back(List(depth, {"}"}));
+      Syntax(Eat("}"));
+      return node;
+    }
     if (Eat("[[")) {
       Node node(Kind::kExtended);
       while (!Eat("]]")) node.words.push_back(Take());
@@ -287,11 +331,28 @@ class Parser {
     if (OneOf(Current(), {"while", "until", "for"})) {
       auto op = Take();
       Node node(op == "for" ? Kind::kFor : Kind::kWhile);
-      if (op == "for") {
+      if (op == "for" && Current().starts_with("((") &&
+          Current().ends_with("))")) {
+        node.kind = Kind::kArithmeticFor;
+        auto word = Take();
+        word = word.substr(2, word.size() - 4);
+        for (int i = 0; i < 2; ++i) {
+          auto end = word.find(';');
+          Syntax(end != View::npos);
+          node.words.push_back(word.substr(0, end));
+          word.remove_prefix(end + 1);
+        }
+        node.words.push_back(word);
+        Eat(";");
+      } else if (op == "for") {
         Syntax(Variable(Current()));
         node.words.push_back(Take());
-        Syntax(Eat("in"));
-        while (Current() != ";") node.words.push_back(Take());
+        if (Eat("in")) {
+          while (Current() != ";") node.words.push_back(Take());
+        } else {
+          Syntax(Current() == ";");
+          node.words.push_back("\"$@\"");
+        }
         ++index_;
       } else {
         node.words.push_back(op);
@@ -332,6 +393,7 @@ struct Terminate : Transfer {
       : Transfer{std::move(output)}, code(status) {}
   int code;
 };
+struct Returning : Transfer {};
 struct Jump : Transfer {
   explicit Jump(bool stop, Output output = {})
       : Transfer{std::move(output)}, stop(stop) {}
@@ -368,7 +430,7 @@ class Arithmetic {
       text_.remove_prefix(1);
     } else if (View("+-!~").contains(ch)) {
       text_.remove_prefix(1);
-      auto v = Expr(4, depth + 1);
+      auto v = Expr(11, depth + 1);
       n = ch == '-' ? 0 - v : ch == '!' ? !v : ch == '~' ? ~v : v;
     } else {
       if (ch == '$') text_.remove_prefix(1);
@@ -378,7 +440,7 @@ class Arithmetic {
       View word = text_.substr(0, count);
       text_.remove_prefix(count);
       if (Variable(word)) {
-        auto it = vars_.find(std::string(word));
+        auto it = vars_.find(Text(word));
         word = it == vars_.end() ? "0" : View(it->second);
       }
       int64_t x = 0;
@@ -392,24 +454,69 @@ class Arithmetic {
     for (;;) {
       Skip();
       if (text_.empty()) break;
-      char op = text_.front();
-      int next = View("+-").contains(op) ? 1 : View("*/%").contains(op) ? 2 : 0;
-      if (next <= rank) break;
-      text_.remove_prefix(1);
-      auto rhs = Expr(next, depth + 1);
-      if (op == '+')
+      struct Op {
+        View token;
+        int rank;
+      };
+      constexpr Op ops[] = {{"||", 1},  {"&&", 2}, {"==", 6}, {"!=", 6},
+                            {"<=", 7},  {">=", 7}, {"<<", 8}, {">>", 8},
+                            {"**", 11}, {"|", 3},  {"^", 4},  {"&", 5},
+                            {"<", 7},   {">", 7},  {"+", 9},  {"-", 9},
+                            {"*", 10},  {"/", 10}, {"%", 10}};
+      auto it = std::ranges::find_if(
+          ops, [&](Op op) { return text_.starts_with(op.token); });
+      if (it == std::end(ops) || it->rank <= rank) break;
+      auto op = it->token;
+      text_.remove_prefix(op.size());
+      auto rhs = Expr(it->rank - (op == "**"), depth + 1);
+      auto a = static_cast<int64_t>(n), b = static_cast<int64_t>(rhs);
+      if (op == "+")
         n += rhs;
-      else if (op == '-')
+      else if (op == "-")
         n -= rhs;
-      else if (op == '*')
+      else if (op == "*")
         n *= rhs;
+      else if (op == "**") {
+        Syntax(b >= 0);
+        uint64_t factor = n;
+        n = 1;
+        while (rhs) {
+          if (rhs & 1) n *= factor;
+          factor *= factor;
+          rhs >>= 1;
+        }
+      } else if (op == "<")
+        n = a < b;
+      else if (op == ">")
+        n = a > b;
+      else if (op == "<=")
+        n = a <= b;
+      else if (op == ">=")
+        n = a >= b;
+      else if (op == "==")
+        n = a == b;
+      else if (op == "!=")
+        n = a != b;
+      else if (op == "<<")
+        n <<= (rhs & 63);
+      else if (op == ">>")
+        n = a >> (rhs & 63);
+      else if (op == "&&")
+        n = n && rhs;
+      else if (op == "||")
+        n = n || rhs;
+      else if (op == "|")
+        n |= rhs;
+      else if (op == "&")
+        n &= rhs;
+      else if (op == "^")
+        n ^= rhs;
       else {
-        auto a = static_cast<int64_t>(n), b = static_cast<int64_t>(rhs);
         if (!b) throw Failure{"bash: division by 0"};
         if (b == -1)
-          n = op == '/' ? 0 - n : 0;
+          n = op == "/" ? 0 - n : 0;
         else
-          n = op == '/' ? a / b : a % b;
+          n = op == "/" ? a / b : a % b;
       }
     }
     return n;
@@ -419,42 +526,218 @@ class Arithmetic {
 };
 class Interpreter {
  public:
-  Interpreter(Action& action, State& state) : action_(action), state_(state) {}
+  Interpreter(Action& action, State& state, const Interpreter* parent = nullptr)
+      : action_(action), state_(state) {
+    // Children execute synchronously, before their parent's AST is destroyed.
+    if (parent) functions_ = parent->functions_;
+  }
   Output Script(View script, bool publish, size_t depth) {
     Require(depth < 20);
     return Evaluate(Parser(script).Parse(), {}, publish, depth);
   }
 
  private:
-  std::string Lookup(View key) {
-    if (key == "0") return "bash";
-    if (key == "#") return std::to_string(parameters_.size());
-    if (key.size() == 1 && key[0] >= '1' && key[0] <= '9') {
-      size_t index = key[0] - '1';
-      return index < parameters_.size() ? parameters_[index] : "";
+  static Text Combine(const Args& list, size_t first = 0) {
+    Text out;
+    for (size_t n = first; n < list.size(); ++n) {
+      if (n != first) Append(out, " ");
+      Append(out, list[n]);
     }
-    if (key == "?") return std::to_string(state_.status);
-    if (key == "PWD") return state_.cwd;
-    auto it = state_.vars.find(std::string(key));
-    return it == state_.vars.end() ? std::string{} : it->second;
+    return out;
   }
-  std::string Parameter(View expression, size_t depth) {
-    bool length = expression.starts_with('#');
+  int64_t Calculate(View expr) {
+    Text word;
+    for (auto c : expr)
+      if (!std::isspace(static_cast<unsigned char>(c))) word += c;
+    if (word.empty()) return 0;
+    auto read = [&](View value) {
+      return Arithmetic(value, state_.vars).Read();
+    };
+    for (auto op : {View("++"), View("--")}) {
+      bool prefix = word.starts_with(op);
+      if (!prefix && !word.ends_with(op)) continue;
+      auto name = word.substr(prefix ? 2 : 0, word.size() - 2);
+      Syntax(Variable(name));
+      auto old = read(name);
+      auto now = static_cast<int64_t>(static_cast<uint64_t>(old) +
+                                      (op == "++" ? 1 : -1));
+      state_.Set(name, Decimal(now));
+      return prefix ? now : old;
+    }
+    auto pos = word.find('=');
+    if (pos != word.npos && pos && pos + 1 < word.size() &&
+        word[pos + 1] != '=' && !View("!<>=").contains(word[pos - 1])) {
+      bool compound = View("+-*/%").contains(word[pos - 1]);
+      auto name = word.substr(0, pos - compound);
+      Syntax(Variable(name));
+      Text rhs = word.substr(pos + 1);
+      if (compound) rhs = name + word[pos - 1] + "(" + rhs + ")";
+      auto n = read(rhs);
+      state_.Set(name, Decimal(n));
+      return n;
+    }
+    return read(word);
+  }
+  bool Defined(View key) const {
+    if (OneOf(key, {"BASH_VERSION", "0", "?", "#", "@", "*", "PWD"}))
+      return true;
+    if (!key.empty() && key.front() >= '1' && key.front() <= '9') {
+      size_t pos = 0;
+      auto [p, e] = std::from_chars(key.data(), key.data() + key.size(), pos);
+      return e == std::errc() && p == key.data() + key.size() &&
+             pos <= state_.positional.size();
+    }
+    return state_.vars.contains(Text(key));
+  }
+  Text Lookup(View key, bool check = true) {
+    if (check && state_.options.contains("nounset") && !Defined(key))
+      throw Failure{"bash: " + Text(key) + ": unbound variable"};
+    if (key == "BASH_VERSION") return "5.1.0(1)-release";
+    if (key == "@" || key == "*") return Combine(state_.positional);
+    if (key == "0") return "bash";
+    if (key == "#") return Decimal(state_.positional.size());
+    if (!key.empty() && key.front() >= '1' && key.front() <= '9') {
+      size_t pos = 0;
+      auto [p, e] = std::from_chars(key.data(), key.data() + key.size(), pos);
+      if (e == std::errc() && p == key.data() + key.size())
+        return pos <= state_.positional.size() ? state_.positional[pos - 1]
+                                               : Text{};
+    }
+    if (key == "?") return Decimal(state_.status);
+    if (key == "PWD") return state_.cwd;
+    auto it = state_.vars.find(Text(key));
+    return it == state_.vars.end() ? Text{} : it->second;
+  }
+  Text Parameter(View expression, size_t depth) {
+    bool length = expression.size() > 1 && expression.starts_with('#');
     if (length) expression.remove_prefix(1);
     size_t i = 0;
     while (i < expression.size() && NameChar(expression[i])) ++i;
-    if (expression.starts_with('?')) i = 1;
-    View key = expression.substr(0, i);
-    auto value = Lookup(key);
-    if (length) return std::to_string(value.size());
+    if (!expression.empty() && View("?#@*").contains(expression[0])) i = 1;
+    Syntax(i > 0);
+    Text key(expression.substr(0, i));
+    bool defined = Defined(key);
+    auto value = Lookup(key, false);
     expression.remove_prefix(i);
+    if (expression.starts_with('[')) {
+      auto end = expression.find(']');
+      Syntax(end != expression.npos && end > 1);
+      auto index = expression.substr(1, end - 1);
+      expression.remove_prefix(end + 1);
+      auto it = state_.arrays.find(key);
+      if (index == "@" || index == "*") {
+        if (length)
+          return Decimal(it == state_.arrays.end() ? state_.vars.count(key)
+                                                   : it->second.size());
+        if (it != state_.arrays.end()) {
+          value.clear();
+          bool first = true;
+          for (auto& [pos, element] : it->second) {
+            if (!first) Append(value, " ");
+            Append(value, element);
+            first = false;
+          }
+        }
+        defined = true;
+      } else {
+        int64_t n = Arithmetic(index, state_.vars).Read();
+        if (it != state_.arrays.end()) {
+          if (n < 0 && !it->second.empty())
+            n += static_cast<int64_t>(it->second.rbegin()->first) + 1;
+          defined = n >= 0 && it->second.contains(n);
+          value = defined ? it->second.at(n) : Text{};
+        } else if (n) {
+          value.clear();
+          defined = false;
+        }
+      }
+    }
+    if ((length || expression.empty()) && state_.options.contains("nounset") &&
+        !defined)
+      throw Failure{"bash: " + key + ": unbound variable"};
+    if (length) {
+      return Decimal(std::ranges::count_if(
+          value, [](unsigned char c) { return (c & 0xc0) != 0x80; }));
+    }
     if (expression.empty()) return value;
+    if (expression[0] == '^' || expression[0] == ',') {
+      bool upper = expression[0] == '^';
+      for (auto& c : value) {
+        if (c >= 'A' && c <= 'Z' && !upper)
+          c += 'a' - 'A';
+        else if (c >= 'a' && c <= 'z' && upper)
+          c += 'A' - 'a';
+        if (expression.size() == 1) break;
+      }
+      return value;
+    }
+    if (expression[0] == '#' || expression[0] == '%') {
+      char op = expression[0];
+      expression.remove_prefix(1);
+      bool longest = expression.starts_with(op);
+      if (longest) expression.remove_prefix(1);
+      Pattern pattern(Glob(Expand(expression, false, depth + 1)), false, true);
+      for (size_t n = 0; n <= value.size(); ++n) {
+        action_.Check();
+        auto count = longest ? value.size() - n : n;
+        auto split = op == '#' ? count : value.size() - count;
+        if (split < value.size() && (value[split] & 0xc0) == 0x80) continue;
+        View candidate = op == '#' ? View(value).substr(0, count)
+                                   : View(value).substr(split);
+        if (pattern.Search(candidate))
+          return op == '#' ? value.substr(split) : value.substr(0, split);
+      }
+      return value;
+    }
+    if (expression.starts_with('/')) {
+      expression.remove_prefix(1);
+      bool global = expression.starts_with('/');
+      if (global) expression.remove_prefix(1);
+      auto slash = expression.find('/');
+      auto needle = Expand(expression.substr(0, slash), false, depth + 1);
+      auto replacement =
+          slash == View::npos
+              ? Text{}
+              : Expand(expression.substr(slash + 1), false, depth + 1);
+      if (needle.empty()) return value;
+      Pattern pattern(Glob(needle, false), false, true);
+      size_t offset = 0;
+      Text out;
+      while (pattern.Search(value, offset)) {
+        action_.Check();
+        Append(out, View(value).substr(offset, pattern.Start() - offset));
+        Append(out, replacement);
+        offset = pattern.End();
+        if (!global || pattern.Start() == offset) break;
+      }
+      Append(out, View(value).substr(offset));
+      return out;
+    }
+    if (expression.starts_with(':') && expression.size() > 1 &&
+        !View("+-=?").contains(expression[1])) {
+      expression.remove_prefix(1);
+      auto sep = expression.find(':');
+      auto start = Arithmetic(expression.substr(0, sep), state_.vars).Read();
+      std::pmr::vector<size_t> offsets;
+      for (size_t j = 0; j < value.size(); ++j)
+        if ((value[j] & 0xc0) != 0x80) offsets.push_back(j);
+      int64_t length = offsets.size();
+      offsets.push_back(value.size());
+      if (start < 0) start += length;
+      if (start < 0 || start >= length) return {};
+      auto count =
+          sep == View::npos
+              ? length
+              : Arithmetic(expression.substr(sep + 1), state_.vars).Read();
+      auto end =
+          count < 0 ? length + count : start + std::min(count, length - start);
+      Syntax(end >= start);
+      return value.substr(offsets[start], offsets[end] - offsets[start]);
+    }
     bool colon = expression.starts_with(':');
     if (colon) expression.remove_prefix(1);
     Syntax(!expression.empty());
-    bool present =
-        colon ? !value.empty()
-              : (key == "PWD" || state_.vars.contains(std::string(key)));
+    bool present = colon ? !value.empty() : defined;
     char op = expression.front();
     expression.remove_prefix(1);
     Syntax(View("+-=?").contains(op));
@@ -463,15 +746,16 @@ class Interpreter {
     if (op == '?') throw Failure{"bash: " + expanded};
     if (op == '=') {
       Syntax(Variable(key));
-      state_.vars[std::string(key)] = expanded;
+      state_.Set(Text(key), expanded);
     }
     return expanded;
   }
-  std::string Substitution(View script, size_t depth) {
+  Text Substitution(View script, size_t depth) {
     State local = state_;
     Output output;
     try {
-      output = Interpreter(action_, local).Script(script, false, depth + 1);
+      output =
+          Interpreter(action_, local, this).Script(script, false, depth + 1);
     } catch (Terminate& stop) {
       output = std::move(stop.previous);
       output.code = stop.code;
@@ -481,9 +765,9 @@ class Interpreter {
     while (output.out.ends_with('\n')) output.out.pop_back();
     return std::move(output.out);
   }
-  std::string Expand(View word, bool quoted, size_t depth) {
+  Text Expand(View word, bool quoted, size_t depth) {
     Require(depth < 32);
-    std::string result;
+    Text result;
     for (size_t i = 0; i < word.size(); ++i) {
       auto c = word[i];
       if (c == '\\') {
@@ -506,7 +790,7 @@ class Interpreter {
         auto script = word.substr(i + 1, end - i - 1);
         if (c == '$' && script.starts_with('(') && script.ends_with(')'))
           Append(result,
-                 std::to_string(Arithmetic(script, state_.vars).Read()));
+                 Decimal(Calculate(script.substr(1, script.size() - 2))));
         else
           Append(result, Substitution(script, depth + 1));
         i = end;
@@ -515,9 +799,10 @@ class Interpreter {
         Append(result, Parameter(word.substr(i + 2, end - i - 2), depth + 1));
         i = end;
       } else if (c == '$' && i + 1 < word.size() &&
-                 (NameChar(word[i + 1]) || View("?#").contains(word[i + 1]))) {
+                 (NameChar(word[i + 1]) ||
+                  View("?#@*").contains(word[i + 1]))) {
         size_t begin = ++i;
-        if (!View("?#").contains(word[i]))
+        if (!View("?#@*").contains(word[i]))
           while (i + 1 < word.size() && NameChar(word[i + 1])) ++i;
         Append(result, Lookup(word.substr(begin, i - begin + 1)));
       } else if (!i && !quoted && c == '~' &&
@@ -538,8 +823,8 @@ class Interpreter {
         auto body = raw.substr(brace + 1, end - brace - 1);
         auto expand = [&](View item) {
           Require(args.size() < kEntries);
-          Fields(std::string(raw.substr(0, brace)) + std::string(item) +
-                     std::string(raw.substr(end + 1)),
+          Fields(Text(raw.substr(0, brace)) + Text(item) +
+                     Text(raw.substr(end + 1)),
                  args, depth + 1);
         };
         if (body.contains(',')) {
@@ -559,9 +844,20 @@ class Interpreter {
             auto [p, e] = std::from_chars(v.data(), v.data() + v.size(), n);
             return e == std::errc() && p == v.data() + v.size();
           };
+          auto letter = [](View v) {
+            return v.size() == 1 && ((v[0] >= 'a' && v[0] <= 'z') ||
+                                     (v[0] >= 'A' && v[0] <= 'Z'));
+          };
+          if (letter(a) && letter(b)) {
+            for (char c = a[0];; c += c < b[0] ? 1 : -1) {
+              expand(View(&c, 1));
+              if (c == b[0]) break;
+            }
+            return;
+          }
           if (num(a, x) && num(b, y)) {
             while (true) {
-              expand(std::to_string(x));
+              expand(Decimal(x));
               if (x == y) break;
               x += x < y ? 1 : -1;
             }
@@ -570,28 +866,50 @@ class Interpreter {
         }
       }
     }
+    if (raw == "\"$@\"" || raw == "\"${@}\"" ||
+        (raw.starts_with("\"${") && raw.ends_with("[@]}\"") &&
+         Variable(raw.substr(3, raw.size() - 8)))) {
+      auto add = [&](const Text& v) {
+        Require(args.size() < 16384 && v.size() <= (4 << 20) - argument_bytes_);
+        argument_bytes_ += v.size();
+        args.push_back(v);
+      };
+      if (raw.ends_with("[@]}\"")) {
+        auto name = Text(raw.substr(3, raw.size() - 8));
+        if (auto it = state_.arrays.find(name); it != state_.arrays.end())
+          for (auto& [index, v] : it->second) add(v);
+        else if (state_.vars.contains(name))
+          add(state_.vars.at(name));
+      } else
+        for (auto& v : state_.positional) add(v);
+      return;
+    }
     auto value = Expand(raw, false, depth);
     auto charge = [&](size_t bytes) {
       Require(args.size() < 16384 && bytes <= (4 << 20) - argument_bytes_);
       argument_bytes_ += bytes;
     };
     auto add = [&](View v) {
-      if (v.find_first_of("*?[") != v.npos &&
+      if (!state_.options.contains("noglob") &&
+          v.find_first_of("*?[") != v.npos &&
           raw.find_first_of("'\"\\") == raw.npos && v != "[") {
         size_t n = args.size();
         auto base = Parent(v);
         auto pattern = Name(v);
         auto dir = Resolve(state_.cwd, base);
+        Pattern match(Glob(pattern), false, true);
         if (action_.fs.Directory(dir))
           for (auto& name : action_.fs.List(dir)) {
             action_.Check();
-            if (!fnmatch(pattern.c_str(), name.c_str(), FNM_PERIOD)) {
+            if ((!name.starts_with('.') || pattern.starts_with('.') ||
+                 state_.shopt.contains("dotglob")) &&
+                match.Search(name)) {
               charge(v.size() - pattern.size() + name.size());
               args.emplace_back(v.substr(0, v.size() - pattern.size()));
               Append(args.back(), name);
             }
           }
-        if (args.size() != n) return;
+        if (args.size() != n || state_.shopt.contains("nullglob")) return;
       }
       charge(v.size());
       args.emplace_back(v);
@@ -617,12 +935,14 @@ class Interpreter {
   // It can never transfer control to a loop in its caller.
   size_t active_loops_ = 0;
   int substitution_status_ = 0;
-  std::string sub_errors_;
+  Text sub_errors_;
   // Definitions point into this command's immutable parsed tree.
-  std::map<std::string, const Node*> functions_;
-  Args parameters_;
+  std::pmr::map<Text, const Node*> functions_;
+  std::pmr::deque<Text> sources_;
+  std::pmr::deque<Node> trees_;
+  size_t source_depth_ = 0;
   size_t consumed_ = 0, argument_bytes_ = 0;
-  using Locals = std::map<std::string, std::optional<std::string>>;
+  using Locals = std::pmr::map<Text, std::optional<Text>>;
   Locals* locals_ = nullptr;
 };
 Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
@@ -635,10 +955,10 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
   // the previous stdout and never acquires a later file redirection.
   struct Target {
     int fd;
-    std::string path;
+    Text path;
   };
   Target out{1, {}}, err{2, {}};
-  std::string stdin_bytes;
+  Text stdin_bytes;
   sub_errors_.clear();
   substitution_status_ = 0;
   size_t used = 0;
@@ -647,11 +967,33 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
     auto word = tokens[i];
     if (!Redirect(word)) {
       auto equal = word.find('=');
-      if (args.empty() && equal != word.npos &&
-          Variable(word.substr(0, equal))) {
-        auto value = Expand(word.substr(equal + 1), false, depth);
+      auto key = word.substr(0, equal);
+      bool append = key.ends_with('+');
+      if (append) key.remove_suffix(1);
+      auto subscript = key.find('[');
+      auto name = key.substr(0, subscript);
+      if (args.empty() && equal != word.npos && Variable(name) &&
+          (subscript == View::npos || key.ends_with(']'))) {
+        auto raw = word.substr(equal + 1);
+        if (subscript != View::npos) {
+          auto expr = key.substr(subscript + 1, key.size() - subscript - 2);
+          auto index = Arithmetic(expr, state_.vars).Read();
+          Syntax(index >= 0);
+          state_.SetElement(Text(name), index, Expand(raw, false, depth),
+                            append);
+          continue;
+        }
+        if (raw.starts_with('(') && raw.ends_with(')')) {
+          Args array;
+          for (auto item : Tokenize(raw.substr(1, raw.size() - 2)))
+            Fields(item, array, depth + 1);
+          state_.SetArray(Text(name), std::move(array), append);
+          continue;
+        }
+        auto value = Expand(raw, false, depth);
         used += value.size();
-        assignments[std::string(word.substr(0, equal))] = std::move(value);
+        if (append) value = Lookup(name, false) + value;
+        assignments[Text(name)] = std::move(value);
       } else {
         size_t n = args.size();
         Fields(word, args, depth);
@@ -670,7 +1012,7 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
     }
     if (word == "<<" || word == "<<'") {
       View doc = tokens[++i];
-      stdin_bytes = word == "<<" ? Expand(doc, true, depth) : std::string(doc);
+      stdin_bytes = word == "<<" ? Expand(doc, true, depth) : Text(doc);
       input = stdin_bytes;
       continue;
     }
@@ -691,6 +1033,9 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
         input = stdin_bytes;
         continue;
       }
+      if (state_.options.contains("noclobber") && fs.Get(path) &&
+          !word.ends_with(">>"))
+        throw Failure{"cannot overwrite existing file"};
       fs.Write(path, {}, word.ends_with(">>"));
       auto& target = word.starts_with('2') ? err : out;
       target = {0, path};
@@ -700,15 +1045,30 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
     }
   }
   Output part;
-  bool exiting = false;
+  bool exiting = false, returning = false, bypass = false;
+  while (!args.empty() && OneOf(args[0], {"command", "builtin", "exec"})) {
+    if (args[0] == "command" && args.size() > 1 &&
+        (args[1] == "-v" || args[1] == "-V"))
+      break;
+    bool direct = args[0] == "builtin";
+    bypass = args[0] != "exec";
+    args.erase(args.begin());
+    if (!args.empty() && args[0] == "--") args.erase(args.begin());
+    if (direct && !args.empty() && !Builtin(args[0]))
+      return {"", "bash: builtin: " + args[0] + ": not a shell builtin\n", 1};
+    Require(++action_.commands <= 512);
+  }
   std::optional<bool> loop_stop;
   // Apply the current redirections before propagating a transfer outward.
-  auto nested = [&](const Node& node) {
+  auto nested = [&](const Node& node, bool accept_return = false) {
     try {
       return Evaluate(node, input, false, depth + 1);
     } catch (Terminate& stop) {
       exiting = true;
       stop.previous.code = stop.code;
+      return std::move(stop.previous);
+    } catch (Returning& stop) {
+      returning = !accept_return;
       return std::move(stop.previous);
     } catch (Jump& jump) {
       loop_stop = jump.stop;
@@ -720,13 +1080,67 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
     consumed_ = 0;
     part = nested(*wrapped);
     consumed_ = previous;
-  } else if (args.empty() || args[0] == "export" || args[0] == "unset" ||
-             args[0] == "local") {
+  } else if (args.empty() ||
+             OneOf(args[0], {"export", "unset", "local", "declare", "typeset",
+                             "readonly"})) {
     if (args.empty()) part.code = substitution_status_;
-    for (size_t i = 1; i < args.size(); ++i) {
+    bool protect = !args.empty() && args[0] == "readonly";
+    bool print = false, integer = false,
+         exported = !args.empty() && args[0] == "export";
+    size_t first = 1;
+    while (first < args.size() && args[first].starts_with('-')) {
+      auto flags = View(args[first++]).substr(1);
+      if (flags == "-") break;
+      if (flags.find_first_not_of("pirxafv") != View::npos)
+        return {"", "bash: invalid option\n", 2};
+      print |= flags.contains('p');
+      integer |= flags.contains('i');
+      protect |= flags.contains('r');
+      exported |= flags.contains('x');
+    }
+    auto describe = [&](const Text& name) {
+      auto it = state_.vars.find(name);
+      if (it == state_.vars.end()) {
+        part.code = 1;
+        Append(part.err, "bash: declare: " + name + ": not found\n");
+        return;
+      }
+      Text flags = "-";
+      if (state_.integers.contains(name)) flags += "i";
+      if (state_.readonly.contains(name)) flags += "r";
+      if (state_.exported.contains(name)) flags += "x";
+      if (flags == "-") flags += "-";
+      Append(part.out, "declare " + flags + " " + name + "=\"");
+      for (char c : it->second) {
+        if (View("\\\"$`").contains(c)) Append(part.out, "\\");
+        Append(part.out, View(&c, 1));
+      }
+      Append(part.out, "\"\n");
+    };
+    if (print && first == args.size()) {
+      for (auto& [name, value] : state_.vars)
+        if ((!protect || state_.readonly.contains(name)) &&
+            (!exported || state_.exported.contains(name)))
+          describe(name);
+    }
+    for (size_t i = first; i < args.size(); ++i) {
       auto pos = args[i].find('=');
       auto name = args[i].substr(0, pos);
+      if (args[0] == "unset" && name.ends_with(']') && name.contains('[')) {
+        auto sub = name.find('[');
+        auto index =
+            Arithmetic(View(name).substr(sub + 1, name.size() - sub - 2),
+                       state_.vars)
+                .Read();
+        Syntax(index >= 0);
+        state_.RemoveElement(name.substr(0, sub), index);
+        continue;
+      }
       if (!Variable(name)) return {"", "bash: invalid variable name\n", 1};
+      if (print) {
+        describe(name);
+        continue;
+      }
       if (args[0] == "local") {
         if (!locals_)
           return {"", "bash: local: can only be used in a function\n", 1};
@@ -738,58 +1152,105 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
             locals_->emplace(name, it->second);
         }
       }
-      if (args[0] == "unset")
+      if (args[0] == "unset") {
+        state_.Writable(name);
         state_.vars.erase(name);
-      else if (pos != std::string::npos)
+        state_.arrays.erase(name);
+        state_.integers.erase(name);
+        state_.exported.erase(name);
+        if (first > 1 && args[1] == "-f") functions_.erase(name);
+        continue;
+      }
+      if (integer) state_.integers.insert(name);
+      if (exported) state_.exported.insert(name);
+      if (pos != Text::npos)
         assignments[name] = args[i].substr(pos + 1);
+      else if (!state_.vars.contains(name))
+        assignments[name] = "";
+      if (protect && !assignments.contains(name)) state_.readonly.insert(name);
     }
-    for (auto& [key, val] : assignments) state_.vars[key] = std::move(val);
+    for (auto& [name, value] : assignments) {
+      if (state_.integers.contains(name) && !value.empty())
+        value = Decimal(Arithmetic(value, state_.vars).Read());
+      state_.Set(name, std::move(value));
+      if (protect) state_.readonly.insert(name);
+    }
     size_t bytes = 0;
     for (auto& [key, val] : state_.vars) bytes += key.size() + val.size();
     Require(bytes <= kOutput);
-  } else if (args[0] == "exit") {
+  } else if (args[0] == "let") {
+    for (size_t i = 1; i < args.size(); ++i)
+      part.code = Calculate(args[i]) == 0;
+  } else if (args[0] == "eval" || args[0] == "source" || args[0] == ".") {
+    bool source = args[0] != "eval";
+    Text script;
+    if (source) {
+      if (args.size() < 2)
+        return {"", "bash: source: filename argument required\n", 2};
+      try {
+        script = fs.Read(Resolve(state_.cwd, args[1]));
+      } catch (const Failure& failure) {
+        return {"", "bash: " + args[1] + ": " + failure.reason + "\n", 1};
+      }
+    } else
+      script = Combine(args, 1);
+    Require(script.size() <= 65536 && !script.contains('\0') &&
+            sources_.size() < 512);
+    // Function bodies can survive eval and source. Retain both the underlying
+    // tokens and the tree until the interpreter is destroyed.
+    sources_.push_back(std::move(script));
+    trees_.push_back(Parser(sources_.back()).Parse());
+    std::optional<Args> saved;
+    if (source) {
+      ++source_depth_;
+      if (args.size() > 2) {
+        saved = std::move(state_.positional);
+        state_.positional.assign(args.begin() + 2, args.end());
+      }
+    }
+    ScopeExit restore([&] {
+      if (source) --source_depth_;
+      if (saved) state_.positional = std::move(*saved);
+    });
+    part = nested(trees_.back(), source);
+  } else if (args[0] == "exit" || args[0] == "return") {
     int code = state_.status;
     if (args.size() > 1) {
       View arg = args[1];
       auto [p, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), code);
       if (ec != std::errc() || p != arg.data() + arg.size()) code = 2;
     }
+    if (args[0] == "return") {
+      if (!locals_ && !source_depth_)
+        return {"",
+                "bash: return: can only `return' from a function or sourced "
+                "script\n",
+                1};
+      throw Returning{Transfer{Output{{}, {}, code & 255}}};
+    }
     throw Terminate{code & 255};
   } else if (args[0] == "break" || args[0] == "continue") {
     // The virtual shell treats a transfer outside a loop as a no-op.
     if (active_loops_) throw Jump{args[0] == "break"};
-  } else if (args[0] == "set") {
-    for (size_t i = 1; i < args.size(); ++i) {
-      if (args[i] == "pipefail")
-        state_.pipefail = true;
-      else if (args[i].starts_with('-') && args[i].contains('e'))
-        state_.errexit = true;
-      else if (args[i] == "+e")
-        state_.errexit = false;
-    }
-  } else if (args[0] == "read") {
-    auto key = args.size() > 1 ? args.back() : "REPLY";
-    Syntax(Variable(key));
-    if (stdin_bytes.empty())
-      input.remove_prefix(std::min(consumed_, input.size()));
-    auto end = input.find('\n');
-    auto value = input.substr(0, end);
-    Require(value.size() <= kOutput);
-    state_.vars[key] = value;
-    if (stdin_bytes.empty()) consumed_ += value.size() + (end != input.npos);
-    part.code = end == input.npos;
-  } else if (auto it = functions_.find(args[0]); it != functions_.end()) {
-    auto previous = std::move(parameters_);
+  } else if (OneOf(args[0], {"read", "readarray", "mapfile"})) {
+    size_t local = 0;
+    auto it = assignments.find("IFS");
+    Text separators = it == assignments.end() ? state_.vars["IFS"] : it->second;
+    part = ReadValues(state_, args, input,
+                      stdin_bytes.empty() ? &consumed_ : &local, separators);
+  } else if (auto it = functions_.find(args[0]);
+             !bypass && it != functions_.end()) {
+    auto previous = std::move(state_.positional);
     Locals saved;
     auto* restore_locals = locals_;
     locals_ = &saved;
     ScopeExit restore([&] {
-      parameters_ = std::move(previous);
+      state_.positional = std::move(previous);
       locals_ = restore_locals;
     });
 
-    parameters_.assign(args.begin() + 1, args.end());
-    part = nested(*it->second);
+    state_.positional.assign(args.begin() + 1, args.end());
+    part = nested(*it->second, true);
     for (auto& [name, old] : saved) {
       if (old)
         state_.vars[name] = std::move(*old);
@@ -808,6 +1269,7 @@ Output Interpreter::Simple(const Words& tokens, View input, size_t depth,
   send(out, part.out);
   send(err, part.err);
   if (exiting) throw Terminate{part.code, std::move(result)};
+  if (returning) throw Returning{Transfer{std::move(result)}};
   if (loop_stop) throw Jump{*loop_stop, std::move(result)};
   return result;
 }
@@ -836,8 +1298,12 @@ Output Interpreter::Evaluate(const Node& node, View input, bool publish,
     }
   };
   const auto& children = node.children;
+  if (node.kind == Kind::kArithmetic) {
+    result.code = Calculate(node.words[0]) == 0;
+    return result;
+  }
   if (node.kind == Kind::kFunction) {
-    functions_[std::string(node.words[0])] = &children[0];
+    functions_[Text(node.words[0])] = &children[0];
     return {};
   }
   if (node.kind == Kind::kCase) {
@@ -845,7 +1311,7 @@ Output Interpreter::Evaluate(const Node& node, View input, bool publish,
     for (auto& entry : children)
       for (auto word : entry.words) {
         auto pattern = Expand(word, false, depth);
-        if (!fnmatch(pattern.c_str(), value.c_str(), 0))
+        if (Pattern(Glob(pattern), false, true).Search(value))
           return child(entry.children[0]);
       }
     return {};
@@ -857,8 +1323,19 @@ Output Interpreter::Evaluate(const Node& node, View input, bool publish,
            right = Expand(words[2], false, depth);
       bool match = words[2].starts_with('"') || words[2].starts_with('\'')
                        ? left == right
-                       : !fnmatch(right.c_str(), left.c_str(), 0);
+                       : Pattern(Glob(right), false, true).Search(left);
       result.code = match == (words[1] == "!=");
+      return result;
+    }
+    if (words.size() == 3 && words[1] == "=~") {
+      Text subject = Expand(words[0], false, depth);
+      Pattern pattern(Expand(words[2], false, depth), false, true);
+      result.code = !pattern.Search(subject);
+      Args captures;
+      if (!result.code)
+        for (size_t i = 0; i <= pattern.Groups(); ++i)
+          captures.emplace_back(pattern.Group(subject, i));
+      state_.SetArray("BASH_REMATCH", std::move(captures));
       return result;
     }
     Args args{"test"};
@@ -902,7 +1379,7 @@ Output Interpreter::Evaluate(const Node& node, View input, bool publish,
       else {
         State fork = state_;
         try {
-          current = Interpreter(action_, fork)
+          current = Interpreter(action_, fork, this)
                         .Evaluate(children[i], bytes, false, depth + 1);
         } catch (const Terminate& e) {
           current = e.previous;
@@ -924,7 +1401,7 @@ Output Interpreter::Evaluate(const Node& node, View input, bool publish,
   else if (node.kind == Kind::kSubshell) {
     State fork = state_;
     try {
-      return Interpreter(action_, fork)
+      return Interpreter(action_, fork, this)
           .Evaluate(children[0], input, false, depth + 1);
     } catch (const Terminate& e) {
       result = e.previous;
@@ -950,13 +1427,17 @@ Output Interpreter::Evaluate(const Node& node, View input, bool publish,
         Require(size <= (4 << 20) && fields.size() <= kEntries);
       }
     }
+    if (node.kind == Kind::kArithmeticFor) Calculate(node.words[0]);
     ++active_loops_;
     ScopeExit leave_loop([&] { --active_loops_; });
     for (size_t i = 0;; ++i) {
       try {
         if (node.kind == Kind::kFor) {
           if (i == fields.size()) break;
-          state_.vars[std::string(node.words[0])] = fields[i];
+          state_.Set(Text(node.words[0]), fields[i]);
+        } else if (node.kind == Kind::kArithmeticFor) {
+          if (i) Calculate(node.words[2]);
+          if (!node.words[1].empty() && !Calculate(node.words[1])) break;
         } else {
           // A continue in the condition also consumes the loop budget.
           Require(i <= 256);

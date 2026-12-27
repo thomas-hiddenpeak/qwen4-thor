@@ -1210,18 +1210,23 @@ list(APPEND protocol_inputs
   include/q4t/server/lifetime.h
   include/q4t/server/prefix_cache_policy.h
   include/q4t/server/responses_jobs.h)
-# Keep the release runtime intact until the C++ candidate has matched its
-# language and command contracts. Each build links exactly one implementation.
-option(Q4T_EXPERIMENTAL_NATIVE_SHELL
-  "Build the C++ hosted shell compatibility candidate for validation" OFF)
-if(Q4T_EXPERIMENTAL_NATIVE_SHELL)
+# Explicit rollback only. A cached OFF value for the former experiment
+# must not silently restore a production script dependency on upgrade.
+option(Q4T_ENABLE_LEGACY_SHELL
+  "Use the previous QuickJS hosted shell and its pinned sidecar" OFF)
+if(NOT Q4T_ENABLE_LEGACY_SHELL)
   set(shell_sources
     src/server/shell_action.cpp
+    src/server/shell_builtins.cpp
     src/server/shell_language.cpp
+    src/server/shell_pattern.cpp
     src/server/shell_commands.cpp
     src/server/shell_filters.cpp
     src/server/shell_workspace.cpp)
   list(APPEND protocol_inputs
+    src/server/contracts/shell_help.inc
+    src/server/shell_memory.h
+    src/server/shell_pattern.h
     src/server/shell_workspace.h)
 else()
   set(shell_sources
@@ -1234,6 +1239,12 @@ endif()
 list(APPEND protocol_inputs ${shell_sources})
 list(TRANSFORM shell_sources PREPEND "${Q4T_PROTOCOL_ROOT}/"
   OUTPUT_VARIABLE Q4T_HOSTED_SHELL_SOURCES)
+if(NOT Q4T_ENABLE_LEGACY_SHELL AND NOT Q4T_ENABLE_XGRAMMAR)
+  # The shell uses the same Unicode data even without constrained decoding.
+  # This file is already part of protocol_inputs in both configurations.
+  list(APPEND Q4T_HOSTED_SHELL_SOURCES
+    "${Q4T_PROTOCOL_ROOT}/src/server/regex_syntax/unicode.cpp")
+endif()
 list(SORT protocol_inputs)
 set(protocol_manifest "")
 set(protocol_sources "{}")
@@ -1428,7 +1439,7 @@ set_source_files_properties("${Q4T_PROTOCOL_ROOT}/src/server/eval_meteor.cpp"
 file(READ "${Q4T_PROTOCOL_ROOT}/third_party/wordnet/meteor-3.0.zlib" Q4T_METEOR_LEXICON HEX)
 configure_file("${CMAKE_CURRENT_LIST_DIR}/eval_meteor.h.in"
   "${Q4T_CHAT_PROTOCOL_INCLUDE_DIR}/q4t/server/eval_meteor.h" @ONLY)
-if(NOT Q4T_EXPERIMENTAL_NATIVE_SHELL)
+if(Q4T_ENABLE_LEGACY_SHELL)
   file(READ "${Q4T_PROTOCOL_ROOT}/src/server/workspace_shell.js" Q4T_SHELL_BRIDGE)
   file(STRINGS "${Q4T_PROTOCOL_ROOT}/src/server/contracts/shell_workspace.sha256"
     Q4T_SHELL_RUNTIME_DIGEST)

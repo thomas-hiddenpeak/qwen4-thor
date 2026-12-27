@@ -5,16 +5,18 @@
 #include <chrono>
 #include <cstddef>
 #include <map>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "q4t/io/json.h"
+#include "shell_memory.h"
 
 namespace q4t::server::detail::shell {
 using Clock = std::chrono::steady_clock;
-using Args = std::vector<std::string>;
-using Variables = std::map<std::string, std::string>;
+using Args = std::pmr::vector<Text>;
+using Variables = std::pmr::map<Text, Text>;
 using View = std::string_view;
 constexpr size_t kOutput = 1 << 20;
 constexpr size_t kEntries = 4096;
@@ -22,54 +24,64 @@ constexpr size_t kStorage = 24 << 20;
 
 // Hard limits and transport failures discard the entire action. A command
 // error instead supplies stderr and an exit code to the caller.
-struct Abort {};
 struct Expired {};
 struct Failure {
-  std::string reason;
+  Text reason;
   int code = 1;
 };
 void Require(bool ok);
-void Append(std::string& dst, View value, size_t limit = kOutput);
-std::string Parent(View path);
-std::string Name(View path);
-std::string Resolve(View cwd, View path);
+void Append(Text& dst, View value, size_t limit = kOutput);
+Text Parent(View path);
+Text Name(View path);
+Text Resolve(View cwd, View path);
 
 struct Node {
   bool directory;
-  std::string bytes;
+  Text bytes;
   size_t order;
 };
 class Workspace {
  public:
   explicit Workspace(const io::Json& files);
-  const Node* Get(const std::string& path) const;
-  bool Directory(const std::string& path) const;
-  Args List(const std::string& path) const;
-  std::string Read(const std::string& path) const;
-  void Write(const std::string& path, View value, bool append);
-  void MakeDirectory(const std::string& path, bool parents);
-  void Remove(const std::string& path, bool recursive, bool force);
-  void Move(const std::string& source, std::string target);
+  const Node* Get(const Text& path) const;
+  bool Directory(const Text& path) const;
+  Args List(const Text& path) const;
+  Text Read(const Text& path) const;
+  void Write(const Text& path, View value, bool append);
+  void MakeDirectory(const Text& path, bool parents);
+  void Remove(const Text& path, bool recursive, bool force);
+  void Move(const Text& source, Text target);
   io::Json Changes() const;
 
  private:
-  void CreateDirectories(const std::string& path, bool parents);
-  void Insert(const std::string& path, bool directory, std::string bytes);
-  std::map<std::string, Node> nodes_;
-  std::map<std::string, std::string> original_;
+  void CreateDirectories(const Text& path, bool parents);
+  void Insert(const Text& path, bool directory, Text bytes);
+  std::pmr::map<Text, Node> nodes_;
+  std::pmr::map<Text, View> original_;
   size_t bytes_ = 0;
   size_t names_ = 0;
   size_t order_ = 0;
 };
 
 struct Output {
-  std::string out, err;
+  Text out, err;
   int code = 0;
   void Merge(const Output& other);
 };
 struct State {
   Variables vars;
-  std::string cwd = "/mnt/data";
+  Text cwd = "/mnt/data";
+  Args dirs, positional;
+  using Indexed = std::pmr::map<size_t, Text>;
+  std::pmr::map<Text, Indexed> arrays;
+  std::pmr::set<Text> readonly, integers, exported, options, shopt;
+  Variables completions;
+  void Writable(const Text& key) const;
+  void Set(const Text& key, Text value);
+  void SetArray(const Text& key, Args values, bool append = false);
+  void SetElement(const Text& key, size_t pos, Text value, bool append);
+  void RemoveElement(const Text& key, size_t pos);
+  void Initialize();
   int status = 0;
   bool pipefail = false;
   bool errexit = false;
@@ -85,12 +97,18 @@ struct Action {
   void Check(size_t cost = 1);
   void Observe(const Output& part);
   void Finish(int code, bool timeout);
-  std::string Resource(View url, View auth);
+  Text Resource(View url, View auth);
 };
 
 // A new state per top-level string, with shared files and budget for all
 // strings in this action. Parameter expansion never creates new operators.
 int Run(Action& action, State& state, View script);
 Output Execute(Action& action, State& state, Args args, View input);
+View ProgramHelp(View key);
+bool Builtin(View key);
+bool Program(View key);
+Output ReadValues(State& state, const Args& args, View input, size_t* consumed,
+                  View separators);
+Output Utility(Action& action, State& state, const Args& args);
 Output Filter(Action& action, State& state, const Args& args, View input);
 }  // namespace q4t::server::detail::shell

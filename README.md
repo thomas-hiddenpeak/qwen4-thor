@@ -556,10 +556,14 @@ The project code uses the MIT license. The terms set by each model publisher app
   graders require CPython 3.12 in an isolated worker. The installed rev796
   METEOR grader also uses CPython.
 - In source builds, C++ manages the [virtual workspace and program replay](docs/evidence/native-workspace-20261227/README.md).
-  The default hosted shell still uses JavaScript. A separate
-  [C++ validation build](docs/evidence/native-shell-20261227/README.md) uses
-  `-DQ4T_EXPERIMENTAL_NATIVE_SHELL=ON`. It has no script fallback. Keep
-  the default for deployments while builtin and option compatibility is under review.
+  The [hosted shell](docs/evidence/native-shell-promotion-20261227/README.md)
+  now runs in an isolated C++ worker by default, with a 32 MiB limit on live
+  interpreter allocations. It needs no script or host shell. The static help
+  text retains the [just-bash license](src/server/contracts/shell_help.inc).
+  For a legacy comparison build, set `-DQ4T_ENABLE_LEGACY_SHELL=ON` and
+  [prepare its pinned asset](tools/serve_responses/shell_runtime/README.md).
+  This replaces the experimental switch. The installed rev796 pair still
+  uses its original worker.
 - Native programmatic tools use the QuickJS core dated 2026-06-04 (MIT, Fabrice Bellard and Charlie Gordon).
   See the [source inventory](third_party/quickjs/SOURCE.json) and [license](third_party/licenses/quickjs/LICENSE).
   The isolated worker excludes qjs, Node.js, and OS modules. See the [implementation and acceptance plan](docs/SERVE_PROGRAMMATIC_TOOLS_2026-11-13.md).

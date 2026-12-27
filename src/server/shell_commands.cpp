@@ -16,25 +16,22 @@ constexpr View kPrograms[] = {
     "basename", "cat",   "cut", "dirname", "echo", "false", "grep", "head",
     "ls",       "mkdir", "mv",  "printf",  "pwd",  "rm",    "sed",  "sleep",
     "sort",     "tail",  "tee", "tr",      "true", "uniq",  "wc"};
-constexpr View kBuiltins[] = {
-    ":",      "[",   "test",  "cd",      "exit", "echo", "printf", "pwd",
-    "export", "set", "unset", "command", "type", "true", "false",  "read"};
 bool Contains(const auto& names, View key) {
   return std::ranges::find(names, key) != std::end(names);
 }
-Output Error(std::string message, int code = 1) {
+Output Error(Text message, int code = 1) {
   return {"", std::move(message) + "\n", code};
 }
-std::string Join(const Args& args, size_t start) {
-  std::string result;
+Text Join(const Args& args, size_t start) {
+  Text result;
   for (size_t i = start; i < args.size(); ++i) {
     if (i > start) Append(result, " ");
     Append(result, args[i]);
   }
   return result;
 }
-std::string Escape(View text) {
-  std::string out;
+Text Escape(View text) {
+  Text out;
   for (size_t i = 0; i < text.size(); ++i) {
     if (text[i] != '\\' || i + 1 == text.size()) {
       out += text[i];
@@ -65,8 +62,8 @@ std::string Escape(View text) {
   }
   return out;
 }
-std::string Quote(View s) {
-  std::string out;
+Text Quote(View s) {
+  Text out;
   if (s.empty()) return "''";
   for (char c : s) {
     if (!std::isalnum(static_cast<unsigned char>(c)) &&
@@ -92,12 +89,12 @@ double Real(View text) {
     throw Failure{"invalid number"};
   return n;
 }
-std::string Print(Action& action, const Args& args) {
+Text Print(Action& action, const Args& args) {
   if (args.size() < 2) throw Failure{"usage: printf format [arguments]", 2};
   size_t at = args[1] == "--" ? 2 : 1;
   if (at >= args.size()) return {};
   const auto format = Escape(args[at++]);
-  std::string out;
+  Text out;
   while (true) {
     auto start = at;
     for (size_t i = 0; i < format.size(); ++i) {
@@ -136,7 +133,7 @@ std::string Print(Action& action, const Args& args) {
       if (i == format.size()) throw Failure{"invalid format", 2};
       const auto type = format[i];
       View arg = at < args.size() ? View(args[at++]) : View{};
-      std::string value;
+      Text value;
       if (type == 's')
         value = arg.substr(
             0, precision < 0 ? arg.size() : static_cast<size_t>(precision));
@@ -147,7 +144,7 @@ std::string Print(Action& action, const Args& args) {
       else if (type == 'c')
         value = arg.substr(0, 1);
       else if (type == 'd' || type == 'i')
-        value = std::to_string(Integer(arg));
+        value = Decimal(Integer(arg));
       else if (type == 'o' || type == 'x' || type == 'X' || type == 'u') {
         char buf[64];
         auto end = std::to_chars(buf, buf + sizeof(buf),
@@ -288,6 +285,7 @@ void Sleep(Action& action, const Args& args) {
   action.Check();
 }
 }  // namespace
+bool Program(View key) { return Contains(kPrograms, key); }
 Output Execute(Action& action, State& state, Args args, View input) {
   if (args.empty()) return {};
   auto& fs = action.fs;
@@ -296,13 +294,22 @@ Output Execute(Action& action, State& state, Args args, View input) {
   auto& out = result.out;
   auto path = [&](View s) { return Resolve(state.cwd, s); };
   try {
+    if (args.size() == 2 && args[1] == "--help") {
+      auto body = ProgramHelp(cmd);
+      if (!body.empty()) return {Text(body), {}};
+    }
     if (cmd == "true" || cmd == ":") return {};
     if (cmd == "false") return {{}, {}, 1};
     if (cmd == "test" || cmd == "[")
       return {{}, {}, !Test(fs, state.cwd, std::move(args))};
-    if (cmd == "printf")
-      out = Print(action, args);
-    else if (cmd == "echo") {
+    if (cmd == "printf") {
+      if (args.size() >= 4 && args[1] == "-v") {
+        auto name = args[2];
+        args.erase(args.begin() + 1, args.begin() + 3);
+        state.Set(name, Print(action, args));
+      } else
+        out = Print(action, args);
+    } else if (cmd == "echo") {
       bool newline = true, escape = false;
       size_t i = 1;
       for (; i < args.size(); ++i) {
@@ -330,49 +337,48 @@ Output Execute(Action& action, State& state, Args args, View input) {
                                    : ": No such file or directory"));
       state.vars["OLDPWD"] = state.cwd;
       state.cwd = dest;
+      state.vars["PWD"] = dest;
       if (dir == "-") out = dest + "\n";
     } else if (cmd == "sleep")
       Sleep(action, args);
     else if (cmd == "basename" || cmd == "dirname") {
-      size_t i = args.size() > 1 && args[1] == "--" ? 2 : 1;
+      size_t i = 1;
+      bool multiple = false;
+      Text suffix;
+      if (cmd == "basename") {
+        for (; i < args.size(); ++i) {
+          auto& flag = args[i];
+          if (flag == "--multiple" || flag == "-a")
+            multiple = true;
+          else if (flag.starts_with("--suffix=")) {
+            multiple = true;
+            suffix = flag.substr(9);
+          } else if (flag == "-s" && i + 1 < args.size()) {
+            multiple = true;
+            suffix = args[++i];
+          } else
+            break;
+        }
+      }
+      if (i < args.size() && args[i] == "--") ++i;
       if (args.size() <= i) throw Failure{"missing operand"};
+      if (cmd == "basename" && !multiple && i + 1 < args.size())
+        suffix = args[i + 1];
       for (; i < args.size(); ++i) {
         auto name = args[i];
         while (name.size() > 1 && name.back() == '/') name.pop_back();
         auto str = cmd == "basename" ? Name(name) : Parent(name);
-        if (cmd == "basename" && i + 1 < args.size() && str != args[i + 1] &&
-            str.ends_with(args[i + 1]))
-          str.resize(str.size() - args[i + 1].size());
+        if (cmd == "basename" && str != suffix && str.ends_with(suffix))
+          str.resize(str.size() - suffix.size());
         Append(out, str);
         Append(out, "\n");
-        if (cmd == "basename") break;
+        if (cmd == "basename" && !multiple) break;
       }
     } else if (cmd == "curl" && action.resources)
       return Resource(action, args);
-    else if (cmd == "help") {
-      out = "q4t shell builtins\n";
-      for (auto name : kBuiltins)
-        if (args.size() == 1 || args[1] == name) {
-          Append(out, name);
-          Append(out, "\n");
-        }
-    } else if (cmd == "type" || cmd == "command") {
-      for (size_t i = 1; i < args.size(); ++i) {
-        if (args[i] == "-v" || args[i] == "--") continue;
-        bool builtin = Contains(kBuiltins, args[i]);
-        if (!builtin && !Contains(kPrograms, args[i]) &&
-            !(args[i] == "curl" && action.resources)) {
-          result.code = 1;
-          continue;
-        }
-        if (cmd == "type") Append(out, args[i] + " is ");
-        Append(out, builtin ? (cmd == "type" ? "a shell builtin" : args[i])
-                            : "/usr/bin/" + args[i]);
-        Append(out, "\n");
-      }
-    } else if (cmd == "mkdir" || cmd == "rm" || cmd == "mv" || cmd == "ls" ||
-               cmd == "tee") {
-      std::string flags;
+    else if (cmd == "mkdir" || cmd == "rm" || cmd == "mv" || cmd == "ls" ||
+             cmd == "tee") {
+      Text flags;
       size_t i = 1;
       for (; i < args.size() && args[i].size() > 1 && args[i].front() == '-';
            ++i) {
@@ -384,7 +390,7 @@ Output Execute(Action& action, State& state, Args args, View input) {
         if (cmd == "mkdir" && arg == "--parents")
           flags += "p";
         else if ((cmd == "rm" || cmd == "ls") && arg == "--recursive")
-          flags += "r";
+          flags += "R";
         else if ((cmd == "rm" || cmd == "mv") && arg == "--force")
           flags += "f";
         else if (cmd == "mv" && arg == "--no-clobber")
@@ -393,14 +399,26 @@ Output Execute(Action& action, State& state, Args args, View input) {
           flags += "a";
         else if (cmd == "ls" && arg == "--all")
           flags += "a";
+        else if (cmd == "ls" && arg == "--almost-all")
+          flags += 'A';
+        else if (cmd == "ls" && arg == "--classify")
+          flags += 'F';
+        else if (cmd == "ls" && arg == "--directory")
+          flags += 'd';
+        else if (cmd == "ls" && arg == "--reverse")
+          flags += 'r';
+        else if (cmd == "ls" && arg == "--human-readable")
+          flags += 'h';
+        else if (cmd == "mv" && arg == "--verbose")
+          flags += 'v';
         else if (arg.starts_with("--"))
           return Error(cmd + ": unrecognized option '" + arg + "'");
         else {
           const View valid = cmd == "mkdir" ? "p"
                              : cmd == "rm"  ? "frR"
-                             : cmd == "mv"  ? "fn"
+                             : cmd == "mv"  ? "fnv"
                              : cmd == "tee" ? "a"
-                                            : "1aAlrpdFR";
+                                            : "1aAlrpdFRhSt";
           for (char ch : View(arg).substr(1)) {
             if (!valid.contains(ch))
               return Error(cmd + ": invalid option -- '" + ch + "'");
@@ -409,7 +427,7 @@ Output Execute(Action& action, State& state, Args args, View input) {
         }
       }
       auto has = [&](char c) { return flags.contains(c); };
-      auto long_form = [&](const std::string& path, bool synthetic = false) {
+      auto long_form = [&](const Text& path, bool synthetic = false) {
         if (!has('l')) return;
         const auto* item = fs.Get(path);
         Require(item != nullptr);
@@ -440,7 +458,7 @@ Output Execute(Action& action, State& state, Args args, View input) {
       for (; i < args.size() - (cmd == "mv"); ++i) {
         action.Check();
         auto& arg = args[i];
-        std::string prefix = cmd + ": ";
+        Text prefix = cmd + ": ";
         try {
           auto p = path(arg);
           if (cmd == "mkdir") {
@@ -456,6 +474,8 @@ Output Execute(Action& action, State& state, Args args, View input) {
                 fs.Directory(target) ? Resolve(target, Name(p)) : target;
             if (has('n') && fs.Get(dest)) continue;
             fs.Move(p, target);
+            if (has('v'))
+              Append(out, "renamed '" + arg + "' -> '" + args.back() + "'\n");
           } else if (cmd == "tee") {
             prefix += arg + ": ";
             fs.Write(p, input, has('a'));
@@ -475,13 +495,23 @@ Output Execute(Action& action, State& state, Args args, View input) {
               if (count > 1 || has('R'))
                 Append(out, (out.empty() ? "" : "\n") + name + ":\n");
               auto list = fs.List(dir);
+              if (has('S') || has('t')) {
+                auto key = [&](const Text& child) {
+                  auto* node = fs.Get(Resolve(dir, child));
+                  Require(node != nullptr);
+                  return has('S') ? node->bytes.size() : node->order;
+                };
+                std::ranges::sort(list, [&](const Text& a, const Text& b) {
+                  auto x = key(a), y = key(b);
+                  return x == y ? a < b : x > y;
+                });
+              }
               if (has('a')) list.insert(list.begin(), {".", ".."});
               if (!has('A') && !has('a'))
                 std::erase_if(list, [](const auto& entry) {
                   return entry.starts_with('.');
                 });
-              if (has('l'))
-                Append(out, "total " + std::to_string(list.size()) + "\n");
+              if (has('l')) Append(out, "total " + Decimal(list.size()) + "\n");
               if (has('r')) std::ranges::reverse(list);
               for (auto& entry : list) {
                 action.Check();
@@ -518,7 +548,7 @@ Output Execute(Action& action, State& state, Args args, View input) {
     } else if (Contains(kPrograms, cmd))
       return Filter(action, state, args, input);
     else
-      return Error("bash: " + cmd + ": command not found", 127);
+      return Utility(action, state, args);
     return result;
   } catch (const Failure& e) {
     return Error(cmd + ": " + e.reason, e.code);
