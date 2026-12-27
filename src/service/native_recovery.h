@@ -21,7 +21,8 @@ Json Transition(Json state, const Json& request, const profiles::Stamp& stamp);
 Json Inspect(const std::string& path, const std::string& service,
              int pinned_root = -1);
 
-enum class RecoveryMode { kRestore, kExistingManaged };
+// A stopped operator must never finish an unrelated ledger write.
+enum class RecoveryMode { kRestore, kExistingManaged, kCleanManaged };
 
 class Writer {
  public:

@@ -146,7 +146,9 @@ class Locked {
     }
     // A stop command can finish a pending v2 transaction. It cannot
     // initialize or migrate a legacy store even when the next file parses.
-    if (mode == RecoveryMode::kExistingManaged)
+    if (mode == RecoveryMode::kCleanManaged)
+      Check(!pending, "managed recovery requires reconciliation");
+    if (mode != RecoveryMode::kRestore)
       Check(writer && !head_.IsNull() && Fenced() && !fence,
             "managed operation requires an existing v2 ledger");
     if (fence) CompleteFence();

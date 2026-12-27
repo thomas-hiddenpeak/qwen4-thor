@@ -404,9 +404,13 @@ void Authority::Verify() const {
       Same(Identity(Root()), Identity(recovery::StateRoot(req.state).Get())) &&
           CheckInheritedLease(lease_, path_).ok() && RecoveryClear(path_),
       kChanged);
+  if (Exists(Root(), kOperation))
+    Check(!req.operation.empty() &&
+              Same(ReadJson(Root(), kOperation), Operation()),
+          "pending deployment requires exact resume");
   // A registered version cycle needs a coordinated root checkpoint transfer.
   // Do not write a publication alone or infer an absent cycle from corruption.
-  Check(versions::Present(Root()) == !req.cycle.empty(),
+  Check(req.first || versions::Present(Root()) == !req.cycle.empty(),
         "managed version transfer required");
   for (const auto& [name, fd] : locks_) {
     struct stat held {
@@ -444,19 +448,61 @@ Json Execute(const std::string& action,
              const std::map<std::string, std::string>& options, int lease) {
   const bool init = action == "managed-init";
   const bool rollback = action == "managed-rollback";
-  const bool transfer = !init && options.contains("--version-cycle-id");
-  Check(options.size() == (init       ? 6u
-                           : rollback ? 10u
-                                      : 11u) +
-                              (transfer ? 2u : 0u),
-        kInvalid);
   Request req{};
+  req.first = action == "managed-register";
+  req.repair = action == "managed-deploy";
+  const bool plan = action == "managed-deployment-plan";
+  const bool maintenance =
+      plan || action == "managed-archive" || action == "managed-restore";
+  if (req.repair || (maintenance && !plan)) {
+    Json args = Object({});
+    for (const auto& [key, value] : options)
+      args.object.emplace_back(key, String(value));
+    req.operation = Digest(action + "\n" + Canonical(args));
+  }
+  const bool transfer = options.contains("--version-cycle-id");
+  size_t count = init ? 6 : (rollback ? 10 : 11) + (transfer ? 2 : 0);
+  if (req.first) count = 12;
+  if (req.repair) count = 17;
+  if (maintenance) count = plan ? 8 : 9;
+  Check(options.size() == count, kInvalid);
   req.state = options.at("--state");
   req.service = options.at("--service-id");
   req.package = options.at("--package");
   req.manifest = options.at("--manifest-sha256");
   req.model = options.at("--model-dir");
-  req.id = options.at("--request-id");
+  if (!maintenance) req.id = options.at("--request-id");
+  if (req.first || req.repair) {
+    req.fallback = options.at("--fallback-package");
+    req.fallback_manifest = options.at("--fallback-manifest-sha256");
+    req.fallback_release = options.at("--fallback-release");
+    req.fallback_hash = options.at("--fallback-release-sha256");
+    Check(AccessHash(req.fallback_manifest) && AccessHash(req.fallback_hash),
+          kInvalid);
+    req.target_cycle = req.id;
+  }
+  if (maintenance || req.first) {
+    req.root = options.at("--root");
+    req.revision = Number(options.at("--expected-revision"), (1ULL << 53) - 3);
+    Check(req.revision && !(req.revision % 2) && AccessUuid(req.service),
+          kInvalid);
+    if (maintenance) {
+      req.cycle = options.at("--version-cycle-id");
+      Check(AccessUuid(req.cycle), kInvalid);
+      if (!plan) {
+        req.plan = options.at("--plan-sha256");
+        Check(AccessHash(req.plan), kInvalid);
+      }
+    } else {
+      Check(AccessUuid(req.id), kInvalid);
+    }
+    auto selected = Object({{"package", String(req.package)},
+                            {"manifest_sha256", String(req.manifest)}});
+    Bundle bundle(req, selected);
+    Authority owner(req, lease, false);
+    return maintenance ? Capacity(owner, action) : Register(owner, bundle);
+  }
+  Check(!req.repair || transfer, kInvalid);
   Check(AccessUuid(req.service) && AccessUuid(req.id), kInvalid);
   if (!init) {
     req.root = options.at("--root");
@@ -465,7 +511,12 @@ Json Execute(const std::string& action,
     Check(!(req.revision % 2) && AccessHash(req.expected), kInvalid);
     if (transfer) {
       req.cycle = options.at("--version-cycle-id");
-      req.target_cycle = options.at("--target-version-cycle-id");
+      if (req.repair) {
+        req.version_revision =
+            Number(options.at("--expected-version-revision"), (1ULL << 53) - 2);
+      } else {
+        req.target_cycle = options.at("--target-version-cycle-id");
+      }
       Check(req.revision && req.manifest != req.expected &&
                 req.cycle != req.target_cycle && AccessUuid(req.cycle) &&
                 AccessUuid(req.target_cycle),

@@ -31,3 +31,11 @@ extern "C" int renameat(int old_dir, const char* from, int dir,
                         const char* to) noexcept {
   return renameat2(old_dir, from, dir, to, 0);
 }
+
+extern "C" int linkat(int old_dir, const char* from, int dir, const char* to,
+                      int flags) noexcept {
+  Interrupt(to, "before");
+  const auto result = syscall(SYS_linkat, old_dir, from, dir, to, flags);
+  if (!result) Interrupt(to, "after");
+  return static_cast<int>(result);
+}

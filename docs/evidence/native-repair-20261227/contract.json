@@ -1,0 +1,87 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 37,
+    "completed_queries": 37
+  },
+  "programs": {
+    "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+    "q4t": "69ce0b9411cfe67f4fcdb1a5447f269e476958d178715ce4d8eed93730c352ff",
+    "q4t-guardian": "6c2752238924108d191b36809e56adc7e6d9d96b9edcd3a98b1aef97c49d5670",
+    "q4t-ingress": "40f7bb926fec2df8b225713fcee5b200e918d0c367c0ba4a77f974fce32371ac",
+    "q4t-resource-control": "153b2901ffea37831d3160e694915c687e09a0e5a2dfa5b218d8c33357f4b284",
+    "q4t-resource-enter": "1e82c6e9a9c02b2e300dcccaaaba7690682fad988cad8cc5f870f516300e08e5"
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "result": {
+    "model_starts": 0,
+    "cuts": [
+      [
+        "version-selection.json",
+        "before"
+      ],
+      [
+        "native-version-bootstrap.json",
+        "before"
+      ],
+      [
+        "native-deployment.pending",
+        "after"
+      ],
+      [
+        "policy.json",
+        "before"
+      ],
+      [
+        "A.json",
+        "after"
+      ],
+      [
+        "service.json",
+        "after"
+      ]
+    ],
+    "refusals": [
+      "wrong receipt",
+      "wrong publication",
+      "another bootstrap",
+      "incomplete bootstrap",
+      "replace prepared issuer",
+      "wrong cycle",
+      "stale revision",
+      "bad repair receipt",
+      "substituted receipt path",
+      "deployment pending",
+      "different transaction",
+      "changed retry",
+      "reissue retained root"
+    ],
+    "publications": [
+      4,
+      6,
+      8
+    ],
+    "legacy_inputs_match": true,
+    "history_preserved": true,
+    "protected_unchanged": true
+  },
+  "postflight": {
+    "stopped": true,
+    "starts": 0,
+    "clean": true
+  }
+}

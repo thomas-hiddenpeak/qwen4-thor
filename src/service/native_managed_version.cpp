@@ -124,7 +124,8 @@ void Validate(const Json& policy) {
 
 bool Present(int root) {
   for (auto name :
-       {"version-registrations", "version-registrations-reserve",
+       {"native-version-bootstrap.json", "native-version-bootstrap.json.new",
+        "version-registrations", "version-registrations-reserve",
         "version-selection.json", "version-selection", "version-checkpoints",
         "version-checkpoints-reserve", "version-selection.json.pending",
         "version-selection.json.new", "root-version-transfer.json",
@@ -199,16 +200,29 @@ Snapshot History(int root, const Json& binding, const Json& policy,
                  const r::Request* transfer) {
   Snapshot out;
   const auto active = Text(Member(policy, "registry"), "cycle_id");
+  // The v28 family marker may already be visible before the native
+  // registration has been fully verified. Only its issuer can finish it.
+  const bool bootstrap = transfer && transfer->first;
+  Check(bootstrap || !r::Exists(root, "native-version-bootstrap.json.new"),
+        kPending);
+  if (r::Exists(root, kBootstrap)) {
+    const auto initial =
+        r::ReadOnly(root, kBootstrap, w::kMaxFrame, out.hashes[kBootstrap]);
+    Check(Text(initial, "phase") == (bootstrap ? "prepared" : "complete") &&
+              Same(Member(Member(initial, "intent"), "binding"), binding),
+          kPending);
+  }
   for (auto name :
        {"version-selection.json.pending", "version-selection.json.new"})
     Check(!r::Exists(root, name), kPending);
-  Check(transfer || !r::Exists(root, "root-version-transfer.json.new"),
+  Check((transfer && !transfer->repair) ||
+            !r::Exists(root, "root-version-transfer.json.new"),
         kPending);
   if (r::Exists(root, kReceipt)) {
     out.receipt = r::ReadOnly(root, kReceipt, 68 * 1024, out.hashes[kReceipt]);
   }
   const bool replay =
-      transfer && !out.receipt.IsNull() &&
+      transfer && !transfer->repair && !out.receipt.IsNull() &&
       Text(Member(Member(out.receipt, "transfer"), "deployment"), "request") ==
           transfer->id;
   std::set<std::string> cycles;
@@ -227,6 +241,16 @@ Snapshot History(int root, const Json& binding, const Json& policy,
             AccessUuid(id) && name == id + ".json" && cycles.insert(id).second,
             kPending);
         auto row = r::ReadOnly(dir.Get(), name, 64 * 1024, rows[id]);
+        // The repair registration can be durable one transaction ahead of
+        // its policy. Only its exact owner may inspect that predecessor.
+        if (transfer && transfer->repair && id == transfer->id &&
+            id != active) {
+          Check(active == transfer->cycle &&
+                    Same(Member(row, "previous"), policy),
+                kPending);
+          rows.erase(id);
+          continue;
+        }
         Intent(row, binding, id, policy);
         Check(
             out.revisions.insert(Integer(Member(row, "candidate"), "revision"))
@@ -280,21 +304,21 @@ Snapshot History(int root, const Json& binding, const Json& policy,
   return out;
 }
 
-Json Payload(const Json& row, const Json& registered, const r::Bundle& bundle) {
+Json Binding(const r::Bundle& bundle, Json& evidence) {
   const auto& files = Member(bundle.manifest, "files");
   const auto& engine = bundle.engine;
   const auto& settings = Member(engine, "settings");
   const auto& plans =
       Member(Member(bundle.manifest, "recovery_profiles"), "profiles");
   auto capacities = Object({});
-  auto evidence = Object({});
+  evidence = Object({});
   for (auto name : {"primary", "light"}) {
     capacities.object.emplace_back(
         name, String(Digest(Canonical(Member(plans, name)))));
     auto path = std::string("profile-") + name + ".json";
     evidence.object.emplace_back(name, String(Sha(files, path.c_str())));
   }
-  auto binding = Object(
+  return Object(
       {{"binary_sha256", Member(Member(engine, "files"), "q4t")},
        {"protocol_sha256", Member(engine, "protocol_sha256")},
        {"port", Member(settings, "port")},
@@ -304,6 +328,11 @@ Json Payload(const Json& row, const Json& registered, const r::Bundle& bundle) {
        {"controller_sha256",
         Member(files, "source/tools/serve_recovery/controller.py")},
        {"ingress_sha256", Member(files, "bin/q4t-ingress")}});
+}
+
+Json Payload(const Json& row, const Json& registered, const r::Bundle& bundle) {
+  Json evidence;
+  auto binding = Binding(bundle, evidence);
   const auto& descriptor = Member(row, "descriptor");
   Check(w::HasKeys(row, {"descriptor", "binding"}) &&
             w::HasKeys(descriptor, {"package", "manifest_sha256"}) &&
@@ -351,21 +380,15 @@ void Acceptance(const Json& receipt, const Json& descriptor,
     Check(Flag(Member(business, "postflight"), name), kChanged);
 }
 
-Json Qualify(const Json& reg, const r::Request& request) {
-  const auto& registry = Member(reg, "registry");
-  const auto& pair = Member(registry, "payloads");
-  const auto& items = Member(reg, "payloads");
-  const auto& first = Member(items, "primary");
-  const auto& second = Member(items, "fallback");
-  const auto& root = Member(reg, "root");
-  const auto& backup = Member(second, "descriptor");
+std::pair<std::string_view, std::string_view> Pins(
+    const std::string& manifest, const std::string& alternate) {
   // Exact v28 source and target reviewed with automatic=true. An ordinary
   // stopped migration permit or a matching capacity is insufficient.
   constexpr std::string_view primary =
       "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2";
   constexpr std::string_view fallback =
       "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a";
-  const bool reverse = request.manifest == fallback;
+  const bool reverse = manifest == fallback;
   const std::string_view permit =
       reverse
           ? "c66bf3d272b0a4feee0a0701eb79762bd8a5ba22c0e9b30f0051c3818cdbaba3"
@@ -374,13 +397,81 @@ Json Qualify(const Json& reg, const r::Request& request) {
       reverse
           ? "6f3e026310f94bfb481a4e40b06520e02fc7d61c5e5fd1e3705feaab5df2486d"
           : "d83b1935a69c7f292dfaf758deed10f19c4eda700a159d8a592572dbaa479a14";
+  Check((reverse || manifest == primary) &&
+            alternate == (reverse ? primary : fallback),
+        "unqualified managed version pair");
+  return {permit, qualification};
+}
+
+// The stopped operator creates the same bytes that the old and new
+// controllers independently qualify. Never trust a supplied registry.
+Json Prepare(const r::Request& req, const std::string& boot) {
+  const auto [permit, qualification] =
+      Pins(req.manifest, req.fallback_manifest);
+  auto entry = [](const std::string& path, const std::string& hash) {
+    return Object({{"path", String(path)}, {"sha256", String(hash)}});
+  };
+  auto metadata = r::Decode(r::File(req.fallback_release, req.fallback_hash));
+  auto receipt =
+      Object({{"release", entry(req.fallback_release, req.fallback_hash)},
+              {"decision", entry(Text(metadata, "acceptance_record"),
+                                 Sha(metadata, "acceptance_sha256"))}});
+  auto descriptor = [](const std::string& path, const std::string& hash) {
+    return Object(
+        {{"package", String(path)}, {"manifest_sha256", String(hash)}});
+  };
+  const auto root = descriptor(req.package, req.manifest);
+  const auto alt = descriptor(req.fallback, req.fallback_manifest);
+  r::Bundle a(req, root), b(req, alt);
+  a.Compatible(b);
+  Acceptance(receipt, alt, b);
+  Json stores = Object({}), pairs = Object({}), proofs = Object({});
+  auto add = [&](const char* key, const Json& desc, const r::Bundle& bundle) {
+    Json evidence;
+    auto binding = Binding(bundle, evidence);
+    proofs.object.emplace_back(key, evidence);
+    stores.object.emplace_back(
+        key, Object({{"descriptor", desc}, {"binding", binding}}));
+    pairs.object.emplace_back(
+        key, Object({{"manifest_sha256", Member(desc, "manifest_sha256")},
+                     {"binding_sha256", String(Digest(Canonical(binding)))}}));
+    return Sha(binding, "binary_sha256");
+  };
+  auto primary = add("primary", root, a);
+  auto fallback = add("fallback", alt, b);
+  auto proof = Object({{"service_acceptance", receipt}, {"profiles", proofs}});
+  Check(primary != fallback && Digest(Canonical(proof)) == qualification,
+        kChanged);
+  auto registry =
+      Object({{"format", String("q4t-version-registry-v1")},
+              {"cycle_id", String(req.id)},
+              {"root_manifest_sha256", String(req.manifest)},
+              {"payloads", pairs},
+              {"compatibility_sha256", String(std::string(permit))},
+              {"qualification_sha256", String(std::string(qualification))}});
+  return Object({{"format", String("q4t-version-registration-v1")},
+                 {"root", root},
+                 {"registry", registry},
+                 {"bootstrap_boot_id", String(boot)},
+                 {"fallback_acceptance", receipt},
+                 {"payloads", stores}});
+}
+
+Json Qualify(const Json& reg, const r::Request& request) {
+  const auto& registry = Member(reg, "registry");
+  const auto& pair = Member(registry, "payloads");
+  const auto& items = Member(reg, "payloads");
+  const auto& first = Member(items, "primary");
+  const auto& second = Member(items, "fallback");
+  const auto& root = Member(reg, "root");
+  const auto& backup = Member(second, "descriptor");
+  const auto [permit, qualification] =
+      Pins(request.manifest, Sha(backup, "manifest_sha256"));
   Check(w::HasKeys(items, {"primary", "fallback"}) &&
             Same(root, Member(first, "descriptor")) &&
             Text(root, "package") == request.package &&
             Sha(root, "manifest_sha256") == request.manifest &&
             Sha(registry, "root_manifest_sha256") == request.manifest &&
-            (reverse || request.manifest == primary) &&
-            Sha(backup, "manifest_sha256") == (reverse ? primary : fallback) &&
             Sha(registry, "compatibility_sha256") == permit &&
             Sha(registry, "qualification_sha256") == qualification,
         "unqualified managed version pair");
@@ -407,6 +498,7 @@ Gate::Gate(int root, const std::string& state, const std::string& service,
            const std::string& package, const std::string& manifest,
            const std::string& model, const std::string& writer_cycle)
     : root_(root) {
+  Check(!r::Exists(root, r::kOperation), kPending);
   if (!Present(root)) {
     Check(writer_cycle.empty(), kChanged);
     return;
@@ -441,6 +533,7 @@ Gate::Gate(int root, const std::string& state, const std::string& service,
 }
 
 void Gate::Verify() const {
+  Check(!r::Exists(root_, r::kOperation), kPending);
   if (!journal_) {
     Check(!Present(root_), kChanged);
     return;

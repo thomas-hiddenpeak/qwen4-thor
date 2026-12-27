@@ -52,6 +52,18 @@ constexpr char kHelp[] =
     "SHA (publish) or --generation-sha256 SHA (rollback)\n"
     "  registered transfers also require --version-cycle-id UUID "
     "--target-version-cycle-id UUID\n"
+    "q4t service managed-register|managed-deploy --state DIR --service-id UUID "
+    "--root DIR --expected-revision N --package DIR --manifest-sha256 SHA "
+    "--model-dir DIR --request-id NEW_CYCLE_UUID --fallback-package DIR "
+    "--fallback-manifest-sha256 SHA --fallback-release FILE "
+    "--fallback-release-sha256 SHA\n"
+    "  deploy also requires --release FILE --release-sha256 SHA "
+    "--expected-manifest-sha256 SHA --version-cycle-id UUID "
+    "--expected-version-revision N\n"
+    "q4t service managed-deployment-plan|managed-archive|managed-restore "
+    "--state DIR --service-id UUID --package DIR --manifest-sha256 SHA "
+    "--model-dir DIR --root DIR --expected-revision N --version-cycle-id UUID "
+    "[--plan-sha256 SHA]\n"
     "q4t service managed-replay --state DIR --service-id UUID --package DIR "
     "--manifest-sha256 SHA (finish staged journal writes only)\n"
     "q4t service managed-reconcile --state DIR --service-id UUID --package DIR "
@@ -522,7 +534,9 @@ Json Dispatch(int argc, char** argv) {
               options.emplace(argv[i], argv[i + 1]).second,
           "missing or duplicate argument");
   if (op == "managed-init" || op == "managed-publish" ||
-      op == "managed-rollback") {
+      op == "managed-rollback" || op == "managed-register" ||
+      op == "managed-deploy" || op == "managed-deployment-plan" ||
+      op == "managed-archive" || op == "managed-restore") {
     auto lease = Lease(ManagedProfiles::ProcessLease(
         options.at("--package"), options.at("--manifest-sha256")));
     return registration::Execute(op, options, lease.Get());

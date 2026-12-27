@@ -308,7 +308,7 @@ v3、v4 还需匹配启动快照、可变标记、修订号与策略内容摘要
 `managed-replay` 用于运行账本，不代办发布。若提示身份冲突、标记缺失或版本周期
 联动要求，保留现场，按原登记记录核查。不得删除日志、重建预算或手调默认链接。
 每份安装最多保留 128 份发行意图、32 个代目录，回退按最近 16 次选择记录查找。
-达到容量上限需按对应版本的维护流程处理。使用限制和隔离实机结果见
+达到上限时核对[原生容量计划](#原生修复登记和设备部署)。使用限制和隔离实机结果见
 [原生停机发布回执](evidence/native-managed-publication-20261227/README.md)。
 
 ### 源码版版本周期核验
@@ -329,7 +329,7 @@ v3、v4 还需匹配启动快照、可变标记、修订号与策略内容摘要
 
 | 核验结果 | 处理 |
 |---|---|
-| `protected=true` | 本周期已终止。保留故障和预算，用原管理器登记经过核准的修复版本与新周期后才能再次启动。 |
+| `protected=true` | 本周期已终止。保留故障和预算，使用对应管理器登记核准的修复版本与新周期后才能再次启动。 |
 | `pending=true` 且未受保护 | 回退机会已消耗。`selected` 仍为 `primary`，实际只允许启动 `launch_payload=fallback`。 |
 | `selected=fallback` 且未受保护 | 备包已接管，后续仍用原控制根和周期标识启动备包。 |
 | `fallback_consumed=false` | 核对主包容量归属，启动主包。 |
@@ -367,8 +367,89 @@ Guardian 对三类角色的 SIGILL、SIGABRT、SIGSEGV 核对代次与进程身�
 重启仍按未知用量执行保守限额。
 若写入被中断，用相同请求、修订与两个周期标识重试。不得删除检查点或手动重置选择。
 实机验证使用独立状态目录，
-未替换正式设备的登记程序。新修复周期签发和正式设备发行仍使用原配套流程。
+未替换正式设备的登记程序。
 详见[运行与迁移回执](evidence/native-version-loop-20261227/README.md)。
+
+#### 原生修复登记和设备部署
+
+这些操作由独立构建的 C++ 管理程序执行。生产命令自行取得包绑定的租约，
+开发验证使用同一驱动传入的租约。仅限已发布的 v28 进程模式安装。
+先停机并核对 `STOPPED`、清理完成和全部身份。保留主备包、旧管理器、
+服务数据和完整恢复记录。设备上的 rev796 仍由原管理器维护，
+正式换版须另有配套双包资格和设备交接。以下写操作仅在对应安装获准后执行。
+
+**确认目标。** 在核准记录中取得两个包、主备清单摘要、模型目录、
+服务 UUID、状态和默认目录、发行说明及其 SHA-256。原始验收决定也须可用。
+当前只认 rev796 的两种已核准主备顺序。签发恢复周期不会为任意新程序授予发行资格。
+发布修订取自 `deployment.publication_revision`，版本修订和来源周期来自
+`verify-versions`。每次签发先保存新的请求 UUID，它同时是新周期 ID。
+
+**首次登记。** 在 `managed-init` 和首次 `managed-publish` 完成后，
+仅对还没有版本周期的安装运行。`package_dir` 是已发布的当前主包。
+使用独立安装自己的身份和记录。已有周期或历史缺失时禁止重建。
+
+```sh
+"$q4t" service managed-register --state "$managed_state_dir" \
+  --service-id "$registered_service_id" --root "$default_dir" \
+  --package "$package_dir" --manifest-sha256 "$approved_manifest_sha256" \
+  --model-dir "$model_dir" --expected-revision "$publication_revision" \
+  --request-id "$new_cycle" --fallback-package "$fallback_dir" \
+  --fallback-manifest-sha256 "$fallback_manifest" \
+  --fallback-release "$fallback_release" \
+  --fallback-release-sha256 "$fallback_release_sha256"
+```
+
+**核对容量。** 已有周期时，以当前控制根运行只读计划。核对服务、周期、
+`revision`、`version_revision`、`entries` 及 `plan_sha256`。
+计划只核对当前安装与可移动的历史记录，目标资格在部署时另行核验。
+
+```sh
+"$q4t" service managed-deployment-plan --state "$managed_state_dir" \
+  --service-id "$registered_service_id" --root "$default_dir" \
+  --package "$package_dir" --manifest-sha256 "$approved_manifest_sha256" \
+  --model-dir "$model_dir" --expected-revision "$publication_revision" \
+  --version-cycle-id "$source_cycle"
+```
+
+空清单跳过归档。上限为 128 份发布意图、32 个程序代和 16+2 份版本登记。
+每个满额目录组只列出一份可移出的记录。逐项核准并保存计划后，把上面命令的
+`managed-deployment-plan` 改为 `managed-archive` 并追加
+`--plan-sha256 "$approved_plan_sha256"`。原件在同一文件系统上移到
+状态目录下的 `native-deployment-archive/<摘要>/`，不删除、不压缩，
+只释放登记位置。当前代、回退历史、已有检查点和活动引用受保护。
+没有安全位置或有未决写入时先核对原因。中断须先按原方向完成。
+若决定取消，仍在同一发布和版本状态时可改用 `managed-restore`，
+保留原参数与原计划摘要。发布后回退使用跨版本迁移。
+
+**签发并部署。** 目标必须是未登记过的不同主程序，备包必须是原控制根。
+若目标已保留，按上节迁移，不能靠换 UUID 重获机会。`release_file` 和
+`approved_release_sha256` 对应目标安装，备包凭据取自获准的回退记录。
+用一次操作登记新周期、保留旧周期完整结果、迁移容量并发布新控制根。
+
+```sh
+"$q4t" service managed-deploy --state "$managed_state_dir" \
+  --service-id "$registered_service_id" --root "$default_dir" \
+  --request-id "$new_cycle" --version-cycle-id "$source_cycle" \
+  --expected-revision "$publication_revision" \
+  --expected-version-revision "$version_revision" \
+  --expected-manifest-sha256 "$approved_manifest_sha256" \
+  --package "$repair_dir" --manifest-sha256 "$repair_manifest" \
+  --model-dir "$model_dir" --release "$release_file" \
+  --release-sha256 "$approved_release_sha256" \
+  --fallback-package "$package_dir" \
+  --fallback-manifest-sha256 "$approved_manifest_sha256" \
+  --fallback-release "$fallback_release" \
+  --fallback-release-sha256 "$fallback_release_sha256"
+```
+
+**核对交接。** 首次登记回执的 `revision` 是版本修订。部署回执分别给出
+发布修订 `revision`、签发修订 `version_revision`、`cycle_id`、
+`generation_sha256` 和 `manifest_sha256`。两项都保持 `STOPPED`。
+改用目标身份重新核对实际默认程序、`verify-versions` 和 `managed-status`，
+原有核心隔离、启动预算、密钥撤销、用量和限额继续有效。经单独授权再启动。
+发生中断或回执丢失时使用原程序和完全相同的请求继续，保留
+`native-deployment.pending` 和 `native-version-bootstrap.json`。
+不要交叉使用旧管理器续写。详见[短验和回退记录](evidence/native-repair-20261227/README.md)。
 
 ### 原生查询与停止登记服务
 
@@ -418,7 +499,7 @@ Guardian 对三类角色的 SIGILL、SIGABRT、SIGSEGV 核对代次与进程身�
 设备默认 rev796 保持原样。本次使用独立编译的同版程序及隔离的已初始化状态。
 同一目录中的 `q4t-guardian` 必须与 `q4t` 内固定的 SHA-256 一致，所有者为服务账户或 root，
 且组和其他用户均无写权。使用独立目录的 0755 安装副本，禁止改动登记文件的模式。
-部署、配置轮换、设备关联、升级及回退仍保留原配套流程，禁止覆盖登记版中的单个程序。
+正式设备仍保留原配套流程，禁止覆盖登记版中的单个程序。源码版升级与回退见上节。
 已选择独立资源组的运行须按[托管服务的独立资源组](#托管服务的独立资源组)启动。
 
 先按上节查询。确认状态为 `STOPPED`、已完成清理、没有隔离或保护。

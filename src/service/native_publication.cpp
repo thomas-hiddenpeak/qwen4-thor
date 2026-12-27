@@ -540,7 +540,7 @@ Json Publish(const Authority& owner, const Bundle& target) {
   if (!req.cycle.empty() && saved) {
     transfer = std::make_unique<versions::Transfer>(owner, task, previous, desc,
                                                     complete);
-    if (deployed)
+    if (deployed && !req.repair)
       Check(Same(Finish(transfer->Task(), false), current), kConflict);
   }
   if (transfer) transfer->CheckUsage(usage.Current(), core);
@@ -562,6 +562,7 @@ Json Publish(const Authority& owner, const Bundle& target) {
   if (!fresh && !switched)
     deployment::Generation(req.state, root, previous, base).Verify();
   if (transfer) {
+    if (req.repair && !complete) owner.BeginOperation();
     save_intent();
     if (deployed) transfer->Verify();
   }
@@ -596,15 +597,24 @@ Json Publish(const Authority& owner, const Bundle& target) {
   if (!complete) publication->Commit(finished, finish_id);
   deployment.Agree(*publication);
   selected();
-  return Object({{"published", Boolean(true)},
-                 {"durable", Boolean(true)},
-                 {"replayed", Boolean(complete)},
-                 {"rollback", Boolean(retained)},
-                 {"revision", Member(finished, "revision")},
-                 {"generation_sha256", Member(snapshot, "generation_sha256")},
-                 {"manifest_sha256", String(req.manifest)},
-                 {"desired", String("STOPPED")},
-                 {"automatic_start", Boolean(false)},
-                 {"model_actions", Boolean(false)}});
+  auto result =
+      Object({{"published", Boolean(true)},
+              {"durable", Boolean(true)},
+              {"replayed", Boolean(complete)},
+              {"rollback", Boolean(retained)},
+              {"revision", Member(finished, "revision")},
+              {"generation_sha256", Member(snapshot, "generation_sha256")},
+              {"manifest_sha256", String(req.manifest)},
+              {"desired", String("STOPPED")},
+              {"automatic_start", Boolean(false)},
+              {"model_actions", Boolean(false)}});
+  if (req.repair) {
+    owner.FinishOperation();
+    result.object.emplace_back("registered", Boolean(true));
+    result.object.emplace_back("cycle_id", String(req.id));
+    result.object.emplace_back("version_revision",
+                               Unsigned(req.version_revision + 1));
+  }
+  return result;
 }
 }  // namespace q4t::service::native::registration

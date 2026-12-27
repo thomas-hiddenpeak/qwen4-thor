@@ -22,6 +22,7 @@ inline constexpr std::string_view kRev794 =
 inline constexpr auto kInvalid = "invalid managed registration";
 inline constexpr auto kChanged = "managed registration identity changed";
 inline constexpr auto kConflict = "managed transaction conflict";
+inline constexpr auto kOperation = "native-deployment.pending";
 inline constexpr auto kSync = "managed write uncertain, retry exact request";
 
 Json Execute(const std::string& action,
@@ -54,6 +55,10 @@ struct Request {
   std::string state, service, package, manifest, model, id;
   std::string root, expected, release, release_hash, rollback;
   std::string cycle, target_cycle;
+  std::string fallback, fallback_manifest, fallback_release, fallback_hash;
+  std::string plan, operation;
+  bool first = false, repair = false;
+  uint64_t version_revision = 0;
   uint64_t revision = 0;
 };
 struct Bundle {
@@ -68,6 +73,11 @@ class Authority {
   Authority(const Request& request, int lease, bool initial);
   void Verify() const;
   Json Binding() const;
+  // The v28 publication intent does not include the fallback receipt or
+  // repair revision. Pin all operator inputs until the last durable check.
+  void BeginOperation() const;
+  void FinishOperation() const;
+  Json Operation() const;
   int Root() const { return state_.Get(); }
   const Request& req;
 
@@ -114,5 +124,7 @@ Json Rebind(const Json& policy, const Json& source, const Json& target);
 void ValidatePhase(const Json& value, const std::string& service,
                    bool publication);
 void CheckInitial(const Authority& owner, const Json& descriptor);
+Json Register(const Authority& owner, const Bundle& bundle);
+Json Capacity(const Authority& owner, const std::string& action);
 Json Publish(const Authority& owner, const Bundle& target);
 }  // namespace q4t::service::native::registration
