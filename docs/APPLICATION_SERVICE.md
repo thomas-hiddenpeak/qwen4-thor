@@ -993,24 +993,26 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 独立包 `3d81d9677fa5` 支持[按回答 ID 查询一次](evidence/serve-stored-response-read-20261217/README.md)。后台任务还在运行时，应用可使用已保存的 ID 继续 GET。一次只发一条 GET，沿用原请求的校验，额外返回字段须按本次 GET 明确选择。`ResponsePending` 只提供 ID 与状态。
 
-[两轮发行记录查询示例](../tools/examples/response_project_receipt.py)使用完整源码和 `build/` 或 `.q4t-work/` 下的独立私有目录。服务端需支持创建回执。应用固定服务与租户身份、公开记录的路径和摘要，不把凭据交给模型。
+[两轮发行记录查询示例](../tools/examples/response_project_receipt.py)可用[十四文件查询包](SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包)或完整源码。
+下文以解包根目录或原检出为准。应用另备公开记录，在 `build/` 或 `.q4t-work/` 下为每项操作分配独立私有目录。
+服务端需支持创建回执。应用固定服务与租户身份、公开记录的路径和摘要，不把凭据交给模型。
 
 [项目查询错误处理](#发行记录查询的错误处理)适用于以下 Chat 和 Responses 示例，包括 beta Responses。
 
 Chat 和 Responses 从 v4 起均核对[事件末尾](evidence/serve-project-event-tail-20261220/README.md)。
-接手新任务时，完整源码须能读取 [Chat v5](evidence/serve-chat-answer-ledger-20261222/README.md)
+接手新任务时，配套客户端须能读取 [Chat v5](evidence/serve-chat-answer-ledger-20261222/README.md)
 或 [Responses v6](evidence/serve-project-structured-20261222/README.md) 对应的目录。
 Chat 工具流的 `received`、Responses 回答流的 `answer-events` 记录最后一个完整事件的摘要。
 恢复或离线核对时，即使恰好从完整事件间截短，也会报 `lookup_unresolved`。
 保留整个目录和原请求，核对原服务记录。不要删除文件、降级格式、换键或再读资料。
-回退应用时保留能读在途目录的完整源码，继续用它处理已建任务。
+回退应用时保留能读在途目录的完整查询包或原源码，继续用它处理已建任务。
 旧目录按原版本接续，无法补证过去有没有丢失完整事件。请另行保护目录和备份，
 本地摘要无法识别整份事件文件连同摘要一起回退到自洽的旧副本。
 
 以下项目查询示例固定读取 rev794 的历史发行回执，答案为 `794`。记录身份和处理请求的服务版本可以不同。新任务查询当前登记时，应将路径和 SHA-256 一起改为[当前发行回执](evidence/native-device-20261228/issued.json)的实际值，既有操作继续使用原记录。
 
 使用同步 Python 的 [`ChatReleaseLookup`](evidence/serve-chat-answer-proof-20261220/README.md) 时，给 `ChatClient` 配置直接可达的原生 TLS 地址、CA 和密钥。
-用当前源码中的 `tools/examples/chat_client.py` 或[独立包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)中的同版文件。
+使用查询包或原检出中配套的 `tools/examples/chat_client.py`。
 先取 `caps = api.capabilities(model=model)`，确认支持 `application_state.stored_chat_creation_receipt`。
 同一业务只调用一次 `start`。应用重开已有任务时传入原目录、原身份和原模型，调用 `resume`。
 
@@ -1027,7 +1029,7 @@ proof = (job.resume if recovering else job.start)(capabilities=caps)
 新操作使用 [`chat-release-v5`](evidence/serve-chat-answer-ledger-20261222/README.md)。工具轮为 SSE，回答轮为 JSON。默认回答正文是纯数字。
 回答历史写入后、最终凭据写入前中断时，请按原键查回。v5 还核对服务档位、用量、审核结果和审核计数。
 即使文字相同，这些字段变动也会阻止签发。仅修改 `metadata` 或改写等值计数可以接续。
-保留原目录查清差异，原结果恢复后仍可继续。回退到 `e59a8f0fe` 时，v5 目录须保留新版完整源码。
+保留原目录查清差异，原结果恢复后仍可继续。回退到 `e59a8f0fe` 时，v5 目录须保留原查询客户端。
 旧目录不补记当时没有核对的账目。
 要让正文符合[发行记录 Schema](evidence/serve-chat-release-schema-20261220/README.md)，
 在创建和每次恢复时都给 `ChatReleaseLookup` 传 `structured=True`。
@@ -1036,7 +1038,7 @@ proof = (job.resume if recovering else job.start)(capabilities=caps)
 切换格式会在请求前停止。保持客户端和传输配置稳定。查询在每次发送和返回时核对身份。
 遇到地址或密钥变化时保留整个操作目录，按原身份核对。已收到并核验的完整回答不能用不同的查回结果替换。
 已有最终凭据可以离线核对，使用原身份和格式调用 `resume(capabilities=None)`。
-若升级后旧任务报 `unrelated stream event record`，保留原目录，用[能读取两种历史的完整源码](evidence/serve-project-structured-20261222/README.md)接续。
+若升级后旧任务报 `unrelated stream event record`，保留原目录，用[能读取两种历史的客户端](evidence/serve-project-structured-20261222/README.md)接续。
 旧版 Chat 曾在相同目录版本下使用两种不同的起始摘要。新版按原任务校验每一帧，保留原文件。
 仍有冲突时停下核对，不要删掉历史或重新执行工具。回退到 `0b4e659c7` 时，较早的 Chat 历史须保留新版读端。
 [发行号查询](evidence/serve-chat-lookup-refusal-20261220/README.md)只有在 `refusal` 缺省或为 null 时才接受正确数字。
@@ -1050,7 +1052,7 @@ v1、v2 的历史凭据只能证明原来记录的字段。旧任务开始写入
 回退时仅给新任务使用旧程序，并由应用核对回答是否改变。
 
 **把 Chat 查询交给另一个客户端。** [实测接续](evidence/serve-chat-project-async-20261220/README.md)
-沿用上述目录。使用同一份完整源码、同一系统用户和绝对路径。保持租户、模型、记录、摘要、
+沿用上述目录。使用同一份查询客户端、同一系统用户和绝对路径。保持租户、模型、记录、摘要、
 回答格式、静态密钥和直接可达的 `/v1` 地址一致。同步 Chat 目录没有绑定 SDK 组织和项目，
 请在专用 SDK 客户端中留空这两项，包括环境默认值。避免默认查询参数、动态密钥、额外认证、
 自定义身份头和底层自动重发。示例对两轮请求关闭 SDK 重试及自动跳转。
@@ -1078,7 +1080,7 @@ Node 新建用 `job.start({ capabilities, signal })`，可省略 `signal`。两�
 
 使用 `ResponsesReleaseLookup` 时，给 SDK 配置直接可达的服务地址，去掉默认查询参数。
 `start` 和 `resume` 各请求均关闭 SDK 重试和自动跳转。遇到 307 或 308，保留目录，核对入口与原业务，
-不要改址或换键重发。使用当前完整源码中的示例，读取器采用同版源码或[已核验的独立包](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。
+不要改址或换键重发。从同一查询包或同一提交取用示例和读取器。
 自行集成时，给读取器传入每轮原请求中的 `metadata`、`store` 和 `background`。任何一项与回包冲突时，先核对原任务，暂停执行工具或采纳回答。
 rev794 的服务端支持创建回执，主备包内的旧读取器不适用于本示例。
 示例在创建操作及认领工具前检查读取器。自动查询和手工 `answer_request` 都要求回包带有匹配的函数声明，保存最终凭据前再核对。
@@ -1115,7 +1117,7 @@ except ResponsePending as pending:
 回退时请保留原目录及可读取该目录的源码，普通入口只用于新任务或原普通目录。
 
 **跨客户端接手 Responses 查询。** [异步 Python 和 Node](evidence/serve-project-async-20261220/README.md)
-可接手上述同步任务。使用同一份完整源码、同一绝对路径和同一操作系统用户。保持租户、静态 API Key、
+可接手上述同步任务。使用同一份查询客户端、同一绝对路径和同一操作系统用户。保持租户、静态 API Key、
 组织、项目、服务地址、模型、入口、回答格式及固定资料完全一致。使用专用客户端，操作中不要更改配置。
 通过 SDK 参数指定身份。不要使用动态密钥、额外 HTTP 认证或在 SDK 和 HTTP 默认请求头中另设
 授权、组织、项目、Host、beta 及幂等键。即使只取本地成功凭据，示例也会先核对配置。
@@ -1127,7 +1129,7 @@ except ResponsePending as pending:
 传入 `AsyncOpenAI` 时，改用 `await job.start_async(capabilities=capabilities)` 和
 `await job.resume_async(capabilities=capabilities)`。捕获 `ResponsePending` 的方式相同。
 
-Node 使用 OpenAI SDK 发送请求。以下代码从仓库根目录的 ES 模块恢复上例。
+Node 使用 OpenAI SDK 发送请求。以下代码从查询包或原检出根目录的 ES 模块恢复上例。
 运行时需有可执行的 `python3`。示例通过匿名管道将绑定信息（含密钥）和响应字节交给
 同版 Python 子进程，供其核验并访问本地资料。使用可信源码和执行路径。目录中只保存身份摘要。
 
@@ -1149,7 +1151,7 @@ Node 示例对每次响应限制 1 MiB，超限保留已确认进度。回退时
 
 ### 只核对项目查询凭据
 
-Chat 和 Responses 各在自己的原目录调用。用同版完整源码和原身份，省略 `capabilities` 或传入
+Chat 和 Responses 各在自己的原目录调用。用同版查询客户端和原身份，省略 `capabilities` 或传入
 Python 的 `None`、Node 的 `null`。在当前版本上，两者都只查本地。示例仍需原客户端和可信执行环境。
 
 | 入口 | 只核对本地 | 正常接续，可能访问服务或补写进度 |
@@ -1232,7 +1234,7 @@ Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupE
 旧目录只有流记录时仍需按原键核对。退回 `86ecd1fab` 时已确认的决定会显示为未决，改用新版读取原件。
 
 **Chat 首轮已认领时**，接手前保留 `received`、`claim`、`result` 和完整回答历史。
-[完整源码](evidence/serve-chat-claim-20261222/README.md)会在按键查回答案和交出本地凭据前核对
+[查询客户端](evidence/serve-chat-claim-20261222/README.md)会在按键查回答案和交出本地凭据前核对
 工具流、调用 ID、消息和回填。不同分片或相符的已收前缀可以接手。内容冲突时返回 `lookup_invalid`，
 v4 缺少所需流记录时返回 `lookup_unresolved`。此时请核对原件和服务记录，勿重读资料或另开任务。
 新认领增加已知用量、创建时间、服务等级和审核字段的核对。旧认领没有的字段无法追溯。
@@ -1274,7 +1276,7 @@ v4 缺少所需流记录时返回 `lookup_unresolved`。此时请核对原件和
 保留 `answer-tip` 和可能出现的 `answer-tip.next`。同步已完成时重开可以接续提交。
 出现冲突、缺件或不完整写入错误时，保留整个操作目录，核实原服务记录，不删除文件重试。
 旧目录按原版本接续。v5 尚未绑定上述额外设置，v4 及更早也没有保存账目摘要。升级不能补证。
-回退时为 v6 任务保留对应完整源码和 SDK。v4 和 v5 读端遇到新目录会在发送请求前停止。
+回退时为 v6 任务保留原查询客户端和 SDK。v4 和 v5 读端遇到新目录会在发送请求前停止。
 
 手动管理两轮请求时按以下步骤操作。
 
