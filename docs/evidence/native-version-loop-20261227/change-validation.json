@@ -27,13 +27,13 @@
     "src/service/native_selection_store.cpp": "1dc3854c1ffa6cd049c1d7cee28acc5efebf33e0f82a54e5a7a493542e9bfb08",
     "src/service/native_version_history.h": "d363235a569c268c9f0aee5ef955896e558af3311ea23ee188b5e857d18fee54",
     "src/service/native_version_policy.cpp": "6e462094de25b71813992f43fec61d48f37ded96be331032006c58386a54b5b2",
-    "src/service/native_version_transfer.cpp": "093b1c991ec8edf5ec425f106f30e9611fe1a61e0eacec78a32da615eb95ecdd",
+    "src/service/native_version_transfer.cpp": "441893ceb6c6ed776b093a2d2c66c116b2e53e8403c3f97cb872a2a86917670e",
     "tests/managed_generation/version_contract.py": "114bc8987fa01a0f1179f39ef2f0936326bdc4739f1cd2d0e6cc75dbfccc0cdb",
-    "tests/managed_generation/version_handoff.py": "61dc1b38a83961a94c2156d3fe0d292dfd9f6b0864f0dfbc098e601ae9889b23",
+    "tests/managed_generation/version_handoff.py": "ee998902ae3d8453c8241c301452599081b45de656291452bdc76b146a130192",
     "tests/managed_generation/version_loop.py": "7af8509598faf42f0919e1994afa8d26474fefccdea3c23016f625d5087ab2fe",
     "tests/native_service_host/selection.cpp": "94183dd21f52bdddb0fb99cf6e66b5bbc216ce85f661a90a9ddbdff1319b153d",
     "tests/native_service_host/version_contract.py": "dc35a2d1dddd0c1969d2dd95b6ddcfa75bf93c7c3ed5cf5f0fc1a96c12ac7ffe",
-    "tools/serve_audit/inventory.json": "1b5d3a3b1a26e995e562ef682579fe659d106b9c4d25fb09e6d50aa2349edc72",
+    "tools/serve_audit/inventory.json": "4dee2a9a8ea56972ec6ad9d9d57c4cd2def0f5737d639ab8328a886531ae4763",
     "tools/serve_recovery/usage_store.py": "b674797ba44e132ce63b57c3888baa0271e756b7518ef6ff0b90aee9a6397603",
     "tools/serve_recovery/test_outer_reconcile.py": "00ac88038a28a6e0633944ee2ad7ac7f1f7435a2c329e87434ea8074c1dbdc9d",
     "tools/serve_recovery/usage_policy.py": "405fef4ee1f953b12a04e40ea74c67d2d445e7a4f55a6499b0414e0c7e2f61f0",
@@ -64,18 +64,19 @@
     "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4"
   },
   "artifacts": {
-    "docs/evidence/native-version-loop-20261227/README.md": "a298e3a94f429186b8fbb2b5646f1afa72a3aae7c386f743ca95db6fe0f713b3",
+    "docs/evidence/native-version-loop-20261227/README.md": "6ad4958d37e59cea597e23684474d9d1a8bc3a19137b8e94058af7262a658c90",
     "docs/evidence/native-version-loop-20261227/cpu.json": "8da7830c9c3a0a89fd897f7a4d1b85888e1fc5a3455f62f645e67d52e0b99a4d",
     "docs/evidence/native-version-loop-20261227/device.json": "2ac8142a994abf530c1a16d26e73e7ab25be1e5b3fc769ce7d8daca7f1ddb21e",
+    "docs/evidence/native-version-loop-20261227/early.json": "d43b7a546bf1f53c93409bcf1da6994649a236051f9dfd6d7be0e70bee1a9376",
     "docs/evidence/native-version-loop-20261227/gateway.json": "994d0499b75873aaa3b2894a4919c65d6bd008200605b6d9a46a751cf6f591b1",
     "docs/evidence/native-version-loop-20261227/initial.json": "bd34d770cd8c2fc16776051e5661d44867ecafb3944a948daea413d375c988a0",
     "docs/evidence/native-version-loop-20261227/review.json": "62fef234d05672fa3c0264ec58dd4a44e09e5ecd4c4bcdbb8cdda218812586f2",
     "docs/evidence/native-version-loop-20261227/transfer.json": "422ad51938e27569aa885e0242b5f96fc883669bf1226e532b7b0f39bc6e9691",
-    "docs/evidence/native-version-loop-20261227/verify.py": "8614a62fbb6a891aa5d4038a704212b2802639816dc14cb6040715be9856ac55"
+    "docs/evidence/native-version-loop-20261227/verify.py": "9596fde7313621beb38c9f7c68ccdc2b9b44090b75ff896e537d45f1d7938112"
   },
   "verify": "docs/evidence/native-version-loop-20261227/verify.py",
   "device": {
     "kind": "gpu-lease",
-    "record": "docs/evidence/native-version-loop-20261227/review.json"
+    "record": "docs/evidence/native-version-loop-20261227/early.json"
   }
 }

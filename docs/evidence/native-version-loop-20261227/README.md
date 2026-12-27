@@ -75,6 +75,14 @@ model crashes can therefore block recovery in the core ledger without
 writing a terminal version event. The real fault sequences here were gateway
 then gateway and model then controller. No double-model case is claimed.
 
+[Early gateway regression](early.json) uses synthetic retired grants under
+the same stopped operator. The first model crashed with an unsealed window.
+The next gateway failed before a second model grant. The previous operator
+refused the valid transfer. The revised operator rejected a mismatched gateway
+generation and then preserved both the original usage and terminal protection
+through publication and rollback with matching generations. The final change
+is confined to stopped accounting checks. No model was started in this case.
+
 ## Reproduction and rollback
 
 Use an independent native build on Thor. Run the selection and deployment
@@ -91,7 +99,8 @@ process receives this test library. Run each group under
 and disable core dumps for deliberate signal tests. To reproduce review
 coverage, run `tests/managed_generation/version_handoff.py` with the pre-fix
 binary, scratch directory, registration input, fixed binary and `handoff` or
-`guards`. Use the same exclusive driver and permissions. The fixture uses the old
+`guards`. For `early` use the two successive review builds. Use the same
+exclusive driver and permissions. The fixture uses the old
 writer for initial registrations and reference states. The live control
 path invokes only the native executables. No private input is included here.
 Verify the redacted evidence offline with `python3 -IB docs/evidence/native-version-loop-20261227/verify.py`.

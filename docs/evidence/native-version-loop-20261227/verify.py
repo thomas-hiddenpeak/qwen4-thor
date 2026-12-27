@@ -102,3 +102,16 @@ check_lease(review['guards'], True)
 assert review['guards']['result'] == dict(model_starts=0, unchanged_slots=True,
     rejections=['running', 'no_matching_fault', 'live_owner', 'wrong_generation'])
 print('PASS stopped publication and rollback after unsealed version failures')
+
+early = read('early.json')
+check_lease(early, True)
+check_build(early)
+assert early['inventory'] == 42
+assert early['programs']['q4t'] != review['programs']['q4t']
+for key in ('installation', 'versions'):
+    assert early[key] == review[key]
+assert early['result'] == dict(model_starts=0, prior_refused=True,
+    mismatched_generation_refused=True, terminal_restored=True, usage_generation=1,
+    unchanged_usage=True, generations=dict(model=1, controller=1, gateway=2),
+    revisions=[4, 6])
+print('PASS retained primary usage when the fallback gateway fails before the next model grant')

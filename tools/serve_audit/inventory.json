@@ -5375,7 +5375,7 @@
     "src/service/native_usage_runtime.h": "cd8e41220b26a4a342f916cbe33ef85f68c2423661061d5ea8532d69d1d1d3c1",
     "src/service/native_version_history.h": "d363235a569c268c9f0aee5ef955896e558af3311ea23ee188b5e857d18fee54",
     "src/service/native_version_policy.cpp": "6e462094de25b71813992f43fec61d48f37ded96be331032006c58386a54b5b2",
-    "src/service/native_version_transfer.cpp": "093b1c991ec8edf5ec425f106f30e9611fe1a61e0eacec78a32da615eb95ecdd",
+    "src/service/native_version_transfer.cpp": "441893ceb6c6ed776b093a2d2c66c116b2e53e8403c3f97cb872a2a86917670e",
     "src/service/service_cli.cpp": "8050277163189b926b27b9b4ca88282c65ce7593fc26309c8e415febd01c987e",
     "src/service/sip_media_audio.cpp": "ba90170f74827f9d7f702c61e5d04983ff55984c86349e85c7bf66a54b14073d",
     "src/service/sip_media_audio.h": "61b1dd3a5fe82100a21e3b6bbdee6d86fdcc893b378b85e568c9945aa0914fcb",

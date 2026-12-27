@@ -105,11 +105,78 @@ def guards(f, approved, fixed):
     return dict(model_starts=0, rejections=denied, unchanged_slots=True)
 
 
+def early(f, approved, fixed):
+    # The replacement gateway fails before any new model is authorized.
+    # Both faults exist, but the unsealed window belongs to the old model.
+    import os
+    import subprocess
+    from previous_boot import cycle, transact
+    from tools.serve_recovery import journal, ledger, usage_store
+    from version_loop import policy, seed_faults
+
+    b = f.cycle
+    registration = deepcopy(approved[0])
+    f.cycle = a = registration['registry']['cycle_id'] = uid()
+    registration['bootstrap_boot_id'] = store.stamp().boot_id
+    version_registration.install(f.state, registration, request_id=a, expected_cycle=b)
+    f.registrations = 2
+    with subprocess.Popen([sys.executable, '-IB', '-c', 'import sys;sys.stdin.read()'],
+                          stdin=subprocess.PIPE) as child:
+        owner = dict(pid=child.pid, start_ticks=journal.process_start(child.pid),
+                     boot_id=store.stamp().boot_id)
+        child.stdin.close()
+        assert child.wait(timeout=5) == 0
+    with store.Store(f.state, f.sid) as writer:
+        transact(writer, 'desired', state='RUNNING')
+        cycle(writer, owner)
+        transact(writer, 'fault', generation=1, fingerprint='f'*64, unknown=True)
+        transact(writer, 'desired', state='STOPPED')
+    usage_store.execute(f.binding, dict(sequence=1, op='begin', owner=owner, generation=1))
+    before = seed_faults(f, False)
+    proof = dict(desired='RUNNING', boot_id=owner['boot_id'],
+                 payload_sha256=before['registry']['payloads']['fallback']['manifest_sha256'],
+                 generations=dict(model=1, controller=1, gateway=2),
+                 termination_requested=False, **{k: True for k in policy.GUARDS})
+    event = dict(role='gateway', generation=2, boot_id=proof['boot_id'],
+                 payload_sha256=proof['payload_sha256'], kind='native_process_signal',
+                 fingerprint='b'*64, signal=11)
+    terminal = policy.observe(before, event, proof, uid())
+    f.commit(terminal)
+    forward = [*f.args(1, 0, 2), '--version-cycle-id', a, '--target-version-cycle-id', b]
+    reverse = [*f.args(0, 1, 4, f.generation), '--version-cycle-id', b,
+               '--target-version-cycle-id', a]
+    old = f.exe
+    f.exe = fixed
+    f.call(forward, 1)
+    assert len(list((f.default/'.q4t-publication/generations').iterdir())) == 1
+    print('PASS mismatched terminal generation refused')
+    with store.Store(f.state, f.sid) as writer:
+        transact(writer, 'desired', state='RUNNING')
+        reply = transact(writer, 'authorize', role='gateway', proof={k: True for k in ledger.PROOFS})
+        ticket = reply['grant']['ticket']
+        transact(writer, 'spawned', role='gateway', ticket=ticket, owner=owner)
+        transact(writer, 'retired', role='gateway', ticket=ticket, verified=True)
+        transact(writer, 'desired', state='STOPPED')
+        assert writer.state['generations'] == proof['generations']
+    protected = f.protected()
+    f.exe = old
+    f.call(forward, 1)
+    f.exe = fixed
+    for command, revision in [(forward, 4), (reverse, 6)]:
+        assert f.call(command)['revision'] == revision
+        assert f.call(command)['replayed']
+        assert protected == f.protected()
+    assert f.compare('early terminal') == dict(terminal, revision=terminal['revision']+2)
+    f.reject_launch('gateway failed before model grant', 'recovery exhausted')
+    return dict(model_starts=0, prior_refused=True, mismatched_generation_refused=True,
+                terminal_restored=True, usage_generation=1, unchanged_usage=True,
+                generations=proof['generations'], revisions=[4, 6])
+
+
 if __name__ == '__main__':
     fixed = Path(sys.argv[4])
     f, approved, _ = init([*sys.argv[1:4], 'handoff'])
-    assert sys.argv[5] in ('handoff', 'guards')
-    run = exercise if sys.argv[5] == 'handoff' else guards
+    run = {'handoff': exercise, 'guards': guards, 'early': early}[sys.argv[5]]
     result = run(f, approved, fixed)
     (f.work/'result.json').write_text(json.dumps(result, indent=2)+'\n')
     print('PASS', sys.argv[5])
