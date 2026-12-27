@@ -439,10 +439,36 @@ function inferenceSettings(request, id) {
 const metadataRecord = value => value != null && typeof value === 'object' &&
   [Object.prototype, null].includes(Object.getPrototypeOf(value));
 
+const operationTextFields = ['user', 'safety_identifier', 'personality'];
+
+function validOperationText(key, value) {
+  // Stored tasks can predate the 128-character safety_identifier limit.
+  return typeof value === 'string' && codePoints(value) <= 4096 &&
+    !/[\ud800-\udfff]/u.test(value) &&
+    (key !== 'personality' || ['friendly', 'pragmatic'].includes(value));
+}
+
+function operationText(request, id, complete) {
+  const expected = {};
+  for (const key of operationTextFields) {
+    if (!Object.hasOwn(request, key) || request[key] === undefined) {
+      if (complete) expected[key] = null;
+      continue;
+    }
+    const value = request[key];
+    if ((key === 'personality' || value !== null) && !validOperationText(key, value)) {
+      throw new ResponseStreamProtocolError('Invalid original Response field: ' + key, id);
+    }
+    // StringOption omits null identifiers but preserves empty strings.
+    expected[key] = value;
+  }
+  return expected;
+}
+
 function operationSettings(request, id, stored = false) {
   // Generic readers may receive only some options. Stored lookups bind the
   // complete request, including defaults for fields omitted on the wire.
-  const expected = {};
+  const expected = operationText(request, id, stored);
   for (const [key, fallback] of [['background', false], ['store', true]]) {
     if (!stored && (!Object.hasOwn(request, key) || request[key] === undefined)) continue;
     const value = request[key] ?? fallback;
@@ -472,6 +498,16 @@ function checkOperation(resource, expected, id, stored = false) {
   const full = stored || Object.hasOwn(resource, 'created_at');
   checkQueue(resource?.status, expected.background, id);
   for (const [key, value] of Object.entries(expected)) {
+    if (operationTextFields.includes(key)) {
+      if (Object.hasOwn(resource, key)) {
+        if (typeof resource[key] !== 'string' || resource[key] !== value) {
+          throw new ResponseStreamProtocolError('Response differs from original field: ' + key, id);
+        }
+      } else if (full && value !== null) {
+        throw new ResponseStreamProtocolError('Missing original Response field: ' + key, id);
+      }
+      continue;
+    }
     if (!full && !Object.hasOwn(resource, key)) continue;
     const actual = resource?.[key];
     if (key === 'metadata') {
@@ -8993,6 +9029,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     // Snapshot only the binding fields before advancing a mutable SDK iterator.
     const { background, store, metadata } = request;
     lookup = { background, store, metadata: metadataRecord(metadata) ? { ...metadata } : metadata };
+    for (const key of operationTextFields) if (Object.hasOwn(request, key)) lookup[key] = request[key];
     for (const name of generationSettings) lookup[name] = request[name];
   }
   const messages = request?.stream === true
@@ -9163,6 +9200,7 @@ function storedRequest(request, responseId) {
         .some(k => Object.hasOwn(request, k))) {
     throw new ResponseStreamProtocolError('Expected the original stored JSON body', responseId);
   }
+  operationText(request, responseId, true);
   inferenceSettings(request, responseId);
   toolSettings(request, responseId, true);
   return structuredClone(request);
@@ -9399,6 +9437,9 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
   if (response && !writeReceipt) {
     for (const key of ['background', 'store']) {
       if (Object.hasOwn(response, key) && typeof response[key] !== 'boolean') invalid();
+    }
+    for (const key of operationTextFields) {
+      if (Object.hasOwn(response, key) && !validOperationText(key, response[key])) invalid();
     }
     if (response.max_output_tokens != null) count(response, 'max_output_tokens', 1, 2147483647);
     if (response.top_logprobs != null) count(response, 'top_logprobs', 0, 20);

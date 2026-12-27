@@ -355,6 +355,9 @@ def _check_wire_settings(resource, rid):
     for key in ('background', 'store'):
         if key in resource and type(resource[key]) is not bool:
             raise invalid
+    for key in _OPERATION_TEXT:
+        if key in resource and not _valid_operation_text(key, resource[key]):
+            raise invalid
     if resource.get('max_output_tokens') is not None:
         count(resource, 'max_output_tokens', 1, 2**31 - 1)
     if resource.get('top_logprobs') is not None:
@@ -866,10 +869,36 @@ def _inference_settings(request, rid):
     return expected
 
 
+_OPERATION_TEXT = ('user', 'safety_identifier', 'personality')
+
+
+def _valid_operation_text(key, value):
+    # Readers also recover accepted tasks from before the 128-character
+    # safety_identifier limit. They never submit a new creation.
+    return (isinstance(value, str) and len(value) <= 4096
+            and not re.search(r'[\ud800-\udfff]', value)
+            and (key != 'personality' or value in ('friendly', 'pragmatic')))
+
+
+def _operation_text(request, rid, complete):
+    expected = {}
+    for key in _OPERATION_TEXT:
+        if key not in request:
+            if complete:
+                expected[key] = None
+            continue
+        value = request[key]
+        if (key == 'personality' or value is not None) and not _valid_operation_text(key, value):
+            raise ResponseStreamProtocolError('Invalid original Response field: ' + key, rid)
+        # StringOption omits null identifiers but preserves empty strings.
+        expected[key] = value
+    return expected
+
+
 def _operation_settings(request, rid, *, stored=False):
     # A general reader can have only a subset of the request. A stored
     # lookup has the entire operation and must also enforce omitted defaults.
-    expected = {}
+    expected = _operation_text(request, rid, stored)
     for key, default in (('background', False), ('store', True)):
         if stored or key in request:
             value = request.get(key)
@@ -903,6 +932,15 @@ def _check_operation(resource, expected, rid, *, stored=False):
     full = stored or 'created_at' in extra or _progress_has(resource, 'created_at')
     _check_queue(_field(resource, 'status'), expected.get('background'), rid)
     for key, value in expected.items():
+        if key in _OPERATION_TEXT:
+            supplied = key in extra or _progress_has(resource, key)
+            if supplied:
+                actual = extra[key] if key in extra else _field(resource, key)
+                if not isinstance(actual, str) or actual != value:
+                    raise ResponseStreamProtocolError('Response differs from original field: ' + key, rid)
+            elif full and value is not None:
+                raise ResponseStreamProtocolError('Missing original Response field: ' + key, rid)
+            continue
         if key in extra:
             actual = extra[key]
         elif full or _progress_has(resource, key):
@@ -10565,6 +10603,7 @@ class _Terminal:
         if complete:
             # Snapshot only the binding fields before advancing a mutable SDK iterator.
             self.lookup = {k: request.get(k) for k in ('background', 'store', *_GENERATION_SETTINGS)}
+            self.lookup.update((k, request[k]) for k in _OPERATION_TEXT if k in request)
             tags = request.get('metadata')
             self.lookup['metadata'] = dict(tags) if isinstance(tags, Mapping) else tags
         self.context = _request_context(request, self.response_id, cursor, tool_history,
@@ -10803,6 +10842,7 @@ def _stored_request(request, response_id):
             or _LOCAL_HISTORY_KEYS & request.keys()
             or {'beta', 'betas', 'q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'} & request.keys()):
         raise ResponseStreamProtocolError('Expected the original stored JSON body', response_id)
+    _operation_text(request, response_id, True)
     _inference_settings(request, response_id)
     _tool_settings(request, response_id, stored=True)
     return deepcopy(dict(request))

@@ -45,6 +45,8 @@
 
 ## 接续与本轮选择
 
+* [#1485](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1485) 两端 Responses 读取器已补上[用户标识与风格核对](SDK_METHOD_COMPATIBILITY.md#核对-responses-用户标识与风格)。下一步用普通与 beta 接口离线核对六版 SDK 和独立包。
+
 * [#1491 首版依赖边界](ARCHITECTURE.md#生产依赖边界)已落实到本机托管包。管理程序、工作区和默认 Shell 使用 C/C++。仅隔离执行用户程序时可用 CPython 或 QuickJS。OpenSSL、GStreamer 等原生库暂留，逐项自研替换仍待完成。
 
 * [#1655 原生主备设备交接](evidence/native-device-20261228/README.md)已完成。管理员核准的两包通过[托管工具业务](evidence/native-control-rebind-20261228/README.md)和[故障切换、耗尽保护与媒体](evidence/native-pair-recovery-20261228/README.md)。停机登记完成后核对旧周期检查点和客户状态。未启动生产模型。
