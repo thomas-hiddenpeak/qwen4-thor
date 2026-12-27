@@ -59,7 +59,7 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
 - [引擎封装器](../src/service/native_engine_pack.cpp)在构建时独立固定引擎、SIP 信令、
   电话媒体和 WebRTC。与控制包共用[私有目录写入与复核](../src/service/native_image_pack.cpp)，
   清单仍采用 `q4t-live-workers-v1`。`q4t_strict_engine_links` 增加三个通话程序的直接
-  依赖检查。当前[检查失败](evidence/native-engine-kit-20261227/README.md)，候选不可登记。
+  依赖检查，并拒绝通话程序导入动态加载器。[当前候选](evidence/native-sip-audio-20261227/README.md)不可登记。
 - [独立托管包](../cmake/native-control/CMakeLists.txt)直接链接管理分发器。
   独立资源入口固定该管理程序，原资源入口仍固定引擎。构建时记录七个程序摘要，
   [C++ 封包工具](../src/service/native_control_pack.cpp)分别核验输入和新目录，
@@ -226,7 +226,7 @@ rev790 主备包均带有可选媒体程序，实际启用取决于所选传输�
 不加载系统音频插件。完整与流式工作进程共用同一实现，父进程核对实现、PCM 与输出摘要。
 FLAC 输入解码、其他压缩语音格式和实时通话的依赖单独计算。
 
-源码版按通话启动的[电话媒体进程](evidence/native-srtp-20261225/README.md)使用项目 C++ 处理 SDES 协商下的 SRTP 和 SRTCP。音频、抖动缓冲和 RTP 会话仍使用 GStreamer。rev796 电话媒体进程仍需要系统 libSRTP2。部署提供本地地址和可信媒体对端地址，密钥只经私有套接字与加密信令传递。[媒体进程实测](evidence/serve-sip-secure-media-20261123/README.md)。
+源码版按通话启动的[电话媒体进程](evidence/native-srtp-20261225/README.md)使用项目 C++ 处理 SDES 协商下的 SRTP 和 SRTCP。[电话媒体](evidence/native-sip-audio-20261227/README.md)的 SDP、RTP、RTCP、抖动缓冲、按键、G.711 和重采样均由项目 C++ 处理。Opus 仍使用系统 libopus。rev796 电话媒体进程仍需要 GStreamer 和系统 libSRTP2。部署提供本地地址和可信媒体对端地址，密钥只经私有套接字与加密信令传递。[媒体进程实测](evidence/serve-sip-secure-media-20261123/README.md)。
 
 入站电话按部署启用。[源码版 SIP 信令进程](evidence/native-sip-20261227/README.md)使用 C++ 处理呼入、呼出、事务与对话，TLS 与摘要计算仍链接系统 OpenSSL。rev796 保留 Sofia-SIP。原生 serve 管理客户与来电的归属。通知通过独立进程投递，签名密钥和网络访问策略来自服务账号的私有文件。[电话配置与回执](SERVE_LIVE_2026-11-21.md#在原生-serve-中启用入站电话)。
 

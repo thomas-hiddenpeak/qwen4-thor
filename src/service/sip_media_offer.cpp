@@ -3,50 +3,53 @@
 #include <arpa/inet.h>
 #include <string.h>
 
-#include <algorithm>
-#include <charconv>
 #include <set>
+
+#include "q4t/io/base64.h"
+#include "sip_opus.h"
 
 namespace q4t::service {
 namespace {
-int Decimal(std::string_view value) {
-  int n = -1;
-  const auto [end, ec] =
-      std::from_chars(value.data(), value.data() + value.size(), n);
-  return ec == std::errc{} && end == value.data() + value.size() ? n : -1;
-}
-bool Token(const char* text) {
-  if (!text) return false;
-  std::string_view s(text);
-  return !s.empty() && s.size() <= 64 &&
-         s.find_first_not_of(
-             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-./"
-             "_+") == s.npos;
-}
-bool PeerAddress(const char* type, const char* address,
-                 const std::string& peer) {
-  if (!type || !address) return false;
-  const int family = !strcmp(type, "IP4")   ? AF_INET
-                     : !strcmp(type, "IP6") ? AF_INET6
-                                            : 0;
+bool PeerAddress(std::string_view conn, const std::string& peer) {
+  if (SipSdpWord(conn) != "IN") return false;
+  const auto type = SipSdpWord(conn);
+  const int family = type == "IP4" ? AF_INET : type == "IP6" ? AF_INET6 : 0;
   std::array<unsigned char, 16> a{}, b{};
-  return family && inet_pton(family, address, a.data()) == 1 &&
+  return family && conn.size() < INET6_ADDRSTRLEN &&
+         inet_pton(family, std::string(conn).c_str(), a.data()) == 1 &&
          inet_pton(family, peer.c_str(), b.data()) == 1 && a == b;
-}
-bool FactoryAvailable(const char* name) {
-  g_autoptr(GstElementFactory) factory = gst_element_factory_find(name);
-  return factory != nullptr;
 }
 std::string AudioMapping(const LiveRtpCodec& codec) {
   return std::string(codec.name) + "/" + std::to_string(codec.rate) +
          (codec.rate == 48000 ? "/2" : "");
 }
-bool AnswerFormats(const GstSDPMedia* media, const SipLocalFormats& proposed,
+bool SelectAudio(const SipSdpMedia& media, LiveRtpCodec& selected) {
+  for (const auto& codec : kLiveRtpCodecs) {
+    const auto expected = AudioMapping(codec);
+    for (auto format : media.formats) {
+      const int pt = SipSdpNumber(format);
+      if (pt < 0 || pt > 127) return false;
+      const auto map = media.mappings[pt];
+      if (pt < 96 && pt != codec.payload) continue;
+      if (map.empty()
+              ? pt >= 96
+              : !SipSdpEqual(map, expected) &&
+                    !(codec.rate == 8000 && SipSdpEqual(map, expected + "/1")))
+        continue;
+      if (codec.rate == 48000 && !SipOpus::Available()) continue;
+      selected = codec;
+      selected.payload = pt;
+      return true;
+    }
+  }
+  return false;
+}
+
+bool AnswerFormats(const SipSdpMedia& media, const SipLocalFormats& proposed,
                    SipMediaOffer* out) {
-  std::set<int> payloads;
-  for (guint i = 0; i < gst_sdp_media_formats_len(media); ++i) {
-    int pt = Decimal(gst_sdp_media_get_format(media, i));
-    if (pt < 0 || !payloads.insert(pt).second) return false;
+  for (auto format : media.formats) {
+    int pt = SipSdpNumber(format);
+    if (pt < 0 || pt > 127) return false;
     std::string mapping;
     for (const auto& c : proposed.codecs) {
       if (pt != c.payload) continue;
@@ -59,34 +62,21 @@ bool AnswerFormats(const GstSDPMedia* media, const SipLocalFormats& proposed,
       mapping = "telephone-event/" + std::to_string(e.rate);
     }
     if (mapping.empty()) return false;
-    bool found = false;
-    for (guint j = 0; const char* attr =
-                          gst_sdp_media_get_attribute_val_n(media, "rtpmap", j);
-         ++j) {
-      std::string_view row(attr);
-      const auto space = row.find_first_of(" \t");
-      if (Decimal(row.substr(0, space)) != pt) continue;
-      const auto start = row.find_first_not_of(" \t", space);
-      if (found || start == row.npos ||
-          g_ascii_strcasecmp(attr + start, mapping.c_str()))
-        return false;
-      found = true;
-    }
-    if (!found && pt >= 96) return false;
+    auto row = media.mappings[pt];
+    if (row.empty() ? pt >= 96 : !SipSdpEqual(row, mapping)) return false;
   }
   if (out->receive_codecs.empty()) return false;
   out->codec = out->receive_codecs.front();
   return true;
 }
-bool Crypto(const GstSDPMedia* media, SipMediaOffer* out) {
+bool Crypto(const SipSdpMedia& media, SipMediaOffer* out, bool answer) {
   std::set<int> tags;
-  for (guint i = 0;
-       const char* attr = gst_sdp_media_get_attribute_val_n(media, "crypto", i);
-       ++i) {
-    std::string_view v(attr);
+  for (auto [key, v] : media.attributes) {
+    if (key != "crypto") continue;
+    if (answer && !tags.empty()) return false;
     auto sep = v.find(' ');
     if (sep == v.npos || sep > 9) return false;
-    const int tag = Decimal(v.substr(0, sep));
+    const int tag = SipSdpNumber(v.substr(0, sep));
     if (tag < 1 || !tags.insert(tag).second) return false;
     v.remove_prefix(sep + 1);
     constexpr std::string_view suite = "AES_CM_128_HMAC_SHA1_80 inline:";
@@ -94,84 +84,51 @@ bool Crypto(const GstSDPMedia* media, SipMediaOffer* out) {
     v.remove_prefix(suite.size());
     // Exactly one full 128-bit key and 112-bit salt. Optional crypto
     // parameters need their own negotiated semantics before selection.
-    if (v.size() != 40 ||
-        v.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWX"
-                            "YZ0123456789+/") != v.npos)
+    if (v.size() != 40 || v.find_first_not_of(io::kBase64Alphabet) != v.npos)
       continue;
-    gsize size = 0;
-    g_autofree guchar* raw = g_base64_decode(std::string(v).c_str(), &size);
-    if (!raw || size != out->receive_key.size()) return false;
-    memcpy(out->receive_key.data(), raw, size);
-    explicit_bzero(raw, size);
+    std::string raw;
+    if (!io::DecodeBase64(v, out->receive_key.size(), &raw)) return false;
+    const bool complete = raw.size() == out->receive_key.size();
+    if (complete) memcpy(out->receive_key.data(), raw.data(), raw.size());
+    explicit_bzero(raw.data(), raw.size());
+    if (!complete) return false;
     out->tag = tag;
   }
-  return out->tag != 0;
+  return out->tag && (!answer || out->tag == 7);
 }
-template <class Get>
-bool Direction(guint count, Get get, std::string_view* value) {
-  bool found = false;
-  for (guint i = 0; i < count; ++i) {
-    const auto* attr = get(i);
-    std::string_view key(attr->key);
-    if (key != "sendrecv" && key != "sendonly" && key != "recvonly" &&
-        key != "inactive")
-      continue;
-    if (found || (attr->value && *attr->value)) return false;
-    *value = key;
-    found = true;
-  }
-  return true;
-}
-bool Audio(const GstSDPMessage* msg, const GstSDPMedia* media,
-           const std::string& peer, SipMediaOffer* out) {
-  if (gst_sdp_media_connections_len(media) > 1 ||
-      gst_sdp_media_get_num_ports(media) > 1)
+
+bool Audio(const SipSdp& msg, const SipSdpMedia& media, const std::string& peer,
+           SipMediaOffer* out, const SipLocalFormats* proposed) {
+  if (!PeerAddress(media.connection.empty() ? msg.connection : media.connection,
+                   peer))
     return false;
-  const auto* conn = gst_sdp_media_connections_len(media)
-                         ? gst_sdp_media_get_connection(media, 0)
-                         : gst_sdp_message_get_connection(msg);
-  if (!conn || !conn->nettype || strcmp(conn->nettype, "IN") ||
-      !PeerAddress(conn->addrtype, conn->address, peer))
-    return false;
-  const auto port = gst_sdp_media_get_port(media);
-  if (!port || port > 65535 || !SelectLiveRtpAudio(media, &out->codec, true))
-    return false;
-  const int pt = out->codec.payload;
-  if (pt < 96 && !((pt == 0 && !strcmp(out->codec.name, "PCMU")) ||
-                   (pt == 8 && !strcmp(out->codec.name, "PCMA"))))
+  if (proposed) {
+    if (!AnswerFormats(media, *proposed, out)) return false;
+  } else if (!SelectAudio(media, out->codec))
     return false;
   std::string_view direction = "sendrecv";
-  if (!Direction(
-          gst_sdp_message_attributes_len(msg),
-          [&](auto i) { return gst_sdp_message_get_attribute(msg, i); },
-          &direction) ||
-      !Direction(
-          gst_sdp_media_attributes_len(media),
-          [&](auto i) { return gst_sdp_media_get_attribute(media, i); },
-          &direction))
-    return false;
+  if (!msg.Direction(&direction) || !media.Direction(&direction)) return false;
   out->transmit = direction == "recvonly" || direction == "sendrecv";
   out->receive = direction == "sendonly" || direction == "sendrecv";
   if (out->transmit || out->receive)
     out->dtmf = SelectSipDtmf(media, out->codec);
-  out->rtp = port;
-  out->mux = gst_sdp_media_get_attribute_val(media, "rtcp-mux") != nullptr;
-  if (gst_sdp_media_get_attribute_val(media, "rtcp-mux-only") && !out->mux)
-    return false;
-  out->rtcp = static_cast<int>(port) + 1;
-  if (const char* attr = gst_sdp_media_get_attribute_val(media, "rtcp")) {
-    g_auto(GStrv) fields = g_strsplit(attr, " ", -1);
-    const auto count = g_strv_length(fields);
-    if ((count != 1 && count != 4) ||
-        (count == 4 && (strcmp(fields[1], "IN") ||
-                        !PeerAddress(fields[2], fields[3], peer))) ||
-        gst_sdp_media_get_attribute_val_n(media, "rtcp", 1))
+  out->rtp = media.port;
+  out->mux = media.Attribute("rtcp-mux");
+  if (media.Attribute("rtcp-mux-only") && !out->mux) return false;
+  out->rtcp = media.port + 1;
+  bool control = false;
+  for (auto [key, row] : media.attributes) {
+    if (key != "rtcp") continue;
+    if (control) return false;
+    control = true;
+    out->rtcp = SipSdpNumber(SipSdpWord(row));
+    if (out->rtcp <= 0 || out->rtcp > 65535 ||
+        (!row.empty() && !PeerAddress(row, peer)))
       return false;
-    out->rtcp = Decimal(fields[0]);
   }
   if (out->mux) out->rtcp = out->rtp;
-  return out->rtcp >= 1 && out->rtcp <= 65535 &&
-         (out->mux || out->rtcp != out->rtp) && Crypto(media, out);
+  return out->rtcp <= 65535 && (out->mux || out->rtcp != out->rtp) &&
+         Crypto(media, out, proposed);
 }
 }  // namespace
 SipMediaOffer::~SipMediaOffer() {
@@ -180,61 +137,29 @@ SipMediaOffer::~SipMediaOffer() {
 
 bool ParseSipMediaOffer(std::string_view wire, const std::string& peer,
                         SipMediaOffer* out, const SipLocalFormats* proposed) {
-  if (!out || wire.empty() || wire.size() > 65534 ||
-      wire.find('\0') != wire.npos || !wire.starts_with("v=0"))
+  SipSdp msg;
+  if (!out || !msg.Parse(wire) || (proposed && msg.media.size() != 1))
     return false;
-  g_autoptr(GstSDPMessage) msg = nullptr;
-  if (gst_sdp_message_new(&msg) != GST_SDP_OK ||
-      gst_sdp_message_parse_buffer(reinterpret_cast<const guint8*>(wire.data()),
-                                   wire.size(), msg) != GST_SDP_OK ||
-      !gst_sdp_message_get_origin(msg)->sess_id ||
-      g_strcmp0(gst_sdp_message_get_version(msg), "0") ||
-      gst_sdp_message_medias_len(msg) > 16)
-    return false;
-  if (proposed && gst_sdp_message_medias_len(msg) != 1) return false;
   bool selected = false;
-  for (guint i = 0; i < gst_sdp_message_medias_len(msg); ++i) {
-    const auto* m = gst_sdp_message_get_media(msg, i);
-    const auto* type = gst_sdp_media_get_media(m);
-    const auto* proto = gst_sdp_media_get_proto(m);
-    const auto* format =
-        gst_sdp_media_formats_len(m) ? gst_sdp_media_get_format(m, 0) : nullptr;
-    if (!Token(type) || !Token(proto) || !Token(format)) return false;
-    if (!selected && !strcmp(type, "audio") && !strcmp(proto, "RTP/SAVP") &&
-        gst_sdp_media_get_port(m)) {
-      if (!Audio(msg, m, peer, out)) return false;
-      if (proposed &&
-          (out->tag != 7 || gst_sdp_media_get_attribute_val_n(m, "crypto", 1) ||
-           !AnswerFormats(m, *proposed, out)))
-        return false;
+  for (const auto& m : msg.media) {
+    if (!selected && m.type == "audio" && m.protocol == "RTP/SAVP" && m.port) {
+      if (m.count != 1 || !Audio(msg, m, peer, out, proposed)) return false;
       out->media_lines.emplace_back();
       selected = true;
-    } else
-      out->media_lines.push_back("m=" + std::string(type) + " 0 " + proto +
-                                 " " + format + "\r\n");
+    } else {
+      out->media_lines.push_back("m=" + std::string(m.type) + " 0 " +
+                                 std::string(m.protocol) + " " +
+                                 std::string(m.formats.front()) + "\r\n");
+    }
   }
   return selected;
 }
 
 SipLocalFormats SipLocalFormats::Installed() {
   SipLocalFormats result;
-  const bool dtmf = FactoryAvailable("rtpdtmfsrc") &&
-                    FactoryAvailable("rtpmux") && FactoryAvailable("funnel");
-  for (const auto& c : kLiveRtpCodecs) {
-    if (!FactoryAvailable(c.encoder) || !FactoryAvailable(c.decoder) ||
-        !FactoryAvailable(c.pay) || !FactoryAvailable(c.depay))
-      continue;
-    result.codecs.push_back(c);
-    if (!FactoryAvailable("rtpptdemux") || !FactoryAvailable("funnel")) break;
-  }
-  if (dtmf && !result.codecs.empty()) {
-    // One negotiated event stream, including when Opus uses a separate
-    // timestamp clock. Prefer the standard telephony event clock for G.711.
-    const bool narrow = std::ranges::any_of(
-        result.codecs, [](const auto& c) { return c.rate == 8000; });
-    result.events.push_back(
-        {narrow ? 101 : 102, narrow ? 8000 : 48000, 0xffff});
-  }
+  for (const auto& c : kLiveRtpCodecs)
+    if (c.rate != 48000 || SipOpus::Available()) result.codecs.push_back(c);
+  result.events.push_back({101, 8000, 0xffff});
   return result;
 }
 
@@ -258,13 +183,16 @@ std::string SipMediaProposal(const SipLocalFormats& formats,
     s += "a=rtpmap:" + pt + " telephone-event/" + std::to_string(e.rate) +
          "\r\na=fmtp:" + pt + " 0-15\r\n";
   }
-  g_autofree char* encoded = g_base64_encode(key.data(), key.size());
+  std::string encoded;
+  if (!io::EncodeBase64({reinterpret_cast<const char*>(key.data()), key.size()},
+                        40, &encoded))
+    return {};
   s += "a=rtcp:" + std::to_string(rtcp) +
        "\r\na=rtcp-mux\r\na=sendrecv\r\n"
        "a=crypto:7 AES_CM_128_HMAC_SHA1_80 inline:";
   s += encoded;
   s += "\r\n";
-  explicit_bzero(encoded, strlen(encoded));
+  explicit_bzero(encoded.data(), encoded.size());
   return s;
 }
 
@@ -274,7 +202,10 @@ std::string SipMediaAnswer(const SipMediaOffer& offer, const std::string& local,
   const std::string address =
       "IN " + std::string(local.find(':') == local.npos ? "IP4 " : "IP6 ") +
       local;
-  g_autofree char* encoded = g_base64_encode(key.data(), key.size());
+  std::string encoded;
+  if (!io::EncodeBase64({reinterpret_cast<const char*>(key.data()), key.size()},
+                        40, &encoded))
+    return {};
   std::string s = "v=0\r\no=- " + std::to_string(session_id) + " 1 " + address +
                   "\r\ns=q4t\r\nc=" + address + "\r\nt=0 0\r\n";
   for (const auto& line : offer.media_lines) {
@@ -301,7 +232,7 @@ std::string SipMediaAnswer(const SipMediaOffer& offer, const std::string& local,
     s += offer.transmit ? (offer.receive ? "a=sendrecv\r\n" : "a=sendonly\r\n")
                         : (offer.receive ? "a=recvonly\r\n" : "a=inactive\r\n");
   }
-  explicit_bzero(encoded, strlen(encoded));
+  explicit_bzero(encoded.data(), encoded.size());
   return s;
 }
 }  // namespace q4t::service

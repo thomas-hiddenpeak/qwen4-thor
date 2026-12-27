@@ -5,7 +5,6 @@ import re
 import select
 import struct
 import subprocess
-import sysconfig
 import tempfile
 import time
 import unittest
@@ -231,24 +230,14 @@ class DtmfMedia(MediaFixture, unittest.TestCase):
                 self.assertEqual(self.owner.recv(16), b'UD')
                 self.drain()
 
-    def test_missing_optional_generator_preserves_voice(self):
-        root = Path(__file__).resolve().parents[2]
-        with tempfile.TemporaryDirectory(dir=root/'.q4t-work') as work:
-            plugins = Path(work)/'plugins'
-            plugins.mkdir()
-            installed = Path('/usr/lib', sysconfig.get_config_var('MULTIARCH'), 'gstreamer-1.0')
-            self.assertTrue((installed/'libgstdtmf.so').is_file())
-            # Build the registry from just the software elements used by this
-            # G.711 call. Scanning all Jetson plugins opens GPU/camera drivers.
-            for module in ('app', 'coreelements', 'audioconvert', 'audioresample',
-                           'mulaw', 'rtp', 'rtpmanager'):
-                plugin = installed / f'libgst{module}.so'
-                self.assertTrue(plugin.is_file(), plugin.name)
-                (plugins/plugin.name).symlink_to(plugin)
-            self.start(env=dict(os.environ,GST_PLUGIN_PATH_1_0='',
-                GST_PLUGIN_SYSTEM_PATH_1_0=str(plugins),GST_REGISTRY_1_0=str(Path(work)/'registry')))
-            answer = self.negotiate(with_events(self.offer()))
-            self.assertNotIn('telephone-event',answer)
-            self.activate()
-            self.verify_audio('PCMU',False)
-            self.drain()
+    def test_voice_and_keys_without_plugins(self):
+        self.start(env=dict(os.environ,GST_PLUGIN_PATH_1_0='', GST_PLUGIN_SYSTEM_PATH_1_0='',
+                            GST_REGISTRY_1_0=os.devnull,GST_REGISTRY_UPDATE='no'))
+        answer = self.negotiate(with_events(self.offer()))
+        self.assertTrue('telephone-event' in answer)
+        self.activate()
+        self.owner.send(b'K*')
+        read_key(self,101,10)
+        self.assertEqual(self.owner.recv(16),b'T*')
+        self.verify_audio('PCMU',False)
+        self.drain()

@@ -272,8 +272,9 @@ state=.q4t-work/local-service
 详见[配置示例](docs/SERVE_ACCESS.md#源码版固定客户网关)和[恢复记录](docs/evidence/native-gateway-20261224/README.md)。
 当前源码以 C++ 完成[应用加密和协议校验](docs/evidence/native-crypto-20261224/README.md)。
 HTTPS 文件下载与 SIP 信令仍使用 OpenSSL。
-[电话媒体进程](docs/evidence/native-srtp-20261225/README.md)现以 C++ 处理 SRTP 和 SRTCP，
-音频仍需 GStreamer。源码中[FLAC 语音输出](docs/evidence/native-flac-20261227/README.md)
+[电话媒体进程](docs/evidence/native-sip-audio-20261227/README.md)以 C++ 处理 G.711、
+电话按键、RTP、RTCP 和媒体保护，无需 GStreamer。Opus 仍需系统 libopus，
+WebRTC 仍需 GStreamer。源码中[FLAC 语音输出](docs/evidence/native-flac-20261227/README.md)
 的完整与流式编码均使用内置 C++ 实现，FLAC 输入解码仍需系统媒体库。
 已登记程序保留原有依赖。
 新建网关可以为已有客户[在线轮换或撤销密钥](docs/SERVE_ACCESS.md#源码版在线轮换和撤销)。

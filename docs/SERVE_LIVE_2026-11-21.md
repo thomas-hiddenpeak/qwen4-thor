@@ -225,7 +225,7 @@ await client.live.sessions.accept(event.data.session_id, {
 
 同客户的 SDK 旁路收到 `transport.dtmf.received` 时，从 `event` 字段读取单个按键。发送示例为 `ws.send({type:'transport.dtmf.send', event:'#', event_id:'ivr-menu'})`。多个按键逐个发送。媒体进程将结束报告写入加密 UDP 套接字后，旁路收到 `transport.dtmf.sent`，其 `client_event_id` 与请求对应。接收端的重传会被去重。
 
-可用按键由电话 SDP 中的 `telephone-event`、事件集合及收发方向决定。未协商的按键会单独返回 `sip_dtmf_not_negotiated`。可选 GStreamer 生成器 `rtpdtmfsrc` 缺失时仍可接听语音；只接收按键的方向可独立工作。密钥、键音数据和按键命令均由电话媒体与控制路径处理。验收覆盖按键后继续真实语音查询。[客户与电话对端回执](evidence/serve-live-sip-dtmf-20261123/README.md)。
+可用按键由电话 SDP 中的 `telephone-event`、事件集合及收发方向决定。未协商的按键会单独返回 `sip_dtmf_not_negotiated`。[源码版电话媒体](evidence/native-sip-audio-20261227/README.md)不再依赖 GStreamer 生成器，按协商方向处理按键。rev796 缺少该插件时仍可接听语音。密钥、键音数据和按键命令均由电话媒体与控制路径处理。验收覆盖按键后继续真实语音查询。[客户与电话对端回执](evidence/serve-live-sip-dtmf-20261123/README.md)。
 
 ### 使用 Realtime SDK 接听电话
 
@@ -289,4 +289,4 @@ const grant = await client.realtime.clientSecrets.create({
 
 ### 托管包的可选媒体程序
 
-用 `cmake --install BUILD --component q4t-live-workers --prefix DIR` 安装已构建的媒体组件。`q4t service prepare --live-workers-dir DIR` 从已核验的引擎验收决定读取 `live_workers`，其中的 `profile` 为 `q4t-live-workers-v1`，`engine_sha256` 对应所选模型程序，`files` 逐一绑定三个安装文件的 SHA-256。部署包复制已核验的字节，子进程在每次使用时核验并执行同一份密封镜像。`service check` 的 `live_worker_files` 报告各文件的完整性；运行库和网络须在目标环境验证。支持此合同的新发行省略选项时会显式禁用这三个程序。启用 SIP 中继还需对应配置、证书和 OpenSSL 3，已登记 rev796 另需 Sofia-SIP，WebRTC 需可用的 GStreamer/NICE 插件。自动回退比较两侧选中的媒体文件。
+用 `cmake --install BUILD --component q4t-live-workers --prefix DIR` 安装已构建的媒体组件。`q4t service prepare --live-workers-dir DIR` 从已核验的引擎验收决定读取 `live_workers`，其中的 `profile` 为 `q4t-live-workers-v1`，`engine_sha256` 对应所选模型程序，`files` 逐一绑定三个安装文件的 SHA-256。部署包复制已核验的字节，子进程在每次使用时核验并执行同一份密封镜像。`service check` 的 `live_worker_files` 报告各文件的完整性；运行库和网络须在目标环境验证。支持此合同的新发行省略选项时会显式禁用这三个程序。启用 SIP 中继还需对应配置、证书和 OpenSSL 3，源码版电话 Opus 需要系统 libopus。已登记 rev796 另需 Sofia-SIP、GStreamer 电话插件和 libSRTP2。WebRTC 需可用的 GStreamer/NICE 插件。自动回退比较两侧选中的媒体文件。

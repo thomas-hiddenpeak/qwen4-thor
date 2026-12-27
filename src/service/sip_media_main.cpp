@@ -10,7 +10,6 @@
 
 #include <arpa/inet.h>
 #include <poll.h>
-#include <sys/eventfd.h>
 #include <sys/prctl.h>
 #include <sys/random.h>
 #include <sys/socket.h>
@@ -108,8 +107,6 @@ class Carrier {
   bool Run(const char* local_ip, const char* remote_ip, bool outbound) {
     Address local, remote;
     if (!local.Parse(local_ip)) return false;
-    wake_.Reset(eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC));
-    if (wake_.fd < 0) return false;
     struct LocalKey {
       SipMediaKey bytes{};
       ~LocalKey() { explicit_bzero(bytes.data(), bytes.size()); }
@@ -166,15 +163,9 @@ class Carrier {
       if (connect(rtcp_.fd, remote.Ptr(), remote.size)) return false;
     }
     audio_.emplace();
-    if (!audio_->Prepare(offer_.codec, offer_.dtmf, offer_.transmit, wake_.fd,
-                         offer_.receive_codecs)) {
-      if (answer || offer_.dtmf.payload < 0) return false;
-      offer_.dtmf = {};
-      audio_.emplace();
-      if (!audio_->Prepare(offer_.codec, offer_.dtmf, offer_.transmit,
-                           wake_.fd))
-        return false;
-    }
+    if (!audio_->Prepare(offer_.codec, offer_.dtmf, offer_.transmit,
+                         offer_.receive_codecs))
+      return false;
     if (!out_.Open(false, key.bytes) || !in_.Open(true, offer_.receive_key))
       return false;
     explicit_bzero(offer_.receive_key.data(), offer_.receive_key.size());
@@ -188,11 +179,11 @@ class Carrier {
     const auto start = Clock::now();
     auto hard_deadline = start + std::chrono::hours(1);
     while (Clock::now() < hard_deadline && audio_->Healthy()) {
-      pollfd fds[] = {{owner_, POLLIN, 0},
-                      {rtp_.fd, POLLIN, 0},
-                      {rtcp_.fd, POLLIN, 0},
-                      {wake_.fd, POLLIN, 0}};
-      const int count = poll(fds, 4, draining_ || outgoing_key_ ? 10 : 250);
+      pollfd fds[] = {
+          {owner_, POLLIN, 0}, {rtp_.fd, POLLIN, 0}, {rtcp_.fd, POLLIN, 0}};
+      int timeout = active_ ? audio_->Timeout() : 250;
+      if (outgoing_key_ || draining_) timeout = std::min(timeout, 10);
+      const int count = poll(fds, 3, timeout);
       if (count < 0 && errno == EINTR) continue;
       if (count < 0 || fds[0].revents & (POLLHUP | POLLERR | POLLNVAL))
         return false;
@@ -247,10 +238,6 @@ class Carrier {
         if (fds[i].revents & (POLLERR | POLLNVAL)) return false;
         if (fds[i].revents & POLLIN && !Incoming(fds[i].fd, i == 2))
           return false;
-      }
-      if (fds[3].revents & POLLIN) {
-        eventfd_t v;
-        eventfd_read(wake_.fd, &v);
       }
       if (outgoing_key_ && !draining_) {
         if (!stop_sent_ && Clock::now() >= tone_stop_) {
@@ -350,21 +337,17 @@ class Carrier {
   bool Output() {
     for (int lane = 0; lane < 3; ++lane) {
       for (int i = 0; i < 32; ++i) {
-        g_autoptr(GstSample) sample = audio_->Pull(lane);
-        if (!sample) break;
-        auto* buf = gst_sample_get_buffer(sample);
-        const auto bytes = gst_buffer_get_size(buf);
-        if (!bytes) continue;
+        auto sample = audio_->Pull(lane);
+        const auto bytes = sample.size();
+        if (!bytes) break;
         if (lane == SipMediaAudio::kPcm) {
           if (bytes > control_.size() - 1 || bytes % 2 ||
-              gst_buffer_extract(buf, 0, control_.data(), bytes) != bytes ||
-              !Send(owner_, 'P', {control_.data(), bytes}))
+              !Send(owner_, 'P', sample))
             return false;
         } else {
           const bool rtcp = lane == SipMediaAudio::kRtcp;
-          if (bytes > kDatagram ||
-              gst_buffer_extract(buf, 0, wire_.data(), bytes) != bytes)
-            return false;
+          if (bytes > kDatagram) return false;
+          std::copy(sample.begin(), sample.end(), wire_.begin());
           int n = bytes;
           // The sent receipt belongs to the first end packet actually written
           // to the SRTP socket. Further copies have the same event timestamp.
@@ -391,7 +374,7 @@ class Carrier {
     return true;
   }
   int owner_, port_ = -1, rtcp_port_ = -1;
-  Fd rtp_, rtcp_, wake_;
+  Fd rtp_, rtcp_;
   SipMediaOffer offer_;
   SipSrtp in_, out_;
   std::optional<SipMediaAudio> audio_;
@@ -403,8 +386,7 @@ class Carrier {
   Clock::time_point tone_stop_{}, tone_deadline_{};
   bool active_ = false, draining_ = false;
   Clock::time_point end_{};
-  alignas(4)
-      std::array<unsigned char, kDatagram + SipSrtp::kTrailer> wire_{};
+  alignas(4) std::array<unsigned char, kDatagram + SipSrtp::kTrailer> wire_{};
   std::array<unsigned char, kControl> control_{};
 };
 }  // namespace
@@ -422,8 +404,7 @@ int main(int argc, char** argv) {
       getsockopt(fd, SOL_SOCKET, SO_TYPE, &type, &size) ||
       type != SOCK_SEQPACKET ||
       getpeername(fd, reinterpret_cast<sockaddr*>(&peer), &len) ||
-      peer.ss_family != AF_UNIX || prctl(PR_SET_DUMPABLE, 0) ||
-      !gst_init_check(nullptr, nullptr, nullptr))
+      peer.ss_family != AF_UNIX || prctl(PR_SET_DUMPABLE, 0))
     return 2;
   bool ok = false;
   {

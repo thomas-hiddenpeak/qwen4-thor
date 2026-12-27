@@ -329,8 +329,9 @@ loads OpenSSL 3. Use independent Bearer keys for each client. See the
 [recovery results](docs/evidence/native-gateway-20261224/README.md).
 [Application encryption and protocol checksums](docs/evidence/native-crypto-20261224/README.md)
 run in C++ in this source tree. HTTPS file downloads and SIP signaling still use OpenSSL.
-The [SIP media worker](docs/evidence/native-srtp-20261225/README.md)
-now handles SRTP and SRTCP in C++. It still needs GStreamer for audio.
+The [SIP media worker](docs/evidence/native-sip-audio-20261227/README.md)
+handles G.711, DTMF, RTP, RTCP and media protection in C++ without GStreamer.
+Opus still requires the system libopus library. WebRTC still uses GStreamer.
 [FLAC speech output](docs/evidence/native-flac-20261227/README.md) uses
 the built-in C++ encoder for both complete and streaming audio. FLAC input
 decoding still uses the system media stack.

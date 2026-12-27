@@ -1,6 +1,7 @@
 #pragma once
 
-#include "live_rtp_codec.h"
+#include "rtp_formats.h"
+#include "sip_sdp.h"
 
 #include <array>
 #include <cstdint>
@@ -22,8 +23,8 @@ struct SipDtmfFormat {
   std::string Parameters() const;
 };
 
-bool ValidSipDtmfAnswer(const GstSDPMedia* media, const SipDtmfFormat& offered);
-SipDtmfFormat SelectSipDtmf(const GstSDPMedia* media,
+bool ValidSipDtmfAnswer(const SipSdpMedia& media, const SipDtmfFormat& offered);
+SipDtmfFormat SelectSipDtmf(const SipSdpMedia& media,
                             const LiveRtpCodec& audio);
 
 // SIP media calls this only after SRTP authentication. Retransmitted end

@@ -30,22 +30,26 @@ target_link_libraries(q4t_live_sip PRIVATE
 install(TARGETS q4t_live_sip RUNTIME DESTINATION .
         COMPONENT q4t-live-workers EXCLUDE_FROM_ALL)
 
-
-# The SIP audio process shares the WebRTC worker's existing GStreamer base.
-# SRTP/SRTCP use the project's fixed negotiated profile.
-if(Q4T_RTC_BASE_FOUND)
-  add_executable(q4t_sip_media
-    ${CMAKE_CURRENT_LIST_DIR}/../src/service/sip_media_main.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/../src/service/sip_srtp.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/../src/service/sip_media_dtmf.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/../src/service/sip_media_audio.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/../src/service/sip_media_offer.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/../src/service/live_rtp_codec.cpp)
-  set_target_properties(q4t_sip_media PROPERTIES OUTPUT_NAME q4t-sip-media)
-  target_compile_features(q4t_sip_media PRIVATE cxx_std_23)
-  target_compile_options(q4t_sip_media PRIVATE -Wall -Wextra -Werror)
-  target_include_directories(q4t_sip_media PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../include)
-  target_link_libraries(q4t_sip_media PRIVATE PkgConfig::Q4T_RTC_BASE)
-  install(TARGETS q4t_sip_media RUNTIME DESTINATION .
-          COMPONENT q4t-live-workers EXCLUDE_FROM_ALL)
-endif()
+# No GStreamer headers, plugins or GLib in SIP audio. The existing system
+# Opus codec is still external and blocks the strict release audit.
+add_executable(q4t_sip_media
+  ${CMAKE_CURRENT_LIST_DIR}/../src/service/sip_media_main.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/service/sip_srtp.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/service/sip_sdp.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/service/sip_rtp.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/service/sip_opus.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/service/sip_media_dtmf.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/service/sip_media_audio.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/service/sip_media_offer.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/server/realtime_pcm.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/server/realtime_audio_export.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/audio/stream_resample.cpp)
+set_target_properties(q4t_sip_media PROPERTIES OUTPUT_NAME q4t-sip-media)
+target_compile_features(q4t_sip_media PRIVATE cxx_std_23)
+target_compile_options(q4t_sip_media PRIVATE -Wall -Wextra -Werror)
+target_include_directories(q4t_sip_media PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../include)
+target_compile_definitions(q4t_sip_media PRIVATE
+  Q4T_SIP_SYSTEM_OPUS="/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/libopus.so.0")
+target_link_libraries(q4t_sip_media PRIVATE ${CMAKE_DL_LIBS})
+install(TARGETS q4t_sip_media RUNTIME DESTINATION .
+        COMPONENT q4t-live-workers EXCLUDE_FROM_ALL)

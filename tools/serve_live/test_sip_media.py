@@ -15,7 +15,8 @@ import subprocess
 import time
 import unittest
 
-import pylibsrtp
+from pathlib import Path
+import tempfile
 
 WORKER = os.environ.get('Q4T_SIP_MEDIA_WORKER')
 SUITE = 'AES_CM_128_HMAC_SHA1_80'
@@ -35,6 +36,7 @@ def energy(pcm, rate, hz):
 
 
 def session(key, inbound):
+    import pylibsrtp
     policy = pylibsrtp.Policy
     return pylibsrtp.Session(policy(key=key, ssrc_type=policy.SSRC_ANY_INBOUND
                                     if inbound else policy.SSRC_ANY_OUTBOUND))
@@ -79,6 +81,23 @@ class Codec:
         n = self.lib.opus_decode(self.dec,data,len(data),buf,len(buf)//2,0)
         if n<=0: raise ValueError('Opus decode')
         return buf.raw[:2*n]
+
+
+class NativeMediaVectors(unittest.TestCase):
+    def test_no_opus_library_and_rtp_clocks(self):
+        root = Path(__file__).resolve().parents[2]
+        work = root / '.q4t-work'
+        work.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=work) as out:
+            binary = Path(out) / 'sip-media-vectors'
+            subprocess.run(['g++', '-std=c++23', '-O2', '-Wall', '-Wextra', '-Werror',
+                            '-Isrc/service', '-Iinclude', '-DQ4T_SIP_SYSTEM_OPUS="/nonexistent/opus"',
+                            'src/service/sip_sdp.cpp', 'src/service/sip_media_offer.cpp',
+                            'src/service/sip_media_dtmf.cpp', 'src/service/sip_opus.cpp',
+                            'src/service/sip_rtp.cpp', 'tools/serve_live/sip_media_vectors.cpp',
+                            '-ldl', '-o', binary],
+                           env=dict(os.environ, TMPDIR=out), cwd=root, check=True, timeout=75)
+            subprocess.run([binary], check=True, cwd=out, timeout=10)
 
 
 class MediaFixture:
@@ -227,6 +246,8 @@ class MediaTest(MediaFixture, unittest.TestCase):
     def test_declines_cleartext_bad_key_and_unapproved_media_address(self):
         good=self.offer()
         cases=[good.replace('RTP/SAVP','RTP/AVP'),
+               good.replace(' RTP/SAVP', '/2 RTP/SAVP'),
+               good.replace(' RTP/SAVP', '/0 RTP/SAVP'),
                good.replace(SUITE,'UNRECOGNIZED'),
                good.replace('inline:', 'inline:bad'),
                good.replace('c=IN IP4 127.0.0.1','c=IN IP4 127.0.0.2'),
@@ -284,6 +305,16 @@ class MediaTest(MediaFixture, unittest.TestCase):
         self.assertEqual(self.owner.recv(64),b'X')
         self.assertEqual(self.proc.wait(2),0)
 
+    def test_declines_multiple_video_ports_but_accepts_audio(self):
+        self.start()
+        wire=self.offer().replace('m=audio','m=video 49130/2 RTP/SAVP 98\r\nm=audio')
+        answer=self.negotiate(wire)
+        self.assertTrue('m=video 0 RTP/SAVP 98\r\n' in answer)
+        self.assertLess(answer.index('m=video'),answer.index('m=audio'))
+        self.activate()
+        self.verify_audio('PCMU',False)
+        self.drain()
+
     def test_remote_sendonly_offer_has_recvonly_answer(self):
         self.start()
         answer=self.negotiate(self.offer()+'a=sendonly\r\n')
@@ -313,9 +344,52 @@ class MediaTest(MediaFixture, unittest.TestCase):
         self.assertGreaterEqual(len(pcm)//2,12*160-1)
         self.assertGreater(energy(pcm[-640:],8000,1200),6500)
 
-    def test_absent_codec_plugins_are_local_media_failure(self):
-        self.start(env=dict(os.environ,GST_PLUGIN_PATH_1_0='',GST_PLUGIN_SYSTEM_PATH_1_0='',
-                            GST_REGISTRY_1_0=os.devnull,GST_REGISTRY_UPDATE='no'))
-        self.owner.send(b'O'+self.offer().encode())
-        self.assertEqual(self.owner.recv(64),b'E')
-        self.assertEqual(self.proc.wait(3),1)
+    def test_no_plugins_bidirectional_voice_and_loaded_objects(self):
+        work = Path(__file__).resolve().parents[2] / '.q4t-work'
+        with tempfile.TemporaryDirectory(dir=work) as tmp:
+            self.start(env=dict(os.environ, GST_PLUGIN_PATH_1_0='', GST_PLUGIN_SYSTEM_PATH_1_0='',
+                                GST_REGISTRY_1_0=os.devnull, GST_REGISTRY_UPDATE='no',
+                                LD_DEBUG='files', LD_DEBUG_OUTPUT=str(Path(tmp)/'loaded')))
+            self.negotiate(self.offer())
+            self.activate()
+            self.verify_audio('PCMU',False)
+            self.drain()
+            libs = (Path(tmp)/f'loaded.{self.proc.pid}').read_text()
+            self.assertIn('libc.so', libs)
+            self.assertNotRegex(libs, r'lib(gst|glib|gobject|opus)')
+
+    def test_isolated_frame_drains_while_call_stays_connected(self):
+        self.start()
+        self.negotiate(self.offer())
+        self.activate()
+        for i in range(2):
+            self.owner.send(b'P'+tone(650, 24000, i))
+            self.assertTrue(select.select([self.rtp], [], [], .6)[0])
+            clear = self.receive.unprotect(self.rtp.recv(4096))
+            self.assertEqual(len(clear), 12+160)
+            self.assertGreater(energy(Codec('PCMU', self.stack.callback).decode(clear[12:]),
+                                      8000,650), 6500)
+        self.drain()
+
+    def test_reorders_authenticated_extensions_padding_and_sequence_wrap(self):
+        self.start()
+        self.negotiate(self.offer())
+        self.activate()
+        codec=Codec('PCMU',self.stack.callback)
+        blocks=[]
+        for i in range(5):
+            header=struct.pack('!BBHII',0xb1,0,(65533+i)%65536,i*160,0x33223344)
+            header+=struct.pack('!IHHI',99,0xbede,1,0)
+            payload=codec.encode(array.array('h',[5000*(i+1)]*160).tobytes())
+            blocks.append(self.send.protect(header+payload+b'\x00\x02'))
+        for i in (0,2,1,4,3):
+            self.rtp.sendto(blocks[i],self.target)
+        captured=array.array('h')
+        while len(captured)<5*480:
+            frame=self.owner.recv(65536)
+            self.assertEqual(frame[:1],b'P')
+            captured.frombytes(frame[1:])
+        self.assertEqual(len(captured),5*480)
+        for i in range(5):
+            self.assertAlmostEqual(captured[i*480+240],5000*(i+1),delta=600)
+        self.drain()
