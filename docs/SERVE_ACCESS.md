@@ -502,6 +502,26 @@ SDK 与 Shell 回执及完整监控记录。保持所有输入不变，不从输
 这里的 `business_qualified` 与 `deployment_authorized` 均为 `false`。
 记录只用于后续签封，不可直接传给登记、发布或启动命令。
 
+#### 生成隔离的原生主备服务候选
+
+本次仅适用于[已审核的双包输入](evidence/native-live-proof-20261228/README.md)。
+从独立审核渠道取得审定的业务表 SHA-256，表中固定容量文件、程序组、
+旧清单来源、两次独占监控记录及实机回执。不可在现场从待验输入自行签发审核值。
+使用绝对路径，私有输出父目录归服务用户所有，`new_pair` 与同名附加
+`.partial` 的路径必须均不存在。旧包和所有实机输入保持只读。
+
+```bash
+"$control_pack" stage-pair "$review_sha" "$business_review" "$capacity_evidence" \
+  "$live_dir" "$application_dir" "$primary_images" "$fallback_images" \
+  "$previous_primary" "$previous_fallback" "$new_pair"
+```
+
+工具校验两个 GPU 租约、四组角色与容量、实机参数和语音来源，并核对双向
+合同。只有通过新包读取检查后才发布候选目录名。核对退出码和包外预期的
+两份清单摘要。失败保留现场，禁止使用输出。结果包含客户策略和历史业务记录，
+须保存在私有目录。`managed_service_accepted`、`deployment_authorized` 和
+`model_actions` 皆为 `false`。托管验收、自动回退授权与实际设备登记单独执行。
+
 #### 原生修复登记和设备部署
 
 这些操作由独立构建的 C++ 管理程序执行。生产命令自行取得包绑定的租约，

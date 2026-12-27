@@ -1,0 +1,35 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "assertions": {
+    "capacity": 43,
+    "control": 26,
+    "pair": 47,
+    "images": 50,
+    "old_directions": 2
+  },
+  "tool": "d0afee6caf170a56582f0976de3b371736d2980fbd9af9986c1cbd09a69ea649",
+  "direct": [
+    "libstdc++.so.6",
+    "libm.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "registered": {
+    "revision": 796,
+    "desired": "STOPPED",
+    "files": 42,
+    "locks": 5,
+    "unchanged": true
+  },
+  "drivers": {
+    "live": "d1e4e419cd9552907a0840049e38f5fd68058c48b5856ff7d62f17e4227e626b",
+    "flight": "e215b79defb75e0a41b8607439976e5395d04187b1cf31c851f0816c15075e09",
+    "business": "3b91e196c31a6c0c120780f89d6a35b12712d459279abdcbdf1863af1a73e02a",
+    "review": "aad1b4ec7ac12a19a1d2cdae93296cd1466a57642c84ec2ad021e267af780cfe"
+  },
+  "prior_business_records": 4,
+  "initial_voice_receipt_missing": true,
+  "profile_reader_pass": true
+}

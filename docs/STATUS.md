@@ -38,9 +38,9 @@
 
 * [#1491 首版范围](ARCHITECTURE.md#生产依赖边界)先清除 C/C++ 之外的生产依赖，发行后再完成自研替换。保留 OpenSSL，继续核验媒体插件、外部程序和传递依赖。仅隔离执行用户代码可用 CPython、QuickJS 和相应标准库。源码默认工作区和托管 Shell 已迁移。两套程序已组装，完整容量业务、双向恢复资格和设备登记仍待完成。
 
-* [#1655 原生容量记录](evidence/native-capacity-proof-20261228/README.md)已由 C++ 外置工具从原始实机资料生成，四组独立对照一致，43 个拒绝用例分别覆盖样本数和记录配对等条件。保留原候选指纹。下一步补齐 Live、其余业务与依赖证据，生成完整 v29/v12 资格。设备仍为 rev796、STOPPED。
+* [#1655 原生主备服务候选](evidence/native-live-proof-20261228/README.md)已在隔离目录生成 v29/v12。两档 Live 和应用试验共八次启动，四份业务记录与两个控制入口通过复核，封包逐项校验固定请求和完整工具回填。候选没有托管验收或部署权限。下一步核实动态依赖和隔离、独立核准两向切换及旧版迁移，完成托管回退后集中发行。设备仍为 rev796、STOPPED。
 
-* [#1655 常规容量与六向接续](evidence/native-admission-20261228/README.md)已在原门槛下通过，逐次间隔已复核。[主备程序](evidence/native-release-pair-20261228/README.md)两档共 52 条 HTTPS。六条中断任务每条只读一次。保留原准入失败和监控不完整的记录。待补 v29/v12 原生业务资格、双向自动回退、托管验收与正式登记。设备仍为 rev796、STOPPED。
+* [常规容量及六向接续](evidence/native-admission-20261228/README.md)保持原门槛。[原容量试验](evidence/native-capacity-proof-20261228/README.md)沿用旧 Live 参数且未调用通话程序。新试验已核对三项新摘要，旧实测仅按原业务范围复用。
 
 * [#1651 托管 Shell](evidence/native-shell-promotion-20261227/README.md)默认改用隔离 C++ 进程。解释器动态分配受 32 MiB 约束，越界整次拒绝写回。79 项主机测试、原有对照和 321 组扩展脚本通过。独立评审后修正错误输出路由、文件读位置和局部变量还原，新增 34 组双模式检查。默认程序已通过 Thor Responses 和 Chat 短验。旧版可显式构建，设备登记未变。
 
