@@ -302,6 +302,8 @@ def replay(output, plan, config, *, supplemental=False):
     initial = read(output/'execution/initial-ready.json')
     if 'managed' in plan:
         from tools.serve_soak import managed_report
+        contract.require(lease.get('nvml_worker_lifetime') == 'lease' ==
+                         plan['managed']['nvml_worker_lifetime'], 'managed NVML lifetime differs')
         managed_report.verify(output/'execution', plan, initial, lease_start)
     else:
         verify_shutdown(plan, initial, read(output/'execution/outer-stop.json'),

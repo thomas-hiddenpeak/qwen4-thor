@@ -337,6 +337,8 @@ def guarded_run(plan, path, *, actor=None, gate=None):
     command.extend(actor or [str(Path(__file__).resolve()), 'actor', '--plan', str(path)])
     CONTRACT.require(('managed' in plan) == (actor is not None and gate is not None),
                      'managed execution requires a separate permission gate')
+    if gate is not None:
+        command.insert(command.index('--inherit-lease'), '--nvml-session')
     child = None
     capture = evidence.Capture(out/'lease', out/'capture', lambda: None)
     failure = None

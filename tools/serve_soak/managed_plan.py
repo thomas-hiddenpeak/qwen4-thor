@@ -125,6 +125,7 @@ def inspect_pair(package, build, issued):
                                       'role_launch_authority', 'model_actions')),
             'registered cycle is not stable')
     return dict(format=FORMAT, publication=pub, approval=issued['approval_sha256'],
+                nvml_worker_lifetime='lease',
                 cycle=view['cycle_id'], qualification=registry['qualification_sha256'],
                 protected={str(p): sha(p) for p in protected})
 

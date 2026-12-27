@@ -105,6 +105,8 @@ class SessionTests(unittest.TestCase):
         receipt = dict(status='COMPLETED', child_returncode=0, compute_backend='nvml',
                        nvml_worker_lifetime='lease', nvml_session=end)
         samples = [first, second, third]
+        self.assertLess(first['monotonic'], second['monotonic'])
+        self.assertLess(second['monotonic'], third['monotonic'])
         monitor.verify_lease_samples(receipt, samples)
         changes = [('request_id', first['request_id']), ('api_calls', first['api_calls']),
                    ('worker_pid', end['worker_pid']+1), ('process_memory', None)]
