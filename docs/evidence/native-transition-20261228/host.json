@@ -1,0 +1,97 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "base": "81c4f81c45f7489eb80c13d6e0538a71d27850ad",
+  "control_build": {
+    "q4t": "8f9e07ea8faaff0b4a4b3d549e9c3970e280599295433f3d10f8879ba8f9f040",
+    "q4t-cuda-probe": "8f81195d9ecfc43d54503eb6c6df357294626da2591bce9da53528c64acf539e",
+    "q4t-device-control": "2b5bcca53acde882bb3b4511c2dd92722816719d79f01145b28ca2d426279bac",
+    "q4t-guardian": "05ea8b20fc6e3d90b8b43e84a749b49bd5da34d2b8b189aec04b1114def2a654",
+    "q4t-ingress": "2ee6e62bf48b07b385d54a3a7a12357723d0df63e7a06e788a57ccb27f0f5112",
+    "q4t-resource-control": "64cb00d1c8b931c6adbde07481f3d0de80d16fc4aee82ed4600062da979e0049",
+    "q4t-resource-enter": "d4f4b5def84b9fb68eaef3c3967899374117867a5fa3757a78e3b6e6a5a2ad8d"
+  },
+  "legacy": {
+    "pair_sha256": "6438c6aa86874afba7414bbd1838404cab684096866f70e324bcadf703766ea5",
+    "swapped": true,
+    "changed_origin": true,
+    "denied": [
+      "rehashed abort",
+      "same program",
+      "primary manifest",
+      "backup manifest",
+      "primary origin",
+      "backup origin",
+      "wrong model",
+      "write option",
+      "duplicate"
+    ],
+    "unchanged": 472,
+    "model_starts": 0
+  },
+  "manifests": [
+    "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+    "f307ba676956428ccf77cd95e2c433341d732084c4d164140f50a562cc137414",
+    "3b33dd378f9e95e2c261817a768cac458798f58e559537b68bdaec3cd47531b0"
+  ],
+  "contracts": [
+    "PASS comparisons 363 rejections 149",
+    "PASS comparisons 153 rejections 56",
+    "PASS versions {\"matches\": 26, \"rejections\": 55, \"interrupted\": 3}",
+    "PASS counts {\"comparisons\": 32, \"fixtures\": 15, \"rejections\": 132, \"starts\": 2}"
+  ],
+  "transition": [
+    "publication refusals 5",
+    "0->1 state roundtrip, authority compatible",
+    "0->2 state roundtrip, authority refused",
+    "0->3 state roundtrip, authority refused",
+    "1->0 state roundtrip, authority compatible",
+    "1->2 state roundtrip, authority refused",
+    "1->3 state roundtrip, authority refused",
+    "2->0 state roundtrip, authority refused",
+    "2->1 state roundtrip, authority refused",
+    "2->3 state roundtrip, authority refused",
+    "3->0 state roundtrip, authority refused",
+    "3->1 state roundtrip, authority refused",
+    "3->2 state roundtrip, authority refused",
+    "successful roundtrips 12 refusals 10",
+    "negative cases 84",
+    "PASS proposals and 6 CLI refusals",
+    "publication refusals 6",
+    "0->1 state roundtrip, authority compatible",
+    "0->2 state roundtrip, authority refused",
+    "0->3 state roundtrip, authority refused",
+    "1->0 state roundtrip, authority compatible",
+    "1->2 state roundtrip, authority refused",
+    "1->3 state roundtrip, authority refused",
+    "2->0 state roundtrip, authority refused",
+    "2->1 state roundtrip, authority refused",
+    "2->3 state roundtrip, authority compatible",
+    "3->0 state roundtrip, authority refused",
+    "3->1 state roundtrip, authority refused",
+    "3->2 state roundtrip, authority compatible",
+    "successful roundtrips 12 refusals 8",
+    "2 directional registry checks, 26 refusals",
+    "negative cases 84",
+    "PASS 20 isolated approval refusals"
+  ],
+  "postflight": [
+    "PASS: 2 roles, 22 files, 20 protected, SDK, rev796 STOPPED",
+    "PASS real 42 STOPPED 5"
+  ],
+  "administrative_files_installed": false,
+  "native_publication": false,
+  "managed_business_accepted": false,
+  "model_starts": 0,
+  "prior_control_build": {
+    "q4t": "12f20ded79a6ad29a6049dba7f844fd0286d2db95aa50d4e88db1210f896681b",
+    "q4t-cuda-probe": "8f81195d9ecfc43d54503eb6c6df357294626da2591bce9da53528c64acf539e",
+    "q4t-device-control": "2b5bcca53acde882bb3b4511c2dd92722816719d79f01145b28ca2d426279bac",
+    "q4t-guardian": "ddc4257a007f9e948ab04ba2e71abfc230f7386e91c40fbd66cbf0862f79e769",
+    "q4t-ingress": "2ee6e62bf48b07b385d54a3a7a12357723d0df63e7a06e788a57ccb27f0f5112",
+    "q4t-resource-control": "64cb00d1c8b931c6adbde07481f3d0de80d16fc4aee82ed4600062da979e0049",
+    "q4t-resource-enter": "967a483051eaf6d8489f85d6d7b70e65c48afae7637c5c203fe12d551c67f0fb"
+  },
+  "control_kit": "PASS 129 7 26"
+}

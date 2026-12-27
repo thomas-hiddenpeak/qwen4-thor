@@ -5,6 +5,7 @@
 #include "native_access.h"
 #include "native_version_history.h"
 #include "native_package_format.h"
+#include "native_approval.h"
 
 namespace q4t::service::native::versions {
 namespace {
@@ -367,9 +368,21 @@ void Acceptance(const Json& receipt, const Json& descriptor,
                               decision);
   const auto& business = Member(decision, "actual_business");
   auto status = Text(business, "status");
-  // Both v28 group observations must be real, completed, tenant-isolated
+  // Both group observations must be real, completed, tenant-isolated
   // responses. A prefixed status alone cannot qualify a new release.
   const auto source = Text(metadata, "source_head");
+  if (package::Native(bundle.manifest)) {
+    const auto engine = r::Decode(
+        r::File(Text(descriptor, "package") + "/engine/acceptance.json",
+                Sha(files, "acceptance.json")));
+    const auto role = status == "PASS_PACKAGED_RESPONSES_GROUP_PRIMARY"
+                          ? "PRIMARY"
+                          : "FALLBACK";
+    Check(Text(engine, "source_commit") == source &&
+              Text(engine, "status") ==
+                  std::string("PASS_NATIVE_") + role + "_TLS_PRIMARY_LIGHT",
+          kChanged);
+  }
   Check(Integer(metadata, "version") == 1 &&
             Text(metadata, "profile") == Text(bundle.manifest, "profile") &&
             source.size() == 40 &&
@@ -402,14 +415,23 @@ void Acceptance(const Json& receipt, const Json& descriptor,
     Check(Flag(Member(business, "postflight"), name), kChanged);
 }
 
-std::pair<std::string_view, std::string_view> Pins(
-    const std::string& manifest, const std::string& alternate) {
+// Reject unknown directional pins before opening the secondary package.
+std::pair<std::string, std::string> Pins(const std::string& manifest,
+                                         const std::string& alternate,
+                                         const std::string& release) {
+  if (manifest != r::kLegacyPrimary && manifest != r::kLegacyFallback) {
+    auto approved = r::ReadApproval(manifest);
+    const auto& pair = Member(approved.direction, "payloads");
+    Check(Sha(Member(pair, "fallback"), "manifest_sha256") == alternate &&
+              approved.alternate == release,
+          kChanged);
+    return {Sha(approved.direction, "compatibility_sha256"),
+            Sha(approved.direction, "qualification_sha256")};
+  }
   // Exact v28 source and target reviewed with automatic=true. An ordinary
   // stopped migration permit or a matching capacity is insufficient.
-  constexpr std::string_view primary =
-      "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2";
-  constexpr std::string_view fallback =
-      "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a";
+  constexpr auto primary = r::kLegacyPrimary;
+  constexpr auto fallback = r::kLegacyFallback;
   const bool reverse = manifest == fallback;
   const std::string_view permit =
       reverse
@@ -422,7 +444,7 @@ std::pair<std::string_view, std::string_view> Pins(
   Check((reverse || manifest == primary) &&
             alternate == (reverse ? primary : fallback),
         "unqualified managed version pair");
-  return {permit, qualification};
+  return {std::string(permit), std::string(qualification)};
 }
 
 Json ServiceReceipt(const std::string& path, const std::string& hash) {
@@ -439,7 +461,7 @@ Json ServiceReceipt(const std::string& path, const std::string& hash) {
 // controllers independently qualify. Never trust a supplied registry.
 Json Prepare(const r::Request& req, const std::string& boot) {
   const auto [permit_pin, qualification_pin] =
-      Pins(req.manifest, req.fallback_manifest);
+      Pins(req.manifest, req.fallback_manifest, req.fallback_hash);
   auto receipt = ServiceReceipt(req.fallback_release, req.fallback_hash);
   auto descriptor = [](const std::string& path, const std::string& hash) {
     return Object(
@@ -470,6 +492,8 @@ Json Prepare(const r::Request& req, const std::string& boot) {
   Check(primary != fallback && qualification == qualification_pin &&
             permit == permit_pin,
         kChanged);
+  if (package::Native(a.manifest))
+    r::CheckApprovedPair(a, b, receipt, pairs, permit, qualification);
   auto registry =
       Object({{"format", String("q4t-version-registry-v1")},
               {"cycle_id", String(req.id)},
@@ -493,22 +517,26 @@ Json Qualify(const Json& reg, const r::Request& request) {
   const auto& second = Member(items, "fallback");
   const auto& root = Member(reg, "root");
   const auto& backup = Member(second, "descriptor");
-  const auto [permit, qualification] =
-      Pins(request.manifest, Sha(backup, "manifest_sha256"));
+  const auto permit = Sha(registry, "compatibility_sha256");
+  const auto qualification = Sha(registry, "qualification_sha256");
   Check(w::HasKeys(items, {"primary", "fallback"}) &&
             Same(root, Member(first, "descriptor")) &&
             Text(root, "package") == request.package &&
             Sha(root, "manifest_sha256") == request.manifest &&
-            Sha(registry, "root_manifest_sha256") == request.manifest &&
-            Sha(registry, "compatibility_sha256") == permit &&
-            Sha(registry, "qualification_sha256") == qualification,
+            Sha(registry, "root_manifest_sha256") == request.manifest,
         "unqualified managed version pair");
+  const auto [expected, proof_pin] = Pins(
+      request.manifest, Sha(backup, "manifest_sha256"),
+      Sha(Member(Member(reg, "fallback_acceptance"), "release"), "sha256"));
+  Check(permit == expected && qualification == proof_pin, kChanged);
   r::Bundle a(request, root), b(request, backup);
   a.Compatible(b);
   auto evidence =
       Object({{"primary", Payload(first, Member(pair, "primary"), a)},
               {"fallback", Payload(second, Member(pair, "fallback"), b)}});
   const auto& receipt = Member(reg, "fallback_acceptance");
+  if (package::Native(a.manifest))
+    r::CheckApprovedPair(a, b, receipt, pair, permit, qualification);
   auto proof =
       Object({{"service_acceptance", receipt}, {"profiles", evidence}});
   Check(Digest(Canonical(proof)) == qualification &&
@@ -547,7 +575,18 @@ Gate::Gate(int root, const std::string& state, const std::string& service,
   request.package = package;
   request.manifest = manifest;
   request.model = model;
-  qualify_ = [reg = snapshot.selected, request] {
+  qualify_ = [reg = snapshot.selected, request, root] {
+    // The publication view separately verifies the on-disk generation.
+    // Check its root release against the same administrator record used
+    // for the peer. A missing approval must never gate durable STOP.
+    if (request.manifest != r::kLegacyPrimary &&
+        request.manifest != r::kLegacyFallback) {
+      auto dir = r::Child(root, "service-publication", false);
+      std::string digest;
+      auto record = r::ReadOnly(dir.Get(), "policy.json", w::kMaxFrame, digest);
+      const auto& policy = Member(Member(record, "state"), "policy");
+      r::CheckApprovedRoot(Member(policy, "current"), request.manifest);
+    }
     return Qualify(reg, request);
   };
   registration_ = snapshot.selected;

@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "native_access.h"
+#include "native_approval.h"
 #include "native_package_format.h"
 
 namespace q4t::service::native::registration {
@@ -31,32 +32,12 @@ Json StableIdentity(const Json& registration) {
 // including optional policies outside engine.settings. Neither a missing
 // field nor a changed file may be hidden by a matching model identity.
 void Authorities(const Bundle& a, const Bundle& b) {
-  for (auto key :
-       {"version", "profile", "repository", "lock_path", "python",
-        "resource_mode", "require_hard_memory_limit", "quota_enforced", "tls",
-        "tls_configuration", "model_assets", "recovery_profile_policy"})
+  CheckBridgePolicies(a, b);
+  for (auto key : {"version", "profile", "python"})
     Equal(a.manifest, b.manifest, key);
-  for (auto key : {"version", "model_dir", "model_files", "settings",
-                   "live_transport", "client_policy"})
-    Equal(a.engine, b.engine, key);
+  Equal(a.engine, b.engine, "version");
   Equal(Member(a.engine, "live_workers"), Member(b.engine, "live_workers"),
         "files");
-  const auto& first = Member(a.engine, "files");
-  const auto& second = Member(b.engine, "files");
-  for (const auto& [key, file] :
-       {std::pair{"access_program_policy", "access-program-policy.json"},
-        {"file_input_policy", "file-input-policy.json"},
-        {"mcp_policy", "mcp-policy.json"},
-        {"web_policy", "web-policy.json"},
-        {"shell_network_policy", "shell-network-policy.json"},
-        {"webhook_policy", "webhook-policy.json"}}) {
-    Equal(a.engine, b.engine, key);
-    Equal(first, second, file);
-  }
-  Equal(first, second, "client-policy.json");
-  Equal(Member(a.manifest, "files"), Member(b.manifest, "files"),
-        "gateway-policy.json");
-  Check(Same(a.access, b.access) && Same(a.limits, b.limits), kDifferent);
   if (package::Native(a.manifest)) {
     // The automatic pair shares one dispatcher, Guardian and gateway.
     // Only the engine image can differ. No v28 controller can fill this role.
@@ -111,6 +92,33 @@ Json Direction(const Input& primary, const Input& fallback) {
 }
 }  // namespace
 
+void CheckBridgePolicies(const Bundle& a, const Bundle& b) {
+  for (auto key :
+       {"repository", "lock_path", "resource_mode", "require_hard_memory_limit",
+        "quota_enforced", "tls", "tls_configuration", "model_assets",
+        "recovery_profile_policy"})
+    Equal(a.manifest, b.manifest, key);
+  for (auto key : {"model_dir", "model_files", "settings", "live_transport",
+                   "client_policy"})
+    Equal(a.engine, b.engine, key);
+  const auto& first = Member(a.engine, "files");
+  const auto& second = Member(b.engine, "files");
+  for (const auto& [key, file] :
+       {std::pair{"access_program_policy", "access-program-policy.json"},
+        {"file_input_policy", "file-input-policy.json"},
+        {"mcp_policy", "mcp-policy.json"},
+        {"web_policy", "web-policy.json"},
+        {"shell_network_policy", "shell-network-policy.json"},
+        {"webhook_policy", "webhook-policy.json"}}) {
+    Equal(a.engine, b.engine, key);
+    Equal(first, second, file);
+  }
+  Equal(first, second, "client-policy.json");
+  Equal(Member(a.manifest, "files"), Member(b.manifest, "files"),
+        "gateway-policy.json");
+  Check(Same(a.access, b.access) && Same(a.limits, b.limits), kDifferent);
+}
+
 Json AutomaticPermit(const Bundle& a, const Bundle& b) {
   Authorities(a, b);
   const auto& old = Member(a.manifest, "recovery_profiles");
@@ -144,7 +152,10 @@ Json AutomaticPermit(const Bundle& a, const Bundle& b) {
 }
 
 Json QualifyRelease(const std::map<std::string, std::string>& options) {
-  Check(options.size() == 9, kInvalid);
+  const bool proposal = options.contains("--prepare-approval");
+  Check(options.size() == (proposal ? 10 : 9), kInvalid);
+  const auto bridge = proposal ? options.at("--prepare-approval") : "none";
+  Check(bridge == "none" || bridge == "rev796", kInvalid);
   Request req{};
   req.package = options.at("--package");
   req.manifest = options.at("--manifest-sha256");
@@ -160,8 +171,36 @@ Json QualifyRelease(const std::map<std::string, std::string>& options) {
       Object({{"format", String("q4t-native-release-qualification-v1")},
               {"forward", Direction(primary, fallback)},
               {"reverse", Direction(fallback, primary)}});
+  const auto pin = String(Digest(Canonical(record)));
+  if (proposal) {
+    Check(package::Native(primary.bundle.manifest) &&
+              package::Native(fallback.bundle.manifest),
+          kInvalid);
+    for (auto input : {&primary, &fallback}) {
+      const auto& proof = Member(input->receipt, "decision");
+      const auto decision =
+          Decode(File(Text(proof, "path"), Sha(proof, "sha256")));
+      Check(Text(decision, "status") ==
+                (input == &primary ? "PASS_PACKAGED_RESPONSES_GROUP_PRIMARY"
+                                   : "PASS_PACKAGED_RESPONSES_GROUP_FALLBACK"),
+            kInvalid);
+    }
+    auto releases = Object(
+        {{"primary", Member(Member(primary.receipt, "release"), "sha256")},
+         {"fallback", Member(Member(fallback.receipt, "release"), "sha256")}});
+    auto legacy = List();
+    if (bridge == "rev796")
+      legacy = List({String(std::string(kLegacyPrimary)),
+                     String(std::string(kLegacyFallback))});
+    // Output is a proposal. Only the device administrator can install it.
+    return Object({{"format", String("q4t-native-release-approval-v1")},
+                   {"qualification", record},
+                   {"pair_sha256", pin},
+                   {"releases", releases},
+                   {"stopped_v28", legacy}});
+  }
   return Object({{"qualification", record},
-                 {"pair_sha256", String(Digest(Canonical(record)))},
+                 {"pair_sha256", pin},
                  {"model_actions", Boolean(false)},
                  {"deployment_authorized", Boolean(false)}});
 }

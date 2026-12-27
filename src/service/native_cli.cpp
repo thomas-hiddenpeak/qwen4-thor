@@ -55,7 +55,8 @@ constexpr char kHelp[] =
     "q4t service qualify-release --package DIR --manifest-sha256 SHA "
     "--model-dir DIR --release FILE --release-sha256 SHA "
     "--fallback-package DIR --fallback-manifest-sha256 SHA "
-    "--fallback-release FILE --fallback-release-sha256 SHA (read only)\n"
+    "--fallback-release FILE --fallback-release-sha256 SHA "
+    "[--prepare-approval none|rev796] (read only)\n"
     "q4t service managed-register|managed-deploy --state DIR --service-id UUID "
     "--root DIR --expected-revision N --package DIR --manifest-sha256 SHA "
     "--model-dir DIR --request-id NEW_CYCLE_UUID --fallback-package DIR "
@@ -852,6 +853,14 @@ int RunService(int argc, char** argv) {
   }
   try {
     auto reply = Dispatch(argc, argv);
+    if (std::string_view(argv[2]) == "qualify-release" &&
+        reply.Has("stopped_v28")) {
+      const auto data = native::profiles::Canonical(reply) + "\n";
+      return std::fwrite(data.data(), 1, data.size(), stdout) == data.size() &&
+                     !std::fflush(stdout)
+                 ? 0
+                 : 1;
+    }
     std::puts(native::Encode(reply).c_str());
     if (std::string_view(argv[2]) == "managed-stop")
       return reply.GetBool("stop_durable") && reply.GetBool("cleanup_confirmed")

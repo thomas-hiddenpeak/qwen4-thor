@@ -9,6 +9,7 @@
 #include <algorithm>
 
 #include "native_access.h"
+#include "native_approval.h"
 #include "native_recovery.h"
 #include "native_version_history.h"
 
@@ -407,7 +408,7 @@ Json Publish(const Authority& owner, const Bundle& target) {
                               Text(desc, "package") == Text(previous, "package")
                           ? target
                           : Bundle(req, previous);
-  source.Compatible(target);
+  const bool check_release = CheckPublication(req, source, target);
   const bool marked = Exists(root, "service-publication.json");
   Check(marked || (fresh && !switched && Text(current, "phase") == "stable" &&
                    (!Exists(root, "service-publication") || saved)),
@@ -476,6 +477,7 @@ Json Publish(const Authority& owner, const Bundle& target) {
     deployment::Stable(base, req.service, true);
   Matches(Member(base, "current"), previous);
   Matches(snapshot, desc);
+  if (check_release) CheckApprovedRoot(snapshot, target.digest);
   if (retained)
     Check(Same(snapshot, History(req, base)), kConflict);
   else

@@ -2,6 +2,8 @@
 // role permit or extra fault budget is created by changing the control root.
 #include "native_version_history.h"
 
+#include "native_approval.h"
+
 namespace q4t::service::native::versions {
 namespace {
 namespace r = registration;
@@ -202,9 +204,12 @@ void Transfer::Repair(const Json& previous, const Json& target, bool complete) {
   from.package = Text(previous, "package");
   from.manifest = Sha(previous, "manifest_sha256");
   source_ = detail::Qualify(Reg(origin), from);
+  // v28 repairs retain the old root as their automatic fallback. During
+  // the one-way upgrade the legacy root is only a STOPPED checkpoint.
+  // The new automatic fallback must be the independently approved peer.
+  if (req.fallback_manifest != from.manifest || req.fallback != from.package)
+    r::CheckUpgrade(req, from.manifest);
   Check(from.manifest != req.manifest &&
-            req.fallback_manifest == from.manifest &&
-            req.fallback == from.package &&
             Text(target, "deployment_id") == req.id &&
             Text(target, "package") == req.package &&
             Sha(target, "manifest_sha256") == req.manifest,
