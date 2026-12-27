@@ -16,6 +16,7 @@
 #include "q4t/server/lifetime.h"
 #include "q4t/trace/sha256.h"
 #include "speech_codec_stream_protocol.h"
+#include "speech_flac.h"
 
 namespace q4t::server {
 namespace {
@@ -153,10 +154,6 @@ Failure Encode(Runtime& api, const Request& request, io::Json* metadata) {
     case SpeechFormat::kOpus:
       names.insert(names.end(), {"opusenc", "oggmux"});
       break;
-    case SpeechFormat::kFlac:
-      names.insert(names.end(), {"flacenc", "capsfilter"});
-      output_caps = "audio/x-flac,rate=24000,channels=1";
-      break;
     default:
       return Failure::kInvalid;
   }
@@ -203,8 +200,6 @@ Failure Encode(Runtime& api, const Request& request, io::Json* metadata) {
   if (request.format == SpeechFormat::kOpus)
     api.g_object_set_fn(nodes[1], "audio-type", gint{2048}, "bitrate",
                         gint{64000}, nullptr);
-  if (request.format == SpeechFormat::kFlac)
-    api.g_object_set_fn(nodes[1], "quality", gint{5}, nullptr);
   if (output_caps) {
     caps = api.gst_caps_from_string_fn(output_caps);
     if (!caps) return Failure::kCapacity;
@@ -301,6 +296,36 @@ Failure Encode(Runtime& api, const Request& request, io::Json* metadata) {
 }
 #endif
 
+Failure NativeFlac(const Request& request, io::Json* metadata) {
+  speech_encode_detail::FlacEncoder encoder(request.limits);
+  for (;;) {
+    if (!Send(EventKind::kNeedInput)) return Failure::kInvalid;
+    Input next;
+    if (!detail::WorkerTransfer(&next, sizeof(next), false) ||
+        next.magic != kMagic ||
+        next.samples > SpeechCodecStream::kInputSamples || next.final > 1 ||
+        (!next.samples && !next.final))
+      return Failure::kInvalid;
+    std::array<char, SpeechCodecStream::kInputSamples * 2> pcm;
+    const size_t bytes = next.samples * 2;
+    if (bytes && !detail::WorkerTransfer(pcm.data(), bytes, false))
+      return Failure::kInvalid;
+    std::string packet;
+    const auto status =
+        encoder.Append({pcm.data(), bytes}, next.final, &packet);
+    if (status != Failure::kNone) return status;
+    if (!packet.empty() &&
+        (packet.size() > SpeechCodecStream::kOutputBytes ||
+         !Send(EventKind::kOutput, packet.size()) ||
+         !detail::WorkerTransfer(packet.data(), packet.size(), true)))
+      return Failure::kInvalid;
+    if (next.final) {
+      *metadata = encoder.Receipt(true);
+      return Failure::kNone;
+    }
+  }
+}
+
 int Run(int argc, char** argv, bool missing) {
   if (!detail::EnterGrammarWorker(argc, argv)) return 2;
   if (!detail::TightenWorkerLimit(RLIMIT_CPU, 30)) return 2;
@@ -313,30 +338,36 @@ int Run(int argc, char** argv, bool missing) {
     return 2;
   Ready ready = Ready::kDependency;
   int listener = -1;
+  bool available = request.format == SpeechFormat::kFlac;
 #ifdef Q4T_HAVE_GSTREAMER_HEADERS
   Runtime api;
-  if (!missing && api.Load(media_detail::CodecDomain::kSpeech)) {
-    listener = video_detail::EnterVideoSandbox();
-    ready = listener >= 0 ? Ready::kReady : Ready::kSandbox;
-  }
+  if (!available && !missing)
+    available = api.Load(media_detail::CodecDomain::kSpeech);
 #else
   (void)missing;
 #endif
+  if (available) {
+    listener = video_detail::EnterVideoSandbox();
+    ready = listener >= 0 ? Ready::kReady : Ready::kSandbox;
+  }
   if (!detail::WorkerTransfer(&ready, sizeof(ready), true)) return 3;
   if (ready != Ready::kReady) return 0;
   if (!detail::SendWorkerIoListener(listener)) return 3;
   close(listener);
   Failure failure = Failure::kDependency;
   io::Json metadata;
-#ifdef Q4T_HAVE_GSTREAMER_HEADERS
   try {
-    failure = Encode(api, request, &metadata);
+    if (request.format == SpeechFormat::kFlac)
+      failure = NativeFlac(request, &metadata);
+#ifdef Q4T_HAVE_GSTREAMER_HEADERS
+    else
+      failure = Encode(api, request, &metadata);
+#endif
   } catch (const std::bad_alloc&) {
     failure = Failure::kCapacity;
   } catch (...) {
     failure = Failure::kInvalid;
   }
-#endif
   if (failure != Failure::kNone)
     return Send(EventKind::kFailure, 0, failure) ? 0 : 3;
   const auto text = OutputJson(metadata);

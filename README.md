@@ -331,6 +331,9 @@ loads OpenSSL 3. Use independent Bearer keys for each client. See the
 run in C++ in this source tree. HTTPS file downloads and SIP signaling still use OpenSSL.
 The [SIP media worker](docs/evidence/native-srtp-20261225/README.md)
 now handles SRTP and SRTCP in C++. It still needs GStreamer for audio.
+[FLAC speech output](docs/evidence/native-flac-20261227/README.md) uses
+the built-in C++ encoder for both complete and streaming audio. FLAC input
+decoding still uses the system media stack.
 The registered binaries retain their original dependencies.
 New gateway states support [live key rotation and revocation](docs/SERVE_ACCESS.md#源码版在线轮换和撤销)
 for existing client IDs. Check `managed_access` in `version-status`. Use

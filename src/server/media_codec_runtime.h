@@ -215,7 +215,7 @@ struct Runtime {
         "mpg123",       "isomp4",  "matroska",     "faad",          "alaw",
         "mulaw",        "adpcmdec"};
     const std::initializer_list<const char*> speech_plugins = {
-        "coreelements", "app", "flac", "ogg", "opus", "lame", "voaacenc"};
+        "coreelements", "app", "ogg", "opus", "lame", "voaacenc"};
     const auto plugins = domain == CodecDomain::kSpeech ? speech_plugins
                          : audio ? audio_plugins : video_plugins;
     for (const char* name : plugins) {

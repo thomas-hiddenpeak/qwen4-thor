@@ -522,6 +522,8 @@ set(protocol_inputs
   src/server/file_audio_worker.cpp
   src/server/speech_encode.cpp
   src/server/speech_encode_worker.cpp
+  src/server/speech_flac.cpp
+  src/server/speech_flac.h
   src/server/media_codec_runtime.h
   src/server/file_webp_protocol.h
   src/server/file_webp.cpp

@@ -1,0 +1,99 @@
+{
+  "records": [
+    {
+      "samples": 1,
+      "input": "085edad400785fca7e7e90b1fac4beb776fc2beee5aa24352d5f39b5d57efcad",
+      "output": "840024b5244c75285238e55930b9b57c3b55332e2adad218ebd9f4ebced18299",
+      "size": 55
+    },
+    {
+      "samples": 2,
+      "input": "f5e19f6c6bb54f19e47e8aae11bb829724e21dd48db79265a645ba4029f7e6c9",
+      "output": "bde705d5824642f5467d34bf4fb3ffaef1049ee858651cf435330806f0e6dfe1",
+      "size": 57
+    },
+    {
+      "samples": 15,
+      "input": "31e6b2bbd06040429624d74471d3b2ab0d48055c3358e53e9b0672306ec772ab",
+      "output": "e0a0041e868a0df9636e530a7dee222cd8ef1c62fb8b1b75db4c73b562338688",
+      "size": 83
+    },
+    {
+      "samples": 16,
+      "input": "b654c0b9d9b61b9a82a2070b9f0be1065d6fb955ac7e7dc89478d1d884d13da4",
+      "output": "f97de3bc73bf565803964ce4a5a248ab5323c6819b68e22f8886b7da26e48c73",
+      "size": 85
+    },
+    {
+      "samples": 255,
+      "input": "6fabedd662c0680211f29d4069d5f12b82b67814e4fd2489988ee9b8e1986161",
+      "output": "4c7e635770245740a1c66ce1f40f4ef3ace2b7969c7e4df1c4058cb196354ea9",
+      "size": 563
+    },
+    {
+      "samples": 256,
+      "input": "f3bbb74678f41fbaf5c5a6dd054268a2e26a0be722c82f8275b89d4b1f4aa0b8",
+      "output": "cc38a6b2b8a76293a0450fc66c458cca9bc82b57e7377b57d4904d550c33b7a2",
+      "size": 565
+    },
+    {
+      "samples": 1023,
+      "input": "bd77c793dde8b3e9d5ac8299981925f977bec6d0f8d9441aa153ec91ecc6772b",
+      "output": "4b5da880aeada666b14c01ad9ecc100e5c6bcc69ca4e40c1f2ec2c637e01e4fd",
+      "size": 2099
+    },
+    {
+      "samples": 1024,
+      "input": "aa255ae4b4ff9a9ab41a0304d87c72d24377ac33206e99862738ea28abd10f70",
+      "output": "ebe77e95078f594d6e4223809a02bd6653524a8c9677413acf6ebd0555d043f7",
+      "size": 2099
+    },
+    {
+      "samples": 1025,
+      "input": "75e95816e228c68aed7e2b7997ab5e5edac7d0c8e00ee9397f2e5fce328135f8",
+      "output": "039ded4d511c8d6b01813b69ef1c3595de2fc9ee8e949a837fed16d05efaa318",
+      "size": 2112
+    },
+    {
+      "samples": 2049,
+      "input": "4441d8674e09c448fb1ab8c2ee1e3ae94712fd5a42c38c68879d274486c66954",
+      "output": "f532fbe2ee41e468f28c4c3d1cda89219a8515536cdfdf58103d8c52c732454a",
+      "size": 2123
+    },
+    {
+      "samples": 4096,
+      "input": "29592ec1e2e0dcfb133249b5d8f2c5b8b44f58909884038c5be8d2ce4223ff8e",
+      "output": "217dbe889c5d3eb5334eef79383612f386d03e0fc1e0eacd78ae7031b6f138d5",
+      "size": 4309
+    },
+    {
+      "samples": 131073,
+      "input": "a891b7e95f56545bd187ec2035e81d3a279039f6a8e6b06c1148af57062d12f3",
+      "output": "2c74f5222ff7bc72385d169e345aa490d39a795f30e317193e34e09a544033ee",
+      "size": 143011
+    },
+    {
+      "samples": 2098177,
+      "input": "924534baaa5ae33803b6859bf6b2e0a2f3e9f45b2728965f10907f7dd038448e",
+      "output": "95ba889d701dc357e690be282c4f970c795a1a08e564fe027cd49e14da1915ff",
+      "size": 2277464
+    },
+    {
+      "samples": 24000,
+      "input": "39af07eb6431c9e3c0af48204ca4ce8ce07cc0f867f92368304319d94df235e1",
+      "output": "6823f5f9bb829e697bffe4832a2a8e92a411317caf994f805469d0a23a9f1b39",
+      "size": 30198
+    },
+    {
+      "samples": 72000,
+      "input": "7c476e3509a225e0ef9c10e80e082e67f56ce827ae1a1b72abefa42b34a4d439",
+      "output": "a00b56a50fbca16976028d9cf197c7f8573e2f5bd8a7715c70a718cf84a472f6",
+      "size": 90492
+    }
+  ],
+  "source": "797ec8146aa20875400d467d8ca539df7264972a84dd71f9432ced583b02979c",
+  "decoders": [
+    "FFmpeg",
+    "SoX"
+  ]
+}
