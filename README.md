@@ -401,6 +401,14 @@ Use the source build's [offline profile check](docs/SERVE_ACCESS.md#源码版恢
 to validate both model commands and private policy bindings in an approved
 v28 package. It prints a redacted summary and never starts the service.
 
+The source build can [initialize and publish a managed service](docs/SERVE_ACCESS.md#原生初始化与停机发布)
+in a separate workspace. Use `managed-init` to create stopped state,
+`managed-publish` to select an approved v28 package and `managed-rollback`
+to return to a retained generation. These C++ commands preserve client
+and recovery records. Retry interrupted writes with the same request ID
+and arguments. Installations with registered version cycles, including
+rev796 on the reference device, still require their original manager.
+
 For a published v28 installation, the source build now provides a C++
 [status and stop client](docs/SERVE_ACCESS.md#原生查询与停止登记服务).
 Run `q4t service managed-status` as the service owner. Supply `--state`,

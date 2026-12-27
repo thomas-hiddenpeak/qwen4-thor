@@ -246,6 +246,69 @@ v3、v4 还需匹配启动快照、可变标记、修订号与策略内容摘要
 文件被替换或摘要不符时，保留当前安装，用原管理器核查发行事务。
 不要手动改写账本或默认链接。见[设备核对记录](evidence/native-deployment-20261225/README.md)。
 
+### 原生初始化与停机发布
+
+源码版 C++ 命令可在独立目录建立一份进程模式 v28 安装，并在停机时选择已核准的
+默认代。由服务账户使用同一套源码构建的管理程序。无需运行包内脚本。
+启用外层监护后仍保持 `STOPPED`，首次运行需另行执行
+[托管启动](#源码版托管前台运行)。当前设备 rev796 使用版本周期和检查点，
+仍由配套管理器维护。请勿对该目录执行以下写操作。
+
+先准备两个独立、规范绝对路径的目录。状态目录必须为空、属当前账户且权限为
+0700，位于已核准包记录的仓库 `build/` 或 `.q4t-work/` 下。默认目录也应为空，
+位于同一仓库的构建或工作目录中，仅允许所有者写入。将服务 UUID、每项操作独立的
+请求 UUID、包清单和发行说明文件的核准 SHA-256 保存到交接记录。不能从待核验文件
+自身取得信任依据。以下示例中 `q4t` 指向独立构建的管理程序。
+
+先用核准包建立登记和客户、用量、容量及恢复账本。状态文件系统须支持
+`O_TMPFILE` 和原子改名。命令需要包所绑定的 GPU 租约，开发验证按仓库规则
+由独占驱动持锁并传入。
+
+```sh
+"$q4t" service managed-init --state "$managed_state_dir" \
+  --service-id "$registered_service_id" --request-id "$init_id" \
+  --package "$package_dir" --manifest-sha256 "$approved_manifest_sha256" \
+  --model-dir "$model_dir"
+```
+
+首次发布使用同一包、原清单摘要和发行修订号 0。后续升级把 `package_dir`、
+`approved_manifest_sha256` 和 `release_file` 换成拟选版本。`expected_manifest` 仍为
+当前版本的核准摘要，`publication_revision` 取自[默认程序核对](#核对实际登记的默认程序)
+返回的 `deployment.publication_revision`。停机查询中的核心和外层修订号各自独立。
+发行元数据及其指向的原验收决定必须与目标包、服务 UUID、状态路径和引擎完全一致。
+
+```sh
+"$q4t" service managed-publish --state "$managed_state_dir" \
+  --service-id "$registered_service_id" --request-id "$publish_id" \
+  --package "$package_dir" --manifest-sha256 "$approved_manifest_sha256" \
+  --model-dir "$model_dir" --root "$default_dir" \
+  --expected-manifest-sha256 "$expected_manifest" \
+  --expected-revision "$publication_revision" \
+  --release "$release_file" --release-sha256 "$approved_release_sha256"
+```
+
+成功回执包含 `revision`、`manifest_sha256` 和 `generation_sha256`。保存每代回执。
+回退时使用仍在发行历史中的目标代、原包及其核准清单摘要。更新当前版本的预期值，
+使用新的回退请求 UUID。回退只改变默认代，保留最新密钥撤销、限额、用量和恢复记录。
+同批 rev796 主备可双向迁移。保留的 rev794 可迁往这一批，反向会丢失能力，禁止迁移。
+
+```sh
+"$q4t" service managed-rollback --state "$managed_state_dir" \
+  --service-id "$registered_service_id" --request-id "$rollback_id" \
+  --package "$retained_package" --manifest-sha256 "$retained_manifest" \
+  --generation-sha256 "$retained_generation" --model-dir "$model_dir" \
+  --root "$default_dir" --expected-manifest-sha256 "$expected_manifest" \
+  --expected-revision "$publication_revision"
+```
+
+三项操作均不发起模型启动或停机。写入前需确认已停机且进程已收空。
+写入中断、超时或回执不明时，保留原目录，用同一程序和原请求的全部参数重试。
+`managed-replay` 用于运行账本，不代办发布。若提示身份冲突、标记缺失或版本周期
+联动要求，保留现场，按原登记记录核查。不得删除日志、重建预算或手调默认链接。
+每份安装最多保留 128 份发行意图、32 个代目录，回退按最近 16 次选择记录查找。
+达到容量上限需按对应版本的维护流程处理。使用限制和隔离实机结果见
+[原生停机发布回执](evidence/native-managed-publication-20261227/README.md)。
+
 ### 原生查询与停止登记服务
 
 已完成发布的 v28 安装可使用新编译的 `q4t` 查询和停止。使用服务所属账户，

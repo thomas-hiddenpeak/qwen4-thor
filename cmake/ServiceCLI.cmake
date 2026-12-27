@@ -83,6 +83,9 @@ else()
     "${q4t_service_root}/src/service/native_custody.cpp"
     "${q4t_service_root}/src/service/native_managed_control.cpp"
     "${q4t_service_root}/src/service/native_deployment.cpp"
+    "${q4t_service_root}/src/service/native_registration_files.cpp"
+    "${q4t_service_root}/src/service/native_registration.cpp"
+    "${q4t_service_root}/src/service/native_publication.cpp"
     "${q4t_service_root}/src/trace/sha256.cpp")
   # Use the engine's CPU planners for model profiles. Do not link the
   # CUDA model library or load any weights in management processes.

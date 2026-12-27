@@ -1,0 +1,112 @@
+// STOPPED-only operators. All paths are canonical, all identities come from
+// trusted operator inputs. No startup, version approval or device authority.
+#pragma once
+
+#include <map>
+#include <set>
+#include <string>
+
+#include "native_deployment.h"
+
+namespace q4t::service::native::registration {
+using profiles::Canonical;
+using profiles::Flag;
+using profiles::Member;
+using profiles::Sha;
+using w::Boolean;
+using w::Object;
+using w::String;
+using w::Unsigned;
+inline constexpr std::string_view kRev794 =
+    "8b3a4cc195577603d661a3f8b78a3c9469eaf7ec44b830d0d23c23562681431c";
+inline constexpr auto kInvalid = "invalid managed registration";
+inline constexpr auto kChanged = "managed registration identity changed";
+inline constexpr auto kConflict = "managed transaction conflict";
+inline constexpr auto kSync = "managed write uncertain, retry exact request";
+
+Json Execute(const std::string& action,
+             const std::map<std::string, std::string>& options, int lease);
+
+Json List(std::initializer_list<Json> values = {});
+void Set(Json& object, const char* key, Json value);
+bool Same(const Json& a, const Json& b);
+std::string Transaction(const std::string& request, std::string_view phase);
+Json Identity(int fd);
+bool Exists(int fd, const std::string& name);
+OwnedFd Child(int fd, const std::string& name, bool create);
+std::set<std::string> Names(int fd, size_t limit);
+Json ReadJson(int fd, const std::string& name);
+std::string File(const std::string& path, const std::string& hash,
+                 bool executable = false);
+Json Decode(const std::string& data);
+void Sync(int fd);
+// Only byte-identical prefixes may be completed. Never overwrite a different
+// immutable object. A replacement must name the exact old JSON object.
+void Persist(int dir, const std::string& name, const std::string& data,
+             const Json* old = nullptr, bool executable = false);
+void Link(int dir, const std::string& name, const std::string& target,
+          const std::string& previous = {});
+void CheckLink(int dir, const std::string& name, const std::string& target);
+
+struct Request {
+  std::string state, service, package, manifest, model, id;
+  std::string root, expected, release, release_hash, rollback;
+  uint64_t revision = 0;
+};
+struct Bundle {
+  Json bindings, manifest, engine, access, limits;
+  Bundle(const Request& request, const Json& desc);
+  void Compatible(const Bundle& next) const;
+  void Clients(const Json& keys, const Json& quotas) const;
+};
+
+class Authority {
+ public:
+  Authority(const Request& request, int lease, bool initial);
+  void Verify() const;
+  Json Binding() const;
+  int Root() const { return state_.Get(); }
+  const Request& req;
+
+ private:
+  OwnedFd state_;
+  std::map<std::string, OwnedFd> locks_;
+  int lease_;
+  std::string path_;
+};
+
+enum class Kind {
+  Access,
+  Limits,
+  Usage,
+  Outer,
+  Selection,
+  Deployment,
+  Publication
+};
+// Construct only with the service writer barriers held. Readers must never
+// accept an unfinished publication or reconcile a pending selection.
+class Journal {
+ public:
+  static void Seed(const Authority& owner, Kind kind, const Json& policy,
+                   bool create);
+  Journal(const Authority& owner, Kind kind);
+  ~Journal();
+  Json Current() const;
+  void Clean() const;
+  void CheckCommit(const Json& candidate, const std::string& id) const;
+  void Commit(const Json& candidate, const std::string& id);
+  bool Last(const std::string& id) const;
+  void Agree(const Journal& publication) const;
+
+ private:
+  class Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// Validate the journal at a prepare/finish boundary. Only the stopped
+// operator may examine a non-stable state.
+void ValidatePhase(const Json& value, const std::string& service,
+                   bool publication);
+Json Publish(const Authority& owner, const Bundle& target);
+}  // namespace q4t::service::native::registration

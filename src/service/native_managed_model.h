@@ -6,6 +6,9 @@
 #include "native_state.h"
 
 namespace q4t::service::native {
+namespace registration {
+struct Bundle;
+}
 namespace managed {
 class Inputs;
 struct ProbeImage {
@@ -56,6 +59,7 @@ struct ManagedProfiles {
 
  private:
   friend class managed::Inputs;
+  friend struct registration::Bundle;
   managed::ProbeImage probe_;
   ManagedProfiles() = default;
   Json Gateway(const std::string& package) const;

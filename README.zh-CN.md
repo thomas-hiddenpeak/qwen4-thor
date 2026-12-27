@@ -330,6 +330,12 @@ v3 和 v4 策略在计划停机时将结清的用量保存在私有状态目录�
 使用源码版[离线资格核验](docs/SERVE_ACCESS.md#源码版恢复资格核验)
 检查已核准 v28 包的两档模型命令与私有策略绑定。命令只返回脱敏摘要，不启动服务。
 
+源码版可在独立目录[初始化和发布托管服务](docs/SERVE_ACCESS.md#原生初始化与停机发布)。
+`managed-init` 创建停机状态，`managed-publish` 选择核准的 v28 包，
+`managed-rollback` 切回保留代。这些 C++ 命令保留客户与恢复记录。
+写入中断后用同一请求 UUID 和原参数重试。已登记版本周期的安装仍需原管理器，
+包括参考设备的 rev796。
+
 已发布的 v28 安装可使用源码版 C++ [查询和停机命令](docs/SERVE_ACCESS.md#原生查询与停止登记服务)。
 以服务所属账户运行 `q4t service managed-status`，从已核验的交接记录提供
 `--state`、`--service-id`、`--package` 和 `--manifest-sha256`。

@@ -33,6 +33,7 @@
 #include "native_state.h"
 #include "native_selection.h"
 #include "native_recovery.h"
+#include "native_registration.h"
 #include "native_outer.h"
 #include "native_resource_observer.h"
 
@@ -42,6 +43,12 @@ using namespace native;
 namespace fs = std::filesystem;
 
 constexpr char kHelp[] =
+    "q4t service managed-init|managed-publish|managed-rollback --state DIR "
+    "--service-id UUID --request-id UUID --package DIR --manifest-sha256 SHA "
+    "--model-dir DIR\n"
+    "  publish and rollback also require --root DIR --expected-revision N "
+    "--expected-manifest-sha256 SHA and either --release FILE --release-sha256 "
+    "SHA (publish) or --generation-sha256 SHA (rollback)\n"
     "q4t service managed-replay --state DIR --service-id UUID --package DIR "
     "--manifest-sha256 SHA (finish staged journal writes only)\n"
     "q4t service managed-reconcile --state DIR --service-id UUID --package DIR "
@@ -507,6 +514,12 @@ Json Dispatch(int argc, char** argv) {
     Check(i + 1 < argc && *argv[i + 1] &&
               options.emplace(argv[i], argv[i + 1]).second,
           "missing or duplicate argument");
+  if (op == "managed-init" || op == "managed-publish" ||
+      op == "managed-rollback") {
+    auto lease = Lease(ManagedProfiles::ProcessLease(
+        options.at("--package"), options.at("--manifest-sha256")));
+    return registration::Execute(op, options, lease.Get());
+  }
   const bool replay = op == "managed-replay";
   const bool offline = replay || op == "managed-reconcile";
   if (launch || offline) {
