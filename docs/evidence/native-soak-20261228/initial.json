@@ -1,0 +1,56 @@
+{
+  "denied_namespace_read": {
+    "log": "bd8b3a2b958398fceb568d0fe5686faca12a39bb89d1ad6f34028aa6a9fad1ef",
+    "lease": false,
+    "model_starts": 0
+  },
+  "admission_log_error": {
+    "lease": "88c489642060a5f573c4ca058ac7fd7e9b13daf0a929d889df8540c90fd9ae13",
+    "status": "COMMAND_FAILED",
+    "log": "94fb0a0e576ffbf89e69d617096991c81ad34492d7b6812f11d0db29e52d6f1b",
+    "private_desired": "STOPPED",
+    "model_starts": 0
+  },
+  "execution_limit": {
+    "lease": "e365e8be5b57c46d8fa17cd18d9982ee4afd1f9de189f7fffbc33e3025d3c568",
+    "status": "ENV_ABORT",
+    "model_starts": 1,
+    "ready": false,
+    "exec_events": "1e1ca2abf0e9992e832edcfeec9cd450f9a4124db3e6840d6bd335d1bd42e28b",
+    "cleanup": "21a40f54022154b9234849276a208b8367561bfafa0089ec09f45aca4481f778",
+    "business_requests": 0,
+    "private_desired": "STOPPED"
+  },
+  "per_query_trial": {
+    "source": "ca9416e81eb633efd23122ea9d19f6decaea1a6e",
+    "counts": {
+      "starts": 1,
+      "chats": 20,
+      "probes": 0,
+      "controls": 201
+    },
+    "status": "PASS_NATIVE_SHORT_SOAK",
+    "elapsed": 140.42679183371365,
+    "recorded": {
+      "plan.json": "dc3284da8fa313f8c7ff8b2eb94346afffb977f2917d0bc3e4caa12f63e29165",
+      "lease/exit.json": "15521e40b0e81e54cd5869ddc86f265edb3ab62158bcd149d4e718cb650582f5",
+      "run.json": "af3279c4ac24e007810cb6b6e959bb2ff5aff45faed725ac31a38cdb93d78047",
+      "seal.json": "9ce5bd29a1d3ad57e04bb4fd72f37df217e86e9fd805dc3995618069ac1f8e3a",
+      "verified.json": "660c2ce797053e3712c25d0f551a5a767e750fa1af8189cd344c464ffd8010fe",
+      "execution/status.jsonl": "7b38b1c30494c4ee85ffb44e6dd784c53d87028d061dac7cbb7f5174bcf8260f",
+      "execution/managed-stop.json": "efd55333759c30b7ff8bfc93c6c0ab6f189942a60efd4bd3699889e7341ae428",
+      "execution/managed-status.json": "efd55333759c30b7ff8bfc93c6c0ab6f189942a60efd4bd3699889e7341ae428",
+      "execution/executions.jsonl": "02ae3add42567d43a87a7dd555554bd58351b28e29b2c8352b9c87c5f37866a2",
+      "execution/result.json": "248e5eb7a8ba02ed54d2f54fd768f205c592ace9cb92573e7343756f8bac5a68",
+      "execution/cleanup.json": "8d33e7ecc6fca7bfe332ecf81b8616fbdfe5087e5eb155b8dc0dd95d34887582",
+      "execution/client-usage.json": "5072f4887d7a2788aeec200d874884f55d193160d195345e8173ebe97c3da759",
+      "execution/stopped-ledger.json": "3db0f0ae9b9a5303a6783a4f7171ab6bc5fc61e9c0918af37135f58ebc8de748",
+      "execution/outer-recovery.json": "587e59d8034bd847edc489eea6da55b9c0c0a71b557d0b7e1175779894f290f6",
+      "execution/generation-check-metrics.json": "bc0df6aa09854a84de478842105a522c5ae51d6f245ab16282feeafa2912bf94",
+      "capture/nvml-queries.jsonl": "c8ccaff95574c72f34a9c8829eb22757e5aade5170453dfab4e287e2019d4954",
+      "capture/events.jsonl": "10aae37b338c89e41507a09ee7fe5fa54c6b07d6cb5e49d8c1f0a4a2c7cc77c7"
+    },
+    "completed_l2": false,
+    "reason": "per-query NVML workers only"
+  }
+}

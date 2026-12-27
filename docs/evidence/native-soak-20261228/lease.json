@@ -1,0 +1,42 @@
+{
+  "status": "COMPLETED",
+  "compute_backend": "nvml",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "retention": {
+    "bytes_per_file": 4194304,
+    "generations": 2,
+    "complete_history_retained": false
+  },
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 2754196,
+      "request_id": "3099a22c148836bdbed2098f1d4c55f2",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0027083568274974823
+    },
+    "worker_pid": 2754196,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 140,
+    "completed_queries": 140
+  },
+  "finished": {
+    "utc": "2026-12-27T21:53:59.286714+00:00",
+    "monotonic": 6598521.803592071,
+    "pid": 2754194
+  }
+}

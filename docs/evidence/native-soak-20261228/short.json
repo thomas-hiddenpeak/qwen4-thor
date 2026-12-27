@@ -1,0 +1,102 @@
+{
+  "verification": {
+    "status": "PASS_NATIVE_SHORT_SOAK",
+    "profile": "short",
+    "cycles": 3,
+    "business_requests": 19,
+    "tool_executions": 3,
+    "starts": 1,
+    "guard": {
+      "passed": true,
+      "records": 144,
+      "observations": 140,
+      "seconds": 142.49174154549837,
+      "nvml": {
+        "guard_scans": 140,
+        "nvml_queries": 140,
+        "additional_queries": 0,
+        "model_context_queries": 126,
+        "model_context_queries_during_ready": 92
+      }
+    },
+    "native_cleanup_confirmed": true,
+    "day_scale_stability_proved": false,
+    "new_model_actions": 0,
+    "performance_acceptance": false,
+    "physical_ram_hard_boundary_proved": false
+  },
+  "run": {
+    "status": "PASS",
+    "failure": null,
+    "capture_error": null,
+    "seconds": 142.92558998335153,
+    "exit_code": 0,
+    "profile": "short",
+    "default_changed": false
+  },
+  "counts": {
+    "starts": 1,
+    "chats": 20,
+    "probes": 0,
+    "controls": 155
+  },
+  "soak": {
+    "profile": "short",
+    "cycles": 3,
+    "business_requests": 19,
+    "actual_tool_executions": 3,
+    "seconds": 95.0496842674911,
+    "day_scale_stability_proved": false,
+    "envelope": null
+  },
+  "metrics": [
+    {
+      "q4t_requests_total": 8,
+      "q4t_requests_success_total": 8,
+      "q4t_structured_workers_started_total": 4,
+      "q4t_structured_workers_reaped_total": 4,
+      "q4t_seq_slots_total": 1,
+      "q4t_seq_slots_free": 1
+    },
+    {
+      "q4t_requests_total": 13,
+      "q4t_requests_success_total": 13,
+      "q4t_structured_workers_started_total": 7,
+      "q4t_structured_workers_reaped_total": 7,
+      "q4t_seq_slots_total": 1,
+      "q4t_seq_slots_free": 1
+    },
+    {
+      "q4t_requests_total": 20,
+      "q4t_requests_success_total": 20,
+      "q4t_structured_workers_started_total": 10,
+      "q4t_structured_workers_reaped_total": 10,
+      "q4t_seq_slots_total": 1,
+      "q4t_seq_slots_free": 1
+    }
+  ],
+  "audio": [
+    {
+      "cycle": 1,
+      "wav_bytes": 107564,
+      "wav_sha256": "225a9b993ee39107aac383190b6a7bf0ae9107798b47ace6338b5665a3c15c5c",
+      "asr_status": 200,
+      "transcription_sha256": "4f168718b76c5900123ec424d40df52fcbd1bb0c3634c5e1d5e4b9f06a226a0a"
+    },
+    {
+      "cycle": 3,
+      "wav_bytes": 253484,
+      "wav_sha256": "4012b6c1d089d25c11e4c228afb1e873922ba6702a5c7417cfc369f6207b2d42",
+      "asr_status": 200,
+      "transcription_sha256": "f9a808dd1d1fcc084ffe9f1ce905ce979d50a9b0e68e3c37ca7c067dd3e2c6a1"
+    }
+  ],
+  "source": "ef20e0fdbf5df5be173e8bff89319cf86922ae7c",
+  "waveform_reference": "ef22da8b7fab6eac52b4dbd3d04ddbbc45f7f524b23e46609835e91b0d716f45",
+  "usage": "sealed",
+  "cleanup": {
+    "ports_released": true,
+    "processes_gone": true,
+    "returncode": 0
+  }
+}

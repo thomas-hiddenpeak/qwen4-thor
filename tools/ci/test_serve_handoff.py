@@ -333,6 +333,50 @@ class ServeHandoffTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Q03'):
             handoff.check_identity(self.ledger, self.record)
 
+    def test_separate_day_receipt_freezes_the_issued_pair_and_its_owner(self):
+        ref = 'evidence/after-registration/day.json'
+        self.record['approval_sha256'] = '9' * 64
+        plan = 'd' * 64
+        native = dict(revision=24, owner='user', hours_executed=0, supplement=ref,
+                      plan_sha256=plan, package=dict(manifest_sha256=self.primary),
+                      source='c' * 40)
+        self.rows.append(dict(id='Q03', current_native_day_handoff=native,
+            current_day_handoff=dict(owner='user', revision=24, receipt=self.ref,
+                                      hours_run=0, plan_sha256=plan)))
+        day = dict(format='q4t-managed-soak-v1', publication=self.record['publication'],
+                   registration=self.ref, approval=self.record['approval_sha256'],
+                   day_owned_by='user', checked=True, hours_executed=0, model_starts=0,
+                   audio_pairs=25, styles=['fast', 'slow'], business_requests=7250,
+                   first_hour_business=304, source=native['source'], package=native['package'],
+                   plan_sha256=plan)
+        operator = self.queue['current_soak_operator'] = dict(
+            publication_revision=24, receipt=self.ref, owned_by='user', hours_run=0,
+            plan_sha256=plan, supplement=ref)
+        def attached(data):
+            raw = json.dumps(data)
+            operator['supplement_sha256'] = hashlib.sha256(raw.encode()).hexdigest()
+            return handoff.operator_record(self.ledger, self.record, {'docs/'+ref: raw}.__getitem__)
+        handoff.check_identity(self.ledger, attached(day))
+        self.assertNotIn('day', self.record)
+        for hours in (24, False, 0.0):
+            with (self.subTest(hours=hours),
+                  patch.dict(operator, hours_run=hours),
+                  patch.dict(self.rows[-1]['current_day_handoff'], hours_run=hours),
+                  patch.dict(native, hours_executed=hours),
+                  self.assertRaisesRegex(ValueError, 'Q03')):
+                handoff.check_identity(self.ledger, attached(day))
+        for key, value in [('approval', 'e'*64), ('checked', False), ('plan_sha256', 'a'*64),
+                           ('registration', 'other'), ('styles', ['slow']), ('audio_pairs', 2),
+                           ('hours_executed', 24), ('hours_executed', False),
+                           ('hours_executed', 0.0), ('day_owned_by', 'agent')]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                attached(dict(day, **{key: value}))
+        with self.assertRaises(ValueError):
+            handoff.operator_record(self.ledger, self.record, lambda _: '{}')
+        for name in ('/tmp/plan.json', '.q4t-work/../plan.json', 'build/plan.json'):
+            with self.assertRaises(ValueError):
+                handoff.private_day(dict(day, plan=name), self.root)
+
     def test_delivery_channel_rule_preserves_old_snapshots(self):
         self.queue.update(source_condition_version=1,
                           registration_case=dict(issue=11, level=2, installed=False,

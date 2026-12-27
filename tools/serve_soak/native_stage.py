@@ -324,7 +324,7 @@ def run_guard(plan, path):
         return guarded_run(plan, path)
 
 
-def guarded_run(plan, path):
+def guarded_run(plan, path, *, actor=None, gate=None):
     from tools.serve_soak import evidence
     out = Path(plan['output'])
     CONTRACT.require(not (out/'execution').exists() and not (out/'lease').exists(),
@@ -333,8 +333,12 @@ def guarded_run(plan, path):
     command = [sys.executable, '-B', str(ROOT/'tools/evalscope/gpu_exclusive.py'),
         '--output', str(out/'lease'), '--compute-backend', 'nvml',
         '--log-max-bytes', str(evidence.ROTATION_BYTES),
-        '--inherit-lease', '--', sys.executable, '-I', '-B',
-        str(Path(__file__).resolve()), 'actor', '--plan', str(path)]
+        '--inherit-lease', '--', sys.executable, '-I', '-B']
+    command.extend(actor or [str(Path(__file__).resolve()), 'actor', '--plan', str(path)])
+    CONTRACT.require(('managed' in plan) == (actor is not None and gate is not None),
+                     'managed execution requires a separate permission gate')
+    if gate is not None:
+        command.insert(command.index('--inherit-lease'), '--nvml-session')
     child = None
     capture = evidence.Capture(out/'lease', out/'capture', lambda: None)
     failure = None
@@ -352,8 +356,14 @@ def guarded_run(plan, path):
                 capture.check()
                 CONTRACT.require(time.monotonic()-started <=
                     plan['wall_seconds'], 'native soak wall-clock deadline')
-                time.sleep(.5)
+                if gate is None:
+                    time.sleep(.5)
+                else:
+                    gate.poll(.5)
             CONTRACT.require(child.returncode == 0, 'strict guard did not complete')
+            if gate is not None:
+                CONTRACT.require(gate.allowed == 1, 'missing permitted model launch')
+                gate.close()
     except BaseException as error:
         failure = repr(error)
         raise

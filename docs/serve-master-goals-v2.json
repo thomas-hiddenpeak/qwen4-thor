@@ -24142,7 +24142,10 @@
         "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
         "evidence/serve-protocol-export-20261216/README.md",
         "evidence/serve-combined-delivery-20261217/issued.json",
-        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json",
+        "evidence/native-soak-20261228/short.json",
+        "evidence/native-soak-20261228/host.json",
+        "evidence/native-soak-20261228/day.json"
       ],
       "release": null,
       "surface_prose_audit": {
@@ -24165,7 +24168,7 @@
       },
       "remaining_required": [
         "Finish every remaining task before final closure",
-        "Bind and verify a native v29 day-run driver and stop checks for the registered primary. The user schedules and executes the 24-hour run after the short trial and disk preflight.",
+        "Run and replay the 24-hour v29 workload on the user schedule. Recheck disk, active approvals and stopped registration before starting.",
         "Final long-run handoff must cover newly implemented audio/backend combinations; actual long runs remain user-owned"
       ],
       "chat_style_parity_20261116": {
@@ -25033,26 +25036,36 @@
         "revision": 798,
         "receipt": "evidence/native-device-20261228/issued.json",
         "owner": "user",
-        "checked": false,
-        "prepared": false,
-        "state": "awaiting_verified_plan",
-        "remaining": "Bind the v29 managed controller to the existing 24-hour business, audio, time, capture and stop checks. Keep both qualified speech styles and the first-hour checkpoint.",
-        "hours_run": 0
+        "checked": true,
+        "prepared": true,
+        "state": "prepared_checked",
+        "remaining": "The user chooses and runs the uninterrupted 24-hour window with the original hour checkpoint.",
+        "hours_run": 0,
+        "supplement": "evidence/native-soak-20261228/day.json",
+        "plan_sha256": "e9348f60b27605b5cf0f04b07496c0d1a9c5fd39b2b57535a0a45dd7e84a0301",
+        "source": "ef20e0fdbf5df5be173e8bff89319cf86922ae7c"
       },
       "current_native_day_handoff": {
         "revision": 798,
         "receipt": "evidence/native-device-20261228/issued.json",
         "owner": "user",
-        "checked": false,
-        "prepared": false,
-        "state": "awaiting_verified_plan",
-        "remaining": "Bind the v29 managed controller to the existing 24-hour business, audio, time, capture and stop checks. Keep both qualified speech styles and the first-hour checkpoint.",
-        "hours_executed": 0
+        "checked": true,
+        "prepared": true,
+        "state": "prepared_checked",
+        "remaining": "The user chooses and runs the uninterrupted 24-hour window with the original hour checkpoint.",
+        "hours_executed": 0,
+        "supplement": "evidence/native-soak-20261228/day.json",
+        "plan_sha256": "e9348f60b27605b5cf0f04b07496c0d1a9c5fd39b2b57535a0a45dd7e84a0301",
+        "source": "ef20e0fdbf5df5be173e8bff89319cf86922ae7c",
+        "package": {
+          "manifest_sha256": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f"
+        },
+        "operator_sha256": "210391a4c1e1b42d8709c4111d6c92165f98fafe9edce6a7bdf518f309da1128"
       }
     }
   ],
-  "next_task": "Prepare and verify the v29 day-run handoff for the registered rev798 pair before the user schedules the actual 24-hour run. Keep the prior release and its plans separate.",
-  "next": "本机已按 #1655 完成 C/C++ 主备停机登记。后续按交付队列安排 v29 长稳驱动适配及短验。R07 继续暂缓。R08、R09、真实供应商、12 项媒体与来源接口、语音试听及其他应用和 SDK 组合继续保留。真实 24 小时长稳由用户执行，35B-A3B 单独排期。",
+  "next_task": "Keep the verified rev798 operator plan for the user. Independent client recovery work can continue without a new device release.",
+  "next": "rev798 原生双包已停机登记，#1665 的 v29 长稳驱动通过 L2 短验。长稳实跑为 0 小时，由用户另排。客户端输入和恢复组合可独立推进。R07 继续暂缓。R08、R09、真实供应商、12 项媒体与来源接口、语音试听及其他应用和 SDK 组合继续保留。35B-A3B 单独排期。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -32894,8 +32907,12 @@
     "current_soak_operator": {
       "publication_revision": 798,
       "receipt": "evidence/native-device-20261228/issued.json",
-      "state": "awaiting_verified_plan",
-      "owned_by": "user"
+      "state": "prepared_checked",
+      "owned_by": "user",
+      "hours_run": 0,
+      "supplement": "evidence/native-soak-20261228/day.json",
+      "supplement_sha256": "f2549a390f8d23a21c3760b7ccf2377c5d7db5f75e41c29eecf5618bb72544e2",
+      "plan_sha256": "e9348f60b27605b5cf0f04b07496c0d1a9c5fd39b2b57535a0a45dd7e84a0301"
     },
     "resolved_program_python_deployment_blocker": {
       "publication": 770,
@@ -33123,7 +33140,7 @@
             "user-selected continuous device window",
             "source-verified day handoff for the registered primary in execution_queue.current_soak_operator"
           ],
-          "estimate": "Allow one engineering day for the v29 driver and short trial, then 24 hours of user-run execution.",
+          "estimate": "The rev798 plan and short run are verified. Recheck current conditions before a user-run 24-hour window.",
           "blocks": "A claim of 24-hour stability, including the preserved one-hour checkpoint."
         }
       ],

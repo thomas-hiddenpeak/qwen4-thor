@@ -235,7 +235,7 @@ def session_worker(fd):
                         initialized = True
                     count, pids, memory = compute_processes(nvml, call)
                     reply(event='result', status='OK', device_count=count,
-                          pids=pids, process_memory=memory)
+                          pids=pids, process_memory=memory, monotonic=time.monotonic())
                 except Exception as error:
                     reply(event='result', status='ERROR', error=dict(
                         type=type(error).__name__, message=str(error),
@@ -366,7 +366,12 @@ class LeaseSession:
                 if msg.get('status') != 'OK':
                     raise ValueError('invalid NVML session result')
                 if operation == 'query':
-                    row.update(fresh_sample(msg, calls, self.completed == 0))
+                    observed = msg['monotonic']
+                    if (type(observed) not in (int, float) or
+                            not start <= observed <= time.monotonic()):
+                        raise ValueError('NVML observation outside its query')
+                    row.update(fresh_sample(msg, calls, self.completed == 0),
+                               monotonic=observed)
                 elif calls != (['shutdown'] if self.completed else []):
                     raise ValueError('incomplete NVML shutdown')
                 row['status'] = 'OK'

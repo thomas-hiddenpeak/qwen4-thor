@@ -80,11 +80,33 @@ def worker_replies(rows):
         yield now, final['pids']
 
 
+def lease_replies(lease, rows):
+    from tools.evalscope.nvml_process_query import verify_lease_samples
+    # Replay the original worker identity, calls and teardown over the
+    # reconstructed stream, including rotations. One poll per second and
+    # at most one extra sample per poll, within the day wall-clock limit.
+    from tools.serve_soak.native_contract import PROFILES
+    samples = []
+    for row in rows:
+        require(len(samples) < 2*(PROFILES['day']['wall_seconds']+1),
+                'excessive lease-scoped observations')
+        samples.append(row)
+    verify_lease_samples(lease, samples)
+    previous = -math.inf
+    for row in samples:
+        now = timestamp(row)
+        require(now > previous, 'NVML session clock regressed')
+        previous = now
+        yield now, row['pids']
+
+
 def verify(output, lease, initial, *, ready_times=None):
     require(lease['compute_backend'] == 'nvml' and lease['status'] == 'COMPLETED'
             and lease['child_returncode'] == 0 and lease['lease_inherited_by_child'],
             'expected a completed inherited NVML lease')
-    replies = worker_replies(records(output/'capture/nvml-queries.jsonl'))
+    stream = records(output/'capture/nvml-queries.jsonl')
+    replies = (lease_replies(lease, stream) if 'nvml_worker_lifetime' in lease
+               else worker_replies(stream))
     windows = ready_windows(records(output/'execution/status.jsonl'), initial, ready_times)
     reply = next(replies, None)
     window = next(windows, None)

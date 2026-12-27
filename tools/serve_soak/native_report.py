@@ -68,9 +68,13 @@ def require_records(plan, sealed):
         'capture/capture.json', 'capture/events.jsonl',
         'capture/nvml-queries.jsonl', 'execution/status.jsonl', 'execution/result.json',
         'execution/counts.json', 'execution/stopped-ledger.json',
-        'execution/launcher-result.json', 'execution/initial-ready.json',
-        'execution/outer-stop.json',
-        'execution/soak.json', 'execution/progress.json', 'execution/self-check-1.json'}
+        'execution/initial-ready.json', 'execution/soak.json', 'execution/progress.json'}
+    if 'managed' in plan:
+        from tools.serve_soak import managed_report
+        required.update('execution/'+name for name in managed_report.RECORDS)
+    else:
+        required.update(('execution/launcher-result.json', 'execution/outer-stop.json',
+                         'execution/self-check-1.json'))
     for number in range(1, plan['cycles']+1):
         prefix = 'execution/cycle-'+str(number).zfill(4)
         for label in contract.LABELS:
@@ -208,8 +212,14 @@ def check(output):
                 contract.require(sha(ROOT/name) == plan['sources'][name], 'sampled speech evidence changed')
         package = Path(plan['package']['package'])
         manifest = package/'manifest.json'
+        if 'managed' in plan:
+            from tools.serve_soak import managed_plan
+            managed_plan.check(output/'plan.json', sealed['files']['plan.json'])
+            reference = managed_plan.audio_binding(package, read(manifest))
+        else:
+            reference = native_audio.binding(package, read(manifest), version=plan['version'])
         contract.require(sha(manifest) == plan['package']['manifest_sha256'] and
-                         native_audio.binding(package, read(manifest), version=plan['version']) == plan['audio_roundtrip'],
+                         reference == plan['audio_roundtrip'],
                          'audio reference differs from the issued package')
 
     contract.require(Path(plan['output']) == output, 'evidence plan path changed')
@@ -290,9 +300,15 @@ def replay(output, plan, config, *, supplemental=False):
     guard = evidence.guard_archive(events, lease)
     lease_start = native_observations.timestamp(next(native_observations.records(events)))
     initial = read(output/'execution/initial-ready.json')
-    verify_shutdown(plan, initial, read(output/'execution/outer-stop.json'),
-                    read(output/'execution/launcher-result.json'),
-                    read(output/'execution/stopped-ledger.json'))
+    if 'managed' in plan:
+        from tools.serve_soak import managed_report
+        contract.require(lease.get('nvml_worker_lifetime') == 'lease' ==
+                         plan['managed']['nvml_worker_lifetime'], 'managed NVML lifetime differs')
+        managed_report.verify(output/'execution', plan, initial, lease_start)
+    else:
+        verify_shutdown(plan, initial, read(output/'execution/outer-stop.json'),
+                        read(output/'execution/launcher-result.json'),
+                        read(output/'execution/stopped-ledger.json'))
     contract.require(contract.same_record(result['models'], {'1': dict(
         pid=initial['model_pid'], start_ticks=initial['model_start_ticks'])}),
         'lifecycle model identity differs')

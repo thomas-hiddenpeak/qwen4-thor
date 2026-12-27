@@ -38,6 +38,30 @@ class ObservationTest(unittest.TestCase):
             (self.output/path).write_text(''.join(json.dumps(r)+'\n' for r in rows))
         return observations.verify(self.output, self.lease, self.initial)
 
+    def test_continuous_session_requires_worker_time_and_teardown(self):
+        common = dict(worker_lifetime='lease', worker_pid=123, status='OK')
+        calls = ['device_count', 'handle[0]', 'compute_v3[0]']
+        self.queries = [dict(common, operation='query', request_id=str(i)*32,
+            monotonic=when, device_count=1, pids=pids, process_memory=[
+                dict(device=0, pid=p, used_bytes=None) for p in pids],
+            api_calls=([] if i else ['import_pynvml', 'init']) + calls)
+            for i, (when, pids) in enumerate(((1.5, []), (3.5, [35])))]
+        session = dict(worker_pid=123, status='OK', worker_reaped=True, worker_returncode=0,
+            queries=2, completed_queries=2, shutdown=dict(common, operation='shutdown',
+                request_id='f'*32, api_calls=['shutdown']))
+        self.lease.update(nvml_worker_lifetime='lease', nvml_session=session)
+        self.assertEqual(self.check()['model_context_queries_during_ready'], 1)
+        last = self.queries[1]
+        for change in (dict(monotonic=1), dict(monotonic=4.9), dict(worker_pid=1),
+                       dict(request_id='0'*32), dict(api_calls=[])):
+            self.queries[1] = last | change
+            with self.subTest(change=change), self.assertRaises((ValueError, evidence.EvidenceAbort)):
+                self.check()
+        self.queries[1] = last
+        session['worker_reaped'] = False
+        with self.assertRaises(ValueError):
+            self.check()
+
     def test_active_workload_cannot_recover_silently_between_observations(self):
         initial = dict(self.initial, business_ready=True, model_generation=1)
         rows = [dict(initial, monotonic=t) for t in (3, 4, 5)]
