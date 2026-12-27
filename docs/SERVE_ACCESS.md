@@ -438,7 +438,9 @@ cmake --build "$build_dir" --target q4t_strict_engine_links
 最后一条命令覆盖引擎和全部通话程序的直接链接，同时拒绝通话程序导入动态加载器。
 [当前检查](evidence/native-sip-audio-20261227/README.md)拒绝信令的 OpenSSL、
 WebRTC 的 GStreamer 和 SIP 媒体加载系统 Opus 所需的加载器。
-仍需清除静态和动态依赖、补齐两侧业务与恢复资格并完成综合发行。保留原登记。
+这是面向零外部依赖目标的严格检查。保留检查结果。[首个正式版](ARCHITECTURE.md#生产依赖边界)
+允许经核验的第三方 C/C++ 库，仍须核查实际插件、静态代码、动态加载和外部程序，
+补齐主备两侧业务与恢复资格并完成综合发行。保留原登记。
 
 #### 托管程序组装
 
