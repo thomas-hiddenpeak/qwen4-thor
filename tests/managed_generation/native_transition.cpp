@@ -112,6 +112,32 @@ int Test(int argc, char** argv) {
     assert(Same(target, expected));
     return target;
   };
+  Request publish{};
+  assert(!CheckPublication(publish, all[2], all[2]));
+  publish.revision = 2;
+  for (size_t i : {2, 3}) {
+    for (const auto& rollback : {std::string(), std::string(64, 'e')}) {
+      publish.rollback = rollback;
+      // Publish, retained rollback and their identical replays all enter
+      // this check before applying the saved intent or its target.
+      Refused([&] { CheckPublication(publish, all[i], all[5 - i]); });
+    }
+  }
+  publish.rollback.clear();
+  Refused([&] { CheckPublication(publish, all[2], all[2]); });
+  if (approved) {
+    publish.release_hash = argv[11];
+    assert(CheckPublication(publish, all[2], all[2]));
+    publish.cycle = "c076cdad-ea7b-46b3-b8fa-bcfb0da4d7dd";
+    Refused([&] { CheckPublication(publish, all[2], all[3]); });
+    publish.release_hash = argv[13];
+    assert(CheckPublication(publish, all[2], all[3]));
+    publish.rollback = std::string(64, 'e');
+    assert(CheckPublication(publish, all[2], all[3]));
+    assert(CheckPublication(publish, all[0], all[3]));
+    assert(!CheckPublication(publish, all[3], all[0]));
+  }
+  std::cout << "publication refusals " << (approved ? 6 : 5) << std::endl;
   int checked = 0, refused = 0, failures = 0;
   for (auto& item : all) {
     item.Clients(clients, quotas);

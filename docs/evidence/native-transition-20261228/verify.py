@@ -16,6 +16,8 @@ assert data['manifests'] == [
     'a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2',
     '2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a',
     *(inputs['receipt'][role]['manifest_sha256'] for role in ('primary', 'fallback'))]
+assert data['control_kit'] == 'PASS 129 7 26'
+assert set(data['control_build']) == set(data['prior_control_build'])
 expected = {'q4t', 'q4t-guardian', 'q4t-ingress', 'q4t-cuda-probe',
             'q4t-device-control', 'q4t-resource-control', 'q4t-resource-enter'}
 assert set(data['control_build']) == expected
@@ -30,6 +32,7 @@ assert data['contracts'] == [
     'PASS counts {"comparisons": 32, "fixtures": 15, "rejections": 132, "starts": 2}']
 events = []
 for approved in (False, True):
+    events.append('publication refusals ' + ('6' if approved else '5'))
     for i in range(4):
         for j in range(4):
             if i == j:

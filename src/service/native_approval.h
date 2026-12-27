@@ -15,6 +15,10 @@ struct ApprovedPair {
 // the external record must agree. An older root is a STOPPED-only bridge.
 ApprovedPair ReadApproval(const std::string& manifest,
                           std::string_view previous = {});
+// Called before staging and before any replay. True requires a second
+// check against the actual staged or retained snapshot.
+bool CheckPublication(const Request& req, const Bundle& source,
+                      const Bundle& target);
 void CheckApprovedRoot(const Json& snapshot, const std::string& manifest);
 void CheckUpgrade(const Request& req, const std::string& previous);
 void CheckBridgePolicies(const Bundle& a, const Bundle& b);

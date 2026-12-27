@@ -128,6 +128,19 @@ ApprovedPair ReadApproval(const std::string& manifest,
           Sha(hashes, back ? "primary" : "fallback")};
 }
 
+bool CheckPublication(const Request& req, const Bundle& source,
+                      const Bundle& target) {
+  const bool transfer = !req.cycle.empty();
+  if (package::Native(source.manifest) || package::Native(target.manifest))
+    Check(transfer || source.digest == target.digest,
+          "versioned stopped transfer required");
+  source.Compatible(target, transfer);
+  if (!package::Native(target.manifest) || !req.revision) return false;
+  if (req.rollback.empty())
+    Check(ReadApproval(target.digest).release == req.release_hash, kUnapproved);
+  return true;
+}
+
 void CheckApprovedRoot(const Json& snapshot, const std::string& manifest) {
   Check(Sha(snapshot, "manifest_sha256") == manifest &&
             Sha(snapshot, "service_release_sha256") ==
