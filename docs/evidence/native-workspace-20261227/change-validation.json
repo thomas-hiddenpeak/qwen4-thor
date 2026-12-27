@@ -1,0 +1,38 @@
+{
+  "level": 2,
+  "inputs": {
+    "cmake/ChatProtocolIdentity.cmake": "5b55819a6764cab1a463504cb99343464c18776c6702a5098a79d7f161a8a74b",
+    "cmake/workspace_python.h.in": "deleted",
+    "src/server/native_python.cpp": "89493e52e445206ba29672f8103e91e29aa1d5955fa5489361e29dd7407a3c4a",
+    "src/server/program_vm.cpp": "89b2ffd11bfba6127e89ab3afe71072c492838c57b8d3d67161aea3045905fbe",
+    "src/server/python_guest.h": "ca648a99e6968f13ddcae70b0a66f7d326b01b6cb03bed3d5dfcc36cace5b04a",
+    "src/server/workspace_python.py": "deleted",
+    "tests/managed_generation/workspace_contract.py": "4d75427d22a0eda834d5b3b9626879f143a57649460648fbf14b2d0303c0c042",
+    "tests/server_program_worker_test.cpp": "81ee48b44cd9596954ca52a9eb259c454f6c9173d86ca4e50d8e3914a60f5696",
+    "tools/serve_audit/check_inventory.py": "4081a5944938f8a9e77f1f2937e855d5570018193938143fa679eba7b6be5392",
+    "tools/serve_audit/inventory.json": "3e9bce003e90d89e3a39c8ba1e84d0a72794dd19ad3835376bf014430771f36a",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "src/server/program_worker.cpp": "adf9a2aaffcd4608192c978363c0982c8bb717ada181959eadc8a955bba3942e",
+    "src/server/native_python.h": "ca242b04a6270b905db65dfb1f541b3ea98d283c92dfee9049e7a055c7ebe5b1",
+    "src/server/container_execution.cpp": "5abcef793a75a35e555eb687404ef3cd8928fcde1e2e5f9ee26bf403ac59df96",
+    "src/server/object_protocol.h": "eb18edf29ae1250fd3e40c19820a5acd87ca2814797bc951e552e59016522e16",
+    "include/q4t/io/base64.h": "d916127827b8d27eed24312265559673bb8aebd71627b3376bb97c5f0b74813c",
+    "cmake/NativeProgrammatic.cmake": "206fc171d327ea521bf8df981f60cbc4d903fffda7c922b94e94cb549e01fb04",
+    "third_party/quickjs/SOURCE.json": "4700fba616d4fbd4a9275a3b7ca7fefadc7370f7040a799c1cd52c9b3a95ad32",
+    "docs/evidence/native-sip-audio-20261227/host.json": "d7c42dfd65ad5eb69e5bf896b09fd14971153dc93c801863742584b610a91cb3"
+  },
+  "artifacts": {
+    "docs/evidence/native-workspace-20261227/README.md": "b6b4ef494b61ac58851ff2821a913db6f3f235122fdd1dcf446fcaf6b4f8f37c",
+    "docs/evidence/native-workspace-20261227/business.json": "c95e085989010468747739630a217a9c0a6b24944d8a8b3db4797b821dd4b3cb",
+    "docs/evidence/native-workspace-20261227/device.py": "4495ae871e3ea3b3d988fe491cdc7a42a70c31f99c6c2a46627ad1d31ebdcfe8",
+    "docs/evidence/native-workspace-20261227/first-business.json": "39973d8975ee6bdab338ae1bd6cf90482ffc40dbea8932f9881989e65ac6de25",
+    "docs/evidence/native-workspace-20261227/host-tests.txt": "ede483db2c52ffa2ad4d0d5c4006b1fc50ce537a832080e67afa4971552d9d53",
+    "docs/evidence/native-workspace-20261227/host.json": "033d66010c3ae7e182b49e92032f24ac4b5a21682b9c785a0d81919cb42733c1",
+    "docs/evidence/native-workspace-20261227/verify.py": "11da3c69c27adae02296a95e064243ceb0c74b1840612f9d942c3a7ef7e604c7"
+  },
+  "verify": "docs/evidence/native-workspace-20261227/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/native-workspace-20261227/business.json"
+  }
+}

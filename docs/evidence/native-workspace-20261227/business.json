@@ -1,0 +1,86 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 52,
+    "completed_queries": 52
+  },
+  "result": {
+    "engine": "3841a2ac51b2b50d20a948e7557f705db0ed706a46e28f4210d07de8a93bd3c7",
+    "starts": 1,
+    "workflow": {
+      "exact_nonce": true,
+      "frames": 35,
+      "resume_frames": 43,
+      "requests": [
+        {
+          "name": "file",
+          "status": 200,
+          "sha256": "a2efb64afa6a76e492f12b08283ae4df59d60237b2a5736326863dc33bcf0fa9"
+        },
+        {
+          "name": "initial",
+          "status": 200,
+          "sha256": "293fc0d6bb8f2106e0d0ace002a3de4f33d5427ab7ace8987e41920dff626613"
+        },
+        {
+          "name": "stored",
+          "status": 200,
+          "sha256": "5f97967c51d14b267b7c8ea1b23f5e2538025d68d4ac0fcc1de4adcfe9a41f85"
+        },
+        {
+          "name": "replay",
+          "status": 200,
+          "sha256": "4114e14969f1da9fdd39a9e0781562c1085110a538998192039c13b51efb8e96"
+        },
+        {
+          "name": "foreign",
+          "status": 404,
+          "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+        },
+        {
+          "name": "resume",
+          "status": 200,
+          "sha256": "4eed59c3921019db82a9b4e2e51e58fb4ff469f537345b660d40747be79d52e2"
+        },
+        {
+          "name": "container",
+          "status": 200,
+          "sha256": "e41c35e928368dd2f015b096720a841aa28b0e2c2c6c032cd055903cba26130f"
+        },
+        {
+          "name": "files",
+          "status": 200,
+          "sha256": "fa9fb4a0e48b51bff1ca483950ff58cb711e6a92a2add84a5fecfa7f7670d707"
+        },
+        {
+          "name": "count",
+          "status": 200,
+          "sha256": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015"
+        }
+      ],
+      "generated_responses": 2,
+      "committed_counter": "X",
+      "stored_tools_private": true,
+      "foreign_status": 404
+    },
+    "chat": {
+      "http": 200,
+      "answer": "42",
+      "finish": "stop",
+      "ready": true
+    },
+    "postflight": {
+      "installed_unchanged": true,
+      "ports_free": true,
+      "returncode": 0
+    }
+  }
+}
