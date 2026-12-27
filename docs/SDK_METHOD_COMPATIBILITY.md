@@ -45,6 +45,7 @@
 逐件相同。两处都支持 `--build`、`--check` 和 `--check-files`，选项见[应用目录](#核对应用目录)。
 [完整摘要](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/clients.json)按包区分。工具续答包不含 Chat 辅助模块。
 变更版本先核对原操作的完整归档摘要，不能拼装或用较旧的包恢复另一版任务。
+需要通用项目查询、工具日志、Files 或旧函数转换时取[工具仓源码客户端](#工具仓源码客户端)。
 
 [单轮包](evidence/serve-response-cache-20261228/README.md)、[续答包](evidence/serve-response-cache-followup-20261228/README.md)和[项目标题包](evidence/serve-response-cache-title-20261228/README.md)
 都包含缓存字段、用户标识与风格核对。请从同一交付中取得完整文件。这三套包的 Python 读取器也已包含
@@ -238,7 +239,7 @@ Python 2.8.1、2.33.0、3.42.1、3.55.1 的异步入口及原生同步入口与 
 
 rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输文件和类型声明均来自
 `9d895dd79`。使用本页新版能力时，应用应[单独取包](#生成与复核独立包)并保留相对目录，
-无需覆盖已登记服务包。[通用工具中断对账](#项目工具中断后逐项对账)仍用原项目源码。
+无需覆盖已登记服务包。[通用工具中断对账](#项目工具中断后逐项对账)使用原任务对应的客户端源码。
 八文件包不含发行记录查询示例、对账助手或本地资料。
 
 同步和异步 Python、Node 的项目查询沿用[事件末尾校验](evidence/serve-project-event-tail-20261220/README.md)。
@@ -3104,6 +3105,24 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 | 接续旧版随包客户端 | [rev796 两包的文件清单](evidence/serve-tool-registration-20261224/registration/packages.json)均覆盖 `0d81da1c825a` 的七个代码及类型文件。工具续答和项目标题另取完整独立包。旧版 rev794 对应 `4a8a30dfd0f3`。 |
 | 接手续答任务 | 旧账本继续使用与创建时匹配的工具源码及已审版本组合。先按[持久任务迁移说明](../tools/project_tasks/README.md#双包切换前检查)核对。独立包不会改写旧任务。 |
 
+### 工具仓源码客户端
+
+使用[固定工具仓提交 `1ba8a6413`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ba8a6413d74970d86edc789d1c48a12a6d23be0/README.zh-CN.md#项目查询日志对账与文件分页)的完整源码。下表中的工具独立于四个归档。
+在 Linux 上使用 Python 3.11 或更新版本。Node 的时间戳和精确数字核对需要 Node.js 22 或更新版本。
+
+| 应用需要 | 入口及限制 |
+|---|---|
+| 查询核准资料 | `tools/examples/project_query.py` 读取检出根目录的 `docs/` 下 Markdown 与 JSON，或 `build/q4t.release.json`。请用专用私有检出，资料可能进入模型上下文。只放可交给该服务的内容，排除在 Git 之外 |
+| 对账或固定样例 | [核对原日志](#项目工具中断后逐项对账)用 `tool_recovery.py`。只看命令退出码不足以确定业务成功。固定样例见[工具往返](AGENT_TOOL_CLIENT_2026-11-02.md#只读工具往返示例) |
+| 读取文件列表 | [Files 分页](APPLICATION_SERVICE.md#文件列表自动缩页)使用应用自己的 SDK 和匹配的 `tools/serve_responses/files_client.py` 或 `.mjs`。保持项目、用途、排序和最后确认的游标 |
+| 转换旧式函数声明 | Python 使用 `tools/examples/legacy_tools.py`，Node 使用 `tools/examples/js/legacy_tools.mjs`。转换不发请求。Node 的 `project_profile.mjs` 只检查参数，实际读取前须另行授权 |
+
+在工具仓根目录可用 `python3 -IB tools/examples/project_query.py --help` 离线检查。
+命令行在线示例只用于获准的本机免密入口。需要鉴权时，给
+`tools.examples.project_query.run` 的 `client=` 传入已配置的 `ChatClient`，
+`base_url` 与其入口保持一致。已有任务保留原私有日志目录和原版本，不迁移到新检出。
+开发实测仍须全程遵守[独占要求](../AGENTS.md#硬性约定)。
+
 ### 两轮发行记录查询包
 
 从[工具仓的固定版本](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/README.zh-CN.md#恢复两轮发行记录查询)为新任务取包。
@@ -3191,7 +3210,7 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-resp
 Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。
 退回 `0fc211b6dd52` 时仍须按项目隔离客户端与环境。
 其中 `write_client` 支持[固定配置核对上传](#多步核对文件时固定客户端配置)。
-容器列表也可从本包读取。合并 Batch 结果和遍历 Files 仍须取完整源码。
+容器列表也可从本包读取。合并 Batch 结果仍需引擎源码。遍历 Files 可另取[工具仓源码](#工具仓源码客户端)。
 用 `--check` 核实收到的归档后，解压到新目录，保留相对路径。应用机器只需这套文件和已适配的 SDK。
 Python 在解包根目录导入 `tools.serve_responses.tool_input_recovery`，
 Node 从 `./tools/serve_responses/tool_input_recovery.mjs` 导入。TypeScript 入口包含同名声明。
@@ -3415,7 +3434,7 @@ q4t 源码中，非空旧式控制配合显式 `parallel_tool_calls=true` 时，
 
 历史中已含一个 `function_call` 时，新版原生入口接受同条消息的空 `tool_calls` 数组。Python 和 Node 源码客户端在构造消息副本时省略该数组，可与 rev782 配合。非空混用、错误类型和回填错名仍会被拒绝。[助手历史输入对照](evidence/serve-chat-nested-history-20261214/README.md)
 
-需要改用现代回包时，Python 使用 `migrate_legacy_functions`，Node 使用 `migrateLegacyFunctions`。缺省保持串行。两者均保留旧消息与精确数字，新的工具结果按 ID 回填。rev782 仍拒绝旧式声明直接开启并行。[旧函数迁移和任务恢复](evidence/serve-legacy-migration-20261214/README.md)
+需要改用现代回包时，用[配套源码](#工具仓源码客户端)。Python 使用 `migrate_legacy_functions`，Node 使用 `migrateLegacyFunctions`。缺省保持串行。两者均保留旧消息与精确数字，新的工具结果按 ID 回填。rev782 仍拒绝旧式声明直接开启并行。[旧函数迁移和任务恢复](evidence/serve-legacy-migration-20261214/README.md)
 
 源码可在 `functions[i]` 传入 `strict`。默认返回单个 `function_call`，按原名称传回 `role=function`。rev782 使用 `tools[].function.strict`。使用 rev782 需要并行时保留已有历史，下一轮显式改用 `tools` 和 `tool_choice`，按调用 ID 分别回填。Python 和两版 Node SDK 已复核 Thor 的五份成功回包。[严格旧函数与实机回填](evidence/serve-legacy-strict-20261214/README.md)
 
@@ -3434,7 +3453,8 @@ Node 源码客户端已修复工具调用后续分片的校验。省略调用 ID
 ## 项目工具中断后逐项对账
 
 对 [project_query.py](../tools/examples/project_query.py) 等使用同一格式的本地工具日志，
-从源码执行[只读检查](../tools/examples/tool_recovery.py)。将 `RUN` 指向已停止的任务目录。
+从原引擎检出或[工具仓源码](#工具仓源码客户端)执行[只读检查](../tools/examples/tool_recovery.py)。
+使用创建该任务时的检出，将 `RUN` 指向已停止的任务目录。工具仓也支持以 `-IB` 运行。
 私有报告放在原目录以外，选择尚不存在的输出文件。
 
 ```sh
@@ -4259,7 +4279,7 @@ rev794 仍需调用方在提交前检查原始数字。
 列表在读取期间可能改变。固定入口不能保证列表内容是同一个时间点的快照。
 
 容器扫描未完成时，不可推断资源已删除。恢复原入口后按原 ID 重新读取集合。
-[Files 分页](APPLICATION_SERVICE.md#文件列表自动缩页)需要完整检出。中断后只从业务最后成功处理的游标续读，
+[Files 分页](APPLICATION_SERVICE.md#文件列表自动缩页)可使用[工具仓源码](#工具仓源码客户端)或原引擎检出。中断后只从业务最后成功处理的游标续读，
 保持原项目、用途和排序。缩页重试仍用原游标和原项目。
 
 **检查容器是否仍在**　用 `containers.list` 分页并核对原 ID，同名容器可以有多个。

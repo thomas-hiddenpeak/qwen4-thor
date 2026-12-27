@@ -243,7 +243,7 @@ save_receipt(directory / (prefix + "history.json"), history)
 
 拒绝和执行共用一个只能新建的计划文件。保存失败立即停止，不能切换到执行分支。
 摘要用于核对原件和误改，目录和写入方仍须可信。未写成的拒绝不能单凭历史推断。
-保留原目录及本版完整源码，停止写入后按[中断对账说明](SDK_METHOD_COMPATIBILITY.md#项目工具中断后逐项对账)检查。
+保留原目录及配套的客户端源码，停止写入后按[中断对账说明](SDK_METHOD_COMPATIBILITY.md#项目工具中断后逐项对账)检查。
 示例程序不会替应用做拒绝决定。已启动的工具即使报错也要按实际结果记账。
 
 ## Node 客户端保存 Chat 原始响应
@@ -352,6 +352,11 @@ function.arguments原文，不把推理重复拼入content。模板重新渲染�
 
 ## 只读工具往返示例
 
+新任务可从[工具仓源码](SDK_METHOD_COMPATIBILITY.md#工具仓源码客户端)运行。
+该检出支持 `python3 -IB tools/examples/agent_tools_demo.py --help`。
+下面的 `-B` 写法也可在原引擎检出使用。演示只读固定样例，按真实资料查询时选择
+`project_query.py`。命令行使用获准的本机免密入口。需鉴权的项目查询请传入已配置的客户端。
+
 [agent_tools_demo.py](../tools/examples/agent_tools_demo.py)演示应用如何
 显式校验并执行本地只读lookup，再把`{"code":"831907"}`作为工具结果
 提交给模型。默认最多4次生成请求、8次工具调用；正常任务为工具请求
@@ -365,7 +370,7 @@ function.arguments原文，不把推理重复拼入content。模板重新渲染�
 
 以下命令会真实发送模型请求。先在业务空闲窗口启动已交付服务，
 让完整验证阶段持有共享GPU锁，并把地址改为该服务端点。
-当前没有常驻模型服务；脚本不会自行启动服务。
+脚本不会自行启动服务。
 
 ```bash
 python3 -B tools/examples/agent_tools_demo.py \

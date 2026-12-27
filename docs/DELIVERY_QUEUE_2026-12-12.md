@@ -21,8 +21,8 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 | 后续可独立安排的场景 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [#1491 通用工具日志与项目查询](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491) | `project_query.py` 和 `agent_tools_demo.py` 共用 `tool_recovery.py`，记录目录仍按原检出定位。先验证新任务能在独立目录中按原合同读取资料、中断对账且不自动重发。旧任务留在原检出，租约和发行复核留在引擎仓 | L1，依赖与可移植性核对约 30 分钟，通过后按实际受影响入口回放 |
-| A08、A12 文件分页客户端 | `files_client` 依赖 Chat 传输和 Responses 读取器，Node 另需写入助手。独立交付前用受影响版本查验末页、游标、身份变化及中断。失败保留原客户端与最后确认的游标 | L1，约 30 至 60 分钟，不依赖服务发行 |
+| [#1491 剩余示例](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491) | `tools/examples/` 还剩缓存演示、视觉查询、输入处理、Jetson 视频适配和方向 schema。分开核对本地分词器、网关文件读取、媒体子进程及解码库。新操作脱离引擎检出时仍须保留原校验，旧操作回原检出 | L1，调用关系与离线入口约 30 至 60 分钟。模型或硬件实测另列 L2 |
+| A01、A07 请求和输出 | 对照原请求复核显式空值和嵌套工具、媒体历史在普通与 beta 回复的投影。复用旧客户端和签封实测，先复现未覆盖的输入，再修正实际差异。回退保留原请求和客户端 | L1，首组受影响的回放约 30 分钟。影响服务执行时再做 L2 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条路径](evidence/serve-orphan-boundaries-20261222/README.md)已有独立诊断。故障再次出现时保留断言、时间线和任务链接。保留原时限和失败记录 | 出现现场后 L1 约 30 分钟，运行时改动另做 L2 |
 | 用户准备长稳 | Q03。已核验本版脚本及计划，实际开始前[复查](#当前设备的长稳入口)证据盘至少 12 GiB、连续设备窗口及登记身份。不足时保留原计划，先隔离空间压力 | L1 检查约 1 分钟，用户另排连续 24 小时 |
 
@@ -60,6 +60,10 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 A08、Q01 新建两轮发行记录查询另取[十四文件查询包](SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包)。
 [工具仓主线验证](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/11#issuecomment-8133076796)已核对客户端字节与回放。
 [实机业务](evidence/serve-signed-service-20261224/README.md)按原版本记录，未重新启动模型。
+
+A08、A12、Q01 的通用项目查询、工具日志、Files 分页与旧函数转换已按[工具仓源码](SDK_METHOD_COMPATIBILITY.md#工具仓源码客户端)独立交付。
+[主线核对](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/13#issuecomment-8133395623)覆盖中断和游标，原四包未变。
+旧任务保留匹配的检出和操作目录，不因源码交付迁移日志或重新提交请求。
 
 保留的 rev796 [逐文件清单](evidence/serve-tool-registration-20261224/registration/client-channels.json)核对两包各 18 个客户端文件。Chat 与 Responses 独立包 `0d81da1c825a` 的 7 份代码与类型文件与随包相同。完整独立包还包括许可文件。工具续答包 `d5beaabde59a` 和项目标题包 `276e1c1e3023` 各有 3 份和 5 份文件需另取，请使用[完整匹配包](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)，不要混装。完整源码中的项目示例按原验证渠道使用。
 

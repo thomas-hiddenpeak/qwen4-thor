@@ -72,6 +72,11 @@ lookups. Supply an approved record separately. The Node lookup client needs
 Python 3 on the client machine. Keep the original package, directory and
 checkpoints for each existing operation.
 
+For new work involving
+[project queries, journal inspection, Files pagination and legacy function conversion](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ba8a6413d74970d86edc789d1c48a12a6d23be0/README.md#project-queries-journal-inspection-and-files), use the tools source checkout at `1ba8a6413`.
+The four archives retain their original contents. Keep approved records
+and journals private. These clients run on the application machine.
+
 From a trusted **engine** checkout, use Python 3.11 or later, Git with
 `archive --mtime` support and GNU gzip to build and verify the
 standalone Python and Node.js client archive. This operation requires no model, GPU,
