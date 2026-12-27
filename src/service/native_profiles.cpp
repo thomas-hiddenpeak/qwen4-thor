@@ -151,6 +151,15 @@ void VerifyFile(int fd, const struct stat& start, const std::string& sha,
         "recovery file differs from approved digest");
 }
 
+void VerifyImage(int fd, const struct stat& start, const std::string& sha) {
+  unsigned char magic[4]{};
+  Check((start.st_mode & 07777) == 0700 && start.st_nlink == 1 &&
+            pread(fd, magic, 4, 0) == 4 && magic[0] == 127 && magic[1] == 'E' &&
+            magic[2] == 'L' && magic[3] == 'F',
+        kInvalid);
+  VerifyFile(fd, start, sha, 64 * kMiB, nullptr);
+}
+
 struct Entry {
   int parent;
   std::string name;
@@ -244,13 +253,7 @@ class Package {
     const auto image = [&](int dir, const char* name,
                            const std::string& digest) {
       auto fd = Open(dir, name, false);
-      unsigned char magic[4]{};
-      Check(pread(fd.Get(), magic, 4, 0) == 4 && magic[0] == 127 &&
-                magic[1] == 'E' && magic[2] == 'L' && magic[3] == 'F',
-            kInvalid);
-      VerifyFile(fd.Get(), entries_.back().info, digest, 64 * kMiB, nullptr);
-      const auto& info = entries_.back().info;
-      Check((info.st_mode & 07777) == 0700 && info.st_nlink == 1, kInvalid);
+      VerifyImage(fd.Get(), entries_.back().info, digest);
     };
     for (auto name : package::kControl)
       image(bin.Get(), name, Sha(files, (std::string("bin/") + name).c_str()));

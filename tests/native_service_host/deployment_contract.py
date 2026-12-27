@@ -46,7 +46,40 @@ def journals(binding, cls, initial, target, request, earlier=False):
         db.transact(journal.transaction_id(request, 'finish'), offset+1, policy.finish(step))
 
 
-def setup(root, binding, fault=None):
+def native_images(package, data):
+    # Inert CPU files only. No registration or launch approval.
+    def inventory(path, value):
+        return put(path, ledger.canonical(value)+b'\n')
+
+    def pin(value):
+        return hashlib.sha256(ledger.canonical(value)+b'\n').hexdigest()
+
+    engine = package/'engine'
+    (package/'bin').mkdir(mode=0o700)
+    files = {}
+    for name in ('q4t', 'q4t-guardian', 'q4t-ingress', 'q4t-cuda-probe',
+                 'q4t-device-control', 'q4t-resource-control', 'q4t-resource-enter'):
+        files['bin/'+name] = put(package/'bin'/name, b'\x7fELF'+name.encode(), 0o700)
+    control = dict(format='q4t-managed-control-v1', entry='bin/q4t', tls=True, files=files)
+    workers = {name: put(engine/name, b'\x7fELF'+name.encode(), 0o700)
+               for name in ('q4t-live-sip', 'q4t-sip-media', 'q4t-live-webrtc')}
+    live = dict(profile='q4t-live-workers-v1', engine_sha256=data['q4t'], files=workers)
+    images = dict(format='q4t-managed-images-v1', control=control, live_workers=live,
+                  controller_sha256=files['bin/q4t-guardian'], dispatcher_sha256=files['bin/q4t'],
+                  engine_images_sha256=pin(live), control_manifest_sha256=pin(control))
+    digest = inventory(package/'images.json', images)
+    binaries = {**data, **workers}
+    for name in ('acceptance.json', 'client-policy.json'):
+        binaries[name] = put(engine/name, {})
+    base = put(engine/'manifest.json', dict(version=12, live_workers=live, files=binaries))
+    contents = {**files, 'images.json':digest}
+    for name in ('gateway-policy.json', 'profile-primary.json', 'profile-light.json'):
+        contents[name] = put(package/name, {})
+    return dict(version=29, profile='q4t-service-recovery-v29', files=contents,
+                engine_manifest_sha256=base, images_sha256=digest)
+
+
+def setup(root, binding, fault=None, *, native=False):
     sid = binding['service_id']
     def change(name, original, altered):
         return altered if fault == name else original
@@ -58,12 +91,18 @@ def setup(root, binding, fault=None):
     engine.mkdir(mode=0o700)
     default.mkdir(mode=0o755)
     binary = b'not executable code\n'
-    engine_sha = put(engine/'q4t', binary, 0o500)
+    if native:
+        binary = b'\x7fELF'+binary
+    engine_sha = put(engine/'q4t', binary, 0o700 if native else 0o500)
     release_sha = put(engine/'q4t.release.json', dict(release=True))
     data = {'q4t':engine_sha, 'q4t.release.json':release_sha}
-    base_sha = put(engine/'manifest.json', dict(version=11, files=data, hosted_shell={}))
-    digest = put(package/'manifest.json', dict(version=28, engine_manifest_sha256=base_sha,
-                 repository=change('repository', str(root), str(package))))
+    if native:
+        manifest = native_images(package, data)
+    else:
+        base_sha = put(engine/'manifest.json', dict(version=11, files=data, hosted_shell={}))
+        manifest = dict(version=28, engine_manifest_sha256=base_sha)
+    manifest['repository'] = change('repository', str(root), str(package))
+    digest = put(package/'manifest.json', manifest)
     request = uid(5)
     previous = dict(version=1, service_id=sid, package=str(package), manifest_sha256='5'*64)
     desc = dict(previous, version=2, manifest_sha256=digest,
@@ -104,7 +143,8 @@ def setup(root, binding, fault=None):
     put(target/'service.acceptance.json', decision)
     put(target/'service.release.json', record)
     (target/'service').symlink_to(package)
-    (target/'hosted-shell').symlink_to('service/engine/hosted-shell')
+    if not native:
+        (target/'hosted-shell').symlink_to('service/engine/hosted-shell')
     (private/'current').symlink_to(target.relative_to(private))
     for name in files.ALIASES:
         (default/name).symlink_to(files.DIRECTORY+'/current/'+name)
@@ -226,6 +266,37 @@ def retained():
     print('PASS same-content replacement of an open registration or selected file refused')
 
 
+def retained_native():
+    with fixture() as (c, root, binding):
+        desc, target, expected = setup(root, binding, native=True)
+        digest = desc['manifest_sha256']
+        c.same(expected, 'deployment', manifest=digest)
+        package = root/'package'
+        original = (target/'q4t').read_bytes()
+        images = [package/'engine/q4t', *sorted((package/'engine').glob('q4t-*')),
+                  *sorted((package/'bin').iterdir())]
+        assert len(images) == 11
+        for path in images:
+            with replaced(path, data=b'\x7fELFchanged'):
+                assert (target/'q4t').read_bytes() == original
+                c.reject('deployment', manifest=digest)
+            c.same(True, 'deployment', manifest=digest, hold=True)
+            with replaced(path, data=path.read_bytes()):
+                c.reject('continue')
+            path.chmod(0o705)
+            c.reject('deployment', manifest=digest)
+            path.chmod(0o700)
+            extra = root/'alias'
+            extra.hardlink_to(path)
+            c.reject('deployment', manifest=digest)
+            extra.unlink()
+        with replaced(target/'q4t', data=b'changed'):
+            assert images[0].read_bytes() == original
+            c.reject('deployment', manifest=digest)
+        c.same(expected, 'deployment', manifest=digest)
+    print('PASS all 11 package programs and the independent published engine copy')
+
+
 def supervisor():
     for fault in ('service', 'manifest', 'status', 'acceptance', 'release',
                   'request', 'permission', 'owner', 'repository'):
@@ -324,5 +395,6 @@ if __name__ == '__main__':
     private_switch()
     installed()
     retained()
+    retained_native()
     supervisor()
     print('PASS counts', json.dumps(COUNTS, sort_keys=True))

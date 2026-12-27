@@ -101,7 +101,7 @@ constexpr char kHelp[] =
     "[--sample-binding-sha256 SHA] (read only, sample inside service only)\n"
     "q4t service verify-profiles --package DIR --manifest-sha256 SHA "
     "--model-dir DIR [--selection-state DIR --service-id UUID] "
-    "[--deployment required] (read only, pinned v28 recovery evidence)\n"
+    "[--deployment required] (read only, pinned managed recovery evidence)\n"
 #ifndef Q4T_MANAGED_ONLY
     "q4t service init --state NEW_DIR --model-dir DIR --port PORT --lease "
     "FILE [--capacity-config JSON_FILE] [--client-policy-file FILE] "

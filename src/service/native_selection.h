@@ -18,6 +18,7 @@ bool Flag(const Json& value, const char* key);
 Json ModelCapacity(Json capacity);
 void VerifyFile(int fd, const struct stat& start, const std::string& sha,
                 size_t limit, std::string* raw);
+void VerifyImage(int fd, const struct stat& start, const std::string& sha);
 void Policy(const Json& configuration);
 OwnedFd Directory(const std::string& path);
 bool SameFile(const struct stat& a, const struct stat& b);

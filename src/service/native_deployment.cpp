@@ -208,14 +208,19 @@ class Generation::Files {
                 Canonical(Metadata(package, "images.json",
                                    Sha(manifest, "images_sha256"))),
             kChanged);
+      const auto image = [&](int dir, const char* name, const std::string& sha) {
+        auto fd = Open(dir, name, false);
+        profiles::VerifyImage(fd.Get(), entries_.back().info, sha);
+      };
       const auto bin = Directory(package, "bin");
+      const auto& controls = Member(Member(images, "control"), "files");
       for (auto name : package::kControl)
-        Read(bin, name,
-             Sha(Member(Member(images, "control"), "files"),
-                 (std::string("bin/") + name).c_str()),
-             nullptr);
+        image(bin, name, Sha(controls, (std::string("bin/") + name).c_str()));
+      // The package payload and the published copy are separate inodes.
+      const auto& payload = Member(base, "files");
+      image(engine, "q4t", Sha(payload, "q4t"));
       for (auto name : package::kLive)
-        Read(engine, name, Sha(Member(base, "files"), name), nullptr);
+        image(engine, name, Sha(payload, name));
     }
     Check((Below(root, repository + "/build") ||
            Below(root, repository + "/.q4t-work")),

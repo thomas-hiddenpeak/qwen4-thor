@@ -49,6 +49,6 @@ assert set(row["rejections"]) == expected and len(row["rejections"]) == len(expe
 assert row["legacy_directions"] == 2 and row["legacy_changes"] == dict(directions=2, denied=27)
 assert row["selection"] == [[363, 149], [153, 56]]
 assert row["versions"] == dict(matches=26, rejections=55, interrupted=3)
-assert row["deployment"] == dict(comparisons=19, fixtures=14, rejections=87, starts=2)
+assert row["deployment"] == dict(comparisons=32, fixtures=15, rejections=132, starts=2)
 assert row["files_verified"] == 42 and row["registration"] == "rev796 STOPPED"
 print("Checked 11 program identities and 50 rejections. No deployment authorized.")
