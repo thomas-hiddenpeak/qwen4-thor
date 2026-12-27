@@ -51,7 +51,12 @@ def check_admission(row):
     threshold = estimate + headroom + (512 << 20)
     assert row["threshold"] == threshold
     samples = row["available"]
-    assert len(samples) >= 4 and 0 < row["wait_span_seconds"] < 120
+    times = row["sample_offsets_us"]
+    assert len(times) == len(samples) >= 4 and times[0] == 0
+    assert all(type(t) is int for t in times)
+    assert all(b - a >= 1_000_000 for a, b in zip(times, times[1:]))
+    assert times[-1] < 120_000_000
+    assert row["wait_span_seconds"] == round(times[-1] / 1e6, 3)
     streak = 0
     for i, available in enumerate(samples):
         streak = streak + 1 if available >= threshold else 0

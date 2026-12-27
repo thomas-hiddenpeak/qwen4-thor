@@ -20,16 +20,20 @@ if __name__ == "__main__":
         raise SystemExit("Run without -O")
     for row in verify.read(verify.HERE / "capacity.json")["rows"]:
         verify.check_admission(row)
-        samples = row["available"][-4:]
-        reject(verify.check_admission, dict(row, available=samples[-3:]))
-        samples[1] = row["threshold"] - 1
+        samples = list(row["available"])
+        times = row["sample_offsets_us"]
+        reject(verify.check_admission, dict(row, available=samples[-3:], sample_offsets_us=times[:3],
+                                          wait_span_seconds=round(times[2] / 1e6, 3)))
+        reject(verify.check_admission, dict(row, sample_offsets_us=[0, 999999, *times[2:]]))
+        samples[-3] = row["threshold"] - 1
         reject(verify.check_admission, dict(row, available=samples))
         reject(verify.check_admission, dict(row, threshold=row["threshold"] - 1))
-        reject(verify.check_admission, dict(row, wait_span_seconds=120))
+        reject(verify.check_admission, dict(row, wait_span_seconds=120,
+                                          sample_offsets_us=[*times[:-1], 120_000_000]))
         for phase in ("before_metadata", "before_allocations", "before_ready"):
             copy = deepcopy(row)
             check = copy["memory"]["checks"][phase]
             check["observed_available_bytes"] = check["required_bytes"] - 1
             reject(verify.check_admission, copy)
         reject(verify.check_quota, dict(row["quota"], pending_bytes=1))
-    print("Refused eight invalid conditions for each of four runs.")
+    print("Refused nine invalid conditions for each of four runs.")

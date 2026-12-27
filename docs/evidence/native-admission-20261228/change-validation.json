@@ -18,10 +18,10 @@
     "docs/evidence/serve-tool-summary-continuity-20261223/records.tar.gz": "61b33b99500927f16a34137d5ef7bf1afe094846a089bd134acf294beaf33527"
   },
   "artifacts": {
-    "docs/evidence/native-admission-20261228/README.md": "f1f03113885403518edb6ad9e94af5ed087bfc8664ec223898289e372317f9f8",
+    "docs/evidence/native-admission-20261228/README.md": "8de51bdf0048b7c179e3c5cfebbd6979479fe6d1f800b6a16bf484178a047368",
     "docs/evidence/native-admission-20261228/baseline.json": "50eb786bae5aa8b4205b8fb344fa6583aef9dd39c7d33eb30986b5467e200989",
-    "docs/evidence/native-admission-20261228/capacity.json": "5d6df03be59749032c8c0045caf948380b55ca39e5caf9786c33e2f84e9237ea",
-    "docs/evidence/native-admission-20261228/check_rejections.py": "b1b45eaa0219672908fa2cecfd12afff8e210c0473ea9e4d9718add5a4bb587c",
+    "docs/evidence/native-admission-20261228/capacity.json": "8725462c6437ff493338e21785a5bbdd9c850873dbc74d6dfd6d087c4345f67c",
+    "docs/evidence/native-admission-20261228/check_rejections.py": "1248dff3db478a92666c37e04cbd32261ecf7dd9f78c15aff6c7e4d72504fdd9",
     "docs/evidence/native-admission-20261228/contracts.json": "7ef90a299022dfe467b863a55b701fb10e1e6c559f256a50946ae1281cd21ed3",
     "docs/evidence/native-admission-20261228/contracts.py": "957659f2bb396df31d1472d3fb58ef592531314b88655ed39ae451d876664bb4",
     "docs/evidence/native-admission-20261228/device.py": "1c019e3bf2ffec697ff2db72c83d1c3f3d3f63d4403d17e278e7d3d7b5dadd3a",
@@ -33,7 +33,7 @@
     "docs/evidence/native-admission-20261228/roundtrip.py": "7266acf4788686c664ec13e4d5e8b35c6e20b6b0abb5e8acbb4077a253fa21d6",
     "docs/evidence/native-admission-20261228/source-history.tar.gz": "57b5a09f1945bc272ae1b2bc0c7a77ced29b5a9ad744bd712f91ef691dac59d4",
     "docs/evidence/native-admission-20261228/targeted.log": "77bc6d85e67af4e3e6d0ff9a8b969ae2d17b9fe238869e0d5455f6e117b9d92f",
-    "docs/evidence/native-admission-20261228/verify.py": "548fd5c5a5bd385e8e3a5aa8ca380d1cd8dbfd8c1d9df15640221eb901d876a8"
+    "docs/evidence/native-admission-20261228/verify.py": "e6950e1819a3a160e2619e1ec31421cbc8600183df9407aec26dfa3b600b4d14"
   },
   "verify": "docs/evidence/native-admission-20261228/verify.py",
   "device": {
