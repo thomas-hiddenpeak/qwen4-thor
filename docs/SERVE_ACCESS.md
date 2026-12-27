@@ -464,6 +464,22 @@ target="$engine_work/managed-images"
 [验证记录](evidence/native-bundle-20261227/README.md)包含新旧格式的拒绝条件。
 保留原 v28 安装及配套控制程序，不能靠删除脚本或改写版本号迁移。
 
+准备主备两套程序时，为两个角色各取一份独立核准的 `images.json` SHA-256
+和对应的组装目录绝对路径。使用同一外置控制封包器复核。
+
+```bash
+"$control_pack" verify-pair \
+  "$PRIMARY_IMAGES_SHA256" "$PRIMARY_IMAGES_DIR" \
+  "$FALLBACK_IMAGES_SHA256" "$FALLBACK_IMAGES_DIR"
+```
+
+每个目录和其中的 `bin`、`engine` 都应为服务用户私有，父目录禁止组或其他用户写。
+命令核对两个清单、22 个可执行文件和两次读取间的文件身份。七个管理程序和
+三个 Live 程序须分别一致，两个引擎须不同。顺序由调用者提供的主备指纹决定，
+不得从待验目录现算指纹作为批准依据。核对期间不要改动目录或其父目录。
+成功回执为 `q4t-managed-image-pair-v1`。它不启动程序、不授予迁移或部署资格，
+也不能替代实际主备业务测试与正式登记。
+
 #### 原生修复登记和设备部署
 
 这些操作由独立构建的 C++ 管理程序执行。生产命令自行取得包绑定的租约，

@@ -33,8 +33,8 @@ void Named(int dir, const char* name, const struct stat& expected) {
 
 // Keep all descriptors anchored to the same directory. For an exported kit
 // reject hard links and extra files even if the recorded hashes still match.
-void Images(const ImageKit& kit, int dir, bool private_copy,
-            int destination = -1) {
+std::vector<struct stat> Images(const ImageKit& kit, int dir, bool private_copy,
+                                int destination = -1) {
   const auto original = Stat(dir);
   Check(!(original.st_mode & 0022), kUnsafe);
   std::set<std::string> expected;
@@ -63,6 +63,7 @@ void Images(const ImageKit& kit, int dir, bool private_copy,
   for (size_t i = 0; i < snapshots.size(); ++i)
     Named(dir, kit.images[i].name, snapshots[i]);
   Check(profiles::SameFile(Stat(dir), original), kMismatch);
+  return snapshots;
 }
 
 void Verify(const ImageKit& kit, int parent, const std::string& name,
@@ -144,6 +145,18 @@ std::string Run(const ImageKit& kit, const std::string& argument,
   return hash;
 }
 
+// The strings belong to the validated manifest. Never accept paths from it.
+auto EnginePrograms(const Json& live) {
+  const auto& workers = Member(live, "files");
+  std::array<Program, 1 + package::kLive.size()> programs{};
+  programs[0] = {"q4t", Member(live, "engine_sha256").str.c_str()};
+  for (size_t i = 0; i < package::kLive.size(); ++i) {
+    const auto* name = package::kLive[i];
+    programs[i + 1] = {name, Member(workers, name).str.c_str()};
+  }
+  return programs;
+}
+
 // Bind only the executable layer. The operator supplies two independently
 // approved manifest hashes. Neither is read from the output as authority.
 std::string Assemble(const ImageKit& control, const std::string& control_pin,
@@ -155,14 +168,7 @@ std::string Assemble(const ImageKit& control, const std::string& control_pin,
   auto live = Decode(File(engine_root / "manifest.json", engine_pin));
   auto images = package::Images(serve, live);
   Check(package::Pin(live) == engine_pin, kMismatch);
-  // Keys and order are fixed here. No pathname comes from the candidate.
-  const auto& workers = Member(live, "files");
-  std::array<Program, 4> programs{};
-  programs[0] = {"q4t", Member(live, "engine_sha256").str.c_str()};
-  for (size_t i = 0; i < package::kLive.size(); ++i) {
-    const auto* name = package::kLive[i];
-    programs[i + 1] = {name, Member(workers, name).str.c_str()};
-  }
+  const auto programs = EnginePrograms(live);
   ImageKit engine{"q4t-engine-pack", "engine", programs,
                   Canonical(live) + "\n"};
   Run(control, control_pin, control_root, false);
@@ -223,13 +229,97 @@ std::string Assemble(const ImageKit& control, const std::string& control_pin,
         kMismatch);
   return hash;
 }
+
+// Both sets must remain in place for the same check. Verify the content
+// against independent pins and retain the inode metadata until both roles
+// have been read. Nothing in either candidate is executed.
+class PairMember {
+ public:
+  PairMember(const ImageKit& control, const std::string& pin,
+             const fs::path& path)
+      : path_(path),
+        pin_(pin),
+        root_(profiles::Directory(path)),
+        bin_(Child(root_.Get(), "bin", false)),
+        engine_(Child(root_.Get(), "engine", false)) {
+    const auto parent = profiles::Directory(path.parent_path());
+    parent_stat_ = Stat(parent.Get());
+    Check(!(parent_stat_.st_mode & 0022), kUnsafe);
+    root_stat_ = Stat(root_.Get());
+    bin_stat_ = Stat(bin_.Get());
+    engine_stat_ = Stat(engine_.Get());
+    Check((root_stat_.st_mode & 07777) == 0700 &&
+              Names(root_.Get(), 3) ==
+                  std::set<std::string>{"images.json", "bin", "engine"},
+          kMismatch);
+    Check(!fstatat(root_.Get(), "images.json", &manifest_, AT_SYMLINK_NOFOLLOW),
+          kMismatch);
+    std::string observed;
+    auto record = ReadOnly(root_.Get(), "images.json", 4096, observed);
+    Check(observed == pin && package::Pin(record) == pin, kMismatch);
+    live_ = Member(record, "live_workers");
+    Check(Same(record, package::Images(Decode(control.manifest), live_)),
+          kMismatch);
+    const auto programs = EnginePrograms(live_);
+    control_files_ = Images(control, bin_.Get(), true);
+    engine_files_ = Images({"q4t-engine-pack", "engine", programs, {}},
+                           engine_.Get(), true);
+  }
+  void Finish(const ImageKit& control) const {
+    for (size_t i = 0; i < control.images.size(); ++i)
+      Named(bin_.Get(), control.images[i].name, control_files_.at(i));
+    const auto programs = EnginePrograms(live_);
+    for (size_t i = 0; i < programs.size(); ++i)
+      Named(engine_.Get(), programs[i].name, engine_files_.at(i));
+    Named(root_.Get(), "images.json", manifest_);
+    Named(root_.Get(), "bin", bin_stat_);
+    Named(root_.Get(), "engine", engine_stat_);
+    const auto parent = profiles::Directory(path_.parent_path());
+    Check(profiles::SameFile(Stat(parent.Get()), parent_stat_), kMismatch);
+    Named(parent.Get(), path_.filename().c_str(), root_stat_);
+  }
+  const Json& Workers() const { return Member(live_, "files"); }
+  std::string Engine() const { return Sha(live_, "engine_sha256"); }
+  Json Report() const {
+    return Object(
+        {{"images_sha256", String(pin_)}, {"engine_sha256", String(Engine())}});
+  }
+
+ private:
+  fs::path path_;
+  std::string pin_;
+  OwnedFd root_, bin_, engine_;
+  struct stat parent_stat_, root_stat_, manifest_, bin_stat_, engine_stat_;
+  std::vector<struct stat> control_files_, engine_files_;
+  Json live_;
+};
+
+std::string VerifyPair(const ImageKit& control, char** args) {
+  const PairMember primary(control, args[0], args[1]);
+  const PairMember fallback(control, args[2], args[3]);
+  Check(primary.Engine() != fallback.Engine(),
+        "expected distinct engine programs");
+  Check(Same(primary.Workers(), fallback.Workers()), "different Live workers");
+  primary.Finish(control);
+  fallback.Finish(control);
+  return Canonical(
+      Object({{"format", String("q4t-managed-image-pair-v1")},
+              {"control_manifest_sha256", String(Digest(control.manifest))},
+              {"live_worker_files", primary.Workers()},
+              {"primary", primary.Report()},
+              {"fallback", fallback.Report()},
+              {"model_actions", Boolean(false)},
+              {"deployment_authorized", Boolean(false)}}));
+}
 }  // namespace
 int RunImageTool(int argc, char** argv, const ImageKit& kit) {
+  const bool pair = std::string_view(kit.directory) == "bin" && argc == 6 &&
+                    std::string_view(argv[1]) == "verify-pair";
   const bool combined = std::string_view(kit.directory) == "bin" && argc == 7 &&
                         (std::string_view(argv[1]) == "assemble" ||
                          std::string_view(argv[1]) == "verify-images");
   const bool build = argc == 4 && std::string_view(argv[1]) == "pack";
-  if (!combined && !build &&
+  if (!pair && !combined && !build &&
       (argc != 4 || std::string_view(argv[1]) != "verify")) {
     std::fprintf(stderr,
                  "%s pack ABSOLUTE_BIN_DIR NEW_PACKAGE\n"
@@ -238,13 +328,19 @@ int RunImageTool(int argc, char** argv, const ImageKit& kit) {
     if (std::string_view(kit.directory) == "bin")
       std::fprintf(stderr,
                    "%s assemble|verify-images CONTROL_SHA CONTROL_DIR "
-                   "ENGINE_SHA ENGINE_DIR DIRECTORY\n",
-                   kit.tool);
+                   "ENGINE_SHA ENGINE_DIR DIRECTORY\n"
+                   "%s verify-pair PRIMARY_IMAGES_SHA PRIMARY_DIR "
+                   "FALLBACK_IMAGES_SHA FALLBACK_DIR\n",
+                   kit.tool, kit.tool);
     return 2;
   }
   try {
     umask(0077);
     if (!geteuid()) throw std::runtime_error("run as the service owner");
+    if (pair) {
+      std::puts(VerifyPair(kit, argv + 2).c_str());
+      return 0;
+    }
     if (combined) {
       const auto hash =
           Assemble(kit, argv[2], argv[3], argv[4], argv[5], argv[6],
