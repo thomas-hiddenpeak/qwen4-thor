@@ -1,0 +1,12 @@
+set -euo pipefail
+umask 077; ulimit -c 0
+b=$(realpath "$(dirname "$0")")
+v=$(realpath "$b/../native-release-pair-20261228")
+y=$(realpath "$b/../serve-tool-delivery-20261223/paired")
+p=$b/../native-transition-20261228/build/tools/q4t-control-pack
+p=$(realpath "$p")
+python3 -IB "$b/verify-identity.py" before
+pins=()
+for n in baseline capacity lease;do pins+=("$(sha256sum "$b/inputs/$n.json"|cut -d' ' -f1)");done
+PATH=/nonexistent "$p" prepare-capacity "${pins[@]}" "$b/inputs" "$b/primary/images" "$b/fallback/images" "$y/primary/bundle" "$y/fallback/bundle" "$v/business-first" "$v/lease-first" 34f686946d36fbe37712fad3b83ccaad19a416839b3b0272fd257eab6d7a44fd "$b/capacity-proof.json" >"$b/capacity-receipt.json"
+python3 -IB "$b/verify-identity.py" after

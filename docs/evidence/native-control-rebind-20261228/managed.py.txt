@@ -1,0 +1,211 @@
+"""Private Thor test. No publication to the installed service, no service certificate."""
+from pathlib import Path
+import hashlib, json, os, signal, socket, subprocess, sys, time, uuid
+root=Path.cwd()
+d=Path(__file__).resolve().parent
+sys.path.insert(0,str(root))
+from tools.serve_recovery import control
+from tools.serve_audit.refresh_release_handoff import verify_registration
+from tools.serve_recovery import journal
+assert __debug__ and os.geteuid() and d.is_relative_to(root/'.q4t-work')
+os.umask(0o077)
+def read(p):return json.loads(p.read_bytes())
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def put(p,row):
+    with p.open('xb') as f:f.write(json.dumps(row,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()+b'\n')
+def uid():return str(uuid.uuid4())
+doc=root/'docs/evidence'
+old=d.parent/'serve-tool-delivery-20261223/paired'
+sdk_plan=Path(sys.argv[2])
+actors=doc/'serve-reader-provider-release-20261215/capacity_actor.py'
+sdk=read(sdk_plan)['sdks']
+output=d/sys.argv[1]
+versions={'primary':'2.8.1','fallback':'2.33.0'}
+required=120783008684
+before=read(doc/'serve-tool-registration-20261224/issued.json')['publication']
+candidate=read(d/'checked-one.json')['receipt']
+assert read(d/'candidate.json')==candidate
+assert sha(d/'inputs/review.json')=='cb57b491e3c3f4da02e1bf32bdaea5662e2e88d368b37eeffe18b5376fc17f37'
+def prior():
+    verify_registration(root/'build', before, stopped_handoff=True)
+    assert read(root/'build/service-native-state/ledger.json')['state']['desired']=='STOPPED'
+    assert before['publication_revision']==796
+    assert not os.path.lexists('/etc/q4t')
+    pins=read(d.parent/'native-release-pair-20261228/business-first/plan.json')['protected']
+    assert len(pins)==20 and all(sha(root/k)==v for k,v in pins.items())
+    return {str(k):sha(k) for k in [actors, sdk_plan, root/'docs/MODEL.md',
+              root/'tools/examples/project_records.py',doc/'serve-programmatic-business-20261113/original.tar.gz',
+              Path(__file__).resolve(),d/'candidate.json',d/'checked-one.json',d/'inputs/review.json']}
+def gate(out):
+    start=time.monotonic_ns()
+    consecutive=0
+    with (out/'available.jsonl').open('x') as f:
+        while consecutive<4:
+            elapsed=time.monotonic_ns()-start
+            assert elapsed<120*10**9,'regular capacity admission did not recover'
+            mem=next(int(x.split()[1])*1024 for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:'))
+            minimum=required+512*2**20
+            print(json.dumps(dict(ns=elapsed,available=mem,threshold=minimum)),file=f,flush=True)
+            consecutive=consecutive+1 if mem>=minimum else 0
+            time.sleep(1)
+    print('admitted',mem,minimum,flush=True)
+def checkports(gateway):
+    for key in ('listen_port','upstream_port','upstream_operations_port'):
+        with socket.socket() as sock:
+            sock.settimeout(.75)
+            assert sock.connect_ex(('127.0.0.1',gateway[key]))!=0
+def operate(role,fd,original):
+    out=output/role
+    out.mkdir(0o700)
+    state=out/'test-state'
+    private=out/'test-default'
+    for k in (state,private):k.mkdir(0o700)
+    bundle=d/'candidate'/role
+    exe=bundle/'bin/q4t'
+    manifest=read(bundle/'manifest.json')
+    pin=candidate[role]['manifest_sha256']
+    engine=read(bundle/'engine/manifest.json')
+    files=engine['files']
+    assert pin==sha(bundle/'manifest.json') and sha(bundle/'engine/q4t')==files['q4t']
+    assert sha(exe)==manifest['files']['bin/q4t']
+    assert sha(bundle/'engine/acceptance.json')==candidate[role]['decision_sha256']
+    assert not manifest['tls'] and manifest['resource_mode']=='process'
+    assert not engine['settings']['application_state']['directory']
+    lease=manifest['lock_path']
+    assert os.path.samefile(f'/proc/self/fd/{fd}',lease)
+    gateway=read(bundle/'gateway-policy.json')
+    assert gateway['listen_host']=='127.0.0.1' and gateway['allowed_client_cidrs']==['127.0.0.1/32']
+    checkports(gateway)
+    sid=uid()
+    identity=['--state',state,'--service-id',sid,'--package',bundle,'--manifest-sha256',pin]
+    model=['--model-dir',engine['model_dir']]
+    env={'PATH':'/nonexistent','Q4T_MANAGED_LEASE_FD':str(fd)}
+    def run(op, *args):
+        proc=subprocess.run([exe,'service',op,*identity,*args],env=env,capture_output=True,pass_fds=(fd,),timeout=45,stdin=subprocess.DEVNULL)
+        if proc.returncode:
+            (out/(op+'.error')).write_bytes(proc.stdout+proc.stderr)
+            raise RuntimeError((op,proc.returncode))
+        assert not proc.stderr
+        return json.loads(proc.stdout)
+    run('managed-init', *model,'--request-id',uid())
+    # Isolated publication fixture only. Never use this as a release input.
+    # It deliberately cannot pass the paired business acceptance contract.
+    name='L2_PRIVATE_TEST_FIXTURE_ONLY'
+    dec=out/'private-fixture-decision.json'
+    rel=out/'private-fixture-release.json'
+    flags=dict(synthetic_fixture=True,acceptance='ACCEPT_'+name, deployment_authorized=False,
+               engine_binary_sha256=files['q4t'],manifest_sha256=pin)
+    put(dec,dict(flags,status='PASS_'+name,scope='private temporary test fixture only',
+                 profile_qualification=candidate[role]['registry_sha256']))
+    put(rel,dict(flags,version=1,package=str(bundle),profile=manifest['profile'],service_id=sid,
+                 state=str(state),recovery_accepted=True,engine_release_sha256=files['q4t.release.json'],
+                 acceptance_record=str(dec),acceptance_sha256=sha(dec)))
+    assert read(rel)['state']==str(state) and state.parent==out
+    published=run('managed-publish',*model,'--request-id',uid(),'--expected-revision','0','--root',private,
+                  '--expected-manifest-sha256',pin,'--release',rel,'--release-sha256',sha(rel))
+    assert published['revision']==2 and published['desired']=='STOPPED' and not published['model_actions']
+    assert (private/'service').resolve()==bundle
+    initial=run('managed-status')
+    assert initial['state']=='STOPPED'
+    put(out/'preflight.json',dict(isolated_fixture=True,default=str(private),published=published,initial=initial,
+                                 sid=sid,role=role,approved_for_deployment=False))
+    reader=old/role/'bundle/engine/clients/tools/serve_responses'
+    assert sha(reader/'program_client.py')==sha(root/'tools/serve_responses/program_client.py')
+    version=versions[role]
+    interpreter=sdk['python-'+version]
+    assert subprocess.check_output([interpreter,'-IBWignore','-c','import openai;print(openai.__version__)'],timeout=15).decode().strip()==version
+    gate(out)
+    command=[exe,'service','managed-run',*identity,*model,'--lease',lease,'--expected-revision',str(initial['revision']),
+          '--expected-outer-revision',str(initial['outer_revision'])]
+    with (out/'service.log').open('xb') as log:
+        owner=subprocess.Popen(command,env=env,pass_fds=(fd,),stdin=subprocess.DEVNULL,stdout=log,stderr=log)
+    print(role,'controller launched',owner.pid,flush=True)
+    observed=set()
+    def snapshot():
+        row=control.request(sid,'status',timeout=2)
+        assert row['model_generation']<=1
+        for part in ('guardian','controller','gateway','model'):
+            pid=row.get(part+'_pid')
+            if pid and pid>1:
+                observed.add((pid,journal.process_start(pid)))
+        return row
+    try:
+        deadline=time.monotonic()+220
+        last=None
+        while time.monotonic()<deadline:
+            assert owner.poll() is None,('owner exit',owner.returncode)
+            try:row=snapshot()
+            except (OSError,TimeoutError):
+                time.sleep(.4);continue
+            item=(row['state'],row['model_generation'],row['business_ready'])
+            if item!=last:
+                print(role,'stage',*item,flush=True)
+                with (out/'events.jsonl').open('ab') as f:f.write(json.dumps(row).encode()+b'\n')
+                last=item
+            if row['business_ready']:break
+            assert row['state'] not in ('PROTECTED','FAILED','QUARANTINED')
+            time.sleep(.4)
+        else:raise RuntimeError('business readiness timeout')
+        assert row['model_generation']==1 and row['gateway_bound_model']==1
+        assert row['model_binary_sha256']==files['q4t']
+        pid=row['model_pid']
+        assert sha(Path(f'/proc/{pid}/exe'))==files['q4t']
+        assert Path(f'/proc/{pid}/ns/net').stat().st_ino==Path('/proc/self/ns/net').stat().st_ino
+        put(out/'ready.json',row)
+        client=out/'client';client.mkdir(0o700)
+        params=dict(url='http://127.0.0.1:'+str(gateway['listen_port'])+'/v1',keys={r['id']:r['api_key'] for r in gateway['clients']},
+                    model='qwen3.8-flash-next',reader=str(reader/'program_client.py'),capacity='primary',output=str(client),certificate=None)
+        sdk_run=subprocess.run([interpreter,'-IBWignore',str(actors)],input=json.dumps(params).encode(),capture_output=True,timeout=245)
+        if sdk_run.returncode:
+            (client/'sdk-error.log').write_bytes(sdk_run.stderr)
+            raise RuntimeError('strict client failed')
+        metrics=json.loads(sdk_run.stdout)
+        put(client/'sdk.json',metrics)
+        assert metrics['official_python']==version and metrics['foreign_status']==404
+        assert metrics['answer']==(root/'docs/MODEL.md').read_text().splitlines()[0]
+        assert metrics['citation']=='[docs/MODEL.md:L1-L3]' and metrics['stored_matches']
+        assert metrics['model_requests']==2 and metrics['requests']==4 and metrics['final_event']=='response.completed'
+        after=snapshot()
+        assert after['business_ready'] and after['model_pid']==pid and after['model_generation']==1
+        put(out/'after.json',after)
+    finally:
+        try:
+            end=run('managed-stop')
+            put(out/'stop.json',end)
+            assert end['cleanup_confirmed'] and end['stop_durable'] and end['state']=='STOPPED'
+            assert owner.wait(timeout=20)==0
+        finally:
+            if owner.poll() is None:
+                owner.terminate()
+                try:owner.wait(timeout=25)
+                except subprocess.TimeoutExpired:
+                    owner.kill();owner.wait(timeout=15)
+    checkports(gateway)
+    assert not any(Path('/proc',str(pid)).exists() and journal.process_start(pid)==birth for pid,birth in observed)
+    assert read(state/'ledger.json')['state']['desired']=='STOPPED'
+    assert read(state/'client-usage/policy.json')['state']['policy']['phase']=='sealed'
+    assert original==prior()
+    report=dict(role=role,manifest_sha256=pin,engine=files['q4t'],dispatcher=sha(exe),sdk=version,
+                model_starts=1,http_requests=4,model_requests=2,stage='isolated_managed',data=metrics,
+                private_test_publication=True,service_release_issued=False,sources_unchanged=True,owned_processes_gone=True,
+                ports_free=True,usage_sealed=True,stop_durable=True)
+    put(out/'observed.json',report)
+    print('PASS',role,'strict',version,metrics['events'],'events, durable STOP',flush=True)
+    return report
+
+def interrupt(signum,frame):
+    signal.signal(signum, signal.SIG_DFL)
+    raise InterruptedError(signum)
+
+if __name__=='__main__':
+    signal.signal(signal.SIGTERM,interrupt)
+    assert os.environ.get('Q4T_PARENT_NETNS_INO')!=str(Path('/proc/self/ns/net').stat().st_ino)
+    assert socket.if_nameindex()==[(1,'lo')]
+    assert output.is_dir() and output.parent==d
+    fd=int(os.environ['Q4T_MANAGED_LEASE_FD'])
+    original=prior()
+    put(output/'plan.json',dict(inputs=original,registered_before=796,roles=list(versions),candidate=candidate,
+                               max_model_starts=2,max_model_requests=4,max_http=8,max_seconds=1000,
+                               managed_service_accepted=False,synthetic_publication_only=True))
+    result=[operate(role,fd,original) for role in versions]
+    put(output/'business.json',result)

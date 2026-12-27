@@ -1,0 +1,278 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "base": "2562aaa3900ac95f498fada75cb8904c36a70538",
+  "test_only": true,
+  "leases": {
+    "transactions": {
+      "status": "COMPLETED",
+      "samples": 27,
+      "files": {
+        "exit.json": "8ba48e3b7d9be9aa72255a03391f5a6050bfddbf21548ab0a045f2ec6a1c8cd0",
+        "events.jsonl": "2f5958f6456653450df27135453994001caf86db0e0a4cd0b6ba17ed36464ea1",
+        "nvml-queries.jsonl": "497ef38581644816abee5942c4dcb2cf12fad281e58a4d7df81dff56ebc34e54"
+      }
+    },
+    "business": {
+      "status": "COMPLETED",
+      "samples": 127,
+      "files": {
+        "exit.json": "64eed572ae80723aa11e5141f6144bd9aa2c6504d181dc17a22ff3421fd65fba",
+        "events.jsonl": "d9bf4180b0f5f787c1e1ea09e82b391f5ecd233e88d8013414123890985cba13",
+        "nvml-queries.jsonl": "b1c4adf29f72fa0fd3be9b475f42da2d93b03bf459f234e16c40b7bd6b18c134"
+      }
+    }
+  },
+  "transition": [
+    "PASS registration, replay and selection 0",
+    "PASS upgrade with distinct native fallback and exact replay",
+    "PASS rollback and return preserved both checkpoints, clients and STOPPED",
+    "PASS registration, replay and selection 3"
+  ],
+  "assembly_rejections": [
+    "same path",
+    "swapped pins",
+    "wrong fallback pin",
+    "alias",
+    "same engine in a copy",
+    "directory mode copy",
+    "directory mode copy/bin",
+    "directory mode copy/engine",
+    "directory mode .",
+    "hard-linked manifest",
+    "noncanonical manifest with new pin",
+    "changed bin/q4t",
+    "mode bin/q4t",
+    "hard link bin/q4t",
+    "changed bin/q4t-cuda-probe",
+    "mode bin/q4t-cuda-probe",
+    "hard link bin/q4t-cuda-probe",
+    "changed bin/q4t-device-control",
+    "mode bin/q4t-device-control",
+    "hard link bin/q4t-device-control",
+    "changed bin/q4t-guardian",
+    "mode bin/q4t-guardian",
+    "hard link bin/q4t-guardian",
+    "changed bin/q4t-ingress",
+    "mode bin/q4t-ingress",
+    "hard link bin/q4t-ingress",
+    "changed bin/q4t-resource-control",
+    "mode bin/q4t-resource-control",
+    "hard link bin/q4t-resource-control",
+    "changed bin/q4t-resource-enter",
+    "mode bin/q4t-resource-enter",
+    "hard link bin/q4t-resource-enter",
+    "changed engine/q4t",
+    "mode engine/q4t",
+    "hard link engine/q4t",
+    "changed engine/q4t-live-sip",
+    "mode engine/q4t-live-sip",
+    "hard link engine/q4t-live-sip",
+    "changed engine/q4t-live-webrtc",
+    "mode engine/q4t-live-webrtc",
+    "hard link engine/q4t-live-webrtc",
+    "changed engine/q4t-sip-media",
+    "mode engine/q4t-sip-media",
+    "hard link engine/q4t-sip-media",
+    "extra",
+    "different Live set",
+    "self-issued control"
+  ],
+  "registration": 796,
+  "desired": "STOPPED",
+  "postflight": [
+    "PASS: 2 roles, 22 files, 20 protected, SDK, rev796 STOPPED",
+    "PASS real 42 STOPPED 5"
+  ],
+  "proposal_installed": false,
+  "device_deployed": false,
+  "fixture_release_eligible": false,
+  "business": {
+    "primary": {
+      "dispatcher": "8f9e07ea8faaff0b4a4b3d549e9c3970e280599295433f3d10f8879ba8f9f040",
+      "engine": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+      "http_requests": 4,
+      "manifest_sha256": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+      "model_requests": 2,
+      "model_starts": 1,
+      "owned_processes_gone": true,
+      "ports_free": true,
+      "private_test_publication": true,
+      "role": "primary",
+      "sdk": "2.8.1",
+      "service_release_issued": false,
+      "sources_unchanged": true,
+      "stage": "isolated_managed",
+      "stop_durable": true,
+      "usage_sealed": true,
+      "foreign_status": 404,
+      "transport": "http",
+      "reader_sha256": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+      "stream_reader_sha256": "f48a4d4726c84ca7bf3619cf9b15055c1bc10210efd7cc87f62628ebbeb4375f",
+      "answer": "# MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记",
+      "citation": "[docs/MODEL.md:L1-L3]",
+      "final_event": "response.completed",
+      "source_sha256": "456506b88868bd23efb357dd58a4e3ab968b677f3a96025963fa315a4c8fee15",
+      "stored_matches": true,
+      "events": 51,
+      "reason": "completed",
+      "startup": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 122571177984
+      },
+      "quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 86273834880,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      },
+      "admission": [
+        {
+          "ns": 95480,
+          "available": 123075416064,
+          "threshold": 121319879596
+        },
+        {
+          "ns": 1000262018,
+          "available": 123083243520,
+          "threshold": 121319879596
+        },
+        {
+          "ns": 2000362496,
+          "available": 123101421568,
+          "threshold": 121319879596
+        },
+        {
+          "ns": 3000471026,
+          "available": 123117772800,
+          "threshold": 121319879596
+        }
+      ],
+      "state": "STOPPED",
+      "charged": 1,
+      "cleanup": true,
+      "records": {
+        "available.jsonl": "ebcc5039d7e32545c98cb7bbbb0ae09005f0c0e2f159e7a234c0d13a07fecd41",
+        "events.jsonl": "2268e63668819f4e1bc9752124df0e53f64b395ba180d268bca619a0849ccaca",
+        "ready.json": "b4ebe410acd5408a89cd9fa6c50095e1d6a8105059772cc7a978a20a27bbaf71",
+        "after.json": "49e68dbbf90c0c680566cec19afad119f4449d32b81e3fcd44c9a89347bffe41",
+        "stop.json": "1cbad56c75bcc308c839c7107d80bb521044ac58694a936d2339db571714b137",
+        "service.log": "ba255e93d0d5a0581aea697dd1f2e8f71bf6ed17e9928e7a5562807ad2e42f1b",
+        "client/http.json.gz": "9ffb54e6a567f9f14dad4e1a3f7e44af636a3bd4e18bd1fd9466910177e935c1",
+        "client/sdk.json": "dea13aebe55e64c5f876dfe3d403c9ec225c0b52dd91c3c07f505478e555147c",
+        "observed.json": "0e153d5da56657634fb3c093e32306cac55a751a574b4d636d066d6b1b2bb81e",
+        "preflight.json": "ab7e1fe3b2f2d55d1873022606c538d1e153e01a1e6595e4bd7ae5594c33ca02"
+      }
+    },
+    "fallback": {
+      "dispatcher": "8f9e07ea8faaff0b4a4b3d549e9c3970e280599295433f3d10f8879ba8f9f040",
+      "engine": "5f22dfff17ab80ee1be73f19554ed0686e36da74f12466195cb1480423d5b4b7",
+      "http_requests": 4,
+      "manifest_sha256": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea",
+      "model_requests": 2,
+      "model_starts": 1,
+      "owned_processes_gone": true,
+      "ports_free": true,
+      "private_test_publication": true,
+      "role": "fallback",
+      "sdk": "2.33.0",
+      "service_release_issued": false,
+      "sources_unchanged": true,
+      "stage": "isolated_managed",
+      "stop_durable": true,
+      "usage_sealed": true,
+      "foreign_status": 404,
+      "transport": "http",
+      "reader_sha256": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+      "stream_reader_sha256": "f48a4d4726c84ca7bf3619cf9b15055c1bc10210efd7cc87f62628ebbeb4375f",
+      "answer": "# MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记",
+      "citation": "[docs/MODEL.md:L1-L3]",
+      "final_event": "response.completed",
+      "source_sha256": "456506b88868bd23efb357dd58a4e3ab968b677f3a96025963fa315a4c8fee15",
+      "stored_matches": true,
+      "events": 51,
+      "reason": "completed",
+      "startup": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 122686021632
+      },
+      "quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 0,
+        "live_bytes": 0,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 86273834880,
+        "entries": 0,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      },
+      "admission": [
+        {
+          "ns": 148756,
+          "available": 123204485120,
+          "threshold": 121319879596
+        },
+        {
+          "ns": 1000343046,
+          "available": 123208581120,
+          "threshold": 121319879596
+        },
+        {
+          "ns": 2000575354,
+          "available": 123226767360,
+          "threshold": 121319879596
+        },
+        {
+          "ns": 3000848277,
+          "available": 123225341952,
+          "threshold": 121319879596
+        }
+      ],
+      "state": "STOPPED",
+      "charged": 1,
+      "cleanup": true,
+      "records": {
+        "available.jsonl": "7fa2f575d290e750f4d87563c77c711472c1c588a02dcd49cd4f2f6b1f545425",
+        "events.jsonl": "c119bdac1e1b43a9c494a21fdac96fa1b98a4d812ad980413d98dfa14b3d7a3c",
+        "ready.json": "34c7e03cd1a294d6b60bf34d698a90b1ea1787da7ff3ab5df919b1da173f0388",
+        "after.json": "e17de8c585ca3af17463a6baf974de007410d752c36a7a17220c8333ceaf15c0",
+        "stop.json": "1cbad56c75bcc308c839c7107d80bb521044ac58694a936d2339db571714b137",
+        "service.log": "b809433b88cd8786370975e85d17e6e27b28b2221c1ac46702356b989a3d98e0",
+        "client/http.json.gz": "9a9551e21e11d37651d48dc6e53b6dbabafbd774d06ef541b970e77d40e8149a",
+        "client/sdk.json": "64f217214d0b8ca66f1cdfc2cf04c2ad8ed48a23ea9b5fbb36a384f5214d5803",
+        "observed.json": "54da5388b51b97e37186a43990176abb7e4678b3809ecacf05befe309362fc56",
+        "preflight.json": "8c892c12125295b32064c224aa75c1ca82abf0404cbfe78ff187ae9df629186f"
+      }
+    }
+  }
+}
