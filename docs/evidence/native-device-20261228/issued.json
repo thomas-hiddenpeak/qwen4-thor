@@ -1,0 +1,60 @@
+{
+  "stage": "issued",
+  "status": "PASS",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 798,
+    "desired": "STOPPED",
+    "engine": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+    "fallback": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea",
+    "model_starts": 0,
+    "previous_profile_revision": 198,
+    "primary": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+    "profile_budget_preserved": true,
+    "profile_revision": 199,
+    "protected_files": 13,
+    "version_revision": 328
+  },
+  "declared_methods": 219,
+  "exact_success_declarations": 217,
+  "required_methods": 231,
+  "method_reference": {
+    "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a"
+  },
+  "pending_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ],
+  "source_phase": {
+    "commit": "2f811642e748dead65e658676797eb6bffc94cb0",
+    "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/52162116990",
+    "attempt": 2,
+    "checked": true
+  },
+  "predecessor": "evidence/serve-tool-registration-20261224/issued.json",
+  "client_reference": "evidence/native-control-rebind-20261228/host.json",
+  "client_channels_sha256": "8954dcf9488d6c5689911e0e72f23257f30f82f15f1e9115b9f9c34b059aa234",
+  "method_scope": "Previous method declarations retained as reference. No full method replay on this registration.",
+  "operator_state": "awaiting_verified_plan",
+  "operator_hours": 0,
+  "physical_hard_limit_qualified": false,
+  "evidence_commit": "9855c706cf9a4e784f77664674b6859d40d99f6c",
+  "bindings_sha256": "b875bfd014226a1372dcb2d0231af171427ba1ab5d95f424a1cca4c9d24bb503",
+  "initial_record_sha256": "2a112c158b6beeeef682027520bedb51e39b3420973b52437e7ecd9978b60b07",
+  "device_record_sha256": "fc32743495b909a37e6c46371d022260b19c22b287c92deecc70f0a86f2e4f23",
+  "phase_record_sha256": "715aa5e573cd0360bd10095df02eb727778f3cb731e2bc8f15b5578a559d3932",
+  "recovery_pair": "1f6a549f61cd09600fca044e2d9b69cf18e4519fa502ef8a9a466c3cc3764c19",
+  "approval_sha256": "e8f8babe1381937e438ac129cab48a3a677d12c5ccc8e837f97dfa184ec4fcc9",
+  "archive_plan_sha256": "31cbe8a28bf7e264525292969a933850788c94021e4279d0fbae888b83570691"
+}

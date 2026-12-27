@@ -191,10 +191,11 @@ Conversations。三条路径分别在 Thor 上验证迁移、恢复、身份与�
 
 ### 双包切换前检查
 
-源码客户端已核验 [C/C++ 候选的六向接续](../../docs/evidence/native-admission-20261228/README.md)。
-rev796 两个角色的主名只读任务可显式迁往候选 `d7b932e8` 或 `a883e977`，
-两个候选可互迁。候选尚未登记，部署前先保留原客户端和账本。操作时核对完整协议、
-身份与预算。仅源码变化也需显式迁移。没有从候选迁回 rev796 的授权。
+源码客户端已核验 [C/C++ 双包的六向接续](../../docs/evidence/native-admission-20261228/README.md)。
+rev796 两个角色的主名只读任务可显式迁往 [rev798](../../docs/evidence/native-device-20261228/README.md)
+的主包 `d7b932e8` 或备包 `a883e977`，本批两包也可互迁。操作前保留原客户端和账本，
+核对[完整协议](../../docs/evidence/native-device-20261228/host.json)、身份与预算。
+仅源码变化也需显式迁移。未授权将本批任务迁回 rev796。
 
 rev794 两个角色的只读项目任务均可显式迁到 rev796 主包 `6d3997e3` 或回退包 `8b9766fe`。[登记后的两个角色](../../docs/evidence/serve-tool-registration-20261224/registration/installed-task-transitions.json)之间可双向显式迁移。先备份，按[本轮六向接续记录](../../docs/evidence/serve-tool-summary-continuity-20261223/README.md)核对完整摘要。新任务不能降回 rev794。未知请求和未知工具状态都不自动重试。服务切换不会替你改写任务账本。
 

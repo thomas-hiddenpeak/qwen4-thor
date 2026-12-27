@@ -17,6 +17,12 @@
 Linux aarch64 二进制可直接运行 `q4t serve`，模型需另行准备。
 此预发行版早于本机管理入口。到 rev796 为止，已登记服务包仍需要绑定的 Python 解释器。
 
+**[参考设备 rev798 发行](docs/evidence/native-device-20261228/README.md)** 使用 C/C++ 管理程序和两份原生包，
+登记时意图为 `STOPPED`。上方公开下载仍为先前的独立预发行版。
+托管操作使用核准包的 `bin/q4t service`。引擎、管理器和回退包分别核验身份。
+仅隔离执行用户代码时可使用 CPython 或 QuickJS。相应功能仍需要经核验的
+OpenSSL、GStreamer 等原生库。
+
 **PLE SSD Stream** 在主干第 2 层（从 0 计为 1）使用 51.2 GB FP8
 n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主动常驻
 约 47.68 GiB 的整表。主机等待读取和行重排完成后，再异步上传到 GPU。
@@ -30,7 +36,7 @@ n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主�
 | 原生引擎 | 文本生成、图像与视频理解、工具调用、结构化输出 | `serve` 默认只监听 127.0.0.1:8000，视觉输入需 `--allow-media` |
 | 应用接口 | Chat、Responses、文件与检索、Batch、Assistants、Agents、实时会话等 | [发行 OpenAPI](docs/serve-openapi-bundle-v1.json)列出接口声明。[SDK 记录](docs/SDK_METHOD_COMPATIBILITY.md)列出实测组合。音频、检索和外部工具各有配置条件 |
 | 源码版本机服务 | C++ 启动、进程监护、持久停止 | 仅可信主机回环访问。`q4t-guardian` 与 `q4t` 放在同一目录 |
-| 已登记服务 | 原生鉴权、可选 TLS、配额、故障恢复、版本回退 | [登记包和回退包](docs/STATUS.md#当前实际默认)分别核验。控制面需要 Python，nginx 与 systemd 可选 |
+| 已登记服务 | 原生鉴权、可选 TLS、配额、故障恢复、版本回退 | [登记包和回退包](docs/STATUS.md#当前实际默认)分别核验。rev798 控制面使用 C/C++，nginx 与 systemd 可选 |
 
 模型上限、开发测试容量和设备配置分别记录。模型配置上限为 262144 token，
 下文的 208896 是单流测试配置。部署时以[实际选中的服务包](docs/STATUS.md#当前实际默认)
@@ -343,7 +349,7 @@ v3 和 v4 策略在计划停机时将结清的用量保存在私有状态目录�
 
 [核验已登记的版本周期](docs/SERVE_ACCESS.md#源码版版本周期核验)时，
 向 `q4t service verify-versions` 提供核准的服务、状态目录、包、清单摘要和模型目录。
-源码版启动和续跑已登记周期时须提供 `--version-cycle-id`。对于核准的 rev796 主备对，
+源码版启动和续跑已登记周期时须提供 `--version-cycle-id`。对于核准的主备对，
 C++ Guardian 独立核实致命信号后可自动切换一次。控制器、模型和网关均已换代并
 确认接管后才重新接流。再次核实版本故障后，该周期禁止继续启动。
 核心隔离优先，迁移后继续保留。源码版增加
@@ -355,21 +361,22 @@ C++ Guardian 独立核实致命信号后可自动切换一次。控制器、模�
 全部 11 个可执行文件。生成的目录不含部署批准或模型配置。
 用 `q4t service qualify-release` 从两份清单和各自验收记录生成双向资格摘要。
 此命令只读，登记还须独立核准。
-`managed-register` 登记首个周期，`managed-deploy` 部署不同的核准主程序并以
-原主包为备包。历史目录满额时使用 `managed-deployment-plan` 核查，归档须提供
-核准的计划摘要。当前仅接受核准的 rev796 主备对。参考设备保留登记时的管理器和回退包。
+`managed-register` 登记首个周期，`managed-deploy` 部署不同的核准主程序。
+升级到 v29 时使用本批核准备包，保留 v28 主备和原管理器供停机回退。
+历史目录满额时使用 `managed-deployment-plan` 核查，归档须提供核准的计划摘要。
+两份 v29 清单均要求由管理员持有的匹配只读核准文件。
 
-已发布的 v28 安装可使用源码版 C++ [查询和停机命令](docs/SERVE_ACCESS.md#原生查询与停止登记服务)。
+已发布的 v28 或 v29 安装可使用源码版 C++ [查询和停机命令](docs/SERVE_ACCESS.md#原生查询与停止登记服务)。
 以服务所属账户运行 `q4t service managed-status`，从已核验的交接记录提供
 `--state`、`--service-id`、`--package` 和 `--manifest-sha256`。
 只有明确要停止这份安装时，才用同样的参数执行 `managed-stop`。
 停机意图已持久化且清理得到确认才返回成功。收到 `UNKNOWN` 时先重新查询，
-再决定是否重试。已完成资格核验、使用进程隔离并启用外层监护的 v28 安装，
+再决定是否重试。已完成资格核验、使用进程隔离并启用外层监护的 v28 或 v29 安装，
 可用源码版 [前台监护](docs/SERVE_ACCESS.md#源码版托管前台运行)
 `q4t service managed-run`。提供上次停机查询的两项修订、核准模型目录和原 GPU
-锁路径。C++ 监护无需 Python、nginx 或 systemd。NVML 采集失联时推迟新启动，
+锁路径。已有登记的安装还要提供当前 `--version-cycle-id`。C++ 监护无需 Python、nginx 或 systemd。NVML 采集失联时推迟新启动，
 保持健康业务。请求进度缺失也只会使监控降级。确认执行超时后关闭接流，
-后续模型启动授权前必须通过 CUDA 探测。正式发行验收前，已登记设备保留原管理器和主备包。
+后续模型启动授权前必须通过 CUDA 探测。保留原管理器和主备包供回退。
 中断后按[托管续跑](docs/SERVE_ACCESS.md#源码版托管续跑)用 `managed-resume` 延续
 原有的 `RUNNING` 意图。无资源组的离线 `managed-reconcile` 仅清理可核验的上次开机记录。
 这两个命令均保留操作员的停机决定。若写账本时在改名前中断，可用 `managed-replay`
@@ -446,14 +453,14 @@ Unicode 15.1 字符表由 Unicode 字符数据库离线生成，
 [移植到 C++ 的 NLTK Porter 词干算法](third_party/licenses/nltk-porter/README.md)。
 [离线 Python 参考](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/main/README.zh-CN.md#英文-meteor-评分参考)
 独立维护。托管 Python 程序和用户提供的 Python 评分函数在隔离进程内使用
-CPython 3.12。已登记 rev796 的 METEOR 评分器也仍使用 CPython。
+CPython 3.12。保留的 rev796 的 METEOR 评分器也仍使用 CPython。
 源码版的[虚拟工作区和程序回放](docs/evidence/native-workspace-20261227/README.md)
 由 C++ 管理。[托管 Shell](docs/evidence/native-shell-promotion-20261227/README.md)
 默认使用隔离的 C++ 工作进程，解释器同时持有的分配限额为 32 MiB。
 无需脚本或宿主 Shell，静态帮助文字保留 [just-bash 许可](src/server/contracts/shell_help.inc)。
 单独构建旧版作对照时使用 `-DQ4T_ENABLE_LEGACY_SHELL=ON` 并
 [准备原固定资源](tools/serve_responses/shell_runtime/README.md)。
-此选项替代原实验开关。已登记的 rev796 主备包仍使用原工作进程。
+此选项替代原实验开关。保留的 rev796 主备包仍使用原工作进程。
 
 MIT (项目代码)。模型权重遵循其发布方条款。
 
@@ -467,7 +474,7 @@ Charlie Gordon）；保留[来源和逐文件身份](third_party/quickjs/SOURCE.
 内置存储、DEFLATE、BZip2、LZMA、Zstandard、XZ 和 PPMd 读端。
 [旧 ZIP 编码](docs/evidence/native-codecs-20261224/README.md)由同一隔离进程处理，无需 libarchive。
 [Office XML 和网页 HTML](docs/evidence/native-markup-20261224/README.md)由 C++ 解析。
-部分旧字符集使用操作系统的 iconv 接口。已登记的 rev796 使用 libxml2 解析标记语言，
+部分旧字符集使用操作系统的 iconv 接口。保留的 rev796 使用 libxml2 解析标记语言，
 使用 libarchive 处理全部 ZIP，清单解析仍使用 LibYAML 0.2.5，保留[历史许可](third_party/licenses/libyaml/COPYRIGHT)。
 
 Responses/Conversations的item与Realtime消息/事件/会话形状合同派生自OpenAI Node
@@ -489,7 +496,7 @@ schema v2的格式回归使用
 保留原始 MIT 许可。源码版在 C++ 中使用
 [Unicode 15.1 数据](third_party/licenses/unicode/README.md#internationalized-domain-labels)
 校验域名和邮箱中的国际化标签。请发送 `xn--bcher-kva.example` 这样的 ASCII 编码。
-校验不查询 DNS。已登记的 rev796 仍在这些检查中使用系统 libidn2 接口。
+校验不查询 DNS。保留的 rev796 仍在这些检查中使用系统 libidn2 接口。
 [schema v2](docs/SERVE_SCHEMA_V2_2026-11-08.md) 已有针对性业务验收与发行记录。
 实际交付及剩余组合任务见[当前状态](docs/STATUS.md)。
 
@@ -497,7 +504,7 @@ schema v2的格式回归使用
 计算转录压缩比和生成 PNG 预览。这两条路径已移除对系统 zlib 的加载。
 隔离进程使用[原生 WebP 解码器](docs/evidence/native-webp-20261224/README.md)
 处理静态图片和缩略图。源码版已移除 WebP 头文件和库依赖。
-已登记的 rev796 继续使用原有库。见[格式参考](docs/REFERENCE.md#webp)。
+保留的 rev796 继续使用原有库。见[格式参考](docs/REFERENCE.md#webp)。
 
 实时噪声抑制基础模块的频域处理方向参考
 [SpeexDSP固定源码](https://github.com/xiph/speexdsp/tree/7a158783df74efe7c2d1c6ee8363c1e695c71226)，

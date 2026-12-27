@@ -1,0 +1,239 @@
+{
+  "phase": {
+    "commit": "2f811642e748dead65e658676797eb6bffc94cb0",
+    "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/52162116990",
+    "attempt": 2,
+    "checked": true
+  },
+  "workflow": "Phase host contracts",
+  "job": "phase-host-contracts",
+  "event": "workflow_dispatch",
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Ensure host dependencies",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Extract optional nginx integration fixture",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Protect runner system document resources",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Install pinned SDK for native TLS client contracts",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Install pinned schema validation tools",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "Describe document sandbox prerequisites",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Configure without CUDA or model fixtures",
+      "conclusion": "success",
+      "number": 9
+    },
+    {
+      "name": "Build with warnings as errors",
+      "conclusion": "success",
+      "number": 10
+    },
+    {
+      "name": "Run all public host contracts",
+      "conclusion": "success",
+      "number": 11
+    },
+    {
+      "name": "Diagnose document worker failure",
+      "conclusion": "skipped",
+      "number": 12
+    },
+    {
+      "name": "Verify strict test-runner failures",
+      "conclusion": "success",
+      "number": 13
+    },
+    {
+      "name": "Check frozen host evidence audit",
+      "conclusion": "success",
+      "number": 14
+    },
+    {
+      "name": "Check reversible version-registration retention",
+      "conclusion": "success",
+      "number": 15
+    },
+    {
+      "name": "Check root rollback state and sealed source contracts",
+      "conclusion": "success",
+      "number": 16
+    },
+    {
+      "name": "Check serve surface inventory freshness",
+      "conclusion": "success",
+      "number": 17
+    },
+    {
+      "name": "Check plugin discovery for media workers and audio fixtures",
+      "conclusion": "success",
+      "number": 18
+    },
+    {
+      "name": "Verify recorded SDK business exchanges and published coverage",
+      "conclusion": "success",
+      "number": 19
+    },
+    {
+      "name": "Check Skills, Evals and Webhook contracts across native listeners",
+      "conclusion": "success",
+      "number": 20
+    },
+    {
+      "name": "Check native recovery wait and root migration preservation",
+      "conclusion": "success",
+      "number": 21
+    },
+    {
+      "name": "Check qualified audio auxiliary recovery and migrations",
+      "conclusion": "success",
+      "number": 22
+    },
+    {
+      "name": "Check native speech, workflow MCP qualification and active cancellation contracts",
+      "conclusion": "success",
+      "number": 23
+    },
+    {
+      "name": "Check registered voices and persistent recovery contracts",
+      "conclusion": "success",
+      "number": 24
+    },
+    {
+      "name": "Check reference ICL and Realtime recovery contracts",
+      "conclusion": "success",
+      "number": 25
+    },
+    {
+      "name": "Check cold acceptance package provenance",
+      "conclusion": "success",
+      "number": 26
+    },
+    {
+      "name": "Check native soak handoff contracts and owned cleanup",
+      "conclusion": "success",
+      "number": 27
+    },
+    {
+      "name": "Check JavaScript schema input contracts",
+      "conclusion": "success",
+      "number": 28
+    },
+    {
+      "name": "Check Python and Node project release lookups",
+      "conclusion": "success",
+      "number": 29
+    },
+    {
+      "name": "Check Responses stream terminals and package compatibility",
+      "conclusion": "success",
+      "number": 30
+    },
+    {
+      "name": "Check Agent tool callbacks on an open stream",
+      "conclusion": "success",
+      "number": 31
+    },
+    {
+      "name": "Realtime interrupted evidence journal",
+      "conclusion": "success",
+      "number": 32
+    },
+    {
+      "name": "Check published ingress credentials and streaming media contracts",
+      "conclusion": "success",
+      "number": 33
+    },
+    {
+      "name": "Replay per-client quota settlement and packaged service responses",
+      "conclusion": "success",
+      "number": 34
+    },
+    {
+      "name": "Replay ChatKit browser and project history pages",
+      "conclusion": "success",
+      "number": 35
+    },
+    {
+      "name": "Check Chat citations, tool responses and stream readers",
+      "conclusion": "success",
+      "number": 36
+    },
+    {
+      "name": "Check Chat moderation schemas and client publication",
+      "conclusion": "success",
+      "number": 37
+    },
+    {
+      "name": "Check SDK bridge and persistent response receipts",
+      "conclusion": "success",
+      "number": 38
+    },
+    {
+      "name": "Check distributed Python and Node Chat clients",
+      "conclusion": "success",
+      "number": 39
+    },
+    {
+      "name": "Check official JavaScript voice SDK and TLS contracts",
+      "conclusion": "success",
+      "number": 40
+    },
+    {
+      "name": "Check memory observation isolation and critical pressure protection",
+      "conclusion": "success",
+      "number": 41
+    },
+    {
+      "name": "Check reversible publication intent retention",
+      "conclusion": "success",
+      "number": 42
+    },
+    {
+      "name": "Check native service retention commands",
+      "conclusion": "success",
+      "number": 43
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success",
+      "number": 86
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success",
+      "number": 87
+    }
+  ],
+  "runtime_unchanged": true
+}

@@ -1,0 +1,61 @@
+{
+  "attempt": 1,
+  "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/52162116990",
+  "job": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/52162116990/job/161297249914",
+  "commit": "2f811642e748dead65e658676797eb6bffc94cb0",
+  "conclusion": "failure",
+  "ctest": {
+    "total": 65,
+    "passed": 64
+  },
+  "group": {
+    "total": 4655,
+    "passed": 4654,
+    "skipped": 0
+  },
+  "test": "responses_mcp_resource_capacity_cannot_erase_tool_or_frozen_sibling",
+  "position": "tests/server_responses_mcp_state_test.cpp:1027",
+  "error": "object_timeout: Object deadline already expired",
+  "check": "Ok(state.ProposeResource(id, uri, definition, Access()))",
+  "cause": "undetermined",
+  "first_log_sha256": "a6a5e50d7cc3974e3589e7e6244227fd3644bba8484fd4a9f3626a99019c4faf",
+  "local": {
+    "machine": "aarch64",
+    "head": "9855c706cf9a4e784f77664674b6859d40d99f6c",
+    "tests": [
+      {
+        "name": "responses_mcp_resource_capacity_cannot_erase_tool_or_frozen_sibling",
+        "elapsed_ms": 2985,
+        "passed": true,
+        "stdout": "4df4cb452ea833d4122fd8a5a38c65a57de4b4faf2d27ef501b7a91ffcd4532d",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "responses_mcp_resource_concurrent_permission_has_one_winner",
+        "elapsed_ms": 35,
+        "passed": true,
+        "stdout": "2a031743619376c56a92836056c99d0961fe63ba457e9eeb1c0ea384fa82f096",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "responses_mcp_resource_reserves_space_to_close_pending_siblings",
+        "elapsed_ms": 78,
+        "passed": true,
+        "stdout": "e723fd798b1eb26f1ab47be2711e05a1598281324f78c5394f8fb4cc3e1b39a4",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "responses_mcp_resource_count_bound_keeps_existing_preparations",
+        "elapsed_ms": 163,
+        "passed": true,
+        "stdout": "4538a15a5d89f452cd5ead767c38df74da8080364358c579aa7f6dceb42d778b",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "binary": "053e1a5fbc8e789e858b8bdb0ddf3d06a00a34ec7e2d1d325a980ce33bcdddb0",
+    "test_sources": "ee334eb6c56eb5abd928500e4785eba6b0b7bc72900b93d84ba7b20ef31a601a",
+    "deadline_ms": 8000,
+    "io_timeout_ms": 2000,
+    "model_starts": 0
+  }
+}

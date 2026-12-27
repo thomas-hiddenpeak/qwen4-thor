@@ -9,7 +9,12 @@ Python Chat 与 Responses 读取器。旧版在 Python 3.12 上可能拒绝合�
 存量任务仍按各自的执行器和回执接续。续答和项目标题包继续固定在原提交，
 请使用对应的完整包，不能换入新单轮包的读取器。
 
-**本机 rev796** 主备包均提供 18 个客户端文件，位于 `build/service/engine/clients` 下。应用复制时保留相对目录。
+[**本机 rev798**](evidence/native-device-20261228/README.md) 的两套原生服务包均不含 Python 或 Node 客户端。
+新应用按[用途选择独立包](#核对应用目录)，先复核包和解压后的实际文件。
+本次分别用 OpenAI Python 2.8.1 和 2.33.0 从服务外核对主备工具业务，
+并用 Node 7.47.0 核对两包实时会话。其余历史 SDK 组合仍以各自的验收记录为准。
+
+**保留的 rev796** 主备包各提供 18 个客户端文件，位于对应旧包的 `engine/clients` 下。应用复制时保留相对目录。
 [逐文件对照](evidence/serve-tool-registration-20261224/registration/client-channels.json)确认八文件独立包 `0d81da1c825a` 的 7 份代码与类型文件全部一致。
 工具续答包另需 3 个文件，项目标题包另需 5 个文件。使用这两种应用时仍应分别领取完整独立包。
 [签封服务验收](evidence/serve-signed-service-20261224/README.md)包括两包的 beta 断线查回、断点续流和显式取消。
@@ -3052,7 +3057,7 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 | 使用场景 | 适用版本 |
 |---|---|
 | 从应用调用 Chat 和 Responses 工具 | 建议使用[已核验的独立客户端](DELIVERY_QUEUE_2026-12-12.md#已核验的源码与独立客户端)。它在工具派发前检查调用标识、参数类型、调用方、MCP 审批和引用。还会核对[失败回执与续读位置](evidence/serve-response-terminal-diagnostics-20261216/README.md)。隐藏历史中的审批还需调用方保留原提案。 |
-| 直接使用设备随包客户端 | [rev796 两包的文件清单](evidence/serve-tool-registration-20261224/registration/packages.json)均覆盖 `0d81da1c825a` 的七个代码及类型文件。工具续答和项目标题另取完整独立包。旧版 rev794 对应 `4a8a30dfd0f3`。 |
+| 接续旧版随包客户端 | [rev796 两包的文件清单](evidence/serve-tool-registration-20261224/registration/packages.json)均覆盖 `0d81da1c825a` 的七个代码及类型文件。工具续答和项目标题另取完整独立包。旧版 rev794 对应 `4a8a30dfd0f3`。 |
 | 接手续答任务 | 旧账本继续使用与创建时匹配的工具源码及已审版本组合。先按[持久任务迁移说明](../tools/project_tasks/README.md#双包切换前检查)核对。独立包不会改写旧任务。 |
 
 ### 核对应用目录
