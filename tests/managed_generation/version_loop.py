@@ -48,7 +48,7 @@ def business(f, first_role='gateway', second_role='gateway'):
                                 stdout=log, stderr=log, stdin=subprocess.DEVNULL)
     last = None
     observed = []
-    report = dict(chats=[], stages=observed)
+    report = dict(chats=[], stages=observed, dependencies=[])
 
     def wait(test, timeout):
         nonlocal last
@@ -69,6 +69,13 @@ def business(f, first_role='gateway', second_role='gateway'):
                 print('stage', *current, flush=True)
                 last = current
                 observed.append(current)
+            if row['state'] == 'WAIT_DEPENDENCY':
+                health = row.get('controller_health') or {}
+                reason = [current[1], health.get('reason'), row.get('model_launch_memory')]
+                waits = report['dependencies']
+                if not waits or waits[-1] != reason:
+                    print('waiting', *reason, flush=True)
+                    waits.append(reason)
             assert not (v['pending'] and row['business_ready'])
             assert row['model_generation'] <= 2
             if test(row, v):

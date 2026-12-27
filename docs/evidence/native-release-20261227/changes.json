@@ -1,0 +1,20 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 3,
+    "completed_queries": 3
+  },
+  "result": {
+    "directions": 2,
+    "denied": 27
+  },
+  "adapter": "100cc431eadeba14b3d3579b9e9ce2b941880a542c8ce4fa8b92960d77ed1158"
+}

@@ -384,6 +384,24 @@ Guardian 对三类角色的 SIGILL、SIGABRT、SIGSEGV 核对代次与进程身�
 发布修订取自 `deployment.publication_revision`，版本修订和来源周期来自
 `verify-versions`。每次签发先保存新的请求 UUID，它同时是新周期 ID。
 
+**只读核验。** 从上述记录分别取得两份发行文件的原路径和摘要。在独立构建中执行
+
+```sh
+"$q4t" service qualify-release \
+  --package "$package_dir" --manifest-sha256 "$approved_manifest_sha256" \
+  --model-dir "$model_dir" --release "$primary_release" \
+  --release-sha256 "$primary_release_sha256" --fallback-package "$fallback_dir" \
+  --fallback-manifest-sha256 "$fallback_manifest" \
+  --fallback-release "$fallback_release" \
+  --fallback-release-sha256 "$fallback_release_sha256"
+```
+
+保留完整 JSON。`forward` 以首包为主，`reverse` 以次包为主。两份证明分别绑定
+对应备包的发行文件和两包容量证据。更换发行记录的路径也会改变对应证明。
+`pair_sha256` 标识本次有序对。逐向比对独立核准的清单、兼容和资格摘要。
+`deployment_authorized` 始终为 `false`。命令不读取安装状态或签发恢复周期，
+不会运行模型。输入、资格或独立核准不符时保留当前登记，先复核原始验收。
+
 **首次登记。** 在 `managed-init` 和首次 `managed-publish` 完成后，
 仅对还没有版本周期的安装运行。`package_dir` 是已发布的当前主包。
 使用独立安装自己的身份和记录。已有周期或历史缺失时禁止重建。

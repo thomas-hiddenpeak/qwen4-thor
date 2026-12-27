@@ -367,12 +367,34 @@ void Acceptance(const Json& receipt, const Json& descriptor,
                               decision);
   const auto& business = Member(decision, "actual_business");
   auto status = Text(business, "status");
+  // Both v28 group observations must be real, completed, tenant-isolated
+  // responses. A prefixed status alone cannot qualify a new release.
+  const auto source = Text(metadata, "source_head");
+  Check(Integer(metadata, "version") == 1 &&
+            Text(metadata, "profile") == Text(bundle.manifest, "profile") &&
+            source.size() == 40 &&
+            source.find_first_not_of("0123456789abcdef") == std::string::npos &&
+            Text(decision, "source_head") == source &&
+            (status == "PASS_PACKAGED_RESPONSES_GROUP_PRIMARY" ||
+             status == "PASS_PACKAGED_RESPONSES_GROUP_FALLBACK") &&
+            status == Text(decision, "status") &&
+            Text(decision, "acceptance") == "ACCEPT_" + status.substr(5) &&
+            Integer(business, "model_starts") > 0 &&
+            Integer(business, "model_requests") >= 2 &&
+            Integer(business, "http_requests") >=
+                Integer(business, "model_requests") &&
+            Flag(business, "answer_matches") &&
+            Flag(business, "stored_matches") &&
+            !Text(business, "answer").empty() &&
+            !Text(business, "citation").empty() &&
+            Text(business, "last_event") == "response.completed" &&
+            Integer(business, "foreign_status") == 404,
+        "incomplete package business qualification");
   Check(Text(metadata, "acceptance_record") == Text(accepted, "path") &&
             Text(decision, "acceptance") == Text(metadata, "acceptance") &&
             Sha(decision, "manifest_sha256") ==
                 Sha(descriptor, "manifest_sha256") &&
             Sha(decision, "engine_binary_sha256") == Sha(files, "q4t") &&
-            (status.starts_with("PASS_") || status.starts_with("ACCEPT_")) &&
             !Flag(business, "env_abort"),
         kChanged);
   for (auto name : {"sources_unchanged", "owned_processes_gone", "ports_free",
@@ -403,19 +425,22 @@ std::pair<std::string_view, std::string_view> Pins(
   return {permit, qualification};
 }
 
+Json ServiceReceipt(const std::string& path, const std::string& hash) {
+  auto entry = [](const std::string& file, const std::string& sha) {
+    return Object({{"path", String(file)}, {"sha256", String(sha)}});
+  };
+  auto metadata = r::Decode(r::File(path, hash));
+  return Object({{"release", entry(path, hash)},
+                 {"decision", entry(Text(metadata, "acceptance_record"),
+                                    Sha(metadata, "acceptance_sha256"))}});
+}
+
 // The stopped operator creates the same bytes that the old and new
 // controllers independently qualify. Never trust a supplied registry.
 Json Prepare(const r::Request& req, const std::string& boot) {
-  const auto [permit, qualification] =
+  const auto [permit_pin, qualification_pin] =
       Pins(req.manifest, req.fallback_manifest);
-  auto entry = [](const std::string& path, const std::string& hash) {
-    return Object({{"path", String(path)}, {"sha256", String(hash)}});
-  };
-  auto metadata = r::Decode(r::File(req.fallback_release, req.fallback_hash));
-  auto receipt =
-      Object({{"release", entry(req.fallback_release, req.fallback_hash)},
-              {"decision", entry(Text(metadata, "acceptance_record"),
-                                 Sha(metadata, "acceptance_sha256"))}});
+  auto receipt = ServiceReceipt(req.fallback_release, req.fallback_hash);
   auto descriptor = [](const std::string& path, const std::string& hash) {
     return Object(
         {{"package", String(path)}, {"manifest_sha256", String(hash)}});
@@ -440,7 +465,10 @@ Json Prepare(const r::Request& req, const std::string& boot) {
   auto primary = add("primary", root, a);
   auto fallback = add("fallback", alt, b);
   auto proof = Object({{"service_acceptance", receipt}, {"profiles", proofs}});
-  Check(primary != fallback && Digest(Canonical(proof)) == qualification,
+  const auto qualification = Digest(Canonical(proof));
+  const auto permit = Digest(Canonical(r::AutomaticPermit(a, b)));
+  Check(primary != fallback && qualification == qualification_pin &&
+            permit == permit_pin,
         kChanged);
   auto registry =
       Object({{"format", String("q4t-version-registry-v1")},
@@ -483,7 +511,9 @@ Json Qualify(const Json& reg, const r::Request& request) {
   const auto& receipt = Member(reg, "fallback_acceptance");
   auto proof =
       Object({{"service_acceptance", receipt}, {"profiles", evidence}});
-  Check(Digest(Canonical(proof)) == qualification, kChanged);
+  Check(Digest(Canonical(proof)) == qualification &&
+            Digest(Canonical(r::AutomaticPermit(a, b))) == permit,
+        kChanged);
   Acceptance(receipt, backup, b);
   return Object({{"primary", a.bindings},
                  {"fallback", b.bindings},

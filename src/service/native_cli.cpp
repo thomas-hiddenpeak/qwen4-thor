@@ -52,6 +52,10 @@ constexpr char kHelp[] =
     "SHA (publish) or --generation-sha256 SHA (rollback)\n"
     "  registered transfers also require --version-cycle-id UUID "
     "--target-version-cycle-id UUID\n"
+    "q4t service qualify-release --package DIR --manifest-sha256 SHA "
+    "--model-dir DIR --release FILE --release-sha256 SHA "
+    "--fallback-package DIR --fallback-manifest-sha256 SHA "
+    "--fallback-release FILE --fallback-release-sha256 SHA (read only)\n"
     "q4t service managed-register|managed-deploy --state DIR --service-id UUID "
     "--root DIR --expected-revision N --package DIR --manifest-sha256 SHA "
     "--model-dir DIR --request-id NEW_CYCLE_UUID --fallback-package DIR "
@@ -536,6 +540,7 @@ Json Dispatch(int argc, char** argv) {
     Check(i + 1 < argc && *argv[i + 1] &&
               options.emplace(argv[i], argv[i + 1]).second,
           "missing or duplicate argument");
+  if (op == "qualify-release") return registration::QualifyRelease(options);
   if (op == "managed-init" || op == "managed-publish" ||
       op == "managed-rollback" || op == "managed-register" ||
       op == "managed-deploy" || op == "managed-deployment-plan" ||

@@ -262,7 +262,7 @@ Bundle::Bundle(const Request& request, const Json& desc) {
   const auto digest = Sha(desc, "manifest_sha256");
   manifest = Decode(File(path + "/manifest.json", digest));
   const auto repository = Text(manifest, "repository");
-  WorkPath(request.state, repository);
+  if (!request.offline) WorkPath(request.state, repository);
   if (!request.root.empty()) {
     Check(request.root == repository + "/build" ||
               request.root.starts_with(repository + "/build/") ||
@@ -283,6 +283,8 @@ Bundle::Bundle(const Request& request, const Json& desc) {
   const auto approved =
       ManagedProfiles::Read(path, digest, request.model, request.state);
   bindings = approved.bindings;
+  capabilities = approved.capabilities_;
+  interruption = approved.interruption_;
   const auto gateway = approved.Gateway(path);
   limits = Member(gateway, "backend_policy");
   const auto& clients = Member(Member(gateway, "policy"), "clients");

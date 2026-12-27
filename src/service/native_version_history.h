@@ -26,6 +26,10 @@ inline constexpr auto kReceipt = "root-version-transfer.json";
 Snapshot History(int root, const Json& binding, const Json& policy,
                  const registration::Request* transfer = nullptr);
 void Extends(const Json& prior, const Json& current);
+Json Binding(const registration::Bundle& bundle, Json& evidence);
+Json ServiceReceipt(const std::string& path, const std::string& hash);
+void Acceptance(const Json& receipt, const Json& descriptor,
+                const registration::Bundle& bundle);
 Json Prepare(const registration::Request& request, const std::string& boot);
 Json NewIntent(const registration::Authority& owner, const Json& previous,
                const Json& saved);

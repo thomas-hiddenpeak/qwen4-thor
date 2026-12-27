@@ -1,0 +1,162 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 9,
+    "completed_queries": 9
+  },
+  "programs": {
+    "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+    "q4t": "b1fd1669bea1676b17be6ee723448b79b91864b66eddf8fb5c1bedd27963cd5c",
+    "q4t-guardian": "77474292a12ec36b299fd2b6692621a217cbd64b1c0ebfd57426153f6c578803",
+    "q4t-ingress": "8f5995a96f2c5aeea22bc581ce42ec8d55a16f6c6bbeeb6ab0b042f2db845028",
+    "q4t-resource-control": "153b2901ffea37831d3160e694915c687e09a0e5a2dfa5b218d8c33357f4b284",
+    "q4t-resource-enter": "6f48e6fcaa339035bae679dc0ab839031d801df36fa0d1bd8a7d3a703b858cfa"
+  },
+  "direct": [
+    "entry",
+    "resource",
+    "guardian",
+    "ingress",
+    "engine"
+  ],
+  "result": {
+    "pair_sha256": "6438c6aa86874afba7414bbd1838404cab684096866f70e324bcadf703766ea5",
+    "qualification": {
+      "format": "q4t-native-release-qualification-v1",
+      "forward": {
+        "root_manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "payloads": {
+          "primary": {
+            "manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+            "binding_sha256": "84fc3f9c47656ce9b04eabe29e995fb16d9ec41c9a6f466dd96a246f9c809889"
+          },
+          "fallback": {
+            "manifest_sha256": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+            "binding_sha256": "474786f079a5c9d8bedb31e755e7375ef66232c8aafb8c7bef10a76a05bbd9be"
+          }
+        },
+        "compatibility_sha256": "28d20799ca6566daa938e3370d614bfd9170aaa10b0d2b0689001b015103e2dc",
+        "qualification_sha256": "d83b1935a69c7f292dfaf758deed10f19c4eda700a159d8a592572dbaa479a14"
+      },
+      "reverse": {
+        "root_manifest_sha256": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "payloads": {
+          "primary": {
+            "manifest_sha256": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+            "binding_sha256": "474786f079a5c9d8bedb31e755e7375ef66232c8aafb8c7bef10a76a05bbd9be"
+          },
+          "fallback": {
+            "manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+            "binding_sha256": "84fc3f9c47656ce9b04eabe29e995fb16d9ec41c9a6f466dd96a246f9c809889"
+          }
+        },
+        "compatibility_sha256": "c66bf3d272b0a4feee0a0701eb79762bd8a5ba22c0e9b30f0051c3818cdbaba3",
+        "qualification_sha256": "6f3e026310f94bfb481a4e40b06520e02fc7d61c5e5fd1e3705feaab5df2486d"
+      }
+    },
+    "swapped": true,
+    "changed_origin": true,
+    "denied": [
+      "rehashed abort",
+      "same program",
+      "primary manifest",
+      "backup manifest",
+      "primary origin",
+      "backup origin",
+      "wrong model",
+      "write option",
+      "duplicate"
+    ],
+    "unchanged": 472,
+    "model_starts": 0
+  },
+  "initial": {
+    "status": "COMPLETED",
+    "child_returncode": 0,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "performance_acceptance": false,
+    "released": true,
+    "nvml_session": {
+      "status": "OK",
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 9,
+      "completed_queries": 9
+    },
+    "programs": {
+      "q4t-cuda-probe": "077de89e3b71e54373c634a25c35b17e5c20c24a81d29c93d5808efb9960bc25",
+      "q4t": "54ebb517fedf82b3aadeac577cedd9393c4f0e75f3a8d2acbc78553c3706f205",
+      "q4t-guardian": "c41f6d9c6916aedbf8123c5e6399dd46828d309b927c9b5a305b756e2b7371ed",
+      "q4t-ingress": "be0604a20ce364e39c62eea22de222aef6273af47b8c8286a14e6212989570b1",
+      "q4t-resource-control": "153b2901ffea37831d3160e694915c687e09a0e5a2dfa5b218d8c33357f4b284",
+      "q4t-resource-enter": "a9e654a6cd39ee579c9821a868c53113f206a9577400858f37cc4d541b5955ac"
+    },
+    "direct": [
+      "entry",
+      "resource",
+      "guardian",
+      "ingress",
+      "engine"
+    ],
+    "result": {
+      "pair_sha256": "6438c6aa86874afba7414bbd1838404cab684096866f70e324bcadf703766ea5",
+      "qualification": {
+        "format": "q4t-native-release-qualification-v1",
+        "forward": {
+          "root_manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+          "payloads": {
+            "primary": {
+              "manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+              "binding_sha256": "84fc3f9c47656ce9b04eabe29e995fb16d9ec41c9a6f466dd96a246f9c809889"
+            },
+            "fallback": {
+              "manifest_sha256": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+              "binding_sha256": "474786f079a5c9d8bedb31e755e7375ef66232c8aafb8c7bef10a76a05bbd9be"
+            }
+          },
+          "compatibility_sha256": "28d20799ca6566daa938e3370d614bfd9170aaa10b0d2b0689001b015103e2dc",
+          "qualification_sha256": "d83b1935a69c7f292dfaf758deed10f19c4eda700a159d8a592572dbaa479a14"
+        },
+        "reverse": {
+          "root_manifest_sha256": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+          "payloads": {
+            "primary": {
+              "manifest_sha256": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+              "binding_sha256": "474786f079a5c9d8bedb31e755e7375ef66232c8aafb8c7bef10a76a05bbd9be"
+            },
+            "fallback": {
+              "manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+              "binding_sha256": "84fc3f9c47656ce9b04eabe29e995fb16d9ec41c9a6f466dd96a246f9c809889"
+            }
+          },
+          "compatibility_sha256": "c66bf3d272b0a4feee0a0701eb79762bd8a5ba22c0e9b30f0051c3818cdbaba3",
+          "qualification_sha256": "6f3e026310f94bfb481a4e40b06520e02fc7d61c5e5fd1e3705feaab5df2486d"
+        }
+      },
+      "swapped": true,
+      "changed_origin": true,
+      "denied": [
+        "rehashed abort",
+        "same program",
+        "primary manifest",
+        "backup manifest",
+        "primary origin",
+        "backup origin",
+        "wrong model",
+        "write option",
+        "duplicate"
+      ],
+      "unchanged": 472,
+      "model_starts": 0
+    }
+  }
+}
