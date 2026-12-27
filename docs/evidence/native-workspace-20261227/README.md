@@ -19,18 +19,25 @@ and still executes JavaScript. The C/C++ release remains pending.
   and 42 inventory mutations passed.
 - [Worker comparisons](../../../tests/managed_generation/workspace_contract.py)
   use the earlier [engine](../native-sip-audio-20261227/host.json) and the assembled
-  engine. The two workers matched in 41 cases. The candidate rejected five
+  engine. The two workers matched in 50 cases. The candidate rejected five
   malformed snapshots. A first fixture expected Path.touch to create a file.
   Both workers denied this operation. We retained the denial and used exclusive
   open for the deletion case. The first UTF-8 test found a real difference
   with a Latin-1 coding comment. Compiling the decoded Unicode source fixed it.
-- [One GPU lease](business.json) covered a direct loopback engine, an empty
+- Independent review caught a possible write to the wrong virtual path. The
+  first candidate truncated an existing file for a double-slash root. The
+  fixed candidate preserves the distinct root and denies the write. It also
+  preserves the builtins dictionary, path and mode errors and inferred
+  function names, including a replay with those names as arguments.
+- [One GPU lease on the final candidate](business.json) covered a direct loopback engine, an empty
   executable search path and two test tenants. The model used JavaScript to
   invoke Python and returned a random uploaded value. The workflow checks the
   stored response and parsed SSE event sequence, foreign access denial, private
   policy fields, and a single committed byte after continuation. The raw SSE
   encodings differ. Chat returned 42. The process exited cleanly and both ports
-  were free. The installed pair remained rev796 with STOPPED intent.
+  were free. The installed pair remained rev796 with STOPPED intent. The first
+  candidate passed the same workflow before review. Its [lease](first-business.json)
+  remains separate and does not qualify the fixed binary.
 
 Run `python3 -IB docs/evidence/native-workspace-20261227/verify.py` to check
 the receipts at the recorded revision. To reproduce on a prepared Thor, use

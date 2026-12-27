@@ -100,6 +100,8 @@ std::string Parent(std::string_view path) {
 std::string Resolve(std::string_view path) {
   if (path.empty() || path.find('\0') != path.npos)
     Invalid("invalid workspace path");
+  // Match posixpath.normpath. A distinct // root must not alias /mnt/data.
+  bool double_root = path.starts_with("//") && !path.starts_with("///");
   std::string out = path.starts_with('/') ? "/" : fs->cwd;
   while (!path.empty()) {
     auto index = path.find('/');
@@ -113,12 +115,16 @@ std::string Resolve(std::string_view path) {
     if (index == path.npos) break;
     path.remove_prefix(index + 1);
   }
+  if (double_root) out.insert(0, 1, '/');
   return out;
 }
 
 std::string Path(Ptr value) {
   if (!value) return fs->cwd;
-  return Resolve(Text(Ref(api.PyOS_FSPath(value))));
+  Ref path(api.PyOS_FSPath(value));
+  if (!Instance(path, api.PyDict_GetItemString(fs->errors, "str")))
+    Invalid("invalid workspace path");
+  return Resolve(Text(path));
 }
 
 void Writable(const std::string& path) {
@@ -224,6 +230,8 @@ Ref Open(Ptr args, Ptr kw) {
   auto path = Path(a[0]);
   if ((a[6] && !Truth(a[6])) || a.Has(7))
     Invalid("file descriptor options are unavailable");
+  if (a[1] && !Instance(a[1], api.PyDict_GetItemString(fs->errors, "str")))
+    Invalid("invalid open mode");
   auto mode = a[1] ? Text(a[1]) : "r";
   auto flag = [&](char c) { return mode.find(c) != std::string::npos; };
   if (mode.size() > 7 || mode.find_first_not_of("rwxa+bt") != mode.npos ||
@@ -479,7 +487,7 @@ void Class(const char* name, Ptr base, Method (&methods)[N]) {
 
 void Install() {
   for (auto name : {"OSError", "TypeError", "ValueError", "StopIteration",
-                    "OverflowError", "int", "float"})
+                    "OverflowError", "int", "float", "str"})
     Put(fs->errors, name, Get(fs->builtins, name));
   static Method raw[] = {{"readable", Dispatch<Capability<'r'>>},
                          {"writable", Dispatch<Capability<'w'>>},
@@ -563,7 +571,7 @@ Json Evaluate(const std::string& code, const Json* grader) {
   Set(sys, "stderr", log);
   auto globals = Dict();
   Put(globals, "__name__", Str("__main__"));
-  Put(globals, "__builtins__", fs->builtins);
+  Put(globals, "__builtins__", Get(fs->builtins, "__dict__"));
   bool error = false;
   Json score;
   try {

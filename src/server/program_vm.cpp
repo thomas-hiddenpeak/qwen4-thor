@@ -423,11 +423,13 @@ bool InstallEnvironment(Execution& run, JSValueConst global,
   Value handler{ctx, JS_NewObjectProto(ctx, JS_NULL)};
   if (!math.Ok() || !date.Ok() || !proxy.Ok() || !reflect.Ok() || !handler.Ok())
     return false;
+  // Keep the names inferred by the previous program environment. Programs
+  // can use these values in tool arguments checked during continuation.
   Value construct{ctx, JS_GetPropertyStr(ctx, reflect.value, "construct")};
   Value proto{ctx, JS_GetPropertyStr(ctx, date.value, "prototype")};
   if (!construct.Ok() || !proto.Ok() ||
-      !fixed(math.value, "random", JS_NewCFunction(ctx, Random, "", 0)) ||
-      !fixed(date.value, "now", JS_NewCFunction(ctx, Now, "", 0)) ||
+      !fixed(math.value, "random", JS_NewCFunction(ctx, Random, "random", 0)) ||
+      !fixed(date.value, "now", JS_NewCFunction(ctx, Now, "value", 0)) ||
       !fixed(handler.value, "apply", JS_NewCFunction(ctx, DateCall, "", 0)) ||
       !fixed(
           handler.value, "construct",

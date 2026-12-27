@@ -58,6 +58,12 @@ def python_cases():
     skill = file("/mnt/skills/doc/SKILL.md", writable=False)
     data = file("/mnt/data/input.txt", b"line1\nline2\n")
     for name, code in {
+        "double_root": "open('//mnt/data/input.txt','w')",
+        "double_parent": "open('//mnt/a/../data/input.txt','w')",
+        "triple_root": "print(open('///mnt/data/input.txt').read())",
+        "bytes_path": "open(b'input.txt')",
+        "bad_mode": "open('input.txt',None)",
+        "builtins": "print(__builtins__['len']([1,2]))",
         "source_utf8": "# coding: latin-1\nprint('上海')",
         "source_nul": "print('stop')\0",
         "open": """
@@ -168,6 +174,7 @@ def python_cases():
         yield name, dict(files=[skill, data], code=textwrap.dedent(code).strip())
     for name, expr in {
         "grade": "0.25 if sample['answer']==item['truth'] else 0.75",
+        "grade_builtin": "__builtins__['len'](sample)",
         "grade_int": "item['large']==9007199254740993",
         "grade_invalid": "float('inf')",
         "grade_error": "1/0",
@@ -199,6 +206,7 @@ def programs():
         "parallel": "const a=tools.a({id:1}),b=tools.ns.b({id:2});text(await Promise.all([a,b]))",
         "serial": "const a=tools.a({id:1}),b=tools.ns.b({id:2});text(await Promise.all([a,b]))",
         "serial_error": "await tools.a().catch(()=>{});text(await tools.a({id:3}))",
+        "serial_names": "text(await tools.a({names:[Math.random.name,Date.now.name,tools.a.name]}))",
         "serial_mutation": "const arg={id:2};const x=tools.a(arg);arg.id=4;text(await x)",
         "serial_throw": 'await tools.a(1,2).catch(()=>{});text("ok")',
     }.items():
@@ -230,6 +238,10 @@ def test(old, new):
     for name, request in python_cases():
         value = match(name, "hosted-python", request)
         failed = name in {
+            "double_root",
+            "double_parent",
+            "bytes_path",
+            "bad_mode",
             "source_nul",
             "log",
             "log_bound",
@@ -245,6 +257,8 @@ def test(old, new):
             "grade_type",
         }
         assert value["error"] == failed, (name, str(value)[:200])
+        if name.startswith("double_"):
+            assert value["files"] == [] and value["logs"].startswith("PermissionError:")
         if name == "grade":
             assert value["score"] == 0.25
         if name == "grade_int":

@@ -55,7 +55,18 @@ for key in (
 ):
     assert re.fullmatch("[a-f0-9]{64}", key)
 names = set(contract["cases"])
-assert len(names) == len(contract["cases"]) == 46
+assert {
+    "double_root",
+    "double_parent",
+    "triple_root",
+    "bytes_path",
+    "bad_mode",
+    "builtins",
+    "grade_builtin",
+    "serial_names/0",
+    "serial_names/1",
+} <= names
+assert len(names) == len(contract["cases"]) == 55
 assert {v for v in names if v.startswith("reject/")} == {
     "reject/" + k
     for k in (
@@ -97,6 +108,9 @@ assert (
     nvml["status"] == "OK" and nvml["worker_reaped"] and nvml["worker_returncode"] == 0
 )
 assert nvml["queries"] == nvml["completed_queries"] > 0
+prior = read("first-business.json")
+assert prior["status"] == "COMPLETED" and prior["released"]
+assert prior["result"]["engine"] != contract["candidate"]
 result = lease["result"]
 assert result["engine"] == contract["candidate"] and result["starts"] == 1
 workflow = result["workflow"]

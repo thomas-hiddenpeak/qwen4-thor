@@ -3,15 +3,15 @@
   "model": "NVIDIA Jetson AGX Thor Developer Kit",
   "sources": {
     "src/server/python_guest.h": "ca648a99e6968f13ddcae70b0a66f7d326b01b6cb03bed3d5dfcc36cace5b04a",
-    "src/server/native_python.cpp": "7d8f6ce36aeb210928b9e5fc43a091898d24b85dab4a1368777c7a94c16e1fd1",
-    "src/server/program_vm.cpp": "b8d786cfe767a66d4c82177660b61f497e0eb621b0e087ef2e34fa7a7f7fa67e"
+    "src/server/native_python.cpp": "89493e52e445206ba29672f8103e91e29aa1d5955fa5489361e29dd7407a3c4a",
+    "src/server/program_vm.cpp": "89b2ffd11bfba6127e89ab3afe71072c492838c57b8d3d67161aea3045905fbe"
   },
   "assembly": {
-    "images_sha256": "d23c4bb950115c9ee63f2a0fdb75fe1f40d96c1a49f4d9ef7b73b18d9cfe67fb",
+    "images_sha256": "840dc6a27c5721598d4b2884a28003f4d93b6c1182b5002ebd6bb5c9fe3fd157",
     "model_actions": false,
     "deployment_authorized": false
   },
-  "engine_manifest": "820c4f86914540fceb4dbbf4af4ca40680457a2341fdcfb532d6e3fad66b2196",
+  "engine_manifest": "67fc6facf9d26df9487e4fccc4097b0c7bcc06e80bc3f438de1e77a8be332c46",
   "control_manifest": "4e7f5b118256c86201d8c30e205a6d14cd535a8fa460671c4f1340e1a45a99f2",
   "installed": {
     "version": 796,
@@ -22,8 +22,14 @@
   "inventory": 42,
   "contract": {
     "previous": "a41a43a74c32d87f6074abba3e3b1038c7f3989dbb0627f124e0ef9fb9aaf4f0",
-    "candidate": "1c86501d4f32d8366349f1139d223d58b33e330a2b37ffee0841268693385564",
+    "candidate": "3841a2ac51b2b50d20a948e7557f705db0ed706a46e28f4210d07de8a93bd3c7",
     "cases": [
+      "double_root",
+      "double_parent",
+      "triple_root",
+      "bytes_path",
+      "bad_mode",
+      "builtins",
       "source_utf8",
       "source_nul",
       "open",
@@ -46,6 +52,7 @@
       "modes",
       "codec",
       "grade",
+      "grade_builtin",
       "grade_int",
       "grade_invalid",
       "grade_error",
@@ -62,6 +69,8 @@
       "serial/2",
       "serial_error/0",
       "serial_error/1",
+      "serial_names/0",
+      "serial_names/1",
       "serial_mutation/0",
       "serial_mutation/1",
       "serial_throw/0",
