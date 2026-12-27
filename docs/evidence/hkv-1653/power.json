@@ -1,0 +1,17 @@
+{
+  "read_B": 1041858560,
+  "write_B": 39714816,
+  "prepare_ms": 33.415,
+  "disk_read_B": 1042153472,
+  "disk_write_B": 40448000,
+  "disk_read_requests": 52615,
+  "user_reads": 52272,
+  "idle_mean_W": 23.6182,
+  "idle_samples": 50,
+  "read_s": 0.579672948,
+  "read_window_mean_W": 27.050385619545516,
+  "read_window_J": 15.680376776618756,
+  "read_samples": 47,
+  "last_hold_ms": 0.0,
+  "max_gap_ms": 36.335572
+}
