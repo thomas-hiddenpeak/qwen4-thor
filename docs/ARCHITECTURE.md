@@ -25,11 +25,12 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
   评分调用及程序回放由 [C++](evidence/native-workspace-20261227/README.md) 实现。
   内核隔离前只装入固定的标准库模块，隔离后才解析 Python 工作区与源码。
   [程序工作进程](../src/server/program_vm.cpp)只将用户程序交给 QuickJS 求值。
-- 默认构建的[托管 Shell](../src/server/native_shell.cpp) 仍依赖 `hosted-shell/shell.js`
-  及[构建步骤](../cmake/ChatProtocolIdentity.cmake)嵌入的 `workspace_shell.js`。
-  [C++ 验证构建](evidence/native-shell-20261227/README.md)选择
-  `Q4T_EXPERIMENTAL_NATIVE_SHELL=ON` 后不编入该桥接代码，也不读取脚本。
-  两种构建分别登记实际编译的协议源码。候选仍需对齐内建命令、选项、正则与内存预算。
+- 源码默认的[托管 Shell](evidence/native-shell-promotion-20261227/README.md)
+  仅在一次性进程内解析，虚拟命令、文件、变量与正则等动态分配共用 32 MiB。
+  超限后拒绝整次写回。协议快照、编解码临时缓冲和栈由进程限制另行约束。
+  只有显式配置 `Q4T_ENABLE_LEGACY_SHELL=ON` 的旧版对照构建会编入
+  `workspace_shell.js` 并读取固定的 `hosted-shell/shell.js`。
+  已登记 rev796 继续保留旧实现。两个版本分别登记实际编译的协议源码。
 - 外部程序和服务另行核查。静态打包、按需加载或关闭功能均不能代替消除依赖。
   `q4t_strict_engine_links` 继续报告超出平台范围的链接和通话程序的动态加载入口。
   首版还须按实际主备包核验依赖清单、业务和双向恢复资格，严格检查的原始结果保留。

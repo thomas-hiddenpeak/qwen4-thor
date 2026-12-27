@@ -4,6 +4,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -33,6 +34,8 @@ Ranges Intersect(const Ranges& a, const Ranges& b);
 Ranges Subtract(const Ranges& a, const Ranges& b);
 bool Contains(const Ranges& ranges, uint32_t c);
 Ranges Fold(Ranges ranges, bool unicode);
+std::span<const Range> PropertyTable(std::string_view key);
+std::span<const Range> CaseTable();
 Ranges PropertyRanges(std::string_view key);
 Ranges Complement(const Ranges& ranges, bool unicode);
 enum class Look {

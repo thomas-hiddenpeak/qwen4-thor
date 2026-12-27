@@ -53,8 +53,8 @@ void Publish(const Json& value) {
 }
 void Emit(size_t index, const Output& data) {
   Publish(Object({{"index", Number(index)},
-                  {"stdout", String(data.out)},
-                  {"stderr", String(data.err)}}));
+                  {"stdout", String(std::string(data.out))},
+                  {"stderr", String(std::string(data.err))}}));
 }
 }  // namespace
 
@@ -70,7 +70,7 @@ void Action::Check(size_t cost) {
   Require(now < end);
   if (now >= deadline) throw Expired{};
 }
-std::string Action::Resource(View url, View auth) {
+Text Action::Resource(View url, View auth) {
   Check();
   Require(resources);
   Send(Object({{"type", String("resource_read")},
@@ -80,7 +80,7 @@ std::string Action::Resource(View url, View auth) {
   uint32_t length;
   Require(WorkerTransfer(&length, sizeof(length), false) &&
           length <= (64 << 10));
-  std::string bytes(length, '\0');
+  Text bytes(length, '\0');
   if (length) Require(WorkerTransfer(bytes.data(), length, false));
   return bytes;
 }
@@ -88,7 +88,7 @@ std::string Action::Resource(View url, View auth) {
 // Do not expose substitutions, redirected output or intermediate pipeline data.
 namespace {
 Output Limit(Action& action, const Output& part) {
-  auto take = [&](const std::string& text) {
+  auto take = [&](const Text& text) {
     auto normal = NormalizeUtf8(text);
     size_t n = 0;
     while (n < normal.size() && action.allowance) {
@@ -99,7 +99,7 @@ Output Limit(Action& action, const Output& part) {
       while (n < normal.size() && (normal[n] & 0xc0) == 0x80) ++n;
     }
     normal.resize(n);
-    return normal;
+    return Text(normal);
   };
   // Non-streaming output and remaining stream tails consume stdout first.
   return {take(part.out), take(part.err)};
@@ -112,7 +112,7 @@ void Action::Observe(const Output& part) {
   }
   // Only ASCII prefixes are final before the command completes. After the
   // first non-ASCII byte hold back that channel, preserving its byte order.
-  auto prefix = [](const std::string& text, std::string& delayed) {
+  auto prefix = [](const Text& text, Text& delayed) {
     size_t count = 0;
     if (delayed.empty())
       while (count < text.size() &&
@@ -135,8 +135,8 @@ void Action::Finish(int code, bool timeout) {
   Json outcome =
       timeout ? Object({{"type", String("timeout")}})
               : Object({{"type", String("exit")}, {"exit_code", Number(code)}});
-  Publish(Object({{"stdout", String(std::move(sent.out))},
-                  {"stderr", String(std::move(sent.err))},
+  Publish(Object({{"stdout", String(std::string(sent.out))},
+                  {"stderr", String(std::string(sent.err))},
                   {"outcome", std::move(outcome)}}));
   pending = {};
   sent = {};
@@ -169,15 +169,14 @@ std::string Evaluate(const Json& request) {
   bool expired = false;
   for (const auto& command : commands->array) {
     Require(command.IsString() && command.str.size() <= 65536 &&
-            command.str.find('\0') == std::string::npos);
+            command.str.find('\0') == Text::npos);
     State state;
     if (env)
       for (const auto& [key, value] : env->object) {
         Require(value.IsString());
         state.vars.emplace(key, value.str);
       }
-    state.vars["HOME"] = "/mnt/data";
-    state.vars["PATH"] = "/usr/bin:/bin";
+    state.Initialize();
     auto max = request.GetInt("per_command", action.left);
     Require(max >= 0);
     action.allowance = static_cast<size_t>(max);
@@ -210,7 +209,9 @@ bool RunIsolatedShell(std::string_view request, std::string* result) {
     io::Json json;
     io::JsonParseLimits limits{16, 65536, 32 << 20, true};
     if (!io::ParseJson(std::string(request), &json, true, limits)) return false;
+    shell::LiveMemory memory;
     *result = shell::Evaluate(json);
+    if (memory.used() != 0 || memory.exhausted()) return false;
     return !result->empty() && result->size() <= (32 << 20);
   } catch (...) {
     return false;

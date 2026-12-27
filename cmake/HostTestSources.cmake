@@ -821,7 +821,9 @@ if(Q4T_ENABLE_XGRAMMAR)
     ${CMAKE_CURRENT_LIST_DIR}/../tests/server_structured_decoder_test.cpp)
 endif()
 
-if(Q4T_EXPERIMENTAL_NATIVE_SHELL)
+if(NOT Q4T_ENABLE_LEGACY_SHELL)
+  list(APPEND Q4T_HOST_TEST_SOURCES
+    ${CMAKE_CURRENT_LIST_DIR}/../tests/server_shell_memory_test.cpp)
   # Independent expectation in the existing service tests. A missing asset
   # must no longer be able to turn a candidate failure into a skipped check.
   set_property(SOURCE

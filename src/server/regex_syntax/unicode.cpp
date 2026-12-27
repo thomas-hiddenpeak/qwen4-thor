@@ -99,11 +99,17 @@ Ranges Fold(Ranges ranges, bool unicode) {
   ranges.insert(ranges.end(), extra.begin(), extra.end());
   return Unite(std::move(ranges));
 }
-Ranges PropertyRanges(std::string_view key) {
+std::span<const Range> CaseTable() { return kFolds; }
+std::span<const Range> PropertyTable(std::string_view key) {
   auto it = std::lower_bound(
       std::begin(kProperties), std::end(kProperties), key,
       [](const Property& p, std::string_view k) { return p.key < k; });
-  Require(it != std::end(kProperties) && it->key == key);
-  return {kIntervals + it->offset, kIntervals + it->offset + it->count};
+  if (it == std::end(kProperties) || it->key != key) return {};
+  return {kIntervals + it->offset, it->count};
+}
+Ranges PropertyRanges(std::string_view key) {
+  auto values = PropertyTable(key);
+  Require(values.data() != nullptr);
+  return {values.begin(), values.end()};
 }
 }  // namespace q4t::server::regex

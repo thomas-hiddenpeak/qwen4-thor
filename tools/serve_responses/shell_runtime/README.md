@@ -1,4 +1,8 @@
-# Prepare the offline hosted shell interpreter
+# Prepare the legacy offline hosted shell interpreter
+
+These steps apply to rev796 and explicit legacy builds with
+`-DQ4T_ENABLE_LEGACY_SHELL=ON`. The [default C++ worker](../../../docs/evidence/native-shell-promotion-20261227/README.md)
+uses no JavaScript sidecar. Keep the asset with the legacy generation for rollback.
 
 This build tool prepares a pinned command interpreter for q4t's existing native QuickJS worker. The prepared directory contains `shell.js`, its manifest and the redistribution notices. The native container worker reads its workspace version from `hosted-shell/shell.js` beside the q4t executable and verifies its SHA-256 before entering the sandbox. Direct Responses shell calls use the optional workspace build for offline automatic or referenced containers. The capabilities response reports the installed execution environments.
 
