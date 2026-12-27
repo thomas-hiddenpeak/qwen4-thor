@@ -86,7 +86,15 @@ def confirm(pair, receipt, cap, live, app, bases):
         for key in ('engine/client-policy.json','gateway-policy.json'):
             assert sha(d/key) == sha(base/key)
         binary = d/'bin/q4t'
-        assert sha(binary) == original[role]['control']['files']['bin/q4t']
+        if 'control_binding_sha256' in review:
+            bound = REVIEW.parent/'binding.json'
+            assert sha(bound) == review['control_binding_sha256']
+            current = read(bound)['files'][role]['current']
+            programs = read(DOCS/'native-transition-20261228/host.json')['control_build']
+            assert len(programs) == 7 and sha(binary) == programs['q4t']
+            assert all(sha(d/'bin'/k) == current['bin/'+k] == v for k, v in programs.items())
+        else:
+            assert sha(binary) == original[role]['control']['files']['bin/q4t']
         for component, digest in service['files'].items():
             assert sha(d/component) == digest
         for component, digest in payload['files'].items():
@@ -264,4 +272,9 @@ def check(tool, cap, live, app, primary, fallback, old, reserve, pair, report):
 
 if __name__=='__main__':
     os.umask(0o077)
-    check(*(Path(arg).resolve() for arg in sys.argv[1:]))
+    args = sys.argv[1:]
+    if args[:1] == ['--rebound']:
+        REVIEW = DOCS/'native-control-rebind-20261228/review.json'
+        assert sha(REVIEW) == 'cb57b491e3c3f4da02e1bf32bdaea5662e2e88d368b37eeffe18b5376fc17f37'
+        args = args[1:]
+    check(*(Path(arg).resolve() for arg in args))

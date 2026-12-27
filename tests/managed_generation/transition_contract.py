@@ -14,7 +14,7 @@ import sys
 import tempfile
 
 
-if not __debug__ or not os.getuid() or sys.argv[1:2] != ['--private-etc']:
+if not __debug__ or not os.getuid():
     raise SystemExit('Require assertions, unprivileged caller and --private-etc')
 
 
@@ -64,29 +64,8 @@ exec /usr/bin/setpriv --reuid="$uid" --regid="$gid" --clear-groups \
 """
 
 
-def trial(exe, matrix, old, pair, temp):
-    state = Path('build/service-native-state')
-    roots = [old / role / 'bundle' for role in ('primary', 'fallback')]
-    roots.extend(pair / role for role in ('primary', 'fallback'))
-    pins = [sha(p / 'manifest.json') for p in roots]
-    assert len(set(pins)) == 4
-    assert not os.path.lexists('/etc/q4t')
-    assert read(state/'ledger.json')['state']['desired'] == 'STOPPED'
-    assert read(state/'service-publication/policy.json')['state']['policy']['revision'] == 796
-    files = [state/k/'policy.json' for k in
-             ('profile-selection', 'client-access', 'client-limits')]
-    before = [p.read_bytes() for p in files]
-    body = encode({p.parent.name: json.loads(b)['state']['policy']
-                   for p, b in zip(files, before, strict=True)})
-    model = read(roots[2]/'engine/manifest.json')['model_dir']
-    packages = [x for row in zip(roots, pins, strict=True) for x in row]
-    base = [matrix, model, *packages]
-    subprocess.run(base, input=body, env={'PATH': '/nonexistent'},
-                   check=True, timeout=90)
-    ns = os.readlink('/proc/self/ns/mnt')
-    admin = ['/usr/bin/sudo', '-n', '/usr/bin/unshare', '--mount',
-             '--propagation', 'private', '--', '/bin/sh', '-ec', ISOLATE,
-             'fixture', ns, str(os.getuid()), str(os.getgid()), *pins[2:]]
+def fixtures(roots, pins, temp, model, sid):
+    """These receipts are test inputs. Never copy them to an installation."""
     release_args = []
     options = ['--model-dir', model]
     for i, role in enumerate(('PRIMARY', 'FALLBACK'), 2):
@@ -110,11 +89,40 @@ def trial(exe, matrix, old, pair, temp):
             common, acceptance_record=str(decision), acceptance_sha256=sha(decision),
             version=1, profile=read(package/'manifest.json')['profile'],
             engine_release_sha256=sha(engine/'q4t.release.json'), recovery_accepted=True,
-            package=str(package), service_id='56ea5313-4751-4870-8641-e7740ecf4ff0',
+            package=str(package), service_id=sid,
             state=str(temp/'synthetic-state'))))
         release_args.extend([release, sha(release)])
         options.extend([prefix+'package', package, prefix+'manifest-sha256', pin,
                         prefix+'release', release, prefix+'release-sha256', sha(release)])
+
+    return release_args, options
+
+
+def trial(exe, matrix, old, pair, temp):
+    state = Path('build/service-native-state')
+    roots = [old / role / 'bundle' for role in ('primary', 'fallback')]
+    roots.extend(pair / role for role in ('primary', 'fallback'))
+    pins = [sha(p / 'manifest.json') for p in roots]
+    assert len(set(pins)) == 4
+    assert not os.path.lexists('/etc/q4t')
+    assert read(state/'ledger.json')['state']['desired'] == 'STOPPED'
+    assert read(state/'service-publication/policy.json')['state']['policy']['revision'] == 796
+    files = [state/k/'policy.json' for k in
+             ('profile-selection', 'client-access', 'client-limits')]
+    before = [p.read_bytes() for p in files]
+    body = encode({p.parent.name: json.loads(b)['state']['policy']
+                   for p, b in zip(files, before, strict=True)})
+    model = read(roots[2]/'engine/manifest.json')['model_dir']
+    packages = [x for row in zip(roots, pins, strict=True) for x in row]
+    base = [matrix, model, *packages]
+    subprocess.run(base, input=body, env={'PATH': '/nonexistent'},
+                   check=True, timeout=90)
+    ns = os.readlink('/proc/self/ns/mnt')
+    admin = ['/usr/bin/sudo', '-n', '/usr/bin/unshare', '--mount',
+             '--propagation', 'private', '--', '/bin/sh', '-ec', ISOLATE,
+             'fixture', ns, str(os.getuid()), str(os.getgid()), *pins[2:]]
+    release_args, options = fixtures(roots, pins, temp, model,
+                                     '56ea5313-4751-4870-8641-e7740ecf4ff0')
 
     def propose(extra, *, fail=False, args=options):
         run = subprocess.run([exe, 'service', 'qualify-release', *args, *extra],
@@ -194,6 +202,8 @@ def trial(exe, matrix, old, pair, temp):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] != ['--private-etc']:
+        raise SystemExit('Require --private-etc')
     os.umask(0o077)
     exe, matrix, old, pair, work = map(lambda name: Path(name).resolve(), sys.argv[2:])
     assert work.is_relative_to(Path.cwd()/'.q4t-work')

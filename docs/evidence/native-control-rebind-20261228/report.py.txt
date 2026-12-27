@@ -1,0 +1,102 @@
+import copy,gzip,hashlib,json,os,sys
+from pathlib import Path
+root=Path.cwd()
+d=Path(__file__).resolve().parent
+out=root/'docs/evidence'/d.name
+proof=root/'docs/evidence'
+s=d/'scoped-1'
+sys.path[:0]=[str(root),str(proof/'serve-reader-provider-release-20261215')]
+from tools.evalscope.nvml_process_query import verify_lease_samples
+import capacity_actor
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+def read(p):
+    return json.loads(p.read_bytes())
+def write(p,data):
+    p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+    p.chmod(0o644)
+def lease(path):
+    receipt=read(path/'exit.json')
+    rows=[json.loads(row) for row in (path/'nvml-queries.jsonl').read_bytes().splitlines()]
+    verify_lease_samples(receipt,rows)
+    assert receipt['lease_inherited_by_child'] and receipt['nvml_session']
+    return dict(status=receipt['status'],samples=len(rows),files={k:sha(path/k) for k in ('exit.json','events.jsonl','nvml-queries.jsonl')})
+assert read(s/'plan.json')['candidate']==read(d/'candidate.json')
+assert not os.path.lexists('/etc/q4t')
+assert (s/'pre.log').read_bytes()==(s/'post.log').read_bytes()
+assert all(sha(Path(p))==digest for p,digest in read(s/'plan.json')['inputs'].items())
+assert read(root/'build/service-native-state/ledger.json')['state']['desired']=='STOPPED'
+assert read(root/'build/service-native-state/service-publication/policy.json')['state']['policy']['revision']==796
+assert sha(d/'inputs/review.json')==sha(out/'review.json')
+assert (d/'transition-one.log').read_text().splitlines()==read(proof/'native-transition-20261228/host.json')['transition']
+kit=read(d/'check-pair.json')
+candidate=read(d/'checked-one.json')
+assert candidate['receipt']==read(d/'candidate.json') and candidate['tool']==kit['tool']
+sys.path.insert(0,str(root/'tests/managed_generation'))
+from transition_publication import inputs, encode
+original=d.parent/'serve-tool-delivery-20261223/paired'
+legacy=[original/k/'bundle' for k in ('primary','fallback')]
+binding=inputs(legacy+[d/'candidate'/k for k in ('primary','fallback')])
+previous=d.parent/'native-live-proof-20261228/pair7'
+try:
+    inputs(legacy+[previous/k for k in ('primary','fallback')])
+except AssertionError as exc:
+    assert str(exc)=='different transaction package'
+else:
+    raise AssertionError('different candidate accepted')
+lines=(d/'transaction-2.log').read_text().splitlines()
+assert lines.pop(0)=='INPUT '+encode(binding).decode().strip()
+combined=hashlib.sha256(encode(binding)).hexdigest()
+cmd=read(d/'lease-2/exit.json')['command']
+assert cmd[:5]==['python3','-IBu','tests/managed_generation/transition_publication.py','--private-etc',combined]
+assert list(map(lambda x: Path(x).resolve(),cmd[5:]))==[original,d/'candidate',d]
+host=dict(arch='aarch64',model=Path('/proc/device-tree/model').read_bytes().rstrip(b'\0').decode(),
+           base=(d/'base').read_text().strip(),test_only=True,leases=dict(transactions=lease(d/'lease-2'),business=lease(s/'lease')),
+           transaction_inputs=binding,lease_input_sha256=combined,previous_candidate_refused=True,
+           transition=lines,transaction_log_sha256=sha(d/'transaction-2.log'),assembly_rejections=kit['rejected'],
+           registration=796,desired='STOPPED',postflight=(s/'post.log').read_text().splitlines(),
+           proposal_installed=False,device_deployed=False,fixture_release_eligible=False,business={})
+for role,case in zip(('primary','fallback'),read(s/'business.json'),strict=True):
+    run=s/role
+    pkg=d/'candidate'/role
+    receipt=candidate['receipt'][role]
+    assert case==read(run/'observed.json')
+    for k in ('sources_unchanged','ports_free','stop_durable','owned_processes_gone','usage_sealed','private_test_publication'):
+        assert case[k]
+    assert not case['service_release_issued']
+    assert case['manifest_sha256']==receipt['manifest_sha256']==sha(pkg/'manifest.json')
+    assert case['engine']==sha(pkg/'engine/q4t') and case['dispatcher']==sha(pkg/'bin/q4t')
+    metrics=read(run/'client/sdk.json')
+    assert metrics==case['data']
+    assert metrics['official_python']==case['sdk'] and metrics['capacity']=='primary'
+    issued=read(proof/'serve-tool-delivery-20261223/device.json')['programs'][role]['primary']
+    for key in ('reader_sha256','stream_reader_sha256'):
+        assert metrics[key]==issued[key]
+    wire=json.loads(gzip.decompress((run/'client/http.json.gz').read_bytes()))
+    capacity_actor.check_http(wire,metrics)
+    assert metrics['answer']==capacity_actor.SOURCE.read_text().splitlines()[0]
+    assert metrics['source_sha256']==sha(capacity_actor.SOURCE)
+    ready=read(run/'ready.json')
+    after=read(run/'after.json')
+    assert ready['state']==after['state']=='READY' and ready['business_ready'] and after['business_ready']
+    for key in ('model','controller','gateway'):
+        assert ready[key+'_pid']==after[key+'_pid']>1 and ready[key+'_generation']==after[key+'_generation']==1
+    assert ready['model_binary_sha256']==case['engine']
+    final=read(run/'stop.json')
+    assert final['state']=='STOPPED' and final['cleanup_confirmed'] and final['stop_durable']
+    assert read(run/'test-state/client-usage/policy.json')['state']['policy']['phase']=='sealed'
+    lines=(run/'service.log').read_text().splitlines()
+    memory,=[json.loads(row.split('[startup-memory] ')[1])['admission'] for row in lines if '"checkpoint":"before_allocations"' in row]
+    quota,=[json.loads(row.split('[cuda-quota] ')[1]) for row in lines if '"event":"server_destroyed"' in row]
+    assert not quota['poisoned'] and quota['enabled'] and quota['peak_bytes']>0
+    assert all(not quota[k] for k in ('charged_bytes','live_bytes','pending_bytes','unknown_bytes','entries','byte_rejections','entry_rejections','stream_rejections','contract_failures','backend_failures'))
+    assets=['available.jsonl','events.jsonl','ready.json','after.json','stop.json','service.log','client/http.json.gz','client/sdk.json','observed.json','preflight.json']
+    entry={k:v for k,v in case.items() if k!='data'}
+    avail=[json.loads(row) for row in (run/'available.jsonl').read_text().splitlines()]
+    entry.update({k:metrics[k] for k in ('foreign_status','transport','reader_sha256','stream_reader_sha256','answer','citation','final_event','source_sha256','stored_matches','events','reason')})
+    entry.update(startup=memory,quota=quota,admission=avail[-4:],state=final['state'],charged=final['charged_total'],cleanup=final['cleanup_confirmed'],records={name:sha(run/name) for name in assets})
+    host['business'][role]=entry
+    print(role,metrics['events'],memory['observed_available_bytes']-memory['required_bytes'],final['charged_total'])
+write(out/'host.json',host)
+write(out/'candidates.json',candidate)
+print('strict lease samples',*[v['samples'] for v in host['leases'].values()])
