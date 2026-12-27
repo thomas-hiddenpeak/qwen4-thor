@@ -1,4 +1,5 @@
 """Drive one unmodified managed controller in a disposable private state."""
+import json
 import os
 from pathlib import Path
 import signal

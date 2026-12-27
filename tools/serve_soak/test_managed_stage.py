@@ -63,6 +63,18 @@ class ManagedTests(unittest.TestCase):
             self.assertEqual(struct.unpack('=iI', kernel.recv(8)), (fd, 1 if allowed else 2))
         self.assertEqual(gate.allowed, 1)
 
+    def test_admission_retains_every_sample_and_resets_the_streak(self):
+        actor = stage.managed_actor
+        profile = dict(startup_memory=dict(required_bytes=1024))
+        values = [524289, 524288, 524289, 524289, 524289, 524289]
+        with mock.patch.object(plan, 'read', return_value=profile), mock.patch.object(
+                Path, 'read_text', side_effect=[f'MemAvailable: {v} kB' for v in values]), \
+                mock.patch.object(actor.time, 'sleep'):
+            actor.admit(self.out, self.out)
+        rows = [json.loads(x) for x in (self.out/'admission.jsonl').read_text().splitlines()]
+        self.assertEqual([row['available'] for row in rows], [n * 1024 for n in values])
+        self.assertTrue(all(r['threshold'] == 524289 * 1024 for r in rows))
+
     def test_host_namespaces_cannot_pass_as_isolated(self):
         parent = {'Q4T_SOAK_HOST_'+n.upper(): str(os.stat('/proc/self/ns/'+n).st_ino)
                   for n in ('mnt', 'net')}
