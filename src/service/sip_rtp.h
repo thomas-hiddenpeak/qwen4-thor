@@ -22,6 +22,18 @@ struct SipRtpHeader {
   static std::optional<SipRtpHeader> Parse(SipBytes data);
 };
 
+// Reordering affects packet availability, never the remote sample rate.
+class SipPlayout {
+ public:
+  SipTime Due(int64_t seq, uint32_t stamp, int rate, SipTime now);
+
+ private:
+  int64_t high_ = -1;
+  uint32_t stamp_ = 0;
+  int rate_ = 0;
+  SipTime due_{};
+};
+
 class SipRtp {
  public:
   bool Start(int voice_rate, int event_rate, SipTime now);

@@ -143,7 +143,7 @@ bool ParseSipMediaOffer(std::string_view wire, const std::string& peer,
   bool selected = false;
   for (const auto& m : msg.media) {
     if (!selected && m.type == "audio" && m.protocol == "RTP/SAVP" && m.port) {
-      if (!Audio(msg, m, peer, out, proposed)) return false;
+      if (m.count != 1 || !Audio(msg, m, peer, out, proposed)) return false;
       out->media_lines.emplace_back();
       selected = true;
     } else {

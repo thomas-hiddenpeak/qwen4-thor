@@ -246,6 +246,8 @@ class MediaTest(MediaFixture, unittest.TestCase):
     def test_declines_cleartext_bad_key_and_unapproved_media_address(self):
         good=self.offer()
         cases=[good.replace('RTP/SAVP','RTP/AVP'),
+               good.replace(' RTP/SAVP', '/2 RTP/SAVP'),
+               good.replace(' RTP/SAVP', '/0 RTP/SAVP'),
                good.replace(SUITE,'UNRECOGNIZED'),
                good.replace('inline:', 'inline:bad'),
                good.replace('c=IN IP4 127.0.0.1','c=IN IP4 127.0.0.2'),
@@ -302,6 +304,16 @@ class MediaTest(MediaFixture, unittest.TestCase):
         self.owner.send(b'X')
         self.assertEqual(self.owner.recv(64),b'X')
         self.assertEqual(self.proc.wait(2),0)
+
+    def test_declines_multiple_video_ports_but_accepts_audio(self):
+        self.start()
+        wire=self.offer().replace('m=audio','m=video 49130/2 RTP/SAVP 98\r\nm=audio')
+        answer=self.negotiate(wire)
+        self.assertTrue('m=video 0 RTP/SAVP 98\r\n' in answer)
+        self.assertLess(answer.index('m=video'),answer.index('m=audio'))
+        self.activate()
+        self.verify_audio('PCMU',False)
+        self.drain()
 
     def test_remote_sendonly_offer_has_recvonly_answer(self):
         self.start()

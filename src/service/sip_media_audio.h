@@ -47,6 +47,7 @@ class SipMediaAudio {
   SipDtmfFormat dtmf_;
   std::vector<LiveRtpCodec> receive_codecs_;
   SipRtp rtp_;
+  SipPlayout playout_;
   SipOpus opus_;
   static constexpr auto kMax = audio::AudioSessionDuration::kOutboundSip;
   std::optional<audio::AsrStreamResampler> down_, up_;

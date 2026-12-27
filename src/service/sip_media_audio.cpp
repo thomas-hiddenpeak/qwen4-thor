@@ -193,8 +193,8 @@ bool SipMediaAudio::Push(int lane, SipBytes data) {
   if (seq <= delivered_ || jitter_.contains(seq)) return true;
   // Keep the authenticated replay window and the old appsrc byte limit.
   auto payload = header->payload;
-  jitter_.emplace(seq,
-                  Frame{{payload.begin(), payload.end()}, *it, now + 60ms});
+  auto due = playout_.Due(seq, header->stamp, it->rate, now);
+  jitter_.emplace(seq, Frame{{payload.begin(), payload.end()}, *it, due});
   queued_ += payload.size();
   while (queued_ > kMaxBytes || jitter_.size() > 128) {
     queued_ -= jitter_.begin()->second.bytes.size();

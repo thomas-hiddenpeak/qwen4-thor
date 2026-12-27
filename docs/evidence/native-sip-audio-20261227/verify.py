@@ -28,10 +28,11 @@ assert "libc.so.6" in row["needed"] and set(row["needed"]) <= {
 assert row["previous_assertions"] == ["test_absent_codec_plugins_are_local_media_failure",
                                       "test_missing_optional_generator_preserves_voice"]
 tests = row["tests"]
-assert len(set(tests)) == len(tests) == 47
+assert len(set(tests)) == len(tests) == 48
 assert {t.split(".")[2] for t in tests} == {"test_sip_"+s for s in
                                            ("media","dtmf","dialog","outbound")}
 assert {t.split(".")[-1] for t in tests} >= {
+    "test_declines_multiple_video_ports_but_accepts_audio",
     "test_no_opus_library_and_rtp_clocks",
     "test_no_plugins_bidirectional_voice_and_loaded_objects",
     "test_voice_and_keys_without_plugins", "test_opus_with_separate_rtcp",

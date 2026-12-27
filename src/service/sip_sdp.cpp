@@ -53,7 +53,12 @@ bool Token(std::string_view s) {
 bool Media(std::string_view line, SipSdpMedia& m) {
   m.type = SipSdpWord(line);
   auto ports = SipSdpWord(line);
-  if (ports.ends_with("/1")) ports.remove_suffix(2);
+  const auto slash = ports.find('/');
+  if (slash != ports.npos) {
+    m.count = SipSdpNumber(ports.substr(slash + 1));
+    if (m.count < 1 || m.count > 65535) return false;
+    ports = ports.substr(0, slash);
+  }
   m.port = SipSdpNumber(ports);
   m.protocol = SipSdpWord(line);
   if (!Token(m.type) || !Token(m.protocol) || m.port < 0 || m.port > 65535)

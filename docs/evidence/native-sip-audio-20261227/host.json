@@ -7,12 +7,12 @@
     "files": {
       "q4t-live-sip": "0200069bb990090da6b2ff5aa7be480fbbffb421e0685406fd43398cb0fe11e4",
       "q4t-live-webrtc": "e438ea92763a42105130f76ad692c87b06275c5f4ecf6d9514d0ddf85be84087",
-      "q4t-sip-media": "7db6b5a0a6bf8509e71f9bed4044c49c04f9af176aad1aaaba6821cdadf74b96"
+      "q4t-sip-media": "a620d244f5943c647fff9b552d29a695c60311520f3d6e2ae310c1b39f06df83"
     },
     "profile": "q4t-live-workers-v1"
   },
   "candidate": {
-    "manifest_sha256": "2ceecf6277a511a477a61d20c96c04908c8c0cc679ef60f525f4f2af45934e47",
+    "manifest_sha256": "fc1164eafd1721f442a3fe574ec6fee9a6a24f319da652a719d88a9678f6374b",
     "model_actions": false,
     "deployment_authorized": false
   },
@@ -23,6 +23,7 @@
   ],
   "tests": [
     "tools.serve_live.test_sip_media.MediaTest.test_declines_cleartext_bad_key_and_unapproved_media_address",
+    "tools.serve_live.test_sip_media.MediaTest.test_declines_multiple_video_ports_but_accepts_audio",
     "tools.serve_live.test_sip_media.MediaTest.test_early_audio_wrong_source_key_and_replayed_packets_remain_silent",
     "tools.serve_live.test_sip_media.MediaTest.test_final_audio_burst_drains_before_ack",
     "tools.serve_live.test_sip_media.MediaTest.test_ipv6_static_mapping_and_declined_video_line",

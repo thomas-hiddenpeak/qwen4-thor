@@ -16,7 +16,7 @@ struct SipSdpFields {
 };
 
 struct SipSdpMedia : SipSdpFields {
-  int port = -1;
+  int port = -1, count = 1;
   std::string_view type, protocol;
   std::vector<std::string_view> formats;
   std::array<std::string_view, 128> mappings{};

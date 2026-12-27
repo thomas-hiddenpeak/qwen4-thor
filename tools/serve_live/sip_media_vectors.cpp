@@ -36,6 +36,14 @@ int main() {
 
   SipRtp rtp;
   auto now = SipClock::now();
+  SipPlayout clock;
+  assert(clock.Due(1, 0xffffff60u, 8000, now) == now + 60ms);
+  assert(clock.Due(3, 160, 8000, now + 40ms) == now + 100ms);
+  assert(clock.Due(2, 0, 8000, now + 55ms) == now + 80ms);
+  assert(clock.Due(4, 320, 8000, now + 67ms) == now + 120ms);
+  assert(clock.Due(5, 1234, 48000, now + 80ms) == now + 140ms);
+  assert(clock.Due(6, 2194, 48000, now + 117ms) == now + 160ms);
+  assert(clock.Due(7, 0x7fffffff, 48000, now + 120ms) == now + 180ms);
   assert(rtp.Start(48000, 8000, now));
   assert(rtp.Stamp(true, now + 1s) - rtp.Stamp(true, now) == 8000);
   assert(rtp.Stamp(false, now + 1s) - rtp.Stamp(false, now) == 48000);

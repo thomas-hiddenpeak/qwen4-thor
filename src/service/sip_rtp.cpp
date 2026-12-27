@@ -38,6 +38,29 @@ std::optional<SipRtpHeader> SipRtpHeader::Parse(SipBytes data) {
                       data.subspan(offset)};
 }
 
+SipTime SipPlayout::Due(int64_t seq, uint32_t stamp, int rate, SipTime now) {
+  using namespace std::chrono_literals;
+  auto due = now + 60ms;
+  if (rate > 0 && rate == rate_) {
+    const int64_t delta = int32_t(stamp - stamp_);
+    const auto sample =
+        due_ + std::chrono::nanoseconds(delta * 1000000000 / rate);
+    // Restart on clock discontinuity or idle. Never let a timestamp hold
+    // the head of the queue indefinitely or retime an already late packet.
+    if (sample >= now - 60ms && sample <= now + 120ms)
+      due = std::max(now, sample);
+    else if (seq < high_)
+      due = now;
+  }
+  if (seq > high_) {
+    high_ = seq;
+    rate_ = rate;
+    stamp_ = stamp;
+    due_ = due;
+  }
+  return due;
+}
+
 bool SipRtp::Start(int voice_rate, int event_rate, SipTime now) {
   std::array<uint32_t, 9> seeds;
   if (getrandom(seeds.data(), sizeof(seeds), 0) != ssize_t(sizeof(seeds)) ||
