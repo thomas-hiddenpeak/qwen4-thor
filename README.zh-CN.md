@@ -448,7 +448,10 @@ Unicode 15.1 字符表由 Unicode 字符数据库离线生成，
 独立维护。托管 Python 程序和用户提供的 Python 评分函数在隔离进程内使用
 CPython 3.12。已登记 rev796 的 METEOR 评分器也仍使用 CPython。
 源码版的[虚拟工作区和程序回放](docs/evidence/native-workspace-20261227/README.md)
-由 C++ 管理。独立的托管 Shell 仍使用 JavaScript 实现命令运行时和工作区适配。
+由 C++ 管理。默认托管 Shell 仍使用 JavaScript。
+独立的 [C++ 验证构建](docs/evidence/native-shell-20261227/README.md)使用
+`-DQ4T_EXPERIMENTAL_NATIVE_SHELL=ON`，不会回退执行脚本。
+内建命令和参数兼容仍在复核中，部署继续使用已登记版本。
 
 MIT (项目代码)。模型权重遵循其发布方条款。
 

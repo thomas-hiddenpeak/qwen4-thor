@@ -1,0 +1,26 @@
+{
+  "status": "ENV_ABORT",
+  "child_returncode": -2,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "released": true,
+  "nvml_session": {
+    "status": "OK",
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 61,
+    "completed_queries": 61
+  },
+  "conflict": "q4t_host_tests",
+  "gpu_context": false,
+  "result": {
+    "engine": "2d1f600dac7ec747c3a09a9d71a246227a9ea22102f2d0e133d32724d8b7cc8d",
+    "starts": 1,
+    "postflight": {
+      "installed_unchanged": true,
+      "ports_free": true,
+      "returncode": 0
+    }
+  }
+}

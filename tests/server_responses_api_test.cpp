@@ -1,3 +1,4 @@
+#include "hosted_shell_fixture.h"
 #include "q4t/server/responses_api.h"
 
 #include <arpa/inet.h>
@@ -129,11 +130,7 @@ Q4T_TEST(responses_hosted_shell_streams_real_commands_and_resumes) {
   ResponsesExecution run(objects);
   auto prepared = run.Prepare(request, config, Access(), 42);
   if (!prepared.ok()) {
-    // Minimal installs deliberately have no optional interpreter. The Thor
-    // fixture executes this test a second time beside the verified asset.
-    const auto asset = fs::read_symlink("/proc/self/exe").parent_path() /
-                       "hosted-shell/shell.js";
-    Q4T_CHECK(!fs::exists(asset) && prepared.http_status == 503 &&
+    Q4T_CHECK(!HasHostedShell() && prepared.http_status == 503 &&
               prepared.value.GetString("param") == "tools[0].environment");
     return true;
   }
@@ -217,9 +214,7 @@ Q4T_TEST(responses_hosted_shell_cites_only_scoped_files_in_stored_output) {
   ResponsesExecution run(objects);
   auto prepared = run.Prepare(request, config, Access(), 42);
   if (!prepared.ok()) {
-    const auto asset = fs::read_symlink("/proc/self/exe").parent_path() /
-                       "hosted-shell/shell.js";
-    Q4T_CHECK(!fs::exists(asset) && prepared.http_status == 503);
+    Q4T_CHECK(!HasHostedShell() && prepared.http_status == 503);
     return true;
   }
   std::string wire;
