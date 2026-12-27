@@ -1,0 +1,32 @@
+{
+  "commit": "9855c706cf9a4e784f77664674b6859d40d99f6c",
+  "archives": [
+    {
+      "sha256": "55214cec603d32dca0889bc333ea89df772ea78139812994e5186bdc7a5c1166",
+      "archive": "q4t-chat-responses-handoff.tar.gz",
+      "files": 8,
+      "application_files_verified": true,
+      "verified_source": "9855c706cf9a4e784f77664674b6859d40d99f6c",
+      "original_source": "9150fac6bba6b40d60ad75635383350cce90b13c",
+      "readback": "native-idna-20261224/readback.json"
+    },
+    {
+      "sha256": "d5beaabde59afad4f5c7a7adea0ed81973fe2c8174937778a9f69bd5e9f28f75",
+      "archive": "q4t-responses-tool-followup.tar.gz",
+      "files": 10,
+      "application_files_verified": true,
+      "verified_source": "1d75391a0845fdad1bf8e7e8daf6b1988e88431a",
+      "original_source": "1d75391a0845fdad1bf8e7e8daf6b1988e88431a",
+      "readback": "serve-response-local-target-package-20261223/readback.json"
+    },
+    {
+      "sha256": "276e1c1e30234a977514e508baf94ae1463e6bc9072f32cd0d52c051310fceff",
+      "archive": "q4t-responses-project-title.tar.gz",
+      "files": 16,
+      "application_files_verified": true,
+      "verified_source": "1d75391a0845fdad1bf8e7e8daf6b1988e88431a",
+      "original_source": "1d75391a0845fdad1bf8e7e8daf6b1988e88431a",
+      "readback": "serve-response-local-target-title-20261223/readback.json"
+    }
+  ]
+}

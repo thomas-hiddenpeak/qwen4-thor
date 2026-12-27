@@ -7,6 +7,8 @@
 
 ## 历史专题与验收证据
 
+- [rev798 登记前的状态与原生迁移记录](HISTORY_STATUS_2026-12-28.md)
+
 - [rev796 登记前的状态与开发记录](HISTORY_STATUS_2026-12-24.md) · [登记前的交付队列和旧版限制](HISTORY_DELIVERY_QUEUE_2026-12-24.md)
 
 - [Realtime MCP参数流与执行交接CPU](evidence/serve-realtime-mcp-output-cpu-20261120/README.md)

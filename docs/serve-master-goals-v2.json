@@ -20744,7 +20744,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev796_delivered_remaining_deliveries",
+      "state": "rev798_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -21188,13 +21188,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 796,
+        "revision": 798,
         "state": "STOPPED",
-        "primary_manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
-        "fallback_manifest_sha256": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
-        "binary_sha256": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "primary_manifest_sha256": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+        "fallback_manifest_sha256": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea",
+        "binary_sha256": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-tool-registration-20261224/issued.json"
+        "evidence": "evidence/native-device-20261228/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -23984,6 +23984,15 @@
         "binary_sha256": "55c2a6a996bfcf4d0cab171b529e46a6cc88d0a566023452c189b997a9d9ddba",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-combined-delivery-20261217/issued.json"
+      },
+      "release_revision_796": {
+        "revision": 796,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+        "fallback_manifest_sha256": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+        "binary_sha256": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-tool-registration-20261224/issued.json"
       }
     },
     {
@@ -24208,7 +24217,7 @@
         "main_commit": "38451306218fa63c2112034c36984f0bc8107227",
         "main_evidence": "evidence/serve-pr35-merged-20261117/README.md"
       },
-      "current_native_day_handoff": {
+      "retained_rev796_native_day_handoff": {
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
@@ -24640,7 +24649,7 @@
         "revision": 514,
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
-      "current_day_handoff": {
+      "retained_rev796_day_handoff": {
         "revision": 796,
         "receipt": "evidence/serve-tool-registration-20261224/issued.json",
         "plan_sha256": "826cf068e5f17d5bc4e456af7f9f4574d2082a7e51673f4ea724aeab21ae3a9f",
@@ -25010,6 +25019,26 @@
         "clean_source": "27be299114c33a9c6055003c0c3b061899cbb99e",
         "clean_suite": 27,
         "original_missing_directory_errors": 13
+      },
+      "current_day_handoff": {
+        "revision": 798,
+        "receipt": "evidence/native-device-20261228/issued.json",
+        "owner": "user",
+        "checked": false,
+        "prepared": false,
+        "state": "awaiting_verified_plan",
+        "remaining": "Bind the v29 managed controller to the existing 24-hour business, audio, time, capture and stop checks. Keep both qualified speech styles and the first-hour checkpoint.",
+        "hours_run": 0
+      },
+      "current_native_day_handoff": {
+        "revision": 798,
+        "receipt": "evidence/native-device-20261228/issued.json",
+        "owner": "user",
+        "checked": false,
+        "prepared": false,
+        "state": "awaiting_verified_plan",
+        "remaining": "Bind the v29 managed controller to the existing 24-hour business, audio, time, capture and stop checks. Keep both qualified speech styles and the first-hour checkpoint.",
+        "hours_executed": 0
       }
     }
   ],
@@ -32012,10 +32041,10 @@
     "deferred_by_user": [
       "Qwen4-35B-A3B adaptation"
     ],
-    "registered_baseline": 796,
-    "registration": "evidence/serve-tool-registration-20261224/issued.json",
+    "registered_baseline": 798,
+    "registration": "evidence/native-device-20261228/issued.json",
     "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1481",
-    "handoff": "evidence/serve-tool-registration-20261224/issued.json",
+    "handoff": "evidence/native-device-20261228/issued.json",
     "resolved_deployment_blocker": {
       "issue": "rev760 explicit video profile upgrade",
       "manager_manifest": "6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101",
@@ -32854,12 +32883,10 @@
       "registered_evidence": "evidence/serve-python-runtime-release-20261212/issued.json"
     },
     "current_soak_operator": {
-      "publication_revision": 796,
-      "receipt": "evidence/serve-tool-registration-20261224/issued.json",
-      "plan_sha256": "826cf068e5f17d5bc4e456af7f9f4574d2082a7e51673f4ea724aeab21ae3a9f",
-      "owned_by": "user",
-      "hours_run": 0,
-      "navigation": "DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口"
+      "publication_revision": 798,
+      "receipt": "evidence/native-device-20261228/issued.json",
+      "state": "awaiting_verified_plan",
+      "owned_by": "user"
     },
     "resolved_program_python_deployment_blocker": {
       "publication": 770,
@@ -32885,7 +32912,7 @@
     },
     "next_integrated_release": {
       "state": "not_scheduled",
-      "registered_parent": 796,
+      "registered_parent": 798,
       "gate": "Accumulate independent changes until a deployment needs a new integrated release. Preserve both installed roles."
     },
     "program_file_citation_acceptance": {
@@ -32970,7 +32997,7 @@
     },
     "bounded_next": {
       "scope": "Existing single-Thor serve deployment and scoped real provider acceptance.",
-      "registered_revision": 796,
+      "registered_revision": 798,
       "tracks": [
         {
           "task": "Private supplier project-record read",
@@ -41578,7 +41605,7 @@
     "current_group": {
       "state": "no_stage_release_pending",
       "next_queue": "bounded_next",
-      "last_issued": "evidence/serve-tool-registration-20261224/issued.json"
+      "last_issued": "evidence/native-device-20261228/issued.json"
     },
     "last_issued_group": {
       "state": "issued_stopped",
@@ -42287,8 +42314,6 @@
         "frozen_source_comparison": "evidence/serve-combined-delivery-20261217/registration/source-reuse.json"
       }
     },
-    "registered_source_commit": "919c59fe1b3a5d1c329fcafc81d0e168329c7eb3",
-    "registered_source_comparison": "evidence/serve-tool-registration-20261224/registration/source-reuse.json",
     "last_local_contract": {
       "task": "Complete ordinary writing and admit typed refusals on the next Assistant Run",
       "state": "source_qualified_on_main",
@@ -44233,7 +44258,7 @@
       "issued": "evidence/serve-integrated-recovery-release-20261213/issued.json",
       "optional": "evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json"
     },
-    "phase_qualification_commit": "f6718ba14e80a2b9a98e3f833ddbeaf91d685b32",
+    "phase_qualification_commit": "2f811642e748dead65e658676797eb6bffc94cb0",
     "resolved_rev774_conditional_deployment_blockers": [
       {
         "condition": "Prebuilt client requires typed refusal history to pass admission across a subsequent Run or to preserve a single mixed-content Responses model turn.",
@@ -46849,6 +46874,38 @@
       "bundled": false,
       "receipts": [],
       "next": "Reconcile new client sources by file at the next required release."
+    },
+    "retained_soak_operator_rev796": {
+      "publication_revision": 796,
+      "receipt": "evidence/serve-tool-registration-20261224/issued.json",
+      "plan_sha256": "826cf068e5f17d5bc4e456af7f9f4574d2082a7e51673f4ea724aeab21ae3a9f",
+      "owned_by": "user",
+      "hours_run": 0,
+      "navigation": "DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口"
+    },
+    "registered_native_pair": {
+      "revision": 798,
+      "roles": [
+        {
+          "acceptance": "26b2cca83e019fe1b334abaf4ddfd7e54dff4e6f0e65e09decb3f61fa402aa1b",
+          "engine": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+          "manifest": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+          "release": "d9ac1119788cef15b7edde227d20d72b2f52ebbcac94e69427551ed1f1b4ae81",
+          "role": "primary",
+          "source": "f09a55ad7a1d81d142dda46dd93e27476b859235"
+        },
+        {
+          "acceptance": "f0ea682494e54d1d219e424acd070bd9e3c420c7da3c6fc9ea1db682f1b9d295",
+          "engine": "5f22dfff17ab80ee1be73f19554ed0686e36da74f12466195cb1480423d5b4b7",
+          "manifest": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea",
+          "release": "f7ce4ad9e0fc4ba57726716926aabf71b1a5cf96e4a06a5b5d3a468948504750",
+          "role": "fallback",
+          "source": "b006a0f3ab6fbf23bfe7869326010b514825a141"
+        }
+      ],
+      "controller_review": "2f811642e748dead65e658676797eb6bffc94cb0",
+      "handoff": "evidence/native-device-20261228/README.md",
+      "legacy_control": "retained for stopped rollback only"
     }
   }
 }

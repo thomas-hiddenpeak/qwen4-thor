@@ -1,0 +1,196 @@
+{
+  "clients": {
+    "primary": {
+      "protocol": "d7b932e895b0d7f56f800ec0477ebadcb1c29ed8dcf6626d39d7aa09ad70bbb0",
+      "engine": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+      "ingress": "2ee6e62bf48b07b385d54a3a7a12357723d0df63e7a06e788a57ccb27f0f5112",
+      "service_version": 29,
+      "engine_version": 12,
+      "files": 20,
+      "bundled_clients": false
+    },
+    "fallback": {
+      "protocol": "a883e97752590cc6b2847bbd4be6db46bc9ab02b96529dc947e3f14849eb011e",
+      "engine": "5f22dfff17ab80ee1be73f19554ed0686e36da74f12466195cb1480423d5b4b7",
+      "ingress": "2ee6e62bf48b07b385d54a3a7a12357723d0df63e7a06e788a57ccb27f0f5112",
+      "service_version": 29,
+      "engine_version": 12,
+      "files": 20,
+      "bundled_clients": false
+    }
+  },
+  "cycle": {
+    "candidate_sha256": "1a8879015fc544c37483f4915b476e6552515ce1c5b39618521d0808bad1ee0f",
+    "current_revision": 328,
+    "current_sha256": "1a8879015fc544c37483f4915b476e6552515ce1c5b39618521d0808bad1ee0f",
+    "format": "q4t-version-registration-intent-v1",
+    "frozen_sha256": "eda253493b7487845ca103b4d9768c1d62670caa11fc11a7745bdede615055fd",
+    "new_intent_sha256": "5d670666ba0a727314111801afced38bc59ff1150d70172e99ac5df781f8781e",
+    "original_candidate_sha256": "eda253493b7487845ca103b4d9768c1d62670caa11fc11a7745bdede615055fd",
+    "original_intent_sha256": "b000610c184dbdfe34a5a8ae1769e41fd339cbdc6e13ee5f727e37f4d03a705b",
+    "original_revision": 327,
+    "previous_checkpoint_location": "version-registration.previous",
+    "previous_sha256": "eda253493b7487845ca103b4d9768c1d62670caa11fc11a7745bdede615055fd",
+    "root_transfer_checkpoint": false
+  },
+  "initial_postcheck": {
+    "failed": true,
+    "step": "expected separate root-transfer checkpoint after fresh cycle",
+    "committed_before_check": true,
+    "driver_sha256": "45f9bfff16ec4630f3a0a844bdc2e8bc6939b9eb6106aa5ed75e1de36cc3fc43",
+    "log_sha256": "169349f240c57e1e70186bf9b3f21e4015937075c83ef0974286854e139c0e98"
+  },
+  "recovery_check": {
+    "command": "read-only",
+    "redeployed": false,
+    "driver_sha256": "d71982ef14bfa7add7bd38e4bf9deffb11f8ec42345de38a8a20a9592a3a08bc",
+    "log_sha256": "bc52c6c2cfab7b78ff25486776f2ac11440b69bde34d70c3c137e819ec2b9e52"
+  },
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "registration": {
+    "archive_items": 3,
+    "archived_paths": 10,
+    "dispatcher": "8f9e07ea8faaff0b4a4b3d549e9c3970e280599295433f3d10f8879ba8f9f040",
+    "host_approval": "e8f8babe1381937e438ac129cab48a3a677d12c5ccc8e837f97dfa184ec4fcc9",
+    "inspected_paths": 485,
+    "inventory_unchanged": true,
+    "manifest": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+    "model_actions": false,
+    "old_bundles_unchanged": true,
+    "previous_checkpoint": true,
+    "prior_two_generations": true,
+    "read_only": true,
+    "service_untouched": true
+  },
+  "approval": {
+    "copies": 2,
+    "mode": "0444",
+    "service_writable": false,
+    "sha256": "e8f8babe1381937e438ac129cab48a3a677d12c5ccc8e837f97dfa184ec4fcc9",
+    "uid": 0
+  },
+  "status": {
+    "business_ready": false,
+    "cleanup_confirmed": true,
+    "desired": "STOPPED",
+    "live_control": false,
+    "outer_revision": 1,
+    "owner": "none",
+    "protected": false,
+    "quarantined": false,
+    "reconciliation_required": false,
+    "revision": 0,
+    "state": "STOPPED",
+    "stop_durable": true
+  },
+  "selection": {
+    "fallback_consumed": false,
+    "format": "q4t-managed-versions-v1",
+    "launch_payload": "primary",
+    "model_actions": false,
+    "pending": false,
+    "protected": false,
+    "registrations": 18,
+    "revision": 328,
+    "role_launch_authority": false,
+    "selected": "primary"
+  },
+  "deployed": {
+    "automatic_start": false,
+    "desired": "STOPPED",
+    "durable": true,
+    "generation_sha256": "7b79ff26d82e2658ad9e5c7e68a45b523d62d246520f3379568fbad0c59b2116",
+    "manifest_sha256": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+    "model_actions": false,
+    "published": true,
+    "registered": true,
+    "replayed": false,
+    "revision": 798,
+    "rollback": false,
+    "version_revision": 328
+  },
+  "before_paths": 472,
+  "state_files_verified": 178,
+  "after_paths": 485,
+  "pools": {
+    "plan-before": [
+      128,
+      32,
+      18
+    ],
+    "plan-next": [
+      127,
+      31,
+      17
+    ]
+  },
+  "leases": {
+    "preview": {
+      "status": "COMPLETED",
+      "child_returncode": 0,
+      "compute_backend": "nvml",
+      "conflicts": 0,
+      "samples": 7,
+      "session_closed": true,
+      "lock_free": true,
+      "original": {
+        "exit.json": "e0bbfe26b1927d7a23935f922bec832a62b47d3e0e6934e80dd6a2daa323c9e9",
+        "events.jsonl": "dbc0037b7295af0dd6165ccc3a499d77c21123d0c4964a6c994c08be2cb0fbf6",
+        "nvml-queries.jsonl": "93634595029381e792a579bebb8166d28f60f361d137112422f1854c16906422"
+      }
+    },
+    "register": {
+      "status": "COMMAND_FAILED",
+      "child_returncode": 1,
+      "compute_backend": "nvml",
+      "conflicts": 0,
+      "samples": 15,
+      "session_closed": true,
+      "lock_free": true,
+      "original": {
+        "exit.json": "0d8801b1942a5e19405984a6867dd26adb5c9779d97ee4f9f6b43c67b2b4a0c3",
+        "events.jsonl": "2d5c4bf558d712304aa81767228810a63d573d4bbf72de5cb83383cf0fce74b2",
+        "nvml-queries.jsonl": "362f57f0f20b748291b9029d1ca857a0a4dc35df376fdefdb014d678ed26429e"
+      }
+    },
+    "postflight": {
+      "status": "COMPLETED",
+      "child_returncode": 0,
+      "compute_backend": "nvml",
+      "conflicts": 0,
+      "samples": 6,
+      "session_closed": true,
+      "lock_free": true,
+      "original": {
+        "exit.json": "8b6f48c40df88a04a21378ab08435fb75029c82344c0535be6eb275f14c38041",
+        "events.jsonl": "fe367cb274cadc5e172ac12a4a4ce60731a9ac5a653d14356bc1a5af29236691",
+        "nvml-queries.jsonl": "72620246ea91b1da0f37528757e8f983819bc0f4945015d2c273ff9261a8a7f2"
+      }
+    }
+  },
+  "archive": [
+    "service-publication-intents",
+    "version-registrations",
+    "generations"
+  ],
+  "receipts": {
+    "archive.json": "0e5eb733f01f06e315597de62e358e1d59039efe0ef799b86d084c7f84bd6299",
+    "cycle-proof.json": "f023841e940249eb6efc156ef6a91cd755f8c8bad034a54d6a75b64e95b7701f",
+    "deploy.json": "51acb65335367394ea575ed8f3a37aaf6084a60e4375201ff6c192baeb8fe72d",
+    "frozen.json": "80992d45b91dafd9586a1515593f4757278538e56cb454d1b2b599a850f31d21",
+    "installed-approval.json": "4c52f0fafb38967293825d7b84e88baf4bdc3abb322d659d863383c811c80a1b",
+    "inventory.json": "39ed2c2c5793b9e36138d6ce24c46971307a0b7a057e209865a44665cc6bab28",
+    "invocation.json": "1fadbf1e2d07bd3eb7dd52dce5cef6f480f034a747bd746b39077a559563e3f8",
+    "plan-before.json": "60b95e6a66002de32ed06777dda622d444a512964109badd8e20b07547c3efc5",
+    "plan-next.json": "5eda638007293af230140d31eae3d2b830b91bcf365282671c7ae7a56107f13f",
+    "postflight.json": "6a609dd52c9133c614b697e0f2487f6367252841966c67a831c9916f4b957179",
+    "protected.json": "e51a4d19b31fec75ad5882e603bc3bd47654a39bdbe0718507a26ced6a8d3b16",
+    "publication.json": "613e0c41f0f888ff5dba430e1ff3248302306b6fbacfc884e05f408e40dfb37d",
+    "retained.json": "83279b71ca3261a89bb123433874829498cf954c15dd7ed79dbefa22544d2e83",
+    "selection-after.json": "63467d8d0030132cdf588383d2c09928b84c5446f335e5eb1a6dc335f8f8dc85",
+    "selection-before.json": "58eed2ee190fd3a0a174e86f1d9a9b0822af40415e5d71f1a3ebd78b71ed5a00",
+    "status-after.json": "2cc293af2d0cfcd666e5fc8af964972767911fa93e031f7084bf2576e36cfd76",
+    "status-before.json": "2cc293af2d0cfcd666e5fc8af964972767911fa93e031f7084bf2576e36cfd76"
+  }
+}

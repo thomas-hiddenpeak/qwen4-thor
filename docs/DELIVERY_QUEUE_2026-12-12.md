@@ -10,22 +10,21 @@
 
 ## 当前有限队列
 
-**先推进 [#1655 C/C++ 托管主备](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1655)，保持现有服务能力与回退。** 总目标和外部条件继续保留。以下为工程估时，从具备各项前提后计。
+[**#1655 的 C/C++ 托管主备**](evidence/native-device-20261228/README.md)已在设备登记 rev798，当前 STOPPED。
+L2 复用了相同身份的容量证据，补验了实际托管工具、媒体和网关故障接管。
+L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registration-20261224/registration/README.md)
+和已有的[六向接续](evidence/native-admission-20261228/README.md)单独保留。
 
-[rev796 登记](evidence/serve-tool-registration-20261224/registration/README.md)解决了 #1465 的双包交接，覆盖 #1476 和 #1479 的历史压缩修正。37 项部署条件已分别核对。设备停止，等待业务方按需启动。[候选的四组容量和六向项目接续](evidence/native-admission-20261228/README.md)已通过，沿用相同身份的证据。
-
-| 优先级与场景 | 真实依赖、验收条件与回退 | 级别与预估 |
-|---|---|---|
-| 1 · 原生发行资格 | [隔离候选](evidence/native-live-proof-20261228/README.md)已有 v29/v12 主备实物、Live、应用、容量、旧证据核对和启动库检查。[两包实际工作进程与依赖](evidence/native-runtime-audit-20261228/README.md)已核对。已补齐 NICE 并验证两包默认发现 | L2 已通过，保留原包 |
-| 2 · 停机迁移与自动回退 | [核准与迁移合同](evidence/native-transition-20261228/README.md)通过。[控制重封、托管工具和隔离事务](evidence/native-control-rebind-20261228/README.md)通过。[实机故障切换、接管、耗尽保护和托管媒体](evidence/native-pair-recovery-20261228/README.md)通过。保持旧登记 | L2 已通过 |
-| 3 · 设备交付 | 依赖前两项、阶段 CI 及管理员对正式双向资格的独立核准。复核 796/327 的三条移存计划，登记后保持 STOPPED，核对旧包及原始状态可回退 | L3，约半个工程日，只做一次综合发行 |
+新一轮的直接交接缺口是 [v29 长稳入口](#当前设备的长稳入口)。L2 预计约 1 个工程日，
+需将现有工作负载、周期、音频、租约和退出核验接到实际管理器，先做一次短配置。
+用户运行 24 小时仍由用户安排。其余条件与原估时保留，全部从各自前提满足后计。
 
 | 后续可独立安排的场景 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
 | A01、A07、A12 [#1485 用户标识和风格回显](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1485) | 后台工具实录的 Python 回放已复现首次回包错配仍交付。核对普通与 beta、显式空值、断线终态、局部投影及旧任务。独立客户端按文件交付，回退保留签发包和原操作 | L1，约 1 至 2 小时。涉及存储、调度或恢复语义时单列 L2 |
 | A08、Q01 项目查询 | 以上一步发现的具体差异和可核验项目记录为输入。检查有无重复写入、重复工具派发、读错项目或漏掉终态。无差异沿用[随包证据](evidence/serve-signed-service-20261224/README.md)。失败回退到相同客户的原记录与匹配客户端 | 客户端回放 L1，约 30 分钟。确需运行时修复时再安排独占 L2 短验，预留 1 至 2 小时 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条路径](evidence/serve-orphan-boundaries-20261222/README.md)已有独立诊断。故障再次出现时保留断言、时间线和任务链接。保留原时限和失败记录 | 出现现场后 L1 约 30 分钟，运行时改动另做 L2 |
-| 用户准备长稳 | Q03。已核验停止态、脚本及计划，实际开始前[复查](#长稳空间检查)证据盘至少 12 GiB、连续设备窗口及登记身份。不足时保留原计划，先隔离空间压力 | 入口 L1 约 1 分钟，用户另排连续 24 小时 |
+| 用户准备长稳 | Q03。待核验本版脚本及计划，实际开始前[复查](#当前设备的长稳入口)证据盘至少 12 GiB、连续设备窗口及登记身份。不足时保留原计划，先隔离空间压力 | 入口适配完成后 L1 检查约 1 分钟，用户另排连续 24 小时 |
 
 [总台账](serve-master-goals-v2.json)仍有 13 项。只有新的可部署变更需要更新设备时才集中做 L3。以本轮实测和变更影响重估，不将下次发行作为独立研发的前置。
 
@@ -39,24 +38,24 @@
 | R09 · 实际宿主重启与服务接管 | L2，核对持久意图、启动入口和业务恢复。仅影响此接管组合 | 需部署方选定入口和重启窗口。单一入口预留半天核对持久意图、重启与接管。[可选定时器撤下已验](evidence/serve-host-trigger-removal-20261213/README.md) |
 | 12 个媒体生成或内容来源方法及其下游 | L2，按真实后端验证结果、SDK、Batch、事件与恢复。仅影响相关客户端 | 用户暂未提供生成模型、来源服务或授权账号，资源就绪后分组估时。[逐项清单](evidence/serve-tool-registration-20261224/issued.json) |
 | 语音听感与相似度 | 人工试听保留录音，新增模型场景走 L2 | 等试听反馈。收到反馈后约半天整理差异，保留识别、音色和语速限制，模型修复另估 |
-| 24 小时长稳 | 用户执行，保留第 1 小时检查点。尚未取得长稳结论 | 用户选择连续设备窗口，实跑至少 24 小时。已核对[当前入口](#当前设备的长稳入口)，实跑 0 小时 |
+| 24 小时长稳 | 用户执行，保留第 1 小时检查点。尚未取得长稳结论 | 用户选择连续设备窗口，实跑至少 24 小时。[本版入口](#当前设备的长稳入口)尚需适配，实跑 0 小时 |
 
 **并行与发行。** 后续各项可以单独排期。短验和长稳如共用设备，按 GPU 租约错开。35B-A3B 留给独立阶段。非核心应用接口不阻塞其他研发。
 
 ## 已登记版本与使用限制
 
-[本机 rev796](evidence/serve-tool-registration-20261224/issued.json) 已登记，主包 `a067ba62d031`、同批回退包 `2dc70533945e`。原生 TLS 和独立密钥可用于受控内网，nginx 和 systemd 可选。服务意图为 `STOPPED`。切换和启动前核对[服务管理入口](SERVE_ACCESS.md)及实际客户配置。
+[本机 rev798](evidence/native-device-20261228/issued.json) 已登记，主包 `a6c06de16cf0`、同批回退包 `eb33e86b81ab`。本机配置为回环 HTTP。原生 TLS 和独立密钥可用于受控内网，nginx 和 systemd 可选。服务意图为 `STOPPED`。切换和启动前核对[服务管理入口](SERVE_ACCESS.md)及实际客户配置。
 
 * **写入与查回。** 关闭 SDK 和代理的自动重试及重定向。丢失确认时，从[恢复矩阵](SDK_METHOD_COMPATIBILITY.md#按操作选择恢复方式)选择查回方式。文件、上传会话和分片的创建可按原键查回，上传取消有单独的交接记录。没有确认时保持未决。不能把创建回执当作删除或完成回执。
 * **保存的内容。** 新记录可按 `X-Q4T-Chat-History` 和 `q4t_history_id` 约束同一代历史。遇到冲突停止并重新核对。旧记录缺失标识时仍需唯一完成 ID。带媒体、审批和工具的记录须保留原始内容、关联 ID、调用方和执行结果。
-* **任务与回退。** 只读项目查询的[六个迁移方向](evidence/serve-tool-summary-continuity-20261223/README.md)已复核。按原任务及明确的目标角色显式迁移。当前 v231 和 v230 两包可互为回退，保留 rev794 的原包、原数据和配置。使用新增能力或新格式后不能直接降回 rev794，更不能把未决操作重发给旧包。
+* **任务与回退。** 只读项目查询的[六个迁移方向](evidence/native-admission-20261228/README.md)覆盖原 rev796 迁入和本批互迁，已迁入的任务不得直接降回 rev796。按原任务及明确的目标角色显式迁移。保留的 rev796 中 v231 和 v230 两包可互为回退，保留 rev794 的原包、原数据和配置。使用新增能力或新格式后不能直接降回 rev794，更不能把未决操作重发给旧包。
 * **旧环境。** 仍固定 rev794 时不启用文件创建查回、已存 Chat 的条件操作或新版多代理选择。保留完整未压缩历史，避免自定义工具重名。[登记前逐项说明](HISTORY_DELIVERY_QUEUE_2026-12-24.md#已登记版本与使用限制)保留旧客户端搭配及限制。
 
 ## 已核验的源码与独立客户端
 
-当前单轮独立包 [`55214cec603d`](evidence/native-idna-20261224/README.md#单轮客户端交付)更新 Python 域名和邮箱读取。设备、工具续答和项目标题仍按下述版本取用。
+当前单轮独立包 [`55214cec603d`](evidence/native-idna-20261224/README.md#单轮客户端交付)更新 Python 域名和邮箱读取。本批设备包不附带客户端。单轮、工具续答和项目标题分别按[独立交接](evidence/native-device-20261228/clients.json)取用。
 
-[逐文件清单](evidence/serve-tool-registration-20261224/registration/client-channels.json)核对两包各 18 个客户端文件。Chat 与 Responses 独立包 `0d81da1c825a` 的 7 份代码与类型文件与随包相同。完整独立包还包括许可文件。工具续答包 `d5beaabde59a` 和项目标题包 `276e1c1e3023` 各有 3 份和 5 份文件需另取，请使用[完整匹配包](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)，不要混装。完整源码中的项目示例按原验证渠道使用。
+保留的 rev796 [逐文件清单](evidence/serve-tool-registration-20261224/registration/client-channels.json)核对两包各 18 个客户端文件。Chat 与 Responses 独立包 `0d81da1c825a` 的 7 份代码与类型文件与随包相同。完整独立包还包括许可文件。工具续答包 `d5beaabde59a` 和项目标题包 `276e1c1e3023` 各有 3 份和 5 份文件需另取，请使用[完整匹配包](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)，不要混装。完整源码中的项目示例按原验证渠道使用。
 
 [SDK 流式与恢复](SDK_STREAM_COMPATIBILITY.md)分别记录真实服务、录制流回放及失败反例。[交付前源码逐项记录](HISTORY_DELIVERY_QUEUE_2026-12-24.md#已核验的源码与独立客户端)保留旧版限制与取件入口。
 
@@ -173,7 +172,12 @@ python3 -IB tools/ci/release_conditions.py \
 
 ## 冻结版本与验收结论
 
-### rev796 当前部署
+### rev798 当前部署
+
+[本机回执](evidence/native-device-20261228/README.md)给出设备实际登记、成对凭据、分发器、SDK 以及停机回退条件。
+自动切换限本批核准的原生主备。回到原 rev796 须停机、核对历史和数据格式并按原检查点迁移。
+
+### rev796 历史部署
 
 [签封及登记核验](evidence/serve-tool-registration-20261224/registration/README.md)含本轮各组证据、[阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/51365498900)和[在机登记时间记录](evidence/serve-tool-registration-20261224/registration/registration-intervals.json)。本次实际登记未启动模型，13 份客户与恢复状态不变。
 
@@ -189,6 +193,13 @@ python3 -IB tools/ci/release_conditions.py \
 
 ## 当前设备的长稳入口
 
+**rev798 暂无已核验的长稳脚本，实跑 0 小时。** 旧脚本仍调用 v28 控制器。
+新计划须绑定本批主包及核准的原生管理程序，保留 1,440 个周期、7,200 条 Chat、
+1,440 次工具回填、两档语速共 25 对合成与转录、首小时检查点、资源包络和完整停止核验。
+不得拿旧脚本或单次启动替代。先用 `python3 -IB tools/ci/serve_handoff.py --check --installed build`
+只读核对当前设备。此时附加 `--soak-space` 会因没有本版已核验的计划而拒绝。
+
+以下原操作仅适用于已核对恢复的 rev796 与该版交接材料，禁止对 rev798 使用。
 rev796 的计划和操作脚本已只读核对。长稳由用户安排，实跑 0 小时。证据目录至少需要 12 GiB 可用空间。余量会变化，[登记时的记录](evidence/serve-tool-registration-20261224/issued.json)不能代替启动前[实测](#长稳空间检查)。
 
 ### 按需还原旧实验
@@ -211,6 +222,8 @@ python3 -IB "$history_tool" check "$file" &&
 [各卷和较早的分组入口](HISTORY_DELIVERY_QUEUE_2026-12-24.md#按需还原旧实验)保留供追溯。
 
 ### 长稳空间检查
+
+以下为 rev796 历史步骤，先核对对应的原工作区与登记。
 
 在已登记的 Thor 工作区根目录，用新版源码核对已停止的部署和长稳证据盘。命令不启动模型。
 

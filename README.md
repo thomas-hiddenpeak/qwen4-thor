@@ -19,6 +19,14 @@ The Linux aarch64 binary runs `q4t serve` directly. Supply the model separately.
 The preview predates the local service manager. Registered packages through rev796
 require their pinned Python interpreter.
 
+**[Reference device release rev798](docs/evidence/native-device-20261228/README.md)** uses a C/C++
+service manager and two native packages. It was registered with a STOPPED
+intent. The public download above remains the earlier standalone preview.
+Use the approved package's `bin/q4t service` for managed operations. The
+engine, its service manager and its rollback package have separate identities.
+Only isolated user code may use CPython or QuickJS. Reviewed native libraries
+including OpenSSL and GStreamer are still required for the relevant features.
+
 **PLE SSD Stream** reads pages of a 51.2 GB FP8 n-gram embedding table from local NVMe
 using Linux `io_uring`. The second backbone layer (index 1) uses this table. Reading on
 demand avoids pinning the entire 47.68 GiB table in memory. The host waits for reads and
@@ -34,7 +42,7 @@ How much I/O overlaps with previously submitted GPU work depends on scheduling.
 | Inference engine | Text generation, image and video understanding, tool calls, structured output | `serve` listens on `127.0.0.1:8000` by default. Visual input requires `--allow-media`. |
 | Application APIs | Chat, Responses, files and retrieval, Batch, Assistants, Agents, and real-time sessions | The [OpenAPI bundle](docs/serve-openapi-bundle-v1.json) describes the API surface. Check [tested SDK combinations](docs/SDK_METHOD_COMPATIBILITY.md). Audio, retrieval, and external tools have separate configuration requirements. |
 | Local service from source | C++ startup, supervision and durable stop on a trusted host | Loopback only. Keep `q4t-guardian` alongside `q4t`. |
-| Registered service | Native authentication, optional TLS, quotas, fault recovery, and rollback | Verify the [registered primary and fallback packages](docs/STATUS.md#当前实际默认) separately. The control plane requires Python. nginx and systemd are optional. |
+| Registered service | Native authentication, optional TLS, quotas, fault recovery, and rollback | Verify the [registered primary and fallback packages](docs/STATUS.md#当前实际默认) separately. The rev798 control plane runs in C/C++. nginx and systemd are optional. |
 
 The model configuration allows 262,144 tokens. The example below uses a single sequence
 with a 208,896-token limit. For deployment, check the [selected package](docs/STATUS.md#当前实际默认)
@@ -421,7 +429,7 @@ last verified checkpoint, including any spent fallback or terminal fault.
 To [inspect a registered version cycle](docs/SERVE_ACCESS.md#源码版版本周期核验),
 run `q4t service verify-versions` with the approved service, state, package,
 manifest and model directory. Supply `--version-cycle-id` on registered
-starts and resumes. For the qualified rev796 pair, the C++ Guardian can
+starts and resumes. For a qualified pair, the C++ Guardian can
 switch once after an independently verified fatal signal. It admits traffic
 only after fresh controller, model and gateway generations confirm takeover.
 A second verified version fault blocks further launches in that cycle.
@@ -438,27 +446,29 @@ Run `q4t service qualify-release` to derive both directions of a sealed
 pair from the two manifests and their acceptance records. This is a
 read-only comparison. Registration also requires independent approval.
 Use `managed-register` for the first cycle and `managed-deploy` for a
-different, qualified primary with the old primary as backup. Inspect full
-history pools with `managed-deployment-plan`. Archiving requires the
-reviewed plan digest. Only the qualified rev796 pair is accepted. The
-reference device retains its registered manager and rollback packages.
+different, qualified primary. The v29 upgrade installs its own approved
+fallback. Keep the v28 pair and its manager for a stopped rollback.
+Inspect full history pools with `managed-deployment-plan`. Archiving
+requires the reviewed plan digest. Both v29 manifests require matching
+read-only approval files owned by the administrator.
 
-For a published v28 installation, the source build now provides a C++
+For a published v28 or v29 installation, the source build now provides a C++
 [status and stop client](docs/SERVE_ACCESS.md#原生查询与停止登记服务).
 Run `q4t service managed-status` as the service owner. Supply `--state`,
 `--service-id`, `--package` and `--manifest-sha256` from the verified
 handoff. Use `managed-stop` with the same arguments only when you intend
 to stop that installation. It succeeds once the stop is durable and cleanup
 is confirmed. If the result is `UNKNOWN`, check status again before retrying.
-For a qualified v28 installation with process isolation and an enabled outer
+For a qualified v28 or v29 installation with process isolation and an enabled outer
 supervisor, the source build also supports [foreground supervision](docs/SERVE_ACCESS.md#源码版托管前台运行)
 with `q4t service managed-run`. Supply both revisions from the last stopped
-status, the approved model directory and the exact GPU lease path. The C++
+status, the approved model directory and the exact GPU lease path.
+For registered installations, also supply the current `--version-cycle-id`. The C++
 supervisor runs without Python, nginx or systemd. An unavailable NVML reader
 holds new starts and leaves healthy traffic running. Missing request progress
 also degrades monitoring. A confirmed execution deadline closes admission
 and requires a CUDA probe before another model can be authorized. Keep the original manager
-and rollback pair for registered deployments until release qualification.
+and rollback pair for recovery.
 After an interruption, use [managed recovery](docs/SERVE_ACCESS.md#源码版托管续跑)
 to resume existing `RUNNING` intent with `managed-resume`. The offline
 `managed-reconcile` command can retire verified prior-boot records while
@@ -553,7 +563,7 @@ The project code uses the MIT license. The terms set by each model publisher app
   [C++ adaptation of the NLTK Porter stemmer](third_party/licenses/nltk-porter/README.md).
   The [offline Python reference](https://github.com/thomas-hiddenpeak/qwen4-thor-tools#english-meteor-reference)
   is maintained separately. Hosted Python programs and user-defined Python
-  graders require CPython 3.12 in an isolated worker. The installed rev796
+  graders require CPython 3.12 in an isolated worker. The retained rev796
   METEOR grader also uses CPython.
 - In source builds, C++ manages the [virtual workspace and program replay](docs/evidence/native-workspace-20261227/README.md).
   The [hosted shell](docs/evidence/native-shell-promotion-20261227/README.md)
@@ -562,7 +572,7 @@ The project code uses the MIT license. The terms set by each model publisher app
   text retains the [just-bash license](src/server/contracts/shell_help.inc).
   For a legacy comparison build, set `-DQ4T_ENABLE_LEGACY_SHELL=ON` and
   [prepare its pinned asset](tools/serve_responses/shell_runtime/README.md).
-  This replaces the experimental switch. The installed rev796 pair still
+  This replaces the experimental switch. The retained rev796 pair still
   uses its original worker.
 - Native programmatic tools use the QuickJS core dated 2026-06-04 (MIT, Fabrice Bellard and Charlie Gordon).
   See the [source inventory](third_party/quickjs/SOURCE.json) and [license](third_party/licenses/quickjs/LICENSE).
@@ -575,7 +585,7 @@ The project code uses the MIT license. The terms set by each model publisher app
   in the same isolated worker without libarchive.
   [Office XML and web page HTML](docs/evidence/native-markup-20261224/README.md)
   are parsed in C++. Some legacy character sets use the operating system's
-  iconv interface. Installed rev796 uses libxml2 for markup, libarchive for
+  iconv interface. Retained rev796 uses libxml2 for markup, libarchive for
   all ZIPs and LibYAML 0.2.5 for manifests.
   See the [historical license](third_party/licenses/libyaml/COPYRIGHT).
 - Responses and Conversations item definitions and Realtime message, event, and session schemas derive
@@ -592,13 +602,13 @@ The project code uses the MIT license. The terms set by each model publisher app
   under MIT. The source build checks internationalized hostname and email labels
   in C++ with [Unicode 15.1 data](third_party/licenses/unicode/README.md#internationalized-domain-labels).
   Send ASCII labels such as `xn--bcher-kva.example`. Validation never contacts DNS.
-  The registered rev796 build still uses the system libidn2 interface for these checks.
+  The retained rev796 build still uses the system libidn2 interface for these checks.
   See the [schema v2 acceptance and release record](docs/SERVE_SCHEMA_V2_2026-11-08.md) and [current status](docs/STATUS.md).
 - The source build uses [a native C++ encoder](docs/evidence/native-deflate-20261224/README.md)
   for transcription compression ratios and PNG previews. These paths no longer
   load the system zlib library. The [native WebP decoder](docs/evidence/native-webp-20261224/README.md)
   handles still images and thumbnails in the isolated file worker. The source
-  build no longer needs WebP headers or libraries. Registered rev796 retains
+  build no longer needs WebP headers or libraries. Retained rev796 retains
   its original libraries. See the [format references](docs/REFERENCE.md#webp).
 - The real-time noise suppression module drew on [this SpeexDSP revision](https://github.com/xiph/speexdsp/tree/7a158783df74efe7c2d1c6ee8363c1e695c71226).
   The FFT, spectral estimation, and Wiener filter implementation uses fixed buffers and was developed

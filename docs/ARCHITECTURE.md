@@ -31,7 +31,7 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
   超限后拒绝整次写回。协议快照、编解码临时缓冲和栈由进程限制另行约束。
   只有显式配置 `Q4T_ENABLE_LEGACY_SHELL=ON` 的旧版对照构建会编入
   `workspace_shell.js` 并读取固定的 `hosted-shell/shell.js`。
-  已登记 rev796 继续保留旧实现。两个版本分别登记实际编译的协议源码。
+  保留的 rev796 继续保留旧实现。两个版本分别登记实际编译的协议源码。
 - 外部程序和服务另行核查。静态打包、按需加载或关闭功能均不能代替消除依赖。
   `q4t_strict_engine_links` 继续报告超出平台范围的链接和通话程序的动态加载入口。
   首版还须按实际主备包核验依赖清单、业务和双向恢复资格，严格检查的原始结果保留。
@@ -41,7 +41,7 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
 | 构建与静态代码 | CMake、编译器和二进制工具用于构建检查。[正则与 Schema 语言运算](evidence/native-regex-20261224/README.md)使用项目 C++ 和 Unicode 16 数据，[语法编译、工具校验和词元掩码](evidence/native-grammar-20261224/README.md)使用项目 C++，已移除 XGrammar 和 DLPack，[PNG、JPEG 和静态 GIF 解码](evidence/native-image-20261224/README.md)已移除 stb_image。程序化工具执行仍编入 QuickJS，文档处理仍有外部头文件需求。 |
 | 直接链接 | [链接检查](../cmake/NativeLinkAudit.cmake)限制 Guardian 和原生托管网关仅链接系统与 C++ 运行库。引擎直接依赖限于平台运行库及 CUDA 接口。普通构建与严格目标均拒绝重新引入 liburing 或 ICU。 |
 | 动态加载 | 冷启动用独立 NVML 进程确认设备空闲。NVML 不可用时保留安全等待。运行中监控失效保留健康模型。[域名和邮箱校验](evidence/native-idna-20261224/README.md)已移除 libidn2。[语音统计与 PNG 编码](evidence/native-deflate-20261224/README.md)使用内置 DEFLATE。[静态 WebP 解码和预览](evidence/native-webp-20261224/README.md)由隔离子进程原生完成。[技能清单](evidence/native-skill-20261224/README.md)使用项目 C++ 解析，[ZIP 容器与常规压缩](evidence/native-zip-20261224/README.md)使用项目实现，[PPMd、随机化 BZip2 和 XZ 过滤器](evidence/native-codecs-20261224/README.md)由同一隔离进程原生解码，已移除 libarchive。[Office XML 与网页 HTML](evidence/native-markup-20261224/README.md)在各自的沙箱内原生解析，已移除 libxml2。[加密状态、通知签名、WebSocket 和分块校验](evidence/native-crypto-20261224/README.md)已移除应用层 libcrypto 加载。部分旧字符集通过系统 libc 的 iconv 转换。媒体、文件处理、TLS 和部分执行环境仍会加载系统库或 CPython。 |
-| 进程与部署 | 本机配置复用同版 Guardian 启动原生控制器、账本、采集器和模型。[两种入口在编译时分离](evidence/guardian-split-20261224/README.md)。默认构建排除托管配置读取与脚本账本命令。rev796 登记包仍有固定 Python 控制面，原生本机管理器已支持多客户策略和[分钟用量交接](evidence/native-usage-20261224/README.md)。[固定密钥网关](evidence/native-gateway-20261224/README.md)已可独立恢复。[在线换钥](evidence/native-access-20261224/README.md)已支持现有客户。[动态限额](evidence/native-limits-20261224/README.md)支持追加客户及跨代恢复。[三程序升级和回退](evidence/native-release-set-20261224/README.md)保留当前客户状态。[内存压力保护](evidence/native-memory-20261224/README.md)已接入本机管理器。[应用存储设置](evidence/native-objects-20261224/README.md)已接入原生启动、核对和回退。[新建本机实例的主模型身份](evidence/native-assets-20261224/README.md)对齐托管文件清单。[托管主轻档资格](evidence/native-profiles-20261224/README.md)可由源码版只读核对。[主轻档预算和事务](evidence/native-selection-20261224/README.md)已实现原生读写，生产命令只读。[独立账本进程](evidence/native-profile-io-20261225/README.md)在隔离控制器内完成有界重试、回收和启动前复查。[运行中切换判断](evidence/native-profile-health-20261225/README.md)已在隔离测试接入双路内存观测和真实账本进程。[资源组身份与采集](evidence/native-resource-20261225/README.md)由[有界独立进程](evidence/native-sampling-20261225/README.md)核验，隔离控制器已消费真实样本。[独立资源组管理](evidence/native-resource-admin-20261225/README.md)已由单独的 C++ 程序处理安装、续建和撤销。[本机服务进入独立资源组](evidence/native-resource-entry-20261225/README.md)已在 Thor 真实进程树中通过。[托管重启账本](evidence/native-managed-ledger-20261225/README.md)已支持原生只读核对，私有写端在隔离副本验证。[外层监护计次](evidence/native-outer-20261225/README.md)可与核心联合核对，在隔离目录验证了跨启动检查点和过期重放保护。[进程树回收](evidence/native-custody-20261225/README.md)已用真实隔离进程验证原监护者持锁退役，进程模式的托管入口已接管。[默认程序核对](evidence/native-deployment-20261225/README.md)已在登记安装验证双账本、实际链接和文件身份，私有持有者在计次前和退役时复查。[明确停机和跨次监管](evidence/native-intent-20261225/README.md)已验证原持有者补写停机和持锁冷却。[登记服务查询和停机](evidence/native-managed-control-20261225/README.md)已有 C++ 命令。在线客户端保留两把上层锁及登记身份核对，允许原监护者取得退役所需的部署账本写锁。[主轻档模型命令](evidence/native-managed-command-20261225/README.md)已按 v28 构造并经过当前服务参数解析器预检。[托管用量账本](evidence/native-managed-usage-20261225/README.md)复用原提交格式，独立读写进程已在隔离测试中验证。[模型侧用量交接](evidence/native-usage-handoff-20261225/README.md)已在 C++ 管理库和隔离 CPU 进程间核对扣账、冻结、封存与恢复。[托管限额](evidence/native-managed-limits-20261225/README.md)可只读核对，隔离控制器已将限额确认与用量恢复联动。[托管密钥](evidence/native-managed-access-20261225/README.md)由独立读取进程交给原生管理库，已验证真实网关换钥和撤销。[新网关角色](evidence/native-gateway-role-20261225/README.md)已编入源码版 Guardian，按请求核对上级许可和实际模型代次。隔离环境由兼容版 Guardian 监管，后端为独立 CPU 进程，rev796 仍调用原管理器。[模型接流](evidence/native-generation-20261225/README.md)已由 C++ 管理库核对一次自检、限额与恢复回执，首次实机验证由测试驱动提供授权。[托管会话](evidence/native-managed-session-20261226/README.md)已通过 Guardian 与原生 v28 写入器完成授权、子进程登记、放行执行、绑定、就绪与退役。两代真实模型验证使用独立测试启动器。[启动输入](evidence/native-managed-input-20261226/README.md)已能从获准的 v28 包和固定目录生成网关配置与每代模型凭据。[登记选择](evidence/native-managed-selection-20261226/README.md)在启动准备与重开时核对同一登记和运行目录，每次尝试在发布、部署和容量账本读锁下检查选档。按预检确定目标档，待升档时仅在预检明确要求 resume_light 时沿用轻量档，推迟时复用同代凭据并释放锁。[接流后的核心健康](evidence/native-managed-health-20261226/README.md)每两秒在 1.5 秒总时限内检查所属进程的 /healthz 和 /readyz。核心探测不确定时关闭新准入，只有完整的健康响应与严格三字段就绪合同同时通过才能同代重开。明确的 PLE 与 CUDA 故障保留到退役，辅助监控不作为故障证据。[明确故障记账](evidence/native-managed-faults-20261226/README.md)以获准的引擎、替换为实际运行档位后的设置、模型资产和原因复现 v28 故障标识。跨代重复隔离由原账本裁决，CUDA 故障后的普通预检不能替代设备探测。[退役后的 CUDA 探测](evidence/native-managed-probe-20261226/README.md)在当前 Guardian 内按代消耗一次许可。核对包内 C++ 程序、运行结果和回收状态后，原控制器才能再申请普通授权。监控缺失本身不会触发。[托管启动预检](evidence/native-managed-preflight-20261226/README.md)在档位账本读取进程回收后重新检查主机内存，绑定选中的档位与启动许可，执行前再次检查。[托管启动观察](evidence/native-managed-guard-20261226/README.md)在同一尝试中核对租约、NVML、配置的资源域和两个核心端口。监控缺失推迟新启动，已确认设备故障交由 Guardian 隔离。[生产托管入口](evidence/native-managed-owner-20261227/README.md)已接通进程模式的原生监督器、Guardian 与控制器。[跨开机续跑](evidence/native-managed-resume-20261227/README.md)用原实例锁和双账本恢复未完成的退役，在新时钟上延续原预算。[逐请求进度](evidence/native-managed-progress-20261227/README.md)在模型执行许可发完后关闭下行方向，反向只收有界进度包，分别判定超时与故障解除。[独立资源组托管](evidence/native-managed-domain-20261227/README.md)把本次绑定写入调度账本，外层监护与业务分组，启动和运行时采样都验证绑定。[原持有者丢失后的恢复](evidence/native-managed-reclaim-20261227/README.md)在同次开机核验原绑定、内核空组和原进程身份，跨开机核对续期与清理票据。组内还有成员时保留现场。独立进程安装已支持停机选代与回退，已接通核准周期迁移、[修复登记和部署入口](evidence/native-repair-20261227/README.md)。正式换包留在综合发行。 |
+| 进程与部署 | 本机配置复用同版 Guardian 启动原生控制器、账本、采集器和模型。[两种入口在编译时分离](evidence/guardian-split-20261224/README.md)。默认构建排除托管配置读取与脚本账本命令。保留的 rev796 仍有固定 Python 控制面，原生本机管理器已支持多客户策略和[分钟用量交接](evidence/native-usage-20261224/README.md)。[固定密钥网关](evidence/native-gateway-20261224/README.md)已可独立恢复。[在线换钥](evidence/native-access-20261224/README.md)已支持现有客户。[动态限额](evidence/native-limits-20261224/README.md)支持追加客户及跨代恢复。[三程序升级和回退](evidence/native-release-set-20261224/README.md)保留当前客户状态。[内存压力保护](evidence/native-memory-20261224/README.md)已接入本机管理器。[应用存储设置](evidence/native-objects-20261224/README.md)已接入原生启动、核对和回退。[新建本机实例的主模型身份](evidence/native-assets-20261224/README.md)对齐托管文件清单。[托管主轻档资格](evidence/native-profiles-20261224/README.md)可由源码版只读核对。[主轻档预算和事务](evidence/native-selection-20261224/README.md)已实现原生读写，生产命令只读。[独立账本进程](evidence/native-profile-io-20261225/README.md)在隔离控制器内完成有界重试、回收和启动前复查。[运行中切换判断](evidence/native-profile-health-20261225/README.md)已在隔离测试接入双路内存观测和真实账本进程。[资源组身份与采集](evidence/native-resource-20261225/README.md)由[有界独立进程](evidence/native-sampling-20261225/README.md)核验，隔离控制器已消费真实样本。[独立资源组管理](evidence/native-resource-admin-20261225/README.md)已由单独的 C++ 程序处理安装、续建和撤销。[本机服务进入独立资源组](evidence/native-resource-entry-20261225/README.md)已在 Thor 真实进程树中通过。[托管重启账本](evidence/native-managed-ledger-20261225/README.md)已支持原生只读核对，私有写端在隔离副本验证。[外层监护计次](evidence/native-outer-20261225/README.md)可与核心联合核对，在隔离目录验证了跨启动检查点和过期重放保护。[进程树回收](evidence/native-custody-20261225/README.md)已用真实隔离进程验证原监护者持锁退役，进程模式的托管入口已接管。[默认程序核对](evidence/native-deployment-20261225/README.md)已在登记安装验证双账本、实际链接和文件身份，私有持有者在计次前和退役时复查。[明确停机和跨次监管](evidence/native-intent-20261225/README.md)已验证原持有者补写停机和持锁冷却。[登记服务查询和停机](evidence/native-managed-control-20261225/README.md)已有 C++ 命令。在线客户端保留两把上层锁及登记身份核对，允许原监护者取得退役所需的部署账本写锁。[主轻档模型命令](evidence/native-managed-command-20261225/README.md)已按 v28 构造并经过当前服务参数解析器预检。[托管用量账本](evidence/native-managed-usage-20261225/README.md)复用原提交格式，独立读写进程已在隔离测试中验证。[模型侧用量交接](evidence/native-usage-handoff-20261225/README.md)已在 C++ 管理库和隔离 CPU 进程间核对扣账、冻结、封存与恢复。[托管限额](evidence/native-managed-limits-20261225/README.md)可只读核对，隔离控制器已将限额确认与用量恢复联动。[托管密钥](evidence/native-managed-access-20261225/README.md)由独立读取进程交给原生管理库，已验证真实网关换钥和撤销。[新网关角色](evidence/native-gateway-role-20261225/README.md)已编入源码版 Guardian，按请求核对上级许可和实际模型代次。隔离环境由兼容版 Guardian 监管，后端为独立 CPU 进程，rev796 仍调用原管理器。[模型接流](evidence/native-generation-20261225/README.md)已由 C++ 管理库核对一次自检、限额与恢复回执，首次实机验证由测试驱动提供授权。[托管会话](evidence/native-managed-session-20261226/README.md)已通过 Guardian 与原生 v28 写入器完成授权、子进程登记、放行执行、绑定、就绪与退役。两代真实模型验证使用独立测试启动器。[启动输入](evidence/native-managed-input-20261226/README.md)已能从获准的 v28 包和固定目录生成网关配置与每代模型凭据。[登记选择](evidence/native-managed-selection-20261226/README.md)在启动准备与重开时核对同一登记和运行目录，每次尝试在发布、部署和容量账本读锁下检查选档。按预检确定目标档，待升档时仅在预检明确要求 resume_light 时沿用轻量档，推迟时复用同代凭据并释放锁。[接流后的核心健康](evidence/native-managed-health-20261226/README.md)每两秒在 1.5 秒总时限内检查所属进程的 /healthz 和 /readyz。核心探测不确定时关闭新准入，只有完整的健康响应与严格三字段就绪合同同时通过才能同代重开。明确的 PLE 与 CUDA 故障保留到退役，辅助监控不作为故障证据。[明确故障记账](evidence/native-managed-faults-20261226/README.md)以获准的引擎、替换为实际运行档位后的设置、模型资产和原因复现 v28 故障标识。跨代重复隔离由原账本裁决，CUDA 故障后的普通预检不能替代设备探测。[退役后的 CUDA 探测](evidence/native-managed-probe-20261226/README.md)在当前 Guardian 内按代消耗一次许可。核对包内 C++ 程序、运行结果和回收状态后，原控制器才能再申请普通授权。监控缺失本身不会触发。[托管启动预检](evidence/native-managed-preflight-20261226/README.md)在档位账本读取进程回收后重新检查主机内存，绑定选中的档位与启动许可，执行前再次检查。[托管启动观察](evidence/native-managed-guard-20261226/README.md)在同一尝试中核对租约、NVML、配置的资源域和两个核心端口。监控缺失推迟新启动，已确认设备故障交由 Guardian 隔离。[生产托管入口](evidence/native-managed-owner-20261227/README.md)已接通进程模式的原生监督器、Guardian 与控制器。[跨开机续跑](evidence/native-managed-resume-20261227/README.md)用原实例锁和双账本恢复未完成的退役，在新时钟上延续原预算。[逐请求进度](evidence/native-managed-progress-20261227/README.md)在模型执行许可发完后关闭下行方向，反向只收有界进度包，分别判定超时与故障解除。[独立资源组托管](evidence/native-managed-domain-20261227/README.md)把本次绑定写入调度账本，外层监护与业务分组，启动和运行时采样都验证绑定。[原持有者丢失后的恢复](evidence/native-managed-reclaim-20261227/README.md)在同次开机核验原绑定、内核空组和原进程身份，跨开机核对续期与清理票据。组内还有成员时保留现场。独立进程安装已支持停机选代与回退，已接通核准周期迁移、[修复登记和部署入口](evidence/native-repair-20261227/README.md)。参考设备已完成 [rev798 停机登记](evidence/native-device-20261228/README.md)。 |
 | 研发工具 | [独立仓库](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)承载可独立运行的参考实现和夹具生成器。其余验证程序、历史回执、SDK 和设备租约工具与主仓的关系须逐项核对。 |
 
 构建后执行 `cmake --build .q4t-work/dev-build --target q4t_strict_direct_links`
@@ -61,7 +61,7 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
   丢失回执时已启动的服务继续运行。原始监督器在子进程实际退出并对账后
   才能申请下一次启动。[控制器](../src/service/native_managed_controller.cpp)
   负责启动、核心检查、用量交接与容量切换。运行期 NVML 独立采集，
-  失联不触发模型替换。[登记版管理程序](../src/service/service_cli.cpp)
+  失联不触发模型替换。[原 v28 管理程序](../src/service/service_cli.cpp)
   核验包清单和解释器，调用控制面管理部署及恢复。另有探测、策略检查和诊断命令。
   性能验收使用[真实 HTTP E2E](EVALUATION.md)。
 - 源码版[登记写入器](../src/service/native_registration.cpp)用私有初始化意图固定服务
@@ -82,7 +82,7 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
 - [引擎封装器](../src/service/native_engine_pack.cpp)在构建时独立固定引擎、SIP 信令、
   电话媒体和 WebRTC。与控制包共用[私有目录写入与复核](../src/service/native_image_pack.cpp)，
   清单仍采用 `q4t-live-workers-v1`。`q4t_strict_engine_links` 增加三个通话程序的直接
-  依赖检查，并拒绝通话程序导入动态加载器。[当前候选](evidence/native-sip-audio-20261227/README.md)不可登记。
+  依赖检查，并拒绝通话程序导入动态加载器。[当时的试验包](evidence/native-sip-audio-20261227/README.md)没有登记资格。
 - [独立托管包](../cmake/native-control/CMakeLists.txt)直接链接管理分发器。
   独立资源入口固定该管理程序，原资源入口仍固定引擎。构建时记录七个程序摘要，
   [C++ 封包工具](../src/service/native_control_pack.cpp)分别核验输入和新目录，
@@ -95,7 +95,8 @@ CUDA 接口构成平台基础。独立工具不随服务部署。过去为复用
 - [原生候选封包](evidence/native-live-proof-20261228/README.md)由外置 C++ 程序
   核验两组实机试验、原包历史和固定的容量记录。在私有新目录形成 v29/v12 主备包，
   两端读取器核对完整内容并比较双向合同。旧版脚本和解释器字段不进入候选。
-  托管业务和批准摘要独立于封包，当前设备仍使用原登记。
+  托管业务和批准摘要独立于封包。[rev798 设备交接](evidence/native-device-20261228/README.md)使用管理员只读核准。
+  v29 管理、启动、监护和自动切换由包内原生程序执行。v28 仅供明确的停机回退。
 - [发行资格](../src/service/native_release.cpp)只读两个同格式封包和各自发行回执。
   对两套容量、模型资源、传输、客户策略和中断恢复证据做双向检查，分别推导自动迁移
   许可和资格摘要。登记与启动各自复算所用方向并核对独立批准值。推导结果本身没有发布权限。
@@ -297,18 +298,18 @@ FLAC 输入解码、其他压缩语音格式和实时通话的依赖单独计算
 | 客户端鉴权 | C++入口验证Bearer并拒绝伪造内部身份；后端`ClientAdmission`继续执行RPM/TPM、公平准入 | 前置只需标准HTTP；每个内部凭据只绑定一个模型代次 |
 | 恢复准入 | 读体前/转发前经PID限定的Unix IPC核对Guardian准入；两次绑定必须相同 | CPU覆盖读体中换代/配额等待、失联；仍等模型自检及完整分钟窗口 |
 | 恢复封装 | 默认复制`q4t-ingress`，启动原生入口工作进程，不需要nginx；旧包保留 | 当前交付STOPPED；显式nginx模式保留 |
-| 已验版本恢复 | 固定Guardian核对真实致命退出、整树退休及独立CUDA探测，一次切换到已登记旧payload | 保留原Key/用量/预算/profile历史；回退再次失败保护，辅助失能不触发切换 |
+| 已验版本恢复 | 固定Guardian核对真实致命退出、整树退休及独立CUDA探测，一次切换到本周期核准的备包 | 保留原Key/用量/预算/profile历史；回退再次失败保护，辅助失能不触发切换 |
 | TLS/浏览器 | 系统OpenSSL按需加载，凭据独立有界读取/轮换；IPv4/IPv6、mTLS/本地CRL和CORS | 原生CPU/浏览器及真实TLS业务通过，坏证书保持有效旧上下文，模型不重启 |
 | 音频服务 | [语音识别](../src/server/asr_service.cpp)、[翻译](../src/server/chat_audio_translation.cpp)和[语音合成](../src/server/tts_service.cpp)按资产启用。压缩音频在隔离进程按需使用系统编解码器 | [音频 API 与实测](../README.md#原生音频)覆盖转录、翻译、Speech 和 Chat 等组合。听感和相似度仍待人工验收 |
 | 原生网页搜索 | [抓取与索引](../src/server/web_index.cpp)供 [Chat](../src/server/chat_web_search.cpp) 和 [Responses](../src/server/responses_web_execution.cpp) 使用 | 按部署策略限定来源，未配置时不影响普通文本请求 |
-| 可选 Python 执行 | [隔离进程](../src/server/native_python.cpp)按需加载系统 CPython 3.12 | 显式托管 Python 代码仍需解释器。源码版 [METEOR](../src/server/eval_meteor.cpp) 在原有隔离与预算内由 C++ 执行。已登记 rev796 的这两项功能均使用 CPython。 |
+| 可选 Python 执行 | [隔离进程](../src/server/native_python.cpp)按需加载系统 CPython 3.12 | 显式托管 Python 代码仍需解释器。源码版 [METEOR](../src/server/eval_meteor.cpp) 在原有隔离与预算内由 C++ 执行。保留的 rev796 的这两项功能均使用 CPython。 |
 
 实现入口：[原生HTTP](../include/q4t/server/chat_server.h)、
 [鉴权与配额](../src/server/client_policy.cpp)、
-[恢复自检与开放入口](../tools/serve_recovery/controller.py)、
-[当前封装](../tools/serve_recovery/bundle.py)、
+[托管控制](../src/service/native_managed_owner.cpp)、
+[原生封包](../src/service/native_service_pack.cpp)、
 [独立入口](../src/service/ingress_main.cpp)、
-[私有准入](../tools/serve_recovery/native_ingress.py)。Guardian既有GATEWAY
+[原生准入](../src/service/native_ingress.cpp)。Guardian既有GATEWAY
 角色在新包管理原生入口；它不表示nginx依赖。外部前置不访问这条
 私有IPC，也不控制q4t模型或Guardian生命周期。
 
@@ -399,7 +400,7 @@ Guardian 在账本确认回收后才更新本次监护期间的最低启动余�
 切换及执行前均复核文件。网关路径固定在所选引擎旁，原配置摘要继续绑定凭据。
 回退仅恢复紧邻上版的程序选择，密钥、限额和用量保留最新记录。
 [登记版](STATUS.md#当前实际默认)的控制器、
-日志账本和入口管理仍使用 Python，入口进程本身是 C++。默认封装无需 nginx。
+日志账本和入口管理均使用 C/C++。原 rev796 管理程序仍需其固定的 Python。默认封装无需 nginx。
 当前[迁移跟踪单](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491)
 保留多客户接入、发行登记及故障回退、应用工作进程与开发工具的迁移要求。
 评估工具也使用Python；共享GPU验证lease及其局限见

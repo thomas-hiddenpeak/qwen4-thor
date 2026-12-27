@@ -1,0 +1,61 @@
+{
+  "archive_plan": "31cbe8a28bf7e264525292969a933850788c94021e4279d0fbae888b83570691",
+  "bridge": [
+    "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a"
+  ],
+  "controller_source": "2f811642e748dead65e658676797eb6bffc94cb0",
+  "directions": {
+    "forward": "88401ce58bb6c35a3cbbc05d73ba935c2890c9bc2caca728c7c22e7fd4d59a7d",
+    "reverse": "5c86cb7b1a4c6b753381cd4aa7e826f13b4d1e72d38fb0e49951dd6c602d3775"
+  },
+  "materials": {
+    "docs/evidence/native-control-rebind-20261228/binding.json": "174cba5f9c93ac053ec9c40f1a341a483d9c18b4071619a085693e18218fd0bd",
+    "docs/evidence/native-control-rebind-20261228/candidates.json": "91de3088ffa5f4fbc54cc70e9ec72422568ef0289c1d0ed324dfa5cac180ea04",
+    "docs/evidence/native-control-rebind-20261228/host.json": "38e7ac56f81df5471dd1834485b2d0cd5e2f071b9519a6d429b5ea6ee33c0a1b",
+    "docs/evidence/native-control-rebind-20261228/review.json": "cb57b491e3c3f4da02e1bf32bdaea5662e2e88d368b37eeffe18b5376fc17f37",
+    "docs/evidence/native-live-proof-20261228/review.json": "056f1bd56dabb62e26a281cfee433d42d9cd6b97bbda19939f004c2db2d0bded",
+    "docs/evidence/native-pair-recovery-20261228/host.json": "911c347abd28e7a12899621c73239533592929db057dd450131ce78b42897989",
+    "docs/evidence/native-pair-recovery-20261228/media.json": "a6f43ebc9e20cd323aa19b6c5a053c078b572dbd12d862dd833969b4bfa1d723",
+    "docs/evidence/native-pair-recovery-20261228/recovery.json": "db96b5615b0071d9a593fb7379ea28d45ee40b4bbda45a338a6b63cc05bbe5e3",
+    "docs/evidence/native-runtime-audit-20261228/origins.json": "90be01d68fcc78761c6abd8385639d39d313f080c1ca96784cc01810a0282227",
+    "docs/evidence/native-transition-20261228/host.json": "8e40ad35aa10283c412052c5788797ee3bef88b5bf2e1cfbd490cb05daf74b57",
+    "docs/evidence/serve-tool-registration-20261224/issued.json": "eeff7733034db4e43a169e54c9e2e25f4439bffefb105ed3595b3e7e7badce6c"
+  },
+  "observations": "9855c706cf9a4e784f77664674b6859d40d99f6c",
+  "pair": "1f6a549f61cd09600fca044e2d9b69cf18e4519fa502ef8a9a466c3cc3764c19",
+  "predecessor": {
+    "desired": "STOPPED",
+    "engine": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
+    "fallback": "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a",
+    "model_starts": 0,
+    "previous_profile_revision": 197,
+    "primary": "a067ba62d03157c2649dfba91b924dbe25cf7481c45100da048cea62fd7597e2",
+    "profile_budget_preserved": true,
+    "profile_revision": 198,
+    "protected_files": 13,
+    "publication_revision": 796,
+    "status": "PASS",
+    "version_revision": 327
+  },
+  "proposal": "e8f8babe1381937e438ac129cab48a3a677d12c5ccc8e837f97dfa184ec4fcc9",
+  "roles": [
+    {
+      "acceptance": "26b2cca83e019fe1b334abaf4ddfd7e54dff4e6f0e65e09decb3f61fa402aa1b",
+      "engine": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+      "manifest": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+      "release": "d9ac1119788cef15b7edde227d20d72b2f52ebbcac94e69427551ed1f1b4ae81",
+      "role": "primary",
+      "source": "f09a55ad7a1d81d142dda46dd93e27476b859235"
+    },
+    {
+      "acceptance": "f0ea682494e54d1d219e424acd070bd9e3c420c7da3c6fc9ea1db682f1b9d295",
+      "engine": "5f22dfff17ab80ee1be73f19554ed0686e36da74f12466195cb1480423d5b4b7",
+      "manifest": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea",
+      "release": "f7ce4ad9e0fc4ba57726716926aabf71b1a5cf96e4a06a5b5d3a468948504750",
+      "role": "fallback",
+      "source": "b006a0f3ab6fbf23bfe7869326010b514825a141"
+    }
+  ],
+  "stage_run": 52162116990
+}
