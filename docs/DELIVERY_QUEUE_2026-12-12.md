@@ -21,7 +21,7 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 | 后续可独立安排的场景 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [#1491 独立客户端取用](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491) | A12、Q01。先核对独立工具仓与已验三包的来源、许可、文件清单、无引擎检出时的使用和回退。保持旧证据路径和设备离线启动能力。只迁移可独立运行且来源可复核的工具 | L1，核对约 30 分钟。首个可独立交付的工具组预留 1 至 2 小时 |
+| [#1491 其余工具的依赖](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491) | 先按运行入口区分独立工具、依赖引擎的验证程序与旧证据。核实调用方、许可和回退路径后再逐组迁移。保留签发包、原始操作和受控租约。已登记服务不依赖工具仓 | L1，下一组调用关系核对约 30 分钟。明确可独立交付后再按实际影响估时 |
 | A08、Q01 项目查询 | 复用[本次回放](evidence/serve-response-cache-20261228/README.md)与[随包证据](evidence/serve-signed-service-20261224/README.md)。客户端交付改变时检查是否重复写入、重复工具派发、读错项目或漏掉终态。失败回退到原操作与匹配客户端 | 受影响的客户端回放 L1 约 30 分钟。运行时修复另做独占 L2 短验，预留 1 至 2 小时 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条路径](evidence/serve-orphan-boundaries-20261222/README.md)已有独立诊断。故障再次出现时保留断言、时间线和任务链接。保留原时限和失败记录 | 出现现场后 L1 约 30 分钟，运行时改动另做 L2 |
 | 用户准备长稳 | Q03。已核验本版脚本及计划，实际开始前[复查](#当前设备的长稳入口)证据盘至少 12 GiB、连续设备窗口及登记身份。不足时保留原计划，先隔离空间压力 | L1 检查约 1 分钟，用户另排连续 24 小时 |
@@ -55,7 +55,7 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 [#1667 缓存字段](evidence/serve-response-cache-20261228/README.md)及
 [#1485 标识与风格](evidence/serve-response-echo-20261228/README.md)已进入单轮 `6577bd903d69`、工具续答 `a3163eb3eec0` 和项目标题 `9cda3453edf6`。
-新任务按[应用目录](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取用。rev798 不附带客户端，[登记时的独立包](evidence/native-device-20261228/clients.json)供对应在途任务使用。
+[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/118f3886d868c908fee0a5878645a75a1a2d3ec2/README.zh-CN.md#chat-和-responses-客户端)已复现三套相同摘要的归档。新任务按[应用目录](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取用。rev798 不附带客户端，[登记时的独立包](evidence/native-device-20261228/clients.json)供对应在途任务使用。
 沿用旧包须自行[核实缓存字段](SDK_METHOD_COMPATIBILITY.md#核对-responses-缓存字段)及[原始标识与风格](SDK_METHOD_COMPATIBILITY.md#核对-responses-用户标识与风格)。
 项目回放已核对首次冲突不认领工具，按原键恢复后只读一次。
 

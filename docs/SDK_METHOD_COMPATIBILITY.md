@@ -39,6 +39,13 @@
 
 ## 选择和核验客户端
 
+只取客户端可从[独立工具仓 `118f3886d`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/118f3886d868c908fee0a5878645a75a1a2d3ec2/README.zh-CN.md#chat-和-responses-客户端)操作。
+该检出的命令是 `python3 -IB tools/client_handoff.py`。本引擎仓的命令是
+`python3 -IB tools/ci/client_handoff.py`。两处都支持 `--build`、`--check` 和 `--check-files`，
+选择参数见[应用目录](#核对应用目录)。工具仓的[完整摘要](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/118f3886d868c908fee0a5878645a75a1a2d3ec2/clients.json)
+与本批三个原包逐件相同。工具续答包不含 Chat 辅助模块。涉及已存 Chat 时取单轮包或项目标题包。
+变更版本先核对原操作的完整归档摘要，不能拼装或用较旧的包恢复另一版任务。
+
 [单轮包](evidence/serve-response-cache-20261228/README.md)、[续答包](evidence/serve-response-cache-followup-20261228/README.md)和[项目标题包](evidence/serve-response-cache-title-20261228/README.md)
 都包含缓存字段、用户标识与风格核对。请从同一交付中取得完整文件。三套新包的 Python 读取器也已包含
 [国际化域名和邮箱修正](evidence/native-idna-20261224/README.md)。含 Unicode 15.1 扩展 I 汉字的合法标签，

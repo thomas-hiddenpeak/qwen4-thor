@@ -64,7 +64,13 @@ and the pending 24-hour stability run.
 <a id="离线核对客户端"></a>
 ## Verify client packages offline
 
-From a trusted Git checkout, use Python 3.11 or later and Git to build and verify the
+Client-only applications can use the [independent tools repository](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/118f3886d868c908fee0a5878645a75a1a2d3ec2/README.md#chat-and-responses-clients)
+at `118f3886d`. Its `tools/client_handoff.py` reproduces all three verified
+archives from a shallow checkout. Keep the issuing archive and checkpoint
+for an existing operation.
+
+From a trusted **engine** checkout, use Python 3.11 or later, Git with
+`archive --mtime` support and GNU gzip to build and verify the
 standalone Python and Node.js client archive. This operation requires no model, GPU,
 or running service.
 
@@ -76,7 +82,9 @@ python3 -IB tools/ci/client_handoff.py --check "$package"
 
 The output identifies the commit, archive path, SHA-256 digest, and `files`. The default
 archive contains eight files. For the [ten-file tool follow-up package](docs/SDK_METHOD_COMPATIBILITY.md#工具续答独立包),
-add `--tool-followup` to both commands. The tool writes to `build/clients/` and leaves
+add `--tool-followup` to both commands. Choose `--project-title` for the sixteen-file
+package with Chat, tool continuation and project title verification.
+The tool writes to `build/clients/` and leaves
 the server unchanged. After extraction, or when using source files, [verify the application directory](docs/SDK_METHOD_COMPATIBILITY.md#核对应用目录).
 For installed clients, check [which operations each distribution supports](docs/SDK_METHOD_COMPATIBILITY.md#选择和核验客户端).
 
@@ -113,7 +121,7 @@ The default `q4t` target builds both executables without invoking the Python ser
 builder. Use a native CMake executable if your distribution's launcher uses Python.
 The [standalone development tools](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)
 provide GDN and MRoPE references, prefill estimates, image and video preprocessing
-fixtures and a local Chat workload.
+fixtures, a local Chat workload and the verified application clients.
 Building or running the engine never fetches that repository.
 
 The first formal release targets a C/C++ production stack. Reviewed C and C++
