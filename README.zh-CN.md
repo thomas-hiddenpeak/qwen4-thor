@@ -17,13 +17,15 @@
 [设备登记](docs/STATUS.md#当前实际默认) · [接口矩阵](docs/APPLICATION_SERVICE.md#api-兼容矩阵) ·
 [客户端版本](docs/SDK_METHOD_COMPATIBILITY.md) · [待办与验收](docs/DELIVERY_QUEUE_2026-12-12.md)
 
-**[下载 Thor 预发行版](https://github.com/thomas-hiddenpeak/qwen4-thor/releases/tag/q4t-serve-rev796-preview.1)** ·
-[校验和快速上手（英文）](docs/releases/serve-rev796-preview.1.md)。
-Linux aarch64 二进制可直接运行 `q4t serve`，模型需另行准备。
-此预发行版早于本机管理入口。到 rev796 为止，已登记服务包仍需要绑定的 Python 解释器。
+**[下载适用于 Thor 的 Q4T v0.1.0](https://github.com/thomas-hiddenpeak/qwen4-thor/releases/tag/v0.1.0)** ·
+[校验和快速上手（英文）](docs/releases/v0.1.0.md)。
+独立 Linux aarch64 包含 `q4t` 和 `q4t-guardian`。
+可用 `q4t serve` 直接推理，或用 `q4t service` 在本机监护。模型需另行准备。
+默认回环入口没有鉴权。[rev796 预发行版](docs/releases/serve-rev796-preview.1.md)仅支持直接推理。
+到 rev796 为止，已登记服务包仍需要绑定的 Python 解释器。
 
 **[参考设备 rev798 发行](docs/evidence/native-device-20261228/README.md)** 使用 C/C++ 管理程序和两份原生包，
-登记时意图为 `STOPPED`。上方公开下载仍为先前的独立预发行版。
+登记时意图为 `STOPPED`。独立下载包与设备安装目录应分开保管。
 托管操作使用核准包的 `bin/q4t service`。引擎、管理器和回退包分别核验身份。
 仅隔离执行用户代码时可使用 CPython 或 QuickJS。相应功能仍需要经核验的
 OpenSSL、GStreamer 等原生库。

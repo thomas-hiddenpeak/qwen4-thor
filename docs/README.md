@@ -14,6 +14,7 @@
 
 ### 按使用场景查找
 
+- **下载独立发行版**　查 [v0.1.0 二进制、源码与校验](releases/v0.1.0.md)。设备登记包另见[实际默认](STATUS.md#当前实际默认)。
 - **确认能力范围**　对照[发行 OpenAPI](serve-openapi-bundle-v1.json)、[实测方法](SDK_METHOD_COMPATIBILITY.md)与[流式组合](SDK_STREAM_COMPATIBILITY.md)。接口声明只能证明已声明的行为。
 - **配置推理**　查[草稿 head](SERVE_USAGE.md#独立草稿-head-与启动校验)、[会话缓存](SERVE_USAGE.md#完整会话缓存)、[Chat 断点](SERVE_API_GUIDE.md#chat-提示缓存)及[多槽接入](AGENT_CACHE_INTEGRATION.md)。
 - **核实交付**　区分源码、独立客户端、已登记的主备包和运行现场。查[交付队列](DELIVERY_QUEUE_2026-12-12.md)与[长稳入口](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)。
