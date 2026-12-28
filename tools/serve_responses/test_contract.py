@@ -364,7 +364,8 @@ class ApplicationContract(unittest.TestCase):
         fields = {row['field'] for row in json.loads((ROOT/'docs/serve-responses-fields-v1.json').read_text())['fields']}
         self.assertEqual(set(resolve(app.ref('response_create'))['properties']),
                          fields | {'request_id', 'cancel_token', 'request_timeout_ms', 'seed',
-                                   'personality', 'image', 'q4t_audio', 'q4t_replay_only'})
+                                   'personality', 'image', 'q4t_audio', 'q4t_replay_only',
+                                   'background_options'})
         for request in [dict(input='hi'), dict(input='hi', background=True, store=False),
                         dict(input='hi', tool_choice='none', max_output_tokens=1)]:
             self.assertFalse(errors(request, 'response_create'))

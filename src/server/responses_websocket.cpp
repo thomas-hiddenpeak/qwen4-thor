@@ -47,7 +47,7 @@ ObjectReply ParseResponsesWebSocketCommand(std::string_view message,
   if (body.GetString("type") != "response.create")
     return Invalid("invalid_request", "type",
                    "Expected response.create or response.steer");
-  for (const auto* field : {"stream", "background"})
+  for (const auto* field : {"stream", "background", "background_options"})
     if (body.Has(field))
       return Invalid("invalid_request", field,
                      std::string(field) + " is not a WebSocket create option");

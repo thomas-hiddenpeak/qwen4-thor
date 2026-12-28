@@ -45,6 +45,10 @@
 
 ## 接续与本轮选择
 
+* [#1690](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1690) 的 Responses HTTP 创建已在源码支持 `background_options`。
+  Thor 候选完成两种后台窗口和一次前台生成，按原键查回与冲突拒绝均通过。
+  rev798 还不接受该字段。待归集 L2 证据并核对下一批双包条件。
+
 * [#1688](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1688) 修复 Python 包装器仅在 SDK 副本暴露请求头时操作中途读取新配置的问题。
   四版 SDK 的 Batch、Evals、Responses 已通过原场景复核。[三包核验](evidence/serve-client-dependencies-20261228/README.md)完成。
   [工具仓 `b37c6143d`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b37c6143d770b8d35dcbf13a80922596dcfb15c2/README.zh-CN.md#batch-结果与-evals)提供独立源码和校验清单。

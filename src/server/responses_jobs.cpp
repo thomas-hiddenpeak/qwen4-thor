@@ -10,6 +10,7 @@
 #include <mutex>
 #include <optional>
 #include <thread>
+#include <utility>
 #include <unordered_map>
 
 #include "agent_automation_dispatcher.h"
@@ -69,6 +70,9 @@ struct ResponsesJobs::State {
   std::atomic<uint64_t> recovered{0}, interrupted{0}, recovery_errors{0};
   std::atomic<size_t> recovery_pending{0};
   size_t last_client = kMaxClients;
+  // Only the preceding dispatch for each client can confer affinity. Never
+  // retain the caller's opaque text or a reference to a previous execution.
+  std::array<std::optional<trace::Digest>, kMaxClients + 1> last_group{};
   size_t bytes = 0;
   uint64_t input_memory_rejections = 0;
   std::atomic<bool> stopping{false};
@@ -91,6 +95,41 @@ struct ResponsesJobs::State {
       return stopping || job->control->Cancelled() ||
              Clock::now() >= job->next_rate;
     });
+  }
+  // Called under mutex. Rotate owners first. Within that owner's ready
+  // queue, an earlier window wins and a related job breaks a window tie.
+  // The oldest eligible job may be overtaken only once.
+  std::shared_ptr<Job> TakeReady() {
+    const auto rank = [&](const auto& job) {
+      return (job->client.Index() + kMaxClients - last_client) %
+             (kMaxClients + 1);
+    };
+    const auto preference = [&](const auto& job) {
+      const bool related = job->continuation &&
+                           last_group[job->client.Index()] == job->continuation;
+      return std::pair(job->run->Envelope().background_window, !related);
+    };
+    auto first = queue.end();
+    auto choice = queue.end();
+    const auto now = Clock::now();
+    for (auto it = queue.begin(); it != queue.end(); ++it) {
+      if (!stopping && !(*it)->control->Cancelled() && now < (*it)->next_rate)
+        continue;
+      if (first == queue.end() || rank(*it) < rank(*first)) {
+        first = choice = it;
+      } else if (rank(*it) == rank(*first) && !stopping && !(*first)->yielded &&
+                 !(*first)->control->Cancelled() &&
+                 preference(*it) < preference(*choice)) {
+        choice = it;
+      }
+    }
+    if (choice == queue.end()) return {};
+    if (choice != first) (*first)->yielded = true;
+    auto job = *choice;
+    queue.erase(choice);
+    last_client = job->client.Index();
+    if (!job->control->Cancelled()) last_group[last_client] = job->continuation;
+    return job;
   }
   size_t ReadyForeground() const {
     const auto now = Clock::now();
@@ -316,6 +355,19 @@ ObjectReply ResponsesJobs::Adopt(std::unique_ptr<ResponsesExecution> run,
   auto job = std::make_shared<Job>();
   job->bytes = run->RetainedInputBytes(&job->reserved);
   auto duration = state_->options.timeout;
+  const auto window = run->Envelope().background_window;
+  if (window.count() > 0 && window < duration)
+    duration = std::chrono::duration_cast<std::chrono::milliseconds>(window);
+  if (const auto* options =
+          run->Envelope().request.Find("background_options")) {
+    if (const auto* id = options->Find("continuation_id")) {
+      // Include scope even if a policy reload reuses a client slot. Hash the
+      // variable-length value outside the queue lock without copying it.
+      const auto key = Key(scope, Digest(id->str));
+      job->continuation = trace::Sha256(
+          {reinterpret_cast<const uint8_t*>(key.data()), key.size()});
+    }
+  }
   if (!restored && run->RateDomain() == ClientRateDomain::kBatch) {
     // A detached Batch background job retains the original row/24h bound.
     // Ordinary online background jobs still outlive their HTTP subscriber.
@@ -883,24 +935,8 @@ void ResponsesJobs::Worker() noexcept {
           take_foreground();
         if (!job && !foreground && !state_->ReadyQueue()) continue;
         if (!job && !foreground) {
-          const auto rank = [&](const auto& candidate) {
-            return (candidate->client.Index() + kMaxClients -
-                    state_->last_client) %
-                   (kMaxClients + 1);
-          };
-          auto choice = state_->queue.end();
-          for (auto it = state_->queue.begin(); it != state_->queue.end();
-               ++it) {
-            if (!state_->stopping && !(*it)->control->Cancelled() &&
-                Clock::now() < (*it)->next_rate)
-              continue;
-            if (choice == state_->queue.end() || rank(*it) < rank(*choice))
-              choice = it;
-          }
-          if (choice == state_->queue.end()) continue;
-          job = *choice;
-          state_->queue.erase(choice);
-          state_->last_client = job->client.Index();
+          job = state_->TakeReady();
+          if (!job) continue;
           job->stage = Job::Stage::kRunning;
           job->rate_waiting = false;
           if (state_->stopping)

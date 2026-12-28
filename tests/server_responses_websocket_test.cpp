@@ -371,6 +371,10 @@ Q4T_TEST(responses_websocket_create_preserves_native_contract_and_warmup) {
            .ok());
   Q4T_CHECK(row.lane == "main");
   Q4T_CHECK(!parse(R"({"type":"response.create","background":false})").ok());
+  const auto http_only =
+      parse(R"({"type":"response.create","background_options":{}})");
+  Q4T_CHECK(http_only.http_status == 400 &&
+            http_only.value.GetString("param") == "background_options");
   Q4T_CHECK(
       !parse(R"({"type":"response.create","type":"response.create"})").ok());
   Q4T_CHECK(

@@ -116,16 +116,19 @@ struct Fixture {
     return clients.Authenticate(client, token);
   }
   ObjectReply Submit(ResponsesJobs& jobs, ObjectStore& store,
-                     std::string client = "alpha") {
+                     std::string client = "alpha",
+                     const std::string& options = {}) {
     ClientLease lease;
     const auto identity = Identity(client);
     if (!lease.Acquire(clients, identity, ClientLane::kData))
       throw std::runtime_error("job client admission");
     auto run = std::make_unique<ResponsesExecution>(store);
-    auto prepared =
-        run->Prepare(Parse(R"({"input":"question","background":true,
-                  "reasoning":{"effort":"none"}})"),
-                     Config(), Access(client), std::time(nullptr), true);
+    auto request = Parse(R"({"input":"question","background":true,
+                            "reasoning":{"effort":"none"}})");
+    if (!options.empty())
+      request.object.emplace_back("background_options", Parse(options));
+    auto prepared = run->Prepare(request, Config(), Access(client),
+                                 std::time(nullptr), true);
     if (!prepared.ok()) return prepared;
     return jobs.Submit(std::move(run), identity, [&](ClientLease& target) {
       return lease.TransferTo(target);
@@ -180,7 +183,8 @@ void EditRecord(ObjectStore& objects, const std::string& id,
 std::string Interrupted(ObjectStore& objects, bool started = false,
                         std::string scope = "client:alpha", bool dead = true,
                         bool expired = false, bool batch = false,
-                        uint32_t output_limit = kRecoveryOutputTokens) {
+                        uint32_t output_limit = kRecoveryOutputTokens,
+                        const std::string& background = {}) {
   // Freeze the original client's effective default before the writer exits.
   ClientLimits limits{.id = scope.substr(scope.find(':') + 1),
                       .max_prompt_tokens = 512,
@@ -191,6 +195,8 @@ std::string Interrupted(ObjectStore& objects, bool started = false,
   auto request = Parse(
       R"({"input":"private original input","background":true,"reasoning":{"effort":"none"}})");
   if (batch) Set(&request, "max_output_tokens", Parse("32"));
+  if (!background.empty())
+    Set(&request, "background_options", Parse(background));
   if (!run.Prepare(request, config, {scope, Clock::now() + 5s, {}},
                    std::time(nullptr), true)
            .ok())
@@ -3629,6 +3635,104 @@ Q4T_TEST(responses_jobs_unknown_start_is_reconciled_without_execution) {
   const auto health = objects.Health();
   Q4T_CHECK(health.workers_started >= 2 && health.workers_reaped >= 1);
   Q4T_CHECK(calls == 0 && !jobs.Health().failed);
+  return true;
+}
+
+Q4T_TEST(responses_jobs_background_preferences_are_bounded_and_scoped) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  std::atomic<bool> proceed{false};
+  std::mutex mutex;
+  std::vector<std::string> order;
+  ResponsesJobsOptions limits;
+  limits.timeout = 12h;
+  ResponsesJobs jobs(objects, limits, [&](auto& job) {
+    {
+      const std::lock_guard lock(mutex);
+      order.push_back(job.run->Id());
+    }
+    while (!proceed && !job.control->Cancelled())
+      std::this_thread::sleep_for(1ms);
+    if (!job.control->Cancelled()) Complete(job);
+  });
+  const auto add = [&](const std::string& client, const std::string& window,
+                       const std::string& hint) {
+    const auto before = std::time(nullptr);
+    auto result = f.Submit(jobs, objects, client,
+                           R"({"completion_window":")" + window +
+                               R"(","continuation_id":")" + hint + R"("})");
+    if (!Ok(result)) throw std::runtime_error("submit with background options");
+    const auto id = result.value.GetString("id");
+    const auto row = Raw(objects, id, "client:" + client);
+    const auto* data = row.value.Find("data");
+    if (!data || result.value.Has("background_options") ||
+        !data->Find("request")->Has("background_options") ||
+        data->Find("response")->Has("background_options"))
+      throw std::runtime_error("wrong private or public background fields");
+    const auto deadline =
+        data->Find("continuation")->GetInt("execution_deadline_at");
+    const int seconds = (window == "2h" ? 2 : window == "8h" ? 8 : 12) * 3600;
+    if (deadline < before + seconds || deadline > std::time(nullptr) + seconds)
+      throw std::runtime_error("wrong completion deadline");
+    return id;
+  };
+  const auto first = add("alpha", "soonest", "group/甲");
+  Q4T_CHECK(Wait([&] {
+    const std::lock_guard lock(mutex);
+    return order.size() == 1;
+  }));
+  const auto slow = add("alpha", "8h", "group/甲");
+  const auto medium = add("alpha", "2h", "other");
+  const auto fast = add("alpha", "soonest", "other");
+  const auto related = add("alpha", "soonest", "group/甲");
+  const auto beta = add("beta", "8h", "unrelated");
+  const auto same = add("beta", "8h", "group/甲");
+  const auto gamma = add("gamma", "8h", "another");
+  proceed = true;
+  Q4T_CHECK(Wait([&] { return jobs.Health().owned == 0; }));
+  const std::lock_guard lock(mutex);
+  // The old head yields only once. Beta never inherits alpha's group.
+  Q4T_CHECK(order == std::vector<std::string>({first, beta, gamma, related,
+                                               same, slow, fast, medium}));
+  return true;
+}
+
+Q4T_TEST(responses_jobs_background_recovery_keeps_original_deadline_and_input) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  const auto queued = Interrupted(
+      objects, false, "client:alpha", true, false, false, kRecoveryOutputTokens,
+      R"({"completion_window":"2h","continuation_id":"private-marker"})");
+  const auto original = Raw(objects, queued);
+  const auto* data = original.value.Find("data");
+  const auto deadline =
+      data->Find("continuation")->GetInt("execution_deadline_at");
+  const auto input = data->Find("request")->GetString("input");
+  std::atomic<int> observed{0};
+  ResponsesJobs jobs(objects, {}, [&](auto& job) {
+    const auto& envelope = job.run->Envelope();
+    const auto* options = envelope.request.Find("background_options");
+    if (options && options->GetString("continuation_id") == "private-marker" &&
+        options->GetString("completion_window") == "2h" &&
+        envelope.request.GetString("input") == input &&
+        envelope.previous_response_id.empty() &&
+        envelope.conversation_id.empty() &&
+        job.run->ExecutionDeadlineAt() == deadline &&
+        job.control->deadline() <= Clock::now() + 30s)
+      ++observed;
+    Complete(job);
+  });
+  jobs.StartRecovery(f.clients, Config());
+  Q4T_CHECK(Wait([&] {
+    return jobs.Health().recovered == 1 && jobs.Health().owned == 0;
+  }));
+  Q4T_CHECK(observed == 1);
+  const auto record = Raw(objects, queued);
+  const auto* completed = record.value.Find("data");
+  Q4T_CHECK(completed->Find("response")->GetString("status") == "completed");
+  Q4T_CHECK(!completed->Find("response")->Has("background_options"));
+  Q4T_CHECK(completed->Find("continuation")->GetInt("execution_deadline_at") ==
+            deadline);
   return true;
 }
 

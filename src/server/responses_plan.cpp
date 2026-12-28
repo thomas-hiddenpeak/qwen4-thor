@@ -89,6 +89,30 @@ Status Metadata(const Json& request, Json* options, ChatPlanError* error) {
   return {};
 }
 
+Status BackgroundOptions(const Json& request, ResponsesEnvelope* result,
+                         ChatPlanError* error) {
+  const auto* options = request.Find("background_options");
+  if (!options) return {};
+  auto checked = InputFields(*options, {"completion_window", "continuation_id"},
+                             &error->param, "background_options");
+  if (!checked) return checked;
+  if (const auto* id = options->Find("continuation_id"); id && !id->IsString())
+    return Invalid(error, "background_options.continuation_id",
+                   "expected an opaque string");
+  const auto* window = options->Find("completion_window");
+  if (!window) return {};
+  if (!window->IsString() || !OneOf(window->str, {"soonest", "2h", "8h"}))
+    return Invalid(error, "background_options.completion_window",
+                   "expected soonest, 2h or 8h");
+  if (window->str == "soonest") return {};
+  if (!result->background || result->stream ||
+      result->options.GetString("service_tier") != "default")
+    return Invalid(error, "background_options.completion_window",
+                   "2h and 8h require standard, non-streaming background work");
+  result->background_window = std::chrono::hours(window->str == "2h" ? 2 : 8);
+  return {};
+}
+
 Status Reasoning(const Json& request, ResponsesEnvelope* result,
                  ChatPlanError* error) {
   if (const auto* object = request.Find("reasoning");
@@ -335,6 +359,7 @@ Status ParseResponsesEnvelope(const io::Json& request,
   auto status = InputFields(request,
                             {"access_programs",
                              "background",
+                             "background_options",
                              "context_management",
                              "conversation",
                              "include",
@@ -520,6 +545,10 @@ Status ParseResponsesEnvelope(const io::Json& request,
   Set(&result.options, "truncation", String(truncation));
   Set(&result.options, "service_tier",
       String(tier == "auto" ? "default" : tier));
+  // Keep the original options in the private request for queued recovery.
+  // Neither field selects history or belongs in the public Response.
+  status = BackgroundOptions(request, &result, error);
+  if (!status) return status;
   Set(&result.options, "prompt_cache_retention",
       String(result.cache.retention));
   Set(&result.options, "prompt_cache_options",

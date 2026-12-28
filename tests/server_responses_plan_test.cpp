@@ -43,6 +43,66 @@ bool Envelope(const std::string& text, ResponsesEnvelope* result,
 }
 }  // namespace
 
+Q4T_TEST(responses_background_http_options_and_window_conditions) {
+  ResponsesEnvelope plan;
+  ChatPlanError error;
+  const auto accepts = [&](std::string fields) {
+    return Envelope(R"({"input":"hi",)" + fields + "}", &plan, &error);
+  };
+  Q4T_CHECK(accepts(R"("background_options":{})"));
+  Q4T_CHECK(accepts(R"("background_options":{"completion_window":"soonest"},
+                       "stream":true,"service_tier":"priority")"));
+  Q4T_CHECK(accepts(R"("background":null,"background_options":{
+                         "continuation_id":"user group/甲"})"));
+  for (const std::string window : {"2h", "8h"}) {
+    const auto options = R"("background_options":{"completion_window":")" +
+                         window + R"(","continuation_id":"related"})";
+    for (const std::string extra :
+         {"", R"(,"service_tier":"auto","stream":false)",
+          R"(,"stream":null,"service_tier":null)",
+          R"(,"service_tier":"default")"}) {
+      Q4T_CHECK(accepts(options + R"(,"background":true)" + extra));
+      Q4T_CHECK(plan.background && !plan.stream &&
+                !plan.options.Has("background_options") &&
+                plan.options.GetString("service_tier") == "default" &&
+                plan.previous_response_id.empty() &&
+                plan.conversation_id.empty());
+      Q4T_CHECK(plan.request.Find("background_options")
+                    ->GetString("continuation_id") == "related");
+    }
+    for (const std::string extra :
+         {"", R"(,"background":null)", R"(,"background":false)",
+          R"(,"background":true,"stream":true)",
+          R"(,"background":true,"service_tier":"priority")",
+          R"(,"background":true,"service_tier":"fast")",
+          R"(,"background":true,"service_tier":"flex")"}) {
+      Q4T_CHECK(!accepts(options + extra));
+      Q4T_CHECK(error.http_status == 400 &&
+                error.param == "background_options.completion_window");
+    }
+  }
+  for (const auto& [json, suffix] :
+       std::vector<std::pair<std::string, std::string>>{
+           {"null", ""},
+           {"false", ""},
+           {"[]", ""},
+           {R"({"unknown":1})", ".unknown"},
+           {R"({"completion_window":"24h"})", ".completion_window"},
+           {R"({"completion_window":null})", ".completion_window"},
+           {R"({"continuation_id":null})", ".continuation_id"},
+           {R"({"continuation_id":42})", ".continuation_id"}}) {
+    Q4T_CHECK(!accepts(R"("background_options":)" + json));
+    Q4T_CHECK(error.http_status == 400 &&
+              error.param == "background_options" + suffix);
+  }
+  Json result;
+  Q4T_CHECK(!NormalizeResponsesCompactRequest(
+      Read(R"({"model":"base","background_options":{}})"), Config(), &result,
+      &error));
+  Q4T_CHECK(error.param == "background_options");
+  return true;
+}
+
 Q4T_TEST(responses_credentials_report_the_same_invalid_field_as_text_apis) {
   const std::string token = R"("cancel_token":")" + std::string(64, 'a') + '"';
   const std::string id = R"("request_id":"trace_1")";
