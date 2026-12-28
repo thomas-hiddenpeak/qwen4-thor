@@ -14843,6 +14843,32 @@ test('effective output limit checked before ID or pending lookup', async () => {
     /accepted output limit/);
 });
 
+test('effective output limit learned on a verified GET leaves stream position unchanged', async () => {
+  const cursor = new ResponseStreamCursor(), auth = {scope:'turns',key:Buffer.alloc(32,'q')};
+  const reply = budgetEvent(2, {max_output_tokens:48}).response;
+  await assert.rejects(readResponseTerminal([budgetEvent(0),budgetEvent(1)], {
+    cursor,retrieveStored:()=>({...reply, max_output_tokens:32, id:'resp_other'})
+  }),ResponseStreamProtocolError);
+  assert.ok(!cursor.checkpoint(auth).startsWith('q4t_rc6.'));
+  assert.equal(await readResponseTerminal([], {cursor,retrieveStored:()=>reply}),reply);
+  const token = cursor.checkpoint(auth);
+  assert.deepEqual([cursor.sequence_number,cursor.terminal],[1,false]);
+  assert.ok(token.startsWith('q4t_rc6.'));
+  const saved = ResponseStreamCursor.fromCheckpoint(token,{responseId:'resp_a',...auth});
+  await assert.rejects(readResponseTerminal([budgetEvent(2,{max_output_tokens:1024})],{cursor:saved}),
+    /accepted output limit/);
+  assert.equal(saved.checkpoint(auth),token);
+  assert.deepEqual(await readResponseTerminal([budgetEvent(2,{max_output_tokens:48})],{cursor:saved}),reply);
+});
+
+test('effective output limit required before binding a full terminal ID', async () => {
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal([{...budgetEvent(2), sequence_number:0}],{
+    cursor,request:{input:'read',max_output_tokens:48}
+  }),ResponseStreamProtocolError);
+  assert.equal(cursor.response_id,null);
+});
+
 test('effective output limit cross-language vectors and late binding', async () => {
   const auth = {scope:'turns',key:Buffer.alloc(32,'q')};
   const tokens = JSON.parse(readFileSync(new URL(

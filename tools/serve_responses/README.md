@@ -535,6 +535,10 @@ event may omit the field. A later value must match and a full terminal must
 retain it. On mismatch, keep the previous verified position and hold tool
 dispatch. Do not add a resolved limit to the original request during recovery.
 A numeric position or an older checkpoint cannot recover an unseen limit.
+A verified same-ID fallback GET can supply the first observed limit for a
+cursor. It leaves the stream position and phase unchanged. A rejected GET
+cannot supply a limit. A full terminal must include an explicit request limit
+even when it is the first frame.
 
 Checkpoints with an observed limit use `q4t_rc6`. They retain the existing
 identity and prompt fields, image policy and turn receipt within 512 characters.
@@ -544,7 +548,7 @@ formats below apply. Keep existing work on the issuing reader. See
 
 [Response identity checks](../../docs/evidence/serve-response-checkpoint-identity-20261221/README.md)
 apply during a single read even without a numbered cursor. A conflicting
-progress event stops the read before any lookup. Once a progress event reports an effective image compression mode, the reader
+progress event stops the read before any lookup. If only the image policy needs the extended format, the reader
 writes `q4t_rc4` and checks the mode again on resume. It keeps the same
 identity digests and prompt settings as `q4t_rc3`. The original request
 and template determine the expected mode. Automatic compression starts

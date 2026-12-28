@@ -11385,10 +11385,14 @@ class _Terminal:
         _bind_response_identity(self.identity, resource, self.response_id, partial=partial)
         if stored and self.lookup is not None:
             _check_recovery_binding(resource, self.lookup, self.response_id, self.context)
-        return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
-                                self.speech, self.calls, self.messages, stored=stored,
-                                context=self.context, answer_format=self.answer_format,
-                                probabilities=self.probabilities)
+        verified = _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
+                                    self.speech, self.calls, self.messages, stored=stored,
+                                    context=self.context, answer_format=self.answer_format,
+                                    probabilities=self.probabilities)
+        # A verified GET can establish the limit, but has no SSE position.
+        if stored and self.checkpoint is not None and self.checkpoint.response_id == self.response_id:
+            _bind_output_limit(self.checkpoint._progress_identity, self.identity, self.response_id, False)
+        return verified
 
     def finish(self):
         if self.response is None:
@@ -13737,7 +13741,7 @@ async def resume_stored_response_async(client, request, *, cursor, multi_agent=F
         return terminal.finish()
 
 
-def _bind_output_limit(identity, resource, rid, partial, requested=None):
+def _bind_output_limit(identity, resource, rid, partial, requested=None, *, observed=False):
     # Use the limit actually accepted under the issuing deployment and quota.
     # An SDK can synthesize None for a field absent from a progress event.
     key = 'max_output_tokens'
@@ -13746,10 +13750,15 @@ def _bind_output_limit(identity, resource, rid, partial, requested=None):
         value = extra[key]
     elif _progress_has(resource, key):
         value = _field(resource, key)
-    elif partial or key not in identity:
+    elif partial or (key not in identity and requested is None):
         return
     else:
         raise ResponseStreamProtocolError('Missing accepted output limit', rid)
+    # A retained terminal can be parsed with parse_float=Decimal. Preserve
+    # exact equality and bound the conversion before constructing an int.
+    if (observed and type(value) is Decimal and value.is_finite()
+            and 1 <= value < 2**31 and int(value) == value):
+        value = int(value)
     if (type(value) not in (int, float) or not 1 <= value < 2**31 or int(value) != value
             or requested is not None and requested != value or identity.get(key, value) != value):
         raise ResponseStreamProtocolError('Invalid or changed accepted output limit', rid)
@@ -13757,7 +13766,7 @@ def _bind_output_limit(identity, resource, rid, partial, requested=None):
 
 
 def _bind_response_identity(identity, resource, rid, *, partial=False, observed=False):
-    _bind_output_limit(identity, resource, rid, partial)
+    _bind_output_limit(identity, resource, rid, partial, observed=observed)
     ids = _turn_ids(resource, rid)
     current = _field(_field(resource, 'reasoning'), 'context') == 'current_turn'
     if ids is not None or ((not partial or _progress_has(resource, 'created_at'))

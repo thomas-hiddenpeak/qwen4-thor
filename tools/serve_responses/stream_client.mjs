@@ -9447,6 +9447,11 @@ export class ResponseStreamCursor {
     this.#progressIdentity = verified.#progressIdentity;
   }
 
+  _rememberOutputLimit(id, identity) {
+    // A verified GET can establish the limit, but has no SSE position.
+    if (this.#responseId === id) bindOutputLimit(this.#progressIdentity, identity, id, false);
+  }
+
   _checkId(id) {
     if (typeof id !== 'string' || !id) {
       throw new ResponseStreamProtocolError('Missing response ID for stream cursor', this.#responseId ?? undefined);
@@ -9656,7 +9661,9 @@ async function readTerminal(events, { responseId, cursor, retrieveStored, reques
     const resource = await checkedRecoveryReply(retrieveStored(responseId), responseId);
     bindResponseIdentity(identity, resource, responseId);
     if (lookup) checkRecoveryBinding(resource, lookup, responseId, context);
-    return verifyTerminal(resource, responseId, { ...checks, stored: true });
+    const verified = verifyTerminal(resource, responseId, { ...checks, stored: true });
+    checkpoint?._rememberOutputLimit(responseId, identity);
+    return verified;
   }
   // A broken connection or rejected receipt must leave the terminal replayable.
   // An untagged notification may omit fields but cannot authorize a call.
@@ -12064,7 +12071,7 @@ export async function resumeStoredResponse(client, request, params = {}) {
 function bindOutputLimit(identity, resource, id, partial, requested) {
   // The server freezes its chosen limit even when the caller submitted null.
   if (resource == null || !Object.hasOwn(resource, 'max_output_tokens') || resource.max_output_tokens === undefined) {
-    if (partial || identity.max_output_tokens == null) return;
+    if (partial || (identity.max_output_tokens == null && requested == null)) return;
     throw new ResponseStreamProtocolError('Missing accepted output limit', id);
   }
   const value = resource.max_output_tokens;
