@@ -74,6 +74,8 @@ checkpoints for each existing operation.
 
 For new work involving
 [project queries, journal inspection, Files pagination and legacy function conversion](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ba8a6413d74970d86edc789d1c48a12a6d23be0/README.md#project-queries-journal-inspection-and-files), use the tools source checkout at `1ba8a6413`.
+For new [cache groups and visual queries](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d80bb6ffda73ddfd45906fdeb95eb425a16e02c1/README.md#cache-groups-and-visual-queries), use tools source `d80bb6ffd`.
+Preparing a group needs a local tokenizer. Video sampling runs in a CPU worker.
 The four archives retain their original contents. Keep approved records
 and journals private. These clients run on the application machine.
 

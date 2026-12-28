@@ -223,6 +223,7 @@ HANDOFF_INPUTS = {'tools/ci/client_handoff.py',
                   'tools/ci/release_conditions.py', 'tools/ci/release_evidence.py',
                   'tools/serve_audit/refresh_release_handoff.py', 'tools/ci/serve_handoff.py'}
 DOC_GUIDES = {'docs/SERVE_USAGE.md', 'docs/SERVE_API_GUIDE.md'}
+CACHE_DEMO_GUIDES = {'README.md', 'README.zh-CN.md', 'docs/AGENT_CACHE_INTEGRATION.md'}
 DOC_EXAMPLES = DOC_GUIDES | {'src/server/server_options.cpp', 'src/server/chat_contract.cpp',
                              'src/server/prompt_cache_policy.cpp'}
 
@@ -255,7 +256,7 @@ def select(paths, root=ROOT):
     jobs, receipts, needs = set(), set(), {}
     if MATRIX_COUNT_INPUTS.intersection(paths):
         jobs.add(MATRIX_COUNT_CHECK)
-    if DOC_EXAMPLES.intersection(paths):
+    if (DOC_EXAMPLES | CACHE_DEMO_GUIDES).intersection(paths):
         jobs.add(unit_for('tools/ci/test_documents.py'))
     if 'tools/serve_responses/eval_client.mjs' in paths:
         jobs.update(unit_for(path) for path in EVAL_JS_TESTS)

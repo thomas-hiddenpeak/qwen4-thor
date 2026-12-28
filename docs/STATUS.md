@@ -45,11 +45,16 @@
 
 ## 接续与本轮选择
 
+* [工具仓 `d80bb6ffd`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d80bb6ffda73ddfd45906fdeb95eb425a16e02c1/README.zh-CN.md#缓存分组与视觉查询) 独立提供缓存分组与视觉查询。
+  [L1 回执](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/15#issuecomment-8133773197)核对真实分词器、五请求模拟流程及 CPU 视频采样。引擎旧缓存演示已移出，历史操作保留原检出。
+  首页和缓存指南变更会触发交接检查。[历史视觉回退](VISION_SERVICE_V1.md#交接与回退)仅适用于原环境。
+  视觉硬解码与实际缓存命中另验，设备登记不变。
+
 * [工具仓 `84f4e842c`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/README.zh-CN.md#恢复两轮发行记录查询) 在原有三包外新增[两轮发行记录查询包](SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包)。
   新操作可脱离引擎检出，客户机另备资料与 Python。旧任务留在原目录。
 
 * [工具仓 `1ba8a6413`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ba8a6413d74970d86edc789d1c48a12a6d23be0/README.zh-CN.md#项目查询日志对账与文件分页) 已独立提供[项目查询、通用工具对账、Files 分页和旧函数转换](SDK_METHOD_COMPATIBILITY.md#工具仓源码客户端)。
-  这批随源码提供，原四个归档未变。缓存和视觉示例的依赖见[有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)。
+  这批随源码提供，原四个归档未变。
 
 * 三套独立客户端对原生快照和有输出的精简终态核对 [#1485 用户标识和风格](evidence/serve-response-echo-20261228/README.md)与
   [#1667 缓存字段](evidence/serve-response-cache-20261228/README.md)。六版 SDK 普通与 beta 的离线回放通过。

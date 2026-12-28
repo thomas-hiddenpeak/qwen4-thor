@@ -163,7 +163,7 @@ preview 调用链描述成无副作用事务。
 
 下一步从真实 agent 使用出发。已有
 [1 长主 agent＋3 子代理接入说明](AGENT_CACHE_INTEGRATION.md)和
-[可运行客户端](../tools/examples/agent_cache_demo.py)，无需再写一份同类
+[当时的客户端](https://github.com/thomas-hiddenpeak/qwen4-thor/blob/b0fe3e2355d64f2fb0e1f89a025fb53d4ca27b47/tools/examples/agent_cache_demo.py)，无需再写一份同类
 演示。示例完成 CPU 准备与模拟生命周期检查，没有新增真实 GPU/HTTP
 验收；预渲染 prompt 的缓存收益不能直接外推到任意 SDK 的 messages、
 thinking 或 tool_calls 序列化。
