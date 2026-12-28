@@ -19,13 +19,17 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 [长稳计划](#当前设备的长稳入口)由用户选择时间执行，实跑 0 小时。客户端工作可并行，
 不要求换包。
 
+[原请求校验 #1692](evidence/serve-background-client-20261228/README.md) 完成 L1。
+适用于[四种客户端包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/clients.json)。只有启用新字段才要求升级服务。
+[旧版](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b37c6143d770b8d35dcbf13a80922596dcfb15c2/clients.json)留给原任务，先核对原件中的窗口与关联标识再交付工具。
+
 [Responses 后台窗口 #1690](evidence/serve-background-options-20261228/README.md) 完成 L2 源码短验。
 需要此字段的部署须等下一次 L3。在同一批主备上核对普通与 beta 创建、查回、队列恢复及双向回退。
 其余应用继续使用 rev798。回退前停止新提交并处理在途任务，保留兼容的原版和快照。
 下次发行尚未排期，新增组合预计约 30 分钟，依赖同批两包和设备窗口。
 
 [作业读取与恢复 #1688](evidence/serve-client-dependencies-20261228/README.md) 完成 L1。
-新任务从[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b37c6143d770b8d35dcbf13a80922596dcfb15c2/README.zh-CN.md#batch-结果与-evals)校验并导入 Batch 和 Evals，旧任务保留签发包和原请求。
+新任务从[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/README.zh-CN.md#batch-结果与-evals)校验并导入 Batch 和 Evals，旧任务保留签发包和原请求。
 已核对引擎 CI 的调用、旧包随附客户端与 rev798 管理入口。现用原生包不加载应用客户端。
 旧包的验收脚本和固定证据仍需原检出。
 
@@ -73,9 +77,9 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 [#1684 语音请求与中断](evidence/serve-speech-contract-20261228/README.md)核对原请求、音频归属、PCM 和转录。
 遇到错误时停止派发，保留原始请求、签发客户端、操作键和可信断点。
-新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `3acdd12a04b0`、
-续答 `fa7e6c2630bc`、项目标题 `481516f75ee2` 或两轮查询 `194f4c82c8b8`。
-[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b37c6143d770b8d35dcbf13a80922596dcfb15c2/clients.json)列出完整摘要。
+新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `21b2f0e1a886`、
+续答 `43c2b04aea1c`、项目标题 `d981b5277705` 或两轮查询 `66bd3e7060a5`。
+[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/clients.json)列出完整摘要。
 
 [#1680 原请求与续流](evidence/serve-stream-options-20261228/README.md)核对流式 GET 的显式填充开关。
 [该版四包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6a73593abeea3ca2616de82ff7e024fa52c90b4d/clients.json)保留给原操作，须另查语音选项和音频事件。

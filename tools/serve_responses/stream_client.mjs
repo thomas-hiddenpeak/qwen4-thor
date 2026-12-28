@@ -521,6 +521,23 @@ function createControls(request, id, complete) {
       (options.include_obfuscation !== undefined && typeof options.include_obfuscation !== 'boolean'))) {
     throw new ResponseStreamProtocolError('Invalid original stream_options', id);
   }
+  // Match JSON omission of undefined. Long windows imply background work
+  // even for a partial projection that omitted the flag.
+  let extended = false;
+  const background = request.background_options;
+  if (background !== undefined) {
+    if (!metadataRecord(background) || Object.keys(background).some(k =>
+        !['completion_window','continuation_id'].includes(k) && background[k] !== undefined))
+      throw new ResponseStreamProtocolError('Invalid original background options', id);
+    const {completion_window:window = 'soonest', continuation_id:hint = ''} = background;
+    if (typeof hint !== 'string' || /[\ud800-\udfff]/u.test(hint) || !['soonest','2h','8h'].includes(window))
+      throw new ResponseStreamProtocolError('Invalid original background options', id);
+    extended = window !== 'soonest';
+    if (extended && (stream === true || options != null ||
+        ((complete || request.background !== undefined) && request.background !== true) ||
+        ![undefined,null,'auto','default'].includes(request.service_tier)))
+      throw new ResponseStreamProtocolError('Incompatible original background window', id);
+  }
   const audio = request.q4t_audio;
   if (audio !== undefined) {
     // Undefined members are omitted on the wire. Only the service can
@@ -546,12 +563,13 @@ function createControls(request, id, complete) {
         typeof token !== 'string' || !/^[0-9a-f]{64}$/.test(token))
       throw new ResponseStreamProtocolError('Invalid original cancellation fields', id);
   }
+  return extended;
 }
 
 function operationSettings(request, id, stored = false, prefix) {
   // Generic readers may receive only some options. Stored lookups bind the
   // complete request, including defaults for fields omitted on the wire.
-  createControls(request, id, stored);
+  const extended = createControls(request, id, stored);
   const expected = operationText(request, id, stored);
   if (stored || request.q4t_audio !== undefined) expected.q4t_audio = request.q4t_audio !== undefined;
   expected.image = imageSelection(request, id, stored, prefix);
@@ -561,6 +579,7 @@ function operationSettings(request, id, stored = false, prefix) {
     if (typeof value !== 'boolean') throw new ResponseStreamProtocolError('Invalid operation flag', id);
     expected[key] = value;
   }
+  if (extended) Object.assign(expected, {background:true, service_tier:'default'});
   if (stored || (Object.hasOwn(request, 'metadata') && request.metadata !== undefined)) {
     const tags = request.metadata ?? {};
     if (!metadataRecord(tags) || Object.keys(tags).length > 16 ||
@@ -589,6 +608,12 @@ function checkOperation(resource, expected, id, stored = false) {
   const full = stored || Object.hasOwn(resource, 'created_at');
   checkQueue(resource?.status, expected.background, id);
   for (const [key, value] of Object.entries(expected)) {
+    if (key === 'service_tier') {
+      // Minimal tool projections can omit generation settings.
+      if (Object.hasOwn(resource, key) && resource[key] !== undefined && resource[key] !== value)
+        throw new ResponseStreamProtocolError('Response tier conflicts with background window', id);
+      continue;
+    }
     if (key === 'q4t_audio') {
       if (!value && Object.hasOwn(resource, key))
         throw new ResponseStreamProtocolError('Unexpected speech receipt', id);

@@ -8,6 +8,49 @@ import { AssistantStreamError, readAssistantMessages, readResponseTerminal, Resp
   recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, replayStoredResponse,
   cancellationInclude, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
 
+test('background options precede tool dispatch and recovery', async () => {
+  const call = {type:'function_call',id:'fc_a',call_id:'new',name:'read',arguments:'{}',status:'completed'};
+  const reply = {object:'response', id:'resp_a', status:'completed', output:[call]};
+  const base = {input:'query',tools:[{type:'function', name:'read'}]};
+  const hint = 'opaque-group';
+  for (const completion_window of ['2h','8h']) {
+    const partial = {background_options:{completion_window, continuation_id:hint}};
+    assert.deepEqual(responseClientCalls(reply,{request:partial}),[call]);
+    assert.throws(() => responseClientCalls({...reply,background:false},{request:partial}), ResponseStreamProtocolError);
+    const standard = {...reply,background:true,service_tier:'default'};
+    assert.deepEqual(responseClientCalls(standard,{request:partial}),[call]);
+    for (const service_tier of ['priority','auto',null])
+      assert.throws(() => responseClientCalls({...standard,service_tier},{request:partial}),ResponseStreamProtocolError);
+    assert.throws(() => responseClientCalls(reply,{request:{...partial,stream_options:{}}}), ResponseStreamProtocolError);
+    for (const service_tier of [undefined,null,'auto','default']) {
+      const request = {...base,...partial,background:true,service_tier,stream:null};
+      assert.deepEqual(responseClientCalls(reply,{request}),[call]);
+    }
+  }
+  for (const background_options of [undefined,{}, {completion_window:'soonest'}, {continuation_id:''},
+    {continuation_id:'甲😀'}, {completion_window:undefined, continuation_id:undefined, ignored:undefined}]) {
+    assert.deepEqual(responseClientCalls(reply,{request:{...base,stream:true,background_options}}),[call]);
+  }
+  const extended = {...base,background_options:{completion_window:'8h',continuation_id:hint}};
+  const bad = [null,false,[],new Date(),{unknown:hint},{completion_window:null},{completion_window:'24h'},
+    {continuation_id:null},{continuation_id:1},{continuation_id:String.fromCharCode(0xd800)}]
+    .map(background_options => ({...base,background_options}));
+  bad.push(extended, {...extended,background:null}, {...extended,background:false},
+    {...extended,background:true,stream:true},
+    ...['priority','fast','flex','ultrafast','scale'].map(service_tier => ({...extended,background:true,service_tier})));
+  for (const request of bad) {
+    assert.throws(() => responseClientCalls(reply,{request}), error =>
+      error instanceof ResponseStreamProtocolError && !error.message.includes(hint));
+    const cursor = new ResponseStreamCursor('resp_a',0);
+    const client = {get responses() { assert.fail('unexpected SDK access'); }};
+    for (const [read,opts] of [[retrieveStoredResponse,{responseId:'resp_a'}],
+      [cancelBackgroundResponse,{responseId:'resp_a'}],[resumeStoredResponse,{cursor}],[replayStoredResponse,{cursor}]]) {
+      await assert.rejects(read(client,request,{...opts,beta:true}),ResponseStreamProtocolError);
+    }
+    assert.deepEqual([cursor.sequence_number,cursor.terminal],[0,false]);
+  }
+});
+
 test('stream controls precede tool dispatch and recovery', async () => {
   const call = {type:'function_call',id:'fc_a',call_id:'new',name:'read',arguments:'{}',status:'completed'};
   const reply = {object:'response',id:'resp_a',status:'completed',output:[call]};

@@ -5110,6 +5110,56 @@ class PromptBindingTests(unittest.TestCase):
         part['image_url'] = url
         self.assertIs(read_response_terminal(frames[3:], cursor=cursor, **opts), reply)
 
+    def test_background_options_before_tool_dispatch_and_recovery(self):
+        from unittest.mock import Mock
+        call = dict(type='function_call', id='fc_a', call_id='new', name='read', arguments='{}', status='completed')
+        reply = dict(object='response', id='resp_a', status='completed', output=[call])
+        base = dict(input='query', tools=[dict(type='function', name='read')])
+        private = 'opaque-group'
+        for window in ('2h', '8h'):
+            options = dict(completion_window=window, continuation_id=private)
+            partial = dict(background_options=options)
+            self.assertEqual(response_client_calls(reply, request=partial), [call])
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(reply, background=False), request=partial)
+            standard = dict(reply, background=True, service_tier='default')
+            self.assertEqual(response_client_calls(standard, request=partial), [call])
+            for tier in ('priority', 'auto', None):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    response_client_calls(dict(standard, service_tier=tier), request=partial)
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(reply, request=dict(partial, stream_options={}))
+            for tier in (None, 'auto', 'default'):
+                body = dict(base, background=True, service_tier=tier, stream=None, **partial)
+                self.assertEqual(response_client_calls(reply, request=body), [call])
+        for options in ({}, dict(continuation_id=''), dict(continuation_id='甲😀'),
+                        dict(completion_window='soonest')):
+            body = dict(base, stream=True, background_options=options)
+            self.assertEqual(response_client_calls(reply, request=body), [call])
+        extended = dict(base, background_options=dict(completion_window='2h', continuation_id=private))
+        bad = [dict(base, background_options=value) for value in (
+            None, False, [], dict(unknown=private), dict(completion_window=None),
+            dict(completion_window='24h'), dict(continuation_id=None), dict(continuation_id=1),
+            dict(continuation_id=chr(0xd800)))]
+        bad += [extended, dict(extended, background=None), dict(extended, background=False),
+                dict(extended, background=True, stream=True)]
+        bad += [dict(extended, background=True, service_tier=tier)
+                for tier in ('priority', 'fast', 'flex', 'ultrafast', 'scale')]
+        for body in bad:
+            with self.assertRaises(ResponseStreamProtocolError) as err:
+                response_client_calls(reply, request=body)
+            self.assertNotIn(private, str(err.exception))
+            sdk = Mock()
+            cursor = ResponseStreamCursor('resp_a', 0)
+            for read, opts in ((retrieve_stored_response, dict(response_id='resp_a')),
+                               (cancel_background_response, dict(response_id='resp_a')),
+                               (resume_stored_response, dict(cursor=cursor)),
+                               (replay_stored_response, dict(cursor=cursor))):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read(sdk, body, beta=True, **opts)
+            self.assertFalse(sdk.mock_calls)
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (0, False))
+
     def test_stream_controls_precede_tool_dispatch_and_recovery(self):
         from unittest.mock import Mock
         call = dict(type='function_call', id='fc_a', call_id='new', name='read', arguments='{}', status='completed')
