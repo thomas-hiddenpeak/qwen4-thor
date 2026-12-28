@@ -393,6 +393,14 @@ Chat 也可以[只核对本地凭据](APPLICATION_SERVICE.md#只核对项目查�
 按读取目标另列[1,420 次写入确认丢失后的 GET](evidence/serve-loss-read-index-20261222/README.md)，可核对现状。
 19 个方法只有单次发送证据。另一个方法为 beta 删除，服务能拒绝标记重试。以上 20 个方法都按[丢失响应后的选择](#单次发送后如何核实结果)处理。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 
+索引和单次发送指南中的 `publication_revision=794` 指[当时核对的方法声明](evidence/serve-combined-delivery-20261217/issued.json)。
+各次观测的来源和适用条件见 `sources` 与 `evidence`。用[当前登记](STATUS.md#当前实际默认)确认在机版本，
+再从实际入口核实[上传创建回执](#按创建键核对上传)与 [ChatKit 状态查询](#核对-chatkit-会话状态)等能力。
+换包不会重跑这些历史观测。若旧检出的查询命令报 `KeyError: 'keyed_receipts'`，可直接按方法、完整路径和
+SDK 版本对照上面的索引、[写入明细](evidence/serve-loss-read-index-20261222/matrix.csv)、
+[错误表](evidence/serve-loss-read-index-20261222/errors.csv)和[单次指南](evidence/serve-compute-selectors-20261221/guide.csv)。
+保留 `?beta=true`。查不到原回执时保持未决，不自动重发。
+
 [Evals 独立读取器](evidence/serve-sdk-query-20261222/README.md) `c4fb4dadf32d` 按原键查回时拒绝预设操作头，只发一次，保留首次 401。
 Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详情和各页，Node 用现有读取器。
 [前版](evidence/serve-eval-wire-20261220/README.md)六版 SDK 的 1,170 组查回、350 组读取和 72 组身份对照通过。保留[用量和评分校验](evidence/serve-eval-model-usage-20261218/README.md)的 2,310 组判定。
@@ -2706,6 +2714,7 @@ Node 的 `readResponseTerminal` 核对已经收到的正文、拒答、推理与
 对已见的引用和请求返回的词元概率，取消查回也会核对。见[错误对照与回退](evidence/serve-failed-messages-20261219/README.md)。
 
 ```bash
+python3 -IB tools/serve_audit/sdk_recovery_matrix.py --check
 python3 -IB tools/serve_audit/sdk_recovery_matrix.py --summary
 python3 -IB tools/serve_audit/sdk_recovery_matrix.py --method GET --path '/responses/{response_id}?beta=true'
 python3 -IB tools/serve_audit/stored_write_matrix.py --method GET \

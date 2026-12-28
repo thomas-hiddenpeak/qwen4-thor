@@ -2,7 +2,10 @@
 import csv
 from copy import deepcopy
 import io
+import json
+from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from tools.serve_audit import sdk_recovery_matrix as matrix
 from tools.serve_audit import stored_write_matrix as recovery
@@ -10,6 +13,46 @@ from tools.serve_audit import stored_write_matrix as recovery
 
 def rows(raw):
     return list(csv.DictReader(io.StringIO(raw)))
+
+
+class CatalogueRegistration(unittest.TestCase):
+    def inputs_with(self, replacements):
+        read = Path.read_bytes
+
+        def read_bytes(path):
+            return replacements[path] if path in replacements else read(path)
+
+        with patch.object(Path, 'read_bytes', read_bytes):
+            return matrix.inputs()
+
+    def test_registration_upgrades_do_not_relabel_the_original_catalogue(self):
+        docs = matrix.EVIDENCE.parent
+        expected = json.loads((matrix.EVIDENCE/'serve-combined-delivery-20261217/issued.json').read_bytes())
+        for revision, stage in ((796, 'serve-tool-registration-20261224'),
+                                (798, 'native-device-20261228')):
+            with self.subTest(revision=revision):
+                queue = dict(registered_baseline=revision, registration=f'evidence/{stage}/issued.json')
+                data = json.dumps(dict(execution_queue=queue)).encode()
+                values = self.inputs_with({docs/'serve-master-goals-v2.json': data})
+                self.assertEqual(values['reference'], expected)
+
+    def test_substituted_method_receipt_is_not_accepted_even_with_the_same_counts(self):
+        original = matrix.EVIDENCE/'serve-combined-delivery-20261217/issued.json'
+        changed = json.loads(original.read_bytes())
+        changed['keyed_receipts'][0]['path'] = '/responses'
+        with self.assertRaisesRegex(ValueError, 'method receipt'):
+            self.inputs_with({original: json.dumps(changed).encode()})
+
+    def test_historical_lookup_still_checks_the_current_registration(self):
+        ledger = matrix.EVIDENCE.parent/'serve-master-goals-v2.json'
+        current = json.loads(ledger.read_bytes())['execution_queue']
+        issued = ledger.parent/current['registration']
+        record = json.loads(issued.read_bytes())
+        for change in (dict(status='FAIL'), dict(publication=dict(record['publication'], status='FAIL')),
+                       dict(publication=dict(record['publication'],
+                                             publication_revision=current['registered_baseline'] + 1))):
+            with self.subTest(fields=list(change)), self.assertRaisesRegex(ValueError, 'registration'):
+                self.inputs_with({issued: json.dumps(dict(record, **change)).encode()})
 
 
 class RecordedTerminalRecovery(unittest.TestCase):

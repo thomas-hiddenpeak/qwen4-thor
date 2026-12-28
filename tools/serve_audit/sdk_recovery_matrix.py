@@ -15,6 +15,7 @@ from tools.serve_audit import stored_write_matrix as recovery
 from tools.serve_audit.creation_recovery_matrix import EVIDENCE, METHODS, require, sdk_index
 
 BETA = recovery.BETA_SUFFIX
+METHOD_RECEIPT = 'serve-combined-delivery-20261217/issued.json'
 EXTENSIONS = {
     ('POST', '/v1/prompts'), ('POST', '/v1/prompts/{prompt_id}'),
     ('DELETE', '/v1/prompts/{prompt_id}'), ('POST', '/v1/prompts/{prompt_id}/versions'),
@@ -110,6 +111,20 @@ def join(business, observations, versions, reference, declared):
     return stream.getvalue()
 
 
+def method_reference(evidence):
+    # All snapshots extend the same SDK catalogue. A later registration
+    # can reuse its declarations without issuing the keyed results again.
+    first = json.loads((evidence/recovery.BETA_RECOVERY/'change-validation.json').read_bytes())
+    raw = (evidence/METHOD_RECEIPT).read_bytes()
+    require(sha256(raw).hexdigest() == first['inputs'].get('docs/evidence/'+METHOD_RECEIPT),
+            'SDK method receipt differs from the original catalogue input')
+    reference = json.loads(raw)
+    require(reference['status'] == 'PASS' and reference['publication']['status'] == 'PASS'
+            and reference['publication']['publication_revision'] == 794,
+            'Expected the verified rev794 method receipt')
+    return reference
+
+
 def inputs(evidence=EVIDENCE):
     docs = evidence.parent
     raw = (evidence/METHODS).read_bytes()
@@ -123,7 +138,8 @@ def inputs(evidence=EVIDENCE):
     require(registered['status'] == 'PASS' and registered['publication']['status'] == 'PASS'
             and queue['registered_baseline'] == registered['publication']['publication_revision'],
             'Unconfirmed registration')
-    return dict(business=raw.decode(), versions=sdk_index(evidence), reference=registered, declared=spec)
+    return dict(business=raw.decode(), versions=sdk_index(evidence),
+                reference=method_reference(evidence), declared=spec)
 
 
 def summary(table):
