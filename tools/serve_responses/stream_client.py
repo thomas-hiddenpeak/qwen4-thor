@@ -353,6 +353,7 @@ def _check_wire_settings(resource, rid):
             _wire_double(value, upper, invalid)
 
     _resolved_image(resource, rid)
+    _check_tool_usage(resource, rid)
     for key in ('background', 'store'):
         if key in resource and type(resource[key]) is not bool:
             raise invalid
@@ -1114,7 +1115,7 @@ def _turn_ids(resource, rid, policy=None):
 
 
 def _create_controls(request, rid, complete):
-    if 'input_transformations' in request:
+    if 'input_transformations' in request or 'tool_usage' in request:
         raise ResponseStreamProtocolError('Output field in original request', rid)
     # These options are not part of a public Response. Validate the stored
     # original before a lookup, and never include caller values in errors.
@@ -2155,8 +2156,57 @@ def _check_context_field(resource, response_id, key, requested, snapshot):
         raise ResponseStreamProtocolError('Response context differs from request', response_id)
 
 
+def _check_tool_usage(resource, rid):
+    # Billed web requests need not correspond one-to-one to output items.
+    # An absent report or cache breakdown means unknown, not zero.
+    if not _speech_has(resource, 'tool_usage'):
+        return
+    invalid = ResponseStreamProtocolError('Invalid hosted tool usage', rid)
+    extra = None if isinstance(resource, Mapping) else getattr(resource, 'model_extra', None)
+    value = (extra['tool_usage'] if isinstance(extra, Mapping) and 'tool_usage' in extra
+             else _field(resource, 'tool_usage'))
+
+    def fields(row, required, optional=()):
+        data = _wire_fields(row, rid, 'hosted tool usage')
+        if not required <= set(data) <= required.union(optional):
+            raise invalid
+        return data
+
+    def count(n):
+        # Raw JSON keeps Decimal until validation. Older SDKs can expose
+        # integral floats in untyped extras. Never coerce bool or strings.
+        if (type(n) not in (int, float, Decimal) or type(n) is Decimal and not n.is_finite()
+                or not 0 <= n <= 2**53 - 1 or int(n) != n):
+            raise invalid
+        return int(n)
+
+    def split(row, prefix=''):
+        text, image = prefix + 'text_tokens', prefix + 'image_tokens'
+        data = fields(row, {text, image})
+        return count(data[text]), count(data[image])
+
+    usage = fields(value, {'image_gen', 'web_search'})
+    count(fields(usage['web_search'], {'num_requests'})['num_requests'])
+    image = fields(usage['image_gen'], {'input_tokens', 'input_tokens_details', 'output_tokens', 'total_tokens'},
+                   {'cached_tokens', 'cached_tokens_details', 'output_tokens_details'})
+    inputs, outputs = count(image['input_tokens']), count(image['output_tokens'])
+    text, images = split(image['input_tokens_details'])
+    if text + images != inputs or inputs + outputs != count(image['total_tokens']):
+        raise invalid
+    if 'output_tokens_details' in image and sum(split(image['output_tokens_details'])) != outputs:
+        raise invalid
+    cached = count(image['cached_tokens']) if 'cached_tokens' in image else None
+    if cached is not None and cached > inputs:
+        raise invalid
+    if 'cached_tokens_details' in image:
+        ct, ci = split(image['cached_tokens_details'], 'cached_')
+        if ct > text or ci > images or cached is not None and ct + ci != cached:
+            raise invalid
+
+
 def _check_usage(resource, response_id):
     """Check business tokens separately from moderation and other auxiliary work."""
+    _check_tool_usage(resource, response_id)
     usage = _field(resource, 'usage')
     cache_options = any(_progress_has(resource, key)
                         for key in ('prompt_cache_options', 'prompt_cache_retention'))
@@ -11521,6 +11571,7 @@ def _recovered(resource, original, response_id, legacy_queue=None, *, prompt_ver
         if rid in calls.catalog.origins:
             raise ResponseStreamProtocolError('Pending response reuses an earlier response ID', response_id)
         _check_context(resource, response_id, context, history=calls.catalog.prior_owners)
+        _check_usage(resource, response_id)
         calls.catalog.check_result_sources(resource, response_id, calls.projection)
         calls.restrict_prompt(resource, context['tool_policy'], response_id)
         calls.verify(resource, response_id, stored=True)
@@ -13702,6 +13753,8 @@ def _replay_signature(resource, rid):
             or _field(resource, 'status') not in _TERMINALS.values()
             or not isinstance(_field(resource, 'output'), list)):
         raise ResponseStreamProtocolError('Expected the observed terminal for this response', rid)
+    _check_tool_usage(resource, rid)
+
     def wire(value):
         # An application may have saved plain JSON before the full GET.
         # Use declared SDK aliases (e.g. schema_ -> schema) on models only.
@@ -13747,7 +13800,7 @@ def _replay_signature(resource, rid):
     projection.append('in_memory' if retention == 'in-memory' else retention)
     try:
         projection.extend(accounting(supplied(k)) for k in (
-            'completed_at', 'usage', 'moderation', 'q4t_moderation_usage',
+            'completed_at', 'usage', 'tool_usage', 'moderation', 'q4t_moderation_usage',
             'temperature', 'top_p', 'max_output_tokens', 'top_logprobs'))
     except RecursionError:
         raise ResponseStreamProtocolError('Invalid observed terminal', rid) from None

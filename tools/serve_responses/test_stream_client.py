@@ -6993,6 +6993,83 @@ class ResponseUsageTests(unittest.IsolatedAsyncioTestCase):
         self.response = dict(object='response', id='r', status='completed', created_at=1,
                              output=[], prompt_cache_options={}, usage=self.cost)
 
+    def test_hosted_usage_counts(self):
+        image = dict(input_tokens=7, input_tokens_details=dict(text_tokens=5, image_tokens=2),
+                     output_tokens=3, total_tokens=10)
+        split = dict(cached_text_tokens=2, cached_image_tokens=1)
+        report = dict(image_gen=image, web_search=dict(num_requests=0))
+        for extra in ({}, dict(cached_tokens=3), dict(cached_tokens_details=split),
+                      dict(cached_tokens=3, cached_tokens_details=split,
+                           output_tokens_details=dict(text_tokens=0, image_tokens=3))):
+            reply = dict(self.response, tool_usage=dict(report, image_gen=dict(image, **extra)))
+            self.assertIs(read_response_resource(reply), reply)
+        invalid = [None, [], {}, dict(report, extra=1), dict(report, web_search={}),
+                   dict(report, web_search=dict(num_requests=1, other=0))]
+        invalid.extend(dict(report, web_search=dict(num_requests=v))
+                       for v in (True, -1, 0.5, '1', 2**53, float('nan'), Decimal('NaN')))
+        for change in (dict(total_tokens=9), dict(extra=1), dict(input_tokens_details=None),
+                       dict(input_tokens_details=dict(text_tokens=8, image_tokens=-1)),
+                       dict(input_tokens_details=dict(text_tokens=4, image_tokens=2)),
+                       dict(cached_tokens=8), dict(cached_tokens=None),
+                       dict(cached_tokens_details=dict(cached_text_tokens=0, cached_image_tokens=3)),
+                       dict(cached_tokens=4, cached_tokens_details=split),
+                       dict(output_tokens_details=dict(text_tokens=2, image_tokens=0)),
+                       dict(output_tokens_details=dict(image_tokens=3))):
+            invalid.append(dict(report, image_gen=dict(image, **change)))
+        for value in invalid:
+            with self.subTest(value=value), self.assertRaises(ResponseStreamProtocolError) as error:
+                read_response_resource(dict(self.response, tool_usage=value))
+            self.assertEqual(error.exception.response_id, 'r')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Output field'):
+            read_response_resource(self.response, request=dict(input='Q', tool_usage=report))
+
+    def test_hosted_usage_pending(self):
+        from unittest.mock import Mock
+
+        pending = dict(object='response', id='resp_found', background=True, store=True,
+                       output=[], metadata={})
+        client = Mock()
+        for status in ('queued', 'in_progress'):
+            for change in ({}, dict(usage=self.cost), dict(usage=dict(self.cost, total_tokens=1)),
+                           dict(tool_usage={}), dict(tool_usage=None)):
+                client.with_options.return_value.responses.retrieve.return_value = dict(
+                    pending, status=status, **change)
+                error = ResponsePending if not change or change.get('usage') == self.cost else ResponseStreamProtocolError
+                with self.subTest(status=status, change=change), self.assertRaises(error) as caught:
+                    retrieve_stored_response(client, dict(input='Q', background=True), response_id='resp_found')
+                self.assertEqual(caught.exception.response_id, 'resp_found')
+
+    def test_hosted_usage_replay(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock
+
+        request = dict(input='Q', stream=True)
+        base = dict(object='response', id='resp_a', status='in_progress', store=True,
+                    background=False, metadata={}, output=[], created_at=1, tools=[],
+                    tool_choice='auto', parallel_tool_calls=True, max_tool_calls=None)
+        image = dict(input_tokens=0, input_tokens_details=dict(image_tokens=0, text_tokens=0),
+                     output_tokens=0, total_tokens=0)
+        report = dict(web_search=dict(num_requests=0), image_gen=image)
+        end = dict(base, status='completed', usage=self.cost)
+        billed = dict(end, tool_usage=report)
+        client = Mock()
+        get = client.with_options.return_value.responses.retrieve
+
+        def frames(reply):
+            return [dict(type='response.created', sequence_number=0, response=base),
+                    dict(type='response.completed', sequence_number=1, response=reply)]
+
+        for original, change in ((billed, end), (end, billed),
+                                 (billed, dict(end, tool_usage=dict(report, web_search=dict(num_requests=1))))):
+            cursor = ResponseStreamCursor(base['id'])
+            seen = read_response_terminal(frames(original), cursor=cursor, request=request)
+            get.return_value = nullcontext(frames(change))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Replay differs'):
+                replay_stored_response(client, request, cursor=cursor, observed=seen)
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (1, True))
+            get.return_value = nullcontext(frames(original))
+            self.assertEqual(replay_stored_response(client, request, cursor=cursor, observed=seen), original)
+
     def test_reasoning_projection_uses_creation_and_lookup_selectors(self):
         selected = ['reasoning.encrypted_content']
         item = dict(id='rs', type='reasoning', status='completed', summary=[],
