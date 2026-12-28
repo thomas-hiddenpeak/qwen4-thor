@@ -641,7 +641,7 @@ Chat 支持 video_frames 和按载荷识别的图像、帧输入。两帧 Chat�
 
 ### Responses 图像上下文
 
-通过 Responses 的 `image.context_compression` 可选择图像输入策略。字段按请求生效，取回已有回答时会返回原策略；compact 会保留客户提交的原图与 detail。[业务回执](evidence/serve-image-speech-recovery-20261126/delivery.json)
+通过 Responses 的 `image.context_compression` 选择本轮输入策略。自动模式在本轮直接输入至少两张图像时开启。取回已有回答时保留生效的开关或原有省略，compact 会保留客户提交的原图与 detail。详见[省略、显式开关和恢复](SDK_METHOD_COMPATIBILITY.md#核对-responses-图像上下文)。[业务回执](evidence/serve-image-speech-recovery-20261126/delivery.json)
 
 ### 语音合成响应的媒体类型
 

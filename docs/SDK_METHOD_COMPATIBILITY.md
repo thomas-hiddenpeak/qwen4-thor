@@ -1,8 +1,29 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## 核对 Responses 图像上下文
+
+在普通或 beta 请求中，`image.context_compression` 控制本轮图像压缩。
+恢复时保留原请求，校验的是服务实际生效的策略。可省略整个选项，不能提交 `null`。
+只统计展开提示后、本轮用户消息直接携带的 `input_image`。随后按引用、前序响应或会话
+加载的历史及工具结果不计入。已登记提示不能在定义里设置 `image`。
+
+| 请求中的 `image` | 零或一张 | 至少两张 |
+|---|---|---|
+| 省略 | 回包省略该字段 | `enabled` |
+| `{}` 或 `{"context_compression":"auto"}` | `disabled` | `enabled` |
+| 显式 `enabled` 或 `disabled` | 保持指定值 | 保持指定值 |
+
+例如，显式提交 `"image": {"context_compression": "disabled"}` 后，即便输入两张图片，
+回包也应保留相同对象。返回 `auto`、空对象、空值或额外成员都会触发协议错误。
+未取得完整请求、模板内容或代理与会话的展开结果时，读取器只能核对可确定的限制。
+精简进度可暂时缺字段。发现冲突时停止读取，不能以补查替换已经看到的错误。
+
+一旦进度中确认了具体策略，签发的 `q4t_rc4` 断点保留该值，恢复时继续核对。
+旧任务保留签发包和首个可信快照。[六版 SDK 对照与跨语言恢复](evidence/serve-image-policy-20261228/README.md#验证范围)
+
 ## 核对 Responses 工具结果中的媒体
 
-使用[本版读取器](evidence/serve-history-contract-20261228/README.md)时，保留提交的完整请求。
+使用[支持结果媒体检查的读取器](evidence/serve-history-contract-20261228/README.md)时，保留提交的完整请求。
 `function_call_output` 与 `custom_tool_call_output` 的 `output` 可为原始字符串或部件列表。
 工具文本即使恰好是 JSON 也不会被当作媒体指令。普通与 beta 请求遵守相同的原件核对。
 
@@ -74,8 +95,8 @@
 变更版本先核对原操作的完整归档摘要，不能拼装或用较旧的包恢复另一版任务。
 需要缓存分组、视觉查询、通用项目查询、工具日志、Files 或旧函数转换时取[工具仓源码客户端](#工具仓源码客户端)。
 
-[单轮包](evidence/serve-history-contract-20261228/README.md)、[续答包](evidence/serve-history-contract-followup-20261228/README.md)和[项目标题包](evidence/serve-history-contract-title-20261228/README.md)
-都包含工具结果媒体、缓存字段、用户标识与风格核对。请从同一交付中取得完整文件。这三套包的 Python 读取器也已包含
+[单轮包](evidence/serve-image-policy-20261228/README.md)、[续答包](evidence/serve-image-policy-followup-20261228/README.md)和[项目标题包](evidence/serve-image-policy-title-20261228/README.md)
+都包含图像策略、工具结果媒体、缓存字段、用户标识与风格核对。请从同一交付中取得完整文件。这三套包的 Python 读取器也已包含
 [国际化域名和邮箱修正](evidence/native-idna-20261224/README.md)。含 Unicode 15.1 扩展 I 汉字的合法标签，
 旧 Python 读取器可能误拒。
 
@@ -103,6 +124,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [单轮 `6cf2ee93ce32`](evidence/serve-history-contract-20261228/README.md)、[续答 `d03d28a299b7`](evidence/serve-history-contract-followup-20261228/README.md)、[项目标题 `df148b1f3414`](evidence/serve-history-contract-title-20261228/README.md) | 自行核对图像策略及最后可信快照。旧版无法读取 `q4t_rc4`，保留原签发包。[恢复前检查](evidence/serve-image-policy-20261228/README.md#恢复前检查) |
 | [单轮 `cb9503a5be9b`](evidence/serve-result-media-20261228/README.md)、[续答 `692b47c0f65d`](evidence/serve-result-media-followup-20261228/README.md)、[项目标题 `945d76b27e14`](evidence/serve-result-media-title-20261228/README.md) | 自行核对继承、引用、封存前文和返回的工具结果。遇到流中已见的冲突停止补查。详见[恢复前检查](evidence/serve-history-contract-20261228/README.md#恢复前检查)。 |
 | [单轮 `6577bd903d69`](evidence/serve-response-cache-20261228/README.md)、[续答 `a3163eb3eec0`](evidence/serve-response-cache-followup-20261228/README.md)、[项目标题 `9cda3453edf6`](evidence/serve-response-cache-title-20261228/README.md) | 交付答案、派发工具和查回前，自行[检查提交的工具结果](#核对-responses-工具结果中的媒体)，尤其是来源被置空的图片。 |
 | [单轮 `cdaab999ef03`](evidence/serve-response-echo-20261228/README.md)、[续答 `f09aa99d7a18`](evidence/serve-response-echo-followup-20261228/README.md)、[项目标题 `16040a13be30`](evidence/serve-response-echo-title-20261228/README.md) | 逐项比对[缓存字段](#核对-responses-缓存字段)。有输出的精简终态也要另核对原始标识和风格，再确认 ID、游标、工具或回答。 |
@@ -2344,7 +2366,7 @@ Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次
 `parallel_tool_calls` 和 `max_tool_calls` 省略或传 `null` 时分别回显 `true` 和 `null`。
 若使用注册提示，省略的设置可能由模板提供。应用显式传入的空值仍按上述规则处理。
 复用同一个游标对象可检查模板设置在断流前后是否一致。[检查点更新](evidence/serve-prompt-checkpoint-20261221/README.md)也会跨进程保留已观察的工具选择摘要、并行开关、次数上限及继承的格式类型。
-未见归属字段时，有上述回显写入 `q4t_rc2`，无回显则写入 `q4t_rc1`。见到[响应归属](#恢复前核对响应归属)后写入 `q4t_rc3`，一并保留工具约束。次数上限省略时可稍后补充，已见 `null` 后不能变成数字。原生快照须保留已确认的格式类型。显式空格式和未知类型会中止读取。
+已确认[图像策略](#核对-responses-图像上下文)时写入 `q4t_rc4`，继续保留归属和提示约束。以下为未见策略时的行为。未见归属字段时，有上述回显写入 `q4t_rc2`，无回显则写入 `q4t_rc1`。见到[响应归属](#恢复前核对响应归属)后写入 `q4t_rc3`，一并保留工具约束。次数上限省略时可稍后补充，已见 `null` 后不能变成数字。原生快照须保留已确认的格式类型。显式空格式和未知类型会中止读取。
 数字位置和 `q4t_rc1` 不含这些回显，须自行比较。保留可信首个快照，另核对响应归属和实际权限。
 [独立包 `af617a8eec20`](evidence/serve-prompt-tool-dispatch-20261221/README.md)还会按模板回显的选择、并行和次数限制核对实际输出。
 模板禁用工具时不交付新的直接调用，已有程序的子调用按历史核对。普通新请求没有声明工具时，完整存储快照的 `tools` 应是空数组。不要提交 `tools: null`。
@@ -2469,7 +2491,7 @@ const reply = await resumeStoredResponse(client, body, { cursor, beta: true });
 ### 恢复前核对响应归属
 
 [独立包 `3c96a0e1853d`](evidence/serve-response-checkpoint-identity-20261221/README.md)会对照原流的创建时间、模型、父响应和会话。
-未传游标时也核对同一次读取中的进度与终态，冲突不会触发额外查回。保存已核验的游标时，观察到任一归属字段就把已确认值的摘要写入 `q4t_rc3`。进度快照未给出某项时可以稍后补充，已明确为空的父响应或会话不能换为其他 ID。
+未传游标时也核对同一次读取中的进度与终态，冲突不会触发额外查回。保存已核验的游标时，观察到任一归属字段就把已确认值的摘要写入 `q4t_rc3`，已确认图像策略时一并写入 `q4t_rc4`。进度快照未给出某项时可以稍后补充，已明确为空的父响应或会话不能换为其他 ID。
 Python 和 Node 用原请求及相同的签发环境恢复。若续读、查回或完整回放与已知身份冲突，停止派发，保留最后确认位置和执行记录，核对业务来源。
 
 保留各任务的原签发包。回退至 `f1ea1a6752fd` 后仍用新端处理已签发的 `q4t_rc3`。用数字位置、`q4t_rc1` 或 `q4t_rc2` 恢复时，应用自行比对可信快照的归属。
@@ -3201,9 +3223,9 @@ Node 入口也通过本机 Python 子进程核对收据。应用按需提供 SDK
 
 | 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
 |---|---|---|---|
-| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-history-contract-20261228/README.md) | [八文件摘要](evidence/serve-history-contract-20261228/readback.json) |
-| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-history-contract-followup-20261228/README.md) | [十文件摘要和源码](evidence/serve-history-contract-followup-20261228/readback.json) |
-| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-history-contract-title-20261228/README.md) | [十六文件摘要和源码](evidence/serve-history-contract-title-20261228/readback.json) |
+| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-image-policy-20261228/README.md) | [八文件摘要](evidence/serve-image-policy-20261228/readback.json) |
+| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-image-policy-followup-20261228/README.md) | [十文件摘要和源码](evidence/serve-image-policy-followup-20261228/readback.json) |
+| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-image-policy-title-20261228/README.md) | [十六文件摘要和源码](evidence/serve-image-policy-title-20261228/readback.json) |
 | `q4t-release-lookup.tar.gz` | 两轮发行记录查询，工具仓 `--release-lookup` | [十四文件包](#两轮发行记录查询包) | [工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/8e785e6589664e01c27ebe3902966d0866deb2f7/clients.json) |
 
 查询包使用上节的工具仓命令。以下命令用于前三套包。
