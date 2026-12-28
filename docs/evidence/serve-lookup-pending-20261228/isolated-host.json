@@ -1,0 +1,104 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "cuts": [
+    {
+      "turn": "call",
+      "boundary": "_append",
+      "exit": 77,
+      "protected_read": true,
+      "offline_unchanged": true,
+      "conflicts_stopped_without_changes_or_sends": [
+        "unexpected_tip"
+      ],
+      "poll_recovered": true,
+      "observed_requests": [
+        "call-get",
+        "call-get",
+        "answer-create"
+      ],
+      "revision": 798
+    },
+    {
+      "turn": "call",
+      "boundary": "_publish",
+      "exit": 77,
+      "protected_read": true,
+      "offline_unchanged": true,
+      "conflicts_stopped_without_changes_or_sends": [
+        "unexpected_tip"
+      ],
+      "poll_recovered": true,
+      "observed_requests": [
+        "call-get",
+        "call-get",
+        "answer-create"
+      ],
+      "revision": 798
+    },
+    {
+      "turn": "answer",
+      "boundary": "_append",
+      "exit": 77,
+      "protected_read": true,
+      "offline_unchanged": true,
+      "conflicts_stopped_without_changes_or_sends": [
+        "unexpected_tip",
+        "missing_history",
+        "different_stream_time"
+      ],
+      "poll_recovered": true,
+      "observed_requests": [
+        "call-create",
+        "answer-create",
+        "answer-get",
+        "answer-get"
+      ],
+      "revision": 798
+    },
+    {
+      "turn": "answer",
+      "boundary": "_publish",
+      "exit": 77,
+      "protected_read": true,
+      "offline_unchanged": true,
+      "conflicts_stopped_without_changes_or_sends": [
+        "unexpected_tip",
+        "missing_history",
+        "different_stream_time"
+      ],
+      "poll_recovered": true,
+      "observed_requests": [
+        "call-create",
+        "answer-create",
+        "answer-get",
+        "answer-get"
+      ],
+      "revision": 798
+    }
+  ],
+  "versions": [
+    {
+      "writer": "responses-release-v6",
+      "original_files_preserved": true,
+      "observed_requests": [
+        "call-create",
+        "call-get",
+        "answer-create"
+      ],
+      "revision": 798,
+      "older_reader_stopped": false
+    },
+    {
+      "writer": "responses-release-v7",
+      "original_files_preserved": true,
+      "observed_requests": [
+        "call-create",
+        "call-get",
+        "answer-create"
+      ],
+      "revision": 798,
+      "older_reader_stopped": true
+    }
+  ]
+}

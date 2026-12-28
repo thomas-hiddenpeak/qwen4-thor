@@ -64,7 +64,7 @@ def check_version_binding(case, resume, calls):
     count = len(calls)
     intent = lookup._load(path)
     earlier = {"chat-release-v5": ("chat-release-v4", "chat-release-v3"),
-               "responses-release-v6": ("responses-release-v5", "responses-release-v4",
+               "responses-release-v7": ("responses-release-v6", "responses-release-v5", "responses-release-v4",
                                         "responses-release-v3")}
     case.assertIn(intent["version"], earlier)
     try:
@@ -1549,7 +1549,11 @@ class ResponsesRecoveryTests(unittest.TestCase):
             self.api.call = row
             with self.assertRaises(ValueError):
                 (self.job().resume if i else self.job().start)(capabilities=self.caps)
-            self.assertEqual([p.name for p in self.root.iterdir()], ["intent"])
+            files = {p.name: p.read_bytes() for p in self.root.iterdir()}
+            if i == 0:
+                self.assertEqual(set(files), {"intent", "poll-key", "call-poll-history"})
+                initial = files
+            self.assertEqual(files, initial)
             self.read.assert_not_called()
         self.api.call = good
         self.assertEqual(self.resume()["publication_revision"], 792)
@@ -1737,7 +1741,7 @@ class ResponsesRecoveryTests(unittest.TestCase):
         self.assertEqual(self.api.requests, [])
         self.read.assert_not_called()
 
-    def test_beta_lost_receipts_polling_and_cut_answer(self):
+    def require_beta_routes(self):
         original = self.api.with_options
         routes = []
 
@@ -1757,6 +1761,10 @@ class ResponsesRecoveryTests(unittest.TestCase):
             return client
 
         self.api.with_options = fallback
+        return routes
+
+    def test_beta_lost_receipts_polling_and_cut_answer(self):
+        routes = self.require_beta_routes()
         self.api.interrupt = "call-create"
         with self.assertRaises(ConnectionResetError):
             self.job(beta=True).start(capabilities=self.caps)
@@ -1781,6 +1789,268 @@ class ResponsesRecoveryTests(unittest.TestCase):
         self.assertEqual([r[0] for r in self.api.requests],
                          ["call-create", "call-lookup", "call-get",
                           "answer-create", "answer-lookup", "answer-get"])
+        self.read.assert_called_once()
+
+    def test_poll_call_changes_stop_before_read_and_keep_the_last_progress(self):
+        self.api.pending = "queued"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.job().start(capabilities=self.caps)
+        self.api.pending = "in_progress"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.resume()
+        files = {p: p.read_bytes() for p in self.root.iterdir()}
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.resume()
+        initial = self.api.call["created_at"]
+        for stage, timestamp in (("queued", initial), ("in_progress", initial + 1),
+                                 (None, initial + 1), (None, None)):
+            self.api.pending, self.api.call["created_at"] = stage, timestamp
+            with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+                self.resume()
+            self.assertEqual(files, {p: p.read_bytes() for p in self.root.iterdir()})
+            self.read.assert_not_called()
+        self.api.call["created_at"] = initial
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.read.assert_called_once()
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create"] + ["call-get"] * 7 + ["answer-create"])
+
+    def test_call_progress_survives_a_cut_before_id_and_rejects_a_foreign_key(self):
+        self.api.pending = "in_progress"
+        save = lookup._save
+
+        def cut(path, value):
+            if path.name == "call-id":
+                raise InterruptedError("exit before id publication")
+            save(path, value)
+
+        with patch.object(lookup, "_save", cut), self.assertRaises(InterruptedError):
+            self.job().start(capabilities=self.caps)
+        self.assertFalse((self.root / "call-id").exists())
+        key = self.root / "poll-key"
+        self.assertEqual(key.stat().st_mode & 0o777, 0o600)
+        original = key.read_bytes()
+        for bad in (b"short", bytes(32)):
+            key.write_bytes(bad)
+            with self.assertRaises(lookup.UnresolvedRead):
+                self.resume()
+            self.assertEqual(len(self.api.requests), 1)
+            self.read.assert_not_called()
+        key.write_bytes(original)
+        self.api.pending = None
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "call-get", "answer-create"])
+        self.read.assert_called_once()
+
+    def test_answer_get_reconciles_progress_with_the_stream_before_handoff(self):
+        self.api.cut = 2
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job().start(capabilities=self.caps)
+        files = {p: p.read_bytes() for p in self.root.iterdir()}
+        original = self.api.answer["created_at"]
+        for status, timestamp in (("queued", original), ("in_progress", original + 1)):
+            self.api.pending, self.api.answer["created_at"] = status, timestamp
+            with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+                self.resume()
+            self.assertEqual(files, {p: p.read_bytes() for p in self.root.iterdir()})
+        self.api.answer["created_at"] = original
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.resume()
+        self.api.pending = None
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.read.assert_called_once()
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "answer-create"] + ["answer-get"] * 4)
+
+    def test_sparse_answer_stream_does_not_erase_identity_from_pending_get(self):
+        self.api.cut = 2
+        events = self.api.events
+
+        def sparse():
+            frames = [deepcopy(event) for event in events()]
+            for event in frames[:2]:
+                del event["response"]["created_at"]
+            return frames
+
+        with patch.object(self.api, "events", side_effect=sparse), self.assertRaises(
+                lookup.responses.ResponseStreamProtocolError):
+            self.job().start(capabilities=self.caps)
+        self.assertTrue((self.root / "answer-id").exists())
+        self.api.pending = "in_progress"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.resume()
+        self.api.pending = None
+        self.api.answer["created_at"] += 1
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.resume()
+        self.assertFalse((self.root / "final").exists())
+        self.api.answer["created_at"] -= 1
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.read.assert_called_once()
+
+    def test_pending_tip_recovers_and_proof_checks_both_complete_poll_journals(self):
+        self.api.pending = "in_progress"
+        with patch.object(lookup._PollHistory, "_publish", side_effect=InterruptedError), self.assertRaises(
+                InterruptedError):
+            self.job().start(capabilities=self.caps)
+        self.assertTrue((self.root / "call-poll-tip.next").exists())
+        files = {p: p.read_bytes() for p in self.root.iterdir()}
+        with self.assertRaises(lookup.ReleaseLookupError):
+            self.job().resume()
+        self.assertEqual(files, {p: p.read_bytes() for p in self.root.iterdir()})
+        self.api.pending, self.api.cut = None, 4
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.resume()
+        self.assertFalse((self.root / "call-poll-tip.next").exists())
+        self.api.pending = "in_progress"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.resume()
+        self.api.pending = None
+        proof = self.resume()
+        count = len(self.api.requests)
+        for turn in ("call", "answer"):
+            path = self.root / (turn + "-poll-history")
+            check_clean_cuts(self, path, self.resume, self.api.requests)
+            tip = self.root / (turn + "-poll-tip")
+            original = path.read_bytes()
+            tip.rename(self.root / "removed")
+            path.write_bytes(original[:32])
+            with self.assertRaises(lookup.UnresolvedRead):
+                self.job().resume()
+            path.write_bytes(original)
+            (self.root / "removed").rename(tip)
+        self.assertEqual(self.job().resume(), proof)
+        self.assertEqual(len(self.api.requests), count)
+        self.read.assert_called_once()
+
+    def check_local_journal_conflict(self):
+        files = {p.name: store.digest(p.read_bytes().hex()) for p in self.root.iterdir()}
+        count = len(self.api.requests)
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.resume()
+        self.assertEqual(len(self.api.requests), count)
+        self.assertEqual(files, {p.name: store.digest(p.read_bytes().hex()) for p in self.root.iterdir()})
+
+    def test_old_staged_poll_cannot_overwrite_a_newer_tip(self):
+        self.api.pending = "queued"
+        with patch.object(lookup._PollHistory, "_publish", side_effect=OSError), self.assertRaises(OSError):
+            self.job().start(capabilities=self.caps)
+        history = self.root / "call-poll-history"
+        pending = self.root / "call-poll-tip.next"
+        queued, staged = history.read_bytes(), pending.read_bytes()
+        self.api.pending = "in_progress"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.resume()
+        current = history.read_bytes()
+        history.write_bytes(queued)
+        store.write_new(pending, staged)
+        self.api.pending = "queued"
+        self.check_local_journal_conflict()
+        self.read.assert_not_called()
+        history.write_bytes(current)
+        pending.unlink()
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.resume()
+        self.api.pending = None
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.read.assert_called_once()
+
+    def test_appended_second_poll_requires_the_exact_first_tip(self):
+        self.api.pending = "queued"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.job().start(capabilities=self.caps)
+        self.api.pending = "in_progress"
+        with patch.object(lookup._PollHistory, "_publish", side_effect=OSError), self.assertRaises(OSError):
+            self.resume()
+        tip = self.root / "call-poll-tip"
+        original = tip.read_bytes()
+        tip.unlink()
+        self.check_local_journal_conflict()
+        store.write_new(tip, (self.root / "call-poll-tip.next").read_bytes())
+        self.check_local_journal_conflict()
+        self.read.assert_not_called()
+        tip.write_bytes(original)
+        self.api.pending = None
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.read.assert_called_once()
+
+    def check_staged_answer_poll(self, boundary, conflict):
+        self.api.cut = 2
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job().start(capabilities=self.caps)
+        self.api.pending = "in_progress"
+        with patch.object(lookup._PollHistory, boundary, side_effect=OSError), self.assertRaises(OSError):
+            self.resume()
+        path = self.root / ("answer-events" if conflict == "events" else "answer-history")
+        original = path.read_bytes()
+        path.unlink()
+        if conflict == "events":
+            log = lookup._AnswerEvents(self.root, lookup._load(self.root / "result")["answer"],
+                                       lookup._RESPONSES_FORMAT)
+            log.create()
+            for row in self.api.events()[:2]:
+                event = deepcopy(row)
+                event["response"]["created_at"] += 1
+                log.record(store.encode(event))
+        self.api.pending = None
+        self.check_local_journal_conflict()
+        path.unlink(missing_ok=True)
+        store.write_new(path, original)
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.read.assert_called_once()
+
+    def test_staged_answer_poll_checks_history_before_append(self):
+        self.check_staged_answer_poll("_append", "history")
+
+    def test_staged_answer_poll_checks_history_before_publish(self):
+        self.check_staged_answer_poll("_publish", "history")
+
+    def test_staged_answer_poll_checks_stream_before_append(self):
+        self.check_staged_answer_poll("_append", "events")
+
+    def test_staged_answer_poll_checks_stream_before_publish(self):
+        self.check_staged_answer_poll("_publish", "events")
+
+    def test_pending_reservation_recovers_before_append_without_another_create(self):
+        self.api.pending = "queued"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.job().start(capabilities=self.caps)
+        self.api.pending = "in_progress"
+        with patch.object(lookup._PollHistory, "_append", side_effect=OSError), self.assertRaises(OSError):
+            self.resume()
+        staged = self.root / "call-poll-tip.next"
+        raw = staged.read_bytes()
+        self.api.pending = "queued"
+        row = lookup._load(staged)
+        staged.unlink()
+        lookup._save(staged, dict(row, digest="0" * 64))
+        files = {p: p.read_bytes() for p in self.root.iterdir()}
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.resume()
+        self.assertEqual(files, {p: p.read_bytes() for p in self.root.iterdir()})
+        self.assertEqual(len(self.api.requests), 2)
+        staged.write_bytes(raw)
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.resume()
+        self.assertFalse(staged.exists())
+        self.read.assert_not_called()
+        self.api.pending = None
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.read.assert_called_once()
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "call-get", "call-get", "call-get", "answer-create"])
+
+    def test_v6_pending_directory_keeps_its_original_layout_and_proof(self):
+        intent = self.job()._expected("b" * 32, "responses-release-v6")
+        lookup._begin(self.root, intent)
+        self.api.pending = "queued"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.resume()
+        self.api.pending = None
+        proof = self.resume()
+        self.assertEqual(self.job().resume(), proof)
+        self.assertFalse(any("poll" in p.name for p in self.root.iterdir()))
+        self.assertNotIn("poll", lookup._load(self.root / "final"))
         self.read.assert_called_once()
 
     def test_pending_lookup_id_then_answer_cut_and_local_proof(self):
@@ -2036,6 +2306,8 @@ class ResponsesRecoveryTests(unittest.TestCase):
         with self.assertRaises(ConnectionResetError):
             task.start(capabilities=self.caps)
         self.api.interrupt = None
+        initial = {p.name: p.read_bytes() for p in self.root.iterdir()}
+        self.assertEqual(set(initial), {"intent", "poll-key", "call-poll-history"})
         item, = self.api.call["output"]
         result = dict(type="function_call_output", id="out_other", call_id="other",
                       status="completed", output='{"publication_revision": 1}')
@@ -2044,7 +2316,7 @@ class ResponsesRecoveryTests(unittest.TestCase):
             with self.assertRaises(lookup.responses.ResponseStreamProtocolError) as err:
                 task.resume(capabilities=self.caps)
             self.assertEqual(lookup.release_lookup_error_code(err.exception), "lookup_invalid")
-            self.assertEqual([f.name for f in self.root.iterdir()], ["intent"])
+            self.assertEqual({p.name: p.read_bytes() for p in self.root.iterdir()}, initial)
             self.read.assert_not_called()
         self.api.call["output"] = [item]
         proof = task.resume(capabilities=self.caps)
@@ -3073,6 +3345,22 @@ class AsyncResponsesTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(proof, await self.job().resume_async(capabilities=self.caps))
         self.assertTrue(self.closed)
         self.assertEqual([r[0] for r in self.api.requests], ["call-create", "call-get", "answer-create"])
+        self.read.assert_called_once()
+
+    async def test_persisted_beta_progress_protects_sync_to_async_and_back(self):
+        routes = ResponsesRecoveryTests.require_beta_routes(self)
+        self.api.pending = "in_progress"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.job(sync=True, beta=True).start(capabilities=self.caps)
+        self.api.pending = None
+        self.api.call["created_at"] += 1
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            await self.job(beta=True).resume_async(capabilities=self.caps)
+        self.read.assert_not_called()
+        self.api.call["created_at"] -= 1
+        proof = await self.job(beta=True).resume_async(capabilities=self.caps)
+        self.assertEqual(self.job(sync=True, beta=True).resume(), proof)
+        self.assertEqual(routes, ["create", "retrieve", "retrieve", "create"])
         self.read.assert_called_once()
 
     async def test_polled_refusal_is_final_across_async_sync_handoff(self):
