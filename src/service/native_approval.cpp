@@ -173,11 +173,23 @@ ApprovedPair ReadApproval(const std::string& manifest,
   auto dir = Directory(parent.Get(), "approvals");
   const auto bytes = Read(dir.Get(), manifest);
   const auto record = Decode(bytes);
-  Check(w::HasKeys(record, {"format", "qualification", "pair_sha256",
+  const bool retire = record.Has("retired_rev798_sha256");
+  auto fields = record;
+  if (retire) {
+    Check(Sha(record, "retired_rev798_sha256") == kRev798Approval, kUnapproved);
+    std::erase_if(fields.object, [](const auto& entry) {
+      return entry.first == "retired_rev798_sha256";
+    });
+  }
+  Check(w::HasKeys(fields, {"format", "qualification", "pair_sha256",
                             "releases", "stopped_v28"}) &&
-            Text(record, "format") == "q4t-native-release-approval-v1" &&
+            Text(record, "format") ==
+                (retire ? "q4t-native-release-approval-v2"
+                        : "q4t-native-release-approval-v1") &&
             Canonical(record) + "\n" == bytes,
         kUnapproved);
+  if (manifest == kRev798Primary || manifest == kRev798Fallback)
+    Check(Digest(bytes) == kRev798Approval, kUnapproved);
   const auto& qualification = Member(record, "qualification");
   Check(w::HasKeys(qualification, {"format", "forward", "reverse"}) &&
             Text(qualification, "format") ==
@@ -217,7 +229,14 @@ ApprovedPair ReadApproval(const std::string& manifest,
               seen.insert(pin.str).second,
           kUnapproved);
   }
-  Check(previous.empty() || seen.contains(std::string(previous)), kUnapproved);
+  if (retire) {
+    Check(seen.empty() &&
+              (previous.empty() || (!back && previous == kRev798Primary)),
+          kUnapproved);
+  } else {
+    Check(previous.empty() || seen.contains(std::string(previous)),
+          kUnapproved);
+  }
   // A partially published or inconsistent pair carries no authority.
   Check(Read(dir.Get(), back ? primary : fallback) == bytes, kUnapproved);
   return {back ? reverse : forward, Sha(hashes, back ? "fallback" : "primary"),
@@ -230,7 +249,15 @@ bool CheckPublication(const Request& req, const Bundle& source,
   if (package::Native(source.manifest) || package::Native(target.manifest))
     Check(transfer || source.digest == target.digest,
           "versioned stopped transfer required");
-  source.Compatible(target, transfer);
+  if (source.retired) {
+    Check(req.repair && transfer && req.revision == 798 &&
+              req.expected == kRev798Primary && req.rollback.empty(),
+          kUnapproved);
+    CheckRetiredTransfer(source, target);
+    CheckUpgrade(req, source.digest);
+  } else {
+    source.Compatible(target, transfer);
+  }
   if (!package::Native(target.manifest) || !req.revision) return false;
   if (req.rollback.empty())
     Check(ReadApproval(target.digest).release == req.release_hash, kUnapproved);

@@ -63,6 +63,11 @@ struct ManagedProfiles {
  private:
   friend class managed::Inputs;
   friend struct registration::Bundle;
+  static ManagedProfiles Inspect(const std::string& package,
+                                 const std::string& approved,
+                                 const std::string& model,
+                                 const std::string& state,
+                                 const Json& offline_models, bool retired);
   managed::ProbeImage probe_;
   Json content_;
   std::string capabilities_;

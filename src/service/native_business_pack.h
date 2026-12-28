@@ -11,10 +11,14 @@ namespace q4t::service::native::registration {
 namespace evidence {
 using Path = std::filesystem::path;
 using Processes = std::array<uint64_t, 4>;
+// Only the private qualification record contains the observed path and
+// inventory. Neither is an authority for starting the installed service.
+ModelProof CheckQualificationModel(const Json& model);
+void CheckModelArguments(const Json& args, const Json& model);
 Json Environment(const Json& receipt, const Path& directory,
                  const Processes& processes);
 void Admission(const Json& row, const Json& profile, const Json& observed,
-               const Json& prior);
+               const Json& prior, uint64_t expected);
 Json Effective(const Json& cfg, const Json& capacity, bool primary);
 void Quota(const Json& quota, const Json& config);
 

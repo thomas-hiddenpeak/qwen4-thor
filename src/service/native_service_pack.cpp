@@ -37,7 +37,7 @@ void Private(int dir, Json& files, const Path& base, const Json& previous,
 
 Json Engine(const Json& previous, const Json& live, const Path& images,
             const Path& base, int dir, const Json& decision,
-            const ModelProof* portable) {
+            const ModelProof* portable, const Json& metadata) {
   Check(Integer(previous, "version") == 11 && previous.Has("python") &&
             !Flag(previous, "weight_shards_rehashed"),
         kBase);
@@ -97,8 +97,8 @@ Json Engine(const Json& previous, const Json& live, const Path& images,
   const auto& settings = Member(previous, "settings");
   manifest.object.emplace_back(
       "settings", portable ? PortableSettings(settings) : settings);
-  for (auto key :
-       {"repository", "model_files", "client_policy", "live_transport"})
+  manifest.object.emplace_back("model_files", metadata);
+  for (auto key : {"repository", "client_policy", "live_transport"})
     manifest.object.emplace_back(key, Member(previous, key));
   Persist(dir, "manifest.json", Canonical(manifest) + "\n");
   return manifest;
@@ -192,8 +192,10 @@ Candidate Make(const ImageKit& kit, const Json& review, const Json& capacity,
         std::string("profile-") + evidence::kProfiles[i] + ".json";
     Put(root.Get(), files, file.c_str(), proof.records[i]);
   }
+  const auto* model = capacity.Find("qualification_model");
+  const auto& metadata = Member(model ? *model : old, "model_files");
   const auto engine = Engine(old, workers, images / "engine", base / "engine",
-                             payload.Get(), decision, portable);
+                             payload.Get(), decision, portable, metadata);
   std::erase_if(service.object,
                 [](const auto& field) { return field.first == "python"; });
   Set(service, "version", Unsigned(portable ? 30 : 29));
@@ -213,7 +215,7 @@ Candidate Make(const ImageKit& kit, const Json& review, const Json& capacity,
   Persist(root.Get(), "manifest.json", Canonical(service) + "\n");
   Sync(root.Get());
   return Candidate{
-      package::Pin(service), Text(old, "model_dir"),
+      package::Pin(service), Text(model ? *model : old, "model_dir"),
       portable ? ManagedModelProfile(Member(old, "settings")) : Json{}};
 }
 
@@ -238,8 +240,14 @@ Json Stage(const ImageKit& kit, char** argv, bool portable) {
   const auto review = Decode(File(argv[3], pin));
   const auto capacity = Decode(File(argv[4], Sha(review, "capacity_sha256")));
   const auto& images = Member(review, "images");
-  Check(Text(review, "format") == "q4t-native-business-review-v1" &&
-            Text(capacity, "format") == "q4t-native-capacity-evidence-v1" &&
+  const auto* model = capacity.Find("qualification_model");
+  const auto expected_review =
+      model ? "q4t-native-business-review-v2" : "q4t-native-business-review-v1";
+  const auto expected_capacity = model ? "q4t-native-capacity-evidence-v2"
+                                       : "q4t-native-capacity-evidence-v1";
+  Check(Text(review, "format") == expected_review &&
+            Text(capacity, "format") == expected_capacity &&
+            review.Has("qualification_model_sha256") == (model != nullptr) &&
             !Flag(review, "deployment_authorized") &&
             !Flag(capacity, "business_qualified") &&
             !Flag(capacity, "deployment_authorized") &&
@@ -261,7 +269,12 @@ Json Stage(const ImageKit& kit, char** argv, bool portable) {
   evidence::CheckGroup(live, argv[5]);
   evidence::CheckGroup(app, argv[6]);
   ModelProof proof;
-  if (portable) {
+  if (model) {
+    Check(portable && Sha(review, "qualification_model_sha256") ==
+                          Digest(Canonical(*model)),
+          "new qualification requires reviewed v30 model");
+    proof = evidence::CheckQualificationModel(*model);
+  } else if (portable) {
     const auto& source = Member(capacity, "primary");
     const auto prior = Decode(File(Path(argv[9]) / "manifest.json",
                                    Sha(source, "previous_manifest_sha256")));

@@ -92,14 +92,12 @@ Json Direction(const Input& primary, const Input& fallback) {
 }
 }  // namespace
 
-void CheckBridgePolicies(const Bundle& a, const Bundle& b) {
-  for (auto key :
-       {"repository", "lock_path", "resource_mode", "require_hard_memory_limit",
-        "quota_enforced", "tls", "tls_configuration", "model_assets",
-        "recovery_profile_policy"})
+static void CheckServicePolicies(const Bundle& a, const Bundle& b) {
+  for (auto key : {"repository", "lock_path", "resource_mode",
+                   "require_hard_memory_limit", "quota_enforced", "tls",
+                   "tls_configuration", "recovery_profile_policy"})
     Equal(a.manifest, b.manifest, key);
-  for (auto key : {"model_dir", "model_content_sha256", "model_files",
-                   "settings", "live_transport", "client_policy"})
+  for (auto key : {"live_transport", "client_policy"})
     Equal(a.engine, b.engine, key);
   const auto& first = Member(a.engine, "files");
   const auto& second = Member(b.engine, "files");
@@ -117,6 +115,37 @@ void CheckBridgePolicies(const Bundle& a, const Bundle& b) {
   Equal(Member(a.manifest, "files"), Member(b.manifest, "files"),
         "gateway-policy.json");
   Check(Same(a.access, b.access) && Same(a.limits, b.limits), kDifferent);
+}
+
+void CheckBridgePolicies(const Bundle& a, const Bundle& b) {
+  CheckServicePolicies(a, b);
+  Equal(a.manifest, b.manifest, "model_assets");
+  for (auto key :
+       {"model_dir", "model_content_sha256", "model_files", "settings"})
+    Equal(a.engine, b.engine, key);
+}
+
+void CheckRetiredTransfer(const Bundle& from, const Bundle& to) {
+  Check(from.retired && !to.retired && from.digest == kRev798Primary &&
+            Integer(to.manifest, "version") == 30 &&
+            Same(PortableSettings(Member(from.engine, "settings")),
+                 Member(to.engine, "settings")) &&
+            AccessHash(from.capabilities) &&
+            from.capabilities == to.capabilities &&
+            (from.interruption & ~to.interruption) == 0,
+        kDifferent);
+  CheckServicePolicies(from, to);
+  const auto& old = Member(from.manifest, "recovery_profiles");
+  const auto& next = Member(to.manifest, "recovery_profiles");
+  Equal(old, next, "profiles");
+  auto auxiliary = [](const Json& registry) {
+    auto stable = StableIdentity(registry);
+    std::erase_if(stable.object, [](const auto& item) {
+      return item.first == "model_assets" || item.first == "model_files";
+    });
+    return stable;
+  };
+  Check(Same(auxiliary(old), auxiliary(next)), kDifferent);
 }
 
 Json AutomaticPermit(const Bundle& a, const Bundle& b) {
@@ -157,9 +186,10 @@ Json QualifyRelease(const std::map<std::string, std::string>& options) {
             (proposal ? 10u : 9u) + options.contains("--model-profile-config"),
         kInvalid);
   const auto bridge = proposal ? options.at("--prepare-approval") : "none";
-  Check(bridge == "none" || bridge == "rev796", kInvalid);
-  Check(bridge == "none" || !options.contains("--model-profile-config"),
-        "rev796 bridge requires the original path-bound v29 pair");
+  Check(bridge == "none" || bridge == "rev796" || bridge == "rev798", kInvalid);
+  Check(bridge == "none" ||
+            (bridge == "rev798") == options.contains("--model-profile-config"),
+        "wrong profile for the requested STOPPED transfer");
   Request req{};
   req.package = options.at("--package");
   req.manifest = options.at("--manifest-sha256");
@@ -204,11 +234,21 @@ Json QualifyRelease(const std::map<std::string, std::string>& options) {
                      String(std::string(kLegacyFallback))});
     }
     // Output is a proposal. Only the device administrator can install it.
-    return Object({{"format", String("q4t-native-release-approval-v1")},
-                   {"qualification", record},
-                   {"pair_sha256", pin},
-                   {"releases", releases},
-                   {"stopped_v28", legacy}});
+    auto approval =
+        Object({{"format", String("q4t-native-release-approval-v1")},
+                {"qualification", record},
+                {"pair_sha256", pin},
+                {"releases", releases},
+                {"stopped_v28", legacy}});
+    if (bridge == "rev798") {
+      Check(Integer(primary.bundle.manifest, "version") == 30 &&
+                Integer(fallback.bundle.manifest, "version") == 30,
+            kInvalid);
+      Set(approval, "format", String("q4t-native-release-approval-v2"));
+      approval.object.emplace_back("retired_rev798_sha256",
+                                   String(kRev798Approval));
+    }
+    return approval;
   }
   return Object({{"qualification", record},
                  {"pair_sha256", pin},

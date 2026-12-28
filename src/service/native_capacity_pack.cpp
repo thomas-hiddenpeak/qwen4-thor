@@ -28,6 +28,40 @@ constexpr auto kSettings = "capacity settings differ";
 constexpr auto kOutput = "expected a new private capacity file";
 constexpr uint64_t kMiB = 1024 * 1024;
 
+ModelProof CheckQualificationModel(const Json& model) {
+  Check(w::HasKeys(model, {"format", "model_dir", "content", "inventory",
+                           "model_files"}) &&
+            Text(model, "format") == "q4t-qualification-model-v1",
+        "invalid qualification model");
+  const auto& metadata = Member(model, "model_files");
+  const auto& inventory = Member(model, "inventory");
+  CheckModelInventory(inventory);
+  CheckModelContent(Member(model, "content"));
+  Check(metadata.IsObject() &&
+            metadata.object.size() == Integer(inventory, "model_files") &&
+            Digest(Canonical(metadata)) == Sha(inventory, "model_files_sha256"),
+        "qualification metadata differs");
+  auto proof = MeasureModel(Text(model, "model_dir"));
+  Check(Same(proof.content, Member(model, "content")) &&
+            Same(proof.inventory, inventory),
+        "qualification model changed");
+  return proof;
+}
+
+void CheckModelArguments(const Json& args, const Json& model) {
+  Check(args.IsArray(), kSettings);
+  unsigned count = 0;
+  for (size_t i = 0; i < args.array.size(); ++i) {
+    const auto& arg = args.array[i];
+    Check(arg.IsString() && !arg.str.starts_with("--model-dir="), kSettings);
+    if (arg.str != "--model-dir") continue;
+    Check(++count == 1 && i + 1 < args.array.size() &&
+              Same(args.array[i + 1], Member(model, "model_dir")),
+          "wrong qualification model directory");
+  }
+  Check(count == 1, "missing qualification model directory");
+}
+
 uint64_t Scalar(const Json& n) {
   uint64_t number = 0;
   const auto* end = n.str.data() + n.str.size();
@@ -70,6 +104,10 @@ Processes Executions(const Json& runs, const Json& rows) {
                      "ingress", "customer_sha256", "wire_sha256",
                      "capabilities", "configuration", "normalized_arguments"})
       Check(Same(Member(run, key), Member(row, key)), kBusiness);
+    if (row.Has("qualification_model_sha256"))
+      Check(Sha(run, "qualification_model_sha256") ==
+                Sha(row, "qualification_model_sha256"),
+            kBusiness);
     const auto& checks = Member(Member(row, "memory"), "checks");
     Check(Same(Member(run, "before_allocations"),
                Member(checks, "before_allocations")),
@@ -166,7 +204,7 @@ Json Environment(const Json& receipt, const Path& directory,
 }
 
 void Admission(const Json& row, const Json& profile, const Json& observed,
-               const Json& prior) {
+               const Json& prior, uint64_t expected) {
   const auto& memory = Member(observed, "startup_memory");
   Check(Same(memory, Member(row, "memory")) && Flag(memory, "enabled") &&
             !Flag(memory, "hard_limit") &&
@@ -179,10 +217,13 @@ void Admission(const Json& row, const Json& profile, const Json& observed,
   const auto& allocation = Member(checks, "before_allocations");
   const auto required = profiles::Memory(allocation, profile);
   const auto margin = Integer(allocation, "headroom_bytes");
-  Check(margin == 2048 * kMiB &&
-            required == Integer(prior, "startup_required_bytes") &&
-            required <= UINT64_MAX - 512 * kMiB &&
-            Integer(row, "threshold") == required + 512 * kMiB,
+  // A new checkpoint has its own reviewed allocation budget. Keep the
+  // stricter of both preflight floors throughout the transition.
+  const auto floor =
+      std::max(expected, Integer(prior, "startup_required_bytes"));
+  Check(margin == 2048 * kMiB && required == expected &&
+            floor <= UINT64_MAX - 512 * kMiB &&
+            Integer(row, "threshold") == floor + 512 * kMiB,
         kMemory);
   for (const auto* phase : {"before_metadata", "before_ready"}) {
     const auto& check = Member(checks, phase);
@@ -331,14 +372,24 @@ void Quota(const Json& quota, const Json& config) {
 }
 
 void Business(const Path& capture, const Json& row, const Json& approval,
-              bool primary) {
+              bool primary, const Json* model) {
   Check(Text(row, "status") == "PASS" && Integer(row, "starts") == 1 &&
             Integer(row, "model_exit") == 0 &&
             Flag(row, "registered_unchanged") && Flag(row, "ports_free") &&
             Integer(row, "http_calls") == (primary ? 21 : 5) &&
             Integer(row, "model_requests") == (primary ? 5 : 2),
         kBusiness);
-  File(capture / "process-arguments.json", Sha(row, "normalized_arguments"));
+  const auto raw = File(capture / "process-arguments.json",
+                        Sha(row, "normalized_arguments"));
+  if (model) {
+    Json args;
+    Check(io::ParseJson(raw, &args).ok() &&
+              Same(Decode(File(capture / "qualification-model.json",
+                               Sha(row, "qualification_model_sha256"))),
+                   *model),
+          "capacity model observation differs");
+    CheckModelArguments(args, *model);
+  }
   File(capture / "http.json.gz", Sha(row, "wire_sha256"));
   const auto sdk =
       Decode(File(capture / "sdk.json", Sha(row, "customer_sha256")));
@@ -393,7 +444,8 @@ void Business(const Path& capture, const Json& row, const Json& approval,
 
 Json Role(const Json& old, const Json& candidate, const Json& approval,
           const Json& env, const Json& pair, const Path& parent,
-          const Path& captures, size_t index) {
+          const Path& captures, size_t index, const Json& baseline) {
+  const auto* model = baseline.Find("qualification_model");
   const auto* role = kRoles[index];
   const auto& actual = Member(pair, role);
   const auto previous =
@@ -417,6 +469,10 @@ Json Role(const Json& old, const Json& candidate, const Json& approval,
   const auto old_identity = Digest(Canonical(identity));
   Set(identity, "binary_sha256", Member(candidate, "engine"));
   Set(identity, "protocol_sha256", Member(candidate, "protocol"));
+  if (model) {
+    Set(identity, "model_assets", Member(*model, "content"));
+    Set(identity, "model_files", Member(*model, "model_files"));
+  }
   auto records = Object({});
   std::string shared;
   for (size_t pos = 0; pos < kProfiles.size(); ++pos) {
@@ -443,9 +499,12 @@ Json Role(const Json& old, const Json& candidate, const Json& approval,
               Sha(cfg, "protocol_source_sha256") == Sha(candidate, "protocol"),
           kSettings);
     const auto config = Effective(cfg, capacity, primary);
-    Admission(row, capacity, cfg, prior);
+    const auto expected =
+        model ? Integer(Member(baseline, "startup_required_bytes"), name)
+              : Integer(prior, "startup_required_bytes");
+    Admission(row, capacity, cfg, prior, expected);
     Quota(Member(row, "quota"), cfg);
-    Business(path, row, approval, primary);
+    Business(path, row, approval, primary, model);
     const auto digest = Capabilities(caps, old, prior, identity, primary);
     if (primary) shared = digest;
     Check(shared == digest, kSettings);
@@ -500,7 +559,7 @@ void Publish(const Path& target, const std::string& data) {
 }
 
 std::string Prepare(const ImageKit& kit,
-                    const std::array<const char*, 12>& args) {
+                    const std::array<const char*, 12>& args, bool fresh) {
   const auto& [baseline_pin, capacity_pin, lease_pin, directory, primary_images,
                fallback_images, primary_base, fallback_base, captures,
                lease_dir, executions_pin, output] = args;
@@ -509,6 +568,8 @@ std::string Prepare(const ImageKit& kit,
   const auto approval = Decode(File(review / "capacity.json", capacity_pin));
   const auto lease = Decode(File(review / "lease.json", lease_pin));
   const auto& packages = Member(baseline, "packages");
+  const auto* model = baseline.Find("qualification_model");
+  Check(fresh == (model != nullptr), "wrong capacity qualification version");
   const auto& rows = Member(approval, "rows");
   Check(rows.IsArray() && rows.array.size() == 4 &&
             Text(approval, "requested") == "both" &&
@@ -534,9 +595,9 @@ std::string Prepare(const ImageKit& kit,
       Decode(File(Path(captures) / "executions.json", executions_pin));
   const auto env = Environment(lease, lease_dir, Executions(runs, rows));
   auto primary = Role(Member(packages, "old-main"), a, approval, env, pair,
-                      primary_base, captures, 0);
+                      primary_base, captures, 0, baseline);
   auto fallback = Role(Member(packages, "old-reserve"), b, approval, env, pair,
-                       fallback_base, captures, 1);
+                       fallback_base, captures, 1, baseline);
   auto stable = [](const Json& record) {
     auto id = Member(record, "identity");
     std::erase_if(id.object, [](const auto& kv) {
@@ -553,8 +614,9 @@ std::string Prepare(const ImageKit& kit,
     Set(caps, "protocol_source_sha256", Member(b, "protocol"));
     Check(Same(caps, Member(right, "capabilities")), kSettings);
   }
-  const auto evidence =
-      Object({{"format", String("q4t-native-capacity-evidence-v1")},
+  auto evidence =
+      Object({{"format", String(fresh ? "q4t-native-capacity-evidence-v2"
+                                      : "q4t-native-capacity-evidence-v1")},
               {"baseline_sha256", String(baseline_pin)},
               {"capacity_sha256", String(capacity_pin)},
               {"lease_sha256", String(lease_pin)},
@@ -564,6 +626,10 @@ std::string Prepare(const ImageKit& kit,
               {"fallback", std::move(fallback)},
               {"business_qualified", Boolean(false)},
               {"deployment_authorized", Boolean(false)}});
+  if (model) {
+    CheckQualificationModel(*model);
+    evidence.object.emplace_back("qualification_model", *model);
+  }
   const auto bytes = Canonical(evidence) + "\n";
   Check(original == check_pair(), kChanged);
   Publish(output, bytes);
@@ -574,7 +640,8 @@ std::string Prepare(const ImageKit& kit,
 void PrintCapacityUsage(const ImageKit& kit) {
   std::fprintf(
       stderr,
-      "%s prepare-capacity BASELINE_SHA CAPACITY_SHA LEASE_SHA REVIEW_DIR "
+      "%s prepare-capacity-v30|prepare-capacity BASELINE_SHA CAPACITY_SHA "
+      "LEASE_SHA REVIEW_DIR "
       "PRIMARY_IMAGES FALLBACK_IMAGES PRIMARY_BASE FALLBACK_BASE "
       "BUSINESS_DIR LEASE_DIR EXECUTIONS_SHA NEW_FILE\n",
       kit.tool);
@@ -590,7 +657,8 @@ int RunCapacityTool(int argc, char** argv, const ImageKit& kit) {
     Check(geteuid() != 0, "run as the service owner");
     std::array<const char*, 12> args;
     std::copy_n(argv + 2, args.size(), args.begin());
-    const auto hash = evidence::Prepare(kit, args);
+    const auto hash = evidence::Prepare(
+        kit, args, std::string_view(argv[1]) == "prepare-capacity-v30");
     std::printf(
         "{\"capacity_evidence_sha256\":\"%s\",\"model_actions\":false,"
         "\"business_qualified\":false,\"deployment_authorized\":false}\n",

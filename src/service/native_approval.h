@@ -34,6 +34,7 @@ bool CheckPublication(const Request& req, const Bundle& source,
 void CheckApprovedRoot(const Json& snapshot, const std::string& manifest);
 void CheckUpgrade(const Request& req, const std::string& previous);
 void CheckBridgePolicies(const Bundle& a, const Bundle& b);
+void CheckRetiredTransfer(const Bundle& from, const Bundle& to);
 void CheckApprovedPair(const Bundle& a, const Bundle& b, const Json& receipt,
                        const Json& payloads, const std::string& permit,
                        const std::string& qualification);
