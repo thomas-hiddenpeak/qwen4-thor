@@ -64,6 +64,12 @@ and the pending 24-hour stability run.
 <a id="离线核对客户端"></a>
 ## Verify client packages offline
 
+If a write loses its reply, use the [offline recovery guide](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/a3deb78f2f8267d0f9c20cf7c2f3610ecd827062/README.md#check-a-lost-write-before-doing-anything-else)
+in tools source `a3deb78f2`. Match the verb, path template including the beta selector
+and exact SDK version. A later GET reports current state. Keep the original operation
+pending if its outcome is unknown. The same checkout provides 20 first-send methods
+for new operations. No engine or model is needed for the lookup.
+
 Client-only applications can use the [independent tools repository](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4bffe1b9a2fa1a4a8113206c40ceaa6c0ad3ee41/README.md#chat-and-responses-clients)
 at `4bffe1b9a`. Its `tools/client_handoff.py` reproduces the three archives
 below from a shallow checkout. The tools repository also offers
