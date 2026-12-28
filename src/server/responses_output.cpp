@@ -254,7 +254,8 @@ io::Json ResponsesWireValue(io::Json value) {
 }
 
 Status ResponsesOutput::Init(const io::Json& options, std::string id,
-                             int64_t created, bool obfuscation, size_t limit) {
+                             int64_t created, bool obfuscation, size_t limit,
+                             io::Json input_transformations) {
   if (initialized_ || !options.IsObject() || id.empty() || created < 0 ||
       !limit || limit > kStorageLimit)
     return Status::Fail("invalid Responses output initialization");
@@ -306,6 +307,8 @@ Status ResponsesOutput::Init(const io::Json& options, std::string id,
                           "q4t_access_program"}) {
     if (const auto* value = options.Find(key)) Set(&response_, key, *value);
   }
+  if (!input_transformations.IsNull())
+    Set(&response_, "input_transformations", std::move(input_transformations));
   auto status = Charge(OutputJson(response_).size());
   initialized_ = status.ok();
   return status;

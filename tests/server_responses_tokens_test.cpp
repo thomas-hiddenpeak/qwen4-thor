@@ -720,6 +720,38 @@ Q4T_TEST(responses_tokens_encrypted_state_restored_only_for_original_client) {
   return true;
 }
 
+Q4T_TEST(responses_turn_receipt_omits_private_restored_prefix) {
+  Fixture f;
+  const auto generated = Generate(&f, Read(R"({
+    "input":[{"role":"user","content":"first"},
+      {"type":"reasoning","id":"rs_private","summary":[
+       {"type":"summary_text","text":"prior summary"}]},
+      {"role":"assistant","content":"first answer"},
+      {"role":"user","content":"second"}],
+    "store":false,"include":["reasoning.encrypted_content"]})"));
+  auto items = *generated.GetArray("output");
+  Q4T_CHECK(items.array.front().GetString("type") == "reasoning");
+  const auto id = items.array.front().GetString("id");
+  Q4T_CHECK(!items.array.front().GetString("encrypted_content").empty());
+  std::erase_if(items.array.front().object,
+                [](const auto& field) { return field.first == "content"; });
+  items.array.push_back(Read(R"({"role":"user","content":"third"})"));
+  auto request = Read(R"({"reasoning":{"context":"current_turn"}})");
+  Set(&request, "input", std::move(items));
+  auto config = f.config;
+  config.count_input_only = false;
+  ResponsesExecution run(f.objects);
+  Q4T_CHECK(Ok(run.Prepare(request, config, f.access, 42)));
+  Q4T_CHECK(Prompt(run.Generation()).find("first answer") != std::string::npos);
+  Q4T_CHECK(Prompt(run.Generation()).find("prior summary") == std::string::npos);
+  const auto snapshot = run.PublicResponse();
+  const auto* list = snapshot.GetArray("input_transformations");
+  Q4T_CHECK(list && list->array.size() == 1);
+  Q4T_CHECK(list->array.front().GetString("id") == id);
+  Q4T_CHECK(OutputJson(snapshot).find("rs_private") == std::string::npos);
+  return true;
+}
+
 Q4T_TEST(responses_tokens_deadline_cancellation_before_state_or_rendering) {
   Fixture f;
   f.access.deadline = std::chrono::steady_clock::now() - 1s;

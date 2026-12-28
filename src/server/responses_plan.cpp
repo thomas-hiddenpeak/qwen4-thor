@@ -721,6 +721,14 @@ Status GenerationOptions(const ResponsesEnvelope& envelope, Json* value,
   Set(&chat, "enable_thinking", Boolean(envelope.reasoning_effort != "none"));
   return {};
 }
+// Guidance can prepend a system message but never creates a user turn.
+// Both paths use model message order, including deferred tool steering.
+size_t TurnBoundary(const Json& messages) {
+  for (size_t i = messages.array.size(); i > 0; --i)
+    if (messages.array[i - 1].GetString("role") == "user") return i - 1;
+  return 0;
+}
+
 void OptionErrorParam(ChatPlanError* error) {
   if (error->param.starts_with("tool_choice.allowed_tools"))
     error->param.erase(std::string_view("tool_choice").size(),
@@ -743,19 +751,37 @@ Status ValidateResponsesPreparation(const ResponsesEnvelope& envelope,
                                     const io::Json& resolved_input,
                                     const ChatPlanConfig& config,
                                     io::Json* effective_tools,
-                                    ChatPlanError* error) {
+                                    ChatPlanError* error,
+                                    io::Json* input_transformations) {
+  if (input_transformations) *input_transformations = {};
   *effective_tools = {};
   *error = {};
   auto request = envelope.request;
   Set(&request, "input", resolved_input);
   ResponsesInputPlan input;
+  std::vector<ResponsesReasoningOrigin> origins;
+  const bool report =
+      input_transformations && envelope.reasoning_context == "current_turn";
   auto status = NormalizeResponsesInput(
       request, &input, error, config.count_input_only, true, false,
       envelope.mcp_content.IsNull() ? nullptr : &envelope.mcp_content,
       envelope.prepared_file_media,
       envelope.web_content.IsNull() ? nullptr : &envelope.web_content,
-      envelope.multi_agent_beta);
+      envelope.multi_agent_beta, report ? &origins : nullptr);
   if (!status) return status;
+  if (!origins.empty()) {
+    const auto boundary = TurnBoundary(input.messages);
+    auto changes = Array();
+    for (const auto& origin : origins) {
+      if (origin.message_index >= boundary) break;
+      const auto& item = input.items.array[origin.item_index];
+      changes.array.push_back(Object({{"id", *item.Find("id")},
+                                      {"type", String("reasoning")},
+                                      {"action", String("removed")},
+                                      {"reason", String("turn_boundary")}}));
+    }
+    if (!changes.array.empty()) *input_transformations = std::move(changes);
+  }
   auto options = Object({{"messages", std::move(input.messages)}});
   status = GenerationOptions(envelope, &options, effective_tools, error,
                              resolved_input, config);
@@ -911,12 +937,10 @@ Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
     }
   }
   if (envelope.reasoning_context == "current_turn") {
-    auto& messages = Field(chat, "messages").array;
-    size_t last_user = 0;
-    for (size_t i = 0; i < messages.size(); ++i)
-      if (messages[i].GetString("role") == "user") last_user = i;
+    auto& messages = Field(chat, "messages");
+    const auto last_user = TurnBoundary(messages);
     for (size_t i = 0; i < last_user; ++i)
-      std::erase_if(messages[i].object, [](const auto& field) {
+      std::erase_if(messages.array[i].object, [](const auto& field) {
         return field.first == "reasoning" || field.first == "reasoning_content";
       });
   }

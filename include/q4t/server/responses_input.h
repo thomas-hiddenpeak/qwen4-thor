@@ -48,6 +48,12 @@ struct ResponsesInputOrigin {
 void ProjectResponsesInputParam(std::span<const ResponsesInputOrigin> origins,
                                 std::string* param);
 
+// Transient during preparation. Multiple items can share the same message.
+struct ResponsesReasoningOrigin {
+  size_t item_index;
+  size_t message_index;
+};
+
 struct ResponsesInputPlan {
   io::Json items;     // Original canonical items, including metadata for A08.
   io::Json messages;  // Native model adapter; no internal HTTP request.
@@ -95,7 +101,9 @@ Status NormalizeResponsesInput(const io::Json& request,
                                const io::Json* mcp_content = nullptr,
                                bool prepared_file_media = false,
                                const io::Json* web_content = nullptr,
-                               bool multi_agent = false);
+                               bool multi_agent = false,
+                               std::vector<ResponsesReasoningOrigin>*
+                                   reasoning_origins = nullptr);
 // preparing_files validates and retains unresolved file/image parts for the
 // preparation owner. Its output must not be sent to the model/template.
 // Maps shared-generation errors back to the caller's Responses input path.

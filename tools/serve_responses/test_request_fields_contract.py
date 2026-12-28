@@ -7,6 +7,25 @@ from tools.serve_responses.test_contract import ROOT, SCHEMA, errors, resolve
 
 
 class RequestFieldsContract(unittest.TestCase):
+    def test_omitted_reasoning_is_output_only_and_never_contains_text(self):
+        response = dict(id='resp_1', object='response', created_at=42, model='cpu',
+                        output=[], error=None, incomplete_details=None, instructions=None,
+                        access_programs=None, metadata={}, parallel_tool_calls=True,
+                        temperature=0, tool_choice='auto', tools=[], top_p=1)
+        receipt = dict(id='rs_a', type='reasoning', action='removed', reason='turn_boundary')
+        projection = dict(response, input_transformations=[receipt])
+        for kind in ('response', 'agent_response'):
+            self.assertFalse(errors(response, kind))
+            self.assertFalse(errors(projection, kind))
+            for invalid in (None, [], [dict(receipt, text='private')], [dict(receipt, id='')],
+                            [dict(receipt, action='kept')], [dict(receipt, reason='model_mismatch')],
+                            [dict(receipt, type='message')], [dict(receipt, id=None)]):
+                self.assertTrue(errors(dict(response, input_transformations=invalid), kind))
+            event = dict(type='response.completed', response=projection, sequence_number=3)
+            self.assertFalse(errors(event, kind + '_event'))
+        for kind in ('response_create', 'agent_history_response_create'):
+            self.assertTrue(errors(dict(input='hi', input_transformations=[receipt]), kind))
+
     def test_request_id_and_model_boundaries_match_the_envelope(self):
         request = dict(input='hello\n', request_id='id_1', cancel_token='a' * 64)
         for kind in ('response_create', 'agent_history_response_create'):

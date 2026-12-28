@@ -920,6 +920,12 @@ def schema(graph):
 
     # output_text is added by the SDK after parsing; it is not a wire field.
     response = root('response')
+    # Only the turn-boundary filter currently omits accepted reasoning.
+    transformation = dict(id=dict(type='string', minLength=1, maxLength=256),
+                          action=dict(const='removed'), reason=dict(const='turn_boundary'),
+                          type=dict(const='reasoning'))
+    response['properties']['input_transformations'] = dict(
+        type='array', minItems=1, maxItems=4096, items=obj(transformation, list(transformation)))
     image_policy = 'context_compression'
     definitions['image_options'] = obj({image_policy: dict(enum=['auto', 'enabled', 'disabled'], default='auto')})
     definitions['resolved_image_options'] = obj({image_policy: dict(enum=['enabled', 'disabled'])}, [image_policy])

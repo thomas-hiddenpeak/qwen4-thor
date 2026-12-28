@@ -1369,6 +1369,15 @@ Q4T_TEST(responses_replay_checks_projected_top_probabilities) {
   });
 }
 
+Q4T_TEST(responses_replay_binds_turn_receipt_before_cursor) {
+  return CheckProducedJournal(ProduceContent, [](auto& events) {
+    auto& created = JournalEvent(events, "response.created");
+    Field(Field(created, "response"), "input_transformations") =
+        Parse(R"([{"id":"rs_unrelated","action":"removed",
+                   "type":"reasoning","reason":"turn_boundary"}])");
+  });
+}
+
 Q4T_TEST(responses_replay_separates_reasoning_and_summary) {
   return CheckProducedJournal(ProduceContent, [](auto& events) {
     Field(JournalEvent(events, "response.reasoning_summary_text.delta"),

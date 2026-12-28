@@ -442,3 +442,131 @@ Q4T_TEST(responses_background_legacy_origin_and_unknown_domain_are_strict) {
   Q4T_CHECK(Ok(legacy.Cancel()));
   return true;
 }
+
+namespace {
+Json Turns(const char* context = "current_turn") {
+  return Parse(R"({"background":true,"reasoning":{"effort":"none","context":")" +
+               std::string(context) + R"("},"input":[
+    {"role":"user","content":"old task"},
+    {"type":"reasoning","id":"rs_z","summary":[],
+     "content":[{"type":"reasoning_text","text":"old thinking"}]},
+    {"type":"reasoning","id":"rs_empty","summary":[]},
+    {"type":"reasoning","id":"rs_a","summary":[
+       {"type":"summary_text","text":"old summary"}],
+     "content":[{"type":"reasoning_text","text":"old detail"}]},
+    {"role":"assistant","content":"old answer"},
+    {"role":"user","content":"current task"},
+    {"type":"reasoning","id":"rs_active","summary":[
+       {"type":"summary_text","text":"still active"}]}]})");
+}
+}  // namespace
+
+Q4T_TEST(responses_background_turn_receipt_follows_model_and_queue) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesExecution run(objects);
+  Q4T_CHECK(Ok(run.Prepare(Turns(), Config(), Access(), 42, true)));
+  const auto messages = OutputJson(run.Generation().generation_request);
+  Q4T_CHECK(messages.find("old thinking") == messages.npos);
+  Q4T_CHECK(messages.find("old summary") == messages.npos);
+  Q4T_CHECK(messages.find("still active") != messages.npos);
+  Q4T_CHECK(run.Generation().input.items.array.size() == 7);
+  const auto queued = run.PublicResponse();
+  const auto* list = queued.GetArray("input_transformations");
+  Q4T_CHECK(list && list->array.size() == 2);
+  Q4T_CHECK(list->array[0].GetString("id") == "rs_z");
+  Q4T_CHECK(list->array[1].GetString("id") == "rs_a");
+  for (const auto& change : list->array) {
+    Q4T_CHECK(change.object.size() == 4);
+    Q4T_CHECK(change.GetString("type") == "reasoning");
+    Q4T_CHECK(change.GetString("action") == "removed");
+    Q4T_CHECK(change.GetString("reason") == "turn_boundary");
+  }
+  const auto receipt = OutputJson(*list);
+  std::string wire;
+  Q4T_CHECK(Ok(run.Begin(&wire)));
+  Q4T_CHECK(wire.find(receipt) != wire.npos &&
+            wire.find(receipt) != wire.rfind(receipt));
+  Q4T_CHECK(wire.find("old thinking") == wire.npos);
+  ResponsesExecution restored(objects);
+  Q4T_CHECK(Ok(restored.RestoreQueued(run.Id(), Config(), Access())));
+  Q4T_CHECK(Ok(restored.StartRunning(&wire)) && wire.find(receipt) != wire.npos);
+  Q4T_CHECK(restored.Append(Text("answer"), "null", &wire));
+  Q4T_CHECK(Ok(restored.Finish(false, 0, {5, 0, 2, 0}, 43, &wire)));
+  Q4T_CHECK(wire.find(receipt) != wire.npos);
+  const auto saved = ResponsesState(objects).Retrieve(run.Id(), Access());
+  Q4T_CHECK(Ok(saved) && saved.value.Has("input_transformations"));
+  Q4T_CHECK(OutputJson(*saved.value.Find("input_transformations")) == receipt);
+  Q4T_CHECK(!ResponsesState(objects)
+                 .Retrieve(run.Id(), Access("client:other"))
+                 .ok());
+  return true;
+}
+
+Q4T_TEST(responses_background_turn_receipt_only_for_actual_removals) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  for (const auto* context : {"all_turns", "auto", "current_turn"}) {
+    auto request = Turns(context);
+    if (std::string_view(context) == "current_turn")
+      object_detail::Field(request, "input").array.resize(5);
+    ResponsesExecution run(objects);
+    Q4T_CHECK(Ok(run.Prepare(request, Config(), Access(), 42, true)));
+    Q4T_CHECK(!run.PublicResponse().Has("input_transformations"));
+    const auto messages = OutputJson(run.Generation().generation_request);
+    Q4T_CHECK(messages.find("old thinking") != messages.npos);
+  }
+  return true;
+}
+
+Q4T_TEST(responses_background_turn_receipt_recovery_checks_provenance) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesExecution run(objects);
+  Q4T_CHECK(Ok(run.Prepare(Turns(), Config(), Access(), 42, true)));
+  std::string wire;
+  Q4T_CHECK(Ok(run.Begin(&wire)));
+  const auto write = [&](bool events_only, bool legacy) {
+    const auto stored = Stored(objects, run.Id());
+    if (!stored.ok()) return stored;
+    ObjectRequest request;
+    request.operation = ObjectOperation::kPut;
+    request.kind = ObjectKind::kResponse;
+    request.id = run.Id();
+    request.scope = Access().scope;
+    request.data = *stored.value.Find("data");
+    request.expected_revision = stored.value.GetInt("revision");
+    request.created_at = stored.value.GetInt("created_at");
+    request.expires_at = stored.value.GetInt("expires_at");
+    const auto change = [&](Json& resource) {
+      if (legacy) {
+        std::erase_if(resource.object, [](const auto& field) {
+          return field.first == "input_transformations";
+        });
+      } else {
+        auto& list = object_detail::Field(resource, "input_transformations");
+        object_detail::Set(&list.array.at(0), "id",
+                           object_detail::String("rs_unrelated"));
+      }
+    };
+    if (!events_only) change(object_detail::Field(request.data, "response"));
+    for (auto& event : object_detail::Field(request.data, "events").array)
+      change(object_detail::Field(event, "response"));
+    return objects.Execute(request, Access().deadline);
+  };
+  for (const bool events_only : {true, false}) {
+    Q4T_CHECK(Ok(write(events_only, false)));
+    ResponsesExecution bad(objects);
+    Q4T_CHECK(bad.RestoreQueued(run.Id(), Config(), Access()).code ==
+              "response_state_invalid");
+    Q4T_CHECK(!bad.Prepared() && !bad.Begun());
+  }
+  Q4T_CHECK(Ok(write(false, true)));
+  ResponsesExecution old(objects);
+  Q4T_CHECK(Ok(old.RestoreQueued(run.Id(), Config(), Access())));
+  Q4T_CHECK(Ok(old.StartRunning(&wire)));
+  Q4T_CHECK(!old.PublicResponse().Has("input_transformations"));
+  Q4T_CHECK(wire.find("input_transformations") == wire.npos);
+  Q4T_CHECK(Ok(old.Cancel()));
+  return true;
+}

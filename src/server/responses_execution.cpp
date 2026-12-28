@@ -9,6 +9,7 @@
 #include <map>
 #include <cstring>
 #include <ctime>
+#include <unordered_set>
 
 #include "agent_session_internal.h"
 #include "agent_environment_bindings.h"
@@ -43,6 +44,13 @@ namespace {
 using namespace object_detail;
 ObjectReply OutputError(const Status& status) {
   return Error(503, "response_storage_exhausted", status.message());
+}
+
+bool SameTransformations(const Json* first, const Json* second) {
+  if (!first || !second) return first == second;
+  std::string a, b;
+  return InputValueIdentity(*first, &a) && InputValueIdentity(*second, &b) &&
+         a == b;
 }
 
 bool IsToolOutputItem(std::string_view type) {
@@ -818,7 +826,7 @@ ObjectReply ResponsesExecution::PlanProgramHistory(
     }
   }
   ChatPlanError error;
-  Json effective_tools;
+  Json effective_tools, input_transformations;
   if (!ProgramOwner().empty() && PendingProgramResume() &&
       (!declarations || !ResponsesProgramsEnabled(*declarations)))
     return Error(403, "program_tool_disabled",
@@ -830,7 +838,8 @@ ObjectReply ResponsesExecution::PlanProgramHistory(
                                                 &file_search_bindings_, &error);
   if (status)
     status = ValidateResponsesPreparation(envelope_, generation_history_,
-                                          config, &effective_tools, &error);
+                                          config, &effective_tools, &error,
+                                          &input_transformations);
   if (!status) {
     auto reply = Error(error.http_status, error.code, status.message());
     reply.value = Object({{"param", String(error.param)}});
@@ -917,8 +926,22 @@ ObjectReply ResponsesExecution::PlanProgramHistory(
   Set(&envelope_.options, "tool_choice", std::move(public_choice));
   // The local scheduler reports the tier actually used.
   Set(&envelope_.options, "service_tier", String("default"));
+  if (input_transformations.IsArray()) {
+    // A sealed item can restore an omitted private prefix. Only identify
+    // reasoning from the owner's resolved history, including references.
+    std::unordered_set<std::string> visible;
+    for (const auto& item : plan_.history.array)
+      if (item.GetString("type") == "reasoning")
+        visible.insert(item.GetString("id"));
+    std::erase_if(input_transformations.array, [&](const auto& change) {
+      return !visible.contains(change.GetString("id"));
+    });
+    if (input_transformations.array.empty()) input_transformations = {};
+  }
+  // Output only. Never change the request or the frozen admission options.
   status = output_.Init(envelope_.options, plan_.id, context.created,
-                        envelope_.obfuscation);
+                        envelope_.obfuscation, ResponsesOutput::kStorageLimit,
+                        std::move(input_transformations));
   if (!status) return OutputError(status);
   status = output_.BindTools(tools.active);
   if (!status) return OutputError(status);
@@ -971,6 +994,7 @@ ObjectReply ResponsesExecution::RestoreQueued(const std::string& id,
       saved_events[1].GetString("type") != "response.queued")
     return Error(503, "response_state_invalid",
                  "Queued events are inconsistent");
+  const auto* changes = snapshot.Find("input_transformations");
   for (const auto& event : saved_events) {
     const auto* resource = event.Find("response");
     const auto* reasoning = resource ? resource->Find("reasoning") : nullptr;
@@ -979,6 +1003,10 @@ ObjectReply ResponsesExecution::RestoreQueued(const std::string& id,
         reasoning->GetString("effort") != frozen_effort->str)
       return Error(503, "response_state_invalid",
                    "Queued event identity or reasoning changed");
+    const auto* recorded = resource->Find("input_transformations");
+    if (!SameTransformations(changes, recorded))
+      return Error(503, "response_state_invalid",
+                   "Queued event input transformations changed");
     const auto* limit = resource->Find("max_output_tokens");
     if (!limit || !IsInputInteger(*limit) ||
         limit->number != frozen_limit->number)
@@ -1051,6 +1079,16 @@ ObjectReply ResponsesExecution::RestoreQueued(const std::string& id,
   if (result.ok())
     result = PlanGeneration(config, snapshot.GetInt("created_at"));
   if (!result.ok()) return result;
+  // Legacy queues omitted this field from both events and the snapshot.
+  // Keep their original projection. Never trust a supplied list of item IDs.
+  if (changes) {
+    const auto* actual = output_.Snapshot().Find("input_transformations");
+    if (!SameTransformations(actual, changes)) {
+      prepared_ = false;
+      return Error(503, "response_state_invalid",
+                   "Queued input transformations disagree with history");
+    }
+  }
   for (const auto& event : saved_events) {
     status = Capture("event: " + event.GetString("type") +
                          "\r\ndata: " + OutputJson(event) + "\r\n\r\n",
