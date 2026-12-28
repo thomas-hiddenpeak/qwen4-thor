@@ -10947,22 +10947,39 @@ _TURN_FORMAT = ('-', 'text', 'json_object', 'json_schema')
 
 
 def _pack_turn_checkpoint(fields, identity):
-    # Six scalar flags and a hexadecimal sequence leave room for all nine
-    # full digests and the original authenticator (at most 511 characters).
+    # rc6 combines both limits in 11 characters, one more than the largest
+    # decimal tool limit. Keep all nine digests and the original authenticator.
     _, seq, output, phase, prompt, version, fmt, verbosity, pin, *options = fields
     choice, parallel, limit, kind = options or ('-',) * 4
     image = {None: '-', 'enabled': 'e', 'disabled': 'd'}[identity.get('image')]
     flags = (str(_CURSOR_PHASES.index(phase)) + output + str(_TURN_VERBOSITY.index(verbosity))
              + image + parallel + str(_TURN_FORMAT.index(kind)))
-    return ['q4t_rc5', format(int(seq), 'x'), flags, prompt, version, fmt, pin, choice, limit,
-            *(identity[k].hex() if k in identity else '-' for k in _RESPONSE_IDENTITY), identity['turns'].hex()]
+    tag = 'q4t_rc5'
+    if 'max_output_tokens' in identity:
+        tag = 'q4t_rc6'
+        calls = 0 if limit == '-' else 2**31 if limit == 'n' else int(limit)
+        packed = struct.pack('>II', identity['max_output_tokens'], calls)
+        limit = base64.urlsafe_b64encode(packed).decode().rstrip('=')
+    return [tag, format(int(seq), 'x'), flags, prompt, version, fmt, pin, choice, limit,
+            *(identity[k].hex() if k in identity else '-' for k in _RESPONSE_IDENTITY),
+            identity['turns'].hex() if 'turns' in identity else '-']
 
 
 def _unpack_turn_checkpoint(fields, invalid):
     if (len(fields) != 14 or not re.fullmatch('0|[1-9a-f][0-9a-f]{0,13}', fields[1])
             or not re.fullmatch('[0-5][01][0-3][ed-][01-][0-3]', fields[2])):
         raise invalid
-    _, seq, flags, prompt, version, fmt, pin, choice, limit, *digests = fields
+    tag, seq, flags, prompt, version, fmt, pin, choice, limit, *digests = fields
+    budget = None
+    if tag == 'q4t_rc6':
+        if not re.fullmatch('[A-Za-z0-9_-]{11}', limit):
+            raise invalid
+        packed = base64.urlsafe_b64decode(limit + '=')
+        budget, calls = struct.unpack('>II', packed)
+        if (base64.urlsafe_b64encode(packed).decode() != limit + '='
+                or not 1 <= budget < 2**31 or calls > 2**31):
+            raise invalid
+        limit = '-' if calls == 0 else 'n' if calls == 2**31 else str(calls)
     phase, output, verbosity, image, parallel, kind = flags
     options = [choice, parallel, limit, _TURN_FORMAT[int(kind)]]
     fields[:] = ['q4t_rc3', str(int(seq, 16)), output, _CURSOR_PHASES[int(phase)],
@@ -10974,18 +10991,20 @@ def _unpack_turn_checkpoint(fields, invalid):
         fields.append(image)
     fields.extend(digests[:-1])
     raw = digests[-1]
+    if budget is not None and raw == '-':
+        return None, budget
     if not re.fullmatch('[A-Za-z0-9_-]{43}', raw):
         raise invalid
     receipt = base64.urlsafe_b64decode(raw + '=')
     if base64.urlsafe_b64encode(receipt).decode() != raw + '=':
         raise invalid
-    return receipt
+    return receipt, budget
 
 
 def _compact_checkpoint(fields, identity):
     # Keep every digest intact within the original 512-character token limit.
     if identity:
-        if 'turns' in identity:
+        if 'turns' in identity or 'max_output_tokens' in identity:
             fields = _pack_turn_checkpoint(fields, identity)
         else:
             fields[0] = 'q4t_rc4' if 'image' in identity else 'q4t_rc3'
@@ -10999,7 +11018,9 @@ def _compact_checkpoint(fields, identity):
 
 
 def _expand_checkpoint(fields, invalid):
-    turns = _unpack_turn_checkpoint(fields, invalid) if fields[0] == 'q4t_rc5' else None
+    turns = budget = None
+    if fields[0] in ('q4t_rc5', 'q4t_rc6'):
+        turns, budget = _unpack_turn_checkpoint(fields, invalid)
     image = None
     if fields[0] == 'q4t_rc4':
         if len(fields) not in (14, 18) or fields[-5] not in ('e', 'd'):
@@ -11020,10 +11041,13 @@ def _expand_checkpoint(fields, invalid):
         fields[i] = raw.hex()
     parts = fields[-4:]
     del fields[-4:]
-    if (image is None and turns is None and all(v == '-' for v in parts)) or any(v != '-' and len(v) != 64 for v in parts):
+    if ((image is None and turns is None and budget is None and all(v == '-' for v in parts))
+            or any(v != '-' and len(v) != 64 for v in parts)):
         raise invalid
     fields[0] = 'q4t_rc2' if len(fields) == 13 else 'q4t_rc1'
     identity = {k: bytes.fromhex(v) for k, v in zip(_RESPONSE_IDENTITY, parts) if v != '-'}
+    if budget is not None:
+        identity['max_output_tokens'] = budget
     if turns is not None:
         identity['turns'] = turns
     if image is not None:
@@ -11312,6 +11336,8 @@ class _Terminal:
                 _check_tool_policy(resource, identifier, self.context['tool_policy'])
                 _check_native_defaults(resource, self.context.get('native_defaults', {}), identifier)
                 _check_usage(resource, identifier)
+                _bind_output_limit(self.identity, resource, identifier, not _has_field(resource, 'object'),
+                                   self.context.get('generation', {}).get('max_output_tokens'))
                 if 'prompt_scores' in self.context:
                     _match_prompt(self.context['prompt'], _prompt_signature(
                         _field(resource, 'prompt'), identifier, resolved=True), identifier)
@@ -13711,7 +13737,27 @@ async def resume_stored_response_async(client, request, *, cursor, multi_agent=F
         return terminal.finish()
 
 
+def _bind_output_limit(identity, resource, rid, partial, requested=None):
+    # Use the limit actually accepted under the issuing deployment and quota.
+    # An SDK can synthesize None for a field absent from a progress event.
+    key = 'max_output_tokens'
+    extra = None if isinstance(resource, Mapping) else getattr(resource, 'model_extra', None)
+    if isinstance(extra, Mapping) and key in extra:
+        value = extra[key]
+    elif _progress_has(resource, key):
+        value = _field(resource, key)
+    elif partial or key not in identity:
+        return
+    else:
+        raise ResponseStreamProtocolError('Missing accepted output limit', rid)
+    if (type(value) not in (int, float) or not 1 <= value < 2**31 or int(value) != value
+            or requested is not None and requested != value or identity.get(key, value) != value):
+        raise ResponseStreamProtocolError('Invalid or changed accepted output limit', rid)
+    identity[key] = int(value)
+
+
 def _bind_response_identity(identity, resource, rid, *, partial=False, observed=False):
+    _bind_output_limit(identity, resource, rid, partial)
     ids = _turn_ids(resource, rid)
     current = _field(_field(resource, 'reasoning'), 'context') == 'current_turn'
     if ids is not None or ((not partial or _progress_has(resource, 'created_at'))

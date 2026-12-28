@@ -13627,7 +13627,7 @@ test('checkpoint identity survives partial notifications and pending tool output
   const cursor = new ResponseStreamCursor();
   await assert.rejects(readResponseTerminal(frames.slice(0, 1), { request, cursor }), /before a terminal/);
   const token = cursor.checkpoint(auth);
-  assert.ok(token.startsWith('q4t_rc3.') && !token.includes(reply.model));
+  assert.ok(token.startsWith('q4t_rc6.') && !token.includes(reply.model));
   for (const patch of [{ model: 'another' }, { created_at: 0 }, { previous_response_id: 'resp_b' }]) {
     for (const saved of [cursor, restoreCursor(token, { responseId: reply.id })]) {
       const event = { ...frames[1], response: { ...frames[1].response, ...patch } };
@@ -13644,7 +13644,7 @@ test('checkpoint identity survives partial notifications and pending tool output
   assert.equal(saved.checkpoint(auth), prefix);
   assert.equal(await readResponseTerminal(frames.slice(3), { request, cursor: saved }), reply);
   const done = saved.checkpoint(auth);
-  assert.deepEqual(done.split('.').slice(-5, -1), prefix.split('.').slice(-5, -1));
+  assert.deepEqual(done.split('.').slice(-7, -1), prefix.split('.').slice(-7, -1));
   assert.equal(restoreCursor(done, { responseId: reply.id }).terminal, true);
 });
 
@@ -13672,7 +13672,7 @@ test('saved prompt settings reject terminal drift without advancing the pending 
   const cursor = new ResponseStreamCursor();
   await assert.rejects(readResponseTerminal(frames.slice(0, 3), { request, cursor }), /before a terminal/);
   const token = cursor.checkpoint(auth);
-  assert.ok(token.startsWith('q4t_rc3.') && !token.includes(reply.prompt.id));
+  assert.ok(token.startsWith('q4t_rc6.') && !token.includes(reply.prompt.id));
   for (const patch of [{ tool_choice: 'auto' }, { parallel_tool_calls: true },
     { max_tool_calls: 2 }, { text: { format: { type: 'json_object' } } }]) {
     const resumed = restoreCursor(token, { responseId: reply.id });
@@ -13681,7 +13681,9 @@ test('saved prompt settings reject terminal drift without advancing the pending 
     assert.equal(resumed.checkpoint(auth), token);
   }
   assert.equal(await readResponseTerminal(frames.slice(3), { request, cursor }), reply);
-  assert.deepEqual(cursor.checkpoint(auth).split('.').slice(9, 13), token.split('.').slice(9, 13));
+  const done = cursor.checkpoint(auth).split('.');
+  assert.equal(done[2].slice(2), token.split('.')[2].slice(2));
+  assert.deepEqual(done.slice(7, 9), token.split('.').slice(7, 9));
 });
 
 test('inherited prompt format rejects malformed or missing native echoes', async () => {
@@ -14798,4 +14800,66 @@ test('agent list, interruption and delivery are distinct', () => {
   const args = { target: 'root', message: 'ok' };
   read(...pair('send_message', args, { target: 'root', status: 'delivered' }, target));
   assert.throws(() => read(...pair('send_message', args, done, target)), ResponseStreamProtocolError);
+});
+
+function budgetEvent(sequence_number, patch = {}) {
+  const response = {id:'resp_a', ...patch};
+  if (sequence_number === 2) Object.assign(response,{object:'response',status:'completed',output:[]});
+  return {type:['response.created','response.in_progress','response.completed'][sequence_number],
+    sequence_number,response};
+}
+
+test('effective output limit survives disconnect and restored cursor', async () => {
+  const auth = {scope:'turns',key:Buffer.alloc(32,'q')};
+  for (const options of [{},{max_output_tokens:null},{max_output_tokens:48}]) {
+    const request = {input:'read', ...options}, cursor = new ResponseStreamCursor();
+    const first = budgetEvent(0,{max_output_tokens:48});
+    await assert.rejects(readResponseTerminal([first,budgetEvent(1)],{request,cursor}),/before a terminal/);
+    const token = cursor.checkpoint(auth);
+    assert.ok(token.startsWith('q4t_rc6.'));
+    for (const saved of [cursor,ResponseStreamCursor.fromCheckpoint(token,{responseId:'resp_a',...auth})]) {
+      for (const patch of [{},{max_output_tokens:null},{max_output_tokens:1024}]) {
+        await assert.rejects(readResponseTerminal([budgetEvent(2,patch)],{request,cursor:saved}),
+          ResponseStreamProtocolError);
+        assert.equal(saved.checkpoint(auth),token);
+      }
+      const final = budgetEvent(2,{max_output_tokens:48});
+      assert.equal(await readResponseTerminal([final],{request,cursor:saved}),final.response);
+      assert.equal(saved.terminal,true);
+    }
+  }
+});
+
+test('effective output limit checked before ID or pending lookup', async () => {
+  for (const max_output_tokens of [0,-1,1.5,true,'1',null,2**31]) {
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal([budgetEvent(0,{max_output_tokens})],{cursor}),/accepted output limit/);
+    assert.equal(cursor.response_id,null);
+  }
+  const first = budgetEvent(0,{max_output_tokens:1}), early = budgetEvent(1,{max_output_tokens:2});
+  await assert.rejects(readResponseTerminal([first,early],{retrieveStored(){assert.fail('unexpected GET');}}),
+    /accepted output limit/);
+  await assert.rejects(readResponseTerminal([first],{retrieveStored:() => budgetEvent(2,{max_output_tokens:2}).response}),
+    /accepted output limit/);
+});
+
+test('effective output limit cross-language vectors and late binding', async () => {
+  const auth = {scope:'turns',key:Buffer.alloc(32,'q')};
+  const tokens = JSON.parse(readFileSync(new URL(
+    '../../tests/fixtures/responses_fields/output_limit_checkpoints.json',import.meta.url)));
+  assert.equal(tokens.length,2);
+  assert.equal(tokens[1].length,512);
+  for (const [i,token] of tokens.entries()) {
+    const saved = ResponseStreamCursor.fromCheckpoint(token,{responseId:'resp_a',...auth});
+    assert.equal(saved.checkpoint(auth),token);
+    assert.equal(saved.sequence_number,i ? Number.MAX_SAFE_INTEGER : 1);
+  }
+  const [old] = JSON.parse(readFileSync(new URL(
+    '../../tests/fixtures/responses_fields/turn_checkpoints.json',import.meta.url)));
+  const cursor = ResponseStreamCursor.fromCheckpoint(old,{responseId:'resp_a',...auth});
+  assert.equal(cursor.checkpoint(auth),old);
+  const receipt = {id:'rs_private', type:'reasoning', action:'removed', reason:'turn_boundary'};
+  const step = budgetEvent(2,{max_output_tokens:1,input_transformations:[receipt]});
+  assert.equal(await readResponseTerminal([step],{cursor}),step.response);
+  assert.ok(cursor.checkpoint(auth).startsWith('q4t_rc6.'));
 });
