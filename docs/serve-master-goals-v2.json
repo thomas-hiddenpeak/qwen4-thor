@@ -41813,6 +41813,8 @@
         "turn_receipts_client": {
           "level": 1,
           "issue": 1696,
+          "tools_commit": "27e827af00ffa46cbe310529a25fcf5fe099cdd9",
+          "lookup_sha256": "ac6d03a5ca9956ee10b29036870b92090e057112926b50cdd8664c6c31559e06",
           "evidence": "evidence/serve-turn-client-20261228/README.md",
           "receipt": "evidence/serve-turn-client-20261228/change-validation.json",
           "sdk_versions": 6,

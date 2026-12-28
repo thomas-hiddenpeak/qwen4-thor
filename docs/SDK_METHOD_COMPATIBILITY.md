@@ -2,8 +2,8 @@
 
 ## 核对跨轮省略的推理条目
 
-普通及 beta Responses 使用 `reasoning.context="current_turn"` 时，服务会从模型输入中省略
-最后一条用户消息之前的推理内容。支持此回执的版本按输入顺序列出实际省略的可见推理 ID。
+普通及 beta Responses 使用 `reasoning.context="current_turn"` 时，服务会省略
+模型输入中最后一个用户轮次之前的推理内容。支持此回执的版本按输入顺序列出实际省略的可见推理 ID。
 
 ```json
 {
@@ -21,6 +21,13 @@ Python 3.55.1 可用 `getattr(response, "input_transformations", None)` 读取�
 本次核对的较早 Python 版本以字典读取，Node 可用 `response.input_transformations?.map(item => item.id)`。
 普通和多代理响应均核对了 JSON、SSE 和原键恢复，具体组合见[四条实测](evidence/serve-input-transformations-20261228/README.md)。
 使用回执前请确认服务已升级。旧版处理中的请求保留签发版本、原键、参数和游标。
+
+[本版读取器](evidence/serve-turn-client-20261228/README.md)在交付工具或推进游标前核对条目、顺序和前后快照。
+MCP 审批决定会开启用户轮次，审批提案不会。保留完整模板、已知历史和引用原件，以核对本地可见的来源。
+历史快照明确为空时不会接受凭空出现的历史 ID。只有前序 ID 时，应用无法独立还原未知前缀。
+收到回执或完整的 `current_turn` 快照后，`q4t_rc5` 断点保留有序摘要，能区分已观察到的字段缺失。
+恢复沿用原始请求、键、签发环境和最后可信游标。新读取器可读旧断点，但旧断点没有此摘要。
+旧读取器无法打开 `q4t_rc5`。回退时保留原签发包，不把断点降为单一序号。
 
 ## Responses 后台窗口与原键查回
 
@@ -113,7 +120,7 @@ Python 在 `extra_body` 内传 `q4t_audio`，Node 直接放入请求体。只需
 即使只保留了部分选项，只要已知本轮有两张直接图片，完成回包就必须包含具体开关。
 缺少完整设置时，无法排除原请求曾明确关闭。精简进度可暂时缺字段。发现冲突时停止读取，不能以补查替换已经看到的错误。
 
-一旦进度中确认了具体策略，签发的 `q4t_rc4` 断点保留该值，恢复时继续核对。
+一旦进度中确认了具体策略，签发的 `q4t_rc4` 或 `q4t_rc5` 断点保留该值，恢复时继续核对。
 旧任务保留签发包和首个可信快照。[六版 SDK 对照与跨语言恢复](evidence/serve-image-policy-20261228/README.md#验证范围)
 
 ## 核对 Responses 工具结果中的媒体
@@ -182,16 +189,16 @@ Python 在 `extra_body` 内传 `q4t_audio`，Node 直接放入请求体。只需
 
 ## 选择和核验客户端
 
-[独立工具仓 `4d9eabf22`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/README.zh-CN.md#chat-和-responses-客户端)使用
+[独立工具仓 `27e827af0`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/27e827af00ffa46cbe310529a25fcf5fe099cdd9/README.zh-CN.md#chat-和-responses-客户端)使用
 `python3 -IB tools/client_handoff.py`。其中[两轮发行记录查询包](#两轮发行记录查询包)仅在工具仓提供，
 用于新建 Chat 和普通或 beta Responses 查询。另三包与引擎仓的 `python3 -IB tools/ci/client_handoff.py`
 逐件相同。两处都支持 `--build`、`--check` 和 `--check-files`，选项见[应用目录](#核对应用目录)。
-[完整摘要](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/clients.json)按包区分。工具续答包不含 Chat 辅助模块。
+[完整摘要](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/27e827af00ffa46cbe310529a25fcf5fe099cdd9/clients.json)按包区分。工具续答包不含 Chat 辅助模块。
 变更版本先核对原操作的完整归档摘要，不能拼装或用较旧的包恢复另一版任务。
 需要 Batch 结果、Evals、缓存分组、视觉查询、通用项目查询、工具日志、Files 或旧函数转换时取[工具仓源码客户端](#工具仓源码客户端)。
 
-[单轮包](evidence/serve-background-client-20261228/README.md)、[续答包](evidence/serve-background-client-followup-20261228/README.md)和[项目标题包](evidence/serve-background-client-title-20261228/README.md)
-都包含后台窗口和关联标识检查、语音选项和事件核对、续流参数、图像策略、工具结果媒体、缓存字段、用户标识与风格核对。请从同一交付中取得完整文件。这三套包的 Python 读取器也已包含
+[单轮包](evidence/serve-turn-client-20261228/README.md)、[续答包](evidence/serve-turn-client-followup-20261228/README.md)和[项目标题包](evidence/serve-turn-client-title-20261228/README.md)
+都包含跨轮省略回执、后台窗口和关联标识检查、语音选项和事件核对、续流参数、图像策略、工具结果媒体、缓存字段、用户标识与风格核对。请从同一交付中取得完整文件。这三套包的 Python 读取器也已包含
 [国际化域名和邮箱修正](evidence/native-idna-20261224/README.md)。含 Unicode 15.1 扩展 I 汉字的合法标签，
 旧 Python 读取器可能误拒。
 
@@ -219,6 +226,7 @@ Python 在 `extra_body` 内传 `q4t_audio`，Node 直接放入请求体。只需
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [单轮 `21b2f0e1a886`](evidence/serve-background-client-20261228/README.md)、[续答 `43c2b04aea1c`](evidence/serve-background-client-followup-20261228/README.md)、[项目标题 `d981b5277705`](evidence/serve-background-client-title-20261228/README.md) | 旧包不校验[跨轮省略](#核对跨轮省略的推理条目)，无法打开 `q4t_rc5`。前台 JSON 创建用原包按 JSON 查回。 |
 | [单轮 `3acdd12a04b0`](evidence/serve-client-dependencies-20261228/README.md)、[续答 `fa7e6c2630bc`](evidence/serve-client-dependencies-followup-20261228/README.md)、[项目标题 `481516f75ee2`](evidence/serve-client-dependencies-title-20261228/README.md) | 交付工具或查回之前，自行核对[原始后台选项](#responses-后台窗口与原键查回)。不明时保留断点。 |
 | [单轮 `daf194530895`](evidence/serve-speech-contract-20261228/README.md)、[续答 `f13ed60bc591`](evidence/serve-speech-contract-followup-20261228/README.md)、[项目标题 `b69f6356d762`](evidence/serve-speech-contract-title-20261228/README.md) | SDK 包装器若只在请求副本暴露默认头，请保持共享请求头、项目和传输不变。[恢复前检查](evidence/serve-client-dependencies-20261228/README.md#恢复前检查) |
 | [单轮 `bad72e2916b2`](evidence/serve-stream-options-20261228/README.md)、[续答 `894b30676add`](evidence/serve-stream-options-followup-20261228/README.md)、[项目标题 `fbbdcba54bae`](evidence/serve-stream-options-title-20261228/README.md) | 应用另查语音选项、事件归属、音频和转录边界。详见[恢复前检查](evidence/serve-speech-contract-20261228/README.md#恢复前检查)。 |
@@ -1754,7 +1762,7 @@ const box = await singleWriteClient(client).containers.create({name: 'records'})
 
 **先停自动重试和跳转。** 保留原客户端身份、父对象、目标、选择器、请求和已知 ID。用原客户端读取，同一资源的当前状态不能证明哪次写入生效。看不到结果时保留未决操作，避免自动补写。
 
-应用方可直接使用[工具仓 `4d9eabf22`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/README.zh-CN.md#写入失联后先核对)。
+应用方可直接使用[工具仓 `27e827af0`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/27e827af00ffa46cbe310529a25fcf5fe099cdd9/README.zh-CN.md#写入失联后先核对)。
 从工具仓根目录运行以下示例，仅需 Python 3.11 或更高版本。SDK 版本从 `--summary` 选择。
 
 ```bash
@@ -2491,7 +2499,7 @@ Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次
 `parallel_tool_calls` 和 `max_tool_calls` 省略或传 `null` 时分别回显 `true` 和 `null`。
 若使用注册提示，省略的设置可能由模板提供。应用显式传入的空值仍按上述规则处理。
 复用同一个游标对象可检查模板设置在断流前后是否一致。[检查点更新](evidence/serve-prompt-checkpoint-20261221/README.md)也会跨进程保留已观察的工具选择摘要、并行开关、次数上限及继承的格式类型。
-已确认[图像策略](#核对-responses-图像上下文)时写入 `q4t_rc4`，继续保留归属和提示约束。以下为未见策略时的行为。未见归属字段时，有上述回显写入 `q4t_rc2`，无回显则写入 `q4t_rc1`。见到[响应归属](#恢复前核对响应归属)后写入 `q4t_rc3`，一并保留工具约束。次数上限省略时可稍后补充，已见 `null` 后不能变成数字。原生快照须保留已确认的格式类型。显式空格式和未知类型会中止读取。
+已核对[跨轮省略](#核对跨轮省略的推理条目)时使用 `q4t_rc5`，仍保留图像、归属和提示约束。其余情况下，已确认[图像策略](#核对-responses-图像上下文)时写入 `q4t_rc4`，继续保留归属和提示约束。以下为未见策略时的行为。未见归属字段时，有上述回显写入 `q4t_rc2`，无回显则写入 `q4t_rc1`。见到[响应归属](#恢复前核对响应归属)后写入 `q4t_rc3`，一并保留工具约束。次数上限省略时可稍后补充，已见 `null` 后不能变成数字。原生快照须保留已确认的格式类型。显式空格式和未知类型会中止读取。
 数字位置和 `q4t_rc1` 不含这些回显，须自行比较。保留可信首个快照，另核对响应归属和实际权限。
 [独立包 `af617a8eec20`](evidence/serve-prompt-tool-dispatch-20261221/README.md)还会按模板回显的选择、并行和次数限制核对实际输出。
 模板禁用工具时不交付新的直接调用，已有程序的子调用按历史核对。普通新请求没有声明工具时，完整存储快照的 `tools` 应是空数组。不要提交 `tools: null`。
@@ -2577,7 +2585,9 @@ import { recoverStoredResponse } from './tools/serve_responses/stream_client.mjs
 const reply = await recoverStoredResponse(client, body, { key, capabilities, beta: true });
 ```
 
-原请求含 `stream=true` 且已有游标时，改用下面的调用。优先沿用已核验的 `cursor`。只有可信 ID 时，用 `ResponseStreamCursor(rid)` 或 `new ResponseStreamCursor(rid)` 从首事件开始。仅有序号不能重建此前的工具执行历史。保留已核验的原请求、工具历史与执行台账，按需传入原投影。已有终态时不再续读。
+查回已存事件时，前台请求即使以 JSON 创建也能从头读取 SSE。后台任务须在创建时指定 `stream=true` 才可按 SSE 查回，否则使用 JSON。
+保持原创建体不变，GET 的流式选择由读取器独立发送。前台 JSON 创建后续读只能用已核验的游标或其签发断点。
+优先沿用已核验的 `cursor`。只有可信 ID 时，用 `ResponseStreamCursor(rid)` 或 `new ResponseStreamCursor(rid)` 从首事件开始。仅有序号不能重建此前的工具执行历史。保留已核验的原请求、工具历史与执行台账，按需传入原投影。已有终态时不再续读。
 
 用本版从头读取后，普通和 beta 续读助手会在 GET 前核对原游标或签名检查点。
 保留原始 `input`、本地引用资料和工具结果原文，包括字符串内部的空格。
@@ -2616,7 +2626,7 @@ const reply = await resumeStoredResponse(client, body, { cursor, beta: true });
 ### 恢复前核对响应归属
 
 [独立包 `3c96a0e1853d`](evidence/serve-response-checkpoint-identity-20261221/README.md)会对照原流的创建时间、模型、父响应和会话。
-未传游标时也核对同一次读取中的进度与终态，冲突不会触发额外查回。保存已核验的游标时，观察到任一归属字段就把已确认值的摘要写入 `q4t_rc3`，已确认图像策略时一并写入 `q4t_rc4`。进度快照未给出某项时可以稍后补充，已明确为空的父响应或会话不能换为其他 ID。
+未传游标时也核对同一次读取中的进度与终态，冲突不会触发额外查回。保存已核验的游标时，观察到任一归属字段就把已确认值的摘要写入 `q4t_rc3`，已确认图像策略时一并写入 `q4t_rc4`。已确认跨轮省略状态时，`q4t_rc5` 同时保留这些约束。进度快照未给出某项时可以稍后补充，已明确为空的父响应或会话不能换为其他 ID。
 Python 和 Node 用原请求及相同的签发环境恢复。若续读、查回或完整回放与已知身份冲突，停止派发，保留最后确认位置和执行记录，核对业务来源。
 
 保留各任务的原签发包。回退至 `f1ea1a6752fd` 后仍用新端处理已签发的 `q4t_rc3`。用数字位置、`q4t_rc1` 或 `q4t_rc2` 恢复时，应用自行比对可信快照的归属。
@@ -3284,14 +3294,14 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 
 ### 工具仓源码客户端
 
-[Batch 结果与 Evals](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/README.zh-CN.md#batch-结果与-evals)需检出工具仓源码。
+[Batch 结果与 Evals](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/27e827af00ffa46cbe310529a25fcf5fe099cdd9/README.zh-CN.md#batch-结果与-evals)需检出工具仓源码。
 从可信版本的根目录运行 `sha256sum -c batch-evals.sha256`，核对许可和 17 份文件。
-引擎仓提供[相同清单](evidence/serve-background-client-20261228/batch-evals.sha256)和[此前同一套 Batch 与 Evals 逻辑的 SDK 检查](evidence/serve-client-dependencies-20261228/clients.json)。
+引擎仓提供[相同清单](evidence/serve-turn-client-20261228/batch-evals.sha256)和[此前同一套 Batch 与 Evals 逻辑的 SDK 检查](evidence/serve-client-dependencies-20261228/clients.json)。
 Batch 只交付通过输入、结果行与下载核对的完整索引。Evals 写入失联后按原目标、请求和键查回，
 遇到结果未知则保留现场。应用不能用一次创建探测上次写入结果。
 使用 Python 包装器时，读取器会固定首次可见的默认头。仍须保持客户端、项目和传输不变。
 
-新建缓存分组或视觉查询请取[工具仓 `4d9eabf22`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/README.zh-CN.md#缓存分组与视觉查询)完整源码。
+新建缓存分组或视觉查询请取[工具仓 `27e827af0`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/27e827af00ffa46cbe310529a25fcf5fe099cdd9/README.zh-CN.md#缓存分组与视觉查询)完整源码。
 这两个入口均在应用端运行。旧任务保留原检出与私有数据，不能跨版本重发。
 [主线核对](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/15#issuecomment-8133773197)覆盖真实分词器、模拟请求和 CPU 媒体读取。
 
@@ -3300,7 +3310,7 @@ Batch 只交付通过输入、结果行与下载核对的完整索引。Evals �
 | [主会话和三个子会话](AGENT_CACHE_INTEGRATION.md#可直接执行的完整python示例) | `agent_cache_demo.py prepare` 只读本地分词器。显式指定服务的 `run` 实发五条请求。保留一次性标记，终态后有额外数据时不能认领结果 |
 | [视觉查询](VISION_SERVICE_V1.md) | `vision_query.py` 直接检查私有密钥文件。图像只需标准库，视频另需带 FFmpeg 的 OpenCV，默认在 CPU 子进程中采样。Jetson 硬解码仍为单独实验入口 |
 
-下列项目操作使用[固定工具仓提交 `4d9eabf22`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/README.zh-CN.md#项目查询日志对账与文件分页)的完整源码。下表中的工具独立于四个归档。
+下列项目操作使用[固定工具仓提交 `27e827af0`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/27e827af00ffa46cbe310529a25fcf5fe099cdd9/README.zh-CN.md#项目查询日志对账与文件分页)的完整源码。下表中的工具独立于四个归档。
 在 Linux 上使用 Python 3.11 或更新版本。Node 的时间戳和精确数字核对需要 Node.js 22 或更新版本。
 
 | 应用需要 | 入口及限制 |
@@ -3318,7 +3328,7 @@ Batch 只交付通过输入、结果行与下载核对的完整索引。Evals �
 
 ### 两轮发行记录查询包
 
-从[工具仓的固定版本](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/README.zh-CN.md#恢复两轮发行记录查询)为新任务取包。
+从[工具仓的固定版本](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/27e827af00ffa46cbe310529a25fcf5fe099cdd9/README.zh-CN.md#恢复两轮发行记录查询)为新任务取包。
 在该仓根目录设置 `archive` 为待验文件，`app` 为新建的空私有目录。若自行构建，使用第一条命令输出的 `archive` 路径。
 
 ```sh
@@ -3329,8 +3339,10 @@ python3 -IB tools/client_handoff.py --release-lookup --check "$archive" &&
 ```
 
 两次检查应给出 `files=14`，归档 SHA-256 为
-`66bd3e7060a5b1bfa4fc9d79f295d22836793afe7bdf58666c80ed59004b811a`。
-[前版查询包 `194f4c82c8b8`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b37c6143d770b8d35dcbf13a80922596dcfb15c2/clients.json)保留给原任务。另查[原请求窗口](#responses-后台窗口与原键查回)。
+`ac6d03a5ca9956ee10b29036870b92090e057112926b50cdd8664c6c31559e06`。
+[前版查询包 `66bd3e7060a5`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/clients.json)沿用原任务和断点，不能打开 `q4t_rc5`。先核对[跨轮省略](#核对跨轮省略的推理条目)。
+
+[旧查询包 `194f4c82c8b8`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b37c6143d770b8d35dcbf13a80922596dcfb15c2/clients.json)保留给原任务。另查[原请求窗口](#responses-后台窗口与原键查回)。
 
 [旧查询包 `053b68f09fa4`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/a3deb78f2f8267d0f9c20cf7c2f3610ecd827062/clients.json)用于原操作。
 若通过 Python 包装器提供默认请求头，恢复前请按[本版规则](evidence/serve-client-dependencies-20261228/README.md#恢复前检查)核对。
@@ -3370,10 +3382,10 @@ Node 入口也通过本机 Python 子进程核对收据。应用按需提供 SDK
 
 | 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
 |---|---|---|---|
-| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-background-client-20261228/README.md) | [八文件摘要](evidence/serve-background-client-20261228/readback.json) |
-| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-background-client-followup-20261228/README.md) | [十文件摘要和源码](evidence/serve-background-client-followup-20261228/readback.json) |
-| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-background-client-title-20261228/README.md) | [十六文件摘要和源码](evidence/serve-background-client-title-20261228/readback.json) |
-| `q4t-release-lookup.tar.gz` | 两轮发行记录查询，工具仓 `--release-lookup` | [十四文件包](#两轮发行记录查询包) | [工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/clients.json) |
+| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-turn-client-20261228/README.md) | [八文件摘要](evidence/serve-turn-client-20261228/readback.json) |
+| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-turn-client-followup-20261228/README.md) | [十文件摘要和源码](evidence/serve-turn-client-followup-20261228/readback.json) |
+| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-turn-client-title-20261228/README.md) | [十六文件摘要和源码](evidence/serve-turn-client-title-20261228/readback.json) |
+| `q4t-release-lookup.tar.gz` | 两轮发行记录查询，工具仓 `--release-lookup` | [十四文件包](#两轮发行记录查询包) | [工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/27e827af00ffa46cbe310529a25fcf5fe099cdd9/clients.json) |
 
 查询包使用上节的工具仓命令。以下命令用于前三套包。
 收到归档时先用对应的 `--check` 验包。解压到新目录或改用完整源码后，在执行示例或续读前再核对实际文件。
