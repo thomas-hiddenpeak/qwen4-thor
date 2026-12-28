@@ -5110,6 +5110,98 @@ class PromptBindingTests(unittest.TestCase):
         part['image_url'] = url
         self.assertIs(read_response_terminal(frames[3:], cursor=cursor, **opts), reply)
 
+    def test_retained_tool_media_before_delivery_and_recovery(self):
+        from unittest.mock import Mock
+
+        reply = dict(object='response', id='resp_a', status='completed', output=[], background=True)
+        image = dict(type='input_image', detail='auto', file_id='file_a')
+        file = dict(type='input_file', file_data='YQ==')
+        shot = dict(type='computer_screenshot')
+        for where in ('reference', 'previous_response_id', 'conversation', 'sealed'):
+            body = dict(input='query', tools=[], background=True)
+            result = dict(id='out_a', call_id='old', status='completed')
+            response = dict(reply)
+            if where == 'reference':
+                body['input'] = [dict(type='item_reference', id=result['id'])]
+                history = dict(referenced_items=[result])
+            elif where == 'sealed':
+                seal = 'q4tc1:cmp_a:q4t1:fixture'
+                body['input'] = [dict(type='compaction', id='cmp_a', encrypted_content=seal)]
+                history = dict(sealed_prefix=dict(encrypted_content=seal, items=[result]))
+            else:
+                body[where] = 'prior'
+                response[where] = dict(id='prior') if where == 'conversation' else 'prior'
+                history = dict(inherited={where:'prior', 'items':[result]})
+            opts = dict(tool_history=history)
+            for kind in ('function_call_output', 'custom_tool_call_output', 'computer_call_output'):
+                result['type'] = kind
+                if where == 'conversation' and kind == 'custom_tool_call_output':
+                    result.pop('status')
+                else:
+                    result['status'] = 'completed'
+                if kind == 'computer_call_output':
+                    valid = [shot, dict(shot, file_id='file_a'), dict(shot, image_url='AQ==')]
+                    broken = [dict(shot, file_id='file_a', image_url='AQ=='), dict(shot, image_url=None),
+                              dict(shot, image_url='AB=='), dict(shot, file_id='a/b')]
+                else:
+                    valid = [[image, file], [], '{"type":"input_image","image_url":null}']
+                    broken = [[dict(image, image_url='AQ==')], [dict(image, file_id=None, image_url=None)],
+                              [image, dict(file, file_id='file_a')], [dict(image, detail=None)], [None], None]
+                    optional = [dict(type='input_image', file_id='file_a'), dict(file, filename=None)]
+                    (valid if kind == 'function_call_output' else broken).append(optional)
+                for value in valid:
+                    result['output'] = value
+                    self.assertIs(read_response_resource(response, request=body, **opts), response)
+                for value in broken:
+                    result['output'] = value
+                    original = deepcopy((body, opts))
+                    with self.subTest(where=where, kind=kind, value=value):
+                        with self.assertRaises(ResponseStreamProtocolError):
+                            response_client_calls(response, request=body, **opts)
+                        for beta in (False, True):
+                            client = Mock()
+                            for fn in (retrieve_stored_response, cancel_background_response):
+                                with self.assertRaises(ResponseStreamProtocolError):
+                                    fn(client, body, response_id=reply['id'], beta=beta, **opts)
+                            cursor = ResponseStreamCursor(reply['id'], 2)
+                            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool result'):
+                                resume_stored_response(client, dict(body, stream=True), cursor=cursor,
+                                                       beta=beta, **opts)
+                            self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
+                            self.assertEqual(client.mock_calls, [])
+                        self.assertEqual((body, opts), original)
+        for value in (shot, dict(shot, image_url='AB=='), dict(shot, file_id='a', image_url='AQ==')):
+            client = Mock()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'screenshot'):
+                retrieve_stored_response(client, dict(input=[dict(result, output=value)]), response_id=reply['id'])
+            self.assertEqual(client.mock_calls, [])
+
+    def test_terminal_tool_media_before_dispatch(self):
+        tool = dict(type='function_call', id='fc_a', call_id='new', name='read', arguments='{}', status='completed')
+        body = dict(input='q', tools=[dict(type='function', name='read')], previous_response_id='prev')
+        for kind in ('function_call_output', 'custom_tool_call_output'):
+            for status in ('completed', 'failed', 'incomplete', 'cancelled'):
+                row = dict(type=kind, id='out_a', call_id='old', status='completed')
+                reply = dict(object='response', id='resp_a', status=status, previous_response_id='prev',
+                             output=[row, tool] if status == 'completed' else [row])
+                image = dict(type='input_image', detail='auto', file_id='file_a')
+                row['output'] = [image]
+                if status == 'completed':
+                    self.assertEqual(response_client_calls(reply, request=body), [tool])
+                else:
+                    self.assertIs(read_response_resource(reply, request=body), reply)
+                for bad in (dict(image, image_url='AQ=='), dict(image, file_id=None, image_url=None),
+                            dict(type='input_file', file_id='file_a', file_data='YQ==')):
+                    row['output'] = [bad]
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool result'):
+                        read_response_resource(reply, request=body)
+                    if status == 'completed':
+                        cursor = ResponseStreamCursor('resp_a', 2)
+                        event = dict(type='response.completed', response=reply, sequence_number=3)
+                        with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool result'):
+                            read_response_terminal([event], request=dict(body, stream=True), cursor=cursor)
+                        self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
+
     def test_submitted_tool_media_before_delivery_or_sdk(self):
         from unittest.mock import Mock
 
@@ -10828,7 +10920,8 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
             opts = dict(request=dict(self.request,previous_response_id='prior',input=inputs),
                         tool_history=dict(inherited=prior))
             self.assertIs(read_response_resource(reply,**opts),reply)
-        for change in (dict(status='incomplete'),dict(name='other'),dict(namespace='other'),dict(output=None)):
+        for change in (dict(status='incomplete'),dict(name='other'),dict(namespace='other'),
+                       dict(output=None),dict(output=[None])):
             with self.assertRaisesRegex(ResponseStreamProtocolError,'child result'):
                 read([self.result],[dict(result,**change)])
         with self.assertRaisesRegex(ResponseStreamProtocolError,'child result'):

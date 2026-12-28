@@ -45,6 +45,9 @@
 
 ## 接续与本轮选择
 
+* [#1676](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1676) Python 和 Node 读取器核对本地历史与返回结果中的媒体。
+  保留合法的历史截图隐藏。已通过针对性单测，SDK 回放与独立交付待核对。设备登记保持不变。
+
 * [#1674](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1674) Python 和 Node 源码已在 Responses 交付和恢复前检查提交的函数及自定义工具结果。
   [六版 SDK 回放](evidence/serve-result-media-20261228/README.md)通过。[工具仓 `d6e418130`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d6e4181305e93e80b32112ef10394db74461c69f/clients.json)核对四套客户端。
   普通和 beta 续读反例均核对具体的媒体错误与原断点。相关 Python 651 项、Node 619 项通过。

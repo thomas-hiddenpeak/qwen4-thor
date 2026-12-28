@@ -1265,6 +1265,14 @@ def _message_ids(rows, rid, history=None):
         seen[key] = message
 
 
+def _valid_result_media(value, *, function_input=False):
+    # The caller has checked the part union. Unlike message images, tool
+    # result images keep their source even on the default public page.
+    return isinstance(value, str) or all(
+        _reference_media(part, False, function_input)
+        for part in value if part['type'] in ('input_image', 'input_file'))
+
+
 def _check_result_content(value, kind, rid, *, append=False, program=False):
     # A Responses request can name a conversation and still uses the input
     # union. Only the conversation items route uses the append contract.
@@ -1272,10 +1280,31 @@ def _check_result_content(value, kind, rid, *, append=False, program=False):
     shape = (_FUNCTION_RESULT_SHAPE if function_input else
              _CONVERSATION_NODES[_CONVERSATION_SHAPES[kind]]['properties']['output'])
     if (not _conversation_shape(value, shape) or not _stored_tool_json(value)
-            or isinstance(value, list) and any(not _reference_media(part, False, function_input)
-                for part in value if part['type'] in ('input_image', 'input_file'))):
+            or not _valid_result_media(value, function_input=function_input)):
         reason = 'Invalid program child result' if program else 'Invalid tool result content'
         raise ResponseStreamProtocolError(reason, rid)
+
+
+def _check_input_result(item, kind, rid, *, retained):
+    if kind == 'computer_call_output':
+        # A previously read screenshot can be projected to its type alone.
+        shot = _field(item, 'output')
+        if shot is not None:
+            shot = _supplied_fields(shot, rid, 'historical tool result screenshot')
+        if not _screenshot_source(shot, allow_hidden=retained):
+            raise ResponseStreamProtocolError('Invalid historical tool result screenshot', rid)
+    elif kind in ('function_call_output', 'custom_tool_call_output'):
+        # Preserve omitted SDK fields and leave opaque tool text untouched.
+        value = _field(item, 'output')
+        program = _field(_field(item, 'caller'), 'type') == 'program'
+        if isinstance(value, (list, tuple)):
+            try:
+                value = [_supplied_fields(part, rid, 'tool result part') for part in value]
+            except ResponseStreamProtocolError:
+                if program:
+                    raise ResponseStreamProtocolError('Invalid program child result', rid) from None
+                raise
+        _check_result_content(value, kind, rid, program=program)
 
 
 def _submitted_parts(request, rid, history):
@@ -1298,14 +1327,7 @@ def _submitted_parts(request, rid, history):
         if not message:
             if kind is None and not _has_field(item, 'id'):
                 raise invalid
-            if kind in ('function_call_output', 'custom_tool_call_output'):
-                # Do not parse arbitrary tool text or allow a redacted URL
-                # to replace an actual input source.
-                value = _field(item, 'output')
-                if isinstance(value, (list, tuple)):
-                    value = [_supplied_fields(part, rid, 'tool result part') for part in value]
-                program = _field(_field(item, 'caller'), 'type') == 'program'
-                _check_result_content(value, kind, rid, program=program)
+            _check_input_result(item, kind, rid, retained=False)
             continue
         row = _supplied_fields(item, rid, 'input message')
         content = row.get('content')
@@ -1694,6 +1716,8 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
                         or not _conversation_shape(view, _OUTPUT_SHAPES[kind])
                         or (kind == 'mcp_approval_response' and view['request_id'] != view['approval_request_id'])):
                     raise ResponseStreamProtocolError('Invalid supplemental response output', response_id)
+                if kind in ('function_call_output', 'custom_tool_call_output') and not _valid_result_media(view['output']):
+                    raise ResponseStreamProtocolError('Invalid returned tool result media', response_id)
                 if kind == 'compaction':
                     if compacted or not view.get('encrypted_content') or 'status' in view:
                         raise ResponseStreamProtocolError('Invalid completed compaction', response_id)
@@ -5613,9 +5637,10 @@ def _history_message(row):
     return kind in (None, 'message') or kind != 'additional_tools' and _has_field(row, 'role')
 
 
-def _retained_message(row, rid, *, projected):
+def _retained_parts(row, rid, *, projected):
     """Validate the saved row, before canonicalization can replace missing fields."""
     if not _history_message(row):
+        _check_input_result(row, _field(row, 'type'), rid, retained=True)
         return
     invalid = ResponseStreamProtocolError('Invalid message in local tool history', rid)
     if (not isinstance(row, dict) or row.get('type') != 'message'
@@ -5752,9 +5777,9 @@ def _tool_inputs(request, history, rid):
     # A referenced item is an independent original. Only the earlier
     # window can be an already projected input page with a hidden URL.
     for item in references:
-        _retained_message(item, rid, projected=False)
+        _retained_parts(item, rid, projected=False)
     for item in inherited:
-        _retained_message(item, rid, projected=True)
+        _retained_parts(item, rid, projected=True)
     resolved = [*inherited, *resolved]
     seen = set()
     for item in resolved:
@@ -12676,8 +12701,7 @@ def _response_reference(item):
     output = item.get('output')
     return (_write_reference(dict(item, output=''), ())
             and _conversation_shape(output, _FUNCTION_RESULT_SHAPE)
-            and (isinstance(output, str) or all(_reference_media(part, False, function_input=True)
-                 for part in output if part['type'] in ('input_image', 'input_file'))))
+            and _valid_result_media(output, function_input=True))
 
 
 def _write_reference(item, includes):

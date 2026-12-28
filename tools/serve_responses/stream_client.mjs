@@ -771,15 +771,30 @@ function messageIds(rows, id, history) {
   }
 }
 
+// The caller checked the part union. Only message images can hide a
+// source URL on a public page. A function or custom tool retains it.
+function validResultMedia(output, functionInput = false) {
+  return typeof output === 'string' || output.every(part =>
+    !['input_image','input_file'].includes(part.type) || referenceMedia(part, false, functionInput));
+}
+
 function checkResultContent(output, type, id, {append = false, program = false} = {}) {
   // A Responses follow-up with a conversation still uses the input union.
   const functionInput = type === 'function_call_output' && !append;
   const shape = functionInput ? functionResultShape : conversationNodes[conversationShapes[type]].properties.output;
-  if (!conversationShape(output, shape) || !storedToolJson(output) ||
-      (Array.isArray(output) && output.some(part =>
-        ['input_image','input_file'].includes(part.type) && !referenceMedia(part, false, functionInput)))) {
+  if (!conversationShape(output, shape) || !storedToolJson(output) || !validResultMedia(output, functionInput)) {
     const reason = program ? 'Invalid program child result' : 'Invalid tool result content';
     throw new ResponseStreamProtocolError(reason, id);
+  }
+}
+
+function checkInputResult(item, id, retained) {
+  if (item.type === 'computer_call_output') {
+    // A previously read screenshot can be projected to its type alone.
+    if (!screenshotSource(item.output, retained))
+      throw new ResponseStreamProtocolError('Invalid historical tool result screenshot', id);
+  } else if (['function_call_output','custom_tool_call_output'].includes(item.type)) {
+    checkResultContent(item.output, item.type, id, {program: item.caller?.type === 'program'});
   }
 }
 
@@ -800,8 +815,7 @@ function submittedParts(request, id, history) {
       (row.type == null && Object.hasOwn(row,'content'));
     if (!message) {
       if (row.type == null && !Object.hasOwn(row,'id')) invalid();
-      if (['function_call_output','custom_tool_call_output'].includes(row.type))
-        checkResultContent(row.output, row.type, id, {program: row.caller?.type === 'program'});
+      checkInputResult(row, id, false);
       continue;
     }
     checkInputMessage(row,id);
@@ -2651,6 +2665,8 @@ function checkOtherOutput(item, id) {
       (item.type === 'mcp_approval_response' && item.request_id !== item.approval_request_id)) {
     throw new ResponseStreamProtocolError('Invalid supplemental response output', id);
   }
+  if (['function_call_output','custom_tool_call_output'].includes(item.type) && !validResultMedia(item.output))
+    throw new ResponseStreamProtocolError('Invalid returned tool result media', id);
 }
 
 const hostedEvents = new Map();
@@ -4618,8 +4634,8 @@ export function originalResult(source, original, id) {
 const historyMessage = row => row?.type == null || row.type === 'message' ||
   (row.type !== 'additional_tools' && Object.hasOwn(row,'role'));
 
-function retainedMessage(row, id, projected) {
-  if (!historyMessage(row)) return;
+function retainedParts(row, id, projected) {
+  if (!historyMessage(row)) return checkInputResult(row, id, true);
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid message in local tool history',id); };
   if (!object(row) || row.type !== 'message' || !applicationId(row.id) ||
       !Object.hasOwn(row,'status') || !Array.isArray(row.content)) invalid();
@@ -4725,8 +4741,8 @@ function toolInputs(request, history, id) {
   }
   require(inherited.length + resolved.length <= 4096);
   // Only an earlier window can already be a projected input page.
-  for (const item of references) retainedMessage(item,id,false);
-  for (const item of inherited) retainedMessage(item,id,true);
+  for (const item of references) retainedParts(item,id,false);
+  for (const item of inherited) retainedParts(item,id,true);
   resolved = [...inherited, ...resolved];
   const seen = new Set();
   for (const item of resolved) {
@@ -11221,8 +11237,7 @@ function responseReference(item) {
   // Responses input parts and direct conversation appends have different
   // media rules. Keep the shared envelope checks on a private copy.
   return writeReference({...item,output:''},new Set()) && conversationShape(item.output,functionResultShape) &&
-    (typeof item.output === 'string' || item.output.every(part =>
-      !['input_image','input_file'].includes(part.type) || referenceMedia(part,false,true)));
+    validResultMedia(item.output,true);
 }
 
 function writeReference(item, includes) {

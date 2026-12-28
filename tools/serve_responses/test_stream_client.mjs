@@ -8,6 +8,97 @@ import { AssistantStreamError, readAssistantMessages, readResponseTerminal, Resp
   recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, replayStoredResponse,
   cancellationInclude, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
 
+test('retained tool media before delivery and recovery', async () => {
+  const image = {type:'input_image',detail:'auto',file_id:'file_a'};
+  const file = {type:'input_file',file_data:'YQ=='};
+  const shot = {type:'computer_screenshot'};
+  const client = new Proxy({}, {get(){throw Error('unexpected SDK access');}});
+  for (const where of ['reference','previous_response_id','conversation','sealed']) {
+    const request = {input:'query',tools:[],background:true};
+    const reply = {object:'response',id:'resp_a',status:'completed',output:[],background:true};
+    const result = {id:'out_a',call_id:'old'};
+    let toolHistory;
+    if (where === 'reference') {
+      request.input = [{type:'item_reference',id:result.id}];
+      toolHistory = {referenced_items:[result]};
+    } else if (where === 'sealed') {
+      const seal = 'q4tc1:cmp_a:q4t1:fixture';
+      request.input = [{type:'compaction',id:'cmp_a',encrypted_content:seal}];
+      toolHistory = {sealed_prefix:{encrypted_content:seal,items:[result]}};
+    } else {
+      request[where] = 'prior';
+      reply[where] = where === 'conversation' ? {id:'prior'} : 'prior';
+      toolHistory = {inherited:{[where]:'prior',items:[result]}};
+    }
+    for (const kind of ['function_call_output','custom_tool_call_output','computer_call_output']) {
+      result.type = kind;
+      if (where === 'conversation' && kind === 'custom_tool_call_output') delete result.status;
+      else result.status = 'completed';
+      let valid, broken;
+      if (kind === 'computer_call_output') {
+        valid = [shot,{...shot,file_id:'file_a'},{...shot,image_url:'AQ=='}];
+        broken = [{...shot,file_id:'file_a',image_url:'AQ=='},{...shot,image_url:null},
+          {...shot,image_url:'AB=='},{...shot,file_id:'a/b'}];
+      } else {
+        valid = [[image,file],[], '{"type":"input_image","image_url":null}'];
+        broken = [[{...image,image_url:'AQ=='}],[{...image,file_id:null,image_url:null}],
+          [image,{...file,file_id:'file_a'}],[{...image,detail:null}],[null],null];
+        (kind === 'function_call_output' ? valid : broken).push(
+          [{type:'input_image',file_id:'file_a'},{...file,filename:null}]);
+      }
+      for (const value of valid) {
+        result.output = value;
+        assert.equal(readResponseResource(reply,{request,toolHistory}),reply);
+      }
+      for (const value of broken) {
+        result.output = value;
+        const original = structuredClone({request,toolHistory});
+        assert.throws(() => responseClientCalls(reply,{request,toolHistory}),ResponseStreamProtocolError);
+        for (const beta of [false,true]) {
+          const opts = {responseId:reply.id,beta,toolHistory};
+          await assert.rejects(retrieveStoredResponse(client,request,opts),ResponseStreamProtocolError);
+          await assert.rejects(cancelBackgroundResponse(client,request,opts),ResponseStreamProtocolError);
+          const cursor = new ResponseStreamCursor(reply.id,2);
+          await assert.rejects(resumeStoredResponse(client,{...request,stream:true},{cursor,beta,toolHistory}),
+            error => error instanceof ResponseStreamProtocolError && /tool result/.test(error.message));
+          assert.deepEqual([cursor.sequence_number,cursor.terminal],[2,false]);
+        }
+        assert.deepEqual({request,toolHistory},original);
+      }
+    }
+  }
+  for (const output of [shot,{...shot,image_url:'AB=='},{...shot,file_id:'a',image_url:'AQ=='}]) {
+    const result = {type:'computer_call_output',call_id:'old',id:'out_a',output};
+    await assert.rejects(retrieveStoredResponse(client,{input:[result]},{responseId:'resp_a'}),/screenshot/);
+  }
+});
+
+test('terminal tool media before dispatch', async () => {
+  const tool = {type:'function_call',id:'fc_a',call_id:'new',name:'read',arguments:'{}',status:'completed'};
+  const request = {input:'q',tools:[{type:'function',name:'read'}],previous_response_id:'prev'};
+  for (const type of ['function_call_output','custom_tool_call_output']) {
+    for (const status of ['completed','failed','incomplete','cancelled']) {
+      const image = {type:'input_image',detail:'auto',file_id:'file_a'};
+      const row = {type,id:'out_a',call_id:'old',status:'completed',output:[image]};
+      const reply = {object:'response',id:'resp_a',status,previous_response_id:'prev',
+        output:status === 'completed' ? [row,tool] : [row]};
+      if (status === 'completed') assert.deepEqual(responseClientCalls(reply,{request}),[tool]);
+      else assert.equal(readResponseResource(reply,{request}),reply);
+      for (const bad of [{...image,image_url:'AQ=='},{...image,file_id:null,image_url:null},
+        {type:'input_file',file_id:'file_a',file_data:'YQ=='}]) {
+        row.output = [bad];
+        assert.throws(() => readResponseResource(reply,{request}),/tool result/);
+        if (status === 'completed') {
+          const cursor = new ResponseStreamCursor('resp_a',2);
+          const event = {type:'response.completed',response:reply,sequence_number:3};
+          await assert.rejects(readResponseTerminal([event],{request:{...request,stream:true},cursor}),/tool result/);
+          assert.deepEqual([cursor.sequence_number,cursor.terminal],[2,false]);
+        }
+      }
+    }
+  }
+});
+
 test('submitted tool media must have one real source before delivery or SDK access', async () => {
   const reply = {id:'resp_a', object:'response', status:'completed', output:[],
     previous_response_id:'resp_prev', background:true, tools:[]};
@@ -7238,7 +7329,7 @@ test('program settlement needs the original identity, status and output', () => 
     const options = { request:{...request,previous_response_id:'prior',input},toolHistory:{inherited} };
     assert.equal(readResponseResource(reply,options),reply);
   };
-  for (const change of [{status:'incomplete'},{name:'other'},{namespace:'other'},{output:null}]) {
+  for (const change of [{status:'incomplete'},{name:'other'},{namespace:'other'},{output:null},{output:[null]}]) {
     assert.throws(()=>read([result],[{...returned,...change}]),/child result/);
   }
   const missing = { ...returned };
