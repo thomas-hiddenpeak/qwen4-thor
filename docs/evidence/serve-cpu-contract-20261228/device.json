@@ -1,0 +1,6 @@
+{
+  "arch": "aarch64",
+  "cmake": "cmake version 4.4.3",
+  "compiler": "14.2.0",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit"
+}

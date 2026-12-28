@@ -8,7 +8,7 @@
 可直接运行 `q4t serve`。当前源码还提供 C++ 实现的 `q4t service`，用于本机推理与监护。
 登记版另有配套的服务管理程序、HTTP 入口与回退流程。
 
-**开发者**可仅用本仓构建、运行原生引擎。[客户端与研发工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fdc8961328daaf6fe8f2bff6d3bbea4b15e2919/README.zh-CN.md)
+**开发者**可仅用本仓构建、运行原生引擎。[客户端与研发工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ab1bbb6b32937f6650bbf9e52857e194510ab84/README.zh-CN.md)
 在独立仓库维护。开发测试、GPU 租约、历史验收与旧版构建请先
 [准备固定版本的工作区](docs/DEVELOPMENT_WORKSPACE.md)，默认示例使用 `.q4t-work/qa`。
 引擎及登记服务不会拉取这些工具。

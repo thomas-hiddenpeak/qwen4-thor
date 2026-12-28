@@ -10,12 +10,13 @@
 
 ## 当前有限队列
 
-[#1491 主仓分离](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491)为本批唯一优先项。
-L1 已完成[首批逐件迁移](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1708)和
-[跨仓读取修复](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/pull/47)。
-以两仓受检版本、两份固定配置和原回执重放核对交付。
-本页研发脚本按[配套工作区和回退说明](DEVELOPMENT_WORKSPACE.md)执行。
-本批不换包、不启动模型。其余功能、SDK 扩展和长稳另排，后续事项保留在下表。
+[#1491 主仓分离](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491)已在两仓主线完成 L1 交接。
+本页研发脚本使用[配套工作区](DEVELOPMENT_WORKSPACE.md)。保留最初 7,272 项映射及各版签发记录。
+
+[#1710 的 CPU 合同检查](evidence/serve-cpu-contract-20261228/README.md)承接 A01、A07。
+共享构建修复执行 L2，验证了两种 CMake 模式和 METEOR 约束。L1 重放了 417 个不同 Chat 请求，
+核对了 679 条本地 Responses 向量。依赖工具仓固定版本和原生开发环境，回退须成对还原。
+下一组先按下表核对尚未覆盖的输出投影。本批保持 STOPPED，不换包、不启动模型。
 
 [**#1655 的 C/C++ 托管主备**](evidence/native-device-20261228/README.md)已在设备登记 rev798，当前 STOPPED。
 L2 复用了相同身份的容量证据，补验了实际托管工具、媒体和网关故障接管。
@@ -78,7 +79,7 @@ rev798 没有按供应商计费的托管工具报告，媒体后端和真实账�
 
 | 后续可另排的场景 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| A01、A07 请求和输出 | 继续检查普通和 beta 响应的条件默认值、显式空值和其余输出投影。复用工具结果原件、旧客户端与签封实测，先复现再修正。回退保留原请求、断点和客户端 | L1，首组受影响的回放约 30 分钟。影响服务执行时再做 L2 |
+| A01、A07 请求和输出 | 先核对普通和 beta 响应查回的工具与媒体历史投影。复用原件与已有签封实测，保留未覆盖的条件默认值及显式空值。回退保留原请求、断点和客户端 | L1，首组离线对照约 30 分钟。影响服务执行时再做 L2 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条路径](evidence/serve-orphan-boundaries-20261222/README.md)已有独立诊断。故障再次出现时保留断言、时间线和任务链接。保留原时限和失败记录 | 出现现场后 L1 约 30 分钟，运行时改动另做 L2 |
 | 用户准备长稳 | Q03。已核验本版脚本及计划，实际开始前[复查](#当前设备的长稳入口)证据盘至少 12 GiB、连续设备窗口及登记身份。不足时保留原计划，先隔离空间压力 | L1 检查约 1 分钟，用户另排连续 24 小时 |
 

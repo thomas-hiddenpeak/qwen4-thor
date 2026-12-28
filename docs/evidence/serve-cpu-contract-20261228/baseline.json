@@ -1,0 +1,8 @@
+{
+  "engine": "de9ed2d2853f1fb8561870abeb72a66e3c207e90",
+  "errors": {
+    "tools/ci/responses_item_contract.py": "CMake Error at cmake/ChatProtocolIdentity.cmake:1437 (set_source_files_properties):\n  set_source_files_properties command is not scriptable",
+    "tools/serve_protocol/build_probe.py": "CMake Error at cmake/ChatProtocolIdentity.cmake:1437 (set_source_files_properties):\n  set_source_files_properties command is not scriptable"
+  },
+  "tools": "3fdc8961328daaf6fe8f2bff6d3bbea4b15e2919"
+}
