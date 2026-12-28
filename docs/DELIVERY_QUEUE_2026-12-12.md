@@ -10,11 +10,12 @@
 
 ## 当前有限队列
 
-本轮唯一优先项为 [#1491 主仓分离](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491)。
-L1 预计 1 至 3 小时。先核对[工具仓公开主线](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/sources.tsv)与分离前原件，
-再移除对应副本，核实原生构建、客户端归档、CI、历史证据与回退，最后核对引擎主线。
-[工作区、版本和旧路径恢复](DEVELOPMENT_WORKSPACE.md)适用于本页的研发脚本。
-不换包、不启动模型。其余功能、SDK 扩展和长稳暂缓，后续事项保留在下表。
+[#1491 主仓分离](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491)为本批唯一优先项。
+L1 已完成[首批逐件迁移](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1708)和
+[跨仓读取修复](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/pull/47)。
+以两仓受检版本、两份固定配置和原回执重放核对交付。
+本页研发脚本按[配套工作区和回退说明](DEVELOPMENT_WORKSPACE.md)执行。
+本批不换包、不启动模型。其余功能、SDK 扩展和长稳另排，后续事项保留在下表。
 
 [**#1655 的 C/C++ 托管主备**](evidence/native-device-20261228/README.md)已在设备登记 rev798，当前 STOPPED。
 L2 复用了相同身份的容量证据，补验了实际托管工具、媒体和网关故障接管。
@@ -149,16 +150,14 @@ A08、A12、Q01 的通用项目查询、工具日志、Files 分页与旧函数�
 
 ### 验收依赖与排期
 
-**跨仓签发核对**　[工具仓 #45](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/45#issuecomment-8148154185)
-记录了直接比较分离前后两棵原生树时的误报。下列旧版命令只用于分离前的真实版本。
-当前配套工作区可复查旧证据。临时提交不能用作发行来源。
-新跨仓回执必须按各次签发时固定的工具版本核对验证器和输入，完成适配前不得据此签发。
-
-**冻结候选时**　[核对基线到候选之间的验收记录](evidence/serve-release-receipt-discovery-20261217/README.md)。把 `base` 和 `candidate` 设成上次发行基线和本次候选的完整提交 ID。可在构建或排队期间独立执行。
+**冻结候选时**　[核对基线到候选之间的验收记录](evidence/serve-release-receipt-discovery-20261217/README.md)。
+按[跨仓核对](DEVELOPMENT_WORKSPACE.md#跨仓核对发行输入)取回完整历史。
+从实际引擎根目录执行，`base` 为上次发行基线，`candidate` 为本次候选，均须使用真实的完整引擎提交 ID。
+可在构建或排队期间独立执行。不得用临时验收提交或只查单仓的旧读取器签发新版本。
 
 ~~~sh
-python3 -IB tools/ci/release_evidence.py --since-commit "$base" \
-  --source-commit "$candidate" --discover-receipts --impact
+python3 -IB .q4t-work/pinned-tools/tools/engine_evidence.py --engine . \
+  --since-commit "$base" --source-commit "$candidate" --discover-receipts --impact
 ~~~
 
 按 `impact.source_inputs` 优先检查缺少同级引用和只有文件级引用的路径。对整份回执未变的项目，仍要核对业务范围。区间外需要复用的旧证据可用 `--supplement` 指定。此检查不会执行历史脚本或修改部署条件。

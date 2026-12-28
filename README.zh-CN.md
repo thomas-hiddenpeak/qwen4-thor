@@ -8,7 +8,7 @@
 可直接运行 `q4t serve`。当前源码还提供 C++ 实现的 `q4t service`，用于本机推理与监护。
 登记版另有配套的服务管理程序、HTTP 入口与回退流程。
 
-**开发者**可仅用本仓构建、运行原生引擎。[客户端与研发工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/README.zh-CN.md)
+**开发者**可仅用本仓构建、运行原生引擎。[客户端与研发工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fdc8961328daaf6fe8f2bff6d3bbea4b15e2919/README.zh-CN.md)
 在独立仓库维护。开发测试、GPU 租约、历史验收与旧版构建请先
 [准备固定版本的工作区](docs/DEVELOPMENT_WORKSPACE.md)，默认示例使用 `.q4t-work/qa`。
 引擎及登记服务不会拉取这些工具。
@@ -95,7 +95,7 @@ n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主�
 新建[缓存分组与视觉查询](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/bb755f7b58b92277df1440cf44b8e7088de54957/README.zh-CN.md#缓存分组与视觉查询)时，请使用工具仓 `bb755f7b5` 的源码。准备缓存分组需本地分词器，视频采样使用 CPU 子进程。
 这些示例随源码提供，四套客户端归档均不包含它们。请在应用端运行这些客户端，妥善保管核准的资料与私有日志。
 
-在可信的**工具仓** `bb755f7b5` 或 `28d4da614` 检出中，用 Python 3.11 或更新版、支持 `archive --mtime` 的 Git
+在可信的**工具仓** `bb755f7b5` 或 `3fdc89613` 检出中，用 Python 3.11 或更新版、支持 `archive --mtime` 的 Git
 和 GNU gzip 生成独立 Python、Node 客户端包并核对。
 这一步无需模型、GPU 或运行中的服务。
 

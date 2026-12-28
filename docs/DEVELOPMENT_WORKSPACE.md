@@ -1,11 +1,11 @@
 # 原生引擎与独立研发工具
 
-[English setup](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/README.md#prepare-an-isolated-checkout) · [使用手册](../README.zh-CN.md) · [变更流程](../CONTRIBUTING.md) · [设备状态](STATUS.md)
+[English setup](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fdc8961328daaf6fe8f2bff6d3bbea4b15e2919/README.md#prepare-an-isolated-checkout) · [使用手册](../README.zh-CN.md) · [变更流程](../CONTRIBUTING.md) · [设备状态](STATUS.md)
 
 | 要做的事 | 工作位置 |
 |---|---|
 | 构建和运行默认 C/C++ 引擎、托管、恢复 | 引擎仓。使用[原生构建](../README.zh-CN.md#构建)或原登记包。无需检出工具仓。 |
-| 使用独立客户端、回放和转换工具 | [工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/README.zh-CN.md)。从根目录运行 `tools/client_handoff.py`。在途任务沿用签发时的版本。 |
+| 使用独立客户端、回放和转换工具 | [工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fdc8961328daaf6fe8f2bff6d3bbea4b15e2919/README.zh-CN.md)。从根目录运行 `tools/client_handoff.py`。在途任务沿用签发时的版本。 |
 | 执行研发脚本、旧客户端合同、评测、主机测试、历史验收和旧版构建 | 下面的独立工作区。按原路径运行 `tools/ci/`、`tools/evalscope/`、`tests/` 和 `docs/evidence/` 下的程序。 |
 | 改代码、提交、出包和登记 | 对应的真实仓库与经核准的发行输入。临时工作区的提交仅用于读取和测试，禁止推送、签发或登记。 |
 
@@ -96,6 +96,33 @@ git worktree add --detach .q4t-work/paired-stores a3855e8c6dd5dad8799b0875e79bef
 另行检出。设备回退按[停机交接](evidence/native-device-20261228/README.md)执行。
 切换源码不会改变设备。清理临时工作区前先核对活动进程、未跟踪及忽略文件、证据路径和未提交修改。
 只对已确认可丢弃的工作区使用 `git worktree remove .q4t-work/qa`。
+
+## 跨仓核对发行输入
+
+[原件分离](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1708)完成后，
+[工具仓读取器](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fdc8961328daaf6fe8f2bff6d3bbea4b15e2919/tools/engine_evidence.py)
+按每份回执实际签发时的引擎提交读取两份工作流，再检查工具清单和原路径、执行位、文件内容。
+`source_commit` 和每份回执的 `commit` 均为真实引擎版本。`tools_by_engine_commit`
+记录各自的工具版本，分离前为 `null`。`reader_revision` 是本次使用的读取器版本。
+仅修改回执权限不会重新签发。版本冲突、缺少原件、来源不明或摘要不符时停止复用。
+
+首批迁移核对可直接从含原始历史的引擎根目录重放。工具仓也需保有比较区间所用的版本。
+以下比较只读 Git 对象，不加载模型、执行历史验证器或写入登记。
+
+```bash
+python3 -IB .q4t-work/pinned-tools/tools/engine_evidence.py --engine . \
+  --since-commit 020d6b9b64521c2de5171b73578774c6e4e2c06f \
+  --source-commit 2e7beac6dfd3cf1cb47989ca3ecf25afb5cd3c3f --discover-receipts --impact
+```
+
+`source_delta.inputs` 中应只有两份 CI 配置。两份待合批回执的 `changed_artifacts`
+都为空。早期工具直接比较两棵原生树会多报 3,279 项输入和两个缺失验证器。
+后续工具提交 `3fdc8961328daaf6fe8f2bff6d3bbea4b15e2919` 的
+[清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fdc8961328daaf6fe8f2bff6d3bbea4b15e2919/engine/sources.tsv)
+中有两份文件与首批不同，即 `tools/ci/release_evidence.py` 及其单测。
+当前清单 SHA-256 为 `8ef57f1f11c2d300c57ce86ad5324db827ad21c4bae4eb5ffb90b03386b3a11b`。
+初次迁移的逐件原样校验与后续修复分开保留。回退旧工具时同步还原两个固定版本。
+签发检查仍需使用能核对跨仓来源的读取器，旧版只用于重现当时的检查。
 
 ## 维护工具版本
 
