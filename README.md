@@ -64,19 +64,21 @@ and the pending 24-hour stability run.
 <a id="离线核对客户端"></a>
 ## Verify client packages offline
 
-Client-only applications can use the [independent tools repository](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d6e4181305e93e80b32112ef10394db74461c69f/README.md#chat-and-responses-clients)
-at `d6e418130`. Its `tools/client_handoff.py` reproduces the three archives
+Client-only applications can use the [independent tools repository](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6ab297dba4a1ddf353e0ab409d947a998dc647c9/README.md#chat-and-responses-clients)
+at `6ab297dba`. Its `tools/client_handoff.py` reproduces the three archives
 below from a shallow checkout. The tools repository also offers
 [`--release-lookup`](docs/SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包) for new Chat and Responses
 lookups. Supply an approved record separately. The Node lookup client needs
 Python 3 on the client machine. Keep the original package, directory and
 checkpoints for each existing operation. All four clients check image and file
-sources in the submitted Responses tool results before dispatch or recovery.
+sources in submitted, retained and returned Responses tool results before
+dispatch or recovery. If a stream contains conflicting sources, the client
+keeps the last confirmed cursor and stops without a fallback request.
 Review the [input rules](docs/SDK_METHOD_COMPATIBILITY.md#核对-responses-工具结果中的媒体) before using an earlier package.
 
 For new work involving
-[project queries, journal inspection, Files pagination and legacy function conversion](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d6e4181305e93e80b32112ef10394db74461c69f/README.md#project-queries-journal-inspection-and-files), use the tools source checkout at `d6e418130`.
-For new [cache groups and visual queries](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d6e4181305e93e80b32112ef10394db74461c69f/README.md#cache-groups-and-visual-queries), use tools source `d6e418130`.
+[project queries, journal inspection, Files pagination and legacy function conversion](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6ab297dba4a1ddf353e0ab409d947a998dc647c9/README.md#project-queries-journal-inspection-and-files), use the tools source checkout at `6ab297dba`.
+For new [cache groups and visual queries](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6ab297dba4a1ddf353e0ab409d947a998dc647c9/README.md#cache-groups-and-visual-queries), use tools source `6ab297dba`.
 Preparing a group needs a local tokenizer. Video sampling runs in a CPU worker.
 These examples require a source checkout and ship separately from the four
 client archives. Run them on the application machine. Keep approved records

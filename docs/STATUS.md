@@ -46,12 +46,13 @@
 ## 接续与本轮选择
 
 * [#1676](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1676) Python 和 Node 读取器核对本地历史与返回结果中的媒体。
-  保留合法的历史截图隐藏。流中已见错误结果时停止补查。[六版 SDK 回放](evidence/serve-history-contract-20261228/README.md)通过，工具仓待同步。设备登记保持不变。
+  保留合法的历史截图隐藏。流中已见错误结果时停止补查。[六版 SDK 回放](evidence/serve-history-contract-20261228/README.md)通过。
+  [工具仓 `6ab297dba`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6ab297dba4a1ddf353e0ab409d947a998dc647c9/clients.json)的四套客户端已用干净检出核对。
+  新任务见[当前客户端](DELIVERY_QUEUE_2026-12-12.md#已核验的源码与独立客户端)。原操作保留对应版本和断点，设备登记保持不变。
 
-* [#1674](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1674) Python 和 Node 源码已在 Responses 交付和恢复前检查提交的函数及自定义工具结果。
+* 前版 [#1674](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1674) Python 和 Node 源码已在 Responses 交付和恢复前检查提交的函数及自定义工具结果。
   [六版 SDK 回放](evidence/serve-result-media-20261228/README.md)通过。[工具仓 `d6e418130`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d6e4181305e93e80b32112ef10394db74461c69f/clients.json)核对四套客户端。
   普通和 beta 续读反例均核对具体的媒体错误与原断点。相关 Python 651 项、Node 619 项通过。
-  新操作使用[修正后的版本](SDK_METHOD_COMPATIBILITY.md#核对-responses-工具结果中的媒体)。
   旧任务保持原签发包与操作记录，恢复前另查工具结果的媒体来源。
 
 * [工具仓 `d80bb6ffd`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d80bb6ffda73ddfd45906fdeb95eb425a16e02c1/README.zh-CN.md#缓存分组与视觉查询) 独立提供缓存分组与视觉查询。
