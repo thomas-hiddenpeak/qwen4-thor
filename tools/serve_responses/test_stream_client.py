@@ -5184,6 +5184,51 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(dict(reply, input_transformations=bad), request=anon)
 
+    def test_turn_receipts_respect_local_prompt_history_and_reference_evidence(self):
+        call = dict(type='function_call', id='fc_a', call_id='new', name='read', arguments='{}', status='completed')
+        reasoning = dict(context='current_turn')
+        request = dict(input='Q', tools=[dict(type='function', name='read')], reasoning=reasoning)
+        reply = dict(object='response', id='resp_a', status='completed', output=[call], reasoning=reasoning)
+        removed = dict(id='rs_old', type='reasoning', action='removed', reason='turn_boundary')
+        old = dict(type='reasoning', id='rs_old', summary=[dict(type='summary_text', text='prior')])
+        msg = dict(type='message', id='rs_old', status='completed', role='user', content=[dict(type='input_text', text='hi')])
+        ref = dict(id='p', version='1')
+        previous = dict(previous_response_id='resp_prev')
+        reference = dict(input=[dict(type='item_reference', id='rs_old'), dict(role='user', content='Q')])
+        for present in (False, True):
+            items = [old] if present else []
+            version = dict(ref, object='prompt.version', definition=dict(variables={}, request=dict(input=items)))
+            for fields, echo, opts in (
+                    (dict(prompt=ref), dict(prompt=ref), dict(prompt_version=version)),
+                    (previous, previous, dict(tool_history=dict(inherited=dict(previous, items=items)))),
+                    (reference, {}, dict(tool_history=dict(referenced_items=[old if present else msg])))):
+                original = dict(request, **fields)
+                res = dict(reply, **echo)
+                self.assertEqual(response_client_calls(res, request=original, **opts), [call])
+                changed = dict(res, input_transformations=[removed])
+                if present:
+                    self.assertEqual(response_client_calls(changed, request=original, **opts), [call])
+                else:
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'input transformations'):
+                        response_client_calls(changed, request=original, **opts)
+
+    def test_turn_receipts_use_the_mcp_decision_as_a_user_turn(self):
+        old = dict(type='reasoning', id='rs_old', summary=[dict(type='summary_text', text='prior')])
+        proposal = dict(type='mcp_approval_request', id='ask', server_label='project', name='read', arguments='{}')
+        decision = dict(type='mcp_approval_response', approval_request_id='ask', approve=True)
+        result = dict(proposal, type='mcp_call', id='m', approval_request_id='ask', status='completed', output='ok')
+        request = dict(input=[old, proposal, decision], tools=[dict(type='mcp', server_label='project')],
+                       reasoning=dict(context='current_turn'), tool_choice='none')
+        change = dict(id='rs_old', type='reasoning', action='removed', reason='turn_boundary')
+        reply = dict(object='response', id='resp_a', status='completed', output=[],
+                     reasoning=request['reasoning'], input_transformations=[change])
+        self.assertEqual(response_client_calls(dict(reply, output=[result]), request=request), [])
+        root = dict(type='message', id='root', role='assistant', agent=dict(agent_name='root'),
+                    status='completed', content=[dict(type='output_text', text='answer', annotations=[])])
+        for tail in ([proposal], [root]):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'input transformations'):
+                response_client_calls(reply, request=dict(request, input=[old, *tail]))
+
     def test_turn_receipts_survive_a_cursor_and_partial_progress(self):
         auth = dict(scope='turns', key=b'q' * 32)
         first = dict(id='rs_private', type='reasoning', action='removed', reason='turn_boundary')

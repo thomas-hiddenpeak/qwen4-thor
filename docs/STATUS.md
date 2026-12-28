@@ -46,7 +46,7 @@
 ## 接续与本轮选择
 
 * [#1696](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1696) 已在工具交付前核对跨轮省略回执并恢复前台 JSON 创建后的流式查回。
-  [六版 SDK 对照](evidence/serve-turn-client-20261228/README.md)和三包项目查询通过。下一步核对独立工具仓。
+  [六版 SDK 对照](evidence/serve-turn-client-20261228/README.md)和三包项目查询通过。已修正审批轮次和本地来源，正在更新独立归档。
 
 * [#1694](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1694) 为普通和 beta Responses 增加了跨轮省略回执。
   只返回本客户可见的推理 ID，沿用旧队列原始投影。Thor 实测四次生成，另验原键查回和重启续流。

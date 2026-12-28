@@ -50,6 +50,51 @@ test('turn receipts precede tool handoff and lookup', async () => {
   }
 });
 
+test('turn receipts respect local prompt history and reference evidence', () => {
+  const call = {type:'function_call',id:'fc_a',call_id:'new',name:'read',arguments:'{}',status:'completed'};
+  const reasoning = {context:'current_turn'};
+  const request = {input:'Q',tools:[{type:'function',name:'read'}],reasoning};
+  const reply = {object:'response',id:'resp_a',status:'completed',output:[call],reasoning};
+  const removed = {id:'rs_old',type:'reasoning',action:'removed',reason:'turn_boundary'};
+  const old = {type:'reasoning',id:'rs_old',summary:[{type:'summary_text',text:'prior'}]};
+  const msg = {type:'message',id:'rs_old',status:'completed',role:'user',content:[{type:'input_text',text:'hi'}]};
+  const prompt = {id:'p',version:'1'}, previous = {previous_response_id:'resp_prev'};
+  const reference = {input:[{type:'item_reference',id:'rs_old'},{role:'user',content:'Q'}]};
+  for (const present of [false,true]) {
+    const items = present ? [old] : [];
+    const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:{input:items}}};
+    for (const [fields,echo,opts] of [
+      [{prompt},{prompt},{promptVersion}],
+      [previous,previous,{toolHistory:{inherited:{...previous,items}}}],
+      [reference,{},{toolHistory:{referenced_items:[present ? old : msg]}}],
+    ]) {
+      const args = {request:{...request,...fields},...opts}, res = {...reply,...echo};
+      assert.deepEqual(responseClientCalls(res,args),[call]);
+      const changed = {...res,input_transformations:[removed]};
+      if (present) assert.deepEqual(responseClientCalls(changed,args),[call]);
+      else assert.throws(() => responseClientCalls(changed,args),/input transformations/);
+    }
+  }
+});
+
+test('turn receipts use the MCP decision as a user turn', () => {
+  const old = {type:'reasoning',id:'rs_old',summary:[{type:'summary_text',text:'prior'}]};
+  const proposal = {type:'mcp_approval_request',id:'ask',server_label:'project',name:'read',arguments:'{}'};
+  const decision = {type:'mcp_approval_response',approval_request_id:'ask',approve:true};
+  const result = {...proposal,type:'mcp_call',id:'m',approval_request_id:'ask',status:'completed',output:'ok'};
+  const request = {input:[old,proposal,decision],tools:[{type:'mcp',server_label:'project'}],
+    reasoning:{context:'current_turn'},tool_choice:'none'};
+  const change = {id:'rs_old',type:'reasoning',action:'removed',reason:'turn_boundary'};
+  const reply = {object:'response',id:'resp_a',status:'completed',output:[],
+    reasoning:request.reasoning,input_transformations:[change]};
+  assert.deepEqual(responseClientCalls({...reply,output:[result]},{request}),[]);
+  const root = {type:'message',id:'root',role:'assistant',agent:{agent_name:'root'},status:'completed',
+    content:[{type:'output_text',text:'answer',annotations:[]}]};
+  for (const item of [proposal,root]) {
+    assert.throws(() => responseClientCalls(reply,{request:{...request,input:[old,item]}}),/input transformations/);
+  }
+});
+
 test('turn receipts survive a cursor and partial progress', async () => {
   const auth = {scope:'turns',key:Buffer.alloc(32,'q')};
   const first = {id:'rs_private',type:'reasoning',action:'removed',reason:'turn_boundary'};

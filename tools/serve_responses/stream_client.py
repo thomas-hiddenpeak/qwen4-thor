@@ -950,40 +950,62 @@ def _resolved_image(resource, rid):
     return fields['context_compression']
 
 
-def _turn_sources(request, complete):
+def _turn_sources(request, complete, template, history):
     # Previous turns can supply a prefix. A reference can stand for one
     # unknown item, but cannot turn an unrelated ID into a removal.
     context = _field(request.get('reasoning'), 'context')
-    prompt = request.get('prompt') is not None and 'reasoning' not in request
+    prompt = request.get('prompt') is not None and template is None
     managed = request.get('agent') is not None or request.get('session') is not None
-    if context != 'current_turn' and (context is not None or complete and not prompt and not managed):
+    if context != 'current_turn' and (context is not None or complete and not (prompt and 'reasoning' not in request) and not managed):
         return False
     if not _fresh_input(request) and not _creation_source(request):
         return None
-    rows = request.get('input')
-    if not isinstance(rows, (list, tuple)):
-        rows = ()
-    prefix = not _fresh_input(request)
-    known, required, eligible = set(), set(), {}
-    # Only the visible part of an encrypted item, prompt or compacted
-    # history is available to a reader. Do not expand media or sealed data.
+    # The tool reader validates the original ID bindings separately. Use
+    # only public rows. A sealed prefix never grants a visible removal ID.
+    def items(value):
+        return value if isinstance(value, (list, tuple)) and len(value) <= 4096 else ()
+
+    prior = _field(_field(history, 'inherited'), 'items')
+    inherited = items(prior)
+    refs = {_field(r, 'id'): r for r in items(_field(history, 'referenced_items'))
+            if _application_id(_field(r, 'id'))}
+    tail = request.get('input')
+    if isinstance(tail, str):
+        tail = [dict(role='user')]
+    rows = [*inherited, *items(template), *items(tail)]
+    # Unknown originals may supply IDs only at the matching position.
+    missing = prior is None and any(request.get(k) is not None
+                                    for k in ('previous_response_id', 'conversation'))
+    gap = len(inherited) if prompt else (0 if missing or managed else -1)
+    sealed = items(_field(_field(history, 'sealed_prefix'), 'items'))
+    known = {_field(r, 'id') for r in sealed if _application_id(_field(r, 'id'))}
+    required, eligible = set(), {}
     boundary = possible = compacted = False
     anonymous = []
     for i in reversed(range(len(rows))):
+        if i + 1 == gap:
+            possible = True
         row = rows[i]
-        kind, key = _field(row, 'type'), _field(row, 'id')
+        key = _field(row, 'id')
         if _application_id(key):
             known.add(key)
+            if _item_reference(row):
+                row = refs.get(key, row)
+        kind = _field(row, 'type')
         if _item_reference(row):
             if possible and _application_id(key):
                 eligible[key] = i
             possible = True
         elif kind == 'compaction':
             possible = compacted = True
+        elif kind == 'mcp_approval_response':
+            # The decision is user input. The proposal is assistant output.
+            boundary = possible = True
         elif kind in ('message', None):
             if _field(row, 'role') == 'user':
                 boundary = possible = True
-            elif _field(row, 'agent') is not None:
+            elif (_field(row, 'agent') is not None
+                  and _field(_field(row, 'agent'), 'agent_name') != 'root'):
                 possible = True
         elif possible and kind == 'reasoning':
             content = _field(row, 'content')
@@ -996,7 +1018,7 @@ def _turn_sources(request, complete):
                     eligible[key] = i
                     if active and boundary and not compacted:
                         required.add(key)
-    return prefix, known, required, eligible, anonymous
+    return gap, known, required, eligible, anonymous
 
 
 def _turn_ids(resource, rid, policy=None):
@@ -1021,7 +1043,7 @@ def _turn_ids(resource, rid, policy=None):
         ids.append(key)
         seen.add(key)
     if policy is not None:
-        prefix, known, required, eligible, anonymous = policy
+        gap, known, required, eligible, anonymous = policy
         if not required <= seen:
             raise invalid
         # Only the server can name an anonymous item. Match the number
@@ -1042,8 +1064,8 @@ def _turn_ids(resource, rid, policy=None):
                 slots += 1
                 need += int(anonymous[remaining][1])
             visible = pending
-            if prefix and last < 0:
-                # Older history can account for a prefix only.
+            if last < gap <= limit:
+                # The supplied history cannot identify this segment.
                 visible = pending[-need:] if need else []
             if not need <= len(visible) <= slots or any(
                     not re.fullmatch(r'item_[0-9a-f]{32}', k) for k in visible):
@@ -1122,12 +1144,12 @@ def _create_controls(request, rid, complete):
     return extended
 
 
-def _operation_settings(request, rid, *, stored=False, prefix=None):
+def _operation_settings(request, rid, *, stored=False, prefix=None, history=None):
     # A general reader can have only a subset of the request. A stored
     # lookup has the entire operation and must also enforce omitted defaults.
     extended = _create_controls(request, rid, stored)
     expected = _operation_text(request, rid, stored)
-    expected['turns'] = _turn_sources(request, stored)
+    expected['turns'] = _turn_sources(request, stored, prefix, history)
     if stored or 'q4t_audio' in request:
         expected['q4t_audio'] = 'q4t_audio' in request
     expected['image'] = _image_selection(request, rid, stored, prefix)
@@ -1844,7 +1866,7 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     # Input-only item projections can carry unrelated server limits.
     projected = stored or (fresh and ('input' not in request or 'model' in request))
     expected['tool_policy'].update(projected_limits=projected, local_budget=not stored)
-    expected['operation'] = _operation_settings(request, response_id, stored=complete, prefix=prefix)
+    expected['operation'] = _operation_settings(request, response_id, stored=complete, prefix=prefix, history=history)
     if cursor is not None and 'image' in cursor._progress_identity:
         seen = cursor._progress_identity['image']
         if seen not in expected['operation']['image']:

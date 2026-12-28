@@ -510,29 +510,44 @@ function resolvedImage(resource, id) {
   return image.context_compression;
 }
 
-function turnSources(request, complete) {
+function turnSources(request, complete, template, history) {
   // Only the original visible history is available here. Never expand
   // private prefixes, sealed data or media in a client reader.
   const context = request.reasoning?.context;
-  const prompt = request.prompt != null && request.reasoning === undefined;
+  const prompt = request.prompt != null && template == null;
   const managed = request.agent != null || request.session != null;
-  if (context !== 'current_turn' && (context != null || (complete && !prompt && !managed))) return false;
+  if (context !== 'current_turn' && (context != null || (complete && !(prompt && request.reasoning === undefined) && !managed))) return false;
   if (!freshInput(request) && !creationSource(request)) return null;
-  const rows = Array.isArray(request.input) ? request.input : [];
-  const prefix = !freshInput(request), known = new Set(), required = new Set(), eligible = new Map();
+  // History and template bindings are validated by the tool reader.
+  // Only visible originals can supply removal IDs.
+  const items = value => Array.isArray(value) && value.length <= 4096 ? value : [];
+  const prior = history?.inherited?.items, inherited = items(prior);
+  const refs = new Map(items(history?.referenced_items).filter(r => applicationId(r?.id)).map(r => [r.id,r]));
+  const tail = typeof request.input === 'string' ? [{role:'user'}] : items(request.input);
+  const rows = [...inherited,...items(template),...tail];
+  const missing = prior == null && (request.previous_response_id != null || request.conversation != null);
+  const gap = prompt ? inherited.length : (missing || managed ? 0 : -1);
+  const known = new Set(items(history?.sealed_prefix?.items).map(r => r?.id).filter(applicationId));
+  const required = new Set(), eligible = new Map();
   const anonymous = [];
   let boundary = false, possible = false, compacted = false;
   for (let i = rows.length - 1; i >= 0; --i) {
-    const row = rows[i], kind = row?.type, key = row?.id;
+    if (i + 1 === gap) possible = true;
+    const key = rows[i]?.id;
+    const row = itemReference(rows[i]) ? refs.get(key) ?? rows[i] : rows[i];
+    const kind = row?.type;
     if (applicationId(key)) known.add(key);
     if (itemReference(row)) {
       if (possible && applicationId(key)) eligible.set(key,i);
       possible = true;
     } else if (kind === 'compaction') {
       possible = compacted = true;
+    } else if (kind === 'mcp_approval_response') {
+      // The decision is user input. The proposal is assistant output.
+      boundary = possible = true;
     } else if (kind === 'message' || kind == null) {
       if (row?.role === 'user') boundary = possible = true;
-      else if (row?.agent != null) possible = true;
+      else if (row?.agent != null && row.agent.agent_name !== 'root') possible = true;
     } else if (possible && kind === 'reasoning') {
       const active = row.summary?.length || (Array.isArray(row.content) && row.content.some(p => p?.text));
       if (active || row.encrypted_content != null) {
@@ -544,7 +559,7 @@ function turnSources(request, complete) {
       }
     }
   }
-  return {prefix,known,required,eligible,anonymous};
+  return {gap,known,required,eligible,anonymous};
 }
 
 function turnIds(resource, id, policy = null) {
@@ -562,7 +577,7 @@ function turnIds(resource, id, policy = null) {
     seen.add(row.id);
   }
   if (policy) {
-    const {prefix,known,required,eligible} = policy;
+    const {gap,known,required,eligible} = policy;
     for (const key of required) if (!seen.has(key)) throw invalid;
     // Generated IDs must fit between the visible anchors in order.
     const {anonymous} = policy;
@@ -581,8 +596,8 @@ function turnIds(resource, id, policy = null) {
         ++slots;
         if (anonymous[remaining][1]) ++need;
       }
-      // Only a prefix can come from older history.
-      const visible = prefix && last < 0 ? (need ? pending.slice(-need) : []) : pending;
+      // Unknown originals can account for IDs only in their own segment.
+      const visible = last < gap && gap <= limit ? (need ? pending.slice(-need) : []) : pending;
       if (visible.length < need || visible.length > slots ||
           visible.some(k => !/^item_[0-9a-f]{32}$/.test(k))) throw invalid;
       last = limit;
@@ -650,12 +665,12 @@ function createControls(request, id, complete) {
   return extended;
 }
 
-function operationSettings(request, id, stored = false, prefix) {
+function operationSettings(request, id, stored = false, prefix, history, effective = request) {
   // Generic readers may receive only some options. Stored lookups bind the
   // complete request, including defaults for fields omitted on the wire.
   const extended = createControls(request, id, stored);
   const expected = operationText(request, id, stored);
-  expected.turns = turnSources(request, stored);
+  expected.turns = turnSources(effective, stored, prefix, history);
   if (stored || request.q4t_audio !== undefined) expected.q4t_audio = request.q4t_audio !== undefined;
   expected.image = imageSelection(request, id, stored, prefix);
   for (const [key, fallback] of [['background', false], ['store', true]]) {
@@ -1229,7 +1244,7 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
   const pinProfile = Object.keys(inherited).length ? [...profile,inherited] : profile;
   if (pinProfile !== profile) effective = {...effective,...inherited};
   const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete, pinProfile, catalog),
-    operation: operationSettings(request, id, complete, prefix),
+    operation: operationSettings(request, id, complete, prefix, history, effective),
     ...inferenceSettings(effective, id) };
   const seen = cursor?._progressIdentity?.image;
   if (seen != null) {
