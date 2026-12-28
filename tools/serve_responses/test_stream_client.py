@@ -15995,6 +15995,21 @@ class PendingReceiptTests(unittest.TestCase):
             retrieve_stored_response(self.client, self.body, response_id='resp_poll', pending=prior)
         return result.exception
 
+    def test_pending_receipt_has_the_node_request_pin(self):
+        metadata = {'10': 'b', '2': 'a', '\ue000': 'last', '😀': 'first'}
+        self.body = dict(self.body, temperature=1e-5, metadata=metadata)
+        notice = self.poll(None, temperature=1e-5, metadata=metadata)
+        token = notice.checkpoint(**self.auth)
+        self.assertEqual(token.split('.')[2],
+                         '9c45fc3ba134d0e87c91335f9939180ae6e4a96ba42342a81d6add65590f3dce')
+        saved = ResponsePending.from_checkpoint(token, response_id='resp_poll', **self.auth)
+        self.api.retrieve.reset_mock()
+        for changed in (dict(temperature=1.1e-5), dict(metadata={**metadata, '2': 'b'})):
+            with self.assertRaises(ResponseStreamProtocolError):
+                retrieve_stored_response(self.client, {**self.body, **changed},
+                                         response_id='resp_poll', pending=saved)
+        self.api.retrieve.assert_not_called()
+
     def test_restore_and_bind_before_sending(self):
         token = self.prior.checkpoint(**self.auth)
         self.assertTrue(token.startswith('q4t_rp1.'))

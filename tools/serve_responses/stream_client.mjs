@@ -9679,6 +9679,8 @@ const pollBinding = Symbol('pollBinding');
 const pollDigests = [...responseIdentityKeys, 'turns'];
 
 function pollPin(checks) {
+  // The Python rp1 encoder mirrors sortedKeys and JSON.stringify, including
+  // index properties, UTF-16 key order and number spelling. Keep SSE pins stable.
   return toolPin(checks.request, checks.responseId, checks.toolHistory, checks.mcpApprovalRequests,
     [checks.legacyQueue, checks.promptVersion]);
 }

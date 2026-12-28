@@ -11453,9 +11453,66 @@ async def read_response_terminal_async(events, *, response_id=None, cursor=None,
 _POLL_DIGESTS = (*_RESPONSE_IDENTITY, 'turns')
 
 
+def _poll_key(key):
+    # Node sorts names by UTF-16, then JSON.stringify enumerates array
+    # indices first. "01" and 2**32 - 1 are ordinary property names.
+    if not isinstance(key, str):
+        raise ValueError
+    if re.fullmatch(r'0|[1-9][0-9]{0,9}', key) and int(key) < 2**32 - 1:
+        return 0, int(key)
+    return 1, key.encode('utf-16-be')
+
+
+def _poll_json(value, encoder, *, history=False, root=True):
+    """Match Node's sorted JSON for rp1 without changing existing SSE pins."""
+    if isinstance(value, Mapping):
+        yield '{'
+        for i, key in enumerate(sorted(value, key=_poll_key)):
+            if i:
+                yield ','
+            yield encoder.encode(key)
+            yield ':'
+            local = history or (root and key == 'history')
+            yield from _poll_json(value[key], encoder, history=local, root=False)
+        yield '}'
+    elif isinstance(value, (list, tuple)):
+        yield '['
+        for i, item in enumerate(value):
+            if i:
+                yield ','
+            yield from _poll_json(item, encoder, history=history, root=False)
+        yield ']'
+    elif type(value) is float or (history and type(value) is Decimal):
+        number = float(value)
+        if type(value) is Decimal and Decimal(str(number)) != value:
+            # The local page reader retained more than a double can carry.
+            yield from _history_json(value, encoder)
+            return
+        if not math.isfinite(number):
+            raise ValueError
+        # Use the shortest round-tripping digits. JS uses fixed notation
+        # for [1e-6, 1e21) and never pads the exponent or writes -0.
+        if number == 0:
+            yield '0'
+        elif 1e-6 <= abs(number) < 1e21:
+            yield format(Decimal(str(number)), 'f').removesuffix('.0')
+        else:
+            yield str(number).replace('e-0', 'e-')
+    elif value is None or isinstance(value, (str, int)):
+        yield encoder.encode(value)
+    else:
+        yield from _poll_json(encoder.default(value), encoder, history=history, root=False)
+
+
 def _poll_pin(original, rid, history, approvals, legacy_queue, prompt_version):
-    # Keep the exact request and caller-supplied evidence outside the receipt.
-    return _tool_pin(original, rid, history, approvals, [legacy_queue, prompt_version])
+    # Bind local evidence separately from the original stored JSON body.
+    values = {'request': original} if original else {}
+    values['prompt_scores'] = [legacy_queue, prompt_version]
+    if history is not None:
+        values['history'] = history
+    if approvals is not None:
+        values['proposals'] = approvals
+    return _tool_digest(values, rid, chunks=_poll_json)
 
 
 class ResponsePending(RuntimeError):

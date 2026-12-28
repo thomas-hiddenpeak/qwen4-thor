@@ -14815,6 +14815,28 @@ async function pollNotice(pending, fields = {max_output_tokens:48, model:'q4t'})
   return saved;
 }
 
+test('pending receipt has the Python request pin', async () => {
+  const metadata = {'2':'a','10':'b','😀':'first','\ue000':'last'};
+  const body = {...pollBody,temperature:0.00001,metadata};
+  let token, requests = 0;
+  const client = {responses:{retrieve:async () => {
+    requests++;
+    return {...pollResource,temperature:0.00001,metadata};
+  }}};
+  const options = {responseId:'resp_poll'};
+  await assert.rejects(retrieveStoredResponse(client,body,options), notice => {
+    token = notice.checkpoint(pollAuth);
+    return notice instanceof ResponsePending;
+  });
+  assert.equal(token.split('.')[2],'9c45fc3ba134d0e87c91335f9939180ae6e4a96ba42342a81d6add65590f3dce');
+  const pending = ResponsePending.fromCheckpoint(token,{...pollAuth,...options});
+  for (const change of [{temperature:1.1e-5},{metadata:{...metadata,'2':'b'}}]) {
+    await assert.rejects(retrieveStoredResponse(client,{...body,...change},{...options,pending}),
+      ResponseStreamProtocolError);
+  }
+  assert.equal(requests,1);
+});
+
 test('pending receipt restored with the issuing scope before another SDK request', async () => {
   const prior = await pollNotice();
   const token = prior.checkpoint(pollAuth);
