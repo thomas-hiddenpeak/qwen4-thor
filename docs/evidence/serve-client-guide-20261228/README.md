@@ -57,8 +57,10 @@
 
 ## 复核与回退
 
-从引擎仓根目录运行。指定同级目录中已核实的工具仓检出。核对脚本只读取显式指定的
-目录和导出文件。引擎构建、检查、部署及运行均无需此检出。
+在引擎仓根目录执行 `python3 -ISB docs/evidence/serve-client-guide-20261228/verify.py`，
+可用[公开导出](dump.json.gz)独立核对四份原表。[L1 回执](change-validation.json)绑定对应来源。
+引擎构建、检查、部署和运行均无需工具仓。另核对实际工具仓时，指定已核实的同级检出。
+下列命令同时核对客户端文件身份，以及导出是否与留存的 JSON 逐字节相同。
 
 ```bash
 d=docs/evidence/serve-client-guide-20261228

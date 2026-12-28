@@ -2,6 +2,7 @@
 import argparse
 from collections import defaultdict
 import csv
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -32,11 +33,12 @@ def table(path):
 
 def check(tools, export):
     pins = json.loads((HERE / 'identity.json').read_bytes())
-    for name, signature in pins['checkout'].items():
-        require(digest(tools / name) == signature, 'Changed client file ' + name)
+    if tools is not None:
+        for name, signature in pins['checkout'].items():
+            require(digest(tools / name) == signature, 'Changed client file ' + name)
     for path in SOURCES:
         require(digest(path) == pins['tables'][path.name], 'Changed source ' + path.name)
-        if path.name != 'matrix.csv':
+        if tools is not None and path.name != 'matrix.csv':
             require(digest(tools / 'tools/recovery_index' / path.name) == digest(path),
                     'Changed public table ' + path.name)
 
@@ -53,6 +55,8 @@ def check(tools, export):
     seen = set()
     reads = observations = beta = 0
     for item in export['records']:
+        require(set(item) == {'contract', 'responses_errors', 'first_send', 'read_after_loss',
+                              'automatic_retry', 'original_result_confirmed'}, 'Unexpected fields')
         row = item['contract']
         key = row['method'], row['target'], row['sdk']
         require(key not in seen and sdk.get(key) == row, 'Repeated or changed contract')
@@ -98,7 +102,12 @@ def check(tools, export):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('tools', type=Path, help='trusted tools checkout')
-    parser.add_argument('dump', type=Path, help='JSON from tools/recovery.py --dump')
+    parser.add_argument('tools', type=Path, nargs='?', help='trusted tools checkout')
+    parser.add_argument('dump', type=Path, nargs='?', help='JSON from tools/recovery.py --dump')
     args = parser.parse_args()
-    print(json.dumps(check(args.tools, json.loads(args.dump.read_bytes())), sort_keys=True))
+    if (args.tools is None) != (args.dump is None):
+        parser.error('Provide both the checkout and its dump, or neither')
+    original = gzip.decompress((HERE / 'dump.json.gz').read_bytes())
+    if args.dump is not None:
+        require(original == args.dump.read_bytes(), 'Public export differs from the retained dump')
+    print(json.dumps(check(args.tools, json.loads(original)), sort_keys=True))
