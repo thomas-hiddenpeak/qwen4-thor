@@ -1434,8 +1434,13 @@ file(SHA256 "${Q4T_PROTOCOL_ROOT}/third_party/wordnet/meteor-3.0.zlib" wordnet_s
 if(NOT wordnet_sha STREQUAL "fe649820402b5d695d52527419c0aafd378ecca06591b9cd3418ba3b2121ca9e")
   message(FATAL_ERROR "METEOR WordNet table differs from the pinned corpus")
 endif()
-set_source_files_properties("${Q4T_PROTOCOL_ROOT}/src/server/eval_meteor.cpp"
-  PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+# The standalone contract checks also generate these headers with cmake -P.
+# Only a project has compilation units to which we can attach source flags.
+get_property(q4t_protocol_role GLOBAL PROPERTY CMAKE_ROLE)
+if(q4t_protocol_role STREQUAL "PROJECT")
+  set_source_files_properties("${Q4T_PROTOCOL_ROOT}/src/server/eval_meteor.cpp"
+    PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+endif()
 file(READ "${Q4T_PROTOCOL_ROOT}/third_party/wordnet/meteor-3.0.zlib" Q4T_METEOR_LEXICON HEX)
 configure_file("${CMAKE_CURRENT_LIST_DIR}/eval_meteor.h.in"
   "${Q4T_CHAT_PROTOCOL_INCLUDE_DIR}/q4t/server/eval_meteor.h" @ONLY)
