@@ -7039,6 +7039,23 @@ class ResponseUsageTests(unittest.IsolatedAsyncioTestCase):
                     retrieve_stored_response(client, dict(input='Q', background=True), response_id='resp_found')
                 self.assertEqual(caught.exception.response_id, 'resp_found')
 
+    def test_hosted_usage_first_terminal_cannot_bind_invalid_id(self):
+        valid = dict(type='response.completed', sequence_number=0, response=self.response)
+        for change in (dict(tool_usage=None), dict(usage=dict(self.cost, total_tokens=1))):
+            bad = dict(valid, response=dict(self.response, id='resp_wrong', **change))
+
+            def cut():
+                yield bad
+                self.fail('requested another frame after invalid usage')
+
+            for stream in ([bad], cut()):
+                cursor = ResponseStreamCursor()
+                with self.subTest(change=change), self.assertRaisesRegex(ResponseStreamProtocolError, 'usage'):
+                    read_response_terminal(stream, cursor=cursor)
+                self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), (None, None, False))
+                self.assertIs(read_response_terminal([valid], cursor=cursor), self.response)
+                self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), ('r', 0, True))
+
     def test_hosted_usage_replay(self):
         from contextlib import nullcontext
         from unittest.mock import Mock

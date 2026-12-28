@@ -9607,6 +9607,7 @@ async function readTerminal(events, { responseId, cursor, retrieveStored, reques
         checkOperation(resource, context.operation, responseId);
         checkToolPolicy(resource, responseId, context.toolPolicy);
         checkNativeDefaults(resource, context.nativeDefaults, responseId);
+        checkUsage(resource, responseId);
         if (context.promptScores) {
           matchPrompt(context.prompt, promptSignature(resource.prompt, responseId, true), responseId);
           checkPromptTop(resource, context.promptScores, responseId);

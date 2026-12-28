@@ -3384,6 +3384,25 @@ test('hosted usage and model usage are checked before polling', async () => {
   }
 });
 
+test('hosted usage cannot bind an invalid first terminal ID', async () => {
+  const valid = { type: 'response.completed', sequence_number: 0, response: usageFixture() };
+  for (const change of [{ tool_usage: null }, { usage: { ...valid.response.usage, total_tokens: 1 } }]) {
+    const bad = { ...valid, response: { ...valid.response, id: 'resp_wrong', ...change } };
+    async function* cut() {
+      yield bad;
+      assert.fail('requested another frame after invalid usage');
+    }
+    for (const stream of [[bad], cut()]) {
+      const cursor = new ResponseStreamCursor();
+      await assert.rejects(readResponseTerminal(stream, { cursor }),
+        error => error instanceof ResponseStreamProtocolError && /usage/.test(error.message));
+      assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal], [null, null, false]);
+      assert.equal(await readResponseTerminal([valid], { cursor }), valid.response);
+      assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal], ['r', 0, true]);
+    }
+  }
+});
+
 test('hosted usage must survive full replay unchanged', async () => {
   const request = { input: 'Q', stream: true };
   const base = { object: 'response', id: 'resp_a', status: 'in_progress', store: true,

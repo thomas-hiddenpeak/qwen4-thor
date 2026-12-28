@@ -11309,6 +11309,7 @@ class _Terminal:
                 _check_operation(resource, self.context['operation'], identifier)
                 _check_tool_policy(resource, identifier, self.context['tool_policy'])
                 _check_native_defaults(resource, self.context.get('native_defaults', {}), identifier)
+                _check_usage(resource, identifier)
                 if 'prompt_scores' in self.context:
                     _match_prompt(self.context['prompt'], _prompt_signature(
                         _field(resource, 'prompt'), identifier, resolved=True), identifier)
