@@ -10,6 +10,7 @@
 // The orchestration (BuildTokenLists + one host sync for the counts + the
 // per-expert loop) mirrors q4t::quant::MoERoutedForward; the only difference
 // is the per-expert GEMMs are plain BF16 (no runtime activation quantization).
+#include "q4t/io/flash_checkpoint.h"
 #include "q4t/mtp/moe_bf16.h"
 
 #include <cuda_bf16.h>
@@ -258,14 +259,8 @@ Status LoadMoeBf16(const io::WeightLoader& loader, const std::string& prefix,
     return Status::Fail("cudaMalloc down");
   }
 
-  // Each tensor owns its source through completion before the next read.
-  Status s = loader.LoadTensorToDevice(prefix + ".experts.gate_up_proj",
-                                       out->gu, gu_bytes, stream);
-  if (!s.ok()) return s;
-  s = loader.LoadTensorToDevice(prefix + ".experts.down_proj", out->down,
-                                 down_bytes, stream);
-  if (!s.ok()) return s;
-  return Status();
+  return io::UploadDraftExperts(loader, prefix, E, hs, moe_is, out->gu,
+                                out->down, stream);
 }
 
 Status MoeBf16RoutedForward(const uint16_t* x, const int32_t* expert_ids,

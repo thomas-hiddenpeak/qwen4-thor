@@ -15,6 +15,7 @@
 // The trunk ping-pongs between d_trunk / d_trunk2 so each layer reads one
 // buffer and writes the other. The forward workspace d_ws is reused across
 // layers (they run sequentially); its size is the max over all layers.
+#include "q4t/io/flash_checkpoint.h"
 #include "q4t/model/model.h"
 #include "q4t/model/vision_positions.h"
 #include "q4t/model/layer_subtiming.h"
@@ -275,7 +276,14 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
     m->weight_loader.reset(raw);
   }
   io::WeightLoader& loader = *m->weight_loader;
-  Status s;
+  io::FlashLayout layout;
+  Status s = io::ResolveFlashLayout(*m->weight_index, cfg.model_dir,
+                                    cfg.ple_sidecar, &layout);
+  if (!s.ok()) return s;
+  if (layout.embedded() &&
+      (cfg.ple_total_rows != 320001536 || cfg.ple_row_bytes != 160))
+    return Status::Fail("unsupported embedded PLE dimensions");
+  m->mtp_dir = layout.mtp_dir;
 
   const int hc_dim = cfg.hc * cfg.hs;
   double t_head = 0, t_layers = 0, t_ple = 0, t_buf = 0, t_sync = 0;
@@ -375,7 +383,8 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
     if (!s.ok()) return s;
 
     ple::PleEmbedding::Config pcfg;
-    pcfg.sidecar_path = cfg.ple_sidecar;
+    pcfg.sidecar_path = layout.ple_path;
+    pcfg.part_offsets = layout.ple_offsets;
     pcfg.row_bytes = cfg.ple_row_bytes;
     pcfg.total_rows = cfg.ple_total_rows;
     pcfg.hash_params = m->ple_hash;

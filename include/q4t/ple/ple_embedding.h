@@ -24,6 +24,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <vector>
 
 #include "q4t/ple/ngram_hash.h"
 #include "q4t/status.h"
@@ -43,6 +44,7 @@ class PleEmbedding {
     int64_t eos_token_id = 0;
     // Max tokens per Gather call; sizes the pinned staging + GPU scratch.
     size_t capacity_tokens = 8192;
+    std::vector<uint64_t> part_offsets;  // Empty for a raw sidecar.
   };
 
   static Status Create(const Config& config, PleEmbedding** out);

@@ -111,6 +111,7 @@ struct Model {
   std::unique_ptr<io::WeightIndex> weight_index;
   std::unique_ptr<io::WeightLoader> weight_loader;
   ModelConfig cfg;
+  std::string mtp_dir;  // Resolved from the main checkpoint index.
   ModelHeadWeights head;
   std::vector<DecoderLayer> layers;  // size = cfg.num_layers
   ple::PleEmbedding* ple_emb = nullptr;  // null if no PLE layer in range

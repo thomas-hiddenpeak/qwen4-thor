@@ -3,12 +3,12 @@
 [English](README.md) · [部署和验收范围](docs/DELIVERY_QUEUE_2026-12-12.md) · [文档导航](docs/README.md) · [工程治理](docs/ENGINEERING_GOVERNANCE.md)
 
 在 NVIDIA Jetson AGX Thor (SM110a, Blackwell) 上为
-[Qwen3.8-Flash-Next](https://modelscope.cn/models/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream)
+[Qwen3.8-Flash-Next-NVFP4](docs/MODEL.md)
 构建的原生 C++23 (host + device, CUDA 13.3) 推理引擎与应用服务。
 可直接运行 `q4t serve`。当前源码还提供 C++ 实现的 `q4t service`，用于本机推理与监护。
 登记版另有配套的服务管理程序、HTTP 入口与回退流程。
 
-**开发者**可仅用本仓构建、运行原生引擎。[客户端与研发工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.zh-CN.md)
+**开发者**可仅用本仓构建、运行原生引擎。[客户端与研发工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/63523ab4304c70fe0db945aaf27eeed49d5094c5/README.zh-CN.md)
 在独立仓库维护。开发测试、GPU 租约、历史验收与旧版构建请先
 [准备固定版本的工作区](docs/DEVELOPMENT_WORKSPACE.md)，默认示例使用 `.q4t-work/qa`。
 引擎及登记服务不会拉取这些工具。
@@ -29,6 +29,15 @@
 托管操作使用核准包的 `bin/q4t service`。引擎、管理器和回退包分别核验身份。
 仅隔离执行用户代码时可使用 CPython 或 QuickJS。相应功能仍需要经核验的
 OpenSSL、GStreamer 等原生库。
+
+**新构建的权重选择。** 直接运行时先查找
+`$HOME/models/dev/llm/nv-community/Qwen3.8-Flash-Next-NVFP4`，
+目录不存在时使用 `/opt/q4t/models/Qwen3.8-Flash-Next-NVFP4`。
+用 `--model-dir` 显式指定其他只读目录，仍支持
+[SSD-Stream 权重](https://modelscope.cn/models/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream)。
+标准版的根索引包含 PLE 和 MTP，无需转换或另存整张嵌入表。
+v0.1.0 和 rev798 继续使用原 SSD-Stream 权重。新建托管实例需显式传入模型目录，
+并使用新的状态目录。详见 [Thor 验证记录](docs/evidence/flash-nvfp4-20261229/README.md)。
 
 **PLE SSD Stream** 在主干第 2 层（从 0 计为 1）使用 51.2 GB FP8
 n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主动常驻
@@ -120,7 +129,7 @@ python3 -IB tools/client_handoff.py --check "$package"
 - 架构: `qwen4_exp` (48 层: 36 linear_attention + 12 full_attention)
 - MoE: 512 专家/层, top-10 路由 + shared expert, NVFP4 W4A4 量化
 - 注意力: GQA 24Q/2KV, head_dim 256, MRoPE (interleaved)
-- PLE: 每 token 16 次确定性查找, FP8 行 160 字节, 51.2 GB sidecar
+- PLE: 每 token 16 次确定性查找, FP8 行 160 字节, 51.2 GB 嵌入表
 - MTP: 1 层 full_attention 推测解码
 - 视觉: 27 层 ViT (图像/视频输入)
 - 模型配置最大上下文: 262144 token；当前正式 HTTP 矩阵最大名义档为 204800

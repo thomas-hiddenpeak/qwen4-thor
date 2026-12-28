@@ -141,11 +141,14 @@ size_t MtpForwardTempBytes(const BudgetModelParams& p, int k, int seq) {
 size_t MtpLoadingHostBytes(const BudgetModelParams& p, const BudgetRequest& req,
                            int max_len) {
   if (!p.has_mtp) return 0;
-  // LoadMoeBf16 reuses one vector: down.resize retains gate_up capacity.
-  // Other tensor loaders use one temporary host vector at a time. The RoPE
-  // and page-table initialization vectors are also sequential, not additive.
-  const size_t gate_up = Mul(Mul(Mul(p.mtp_experts, p.mtp_moe_is), p.hs), 4u);
-  return std::max({req.mtp_load_host_bytes, gate_up, Mul(max_len, 12u)});
+  // Packed BF16 stages the full gate/up tensor. Block FP8 holds one
+  // projection, its 128x128 scales and one expanded BF16 projection.
+  // Other tensors, RoPE and page-table initialization are sequential.
+  const size_t elements = Mul(p.mtp_moe_is, p.hs);
+  const size_t experts = req.mtp_block_fp8
+      ? Sum({Mul(elements, 3u), Mul(elements / 128 / 128, 2u)})
+      : Mul(Mul(p.mtp_experts, elements), 4u);
+  return std::max({req.mtp_load_host_bytes, experts, Mul(max_len, 12u)});
 }
 
 // One admitted sequence can own one prompt trunk. DraftExtend adds two int

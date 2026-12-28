@@ -1,4 +1,5 @@
 // Configuration/shape-derived research plan; never consumes a runtime trace.
+#include "q4t/io/flash_checkpoint.h"
 #include "q4t/runtime/startup_plan.h"
 
 #include <algorithm>
@@ -231,12 +232,17 @@ Status PlanMoEExtra(const io::WeightLoader& loader, const std::string& prefix,
 }  // namespace startup_detail
 
 Status PlanMainResources(const model::ModelConfig& cfg,
-                         const ResidencyConfig& residency, StartupPlan* plan) {
+                         const ResidencyConfig& residency, StartupPlan* plan,
+                         std::string* mtp_dir) {
   if (!plan) return Status::Fail("startup plan: null output");
   Q4T_PLAN_TRY(ValidateMainConfig(cfg, residency));
   io::WeightIndex* raw_index = nullptr;
   Q4T_PLAN_TRY(io::WeightIndex::Open(cfg.index_path, &raw_index));
   std::unique_ptr<io::WeightIndex> index(raw_index);
+  io::FlashLayout layout;
+  Q4T_PLAN_TRY(io::ResolveFlashLayout(*index, cfg.model_dir, cfg.ple_sidecar,
+                                      &layout));
+  if (mtp_dir) *mtp_dir = layout.mtp_dir;
   io::WeightLoader* raw_loader = nullptr;
   Q4T_PLAN_TRY(io::WeightLoader::Create(cfg.model_dir, *index,
                                         index->num_shards() + 1, &raw_loader));

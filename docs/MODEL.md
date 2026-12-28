@@ -10,8 +10,11 @@
 > 该文件用于对照上游模型语义；本项目实际执行路径以src/代码为准。
 > 模型最大配置不是当前发布验收范围，后者见[STATUS](STATUS.md)。
 
-模型目录 (只读):
-`~/models/dev/llm/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream`
+两种模型目录均只读。新源码默认使用标准版。已登记的 rev798 和独立发行 v0.1.0 保留旧版。
+
+- 标准版位于 `~/models/dev/llm/nv-community/Qwen3.8-Flash-Next-NVFP4`。
+- 旧版可用 `--model-dir` 指定 `~/models/dev/llm/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream`。
+- [Thor 实测与回退](evidence/flash-nvfp4-20261229/README.md)列出输入身份与验收边界。
 
 ## 总览
 
@@ -88,16 +91,22 @@
 > 计算 16 个哈希 ID, 从 51.2 GB FP8 表中取 16 行 (每行 160 字节),
 > 拼成 2560 维嵌入, 再经投影/门控/卷积后加到主干 hidden 上。
 
-### 表布局 (来自 `ssd-stream.json` + SGLang 源码)
+### 表布局
+
+标准版由[加载器](../src/io/flash_checkpoint.cpp)从根索引查找 128 个
+`ngram_embedding.shard_N.weight`，每片 2,500,012 行。分片编号决定行的逻辑顺序。
+实测文件中 100、101 排在 98、99 之前。[读页器](../src/ple/page_reader.cpp)先将行号分解为
+分片号和片内行，再加上该张量的绝对起点，沿用跨页读取和去重。下表的文件摘要只适用于旧版。
 
 | 项 | 值 |
 |---|---|
-| 文件 | `ple/qwen3.8-flash-next-ple-fp8.bin` |
+| 标准版文件 | `model-fp8-mtp-ple.safetensors` 内的 FP8 张量 |
+| 旧版文件 | `ple/qwen3.8-flash-next-ple-fp8.bin` |
 | 大小 | 51,200,245,760 字节 (~47.68 GiB) |
 | 行数 | 逻辑320,001,446；物理320,001,536（按128行对齐，补90行） |
 | 行宽 | 160 字节 (FP8 e4m3) = head_dim_per_ngram (2560/16) |
 | dtype | float8_e4m3fn |
-| SHA-256 | `b070f9644adf93794d8a1030584ab705809387e64396a9327a68fa3a3a6666b3` |
+| 旧版文件 SHA-256 | `b070f9644adf93794d8a1030584ab705809387e64396a9327a68fa3a3a6666b3` |
 | 应用层 | `ple_layer_ids=[2]`，从 1 计数。对应[主干索引 1](../src/model/decoder_layer.cu)，`ssd-stream.json` 中的 0 是表的序号 |
 | ple_embed_dim | 2560 (= 16 heads × 160) |
 | ple_conv_kernel_size | 4 |
@@ -238,7 +247,10 @@ full_attention 层 (12 层) 使用 **QSA (Qwen Sparse Attention)**:
 
 - mtp_num_hidden_layers=1, layer_types=[full_attention]
 - hybrid=true, mtp_use_dedicated_embeddings=false, mtp.rope_theta=1e7
-- MTP 权重保持 BF16 (在 `mtp/` 子目录)
+- 标准版 512 个路由专家的 gate、up 和 down 投影各自以 E4M3 保存，缩放网格为每
+  128×128 块一个 BF16 `weight_scale_inv`。加载时逐投影在主机用 FP32 相乘，按最近偶数舍入到
+  BF16，按专家序号填充 gate/up 与 down 设备数组。旧版直接从 `mtp/` 读取已拼接的 BF16 张量。
+  两者复用 BF16 草稿计算。两种量化的数值和输出不保证相同。
 - 草稿沿单一路径逐步预测。直接 `serve` 默认 `--mtp-k 3`，这个 k 表示
   草稿步数，与 MoE 路由数和 QSA 组数分别计量。
 - [草稿实现](../src/mtp/mtp.cu)有独立的 `full_attn`、`kv_cache`、页表、
@@ -266,6 +278,14 @@ token id: vision_start=248053, vision_end=248054,
 image=248056, video=248057
 
 ## 权重文件布局 (观察)
+
+标准版根索引覆盖 10 个编号分片及一个包含 PLE 与部分 MTP 的分片。
+索引总量 132,639,846,394 字节，扣除按页读取的 PLE 和单独计费的 MTP，
+主权重预算为 78,741,574,138 字节。MTP 磁盘张量为 2,698,026,496 字节，
+展开后按 5,214,301,696 字节计。标准版 MTP 加载缓冲峰值按 60 MiB 的
+`q_proj` 计。页池、文件缓存、上下文和运行工作区另计，预算值不能代表实测总占用。
+
+旧版 SSD-Stream 沿用以下布局和原有保守预算。
 
 - 每层 4 个专家分片: `layer-NNNNN-experts-0000-0127.safetensors`
   等 (512 专家分 4 片, 每片 ~354 MB)

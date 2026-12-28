@@ -42,6 +42,7 @@ class WeightIndex {
   bool Has(const std::string& name) const;
   size_t num_tensors() const;
   size_t num_shards() const;
+  size_t CountPrefix(const std::string& prefix) const;
   uint64_t total_size() const;
 
   // (shard file, tensor names in that shard) pairs, in index order.

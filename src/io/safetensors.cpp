@@ -261,6 +261,8 @@ const TensorInfo* SafetensorsFile::Find(const std::string& name) const {
   return &impl_->tensors[it->second];
 }
 
+uint64_t SafetensorsFile::data_offset() const { return impl_->data_offset; }
+
 size_t SafetensorsFile::num_tensors() const { return impl_->tensors.size(); }
 
 uint64_t SafetensorsFile::file_size() const { return impl_->map_len; }

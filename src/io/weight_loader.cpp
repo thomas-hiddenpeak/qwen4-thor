@@ -1,6 +1,7 @@
 // Weight loading orchestration implementation.
 #include "q4t/io/weight_loader.h"
 
+#include <algorithm>
 #include <deque>
 #include <fstream>
 #include <sstream>
@@ -49,7 +50,9 @@ Status WeightIndex::Open(const std::string& path, WeightIndex** out) {
   if (!s.ok()) return s;
 
   Json root;
-  s = ParseJson(text, &root);
+  JsonParseLimits limits;
+  limits.reject_duplicate_keys = true;
+  s = ParseJson(text, &root, false, limits);
   if (!s.ok()) return s;
   if (!root.IsObject()) return Status::Fail("index.json is not an object");
 
@@ -79,7 +82,7 @@ Status WeightIndex::Open(const std::string& path, WeightIndex** out) {
 
   const Json* meta = root.Find("metadata");
   if (meta && meta->IsObject()) {
-    impl->total_size = static_cast<uint64_t>(meta->GetNumber("total_size"));
+    impl->total_size = std::max<int64_t>(0, meta->GetInt("total_size"));
   }
 
   *out = new WeightIndex(impl);
@@ -98,6 +101,13 @@ bool WeightIndex::Has(const std::string& name) const {
 size_t WeightIndex::num_tensors() const { return impl_->weight_map.size(); }
 
 size_t WeightIndex::num_shards() const { return impl_->groups.size(); }
+
+size_t WeightIndex::CountPrefix(const std::string& prefix) const {
+  size_t count = 0;
+  for (const auto& entry : impl_->weight_map)
+    if (entry.first.starts_with(prefix)) ++count;
+  return count;
+}
 
 uint64_t WeightIndex::total_size() const { return impl_->total_size; }
 

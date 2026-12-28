@@ -21,6 +21,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <vector>
@@ -63,6 +64,18 @@
 #include "q4t/text/tokenizer.h"
 
 namespace {
+
+std::string DefaultModelDir() {
+  constexpr char kName[] = "Qwen3.8-Flash-Next-NVFP4";
+  const char* home = std::getenv("HOME");
+  if (home && *home) {
+    std::string local = std::string(home) + "/models/dev/llm/nv-community/" +
+                        kName;
+    std::error_code error;
+    if (std::filesystem::is_directory(local, error)) return local;
+  }
+  return std::string("/opt/q4t/models/") + kName;
+}
 
 // Graceful-shutdown plumbing: SIGINT/SIGTERM -> RequestStop() (async-signal-
 // safe: atomic store + shutdown(2)), so serve drains in-flight requests.
@@ -210,10 +223,7 @@ int RunProbe() {
 // Single greedy generation: encode the prompt, run a prefill, then decode
 // token-by-token (argmax) until EOS or --max-tokens, and print the result.
 int RunGenerate(int argc, char** argv) {
-  const char* kDefaultModelDir =
-      "/home/rm01/models/dev/llm/garnermccloud/"
-      "Qwen3.8-Flash-Next-NVFP4-SSD-Stream";
-  std::string model_dir = kDefaultModelDir;
+  std::string model_dir = DefaultModelDir();
   int max_tokens = 64;
   std::string subset_head;
   bool use_mtp = true;  // generate defaults to MTP; no --no-mtp parser here.
@@ -283,7 +293,7 @@ int RunGenerate(int argc, char** argv) {
   q4t::mtp::MtpModel mtp;
   bool mtp_loaded = false;
   if (use_mtp) {
-    mcfg.mtp_dir = model_dir + "/mtp";
+    mcfg.mtp_dir = model.mtp_dir;
     mcfg.subset_head_dir = subset_head;
     mcfg.max_prefill = cfg.max_prefill;  // MTP draft-extend runs over the whole
                                          // prompt; size its workspace to match.
@@ -612,10 +622,7 @@ int RunGenerate(int argc, char** argv) {
 // (subsets of the pooled state); positions are pinned to [P, P+N) each run so
 // the attention range is constant across B.
 int RunBenchDecode(int argc, char** argv) {
-  const char* kDefaultModelDir =
-      "/home/rm01/models/dev/llm/garnermccloud/"
-      "Qwen3.8-Flash-Next-NVFP4-SSD-Stream";
-  std::string model_dir = kDefaultModelDir;
+  std::string model_dir = DefaultModelDir();
   int maxB = 8, N = 64, P = 128, L = 0;  // L=0 -> auto (P+N+slack)
   bool sweep = false;
   for (int i = 2; i < argc; ++i) {
@@ -770,10 +777,7 @@ int RunBenchDecode(int argc, char** argv) {
 // so batching many of them is the serve prefill-burst win. With --sweep,
 // benchmarks B = 1, 2, 4, ..., --batch.
 int RunBenchPrefill(int argc, char** argv) {
-  const char* kDefaultModelDir =
-      "/home/rm01/models/dev/llm/garnermccloud/"
-      "Qwen3.8-Flash-Next-NVFP4-SSD-Stream";
-  std::string model_dir = kDefaultModelDir;
+  std::string model_dir = DefaultModelDir();
   int maxB = 16, P = 64;  // batch size, per-prompt length
   bool sweep = false;
   for (int i = 2; i < argc; ++i) {
@@ -908,11 +912,8 @@ int RunBenchPrefill(int argc, char** argv) {
 
 int RunServe(int argc, char** argv) {
   q4t::server::ServeDiagnostics diagnostics;
-  const char* kDefaultModelDir =
-      "/home/rm01/models/dev/llm/garnermccloud/"
-      "Qwen3.8-Flash-Next-NVFP4-SSD-Stream";
   q4t::server::ServerOptions opts;
-  opts.model_dir = kDefaultModelDir;
+  opts.model_dir = DefaultModelDir();
 
   std::vector<std::string_view> arguments;
   for (int i = 2; i < argc; ++i) arguments.emplace_back(argv[i]);

@@ -1,6 +1,6 @@
 # 原生引擎与独立研发工具
 
-[English setup](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.md#prepare-an-isolated-checkout) · [使用手册](../README.zh-CN.md) · [变更流程](../CONTRIBUTING.md) · [设备状态](STATUS.md)
+[English setup](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/63523ab4304c70fe0db945aaf27eeed49d5094c5/README.md#prepare-an-isolated-checkout) · [使用手册](../README.zh-CN.md) · [变更流程](../CONTRIBUTING.md) · [设备状态](STATUS.md)
 
 | 要做的事 | 工作位置 |
 |---|---|
@@ -143,6 +143,14 @@ METEOR 编译选项时报错，不能据此跳过校验或使用别版生成头�
 `change-checks.yml` 和 `host-checks.yml` 的完整固定提交。CI 在临时检出中还原比较双方，
 分别采用各自版本，执行原变更选择器。首次分离的基线直接核对旧树。不同版本比较要求工具仓包含双方历史。
 工具或版本核验失效时停止本次研发验证并保留现场。已登记的服务继续独立运行。
+
+## 标准 NVFP4 验收
+
+[本轮清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/63523ab4304c70fe0db945aaf27eeed49d5094c5/engine/sources.tsv)
+共 7,275 项，SHA-256 为 `6b65ec831d2f302d10dfa2b32995229e6b7dfc05ce33aea4b137fba0cdf3c302`。
+在配套工作区运行 `python3 -IB docs/evidence/flash-nvfp4-20261229/verify.py`，
+可离线复核[两种布局的 Thor 记录](evidence/flash-nvfp4-20261229/README.md)。
+客户端和此前发行的来源固定版本保持不变。
 
 ## 输入页与独立包
 

@@ -15,6 +15,7 @@
 #include <memory>
 
 #include "native_access.h"
+#include "q4t/io/flash_ple.h"
 #include "q4t/trace/sha256.h"
 
 namespace q4t::service::native {
@@ -123,6 +124,45 @@ std::string MetadataHash(int fd, size_t size) {
   return Encode(w::String(trace::HexDigest(hash.Snapshot())));
 }
 
+// Identify an embedded PLE table on the same checked descriptor. The
+// engine validates the full safetensors index and all extents before load.
+bool HasEmbeddedPle(int fd, uint64_t size) {
+  using namespace io::flash_ple;
+  constexpr uint64_t part = uint64_t(kRows) * kWidth;
+  if (size < part * kParts + 8) return false;
+  uint64_t len = 0;
+  if (pread(fd, &len, 8, 0) != 8 || !len || len > (4U << 20) ||
+      len > size - 8) return false;
+  std::string header(len, 0);
+  if (pread(fd, header.data(), len, 8) != ssize_t(len)) return false;
+  io::JsonParseLimits limits;
+  limits.reject_duplicate_keys = true;
+  limits.max_values = 200000;
+  Json table;
+  if (!io::ParseJson(header, &table, false, limits).ok()) return false;
+  std::array<uint64_t, kParts> starts{};
+  for (int i = 0; i < kParts; ++i) {
+    const auto* row = table.Find(std::string(kTable) + "shard_" +
+                                 std::to_string(i) + ".weight");
+    if (!row || row->GetString("dtype") != "F8_E4M3") return false;
+    const auto* shape = row->GetArray("shape");
+    const auto* range = row->GetArray("data_offsets");
+    if (!shape || shape->array.size() != 2 ||
+        shape->array[0].AsInt() != kRows ||
+        shape->array[1].AsInt() != kWidth ||
+        !range || range->array.size() != 2) return false;
+    const int64_t start = range->array[0].AsInt(-1);
+    const int64_t end = range->array[1].AsInt(-1);
+    if (start < 0 || end < start || uint64_t(end) > size - 8 - len ||
+        uint64_t(end - start) != part) return false;
+    starts[i] = start;
+  }
+  std::sort(starts.begin(), starts.end());
+  for (int i = 1; i < kParts; ++i)
+    if (starts[i] - starts[i - 1] < part) return false;
+  return table.Has(std::string(kTable) + "weight_scale");
+}
+
 struct CloseDir {
   void operator()(DIR* dir) const { closedir(dir); }
 };
@@ -130,7 +170,7 @@ struct CloseDir {
 struct Inventory {
   Rows assets, files;
   size_t entries = 0, json_bytes = 0;
-  bool weight = false, ple = false;
+  bool weight = false, ple = false, embedded = false;
   bool stat_only = false;
 
   void Visit(OwnedFd fd, const std::string& prefix, size_t depth) {
@@ -180,6 +220,8 @@ struct Inventory {
         files.emplace(path, MetadataHash(file.Get(), info.st_size));
       } else {
         CheckEdges(file.Get(), info.st_size);
+        if (!depth && ext == ".safetensors")
+          embedded |= HasEmbeddedPle(file.Get(), info.st_size);
       }
       Check(fstat(file.Get(), &actual) == 0 && Identity(actual) == identity,
             kChanged);
@@ -197,7 +239,9 @@ Json ModelInventory(const std::string& root) {
   };
   Inventory list;
   inspect(list);
-  Check(list.weight && list.ple && list.files.contains("config.json") &&
+  const bool indexed = list.files.contains("model.safetensors.index.json");
+  Check(list.weight && (list.ple || (indexed && list.embedded)) &&
+            list.files.contains("config.json") &&
             list.files.contains("tokenizer.json") &&
             list.files.contains("tokenizer_config.json"),
         "incomplete main model inventory");

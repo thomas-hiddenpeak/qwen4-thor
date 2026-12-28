@@ -60,13 +60,14 @@ OFF 构建遇到需要约束的请求会明确拒绝，不降级为普通生成�
 # 显式使用已交付的 65536 行 BF16 独立草稿 head；仍为单流 MTP k=3
 ./.q4t-work/dev-build/q4t serve --host 127.0.0.1 --port 8000 \
   --max-seq 1 --max-prefill 8192 --max-len 208896 \
+  --model-dir "$HOME/models/dev/llm/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream" \
   --mtp-subset-head .q4t-work/sha2-startup-20261023/delivery-package/artifact
 
 # agent：1个长槽＋3个短槽；完整head，显式开启suffix
 ./.q4t-work/dev-build/q4t serve --host 127.0.0.1 --port 8000 \
   --max-seq 4 --max-prefill 4096 --max-len 208896 \
   --seq-capacities 208896,65536,65536,65536 --mtp-suffix
-# 子集head：在该命令末尾添加上面的 --mtp-subset-head DIR
+# 使用上面的旧子集时，同时追加对应的 --model-dir 和 --mtp-subset-head
 ```
 
 以上命令从仓库根运行。子集示例使用本机保留的交付产物；该目录包含
@@ -83,7 +84,7 @@ OFF 构建遇到需要约束的请求会明确拒绝，不降级为普通生成�
 
 | 参数 | 默认值 / 行为 |
 |---|---|
-| `--model-dir DIR` | 指定模型目录，省略时使用程序内的本机默认路径 |
+| `--model-dir DIR` | 新构建默认查找标准 Flash NVFP4，指定此参数可选择旧版 SSD-Stream，详见[权重布局](MODEL.md) |
 | `--host` / `--port` | `127.0.0.1` / `8000`；host 接受数字 IPv4 |
 | `--max-seq` | `1` |
 | `--max-inflight-requests` | 省略为max(32,2×有效槽数)；显式1..4096，共享chat/preflight，含准备/等待/输出 |
@@ -179,6 +180,11 @@ Assistants 客户端可以从工具步骤增量读取检索 ID，从消息增量
 
 ### 独立草稿 head 与启动校验
 
+产物与来源权重和分词器绑定。标准版使用同一根目录的 `lm_head.weight` 生成独立子集，
+不得沿用旧版产物。标准版来源分片为 5,679,113,808 字节，准入与文件校验均按
+6 GiB 计入缓存上限，旧版仍为 4 GiB。校验覆盖整个来源分片。
+[本次验证](evidence/flash-nvfp4-20261229/README.md)使用固定 ID 进行兼容检查。
+
 `--mtp-subset-head` 是进程启动参数，不是 HTTP 请求参数。不能与
 `--no-mtp` 或非 3 的 `--mtp-k` 同用。产物缺失、摘要或映射不合法时
 明确启动失败，不静默改用完整 head。
@@ -235,7 +241,8 @@ install -d -m 700 .q4t-work/agent-session-cache
   --max-seq 4 --max-prefill 4096 --max-len 208896 \
   --seq-capacities 208896,65536,65536,65536 \
   --mtp-suffix --session-cache-dir .q4t-work/agent-session-cache
-# 子集head另加：
+# 使用以下旧子集时，同时追加两项参数
+# --model-dir "$HOME/models/dev/llm/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream"
 # --mtp-subset-head .q4t-work/session-cache-20261027/delivery-package/artifact
 ```
 
@@ -298,7 +305,8 @@ install -d -m 700 .q4t-work/agent-session-cache .q4t-work/agent-prefix-cache
   --mtp-suffix --session-cache-dir .q4t-work/agent-session-cache \
   --prefix-cache-dir .q4t-work/agent-prefix-cache \
   --prefix-cache-checkpoints 8192,32768,65536
-# 子集head另加：
+# 使用以下旧子集时，同时追加两项参数
+# --model-dir "$HOME/models/dev/llm/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream"
 # --mtp-subset-head .q4t-work/prefix-seed-20261028/delivery-package/artifact
 ```
 

@@ -1,0 +1,133 @@
+{
+  "binary": "2ef8d0e67d1b6af2ee7bbfdbe1a80e50dde0b7631f1d48c6145a5e69e9506011",
+  "stages": {
+    "subset": {
+      "requests": [
+        [
+          "ready",
+          200,
+          "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+        ],
+        [
+          "models",
+          200,
+          "72edff6379dfda2f62b4ef1b655cd04fb242f1bd1fa4e227437b445a20a32ba9"
+        ],
+        [
+          "chat",
+          200,
+          "22973f2a95533f2c1894035810707d29b08242e6220be96f45e654968836bbde"
+        ],
+        [
+          "repeat",
+          200,
+          "68c8cd13db044425ba4555c037b6ddd64a5b343ed98953fa5868558172611fcc"
+        ]
+      ],
+      "port": 52995,
+      "pid": 3319172,
+      "args": [
+        "--mtp-subset-head",
+        "standard-subset"
+      ],
+      "readiness_seconds": 50.98,
+      "verified_at": [
+        "ready",
+        "chat",
+        "end"
+      ],
+      "chat": "42",
+      "repeat": "The quick brown fox jumps over the lazy dog.",
+      "draft_counts": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          2
+        ]
+      ],
+      "business_verified": true,
+      "exit": 0,
+      "ports_closed": true,
+      "responses": {
+        "ready": "{\"status\":\"ready\",\"live\":true,\"ready\":true}",
+        "models": "{\"object\":\"list\",\"data\":[{\"id\":\"qwen3.8-flash-next\",\"object\":\"model\",\"created\":1798482221,\"owned_by\":\"q4t\"}]}",
+        "chat": "{\"id\":\"chatcmpl-auto-39bdc1ca50f182c7a298c1a4cd1366ad\",\"object\":\"chat.completion\",\"created\":1798482221,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"42\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":84,\"completion_tokens\":3,\"total_tokens\":87}}",
+        "repeat": "{\"id\":\"chatcmpl-auto-7f1cf381b5ec6b868ad0be96dd1f1e00\",\"object\":\"chat.completion\",\"created\":1798482221,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The quick brown fox jumps over the lazy dog.\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":89,\"completion_tokens\":11,\"total_tokens\":100}}"
+      },
+      "inputs": {
+        "chat": {
+          "model": "qwen3.8-flash-next",
+          "temperature": 0,
+          "reasoning_effort": "none",
+          "max_tokens": 32,
+          "messages": [
+            {
+              "role": "user",
+              "content": "What is 19 + 23? Return only the number."
+            }
+          ]
+        },
+        "repeat": {
+          "model": "qwen3.8-flash-next",
+          "temperature": 0,
+          "reasoning_effort": "none",
+          "max_tokens": 32,
+          "messages": [
+            {
+              "role": "user",
+              "content": "Repeat exactly the following sentence, without quotation marks: The quick brown fox jumps over the lazy dog."
+            }
+          ]
+        }
+      },
+      "log": [
+        "[q4t][budget]   mtp_weights=5550108160 mtp_buffers=522240 mtp_scratch=6476920 mtp_checkpoints=346927104 mtp_forward_temp=4206736",
+        "[q4t][budget]   loading_host_peak=335806464 startup_envelope=95642555522 runtime_peak=96548377874 estimated_total=96548377874",
+        "[q4t] MTP loaded (k=3 max_seq=1)",
+        "[mtp-accept] request=chatcmpl-auto-39bdc1ca50f182c7a298c1a4cd1366ad draft_counts=0,1,0,0",
+        "[mtp-accept] request=chatcmpl-auto-7f1cf381b5ec6b868ad0be96dd1f1e00 draft_counts=0,1,0,2",
+        "[startup-reservation] {\"schema\":1,\"event\":\"finalized\",\"status\":\"PASS\",\"count\":1608,\"device_bytes\":85877084552,\"allocated\":1608,\"consumed\":1608,\"freed\":1608,\"unhanded_remaining\":0,\"handed_live\":0,\"release_unknown\":0,\"error\":\"none\",\"backend_rc\":0,\"error_index\":0,\"prepared\":true,\"startup_complete\":true,\"finalized\":true,\"active\":false,\"strategy\":\"stable_descending_bytes\",\"plan_sha256\":\"fe11568781e32c472d21bad8a1a3eb8e614bda6b6cab9f095215962228ab41f5\"}",
+        "[q4t][cuda-quota] {\"event\":\"server_destroyed\",\"enabled\":true,\"limit_bytes\":118728574156,\"charged_bytes\":0,\"live_bytes\":0,\"pending_bytes\":0,\"unknown_bytes\":0,\"peak_bytes\":86050298528,\"entries\":0,\"poisoned\":false,\"byte_rejections\":0,\"entry_rejections\":0,\"stream_rejections\":0,\"contract_failures\":0,\"backend_failures\":0,\"scope\":\"process_requested_cuda_bytes\",\"physical_ram_limit\":false}"
+      ]
+    }
+  },
+  "elapsed_seconds": 52.58,
+  "complete": true,
+  "artifact_identity": {
+    "version": 1,
+    "rows": 65536,
+    "vocab": 248320,
+    "hidden": 2560,
+    "dtype": "BF16",
+    "source_shard": "model-00009-of-00010.safetensors",
+    "source_sha256": "eaff6a87ece6fbfd6ad0fbaa0a5cf9ff542f8076acba38e62410b1ed55e12cc3",
+    "head_sha256": "21522eabb4ab4f816d9f76eefe317a17e7ba668ebe838809eb4be87d84ef75c1",
+    "ids_sha256": "71d89c6d2899c22641ac3d1f7f4957de94eddc5256b3f60bc8242f24becf590b",
+    "selection": "frozen_legacy_id_set_for_compatibility",
+    "tokenizer_sha256": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+    "tokenizer_config_sha256": "b11349aafa7cdc6a320767cf7ceb29ed82f7eda5d65e8e0819e76f0ce947bf27",
+    "generation_config_sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e"
+  },
+  "initial": "subset head: validation file-cache budget exceeded",
+  "loader_checks": [
+    "PASS rows=65536 weights=167772160",
+    "PASS rows=65536 weights=167772160",
+    "REJECT source head identity mismatch",
+    "REJECT source head identity mismatch",
+    "REJECT validation file-cache budget exceeded",
+    "REJECT validation file-cache budget exceeded",
+    "REJECT SHA256 mismatch"
+  ],
+  "cpu_checks": [
+    "[PASS] flash_checkpoint_standard",
+    "[PASS] flash_checkpoint_legacy",
+    "2 tests, 2 passed, 0 failed, 0 skipped"
+  ]
+}

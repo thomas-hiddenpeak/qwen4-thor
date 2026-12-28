@@ -47,7 +47,8 @@ class StartupPlan {
 };
 
 Status PlanMainResources(const model::ModelConfig& cfg,
-                         const ResidencyConfig& residency, StartupPlan* plan);
+                         const ResidencyConfig& residency, StartupPlan* plan,
+                         std::string* mtp_dir = nullptr);
 Status PlanMtpResources(const mtp::MtpConfig& cfg, StartupPlan* plan);
 Status PlanVerifyResources(const model::ModelConfig& cfg, int k,
                            StartupPlan* plan);

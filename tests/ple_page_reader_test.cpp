@@ -224,3 +224,31 @@ Q4T_TEST(ple_page_reader_fault_recovery) {
   return true;
 }
 
+
+Q4T_TEST(ple_page_reader_embedded_offset) {
+  const size_t offset = 4095;
+  const std::string path = MakePatternFile(offset + 2 * 160 + 19);
+  Q4T_CHECK(!path.empty());
+  PlePageReader* raw = nullptr;
+  const uint64_t offsets[] = {offset + 160, offset};
+  const uint64_t overflow[] = {UINT64_MAX};
+  Q4T_CHECK(!PlePageReader::Create(path, 160, 0, 0, 3, &raw, offsets).ok());
+  Q4T_CHECK(!PlePageReader::Create(path, 160, 0, 0, 2, &raw, overflow).ok());
+  Q4T_CHECK(PlePageReader::Create(path, 160, 0, 0, 2, &raw, offsets).ok());
+  unlink(path.c_str());
+  const int64_t ids[] = {1, 0, 2, -1, 0};
+  std::vector<uint8_t> buffer(160 * 5, 0xee);
+  ReadStats stats{};
+  Q4T_CHECK(raw->Gather(ids, 5, buffer.data(), &stats).ok());
+  delete raw;
+  Q4T_CHECK(stats.valid_rows == 3 && stats.unique_pages == 2);
+  for (int i = 0; i < 5; ++i) {
+    for (int j = 0; j < 160; ++j) {
+      const auto expected = ids[i] < 0 || ids[i] >= 2
+                                ? 0
+                                : PatternByte(offsets[ids[i]] + j);
+      Q4T_CHECK(buffer[i * 160 + j] == expected);
+    }
+  }
+  return true;
+}

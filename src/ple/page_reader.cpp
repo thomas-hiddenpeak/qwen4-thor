@@ -14,6 +14,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <vector>
 
 #include "linux_read_ring.h"
 
@@ -37,6 +38,8 @@ uint64_t NowNs() {
 struct PlePageReader::Impl {
   int fd = -1;
   uint64_t file_len = 0;
+  uint64_t rows_per_part = 0;
+  std::vector<uint64_t> offsets;
   size_t row_bytes = 0;
   int64_t file_row_start = 0;
   int64_t row_range_begin = 0;
@@ -78,7 +81,8 @@ PlePageReader::~PlePageReader() {
 
 Status PlePageReader::Create(const std::string& path, size_t row_bytes,
                               int64_t file_row_start, int64_t row_range_begin,
-                              int64_t row_range_end, PlePageReader** out) {
+                              int64_t row_range_end, PlePageReader** out,
+                              std::span<const uint64_t> parts) {
   *out = nullptr;
   if (row_bytes == 0) return Status::Fail("row_bytes must be positive");
   if (row_range_begin < file_row_start || row_range_end <= row_range_begin) {
@@ -91,6 +95,12 @@ Status PlePageReader::Create(const std::string& path, size_t row_bytes,
   impl->row_range_begin = row_range_begin;
   impl->row_range_end = row_range_end;
 
+  try {
+    impl->offsets.assign(parts.begin(), parts.end());
+  } catch (const std::bad_alloc&) {
+    delete impl;
+    return Status::Fail("PLE offset allocation failed");
+  }
   impl->fd = open(path.c_str(), O_RDONLY);
   if (impl->fd < 0) {
     std::string msg = "open(" + path + ") failed: ";
@@ -105,6 +115,19 @@ Status PlePageReader::Create(const std::string& path, size_t row_bytes,
     return Status::Fail("fstat failed");
   }
   impl->file_len = static_cast<uint64_t>(st.st_size);
+  if (!parts.empty()) {
+    const uint64_t rows = uint64_t(row_range_end) - uint64_t(file_row_start);
+    const uint64_t per_part = rows / parts.size();
+    for (uint64_t start : parts) {
+      if (rows % parts.size() || start > impl->file_len ||
+          per_part > (impl->file_len - start) / row_bytes) {
+        close(impl->fd);
+        delete impl;
+        return Status::Fail("invalid embedded PLE extent");
+      }
+    }
+    impl->rows_per_part = per_part;
+  }
   // Hint random access; the PLE table is read as scattered 4 KiB pages.
   posix_fadvise(impl->fd, 0, 0, POSIX_FADV_RANDOM);
 
@@ -171,11 +194,16 @@ Status PlePageReader::Gather(const int64_t* row_ids, size_t row_count,
     }
     ++valid_rows;
     const uint64_t file_row =
-        static_cast<uint64_t>(global_id - impl->file_row_start);
-    const uint64_t row_start = file_row * impl->row_bytes;
-    const uint64_t row_end = row_start + impl->row_bytes;
-    if (row_end > impl->file_len) {
-      return impl->FailRead("row extends past the PLE table");
+        uint64_t(global_id) - uint64_t(impl->file_row_start);
+    uint64_t row_start;
+    if (impl->rows_per_part) {
+      const uint64_t part = file_row / impl->rows_per_part;
+      row_start = impl->offsets[part] +
+                  (file_row % impl->rows_per_part) * impl->row_bytes;
+    } else {
+      if (file_row >= impl->file_len / impl->row_bytes)
+        return impl->FailRead("row extends past the PLE table");
+      row_start = file_row * impl->row_bytes;
     }
     const uint32_t output_row_start =
         static_cast<uint32_t>(row_index * impl->row_bytes);

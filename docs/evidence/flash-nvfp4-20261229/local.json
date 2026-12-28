@@ -1,0 +1,10 @@
+{
+  "Qwen3.8-Flash-Next-NVFP4-SSD-Stream": {
+    "state": "STOPPED",
+    "business_ready": false
+  },
+  "Qwen3.8-Flash-Next-NVFP4": {
+    "state": "STOPPED",
+    "business_ready": false
+  }
+}

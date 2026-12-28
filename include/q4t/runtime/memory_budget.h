@@ -85,9 +85,10 @@ struct BudgetRequest {
   // at B>1 conservatively add it to all primary request allocations.
   size_t auxiliary_sequence_bytes = 0;
   size_t mtp_weights_bytes =
-      0;  // independent MTP index, excluding main weights
+      0;  // resident draft weights, excluding main weights
   size_t mtp_load_host_bytes = 0;  // largest simultaneous loader host staging
   int mtp_k = 3;  // scratch rows = k+1; main recurrent checkpoints = k
+  bool mtp_block_fp8 = false;  // Stage one projection per expert.
 };
 
 // Computed memory budget (result of ComputeMemoryBudget).

@@ -92,6 +92,7 @@ add_library(q4t_io STATIC
   src/io/json.cpp
   src/io/safetensors.cpp
   src/io/model_config.cpp
+  src/io/flash_checkpoint.cpp
   src/io/weight_loader.cpp)
 target_include_directories(q4t_io PUBLIC include)
 target_link_libraries(q4t_io PUBLIC CUDA::cudart)
@@ -1308,6 +1309,7 @@ if(Q4T_BUILD_TESTS)
   src/server/realtime_pcm.cpp
     src/server/realtime_audio_queue.cpp
     src/server/websocket_session.cpp
+    tests/flash_checkpoint_test.cpp
     tests/io_safetensors_test.cpp
     tests/io_model_config_test.cpp
     tests/io_weight_loader_test.cpp
