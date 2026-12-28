@@ -1,0 +1,28 @@
+{
+  "level": 1,
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-response-local-target-20261223/after.json.gz": "6883bca25d2c3374661343a6c4371ca5a1c45e7e454e21ea19d9fdccf7db0ccc",
+    "docs/evidence/serve-stream-options-20261228/project.py": "aaf3695b6395099ebbff31663a135f8ecad4356e1c132719c39497b2841e3f9b",
+    "docs/evidence/serve-tool-usage-20261228/verify.py": "aa08b2ff152a3933e7212facdf05e08c92ace86183d87f157b76cb3b734f8458",
+    "docs/evidence/serve-turn-client-followup-20261228/project.json.gz": "4733ffba356f7b9c54cdd43f6a199ad79997b0de1b744b8b3ff56087fce7cf81",
+    "docs/evidence/serve-turn-client-followup-20261228/readback.json": "acc267031fc340474f6ea14dd598ea282227832fdb432a7879d3b888429ce68a",
+    "tools/ci/client_handoff.py": "e6b0dd93ee551c0928fdb5d01729c8983c663c28e34ae39695cf8c946455d190",
+    "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
+    "tools/serve_responses/stream_client.mjs": "47164d663764cdd458e4e08b20269d1a544b271099c13e5cf80cdd81ba02b106",
+    "tools/serve_responses/stream_client.py": "a96cd37830bcfe946b46b2ffbf6e8317801e2291e4204a5b870c047ea9777148",
+    "tools/serve_responses/tool_input_recovery.d.mts": "512d12634f582013ad1aaf21c1121708b7eb5b773c91e7d9e459360e69f26a76",
+    "tools/serve_responses/tool_input_recovery.mjs": "2b9ed01c29f49f49e7be517e28120abf3a5dd9980bb95b9e44128e28b9c0e114",
+    "tools/serve_responses/tool_input_recovery.py": "37105ab3545354c336373922637403cbe7bf3d6b6ace57e7682a9e4eb962850c",
+    "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+    "tools/serve_responses/write_client.mjs": "65c88e6f9345efffc1a3854c9d47f2df17b4a42c9bdeac0d8a99719248f70e18",
+    "tools/serve_responses/write_client.py": "d0d16783baa6c8772bda3289235a8628cb5eddbe3acc78ef6af711b1411af67f"
+  },
+  "artifacts": {
+    "docs/evidence/serve-tool-usage-followup-20261228/README.md": "c3e7cf5212ec8174088eba412b2fc129288d62db40d492748da853d6e2b4f45f",
+    "docs/evidence/serve-tool-usage-followup-20261228/project.json.gz": "4733ffba356f7b9c54cdd43f6a199ad79997b0de1b744b8b3ff56087fce7cf81",
+    "docs/evidence/serve-tool-usage-followup-20261228/readback.json": "5cc5f511b88c8287bd635efe51a8b1883500a078738b276ed716cb3d63e6141e",
+    "docs/evidence/serve-tool-usage-followup-20261228/verify.py": "0159935f4e3752b801632a3b61dc451d70d05ac4c2d89b719da2da63a8edaf3b"
+  },
+  "verify": "docs/evidence/serve-tool-usage-followup-20261228/verify.py"
+}
