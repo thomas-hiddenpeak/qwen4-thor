@@ -1794,12 +1794,15 @@ def _progress_marker(item):
             and (parts is None or isinstance(parts, list) and not any(map(_refusal_marker, parts))))
 
 
-def _check_context(resource, response_id, expected, *, snapshot=False, history=None):
+def _speech_has(resource, key):
     # Some SDKs retain unknown wire fields only in model_extra.
     extra = None if isinstance(resource, Mapping) else getattr(resource, 'model_extra', None)
+    return _progress_has(resource, key) or isinstance(extra, Mapping) and key in extra
+
+
+def _check_context(resource, response_id, expected, *, snapshot=False, history=None):
     if ((snapshot or _field(resource, 'status') != 'completed')
-            and (_progress_has(resource, 'q4t_audio')
-                 or isinstance(extra, Mapping) and 'q4t_audio' in extra)):
+            and _speech_has(resource, 'q4t_audio')):
         raise ResponseStreamProtocolError('Unexpected speech receipt before completion', response_id)
     # Pending GETs may expose partial work. SSE lifecycle events precede it.
     if snapshot:
@@ -1811,6 +1814,7 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
             raise ResponseStreamProtocolError('Output in response progress event', response_id)
     # Older SDKs expose completed_at through model_extra but omit it from
     # model_fields_set. A raw dictionary's "model_extra" is ordinary data.
+    extra = None if isinstance(resource, Mapping) else getattr(resource, 'model_extra', None)
     for name in ('created_at', 'completed_at'):
         if isinstance(extra, Mapping) and name in extra:
             value = extra[name]
@@ -2182,14 +2186,15 @@ def _pcm_window(observed, expected):
 class _Speech:
     """Check only the native opt-in. A saved cursor can start inside the audio."""
 
-    def __init__(self, suffix=False, *, requested=True):
+    def __init__(self, suffix=False, *, requested=True, streaming=False):
         self.suffix = suffix
         self.requested = requested
         self.phase = 0
         self.data = []
         self.transcript = None
         self.pcm_bytes = 0
-        self.outside_text = False
+        self.streaming = streaming
+        self.outside_text = streaming and not suffix
         self.answer_start = False
         self.answer_hash = None
         self.answer_size = 0
@@ -2211,10 +2216,18 @@ class _Speech:
         if not kind.startswith('response.audio.'):
             # A projected stream may omit the beginning of the answer.
             # Enforce every boundary we actually see on the parent message.
+            if self.streaming and kind in ('response.created', 'response.queued', 'response.in_progress'):
+                self.outside_text = True
             if _field(event, 'agent') is None:
                 delta = kind in ('response.output_text.delta', 'response.refusal.delta')
-                start = (kind == 'response.content_part.added' and
-                         _field(_field(event, 'part'), 'type') in ('output_text', 'refusal'))
+                item = _field(event, 'item')
+                parent = _field(item, 'type') == 'message' and _field(item, 'agent') is None
+                part = _field(_field(event, 'part'), 'type') in ('output_text', 'refusal')
+                start = (kind == 'response.content_part.added' and part
+                         or kind == 'response.output_item.added' and parent)
+                end = (kind in ('response.output_text.done', 'response.refusal.done')
+                       or kind == 'response.content_part.done' and part
+                       or kind == 'response.output_item.done' and parent)
                 if self.phase and (start or delta):
                     raise ResponseStreamProtocolError('Answer changed after speech began', identifier)
                 if delta:
@@ -2229,7 +2242,7 @@ class _Speech:
                             raw = value.encode()
                             self.answer_hash.update(raw)
                             self.answer_size += len(raw)
-                elif start or kind in ('response.output_text.done', 'response.refusal.done'):
+                elif start or end:
                     self.outside_text = True
                     if not self.phase:
                         self.answer_start = start
@@ -2243,10 +2256,10 @@ class _Speech:
             raise ResponseStreamProtocolError('Speech outside the open answer', identifier)
         field = kind[len('response.audio.'):]
         # AudioProgress binds speech to the final answer, never an item.
-        if self.requested is False or any(_progress_has(event, k) for k in (
+        if self.requested is False or any(_speech_has(event, k) for k in (
                 'response', 'item', 'agent', 'output_index', 'item_id', 'content_index')):
             raise ResponseStreamProtocolError('Unexpected speech event or owner', identifier)
-        if field.endswith('done') and _progress_has(event, 'delta'):
+        if field.endswith('done') and _speech_has(event, 'delta'):
             raise ResponseStreamProtocolError('Unexpected speech payload on done', identifier)
         if self.suffix and not self.phase:
             self.phase = {'done': 1, 'transcript.delta': 2, 'transcript.done': 3}.get(field, 0)
@@ -2294,7 +2307,7 @@ class _Speech:
 
 def _audio(resource, identifier, speech, *, stored):
     audio = _field(resource, 'q4t_audio')
-    if audio is None and _progress_has(resource, 'q4t_audio'):
+    if audio is None and _speech_has(resource, 'q4t_audio'):
         raise ResponseStreamProtocolError('Null speech receipt', identifier)
     if speech is not None and not speech.requested and not speech.phase:
         speech = None
@@ -10916,7 +10929,8 @@ class _Terminal:
         suffix = self.saw_output or self.progress == 'resumed'
         self.messages = (_Messages(suffix, self.probabilities, self.probabilities.include, retrieval_include)
                          if request.get('stream') is True else _ProjectedAnnotations(suffix))
-        self.speech = _Speech(suffix, requested=self.context['operation'].get('q4t_audio'))
+        self.speech = _Speech(suffix, requested=self.context['operation'].get('q4t_audio'),
+                               streaming=request.get('stream') is True)
         self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests, tool_history,
                                 _tool_projection(retrieval_include, self.probabilities), prompt_version)
         _check_response_origin(self.response_id, self.context, self.response_id, identity=self.identity)

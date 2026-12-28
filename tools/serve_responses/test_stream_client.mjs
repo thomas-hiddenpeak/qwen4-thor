@@ -6280,6 +6280,21 @@ test('speech contract EOF during audio binds visible text', async () => {
   }
 });
 
+test('speech contract streaming requires parent bytes before PCM', async () => {
+  const { request, item, events } = spoken();
+  Object.assign(item.output[0], { id: 'msg_say', status: 'completed' });
+  const added = { type: 'response.output_item.added', sequence_number: 1, output_index: 0,
+    item: { type: 'message', role: 'assistant', content: [], status: 'in_progress', id: 'msg_say' } };
+  for (const prefix of [[events[0]], [events[0], added]]) {
+    let called = false;
+    const audio = { ...events[1], sequence_number: prefix.length };
+    await assert.rejects(readResponseTerminal([...prefix, audio], {
+      request: { ...request, stream: true }, retrieveStored: () => { called = true; return item; },
+    }), /open answer/);
+    assert.equal(called, false);
+  }
+});
+
 test('speech contract keeps only an unpadded PCM prefix on budget exhaustion', async () => {
   const {request, item} = spoken();
   const response = {id:item.id,object:'response',status:'incomplete',output:[]};

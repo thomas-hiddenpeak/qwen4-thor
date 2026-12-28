@@ -1517,14 +1517,15 @@ function pcmWindow(observed, expected) {
 // Native events are ordered as samples, audio.done, transcript, transcript.done.
 // A saved cursor can start partway through any of these groups.
 class Speech {
-  constructor(suffix = false, requested = true) {
+  constructor(suffix = false, requested = true, streaming = false) {
     this.suffix = suffix;
     this.requested = requested;
     this.phase = 0;
     this.data = [];
     this.transcript = null;
     this.pcmBytes = 0;
-    this.outsideText = false;
+    this.streaming = streaming;
+    this.outsideText = streaming && !suffix;
     this.answerStart = false;
     this.answerHash = null;
     this.answerSize = 0;
@@ -1544,10 +1545,16 @@ class Speech {
   accept(kind, event, id) {
     if (!kind.startsWith('response.audio.')) {
       // Check visible parent boundaries without assuming a complete prefix.
+      if (this.streaming && ['response.created', 'response.queued', 'response.in_progress'].includes(kind))
+        this.outsideText = true;
       if (event.agent == null) {
         const delta = kind === 'response.output_text.delta' || kind === 'response.refusal.delta';
-        const start = kind === 'response.content_part.added' &&
-          ['output_text', 'refusal'].includes(event.part?.type);
+        const parent = event.item?.type === 'message' && event.item.agent == null;
+        const part = ['output_text', 'refusal'].includes(event.part?.type);
+        const start = (kind === 'response.content_part.added' && part) ||
+          (kind === 'response.output_item.added' && parent);
+        const end = kind === 'response.output_text.done' || kind === 'response.refusal.done' ||
+          (kind === 'response.content_part.done' && part) || (kind === 'response.output_item.done' && parent);
         if (this.phase && (start || delta))
           throw new ResponseStreamProtocolError('Answer changed after speech began', id);
         if (delta) {
@@ -1560,7 +1567,7 @@ class Speech {
               this.answerSize += Buffer.byteLength(event.delta);
             }
           }
-        } else if (start || kind === 'response.output_text.done' || kind === 'response.refusal.done') {
+        } else if (start || end) {
           this.outsideText = true;
           if (!this.phase) {
             this.answerStart = start;
@@ -9282,7 +9289,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   }
   const messages = request?.stream === true
     ? new Messages(suffix, probabilities, probabilities.include, retrievalInclude) : new ProjectedAnnotations(suffix);
-  const speech = new Speech(suffix, context.operation.q4t_audio ?? null);
+  const speech = new Speech(suffix, context.operation.q4t_audio ?? null, request?.stream === true);
   const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory,
     retrievalInclude ?? probabilities?.include, promptVersion);
   checkResponseOrigin(responseId, context, responseId, {identity});

@@ -13385,6 +13385,30 @@ class ResponseSpeechTests(unittest.TestCase):
                 with self.assertRaises(ResponseStreamProtocolError):
                     read()
 
+    def test_speech_contract_stream_needs_parent_bytes_before_pcm(self):
+        from unittest.mock import Mock
+        request = dict(self.body['extra_body'], stream=True)
+        self.item['output'][0].update(id='msg_say', status='completed')
+        added = dict(type='response.output_item.added', sequence_number=1, output_index=0,
+                     item=dict(type='message', role='assistant', content=[], status='in_progress', id='msg_say'))
+        for prefix in ([self.events[0]], [self.events[0], added]):
+            with self.subTest(end=prefix[-1]['type']):
+                stored = Mock(return_value=self.item)
+                audio = dict(self.events[1], sequence_number=len(prefix))
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'open answer'):
+                    read_response_terminal([*prefix, audio], request=request, retrieve_stored=stored)
+                self.assertFalse(stored.mock_calls)
+
+    def test_speech_contract_completed_tool_checks_sdk_extras(self):
+        call = dict(type='function_call', id='fc_a', call_id='new', name='read', arguments='{}', status='completed')
+        fields = dict(object='response', id='resp_a', status='completed', output=[call])
+        request = dict(input='query', tools=[dict(type='function', name='read')], **self.body['extra_body'])
+        item = SimpleNamespace(**fields, model_fields_set=set(fields), model_extra={})
+        self.assertEqual(response_client_calls(item, request=request), [call])
+        item.model_extra['q4t_audio'] = None
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'speech'):
+            response_client_calls(item, request=request)
+
     def test_speech_contract_budget_stop_keeps_only_an_unpadded_pcm_prefix(self):
         item = dict(id=self.item['id'], object='response', status='incomplete', output=[])
         for limit in range(1, 5):
