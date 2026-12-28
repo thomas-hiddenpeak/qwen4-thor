@@ -69,7 +69,7 @@ QKV含bias、projection含bias/residual、MLP和merger含其激活与相邻小�
   --max-inflight-requests 8 --max-queued-requests 6
 ```
 
-新查询请在[工具仓 `346c1eaf9`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/346c1eaf909b4d173474472c49d09be1aed54bd6/README.zh-CN.md#缓存分组与视觉查询)的检出根目录运行[视觉客户端](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/346c1eaf909b4d173474472c49d09be1aed54bd6/tools/examples/vision_query.py)。
+新查询请在[工具仓 `051a7205b`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/051a7205b7f8ade48873c99f8aa7e8f01df3d13f/README.zh-CN.md#缓存分组与视觉查询)的检出根目录运行[视觉客户端](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/051a7205b7f8ade48873c99f8aa7e8f01df3d13f/tools/examples/vision_query.py)。
 以下命令会向回环服务发送指定媒体。其他部署显式传入 `--base-url`。
 私有 CA 与独立密钥分别用 `--ca-file` 和 `--api-key-file` 指定。密钥文件应归当前用户，
 权限设为 0600，最多 4096 字节。客户端无需导入网关模块。

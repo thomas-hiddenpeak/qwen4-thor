@@ -19,7 +19,7 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 [长稳计划](#当前设备的长稳入口)由用户选择时间执行，实跑 0 小时。客户端工作可并行，
 不要求换包。
 
-[恢复时核对输出上限 #1702](evidence/serve-output-limit-20261228/README.md) 已通过 L1 六版 SDK 对照和[四包重建](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/346c1eaf909b4d173474472c49d09be1aed54bd6/clients.json)。
+[恢复时核对输出上限 #1702](evidence/serve-output-limit-20261228/README.md) 已通过 L1 六版 SDK 对照和[四包重建](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/051a7205b7f8ade48873c99f8aa7e8f01df3d13f/clients.json)。
 普通和 beta 的新任务可直接使用。已观察到[实际上限](SDK_METHOD_COMPATIBILITY.md#恢复时核对实际输出上限)后签发 `q4t_rc6`。
 原操作保留签发版本与日志。[上一版包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6dcc3c09d0a2298c9730008049db7a0b1cf50a1d/clients.json)无法读取新断点。无需设备换包。
 
@@ -50,7 +50,7 @@ rev798 没有按供应商计费的托管工具报告，媒体后端和真实账�
 下次发行尚未排期，新增组合预计约 30 分钟，依赖同批两包和设备窗口。
 
 [作业读取与恢复 #1688](evidence/serve-client-dependencies-20261228/README.md) 完成 L1。
-新任务从[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/346c1eaf909b4d173474472c49d09be1aed54bd6/README.zh-CN.md#batch-结果与-evals)校验并导入 Batch 和 Evals，旧任务保留签发包和原请求。
+新任务从[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/051a7205b7f8ade48873c99f8aa7e8f01df3d13f/README.zh-CN.md#batch-结果与-evals)校验并导入 Batch 和 Evals，旧任务保留签发包和原请求。
 已核对引擎 CI 的调用、旧包随附客户端与 rev798 管理入口。现用原生包不加载应用客户端。
 旧包的验收脚本和固定证据仍需原检出。
 
@@ -100,7 +100,7 @@ rev798 没有按供应商计费的托管工具报告，媒体后端和真实账�
 遇到错误时停止派发，保留原始请求、签发客户端、操作键和可信断点。
 新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `11c76d9ff01b`、
 续答 `b3a0afd88c2f`、项目标题 `6bf8a04eaa5e` 或两轮查询 `d379bc701079`。
-[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/346c1eaf909b4d173474472c49d09be1aed54bd6/clients.json)列出完整摘要。
+[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/051a7205b7f8ade48873c99f8aa7e8f01df3d13f/clients.json)列出完整摘要。
 
 [#1680 原请求与续流](evidence/serve-stream-options-20261228/README.md)核对流式 GET 的显式填充开关。
 [该版四包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6a73593abeea3ca2616de82ff7e024fa52c90b4d/clients.json)保留给原操作，须另查语音选项和音频事件。
