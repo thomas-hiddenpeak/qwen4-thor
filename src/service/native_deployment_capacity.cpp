@@ -10,6 +10,7 @@
 #include <algorithm>
 
 #include "native_access.h"
+#include "native_approval.h"
 
 namespace q4t::service::native::registration {
 namespace {
@@ -536,6 +537,9 @@ Json Inventory::Describe(const Json& plan) const {
 
 Json Capacity(const Authority& owner, const std::string& action) {
   Stopped stopped(owner);
+  if (!owner.req.retire.empty())
+    CheckApprovedRoot(Member(stopped.current, "current"), kRev798Primary,
+                      kRev798Approval);
   Journal version(owner, Kind::Version);
   version.Clean();
   auto policy = version.Current();

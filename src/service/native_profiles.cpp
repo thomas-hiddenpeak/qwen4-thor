@@ -765,6 +765,15 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
                                       const std::string& model,
                                       const std::string& state,
                                       const Json& offline_models) {
+  return Inspect(path, expected, model, state, offline_models, false);
+}
+
+ManagedProfiles ManagedProfiles::Inspect(const std::string& path,
+                                         const std::string& expected,
+                                         const std::string& model,
+                                         const std::string& state,
+                                         const Json& offline_models,
+                                         bool retired) {
   using namespace profiles;
   Check(AccessHash(expected), "supply an approved manifest SHA-256");
   Package package(path);
@@ -796,12 +805,23 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
   auto engine = package.Read(package.engine.Get(), "manifest.json", engine_sha);
   if (current) package.NativeFiles(manifest, engine);
   const bool portable = Integer(manifest, "version") == 30;
+  if (retired) {
+    Check((expected == registration::kRev798Primary ||
+           expected == registration::kRev798Fallback) &&
+              Integer(manifest, "version") == 29 && !state.empty() &&
+              model.empty() && offline_models.IsNull(),
+          "invalid retired release");
+    struct stat info {};
+    Check(
+        lstat(Text(engine, "model_dir").c_str(), &info) < 0 && errno == ENOENT,
+        "retirement requires absent legacy weights");
+  }
   Check(offline_models.IsNull() || (portable && state.empty()),
         "unexpected model profile override");
   Check(Integer(engine, "version") == (portable  ? 13
                                        : current ? 12
                                                  : 11) &&
-            (portable || Text(engine, "model_dir") == model),
+            (portable || retired || Text(engine, "model_dir") == model),
         "wrong engine manifest or model directory");
   Programs(package, files, engine, identity, current);
   const auto& settings = Member(engine, "settings");
@@ -858,11 +878,16 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
             Integer(a, "startup_required_bytes") >
                 Integer(b, "startup_required_bytes"),
         "recovery pair has inconsistent evidence or no memory benefit");
-  Directory(model);
+  if (!retired) Directory(model);
   const auto& assets = Member(identity, "model_assets");
   auto deployment = offline_models;
   Json inventory;
-  if (!portable) {
+  if (retired) {
+    // No current inventory exists. Only the signed historical bindings
+    // are available to the STOPPED publication and archive operators.
+    Check(assets.IsObject() && Member(identity, "model_files").IsObject(),
+          "missing retired model evidence");
+  } else if (!portable) {
     inventory = ModelInventory(model);
     Check(Text(inventory, "model_assets_sha256") == Digest(Canonical(assets)),
           "legacy model files differ from qualification");
@@ -879,9 +904,10 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
   Check(!portable || !deployment.IsNull(),
         "portable package requires a deployment model profile");
   const auto models = ModelSettings(settings, identity, deployment);
-  Check(Text(inventory, "model_files_sha256") ==
-            Digest(Canonical(Member(identity, "model_files"))),
-        "main model inventory differs from qualification");
+  if (!retired)
+    Check(Text(inventory, "model_files_sha256") ==
+              Digest(Canonical(Member(identity, "model_files"))),
+          "main model inventory differs from qualification");
   std::string token_hash;
   const auto clients = ManagedClients(package, engine, token_hash);
   const auto options = ManagedOptions(package, path, engine, models);
@@ -891,7 +917,9 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
     auto& backend = plan.backend_;
     backend.engine = path + "/engine/q4t";
     backend.engine_hash = Sha(identity, "binary_sha256");
-    backend.model = model;
+    // Validate the historical argv with the sealed path. The parser never
+    // opens the directory. A retired inspection cannot supply a launch path.
+    backend.model = retired ? Text(engine, "model_dir") : model;
     backend.models = models;
     if (portable) {
       backend.lease = Text(manifest, "lock_path");
@@ -923,6 +951,7 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
     plan.Compile(state.empty() ? "/unbound" : state,
                  path + "/engine/client-policy.json",
                  Sha(Member(engine, "files"), "client-policy.json"));
+    if (retired) backend.model.clear();
   };
   prepare("primary", result.primary);
   prepare("light", result.light);

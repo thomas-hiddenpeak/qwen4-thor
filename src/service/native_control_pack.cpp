@@ -31,7 +31,8 @@ std::string Manifest() {
 int main(int argc, char** argv) {
   using namespace q4t::service::native::registration;
   const ImageKit kit{"q4t-control-pack", "bin", kImages, Manifest()};
-  if (argc > 1 && std::string_view(argv[1]) == "prepare-capacity")
+  if (argc > 1 && (std::string_view(argv[1]) == "prepare-capacity" ||
+                   std::string_view(argv[1]) == "prepare-capacity-v30"))
     return RunCapacityTool(argc, argv, kit);
   if (argc > 1 && (std::string_view(argv[1]) == "stage-pair" ||
                    std::string_view(argv[1]) == "stage-pair-v30"))

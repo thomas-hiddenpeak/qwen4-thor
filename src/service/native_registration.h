@@ -23,6 +23,14 @@ inline constexpr std::string_view kLegacyFallback =
     "2dc70533945ec807d8ee7cc9b8dd19832aa54971b815cb093571656c9cc7450a";
 inline constexpr std::string_view kRev794 =
     "8b3a4cc195577603d661a3f8b78a3c9469eaf7ec44b830d0d23c23562681431c";
+// The only checkpoint eligible for an offline transfer after its original
+// weights have been retired. Never a substitute for a runnable fallback.
+inline constexpr auto kRev798Primary =
+    "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f";
+inline constexpr auto kRev798Fallback =
+    "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea";
+inline constexpr auto kRev798Approval =
+    "e8f8babe1381937e438ac129cab48a3a677d12c5ccc8e837f97dfa184ec4fcc9";
 inline constexpr auto kInvalid = "invalid managed registration";
 inline constexpr auto kChanged = "managed registration identity changed";
 inline constexpr auto kConflict = "managed transaction conflict";
@@ -61,6 +69,7 @@ struct Request {
   std::string cycle, target_cycle;
   std::string fallback, fallback_manifest, fallback_release, fallback_hash;
   std::string plan, operation;
+  std::string retire;
   bool first = false, repair = false, replay = false, offline = false;
   Json offline_models{};
   uint64_t version_revision = 0;
@@ -70,6 +79,7 @@ struct Bundle {
   Json bindings, manifest, engine, access, limits;
   std::string digest, capabilities;
   unsigned interruption = 0;
+  bool retired = false;
   Bundle(const Request& request, const Json& desc);
   void Compatible(const Bundle& next, bool stopped_transfer = false) const;
   void Clients(const Json& keys, const Json& quotas) const;

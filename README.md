@@ -557,17 +557,24 @@ Use `managed-register` for the first cycle and `managed-deploy` for a
 different, qualified primary. The v29 upgrade installs its own approved
 fallback. Keep the v28 pair and its manager for a stopped rollback.
 Inspect full history pools with `managed-deployment-plan`. Archiving
-requires the reviewed plan digest. Both v29 manifests require matching
-read-only approval files owned by the administrator.
+requires the reviewed plan digest. Both v29 and v30 require matching
+read-only approval files for the primary and fallback manifests.
 
-For a published v28 or v29 installation, the source build now provides a C++
+For a new checkpoint, use the [v30 qualification procedure](docs/SERVE_ACCESS.md#生成原生容量记录).
+The issuer verifies the full weights and the model directory observed on
+every trial. Each installation also needs an independent, administrator-owned
+[model binding](docs/SERVE_ACCESS.md#托管主备的模型部署记录). A different
+checkpoint needs its own capacity and business evidence. The stopped rev798
+transfer preserves its history. It does not make retired weights runnable.
+
+For a published v28, v29 or v30 installation, the source build now provides a C++
 [status and stop client](docs/SERVE_ACCESS.md#原生查询与停止登记服务).
 Run `q4t service managed-status` as the service owner. Supply `--state`,
 `--service-id`, `--package` and `--manifest-sha256` from the verified
 handoff. Use `managed-stop` with the same arguments only when you intend
 to stop that installation. It succeeds once the stop is durable and cleanup
 is confirmed. If the result is `UNKNOWN`, check status again before retrying.
-For a qualified v28 or v29 installation with process isolation and an enabled outer
+For a qualified v28, v29 or v30 installation with process isolation and an enabled outer
 supervisor, the source build also supports [foreground supervision](docs/SERVE_ACCESS.md#源码版托管前台运行)
 with `q4t service managed-run`. Supply both revisions from the last stopped
 status, the approved model directory and the exact GPU lease path.

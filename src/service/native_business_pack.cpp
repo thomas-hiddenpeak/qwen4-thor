@@ -161,7 +161,7 @@ struct Capture {
   }
 
   void Validate(const Json& current, const Json& images, const Json& prior,
-                bool live) const {
+                bool live, const Json* model) const {
     const auto name = Text(row, "profile");
     const auto primary = name == "primary";
     const auto& capacity = Member(current, "capacity");
@@ -200,6 +200,12 @@ struct Capture {
             Flag(cleanup, "lease_continuously_held"),
         kFailure);
     Arguments(Member(process, "argv"), images, live, primary);
+    if (model) {
+      Check(Same(Read("qualification-model.json"), *model) &&
+                Same(Member(plan, "model"), Member(*model, "model_dir")),
+            "business model observation differs");
+      CheckModelArguments(Member(process, "argv"), *model);
+    }
     if (!live) {
       auto args = Member(process, "argv");
       Check(!args.array.empty(), kFailure);
@@ -233,7 +239,10 @@ struct Capture {
     for (auto key : {"public_port", "operations_port"})
       Set(effective, key, Member(Member(current, "configuration"), key));
     Check(Same(effective, Member(current, "configuration")), kFailure);
-    Admission(row, capacity, cfg, prior);
+    const auto expected =
+        model ? Integer(Member(current, "startup_memory"), "required_bytes")
+              : Integer(prior, "startup_required_bytes");
+    Admission(row, capacity, cfg, prior, expected);
     const auto quota = Read("quota.json");
     Check(Same(quota, Member(row, "quota")), kFailure);
     Quota(quota, cfg);
@@ -470,6 +479,14 @@ Qualification Qualify(const Json& review, const Json& capacity,
   const auto& realtime = Member(review, "live");
   auto registry = old;
   auto migrated = Member(old, "identity");
+  const auto* model = capacity.Find("qualification_model");
+  if (model) {
+    Check(portable && Same(Member(*model, "content"), portable->content) &&
+              Same(Member(*model, "inventory"), portable->inventory),
+          "new model requires measured portable evidence");
+    Set(migrated, "model_assets", portable->content);
+    Set(migrated, "model_files", Member(*model, "model_files"));
+  }
   for (auto key : {"binary_sha256", "protocol_sha256"})
     Set(migrated, key, Member(identity, key));
   Check(Same(migrated, identity) &&
@@ -479,7 +496,7 @@ Qualification Qualify(const Json& review, const Json& capacity,
         kFailure);
   // Only project the exact physical installation that produced the signed
   // capacity and business evidence. A different checkpoint needs new proof.
-  if (portable) {
+  if (portable && !model) {
     Check(Same(Member(previous, "model_assets"),
                Member(identity, "model_assets")) &&
               Text(portable->inventory, "model_assets_sha256") ==
@@ -503,8 +520,8 @@ Qualification Qualify(const Json& review, const Json& capacity,
                Member(Member(old, "profiles"), name)) &&
               Text(profile, "profile") == name,
           kFailure);
-    rtc.Validate(profile, images, prior, true);
-    core.Validate(profile, images, prior, false);
+    rtc.Validate(profile, images, prior, true, model);
+    core.Validate(profile, images, prior, false, model);
     const auto filename = std::string("profile-") + name + ".json";
     const auto old_pin = Sha(prior, "evidence_sha256");
     Check(old_pin == Sha(Member(previous, "files"), filename.c_str()),
@@ -517,7 +534,7 @@ Qualification Qualify(const Json& review, const Json& capacity,
                                           realtime, profile, data));
     const auto& startup = Member(profile, "startup_memory");
     const auto& capacity_lease = Member(profile, "environment");
-    const auto reuse = Object(
+    auto reuse = Object(
         {{"format",
           String(role ? "q4t-native-fallback-v1" : "q4t-native-primary-v1")},
          {"previous", String(old_pin)},
@@ -528,6 +545,15 @@ Qualification Qualify(const Json& review, const Json& capacity,
          {"application_sha256", String(Digest(Canonical(apps)))},
          {"application_files", Member(core.row, "files")},
          {"observations_sha256", Member(profile, "observations_sha256")}});
+    if (model) {
+      // Historical compatibility fixtures keep their own identity. Only
+      // this release's observations refer to the new checkpoint.
+      reuse.object.emplace_back(
+          "previous_identity_sha256",
+          String(Digest(Canonical(Member(old, "identity")))));
+      reuse.object.emplace_back("measured_content_sha256",
+                                Member(portable->content, "sha256"));
+    }
     Json record = Object({{"format", String("q4t-profile-business-native-v1")},
                           {"profile", String(name)},
                           {"identity", identity},

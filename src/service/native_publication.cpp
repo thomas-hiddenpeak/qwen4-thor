@@ -444,6 +444,10 @@ Json Publish(const Authority& owner, const Bundle& target) {
     if (has_dir && !Exists(intents.Get(), name + ".new"))
       Names(intents.Get(), 127);
   }
+  // Recheck the actual previous release, including on replay. The version
+  // intent separately pins the alternate's business receipt.
+  if (source.retired)
+    CheckApprovedRoot(Member(base, "current"), kRev798Primary, kRev798Approval);
   std::unique_ptr<versions::Transfer> transfer;
   if (!req.cycle.empty() && !saved) {
     // Reject a stale cycle, a lost checkpoint or a foreign capacity before

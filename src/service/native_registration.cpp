@@ -287,8 +287,15 @@ Bundle::Bundle(const Request& request, const Json& desc) {
   Check(Flag(manifest, "weight_shards_rehashed") ==
             (Integer(manifest, "version") == 30),
         kInvalid);
-  const auto approved = ManagedProfiles::Read(
-      path, digest, request.model, request.state, request.offline_models);
+  retired = !request.retire.empty() &&
+            (digest == kRev798Primary || digest == kRev798Fallback);
+  if (retired)
+    Check(request.revision == 798 && !request.offline &&
+              (digest != kRev798Primary || path == request.retire),
+          kConflict);
+  const auto approved =
+      ManagedProfiles::Inspect(path, digest, retired ? "" : request.model,
+                               request.state, request.offline_models, retired);
   bindings = approved.bindings;
   capabilities = approved.capabilities_;
   interruption = approved.interruption_;
@@ -357,6 +364,7 @@ void Bundle::Clients(const Json& keys, const Json& quotas) const {
 }
 
 void Bundle::Compatible(const Bundle& next, bool stopped_transfer) const {
+  Check(retired == next.retired, kChanged);
   for (auto key :
        {"repository", "lock_path", "recovery_profile_policy", "model_assets"})
     Check(Same(Member(manifest, key), Member(next.manifest, key)), kChanged);
@@ -500,6 +508,12 @@ Json Execute(const std::string& action,
   if (req.first) count = 12;
   if (req.repair) count = 17;
   if (maintenance) count = plan ? 8 : 9;
+  if (options.contains("--retire-rev798")) {
+    Check(maintenance || req.repair, kInvalid);
+    req.retire = options.at("--retire-rev798");
+    Check(!req.retire.empty(), kInvalid);
+    ++count;
+  }
   if (req.replay) count = 8;
   Check(options.size() == count, kInvalid);
   req.state = options.at("--state");
@@ -507,6 +521,26 @@ Json Execute(const std::string& action,
   req.package = options.at("--package");
   req.manifest = options.at("--manifest-sha256");
   req.model = options.at("--model-dir");
+  if (!req.retire.empty()) {
+    // The CLI pins the executing dispatcher to the NEW root before dispatch.
+    // Only the old, exact pair may supply an archived history.
+    Check(
+        options.at("--expected-revision") == "798" &&
+            Integer(Decode(File(req.package + "/manifest.json", req.manifest)),
+                    "version") == 30,
+        kInvalid);
+    if (req.repair)
+      Check(options.at("--expected-manifest-sha256") == kRev798Primary,
+            kInvalid);
+    if (maintenance) {
+      Check(ManagedProfiles::ProcessLease(req.package, req.manifest) ==
+                ManagedProfiles::ProcessLease(req.retire, kRev798Primary),
+            kInvalid);
+      if (!plan) ReadApproval(req.manifest, kRev798Primary);
+      req.package = req.retire;
+      req.manifest = kRev798Primary;
+    }
+  }
   if (!maintenance && !req.replay) req.id = options.at("--request-id");
   if (req.first || req.repair) {
     req.fallback = options.at("--fallback-package");
