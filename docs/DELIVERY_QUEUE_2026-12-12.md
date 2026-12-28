@@ -19,9 +19,14 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 [长稳计划](#当前设备的长稳入口)由用户选择时间执行，实跑 0 小时。客户端工作可并行，
 不要求换包。
 
+[作业读取与恢复 #1688](evidence/serve-client-dependencies-20261228/README.md) 完成 L1。
+新任务从[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b37c6143d770b8d35dcbf13a80922596dcfb15c2/README.zh-CN.md#batch-结果与-evals)校验并导入 Batch 和 Evals，旧任务保留签发包和原请求。
+已核对引擎 CI 的调用、旧包随附客户端与 rev798 管理入口。现用原生包不加载应用客户端。
+旧包的验收脚本和固定证据仍需原检出。
+
 [独立查询 #1686](evidence/serve-client-guide-20261228/README.md) 已按 L1 交付到[工具仓 `a3deb78f2`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/a3deb78f2f8267d0f9c20cf7c2f3610ecd827062/README.zh-CN.md#写入失联后先核对)。
-新任务可直接从该源码取 20 种首发入口。已发出但未确认的请求保留原包和断点，按原选择器核对。
-历史证据、引擎入口和四套客户端包未变。
+该版提供 20 种首发入口。已发出但未确认的请求保留原包和断点，按原选择器核对。
+该次交付没有更换四套客户端包。
 
 [恢复查询 #1682](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1682) 已按 L1 复核。
 登记升级后继续按原方法回执读取 SDK 和写入索引。旧检出可[直接查表](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)，
@@ -30,7 +35,7 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 | 后续可独立安排的场景 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
 | A01、A07 请求和输出 | 继续检查普通和 beta 响应的条件默认值、显式空值和其余输出投影。复用工具结果原件、旧客户端与签封实测，先复现再修正。回退保留原请求、断点和客户端 | L1，首组受影响的回放约 30 分钟。影响服务执行时再做 L2 |
-| [#1491 研发工具边界](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491) | 对照已迁出的客户端复核引擎 CI、旧包验收与设备脚本的实际调用。只迁移能独立运行的工具，保留固定证据和原入口。按原版检出回退 | L1，按调用方核对约 30 分钟。涉及实机路径另列 L2 |
+| [#1491 研发工具边界](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491) | 对照其余工具的实际调用复核引擎 CI 和旧包验收。只迁移能独立运行的工具，保留固定证据和原入口。按原版检出回退 | L1，按调用方核对约 30 分钟。涉及实机路径另列 L2 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条路径](evidence/serve-orphan-boundaries-20261222/README.md)已有独立诊断。故障再次出现时保留断言、时间线和任务链接。保留原时限和失败记录 | 出现现场后 L1 约 30 分钟，运行时改动另做 L2 |
 | 用户准备长稳 | Q03。已核验本版脚本及计划，实际开始前[复查](#当前设备的长稳入口)证据盘至少 12 GiB、连续设备窗口及登记身份。不足时保留原计划，先隔离空间压力 | L1 检查约 1 分钟，用户另排连续 24 小时 |
 
@@ -63,9 +68,9 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 [#1684 语音请求与中断](evidence/serve-speech-contract-20261228/README.md)核对原请求、音频归属、PCM 和转录。
 遇到错误时停止派发，保留原始请求、签发客户端、操作键和可信断点。
-新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `daf194530895`、
-续答 `f13ed60bc591`、项目标题 `b69f6356d762` 或两轮查询 `053b68f09fa4`。
-[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4bffe1b9a2fa1a4a8113206c40ceaa6c0ad3ee41/clients.json)列出完整摘要。
+新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `3acdd12a04b0`、
+续答 `fa7e6c2630bc`、项目标题 `481516f75ee2` 或两轮查询 `194f4c82c8b8`。
+[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b37c6143d770b8d35dcbf13a80922596dcfb15c2/clients.json)列出完整摘要。
 
 [#1680 原请求与续流](evidence/serve-stream-options-20261228/README.md)核对流式 GET 的显式填充开关。
 [该版四包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6a73593abeea3ca2616de82ff7e024fa52c90b4d/clients.json)保留给原操作，须另查语音选项和音频事件。

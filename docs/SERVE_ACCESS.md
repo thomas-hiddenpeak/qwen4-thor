@@ -2294,10 +2294,20 @@ for await (const page of iterEvalPages('eval.run.output_item', after =>
 }
 ```
 
+rev798 采用[独立客户端](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b37c6143d770b8d35dcbf13a80922596dcfb15c2/README.zh-CN.md#batch-结果与-evals)。
+在工具仓根目录执行 `sha256sum -c batch-evals.sha256`，或在本版引擎仓核对同一组来源。
+许可和 17 份源码都应通过。
+
+```bash
+sha256sum -c docs/evidence/serve-client-dependencies-20261228/batch-evals.sha256
+```
+
+以下两份四文件清单仅核对各自的历史版本。请为旧操作保留对应版本和断点。
+
 rev704 的主包和自动回退包均在 `engine/clients/` 随附这四个文件，可用下方原版清单核对。网关切换后可继续读取原 Run 及其评分。 [实机恢复记录](evidence/serve-eval-label-selection-20261207/eval-label-primary-managed.json) · [六版 SDK 回放](evidence/serve-eval-label-selection-20261207/managed-client-replay.json)
 
 rev702 的主包、自动回退包及人工保留的 rev700 都可独立搭配这组客户端。
-复现这批原版客户端时，在对应源码版本的仓库根目录校验四个文件。 [原版客户端文件清单](evidence/serve-eval-client-contract-20261207/client-files.sha256)
+复现这批原版客户端时，在[引擎提交 `d9e848b86`](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/d9e848b86a353bdee2149cfce502406be0c7b8f4)的仓库根目录校验四个文件。 [原版客户端文件清单](evidence/serve-eval-client-contract-20261207/client-files.sha256)
 
 ```bash
 sha256sum -c docs/evidence/serve-eval-client-contract-20261207/client-files.sha256
@@ -2329,7 +2339,7 @@ const current = await recoverEvalWrite(client, target, originalBody, {key, capab
 
 Python 异步客户端用 `await recover_eval_write_async(...)`。这些函数会添加 `q4t_replay_only: true` 并关闭自动重试，返回最新定义或运行。回执保留 24 小时。409 的 `stored_write_outcome_unknown` 要结合列表和业务记录核实，`idempotency_key_conflict` 要核对请求，`stored_result_unavailable` 表示原资源已不可用。不要删除查询标志尝试恢复，也不要将查询失败转成新建。外部代理需保留原键和 `X-Stainless-Retry-Count`。
 
-在对应源码根目录校验四个独立文件。
+复现写入查回的历史客户端时，在[引擎提交 `15dea7219`](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/15dea72199db53f4d984fe5ebd4cd76bc6a598ab)的根目录校验四个独立文件。
 
 ```bash
 sha256sum -c docs/evidence/serve-eval-write-recovery-20261217/client-files.sha256

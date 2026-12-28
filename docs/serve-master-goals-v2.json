@@ -41731,6 +41731,9 @@
         "batch_eval_clients": {
           "level": 1,
           "issue": 1688,
+          "tools_commit": "b37c6143d770b8d35dcbf13a80922596dcfb15c2",
+          "tools_manifest": "batch-evals.sha256",
+          "lookup_sha256": "194f4c82c8b82025a349019a724d47f90f9fa2aefa5fec60100c314b196bfa81",
           "evidence": "evidence/serve-client-dependencies-20261228/README.md",
           "receipt": "evidence/serve-client-dependencies-20261228/change-validation.json",
           "sdk_versions": 6,
