@@ -2,14 +2,14 @@
 
 [引擎 #1696](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1696) · [核对省略回执](../../SDK_METHOD_COMPATIBILITY.md#核对跨轮省略的推理条目)
 
-从引擎 `d62481986ce32705bb8c59574bc9d3893bf1d7a7` 生成，只更新 Python 和 Node Responses 读取器。
+从引擎 `8252ffdca5034d48aeb5cb71f2156e2b1b900e7b` 生成，只更新 Python 和 Node Responses 读取器。
 [逐文件记录](readback.json)保留前后摘要和交叉拒绝。每包在六版 SDK 上的
 [1,440 组项目查询](project.json.gz)与[前版](../serve-background-client-20261228/README.md)一致。
 rev798 尚不产生省略回执。仅客户端升级不会改变服务能力。
 
 ```bash
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/fa21cd279f13d01a6e50ab8459b445e462241987de358e9c47075d0172c60ca3/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/7a7a97dce2d4c7f710da808e8243a2260efb1cbfa2b9956b100ef0bd07dd5cba/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-turn-client-20261228/verify.py
 ```
 
@@ -28,7 +28,9 @@ python3 -IB tools/ci/client_handoff.py --source-commit 2edaab97ea224e17c78c1ce0f
 旧包在原请求带输出字段、回执记录无关 ID 或额外文本时仍会交付工具。两端各两项定向单测先失败再通过。
 在最初 218 例对照中，每端有六个有效的前台 JSON 创建后 SSE 查回在发送前被拒绝。
 按原生 GET 规则修正后补入十个单独修改增量文本的反例。独立评审另发现 MCP 审批决定与本地模板、继承历史和引用原件的边界，
-两端先复现再核对有效和矛盾的回执。最终 Python 681 项、Node 648 项读取和工具恢复回归通过。
+两端先复现再核对有效和矛盾的回执。引擎初审又发现后台 JSON 轮询与等待子消息的遗漏。
+补验了原键和已知 ID、排队和执行中状态、已知空历史与有来源的正例，另验等待中子消息与后续用户输入。
+最终 Python 682 项、Node 649 项读取和工具恢复回归通过。
 [跨语言断点样例](../../../tests/fixtures/responses_fields/turn_checkpoints.json)覆盖 187 和 511 字符，使用公开测试键。
 
 [输入](cases.py)在[新旧归档回放](observations.json.gz)中各执行 228 例。Python 2.8.1、2.33.0、

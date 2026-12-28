@@ -64,10 +64,10 @@
     "tools/serve_responses/eval_client.mjs": "be9f186cc059775faeb5429aea254e0040baa938aeba5c38151c98726cae6305",
     "tools/serve_responses/eval_client.py": "466727942f30cfec01db7411371afe3e05b2c2aba4046cdbc9fb9b214050496b",
     "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
-    "tools/serve_responses/stream_client.mjs": "740ccbdab8dbac6a6ef3db2c5f0aa5f99b148c2902abdaaec30e4057b5ee03ec",
-    "tools/serve_responses/stream_client.py": "2ca7a303cfcdc95df129cfdbe73cce21749de49c1f148c350e73b9f11fade3ab",
-    "tools/serve_responses/test_stream_client.mjs": "414674e22e3352dbdc0131d5620178a931c1e1242464e9eb98df047f6b963d36",
-    "tools/serve_responses/test_stream_client.py": "e7f3549a9cec474f606c2f5403cc058380f593c3555a595bb849ae8fd54989dd",
+    "tools/serve_responses/stream_client.mjs": "e15b3d9e166bb1ccbc64f0b51649d8f3a58d2ee546477a4b369f0d3ad14120fd",
+    "tools/serve_responses/stream_client.py": "5e7b4802a98a3cfdacbd07a5c3660f5a08b1539260a01e8362e1314887bada3b",
+    "tools/serve_responses/test_stream_client.mjs": "8acbe9aedbf09cf687ac8a279f49bbadb130ecd74b026f47a210dd7187549ffb",
+    "tools/serve_responses/test_stream_client.py": "c4412cd8855a066fc7c37c200685b5d2b58b57f127d45931622178c3a0dd476a",
     "tools/serve_responses/test_tool_input_recovery.mjs": "22f178043814d8554fffd84415eae4021e08f40f5282b2bbe27e953f0376f119",
     "tools/serve_responses/test_tool_input_recovery.py": "c62409c6762a35cab157363cf001c45eccb2cce749b49696c37bca7c7da8a0e0",
     "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
@@ -75,16 +75,16 @@
     "tools/serve_responses/write_client.py": "d0d16783baa6c8772bda3289235a8628cb5eddbe3acc78ef6af711b1411af67f"
   },
   "artifacts": {
-    "docs/evidence/serve-turn-client-20261228/README.md": "e56abd83cca41855dc31824c2f2482a938091dc326e9860ef0c7ac37e208c9ea",
-    "docs/evidence/serve-turn-client-20261228/batch-evals.sha256": "03b9b794abd15f2c83ad7ee7bff29c192621bb41b93c18b97c9fc895a513904f",
+    "docs/evidence/serve-turn-client-20261228/README.md": "bff2338ce694fe6f0b338e59c11aa0eb5eb0f1cb2eccf90f35b75153f1075bd1",
+    "docs/evidence/serve-turn-client-20261228/batch-evals.sha256": "c9c54edd5255cb3d9b206ce47753e4bea62c8a2eaa3215c4e5d0167ae37a48cc",
     "docs/evidence/serve-turn-client-20261228/cases.py": "d1051929d687ed3685eb22108d3a3298fffab2b3cbd6e04b1a4d28882f2938c2",
     "docs/evidence/serve-turn-client-20261228/collect.py": "fe7ff25b6630b26d65869d68791a0953ced80bf36ae143402deb4ed2779c5b58",
     "docs/evidence/serve-turn-client-20261228/observations.json.gz": "9508a59cca096b72ab5ff99b7cf14fe1f07410259eb1c7f3c3a0353c15586e4d",
     "docs/evidence/serve-turn-client-20261228/project.json.gz": "4733ffba356f7b9c54cdd43f6a199ad79997b0de1b744b8b3ff56087fce7cf81",
     "docs/evidence/serve-turn-client-20261228/read.mjs": "61f9a23d19512dff11cd56994db8e97aa822ff51faededb910024e8a070cdd5d",
     "docs/evidence/serve-turn-client-20261228/read.py": "7dc22d2259432fb76405b9b0ae8cc099f9d31416d6f04bf948ba6d966323a0a4",
-    "docs/evidence/serve-turn-client-20261228/readback.json": "e270866aa5b0b35a1882181081beb96c923769232584f7cd7e0184c724e47e55",
-    "docs/evidence/serve-turn-client-20261228/verify.py": "b70e5ccbeecd21c29771fa7a907b78c01b16188bd9fb96f8c50ebbe29e0d7e03"
+    "docs/evidence/serve-turn-client-20261228/readback.json": "0ea2aa8c0e6fbfcbaf1fba93cf402c6514cd262e8b44c4dd048f1e37a60bf19d",
+    "docs/evidence/serve-turn-client-20261228/verify.py": "d5fdf5152e99c5d69cf545404c23517a842d9062e2da5a3fcd6e1e1d3dc254c6"
   },
   "verify": "docs/evidence/serve-turn-client-20261228/verify.py"
 }
