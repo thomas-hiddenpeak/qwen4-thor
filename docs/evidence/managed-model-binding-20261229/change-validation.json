@@ -36,7 +36,8 @@
     "src/service/native_state.cpp": "35fa3f3f1cc31bd5ffe6f2d461dd6f7663904bc5dcc21c227dcb71634c5b3a52",
     "src/service/native_state.h": "3f955cd305ba3078454f24f8a1baf830c097352b55dcdaa1b366cef4e362a0c5",
     "tests/native_service_host/CMakeLists.txt": "312f5d3b38235e43d12f19e11cff6f519d5e512214774191eb44fc9212d83aaf",
-    "tests/native_service_host/contracts.cpp": "abfd43dce39479fc41cc61550659b8d99c083ff4693017942162ff3a814934bd"
+    "tests/native_service_host/contracts.cpp": "abfd43dce39479fc41cc61550659b8d99c083ff4693017942162ff3a814934bd",
+    "tools/serve_audit/inventory.json": "3a677b01567f6bb87bea8a43494fad34c931dd3c232e009215529e38f2f28c22"
   },
   "artifacts": {
     "docs/evidence/managed-model-binding-20261229/business.json": "23e43a313c17d16fbe79016c52db7fd10193446125496bd7ef68a21facf99a37",
