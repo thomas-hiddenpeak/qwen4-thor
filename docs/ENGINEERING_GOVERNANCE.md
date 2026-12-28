@@ -101,6 +101,12 @@ GPU 数值测试和 profile 全阶段使用同一把跨工作区独占锁。竞�
 只停止自己的进程。证据复用须核对输入、权限、依赖、身份和适用场景。保留第一次失败，
 修复后只重验受影响项。不得拼接不同身份或不同租约来满足完整阶段要求。
 
+涉及发行回执 `docs/evidence/**/issued.json` 或 SDK 恢复索引生成器的变更，
+[变更检查](../tools/ci/check_change.py)会离线执行
+`python3 -IB tools/serve_audit/sdk_recovery_matrix.py --check`。
+该命令按[原验收输入](evidence/serve-sdk-beta-recovery-20261219/change-validation.json)核对方法回执，
+重建写入明细与 SDK 索引。当前登记仍由交接检查核对，发行资格仍按实际影响取证。
+
 ### 项目资料查询的回归选择
 
 [变更检查](../tools/ci/check_change.py)跟踪三套 Python 业务单元和 Node 两轮项目查询。

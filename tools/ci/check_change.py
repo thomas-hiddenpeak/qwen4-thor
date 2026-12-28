@@ -217,6 +217,8 @@ def affects_semantics(paths, root):
 
 
 HANDOFF_CHECK = ('python3', '-IB', 'tools/ci/serve_handoff.py', '--check')
+SDK_INDEX = 'tools/serve_audit/sdk_recovery_matrix.py'
+SDK_INDEX_CHECK = ('python3', '-IB', SDK_INDEX, '--check')
 HANDOFF_INPUTS = {'tools/ci/client_handoff.py',
                   'docs/STATUS.md', 'docs/serve-master-goals-v2.json',
                   '.github/workflows/change-checks.yml', 'tools/ci/check_change.py',
@@ -228,13 +230,16 @@ DOC_EXAMPLES = DOC_GUIDES | {'src/server/server_options.cpp', 'src/server/chat_c
                              'src/server/prompt_cache_policy.cpp'}
 
 
+def issuance_affected(paths):
+    return any(p.startswith('docs/evidence/') and p.endswith('/issued.json') for p in paths)
+
+
 def handoff_affected(paths, root):
     # release_evidence imports level_for and safe_path from this module.
     from tools.ci.client_handoff import FILES, FOLLOWUP, GOALS, PROJECT_TITLE
 
     clients = set(FILES + FOLLOWUP.files + PROJECT_TITLE.files)
-    if HANDOFF_INPUTS.intersection(paths) or clients.intersection(paths) or any(
-            p.startswith('docs/evidence/') and p.endswith('/issued.json') for p in paths):
+    if HANDOFF_INPUTS.intersection(paths) or clients.intersection(paths) or issuance_affected(paths):
         return True
     # Scope evidence-only edits to registered deliveries.
     candidates = {p for p in paths if p.startswith('docs/evidence/') and
@@ -262,6 +267,8 @@ def select(paths, root=ROOT):
         jobs.update(unit_for(path) for path in EVAL_JS_TESTS)
     if handoff_affected(paths, root):
         jobs.add(HANDOFF_CHECK)
+    if SDK_INDEX in paths or issuance_affected(paths):
+        jobs.add(SDK_INDEX_CHECK)
     if 'tools/serve_recovery/cold_authority.py' in paths:
         add_unit('tools/serve_recovery/test_cold_issuer.py', jobs, needs)
     if 'tools/serve_recovery/acceptance_owner.py' in paths:

@@ -45,6 +45,10 @@
 
 ## 接续与本轮选择
 
+* [#1682](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1682) 修复登记升级后离线 SDK、单次指南和 Responses 错误查询失败。
+  [恢复矩阵](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)保留 rev794 的方法声明，另查当前登记。
+  9,150 条恢复记录和 120 条建议未变。发行回执变更会触发离线复核。
+
 * [#1680](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1680) 补齐 Responses 续流及完整重放的填充选项。
   在交付工具和查回前核对流式设置、种子、超时与取消参数。[六版 SDK](evidence/serve-stream-options-20261228/README.md)及三包对照通过。
   已核对[工具仓 `f0a38f566`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/f0a38f566d0c9ea1ca40cf814cebad5b540abd76/clients.json)四套客户端和[前版恢复要求](evidence/serve-stream-options-20261228/README.md#恢复前检查)。设备登记不变。
