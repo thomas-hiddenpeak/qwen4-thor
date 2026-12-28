@@ -41780,6 +41780,8 @@
         "background_options_client": {
           "level": 1,
           "issue": 1692,
+          "tools_commit": "bbab8657b9963209822cb487d23d111b2bb924d0",
+          "lookup_sha256": "0f725dd3086ff2268b49216b7476e4a82094bb0324127a96c87032f20b4d69ae",
           "evidence": "evidence/serve-background-client-20261228/README.md",
           "receipt": "evidence/serve-background-client-20261228/change-validation.json",
           "sdk_versions": 6,
