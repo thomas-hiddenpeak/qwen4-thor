@@ -19,7 +19,9 @@
 读取截图回包时按[实际选择](#客户端动作的结果)核对，文件 ID 始终保留。
 
 返回的函数与自定义工具结果按公开输出格式取值。即使没有原调用可供比对，
-结果事件和终态也会独立检查图片与文件。流中已出现冲突时，不再发 GET。
+结果事件和终态也会独立检查图片与文件。函数、自定义工具和计算机截图的结果事件
+在 `response.output_item.done` 或标记为 `completed` 时必须带有 `output`。
+已完成的结果缺少该字段或流中已出现冲突时，不再发 GET。进行中的通知仍允许恢复。
 只遇到断流且未发现冲突时，仍可用原 ID 查回。[新旧 SDK 观察](evidence/serve-history-contract-20261228/README.md#验证范围)
 发现冲突时停止交付和派发，不用新键重试。保留原 ID、已读位置、原键和调用方，找回匹配原件再处理。
 此规则不改变直接向会话追加条目的格式。来源校验不证明文件可访问或远程内容正确。
@@ -3171,7 +3173,7 @@ python3 -IB tools/client_handoff.py --release-lookup --check "$archive" &&
 ```
 
 两次检查应给出 `files=14`，归档 SHA-256 为
-`07d3cfa60ee5be31e50e6da9a91f6c1175ca218e8b538790ca6a0bc95e4f251f`。
+`272d12ff69a3583cef10431bbe4ed86a37483b8bb9bd002a4c4c493ced7989e1`。
 [前版查询包 `8767323cd7a5`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/7b1ddedee2992af6b7d4cc32b6d9808d4c1cc2cb/clients.json)保留给原操作。
 恢复前请按[本版规则](evidence/serve-history-contract-20261228/README.md#恢复前检查)核实历史和返回的工具结果，流中出现冲突时停止补查。
 [原查询包 `e1407c7955b2`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d80bb6ffda73ddfd45906fdeb95eb425a16e02c1/clients.json)继续用于对应的既有操作，

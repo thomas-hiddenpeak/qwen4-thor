@@ -3,11 +3,11 @@
 [#1676](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1676) · [字段合同](../../SDK_METHOD_COMPATIBILITY.md#核对-responses-工具结果中的媒体) · [文件清单](readback.json) · [L1 回执](change-validation.json)
 
 从可信检出生成独立包，核实收到的归档。解包到新的应用目录后再用[逐文件检查](../../SDK_METHOD_COMPATIBILITY.md#核对应用目录)核实实际文件。
-本包源码为 `d24599232a08d1813b54dc624612ac1f00ddedb1`，不替换设备程序。
+本包源码为 `fbc98effec45d87c39f889cc855d79314f7206df`，不替换设备程序。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --project-title --build
-python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/edfcc1eae775e8a3a9f8552e7a575597421431f1a8eea357bd88cfe67463975b/q4t-responses-project-title.tar.gz
+python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/df148b1f3414a80ef710e0b19217c7578e57042a40dfd1142592dc1ca5accd9b/q4t-responses-project-title.tar.gz
 python3 -IB docs/evidence/serve-history-contract-title-20261228/verify.py
 ```
 

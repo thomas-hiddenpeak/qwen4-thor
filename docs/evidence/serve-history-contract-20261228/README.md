@@ -3,11 +3,11 @@
 [#1676](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1676) · [字段合同](../../SDK_METHOD_COMPATIBILITY.md#核对-responses-工具结果中的媒体) · [文件清单](readback.json) · [L1 回执](change-validation.json)
 
 从可信检出生成独立包，核实收到的归档。解包到新的应用目录后再用[逐文件检查](../../SDK_METHOD_COMPATIBILITY.md#核对应用目录)核实实际文件。
-本包源码为 `d24599232a08d1813b54dc624612ac1f00ddedb1`，不替换设备程序。
+本包源码为 `fbc98effec45d87c39f889cc855d79314f7206df`，不替换设备程序。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/56adeb730d04f384b5a764dabb1246ecc2c361656f94e7d75d64773df4c39ca0/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/6cf2ee93ce32bbc725ddd9c265d9309085dc43cfb164c2f70c6c532ea54e647b/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-history-contract-20261228/verify.py
 ```
 
@@ -40,6 +40,14 @@ python3 -IB tools/ci/client_handoff.py --source-commit 162bd7a13ecf07cf627508a32
 [对照](observations.json.gz)共 726 个变体、7,260 对观察。3,780 组由误交付改为拒绝，
 3,400 组有效数据保持交付，80 组原有拒绝继续拒绝。数据由测试构造，不代表真实业务的错误率。
 另由单元测试覆盖取消前的检查与中断终态。
+
+[评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1677#pullrequestreview-6524862134)后单独核对了完全省略 `output` 的事件。
+函数、自定义工具和计算机截图分别覆盖已标完成的 `added`、有和没有完成状态的 `done`。
+修正前 `d24599232` 的两种客户端共进入 18 次补查，修正后均在补查前拒绝。
+6 个进行中的 `added` 通知仍可补查，所有断点保持原值。
+这组独立检查见 [Python](../../../tools/serve_responses/test_stream_client.py) 和
+[Node](../../../tools/serve_responses/test_stream_client.mjs) 的 `final result event requires output` 用例。
+重新采集六版 SDK 与三包恢复记录后，与上版结果逐字节相同。
 
 [首版观察](first.json.gz)和[首版身份](first-readback.json)保留了已拒绝结果却多发一次 GET 的路径。
 最终版本只改变这 120 组请求轨迹，正常断流仍可按已知 ID 补查。无效的本地历史不会引发新请求。

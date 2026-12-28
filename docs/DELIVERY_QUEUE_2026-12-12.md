@@ -55,8 +55,8 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 [#1676 历史与返回的工具结果](evidence/serve-history-contract-20261228/README.md)覆盖普通及 beta 查回。
 已知流中有冲突时停止补查，保留已确认的断点。
-新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `56adeb730d04`、
-续答 `390048b17087`、项目标题 `edfcc1eae775` 或两轮查询 `07d3cfa60ee5`。
+新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `6cf2ee93ce32`、
+续答 `d03d28a299b7`、项目标题 `df148b1f3414` 或两轮查询 `272d12ff69a3`。
 [工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6ab297dba4a1ddf353e0ab409d947a998dc647c9/clients.json)列出完整摘要。
 
 [#1674 的前版](evidence/serve-result-media-20261228/README.md)已检查直接提交的结果。
