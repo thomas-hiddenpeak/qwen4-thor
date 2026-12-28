@@ -28,7 +28,9 @@ class RequestFieldsContract(unittest.TestCase):
         vectors = fixture['vectors']
         self.assertEqual(len(vectors), 44)
         properties = resolve(SCHEMA['$defs']['response_create'])['properties']
-        later_fields = {'image', 'personality', 'seed', 'request_id', 'cancel_token', 'request_timeout_ms', 'q4t_audio'}
+        later_fields = {'image', 'personality', 'seed', 'request_id', 'cancel_token',
+                        'request_timeout_ms', 'q4t_audio', 'q4t_replay_only',
+                        'background_options'}
         self.assertEqual({r['name'][:-5] for r in vectors
                           if r['name'].endswith('-null') and '.' not in r['name']},
                          set(properties) - later_fields)
@@ -47,6 +49,32 @@ class RequestFieldsContract(unittest.TestCase):
                 actual = {key: properties[key]['default'] for key in expected}
                 self.assertEqual(json.dumps(actual), json.dumps(expected))
                 self.assertEqual(errors(dict(input='Hello', **actual), name), [])
+
+    def test_background_windows_are_http_create_only(self):
+        for name in ('response_create', 'agent_history_response_create'):
+            options = resolve(SCHEMA['$defs'][name])['properties']['background_options']
+            self.assertEqual(options['properties']['completion_window']['default'], 'soonest')
+            for value in ({}, dict(continuation_id='job/甲'), dict(completion_window='soonest')):
+                self.assertFalse(errors(dict(input='hi', stream=True, background_options=value), name))
+            for window in ('2h', '8h'):
+                request = dict(input='hi', background=True, background_options=dict(
+                    continuation_id='job/乙', completion_window=window))
+                self.assertFalse(errors(request, name))
+                for tier in (None, 'auto', 'default'):
+                    for stream in (False, None):
+                        self.assertFalse(errors(dict(request, stream=stream, service_tier=tier), name))
+                for change in [dict(background=None), dict(background=False), dict(stream=True),
+                               *(dict(service_tier=tier) for tier in
+                                 ('priority', 'flex', 'fast', 'ultrafast', 'scale'))]:
+                    self.assertTrue(errors(dict(request, **change), name))
+                del request['background']
+                self.assertTrue(errors(request, name))
+            for invalid in (None, [], True, dict(unknown='x'), dict(continuation_id=None),
+                            dict(continuation_id=3), dict(completion_window=None),
+                            dict(completion_window='24h')):
+                self.assertTrue(errors(dict(input='hi', background=True, background_options=invalid), name))
+        for name in ('response', 'response_compact', 'input_tokens_request'):
+            self.assertNotIn('background_options', resolve(SCHEMA['$defs'][name])['properties'])
 
     def test_native_audio_is_explicit_and_create_only(self):
         for kind in ('response_create', 'agent_history_response_create'):

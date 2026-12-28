@@ -14,6 +14,7 @@
 #include "q4t/server/client_policy.h"
 #include "q4t/server/request_limits.h"
 #include "q4t/server/responses_execution.h"
+#include "q4t/trace/sha256.h"
 
 namespace q4t::server {
 
@@ -81,6 +82,8 @@ class ResponsesJobs : public IResponsesCleanup {
     std::chrono::steady_clock::time_point next_recovery;
     std::chrono::steady_clock::time_point next_rate;
     bool rate_waiting = false;
+    bool yielded = false;
+    std::optional<trace::Digest> continuation;
   };
   // Called on a worker thread after the queued->in_progress durable receipt.
   // It must drain model/grammar resources before returning or throwing.

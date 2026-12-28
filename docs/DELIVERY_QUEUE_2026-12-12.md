@@ -19,6 +19,11 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 [长稳计划](#当前设备的长稳入口)由用户选择时间执行，实跑 0 小时。客户端工作可并行，
 不要求换包。
 
+[Responses 后台窗口 #1690](evidence/serve-background-options-20261228/README.md) 完成 L2 源码短验。
+需要此字段的部署须等下一次 L3。在同一批主备上核对普通与 beta 创建、查回、队列恢复及双向回退。
+其余应用继续使用 rev798。回退前停止新提交并处理在途任务，保留兼容的原版和快照。
+下次发行尚未排期，新增组合预计约 30 分钟，依赖同批两包和设备窗口。
+
 [作业读取与恢复 #1688](evidence/serve-client-dependencies-20261228/README.md) 完成 L1。
 新任务从[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b37c6143d770b8d35dcbf13a80922596dcfb15c2/README.zh-CN.md#batch-结果与-evals)校验并导入 Batch 和 Evals，旧任务保留签发包和原请求。
 已核对引擎 CI 的调用、旧包随附客户端与 rev798 管理入口。现用原生包不加载应用客户端。

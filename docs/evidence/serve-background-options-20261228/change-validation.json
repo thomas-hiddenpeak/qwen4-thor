@@ -1,0 +1,33 @@
+{
+  "level": 2,
+  "inputs": {
+    "docs/serve-application-v1.schema.json": "8b2c6ef91878eab1c58ca4e97356dd8dd1b327df8659369987cde127ff23ea62",
+    "docs/serve-input-semantics-v1.json": "f562c5b3f7a48c595514523b1e5acc3f8caa0ede0e4b0111668e2f15df783975",
+    "docs/serve-openapi-bundle-v1.json": "54caa1e170a94df1b3a2952bbf040908418f512f14f192cdbdc162448665e63c",
+    "include/q4t/server/responses_jobs.h": "a7e6702336e45e123471ae876f08a9c935a8b37c4734180f140f111b30395c26",
+    "include/q4t/server/responses_plan.h": "387954996a5e95dab08a0cd83f7cf452c50df523da6819db553fa5f0ffea693e",
+    "src/server/responses_jobs.cpp": "d176e576a7d86312c1590a86f1e70724335aa2c06b44e0c29c2c635597c7477e",
+    "src/server/responses_plan.cpp": "94e191863b62961f8130053ece1444a8c405884f01f567a5739cf9fc5cf44066",
+    "src/server/responses_websocket.cpp": "02423232e07a7f0f50b2e06eb1e00af56ff5c00dff0546d1f04a963a9270c189",
+    "tests/server_responses_jobs_test.cpp": "fdaa5ba7fb7090dcef49b1fe6ff6b189d39f37a430eb285b017a5968d6591d76",
+    "tests/server_responses_plan_test.cpp": "35d6edd48a2edcc2e8ef4b7eccd2410f2302451ed7c7876f5bda801dbb66bde4",
+    "tests/server_responses_websocket_test.cpp": "8cbafa2efa439a3e6f24ad6b47544a922acb5878eb4fe6405f1781436ff2c772",
+    "tools/serve_audit/inventory.json": "dfb94b318f930d4f13ea4b19896b850f5cebb572a76ee3160d3d08318f2c1f84",
+    "tools/serve_responses/build_contract.py": "74df27118ad33fec4e027a71e11e6da74239c9c7479439d613a0697560fd3211",
+    "tools/serve_responses/test_contract.py": "5dfe64dfa1eeb16fdc621f9df5ddd51e0380da8f1dce187ffa6008bb8ec8c239",
+    "tools/serve_responses/test_request_fields_contract.py": "39128ab1b97e2dc94a3f25e8b11193d9867acdaf36d6a41d123fbedf1e48a2b6"
+  },
+  "artifacts": {
+    "docs/evidence/serve-background-options-20261228/README.md": "373ba502b52251b39fbb8f836bd5d941ff2b4494dd8c22e8d515dab928463c2f",
+    "docs/evidence/serve-background-options-20261228/http.json": "c8cbe63fb4d1965f20c9bcd61cfdc8926dca42bd33f6744f0c0420fec4ea13c7",
+    "docs/evidence/serve-background-options-20261228/lease.json": "0b734261d5e152695587a3bf4cc614d318e996ab7e06495e2a4511e6661a6868",
+    "docs/evidence/serve-background-options-20261228/tests.json": "0d01caea06a03ab1611e4b23113ced0713f46c42af77d9d3bd4223dc5dc5307f",
+    "docs/evidence/serve-background-options-20261228/verify.py": "431ad536fe7baa087cf5f83b6cb06370e70bc7c9f4f9f7ab5adb427628037f72",
+    "docs/evidence/serve-background-options-20261228/wire.json": "30ca3808809cd7a7b96ce2881700f8ea8df8b42562656299506c9540629fd3ac"
+  },
+  "verify": "docs/evidence/serve-background-options-20261228/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-background-options-20261228/lease.json"
+  }
+}

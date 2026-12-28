@@ -1,0 +1,1053 @@
+{
+  "summary": {
+    "sdk": "3.55.1",
+    "binary_sha256": "1a03fc57f07909efa8589dbc512d8569fd11f91cb88ffa63e806da5ff6ca5862",
+    "starts": 1,
+    "invalid": [
+      {
+        "query": "",
+        "body": {
+          "input": "test",
+          "background": false,
+          "background_options": {
+            "completion_window": "2h"
+          }
+        },
+        "code": 400,
+        "param": "background_options.completion_window"
+      },
+      {
+        "query": "?beta=true",
+        "body": {
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": "2h"
+          },
+          "stream": true
+        },
+        "code": 400,
+        "param": "background_options.completion_window"
+      },
+      {
+        "query": "",
+        "body": {
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": "2h"
+          },
+          "service_tier": "priority"
+        },
+        "code": 400,
+        "param": "background_options.completion_window"
+      },
+      {
+        "query": "?beta=true",
+        "body": {
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": "1h"
+          }
+        },
+        "code": 400,
+        "param": "background_options.completion_window"
+      },
+      {
+        "query": "",
+        "body": {
+          "input": "test",
+          "background": true,
+          "background_options": null
+        },
+        "code": 400,
+        "param": "background_options"
+      },
+      {
+        "query": "?beta=true",
+        "body": {
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "extra": true
+          }
+        },
+        "code": 400,
+        "param": "background_options.extra"
+      },
+      {
+        "query": "",
+        "body": {
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "continuation_id": null
+          }
+        },
+        "code": 400,
+        "param": "background_options.continuation_id"
+      },
+      {
+        "query": "?beta=true",
+        "body": {
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": null
+          }
+        },
+        "code": 400,
+        "param": "background_options.completion_window"
+      }
+    ],
+    "cases": [
+      {
+        "request": {
+          "model": "qwen3.8-flash-next",
+          "background": true,
+          "background_options": {
+            "completion_window": "2h",
+            "continuation_id": "one-related-project"
+          },
+          "input": "Compute 17 + 25. Reply only with the decimal number.",
+          "max_output_tokens": 48,
+          "reasoning": {
+            "effort": "none"
+          },
+          "store": true,
+          "temperature": 0
+        },
+        "route": "/responses",
+        "multi": false,
+        "initial": "queued",
+        "result": "completed",
+        "text": "42",
+        "expected": "42",
+        "usage": {
+          "input_tokens": 85,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 88
+        },
+        "items": 1,
+        "polls": 3,
+        "leak": false,
+        "lookup": 200,
+        "same_id": true,
+        "changed": {
+          "completion_window": "8h",
+          "continuation_id": "one-related-project"
+        },
+        "conflict": 409,
+        "error": "idempotency_key_conflict",
+        "tier": "default"
+      },
+      {
+        "request": {
+          "model": "qwen3.8-flash-next",
+          "background": true,
+          "background_options": {
+            "completion_window": "8h",
+            "continuation_id": "one-related-project"
+          },
+          "input": "Compute 19 + 7. Reply only with the decimal number.",
+          "max_output_tokens": 48,
+          "reasoning": {
+            "effort": "none"
+          },
+          "store": true,
+          "temperature": 0
+        },
+        "route": "/responses?beta=true",
+        "multi": true,
+        "initial": "queued",
+        "result": "completed",
+        "text": "26",
+        "expected": "26",
+        "usage": {
+          "input_tokens": 84,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 87
+        },
+        "items": 1,
+        "polls": 2,
+        "leak": false,
+        "lookup": 200,
+        "same_id": true,
+        "changed": {
+          "completion_window": "2h",
+          "continuation_id": "one-related-project"
+        },
+        "conflict": 409,
+        "error": "idempotency_key_conflict",
+        "tier": "default"
+      },
+      {
+        "request": {
+          "model": "qwen3.8-flash-next",
+          "background": false,
+          "background_options": {
+            "completion_window": "soonest",
+            "continuation_id": "one-related-project"
+          },
+          "input": "Compute 12 + 5. Reply only with the decimal number.",
+          "max_output_tokens": 48,
+          "reasoning": {
+            "effort": "none"
+          },
+          "store": true,
+          "temperature": 0
+        },
+        "route": "/responses?beta=true",
+        "multi": false,
+        "initial": "completed",
+        "result": "completed",
+        "text": "17",
+        "expected": "17",
+        "usage": {
+          "input_tokens": 84,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 87
+        },
+        "items": 1,
+        "polls": 1,
+        "leak": false,
+        "lookup": 200,
+        "same_id": true,
+        "changed": {
+          "completion_window": "soonest",
+          "continuation_id": "one-related-project-changed"
+        },
+        "conflict": 409,
+        "error": "idempotency_key_conflict",
+        "tier": "default"
+      }
+    ],
+    "protocol": "bbea089281e65186da25d1e611636f5aeeb773955465cc8bd42876aa2e064757",
+    "ready": true,
+    "exit": 0,
+    "seconds": 36.472,
+    "ports_released": true
+  },
+  "limits": {
+    "starts": 1,
+    "creates": 3,
+    "invalid": 8,
+    "lookups": 6,
+    "input_items": 3,
+    "polls": 90,
+    "seconds": 600
+  },
+  "captured": {
+    "2h-conflict": {
+      "error": {
+        "message": "This key already identifies a different stored write",
+        "type": "conflict_error",
+        "code": "idempotency_key_conflict",
+        "param": null
+      }
+    },
+    "2h-create": {
+      "route": "/responses",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "background": true,
+        "background_options": {
+          "completion_window": "2h",
+          "continuation_id": "one-related-project"
+        },
+        "input": "Compute 17 + 25. Reply only with the decimal number.",
+        "max_output_tokens": 48,
+        "reasoning": {
+          "effort": "none"
+        },
+        "store": true,
+        "temperature": 0
+      },
+      "first": {
+        "id": "resp_b884ceb960f5433ae8cbe55df754371e",
+        "object": "response",
+        "created_at": 1798433376,
+        "completed_at": null,
+        "status": "queued",
+        "error": null,
+        "incomplete_details": null,
+        "output": [],
+        "usage": null,
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {},
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": true,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      }
+    },
+    "2h-final": {
+      "id": "resp_b884ceb960f5433ae8cbe55df754371e",
+      "object": "response",
+      "created_at": 1798433376,
+      "completed_at": 1798433377,
+      "status": "completed",
+      "error": null,
+      "incomplete_details": null,
+      "output": [
+        {
+          "id": "msg_08849d476667b3a2f62dcaf0bd72b39d",
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "42",
+              "annotations": [],
+              "logprobs": []
+            }
+          ],
+          "role": "assistant",
+          "status": "completed"
+        }
+      ],
+      "usage": {
+        "input_tokens": 85,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 3,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 88
+      },
+      "model": "qwen3.8-flash-next",
+      "instructions": null,
+      "metadata": {},
+      "temperature": 0,
+      "top_p": 1,
+      "parallel_tool_calls": true,
+      "tools": [],
+      "tool_choice": "auto",
+      "text": {
+        "format": {
+          "type": "text"
+        },
+        "verbosity": "medium"
+      },
+      "reasoning": {
+        "effort": "none",
+        "context": "all_turns",
+        "mode": "standard",
+        "summary": null
+      },
+      "store": true,
+      "background": true,
+      "max_output_tokens": 48,
+      "max_tool_calls": null,
+      "previous_response_id": null,
+      "prompt_cache_options": {
+        "mode": "implicit",
+        "ttl": "30m"
+      },
+      "prompt_cache_retention": "in_memory",
+      "service_tier": "default",
+      "truncation": "disabled",
+      "top_logprobs": 0,
+      "access_programs": null
+    },
+    "2h-items": {
+      "object": "list",
+      "data": [
+        {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "Compute 17 + 25. Reply only with the decimal number."
+            }
+          ],
+          "status": "completed",
+          "id": "item_7b8388651b63cbbce94d757061c9a86e"
+        }
+      ],
+      "first_id": "item_7b8388651b63cbbce94d757061c9a86e",
+      "last_id": "item_7b8388651b63cbbce94d757061c9a86e",
+      "has_more": false
+    },
+    "2h-lookup": {
+      "id": "resp_b884ceb960f5433ae8cbe55df754371e",
+      "object": "response",
+      "created_at": 1798433376,
+      "completed_at": 1798433377,
+      "status": "completed",
+      "error": null,
+      "incomplete_details": null,
+      "output": [
+        {
+          "id": "msg_08849d476667b3a2f62dcaf0bd72b39d",
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "42",
+              "annotations": [],
+              "logprobs": []
+            }
+          ],
+          "role": "assistant",
+          "status": "completed"
+        }
+      ],
+      "usage": {
+        "input_tokens": 85,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 3,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 88
+      },
+      "model": "qwen3.8-flash-next",
+      "instructions": null,
+      "metadata": {},
+      "temperature": 0,
+      "top_p": 1,
+      "parallel_tool_calls": true,
+      "tools": [],
+      "tool_choice": "auto",
+      "text": {
+        "format": {
+          "type": "text"
+        },
+        "verbosity": "medium"
+      },
+      "reasoning": {
+        "effort": "none",
+        "context": "all_turns",
+        "mode": "standard",
+        "summary": null
+      },
+      "store": true,
+      "background": true,
+      "max_output_tokens": 48,
+      "max_tool_calls": null,
+      "previous_response_id": null,
+      "prompt_cache_options": {
+        "mode": "implicit",
+        "ttl": "30m"
+      },
+      "prompt_cache_retention": "in_memory",
+      "service_tier": "default",
+      "truncation": "disabled",
+      "top_logprobs": 0,
+      "access_programs": null
+    },
+    "8h-conflict": {
+      "error": {
+        "message": "This key already identifies a different stored write",
+        "type": "conflict_error",
+        "code": "idempotency_key_conflict",
+        "param": null
+      }
+    },
+    "8h-create": {
+      "route": "/responses?beta=true",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "background": true,
+        "background_options": {
+          "completion_window": "8h",
+          "continuation_id": "one-related-project"
+        },
+        "input": "Compute 19 + 7. Reply only with the decimal number.",
+        "max_output_tokens": 48,
+        "reasoning": {
+          "effort": "none"
+        },
+        "store": true,
+        "temperature": 0
+      },
+      "first": {
+        "id": "resp_0026f29ff6adb072346cc924a0da2396",
+        "object": "response",
+        "created_at": 1798433377,
+        "completed_at": null,
+        "status": "queued",
+        "error": null,
+        "incomplete_details": null,
+        "output": [],
+        "usage": null,
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {},
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": true,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      }
+    },
+    "8h-final": {
+      "id": "resp_0026f29ff6adb072346cc924a0da2396",
+      "object": "response",
+      "created_at": 1798433377,
+      "completed_at": 1798433378,
+      "status": "completed",
+      "error": null,
+      "incomplete_details": null,
+      "output": [
+        {
+          "id": "msg_15bb768ba9cc28fdf5d9701013fc1f40",
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "26",
+              "annotations": [],
+              "logprobs": []
+            }
+          ],
+          "role": "assistant",
+          "status": "completed"
+        }
+      ],
+      "usage": {
+        "input_tokens": 84,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 3,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 87
+      },
+      "model": "qwen3.8-flash-next",
+      "instructions": null,
+      "metadata": {},
+      "temperature": 0,
+      "top_p": 1,
+      "parallel_tool_calls": true,
+      "tools": [],
+      "tool_choice": "auto",
+      "text": {
+        "format": {
+          "type": "text"
+        },
+        "verbosity": "medium"
+      },
+      "reasoning": {
+        "effort": "none",
+        "context": "all_turns",
+        "mode": "standard",
+        "summary": null
+      },
+      "store": true,
+      "background": true,
+      "max_output_tokens": 48,
+      "max_tool_calls": null,
+      "previous_response_id": null,
+      "prompt_cache_options": {
+        "mode": "implicit",
+        "ttl": "30m"
+      },
+      "prompt_cache_retention": "in_memory",
+      "service_tier": "default",
+      "truncation": "disabled",
+      "top_logprobs": 0,
+      "access_programs": null
+    },
+    "8h-items": {
+      "object": "list",
+      "data": [
+        {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "Compute 19 + 7. Reply only with the decimal number."
+            }
+          ],
+          "status": "completed",
+          "id": "item_78093429177fd04427e17e332facc902"
+        }
+      ],
+      "first_id": "item_78093429177fd04427e17e332facc902",
+      "last_id": "item_78093429177fd04427e17e332facc902",
+      "has_more": false
+    },
+    "8h-lookup": {
+      "id": "resp_0026f29ff6adb072346cc924a0da2396",
+      "object": "response",
+      "created_at": 1798433377,
+      "completed_at": 1798433378,
+      "status": "completed",
+      "error": null,
+      "incomplete_details": null,
+      "output": [
+        {
+          "id": "msg_15bb768ba9cc28fdf5d9701013fc1f40",
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "26",
+              "annotations": [],
+              "logprobs": []
+            }
+          ],
+          "role": "assistant",
+          "status": "completed"
+        }
+      ],
+      "usage": {
+        "input_tokens": 84,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 3,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 87
+      },
+      "model": "qwen3.8-flash-next",
+      "instructions": null,
+      "metadata": {},
+      "temperature": 0,
+      "top_p": 1,
+      "parallel_tool_calls": true,
+      "tools": [],
+      "tool_choice": "auto",
+      "text": {
+        "format": {
+          "type": "text"
+        },
+        "verbosity": "medium"
+      },
+      "reasoning": {
+        "effort": "none",
+        "context": "all_turns",
+        "mode": "standard",
+        "summary": null
+      },
+      "store": true,
+      "background": true,
+      "max_output_tokens": 48,
+      "max_tool_calls": null,
+      "previous_response_id": null,
+      "prompt_cache_options": {
+        "mode": "implicit",
+        "ttl": "30m"
+      },
+      "prompt_cache_retention": "in_memory",
+      "service_tier": "default",
+      "truncation": "disabled",
+      "top_logprobs": 0,
+      "access_programs": null
+    },
+    "invalid-0": {
+      "error": {
+        "message": "2h and 8h require standard, non-streaming background work",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "background_options.completion_window"
+      }
+    },
+    "invalid-1": {
+      "error": {
+        "message": "2h and 8h require standard, non-streaming background work",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "background_options.completion_window"
+      }
+    },
+    "invalid-2": {
+      "error": {
+        "message": "2h and 8h require standard, non-streaming background work",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "background_options.completion_window"
+      }
+    },
+    "invalid-3": {
+      "error": {
+        "message": "expected soonest, 2h or 8h",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "background_options.completion_window"
+      }
+    },
+    "invalid-4": {
+      "error": {
+        "message": "expected JSON object",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "background_options"
+      }
+    },
+    "invalid-5": {
+      "error": {
+        "message": "unsupported field: extra",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "background_options.extra"
+      }
+    },
+    "invalid-6": {
+      "error": {
+        "message": "expected an opaque string",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "background_options.continuation_id"
+      }
+    },
+    "invalid-7": {
+      "error": {
+        "message": "expected soonest, 2h or 8h",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "background_options.completion_window"
+      }
+    },
+    "soonest-conflict": {
+      "error": {
+        "message": "This key already identifies a different stored write",
+        "type": "conflict_error",
+        "code": "idempotency_key_conflict",
+        "param": null
+      }
+    },
+    "soonest-create": {
+      "route": "/responses?beta=true",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "background": false,
+        "background_options": {
+          "completion_window": "soonest",
+          "continuation_id": "one-related-project"
+        },
+        "input": "Compute 12 + 5. Reply only with the decimal number.",
+        "max_output_tokens": 48,
+        "reasoning": {
+          "effort": "none"
+        },
+        "store": true,
+        "temperature": 0
+      },
+      "first": {
+        "id": "resp_7b7c7df77f2b0c3d97e1ae7f3d72a82c",
+        "object": "response",
+        "created_at": 1798433378,
+        "completed_at": 1798433378,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_597460ae13b906e8a11ae80d9682a492",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "17",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 84,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 87
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {},
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      }
+    },
+    "soonest-final": {
+      "id": "resp_7b7c7df77f2b0c3d97e1ae7f3d72a82c",
+      "object": "response",
+      "created_at": 1798433378,
+      "completed_at": 1798433378,
+      "status": "completed",
+      "error": null,
+      "incomplete_details": null,
+      "output": [
+        {
+          "id": "msg_597460ae13b906e8a11ae80d9682a492",
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "17",
+              "annotations": [],
+              "logprobs": []
+            }
+          ],
+          "role": "assistant",
+          "status": "completed"
+        }
+      ],
+      "usage": {
+        "input_tokens": 84,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 3,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 87
+      },
+      "model": "qwen3.8-flash-next",
+      "instructions": null,
+      "metadata": {},
+      "temperature": 0,
+      "top_p": 1,
+      "parallel_tool_calls": true,
+      "tools": [],
+      "tool_choice": "auto",
+      "text": {
+        "format": {
+          "type": "text"
+        },
+        "verbosity": "medium"
+      },
+      "reasoning": {
+        "effort": "none",
+        "context": "all_turns",
+        "mode": "standard",
+        "summary": null
+      },
+      "store": true,
+      "background": false,
+      "max_output_tokens": 48,
+      "max_tool_calls": null,
+      "previous_response_id": null,
+      "prompt_cache_options": {
+        "mode": "implicit",
+        "ttl": "30m"
+      },
+      "prompt_cache_retention": "in_memory",
+      "service_tier": "default",
+      "truncation": "disabled",
+      "top_logprobs": 0,
+      "access_programs": null
+    },
+    "soonest-items": {
+      "object": "list",
+      "data": [
+        {
+          "type": "message",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "Compute 12 + 5. Reply only with the decimal number."
+            }
+          ],
+          "status": "completed",
+          "id": "item_8443a5236514dc00f6d77fab85213e04"
+        }
+      ],
+      "first_id": "item_8443a5236514dc00f6d77fab85213e04",
+      "last_id": "item_8443a5236514dc00f6d77fab85213e04",
+      "has_more": false
+    },
+    "soonest-lookup": {
+      "id": "resp_7b7c7df77f2b0c3d97e1ae7f3d72a82c",
+      "object": "response",
+      "created_at": 1798433378,
+      "completed_at": 1798433378,
+      "status": "completed",
+      "error": null,
+      "incomplete_details": null,
+      "output": [
+        {
+          "id": "msg_597460ae13b906e8a11ae80d9682a492",
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "17",
+              "annotations": [],
+              "logprobs": []
+            }
+          ],
+          "role": "assistant",
+          "status": "completed"
+        }
+      ],
+      "usage": {
+        "input_tokens": 84,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 3,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 87
+      },
+      "model": "qwen3.8-flash-next",
+      "instructions": null,
+      "metadata": {},
+      "temperature": 0,
+      "top_p": 1,
+      "parallel_tool_calls": true,
+      "tools": [],
+      "tool_choice": "auto",
+      "text": {
+        "format": {
+          "type": "text"
+        },
+        "verbosity": "medium"
+      },
+      "reasoning": {
+        "effort": "none",
+        "context": "all_turns",
+        "mode": "standard",
+        "summary": null
+      },
+      "store": true,
+      "background": false,
+      "max_output_tokens": 48,
+      "max_tool_calls": null,
+      "previous_response_id": null,
+      "prompt_cache_options": {
+        "mode": "implicit",
+        "ttl": "30m"
+      },
+      "prompt_cache_retention": "in_memory",
+      "service_tier": "default",
+      "truncation": "disabled",
+      "top_logprobs": 0,
+      "access_programs": null
+    }
+  }
+}

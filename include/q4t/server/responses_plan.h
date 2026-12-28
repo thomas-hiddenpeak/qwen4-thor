@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <functional>
 #include <optional>
 #include <string>
@@ -25,6 +26,9 @@ struct ResponsesEnvelope {
   bool stream = false;
   bool store = true;
   bool background = false;
+  // Zero means the normal soonest lane. A window can shorten the execution
+  // deadline but never extends the operator or recovered job budget.
+  std::chrono::hours background_window{0};
   bool compress_images = false;
   bool multi_agent_beta = false;
   bool obfuscation = true;

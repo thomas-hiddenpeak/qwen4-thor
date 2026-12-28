@@ -1,5 +1,35 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## Responses 后台窗口与原键查回
+
+**仅已通过源码短验。当前登记的 rev798 不接受 `background_options`。**
+在支持这一字段的候选服务上，普通和 `?beta=true` 的 `POST /v1/responses` 都可以提交以下请求。
+
+```json
+{
+  "model": "qwen3.8-flash-next",
+  "input": "Compute 17 + 25. Reply only with the decimal number.",
+  "background": true,
+  "store": true,
+  "background_options": {
+    "completion_window": "2h",
+    "continuation_id": "one-related-project"
+  }
+}
+```
+
+* Python 3.55.1 用 `client.responses.create(background_options=options, **other_fields)`。
+  2.8.1、2.33.0、3.42.1 用 `extra_body={"background_options": options}`。
+  Node 6.34.0、7.47.0 已验证 JavaScript 直接传请求体，未验证 TypeScript 具名参数。
+* 窗口默认 `soonest`。`2h` 和 `8h` 要求 `background=true`、非流式和标准处理。
+  服务层级省略、`null`、`auto`、`default` 都解析为标准处理。`stream` 省略或 `null` 按默认关闭处理。
+  `background_options` 必须是对象，两个成员都可省略，显式 `null` 均非法。WebSocket、计数和压缩不接收该字段。
+* `continuation_id` 为不透明字符串，只有队列偏好作用。需要对话历史时另传 `previous_response_id` 或 `conversation`。
+  保存完整原始请求。响应不会回显选项。关联值会随私有任务存储，请勿放入凭据。
+* 需要失联查回时，首次创建启用存储并指定唯一 `Idempotency-Key`。保留原键、原请求、调用客户、查询参数与多代理请求头，
+  仅增加 `q4t_replay_only=true` 再 POST。查不到时保留未决状态。改动窗口或关联标识会与原键冲突。
+  [原生调度和回退边界](APPLICATION_SERVICE.md#responses-后台窗口的执行边界) · [六版发包与实机记录](evidence/serve-background-options-20261228/README.md)
+
 ## 核对 Responses 语音请求与中断
 
 启用[回复朗读](../tools/serve_responses/README.md#spoken-responses)时，将完整原请求和断点交给同一版本的读取器。

@@ -32472,7 +32472,36 @@
       "receipt": "evidence/serve-container-count-release-20261212/issued.json"
     },
     "source_condition_version": 2,
-    "conditional_deployment_blockers": [],
+    "responses_background_windows": {
+      "level": 2,
+      "issue": 1690,
+      "state": "source_verified_pending_integrated_release",
+      "evidence": "evidence/serve-background-options-20261228/change-validation.json",
+      "goals": [
+        "A01",
+        "A07",
+        "A12",
+        "R09",
+        "Q01"
+      ],
+      "installed": false,
+      "whole_task_complete": false
+    },
+    "conditional_deployment_blockers": [
+      {
+        "condition": "HTTP Responses clients requesting background_options, including beta and keyed recovery.",
+        "package_status": "source_qualified_not_in_registered_pair",
+        "observed_on_revision": 798,
+        "observed_packages": {
+          "primary": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+          "fallback": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea"
+        },
+        "source_cases": {
+          "1690": "evidence/serve-background-options-20261228/change-validation.json"
+        },
+        "remaining": "Before enabling this field, qualify both packages, queued recovery, ordinary and beta lookup and rollback in both directions. Drain incompatible work before downgrading."
+      }
+    ],
     "delegated_probabilities_20261215": {
       "tasks": [
         "A07",

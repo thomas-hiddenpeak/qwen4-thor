@@ -976,6 +976,13 @@ def schema(graph):
     ]
 
     request = root('response_create')
+    # Python 3.55.1 adds these HTTP-only hints after the pinned Node graph.
+    # The private request is restored on queued recovery. They are never
+    # input history, public response fields or defaults for compact/count.
+    windows = ['2h', '8h']
+    request['properties']['background_options'] = obj(dict(
+        completion_window=dict(enum=['soonest', *windows], default='soonest'),
+        continuation_id=dict(type='string')))
     # SDKs expose these four stream events, but no named create selector.
     # Keep the opt-in and recoverable PCM explicitly in the native namespace.
     voice = dict(type='string', minLength=1, maxLength=256, pattern=r'^[^\x00]*$')
@@ -1029,7 +1036,13 @@ def schema(graph):
                         for name in ('previous_response_id', 'conversation')})},
         {'if': dict(required=['stream_options'],
             properties=dict(stream_options={'not': dict(type='null')})),
-         'then': dict(required=['stream'], properties=dict(stream=dict(const=True)))}]
+         'then': dict(required=['stream'], properties=dict(stream=dict(const=True)))},
+        {'if': dict(required=['background_options'], properties=dict(
+            background_options=dict(required=['completion_window'], properties=dict(
+                completion_window=dict(enum=windows))))),
+         'then': dict(required=['background'], properties=dict(
+             background=dict(const=True), stream=dict(enum=[False, None]),
+             service_tier=dict(enum=['auto', 'default', None])))}]
     root('input_tokens_request')['allOf'] = [copy.deepcopy(request['allOf'][0])]
     for name in ('response_retrieve', 'input_items_query', 'conversation_items_query'):
         value = root(name)

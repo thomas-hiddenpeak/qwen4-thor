@@ -9107,6 +9107,24 @@
         "image": {
           "$ref": "#/$defs/image_options"
         },
+        "background_options": {
+          "type": "object",
+          "properties": {
+            "completion_window": {
+              "enum": [
+                "soonest",
+                "2h",
+                "8h"
+              ],
+              "default": "soonest"
+            },
+            "continuation_id": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
         "q4t_audio": {
           "type": "object",
           "properties": {
@@ -9258,6 +9276,51 @@
             "properties": {
               "stream": {
                 "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "background_options"
+            ],
+            "properties": {
+              "background_options": {
+                "required": [
+                  "completion_window"
+                ],
+                "properties": {
+                  "completion_window": {
+                    "enum": [
+                      "2h",
+                      "8h"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "background"
+            ],
+            "properties": {
+              "background": {
+                "const": true
+              },
+              "stream": {
+                "enum": [
+                  false,
+                  null
+                ]
+              },
+              "service_tier": {
+                "enum": [
+                  "auto",
+                  "default",
+                  null
+                ]
               }
             }
           }
@@ -79123,6 +79186,24 @@
         "image": {
           "$ref": "#/$defs/image_options"
         },
+        "background_options": {
+          "type": "object",
+          "properties": {
+            "completion_window": {
+              "enum": [
+                "soonest",
+                "2h",
+                "8h"
+              ],
+              "default": "soonest"
+            },
+            "continuation_id": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
         "q4t_audio": {
           "type": "object",
           "properties": {
@@ -79284,6 +79365,51 @@
             "properties": {
               "stream": {
                 "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "background_options"
+            ],
+            "properties": {
+              "background_options": {
+                "required": [
+                  "completion_window"
+                ],
+                "properties": {
+                  "completion_window": {
+                    "enum": [
+                      "2h",
+                      "8h"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "background"
+            ],
+            "properties": {
+              "background": {
+                "const": true
+              },
+              "stream": {
+                "enum": [
+                  false,
+                  null
+                ]
+              },
+              "service_tier": {
+                "enum": [
+                  "auto",
+                  "default",
+                  null
+                ]
               }
             }
           }
