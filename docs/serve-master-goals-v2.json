@@ -41918,6 +41918,19 @@
           "project_title": "evidence/serve-poll-recovery-title-20261228/README.md",
           "installed": false,
           "whole_task_complete": false
+        },
+        "release_lookup_polling": {
+          "level": 2,
+          "issue": 1706,
+          "tools_commit": "a7417c3d687763d04b72d8def96120772ccc7150",
+          "evidence": "evidence/serve-lookup-pending-20261228/README.md",
+          "receipt": "evidence/serve-lookup-pending-20261228/change-validation.json",
+          "lookup_sha256": "d7980dfefa9f69b301d3914fb87f4560e15f60c7d1ae0fcf00afce9ef8edcf20",
+          "sdk_versions": 6,
+          "cross_language_paths": 32,
+          "thor_interruptions": 4,
+          "installed": false,
+          "whole_task_complete": false
         }
       }
     },
