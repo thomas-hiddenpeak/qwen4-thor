@@ -3509,16 +3509,18 @@ Node 入口也通过本机 Python 子进程核对收据。应用按需提供 SDK
 
 ### 核对应用目录
 
-先在含交付记录的可信 Git 检出中确定版本。下表按取包仓库列出已验版本。旧任务应查原签发时的记录，保留原件和原目录。
+新应用从[指定的工具仓](#选择和核验客户端)构建并核对四种包。
+[交接回执](evidence/serve-projection-20261228/README.md)和
+[完整清单](evidence/serve-projection-20261228/clients-after.json)给出该版来源和摘要。
+旧任务应查签发时的记录，保留原件和原目录。文件名相同也要核对完整摘要。
 
-| 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
-|---|---|---|---|
-| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-poll-recovery-20261228/README.md) | [八文件摘要](evidence/serve-poll-recovery-20261228/readback.json) |
-| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-projection-20261228/README.md) | [文件摘要](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/clients.json) |
-| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-projection-20261228/README.md) | [文件摘要](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/clients.json) |
-| `q4t-release-lookup.tar.gz` | 两轮发行记录查询，工具仓 `--release-lookup` | [十四文件包](#两轮发行记录查询包) | [工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/clients.json) |
+| 新任务用途 | 工具仓选项 | 归档文件 | 文件数 | SHA-256 前缀 |
+|---|---|---|---:|---|
+| Chat 和 Responses 单轮读取 | 默认 | `q4t-chat-responses-handoff.tar.gz` | 8 | `1840fc20adff` |
+| 工具续答 | `--tool-followup` | `q4t-responses-tool-followup.tar.gz` | 10 | `b739ae8e07c1` |
+| 项目资料、标题和引用 | `--project-title` | `q4t-responses-project-title.tar.gz` | 16 | `f951bce1f65f` |
+| [两轮发行记录查询](#两轮发行记录查询包) | `--release-lookup` | `q4t-release-lookup.tar.gz` | 14 | `2f47a14b398c` |
 
-在[指定的工具仓](#选择和核验客户端)核对四套包。
 收到归档时先用对应的 `--check` 验包。解压到新目录或改用完整源码后，在执行示例或续读前再核对实际文件。
 从工具仓根目录运行下列命令之一，路径换成包含 `LICENSE` 和 `tools/` 的应用根目录。核对当前工作区时填 `.`。
 
@@ -3540,6 +3542,15 @@ python3 -IB tools/client_handoff.py --release-lookup --check-files /path/to/look
 ### 生成与复核独立包
 
 新应用优先使用[独立工具仓](../README.zh-CN.md#离线核对客户端)。
+下表只用于复核**历史引擎登记**。工具续答和项目标题包仍为上次由引擎登记的版本，
+缺少[新版输入页校验](#查回动作工具声明和代理身份)。需要新包时按[工具仓清单](#核对应用目录)操作。
+
+| 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
+|---|---|---|---|
+| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-poll-recovery-20261228/README.md) | [八文件摘要](evidence/serve-poll-recovery-20261228/readback.json) |
+| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-poll-recovery-followup-20261228/README.md) | [十文件摘要和源码](evidence/serve-poll-recovery-followup-20261228/readback.json) |
+| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-poll-recovery-title-20261228/README.md) | [十六文件摘要和源码](evidence/serve-poll-recovery-title-20261228/readback.json) |
+
 下列旧版复核命令在可信的配套工作区或签发时的引擎检出中执行。第一条从提交中的八个文件生成包并打印路径和摘要。第二条用于核对收到的包，替换成实际路径即可。两条命令可以独立使用。
 
 ```sh
