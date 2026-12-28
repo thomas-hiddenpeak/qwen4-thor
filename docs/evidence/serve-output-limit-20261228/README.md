@@ -2,14 +2,14 @@
 
 [引擎 #1702](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1702) · [核对输出上限](../../SDK_METHOD_COMPATIBILITY.md#恢复时核对实际输出上限)
 
-从引擎 `d1b94bfe4bb7c70f61c848cc6a1afadb4a1fed22` 生成，只更新 Python 和 Node Responses 读取器。
+从引擎 `c9cd8f7e0ea79fc1b671fd4b64a1e13b4aa8bd92` 生成，只更新 Python 和 Node Responses 读取器。
 [逐文件记录](readback.json)保留前后摘要和交叉拒绝。每包在六版 SDK 上的
 [1,440 组项目查询](project.json.gz)与[前版](../serve-tool-usage-20261228/README.md)一致。
 服务在受理时决定实际输出上限。此客户端改动不改变模型预算、服务运行或设备登记。
 
 ```bash
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/11c76d9ff01bddb7fd6ec8f9a485454d55236d9268fb5aa510f468f8268d1792/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/4464ece8de69ccda231c001f7caed28dfbfd23ad9b0a19a20e670f722e28be10/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-output-limit-20261228/verify.py
 ```
 
@@ -37,7 +37,8 @@ python3 -IB tools/ci/client_handoff.py --source-commit 1ca0f4993bab09655f22af8c4
 * 1,920 组异常回复在新包中被拒绝，旧包会交付 960 组调用和 960 组回答。
   包括进度上限变化、终态上限变化或丢失、完整回放从首帧就换了上限。
   续读与完整回放从保存过的检查点开始，拒绝或重放均核对旧位置没有被覆盖。
-* 以上不涉及在线推理、实际执行工具或供应商计费。Python 690 项和 Node 656 项读取与工具恢复测试通过，
+* 以上不涉及在线推理、实际执行工具或供应商计费。Python 693 项和 Node 658 项读取与工具恢复测试通过，
+  包括只在已验证的同 ID 补查后记入上限、在首帧完整终态缺少指定上限时保留空游标、精确十进制整数重放及其反例。
   [最大跨语言向量](../../../tests/fixtures/responses_fields/output_limit_checkpoints.json)为 512 字符。
 
 [采集程序](collect.py)分别从旧包、新包读取 `reader/old`、`reader/new` 以及另两套新包的 `followup/new`、`title/new`。

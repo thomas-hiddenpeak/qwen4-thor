@@ -1,5 +1,5 @@
 {
-  "source_commit": "d1b94bfe4bb7c70f61c848cc6a1afadb4a1fed22",
+  "source_commit": "c9cd8f7e0ea79fc1b671fd4b64a1e13b4aa8bd92",
   "files": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
     "tools/examples/chat_client.py": "4502e66b2eef669c684c38b66254a90da390098f957010900161cbc3e18ff9ed",
@@ -9,8 +9,8 @@
     "tools/examples/js/response_project_title.mjs": "582c2ecb26b1ed480f1dbd5422f161bebaaa0d1ed7256de431c4f22323efd4b6",
     "tools/examples/response_project_title.py": "deea89eb96a69f652e0aa048b1548e97415a7de80cf495dffd8826668ee84582",
     "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
-    "tools/serve_responses/stream_client.mjs": "d382fae8537cd66f60352d684e9ce6f12cae9bbc3b76a0b863c7a80d17ecb507",
-    "tools/serve_responses/stream_client.py": "ae72c8ff9cbd4742ef317356bb284972d6e6b910b5e6cae9ce8684d79767fcc6",
+    "tools/serve_responses/stream_client.mjs": "c43deafd2b8c2e1bf02e9b1ce1d5fad885ea196f3eddb0b0e3611e98e985b2ab",
+    "tools/serve_responses/stream_client.py": "815aeeb7c2ebc6c8ec8202d426978ddef4e78c81eecf95009fe5280f417ebe46",
     "tools/serve_responses/tool_input_recovery.d.mts": "512d12634f582013ad1aaf21c1121708b7eb5b773c91e7d9e459360e69f26a76",
     "tools/serve_responses/tool_input_recovery.mjs": "2b9ed01c29f49f49e7be517e28120abf3a5dd9980bb95b9e44128e28b9c0e114",
     "tools/serve_responses/tool_input_recovery.py": "37105ab3545354c336373922637403cbe7bf3d6b6ace57e7682a9e4eb962850c",
@@ -18,7 +18,7 @@
     "tools/serve_responses/write_client.mjs": "65c88e6f9345efffc1a3854c9d47f2df17b4a42c9bdeac0d8a99719248f70e18",
     "tools/serve_responses/write_client.py": "d0d16783baa6c8772bda3289235a8628cb5eddbe3acc78ef6af711b1411af67f"
   },
-  "final_archive_sha256": "6bf8a04eaa5eb9c77f7ff8210db622fd71e9ff1a6f0b347ce08258b936562938",
+  "final_archive_sha256": "8f9a97660fc9ca7a9e1fe39c61e5f17867dbf404dda32b77a9e41582e89a93ae",
   "previous_archive_sha256": "5902bd3415fe07a41623e883bf1ff4d42c0afe3ad28f544e083f19ef47c9b250",
   "previous_receipt_commit": "1ca0f4993bab09655f22af8c400b51e68057d3b8",
   "changed": [

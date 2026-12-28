@@ -69,10 +69,10 @@
     "tools/serve_responses/eval_client.mjs": "be9f186cc059775faeb5429aea254e0040baa938aeba5c38151c98726cae6305",
     "tools/serve_responses/eval_client.py": "466727942f30cfec01db7411371afe3e05b2c2aba4046cdbc9fb9b214050496b",
     "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
-    "tools/serve_responses/stream_client.mjs": "d382fae8537cd66f60352d684e9ce6f12cae9bbc3b76a0b863c7a80d17ecb507",
-    "tools/serve_responses/stream_client.py": "ae72c8ff9cbd4742ef317356bb284972d6e6b910b5e6cae9ce8684d79767fcc6",
-    "tools/serve_responses/test_stream_client.mjs": "1ed17cc571b28e691dcd11e1479844ccd59b84b876921ff750d894dc051fb540",
-    "tools/serve_responses/test_stream_client.py": "b66ffe1a3a15bc025b6a32101167a1ea69af95db7d736b23275b9d677df8ffd7",
+    "tools/serve_responses/stream_client.mjs": "c43deafd2b8c2e1bf02e9b1ce1d5fad885ea196f3eddb0b0e3611e98e985b2ab",
+    "tools/serve_responses/stream_client.py": "815aeeb7c2ebc6c8ec8202d426978ddef4e78c81eecf95009fe5280f417ebe46",
+    "tools/serve_responses/test_stream_client.mjs": "fb3dac5fdc3d1f4d8415dc12df1e12676c2ff72203f3b25ad6a6a9af1fcb30ba",
+    "tools/serve_responses/test_stream_client.py": "15052fba8962f26a77fea37a608df386f7c794928f8ece77c4afaa2e65856997",
     "tools/serve_responses/test_tool_input_recovery.mjs": "22f178043814d8554fffd84415eae4021e08f40f5282b2bbe27e953f0376f119",
     "tools/serve_responses/test_tool_input_recovery.py": "c62409c6762a35cab157363cf001c45eccb2cce749b49696c37bca7c7da8a0e0",
     "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
@@ -80,16 +80,16 @@
     "tools/serve_responses/write_client.py": "d0d16783baa6c8772bda3289235a8628cb5eddbe3acc78ef6af711b1411af67f"
   },
   "artifacts": {
-    "docs/evidence/serve-output-limit-20261228/README.md": "910c9d406156f3470a3078a2705d3f99d3c49311238e73296e8296bcc8b0c2ae",
-    "docs/evidence/serve-output-limit-20261228/batch-evals.sha256": "9e9dfbee16a87b24c607a90754594d903c2c56a8865fca1747eefc7e0d924684",
+    "docs/evidence/serve-output-limit-20261228/README.md": "368a6e5a95c3081d0c780de650e3e5d003e94b2354d81937ab255a1d4b190eda",
+    "docs/evidence/serve-output-limit-20261228/batch-evals.sha256": "38e21d5416e6932c5fc44354205cc1d6113eb1261f3ae203ce090c95d29dddd7",
     "docs/evidence/serve-output-limit-20261228/cases.py": "2488742a93056b7f3bb59581a3b3f79cc056f3577fcce92cc33476398d2733c0",
     "docs/evidence/serve-output-limit-20261228/collect.py": "fe7ff25b6630b26d65869d68791a0953ced80bf36ae143402deb4ed2779c5b58",
     "docs/evidence/serve-output-limit-20261228/observations.json.gz": "12427823b5671b0c0631c796b134b66b8633bd08f3be580b09a77fe53c59752f",
     "docs/evidence/serve-output-limit-20261228/project.json.gz": "4733ffba356f7b9c54cdd43f6a199ad79997b0de1b744b8b3ff56087fce7cf81",
     "docs/evidence/serve-output-limit-20261228/read.mjs": "2e70a5456ac9c13b8c222fd18bbbb86e0d390d98f0f22d2fbc37be8d5df5b1a8",
     "docs/evidence/serve-output-limit-20261228/read.py": "c0c11ea495241fa94f653156ad1c903968936611e00cbc75438927a149f7c9a8",
-    "docs/evidence/serve-output-limit-20261228/readback.json": "84d6e377528291f11685448955bb4eb38206fc1ebe65e6c7066abddf30efd4fe",
-    "docs/evidence/serve-output-limit-20261228/verify.py": "56cf315dd87c2ca54aa1880229fd9e04b80fc09af0d80db6cb95c7329c6a6e9c"
+    "docs/evidence/serve-output-limit-20261228/readback.json": "5b8b58f5dfe023ecba73c331ed00492b499dcf336038638c3c2e2dd9aa014fc9",
+    "docs/evidence/serve-output-limit-20261228/verify.py": "d4eb1797b39fa7a866a7837eed4c034a28b53728b551ffc21466f2be5c34d2ff"
   },
   "verify": "docs/evidence/serve-output-limit-20261228/verify.py"
 }

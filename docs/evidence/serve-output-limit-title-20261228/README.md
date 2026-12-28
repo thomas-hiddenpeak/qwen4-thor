@@ -2,14 +2,14 @@
 
 [引擎 #1702](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1702) · [核对输出上限](../../SDK_METHOD_COMPATIBILITY.md#恢复时核对实际输出上限)
 
-从引擎 `d1b94bfe4bb7c70f61c848cc6a1afadb4a1fed22` 生成，只更新 Python 和 Node Responses 读取器。
+从引擎 `c9cd8f7e0ea79fc1b671fd4b64a1e13b4aa8bd92` 生成，只更新 Python 和 Node Responses 读取器。
 [逐文件记录](readback.json)保留前后摘要和交叉拒绝。每包在六版 SDK 上的
 [1,440 组项目查询](project.json.gz)与[前版](../serve-tool-usage-title-20261228/README.md)一致。
 服务在受理时决定实际输出上限。此客户端改动不改变模型预算、服务运行或设备登记。
 
 ```bash
 python3 -IB tools/ci/client_handoff.py --project-title --build
-python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/6bf8a04eaa5eb9c77f7ff8210db622fd71e9ff1a6f0b347ce08258b936562938/q4t-responses-project-title.tar.gz
+python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/8f9a97660fc9ca7a9e1fe39c61e5f17867dbf404dda32b77a9e41582e89a93ae/q4t-responses-project-title.tar.gz
 python3 -IB docs/evidence/serve-output-limit-title-20261228/verify.py
 ```
 
