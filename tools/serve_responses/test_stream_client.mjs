@@ -3338,6 +3338,98 @@ function usageFixture() {
   };
 }
 
+test('hosted usage checks separate search, image and cache counts', () => {
+  const image = { input_tokens: 7, input_tokens_details: { text_tokens: 5, image_tokens: 2 },
+    output_tokens: 3, total_tokens: 10 };
+  const split = { cached_text_tokens: 2, cached_image_tokens: 1 };
+  const report = { image_gen: image, web_search: { num_requests: 0 } };
+  for (const extra of [{}, { cached_tokens: 3 }, { cached_tokens_details: split },
+    { cached_tokens: 3, cached_tokens_details: split, output_tokens_details: { text_tokens: 0, image_tokens: 3 } }]) {
+    const reply = { ...usageFixture(), tool_usage: { ...report, image_gen: { ...image, ...extra } } };
+    assert.equal(readResponseResource(reply), reply);
+  }
+  const invalid = [null, [], {}, { ...report, extra: 1 }, { ...report, web_search: {} },
+    { ...report, web_search: { num_requests: 1, other: 0 } }];
+  for (const num_requests of [true, -1, 0.5, '1', 2 ** 53, NaN])
+    invalid.push({ ...report, web_search: { num_requests } });
+  for (const change of [{ total_tokens: 9 }, { extra: 1 }, { input_tokens_details: null },
+    { input_tokens_details: { text_tokens: 8, image_tokens: -1 } },
+    { input_tokens_details: { text_tokens: 4, image_tokens: 2 } },
+    { cached_tokens: 8 }, { cached_tokens: null },
+    { cached_tokens_details: { cached_text_tokens: 0, cached_image_tokens: 3 } },
+    { cached_tokens: 4, cached_tokens_details: split },
+    { output_tokens_details: { text_tokens: 2, image_tokens: 0 } },
+    { output_tokens_details: { image_tokens: 3 } }])
+    invalid.push({ ...report, image_gen: { ...image, ...change } });
+  for (const tool_usage of invalid)
+    assert.throws(() => readResponseResource({ ...usageFixture(), tool_usage }),
+      error => error instanceof ResponseStreamProtocolError && error.response_id === 'r');
+  assert.throws(() => readResponseResource(usageFixture(), {
+    request: { input: 'Q', tool_usage: report },
+  }), /Output field/);
+});
+
+test('hosted usage and model usage are checked before polling', async () => {
+  const pending = { object: 'response', id: 'resp_found', background: true, store: true,
+    output: [], metadata: {} };
+  const { usage } = usageFixture();
+  for (const status of ['queued', 'in_progress']) {
+    for (const change of [{}, { usage }, { usage: { ...usage, total_tokens: 1 } },
+      { tool_usage: {} }, { tool_usage: null }]) {
+      const client = { responses: { retrieve: () => ({ ...pending, status, ...change }) } };
+      const error = !Object.keys(change).length || change.usage === usage ? ResponsePending : ResponseStreamProtocolError;
+      await assert.rejects(retrieveStoredResponse(client, { input: 'Q', background: true },
+        { responseId: pending.id }), e => e instanceof error && e.response_id === pending.id);
+    }
+  }
+});
+
+test('hosted usage cannot bind an invalid first terminal ID', async () => {
+  const valid = { type: 'response.completed', sequence_number: 0, response: usageFixture() };
+  for (const change of [{ tool_usage: null }, { usage: { ...valid.response.usage, total_tokens: 1 } }]) {
+    const bad = { ...valid, response: { ...valid.response, id: 'resp_wrong', ...change } };
+    async function* cut() {
+      yield bad;
+      assert.fail('requested another frame after invalid usage');
+    }
+    for (const stream of [[bad], cut()]) {
+      const cursor = new ResponseStreamCursor();
+      await assert.rejects(readResponseTerminal(stream, { cursor }),
+        error => error instanceof ResponseStreamProtocolError && /usage/.test(error.message));
+      assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal], [null, null, false]);
+      assert.equal(await readResponseTerminal([valid], { cursor }), valid.response);
+      assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal], ['r', 0, true]);
+    }
+  }
+});
+
+test('hosted usage must survive full replay unchanged', async () => {
+  const request = { input: 'Q', stream: true };
+  const base = { object: 'response', id: 'resp_a', status: 'in_progress', store: true,
+    background: false, metadata: {}, output: [], created_at: 1, tools: [],
+    tool_choice: "auto", parallel_tool_calls: true, max_tool_calls: null };
+  const image = { input_tokens: 0, input_tokens_details: { image_tokens: 0, text_tokens: 0 },
+    output_tokens: 0, total_tokens: 0 };
+  const report = { web_search: { num_requests: 0 }, image_gen: image };
+  const end = { ...base, status: 'completed', usage: usageFixture().usage };
+  const billed = { ...end, tool_usage: report };
+  const frames = response => [
+    { type: 'response.created', sequence_number: 0, response: base },
+    { type: 'response.completed', sequence_number: 1, response },
+  ];
+  for (const [original, change] of [[billed, end], [end, billed],
+    [billed, { ...end, tool_usage: { ...report, web_search: { num_requests: 1 } } }]]) {
+    const cursor = new ResponseStreamCursor(base.id);
+    const observed = await readResponseTerminal(frames(original), { cursor, request });
+    const replay = reply => replayStoredResponse({
+      responses: { retrieve: async () => frames(reply) },
+    }, request, { cursor, observed });
+    await assert.rejects(replay(change), /Replay differs/);
+    assert.deepEqual([cursor.sequence_number, cursor.terminal], [1, true]);
+    assert.deepEqual(await replay(original), original);
+  }
+});
+
 test('usage is required on completed and incomplete resources, including stored lookups', () => {
   for (const status of ['completed', 'incomplete']) {
     const response = { ...usageFixture(), status };

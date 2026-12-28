@@ -353,6 +353,7 @@ def _check_wire_settings(resource, rid):
             _wire_double(value, upper, invalid)
 
     _resolved_image(resource, rid)
+    _check_tool_usage(resource, rid)
     for key in ('background', 'store'):
         if key in resource and type(resource[key]) is not bool:
             raise invalid
@@ -1114,7 +1115,7 @@ def _turn_ids(resource, rid, policy=None):
 
 
 def _create_controls(request, rid, complete):
-    if 'input_transformations' in request:
+    if 'input_transformations' in request or 'tool_usage' in request:
         raise ResponseStreamProtocolError('Output field in original request', rid)
     # These options are not part of a public Response. Validate the stored
     # original before a lookup, and never include caller values in errors.
@@ -2155,10 +2156,59 @@ def _check_context_field(resource, response_id, key, requested, snapshot):
         raise ResponseStreamProtocolError('Response context differs from request', response_id)
 
 
+def _check_tool_usage(resource, rid):
+    # Billed web requests need not correspond one-to-one to output items.
+    # An absent report or cache breakdown means unknown, not zero.
+    if not _speech_has(resource, 'tool_usage'):
+        return
+    invalid = ResponseStreamProtocolError('Invalid hosted tool usage', rid)
+    extra = None if isinstance(resource, Mapping) else getattr(resource, 'model_extra', None)
+    value = (extra['tool_usage'] if isinstance(extra, Mapping) and 'tool_usage' in extra
+             else _field(resource, 'tool_usage'))
+
+    def fields(row, required, optional=()):
+        data = _wire_fields(row, rid, 'hosted tool usage')
+        if not required <= set(data) <= required.union(optional):
+            raise invalid
+        return data
+
+    def count(n):
+        # Raw JSON keeps Decimal until validation. Older SDKs can expose
+        # integral floats in untyped extras. Never coerce bool or strings.
+        if (type(n) not in (int, float, Decimal) or type(n) is Decimal and not n.is_finite()
+                or not 0 <= n <= 2**53 - 1 or int(n) != n):
+            raise invalid
+        return int(n)
+
+    def split(row, prefix=''):
+        text, image = prefix + 'text_tokens', prefix + 'image_tokens'
+        data = fields(row, {text, image})
+        return count(data[text]), count(data[image])
+
+    usage = fields(value, {'image_gen', 'web_search'})
+    count(fields(usage['web_search'], {'num_requests'})['num_requests'])
+    image = fields(usage['image_gen'], {'input_tokens', 'input_tokens_details', 'output_tokens', 'total_tokens'},
+                   {'cached_tokens', 'cached_tokens_details', 'output_tokens_details'})
+    inputs, outputs = count(image['input_tokens']), count(image['output_tokens'])
+    text, images = split(image['input_tokens_details'])
+    if text + images != inputs or inputs + outputs != count(image['total_tokens']):
+        raise invalid
+    if 'output_tokens_details' in image and sum(split(image['output_tokens_details'])) != outputs:
+        raise invalid
+    cached = count(image['cached_tokens']) if 'cached_tokens' in image else None
+    if cached is not None and cached > inputs:
+        raise invalid
+    if 'cached_tokens_details' in image:
+        ct, ci = split(image['cached_tokens_details'], 'cached_')
+        if ct > text or ci > images or cached is not None and ct + ci != cached:
+            raise invalid
+
+
 def _check_usage(resource, response_id):
     """Check business tokens separately from moderation and other auxiliary work."""
+    _check_tool_usage(resource, response_id)
     usage = _field(resource, 'usage')
-    cache_options = any(_progress_has(resource, key)
+    cache_options = any(_speech_has(resource, key)
                         for key in ('prompt_cache_options', 'prompt_cache_retention'))
     if usage is None:
         # ID/item projections can omit the whole envelope. Native resources
@@ -2179,15 +2229,17 @@ def _check_usage(resource, response_id):
             or total != inputs + outputs or cached > inputs or reasoning > outputs):
         raise ResponseStreamProtocolError('Inconsistent response usage', response_id)
     # Older SDK wire without cache controls reports only cached_tokens.
-    if cache_options or _progress_has(details, 'cache_write_tokens'):
-        written = _field(details, 'cache_write_tokens')
+    if cache_options or _speech_has(details, 'cache_write_tokens'):
         # Python SDK 2.x leaves this extension untyped. A wire integer
         # such as 0.0 remains a float in model_extra. Never cast strings,
         # booleans or fractions, or change the caller's resource.
         extra = None if isinstance(details, Mapping) else getattr(details, 'model_extra', None)
-        if (type(written) is float and written.is_integer()
-                and isinstance(extra, Mapping) and 'cache_write_tokens' in extra):
-            written = int(written)
+        if isinstance(extra, Mapping) and 'cache_write_tokens' in extra:
+            written = extra['cache_write_tokens']
+            if type(written) is float and written.is_integer():
+                written = int(written)
+        else:
+            written = _field(details, 'cache_write_tokens')
         if not _valid_sequence(written) or written > inputs - cached:
             raise ResponseStreamProtocolError('Invalid response cache writes', response_id)
 
@@ -11259,6 +11311,7 @@ class _Terminal:
                 _check_operation(resource, self.context['operation'], identifier)
                 _check_tool_policy(resource, identifier, self.context['tool_policy'])
                 _check_native_defaults(resource, self.context.get('native_defaults', {}), identifier)
+                _check_usage(resource, identifier)
                 if 'prompt_scores' in self.context:
                     _match_prompt(self.context['prompt'], _prompt_signature(
                         _field(resource, 'prompt'), identifier, resolved=True), identifier)
@@ -11521,6 +11574,7 @@ def _recovered(resource, original, response_id, legacy_queue=None, *, prompt_ver
         if rid in calls.catalog.origins:
             raise ResponseStreamProtocolError('Pending response reuses an earlier response ID', response_id)
         _check_context(resource, response_id, context, history=calls.catalog.prior_owners)
+        _check_usage(resource, response_id)
         calls.catalog.check_result_sources(resource, response_id, calls.projection)
         calls.restrict_prompt(resource, context['tool_policy'], response_id)
         calls.verify(resource, response_id, stored=True)
@@ -13702,6 +13756,8 @@ def _replay_signature(resource, rid):
             or _field(resource, 'status') not in _TERMINALS.values()
             or not isinstance(_field(resource, 'output'), list)):
         raise ResponseStreamProtocolError('Expected the observed terminal for this response', rid)
+    _check_tool_usage(resource, rid)
+
     def wire(value):
         # An application may have saved plain JSON before the full GET.
         # Use declared SDK aliases (e.g. schema_ -> schema) on models only.
@@ -13718,6 +13774,10 @@ def _replay_signature(resource, rid):
     def accounting(value):
         # Integer seconds, counts and sampling settings may surface as 1
         # or 1.0 in SDK objects. Keep booleans and fractional values distinct.
+        # A retained JSON report may have used parse_float=Decimal.
+        if (type(value) is Decimal and value.is_finite() and -2**53 < value < 2**53
+                and int(value) == value):
+            return int(value)
         if type(value) is float and value.is_integer() and abs(value) <= 2**53 - 1:
             return int(value)
         if isinstance(value, Mapping):
@@ -13747,7 +13807,7 @@ def _replay_signature(resource, rid):
     projection.append('in_memory' if retention == 'in-memory' else retention)
     try:
         projection.extend(accounting(supplied(k)) for k in (
-            'completed_at', 'usage', 'moderation', 'q4t_moderation_usage',
+            'completed_at', 'usage', 'tool_usage', 'moderation', 'q4t_moderation_usage',
             'temperature', 'top_p', 'max_output_tokens', 'top_logprobs'))
     except RecursionError:
         raise ResponseStreamProtocolError('Invalid observed terminal', rid) from None

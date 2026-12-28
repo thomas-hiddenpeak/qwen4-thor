@@ -643,7 +643,7 @@ function turnIds(resource, id, policy = null) {
 }
 
 function createControls(request, id, complete) {
-  if (request.input_transformations !== undefined)
+  if (request.input_transformations !== undefined || request.tool_usage !== undefined)
     throw new ResponseStreamProtocolError('Output field in original request', id);
   // Public Responses omit these fields. Validate the submitted controls
   // locally and never include caller values in errors.
@@ -1503,7 +1503,43 @@ function checkContextField(resource, id, key, value, snapshot) {
   if (observed !== value) throw new ResponseStreamProtocolError('Response context differs from request', id);
 }
 
+function checkToolUsage(resource, id) {
+  // Billed web requests are independent of visible search actions. Missing
+  // cache data is unknown and must stay absent in the returned resource.
+  if (!Object.hasOwn(resource, 'tool_usage')) return;
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid hosted tool usage', id); };
+  const report = resource.tool_usage;
+  if (!keys(report, ['image_gen', 'web_search']) || !keys(report.web_search, ['num_requests']) ||
+      !validSequence(report.web_search.num_requests)) invalid();
+  const image = report.image_gen;
+  const required = ['input_tokens', 'input_tokens_details', 'output_tokens', 'total_tokens'];
+  const optional = ['cached_tokens', 'cached_tokens_details', 'output_tokens_details'];
+  if (!object(image) || !keys(image, [...required, ...optional.filter(k => Object.hasOwn(image, k))])) invalid();
+
+  function split(row, prefix = '') {
+    const names = [prefix + 'text_tokens', prefix + 'image_tokens'];
+    if (!keys(row, names) || !names.every(k => validSequence(row[k]))) invalid();
+    return names.map(k => row[k]);
+  }
+
+  const { input_tokens: inputs, output_tokens: outputs, total_tokens: total } = image;
+  const [text, images] = split(image.input_tokens_details);
+  if (![inputs, outputs, total].every(validSequence) || text + images !== inputs ||
+      inputs + outputs !== total) invalid();
+  if (Object.hasOwn(image, 'output_tokens_details')) {
+    const [ot, oi] = split(image.output_tokens_details);
+    if (ot + oi !== outputs) invalid();
+  }
+  const cached = Object.hasOwn(image, 'cached_tokens');
+  if (cached && (!validSequence(image.cached_tokens) || image.cached_tokens > inputs)) invalid();
+  if (Object.hasOwn(image, 'cached_tokens_details')) {
+    const [ct, ci] = split(image.cached_tokens_details, 'cached_');
+    if (ct > text || ci > images || (cached && ct + ci !== image.cached_tokens)) invalid();
+  }
+}
+
 function checkUsage(resource, id) {
+  checkToolUsage(resource, id);
   const usage = resource.usage;
   const cacheOptions = Object.hasOwn(resource, 'prompt_cache_options') ||
     Object.hasOwn(resource, 'prompt_cache_retention');
@@ -9571,6 +9607,7 @@ async function readTerminal(events, { responseId, cursor, retrieveStored, reques
         checkOperation(resource, context.operation, responseId);
         checkToolPolicy(resource, responseId, context.toolPolicy);
         checkNativeDefaults(resource, context.nativeDefaults, responseId);
+        checkUsage(resource, responseId);
         if (context.promptScores) {
           matchPrompt(context.prompt, promptSignature(resource.prompt, responseId, true), responseId);
           checkPromptTop(resource, context.promptScores, responseId);
@@ -9697,6 +9734,7 @@ function recoveredResource(resource, checks) {
       throw new ResponseStreamProtocolError('Pending response reuses an earlier response ID', responseId);
     }
     checkContext(resource, responseId, context, false, calls.catalog.priorOwners);
+    checkUsage(resource, responseId);
     calls.catalog.checkResultSources(resource, responseId, calls.projection);
     calls.restrictPrompt(resource, context.toolPolicy, responseId);
     calls.verify(resource, responseId, true);
@@ -9900,6 +9938,7 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
     real('top_p', 1);
     real('created_at');
     real('completed_at');
+    field(response, 'tool_usage');
     const usage = response.usage;
     for (const key of ['input_tokens', 'output_tokens', 'total_tokens']) count(usage, key);
     for (const key of ['cached_tokens', 'cache_write_tokens']) count(usage?.input_tokens_details, key);
@@ -12051,14 +12090,15 @@ function replaySignature(resource, id) {
       !terminals.has('response.' + resource.status) || !Array.isArray(resource.output)) {
     throw new ResponseStreamProtocolError('Expected the observed terminal for this response', id);
   }
-  // Keep server-resolved settings and both token ledgers, including their
+  checkToolUsage(resource, id);
+  // Keep server-resolved settings and all token ledgers, including their
   // extensions. Legacy SDKs receive a different spelling of the same policy.
   const projection = ['status', 'error', 'incomplete_details', 'prompt', 'tools', 'tool_choice',
     'parallel_tool_calls', 'max_tool_calls', 'text', 'output', 'instructions',
     'reasoning', 'truncation', 'service_tier', 'personality', 'image',
     'access_programs', 'q4t_access_program', 'user', 'safety_identifier',
     'prompt_cache_key', 'prompt_cache_options', 'q4t_audio', 'completed_at',
-    'usage', 'moderation', 'q4t_moderation_usage', 'temperature', 'top_p',
+    'usage', 'tool_usage', 'moderation', 'q4t_moderation_usage', 'temperature', 'top_p',
     'max_output_tokens', 'top_logprobs'].map(key => resource[key]);
   const retention = resource.prompt_cache_retention;
   projection.push(retention === 'in-memory' ? 'in_memory' : retention);

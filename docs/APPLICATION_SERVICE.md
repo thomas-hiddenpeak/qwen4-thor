@@ -119,6 +119,12 @@ Batch 有产物时可[一次接收文件和索引](SERVE_ACCESS.md#一次取回-
 [源码短验](evidence/serve-chatkit-session-status-20261220/README.md)覆盖真实 TLS 取消和查回。
 rev794 主备包没有此入口。按[客户端指引](SDK_METHOD_COMPATIBILITY.md#核对-chatkit-会话状态)保留未决操作，避免再次取消。
 
+### Responses 工具用量与恢复
+
+Python 和 Node 在交付工具、返回后台轮询状态和确认事件之前检查回包中的用量。
+[托管工具用量](SDK_METHOD_COMPATIBILITY.md#恢复时核对工具用量)仅用于响应，与模型、审核用量分别核对。
+rev798 没有托管计费报告，缺省仍能读取。项目不根据可见搜索动作生成账单。
+
 ### Responses 省略的推理输入
 
 [`input_transformations`](SDK_METHOD_COMPATIBILITY.md#核对跨轮省略的推理条目)已完成源码短验，rev798 尚未包含。
