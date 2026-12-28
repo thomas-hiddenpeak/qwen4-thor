@@ -67,15 +67,22 @@ QKV含bias、projection含bias/residual、MLP和merger含其激活与相邻小�
   --allow-media --no-mtp --max-seq 1 \
   --max-prefill 8192 --max-len 16384 \
   --max-inflight-requests 8 --max-queued-requests 6
+```
 
-python3 -m tools.examples.vision_query --image /path/document.png \
+新查询请在[工具仓 `d80bb6ffd`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d80bb6ffda73ddfd45906fdeb95eb425a16e02c1/README.zh-CN.md#缓存分组与视觉查询)的检出根目录运行[视觉客户端](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d80bb6ffda73ddfd45906fdeb95eb425a16e02c1/tools/examples/vision_query.py)。
+以下命令会向回环服务发送指定媒体。其他部署显式传入 `--base-url`。
+私有 CA 与独立密钥分别用 `--ca-file` 和 `--api-key-file` 指定。密钥文件应归当前用户，
+权限设为 0600，最多 4096 字节。客户端无需导入网关模块。
+
+```bash
+python3 -IB tools/examples/vision_query.py --image /path/document.png \
   --question '请读取表格并汇总各行数值。'
 
-python3 -m tools.examples.vision_query --video /path/clip.mp4 --frames 8 \
+python3 -IB tools/examples/vision_query.py --video /path/clip.mp4 --frames 8 \
   --question '描述画面中物体的起始和结束位置。'
 
 # 显式告诉模型枚举含义，并让约束后端保证语法
-python3 -m tools.examples.vision_query --video /path/clip.mp4 --frames 8 \
+python3 -IB tools/examples/vision_query.py --video /path/clip.mp4 --frames 8 \
   --question 'Which direction does the red circle move over the video? Return JSON direction.' \
   --schema-file tools/examples/vision_direction.schema.json --max-tokens 768
 ```
@@ -84,7 +91,7 @@ python3 -m tools.examples.vision_query --video /path/clip.mp4 --frames 8 \
 再 preflight，并核对完整回答的 prompt usage；不自动重试、执行工具或
 将不完整响应当最终答案。第二个示例是视频诊断入口，不能据此认为
 运动方向任务已通过。第三个示例按新的明确语义请求方式有限接受；
-`--schema-file`最多64KiB object schema，字段含义应写清。结构化解码只
+客户端限制 `--schema-file` 原文件和重新编码的对象 schema 各不超过 2 MiB，服务还会检查自身的约束预算。字段含义应写清。结构化解码只
 限制合法token，不自动把schema含义注入原请求，也不保证观察正确。
 `--max-tokens`可配置输出预算，默认256，复杂引用回答应显式预留足够
 空间；截断报错，不自动加预算或重试502。通用Python/JS及工具最终回答

@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import tempfile
 import unittest
@@ -178,6 +179,27 @@ class PublishedExamples(unittest.TestCase):
             if path.startswith('src/'):
                 self.assertEqual(needs[path], check_change.level_for(path))
         self.assertNotIn(command, check_change.select(['docs/STATUS.md'])[0])
+
+    def test_standalone_cache_demo_handoff(self):
+        script = 'tools/examples/agent_cache_demo.py'
+        self.assertFalse((ROOT / script).exists())
+        guide = (ROOT / 'docs/AGENT_CACHE_INTEGRATION.md').read_text()
+        source = 'https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/'
+        revision = re.search(re.escape(source) + r'([0-9a-f]{40})/' +
+                             re.escape(script) + r'\)', guide)
+        self.assertIsNotNone(revision)
+        for readme in ('README.md', 'README.zh-CN.md'):
+            self.assertIn(source + revision[1] + '/' + readme, (ROOT / readme).read_text())
+        # The two commands run from the tools checkout and share a private group.
+        commands = [shlex.split(line) for line in guide.replace('\\\n', ' ').splitlines()
+                    if line.startswith('python3 ') and script in line]
+        self.assertEqual([cmd[:4] for cmd in commands],
+                         [['python3', '-IB', script, op] for op in ('prepare', 'run')])
+        prepare, run = commands
+        self.assertEqual(prepare[prepare.index('--model-dir') + 1], '$MODEL_DIR')
+        self.assertEqual(prepare[prepare.index('--directory') + 1],
+                         run[run.index('--directory') + 1])
+        self.assertIn('--base-url', run)
 
     def test_serve_options(self):
         usage = (ROOT / 'docs/SERVE_USAGE.md').read_text()

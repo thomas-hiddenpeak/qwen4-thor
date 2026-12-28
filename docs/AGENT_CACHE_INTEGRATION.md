@@ -7,14 +7,14 @@
 
 ## 启动服务
 
-按[构建说明](../README.md#构建)准备开发版，从仓库根目录执行。两个缓存目录放在 NVMe 上的私有 0700 目录，不能放 tmpfs。
+按[构建说明](../README.md#构建)准备开发版，从引擎仓根目录执行。将 `MODEL_DIR` 设为本机只读模型目录。两个缓存目录放在 NVMe 上的私有 0700 目录，不能放 tmpfs。
 目录需支持O_DIRECT/O_TMPFILE；缓存文件为匿名文件，不会显示为普通文件。
 
 ```bash
 install -d -m 700 .q4t-work/agent-session-cache .q4t-work/agent-prefix-cache
 
 Q4T_SESSION_INCREMENTAL=1 ./.q4t-work/dev-build/q4t serve \
-  --model-dir /home/rm01/models/dev/llm/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream \
+  --model-dir "$MODEL_DIR" \
   --host 127.0.0.1 --port 8000 \
   --max-seq 4 --max-prefill 4096 --max-len 208896 \
   --seq-capacities 208896,65536,65536,65536 \
@@ -107,28 +107,29 @@ token最长公共前缀。已有较长私有会话跨过P时不会回算补种�
 
 ## 可直接执行的完整Python示例
 
-仓库提供[agent_cache_demo.py](../tools/examples/agent_cache_demo.py)。它使用
-标准库HTTP客户端和本地tokenizer，完整发送**5条生成请求**：主保存1条、
-三个子代理并发3条、主恢复1条。示例材料由CPU生成：主输入约96K，三个
-子输入约33K/48K/60K，实际token数在准备时打印；公共token前缀也逐项核对。
-这些重复档案是接线演示材料，不是新增性能验收，也不是业务必须采用的内容。
+新任务使用[独立工具仓 `d80bb6ffd`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d80bb6ffda73ddfd45906fdeb95eb425a16e02c1/README.zh-CN.md#缓存分组与视觉查询)的完整检出。
+[agent_cache_demo.py](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d80bb6ffda73ddfd45906fdeb95eb425a16e02c1/tools/examples/agent_cache_demo.py)使用标准库 Chat 客户端和本地分词器。
+一次运行实际发送 **5 条生成请求**，包括主会话保存 1 条、子会话并发 3 条、主会话继续 1 条。
+CPU 生成的主输入约 96K，子输入约 33K、48K、60K。准备时打印实际词元数并核对共享前缀。
+主请求须在写入边界后保留至少一个词元。这些材料仅用于演示接入。
 
-本机已配置的evalscope虚拟环境含transformers，可复用它只读加载本地
-tokenizer；不会加载模型权重或访问网络下载模型。准备阶段不发HTTP：
+在工具仓根目录执行。将 `MODEL_DIR` 设为可信的 Qwen3.8-Flash-Next 本地分词器目录，
+使用安装了 Transformers 的 Python 3.11 或更新版本。离线准备不加载权重，不发送 HTTP。
+用新的私有目录保存每组资料。
 
 ```bash
 # 目录必须是新目录，避免覆盖已有客户端会话、请求或响应。
-tools/evalscope/.venv/bin/python -B tools/examples/agent_cache_demo.py prepare \
-  --directory .q4t-work/agent-cache-example --boundary 8192
+python3 -IB tools/examples/agent_cache_demo.py prepare \
+  --model-dir "$MODEL_DIR" --directory .q4t-work/agent-cache-example --boundary 8192
 
 # 服务启动并就绪后再执行；此命令实际发送5条生成请求。
-tools/evalscope/.venv/bin/python -B tools/examples/agent_cache_demo.py run \
+python3 -IB tools/examples/agent_cache_demo.py run \
   --directory .q4t-work/agent-cache-example --base-url http://127.0.0.1:8000
 ```
 
 改成32K时，在新的目录`prepare --boundary 32768`；服务启动列表必须包含
 32768。此小脚本只给8K/32K两组演示材料，服务本身的可配置范围如上。
-默认材料路径和ID写入`state.json`；每条实际请求/响应分别保存，文件权限
+分词器路径、各路词元摘要和 ID 写入 `state.json`。发送前重新核对原文、分词与容量。每条实际请求和响应分别保存，文件权限
 由umask077保护。`run-started.json`阻止意外重复执行整批5请求；出错后检查
 已完成的响应和服务状态，不要删除标记直接盲重放。应用应以每条成功响应
 为事务边界保存历史，真实业务再按持久session_id逐轮推进。
@@ -183,10 +184,9 @@ tools/evalscope/.venv/bin/python -B tools/examples/agent_cache_demo.py run \
 非GPU快照保存错误也可能只导致不发布缓存，生成仍成功；需看保存日志的error。
 只读0只禁止公共写入；带session_id的子请求仍保存自己的私有快照。
 
-流式HTTP 200不等于成功：要检查SSE中的error、正常finish、usage和`[DONE]`，
-并读到EOF。示例`read_sse()`会拒绝错误、取消和不完整流；发生错误时不把
-部分文本作为成功历史提交。服务的20分钟截止包含排队与生成，客户端socket
-超时设为1260秒；这不是业务总耗时承诺，长任务按实际需求配置两端超时。
+只有在响应匹配原请求和模型、SSE 正常结束、有用量和 `[DONE]` 且读到 EOF 后才提交。
+共享 Chat 读取器拒绝错误、取消、不完整流及终态后追加的数据。服务的 20 分钟截止包含排队与生成，
+客户端每次请求的网络截止为 1210 秒，整组按实际轮次耗时。
 
 在另一个终端取消示例中的主请求（仅在它仍活动时有效）：
 
@@ -242,6 +242,10 @@ chat_template_kwargs。`prompt`和`messages`二选一；raw prompt不能同时�
 边界仍见[主线交付记录](SESSION_PREFIX_MAIN_MERGE_2026-10-29.md)。
 
 ## 本示例的检查范围
+
+2026-12-28 [工具仓客户端](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/15#issuecomment-8133773197)对两档输入分别使用真实分词器完成 5 条模拟请求。
+[原版客户端](https://github.com/thomas-hiddenpeak/qwen4-thor/blob/b0fe3e2355d64f2fb0e1f89a025fb53d4ca27b47/tools/examples/agent_cache_demo.py)会误收 `[DONE]` 以后的数据。
+已有操作保留原检出和原记录，异常时核对服务端记录，不能把旧状态交给新版重发。
 
 2026-10-29完成CPU准备检查：8K/32K两组实际输入均为
 98304、33798、49161、60003 token，公共前缀及输入＋512输出容量检查通过。
