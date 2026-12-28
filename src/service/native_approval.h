@@ -14,6 +14,8 @@ Json ParseModelBinding(const std::string& bytes, const std::string& state,
 std::string BoundModel(const std::string& state, const Json& content);
 Json VerifyModelBinding(const std::string& state, const std::string& model,
                         const Json& content);
+void CheckLaunchBinding(const Json& verified, const Json& inventory,
+                        const Json& models);
 
 struct ApprovedPair {
   Json direction;

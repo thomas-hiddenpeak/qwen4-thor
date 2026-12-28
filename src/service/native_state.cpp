@@ -185,8 +185,11 @@ bool Outside(const fs::path& path, const fs::path& root) {
   const auto relative = path.lexically_normal().lexically_relative(root);
   return !relative.empty() && *relative.begin() == "..";
 }
-void SeparateStorage(const Settings& s, const fs::path& root) {
-  Check(Outside(s.directory, root) && Outside(s.lease, root),
+void SeparateStorage(const Settings& s, const fs::path& root,
+                     bool placement = false) {
+  Check(Outside(s.directory, root) &&
+            (!placement || Outside(root, s.directory)) &&
+            ((placement && s.lease.empty()) || Outside(s.lease, root)),
         "keep state and lease outside model directories");
   if (!s.application.IsNull()) {
     const fs::path objects = Text(s.application, "directory");
@@ -194,13 +197,21 @@ void SeparateStorage(const Settings& s, const fs::path& root) {
           "keep application storage separate from model directories");
   }
 }
-void CheckOptionalStorage(const Settings& s, const Json& profile) {
+void CheckOptionalStorage(const Settings& s, const Json& profile,
+                          bool placement = false) {
   if (!profile.IsObject()) return;
   if (profile.Has("directory"))
-    SeparateStorage(s, fs::path(Text(profile, "directory")).lexically_normal());
-  for (const auto& field : profile.object) CheckOptionalStorage(s, field.second);
+    SeparateStorage(s, fs::path(Text(profile, "directory")).lexically_normal(),
+                    placement);
+  for (const auto& field : profile.object)
+    CheckOptionalStorage(s, field.second, placement);
 }
 }  // namespace
+
+void CheckModelPlacement(const Settings& s) {
+  SeparateStorage(s, s.model, true);
+  CheckOptionalStorage(s, s.models, true);
+}
 
 std::string ControlIdentity(const Settings& settings) {
   if (settings.resource.IsNull()) return {};
@@ -581,8 +592,10 @@ Selection RebindModel(const std::string& directory, const std::string& expected,
   Check(Text(ledger, "desired") == "STOPPED", "stop before rebinding model");
   for (const auto& slot : ledger.Find("active")->object)
     Check(slot.second.IsNull(), "unfinished grant requires reconciliation");
-  SeparateStorage(s, model);
-  Check(Outside(model, directory), "keep model outside service state");
+  auto placement = s;
+  placement.model = model;
+  if (!models.IsNull()) placement.models = models;
+  CheckModelPlacement(placement);
   if (!models.IsNull())
     Check(Encode(DescribeModels(models)) == Encode(DescribeModels(s.models)),
           "rebind cannot change auxiliary models, aliases or limits");

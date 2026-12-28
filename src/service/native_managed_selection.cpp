@@ -85,6 +85,10 @@ bool PublishedInputs::WithLaunch(uint64_t generation, Json policy,
   if (!pending_) {
     pending_ = inputs_.Model(generation, capacity, migration);
     selection_ = selection;
+  } else {
+    // Memory admission may have deferred this exact request. Do not reuse
+    // its old placement authorization or create a second grant.
+    inputs_.VerifyPlacement(capacity);
   }
   const auto& request = *pending_;
   Check(selection_ == selection && request.generation == generation &&
@@ -99,6 +103,8 @@ bool PublishedInputs::WithLaunch(uint64_t generation, Json policy,
     Check(Capture(view, inputs_, root_, payload_) == binding_ &&
               lease.Capacity(policy, generation, current) == capacity,
           kChanged);
+    // Session checks again at the spawn barrier, before releasing the child.
+    inputs_.VerifyPlacement(capacity);
     return true;
   };
   Check(Capture(view, inputs_, root_, payload_) == binding_ &&

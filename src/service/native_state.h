@@ -63,6 +63,10 @@ struct Settings {
   void Verify() const;
 };
 
+// Check a proposed location against the state and, when bound, the lease
+// and normalized application directory. Do not open auxiliary storage.
+void CheckModelPlacement(const Settings& settings);
+
 // A resource UUID can be reused across independent local state directories.
 std::string ControlIdentity(const Settings& settings);
 std::string PolicyIdentity(const Settings& settings);

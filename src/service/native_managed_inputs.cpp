@@ -127,21 +127,24 @@ void Inputs::Verify() const {
   gateway::ReadInput(plan_.run.Get(), digest_);
 }
 
-Launch Inputs::Model(uint64_t generation, const std::string& capacity,
-                     managed_limits::Migration migration) {
-  Check(generation > last_ && generation <= INT64_MAX &&
-            (capacity == plan_.primary_sha || capacity == plan_.light_sha),
-        kBad);
+void Inputs::VerifyPlacement(const std::string& capacity) const {
+  Check(capacity == plan_.primary_sha || capacity == plan_.light_sha, kBad);
+  if (profiles_.content_.IsNull()) return;
   const auto& model =
       capacity == plan_.primary_sha ? profiles_.primary : profiles_.light;
-  // Recheck on each generation, including recovery within a live Guardian.
-  if (!profiles_.content_.IsNull()) {
-    const auto binding = registration::VerifyModelBinding(
-        plan_.state, model.backend_.model, profiles_.content_);
-    Check(registration::Same(profiles::Member(binding, "models"),
-                             model.backend_.models),
-          "model placement changed during supervision");
-  }
+  const auto binding = registration::VerifyModelBinding(
+      plan_.state, model.backend_.model, profiles_.content_);
+  registration::CheckLaunchBinding(
+      binding, profiles::Member(profiles_.bindings, "model_inventory"),
+      model.backend_.models);
+}
+
+Launch Inputs::Model(uint64_t generation, const std::string& capacity,
+                     managed_limits::Migration migration) {
+  Check(generation > last_ && generation <= INT64_MAX, kBad);
+  VerifyPlacement(capacity);
+  const auto& model =
+      capacity == plan_.primary_sha ? profiles_.primary : profiles_.light;
   const auto token = Credential();
   Launch result;
   result.faults = model.faults_;

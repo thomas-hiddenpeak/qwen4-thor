@@ -1305,6 +1305,58 @@ class Fixture {
     fail([&] { registration::ParseModelBinding(data, root_, content); });
     fail([&] { registration::ParseModelBinding(data + "\n", path_, content); });
     fail([&] { registration::VerifyModelBinding(path_, source, content); });
+    Settings merged{};
+    merged.model = source;
+    merged.models = b;
+    merged.directory = path_;
+    merged.lease = root_ / "lease";
+    merged.application = NormalizeApplication(Parse(kObjects), path_);
+    CheckModelPlacement(merged);
+    auto overlap = [&](auto change) {
+      auto invalid = merged;
+      change(invalid);
+      fail([&] { CheckModelPlacement(invalid); });
+    };
+    overlap([&](auto& s) { s.lease = source / "gpu.lock"; });
+    overlap([](auto& s) { s.lease = "/mounted/aligner/lock"; });
+    overlap([](auto& s) { s.directory = "/mounted"; });
+    overlap([](auto& s) { s.directory = "/mounted/speaker/state"; });
+    overlap([&](auto& s) {
+      s.application = {};
+      s.model = path_ / ".local/state/q4t/objects/model";
+    });
+    auto objects = [&](const std::string& dir) {
+      auto cfg = Parse(kObjects);
+      for (auto& [name, value] : cfg.object)
+        if (name == "directory") value = w::String(dir);
+      return NormalizeApplication(cfg, path_);
+    };
+    overlap([&](auto& s) { s.application = objects(source / "objects"); });
+    overlap([&](auto& s) { s.application = objects(root_); });
+    overlap([&](auto& s) { s.application = objects("/mounted/separator/io"); });
+    merged.application = objects(source.string() + "-other");
+    CheckModelPlacement(merged);
+    fail([&] { registration::ModelBinding("/mounted", source, b); });
+    std::cout << "PASS state, lease, object and nested model separation\n";
+
+    // A deferred launch still owns its original inventory. Even a second
+    // valid deployment of identical bytes must not retarget its grant.
+    auto retry = [&](const Json& latest) {
+      registration::CheckLaunchBinding(latest, Member(record, "inventory"), b);
+    };
+    retry(parsed);
+    auto alternate = registration::ModelBinding(path_, source, a);
+    fail([&] { retry(alternate); });
+    fail([&] { retry(Json{}); });
+    const auto part = source / "weights.safetensors";
+    fs::rename(part, root_ / "prior-shard");
+    fs::copy_file(root_ / "prior-shard", part);
+    auto replaced = registration::ModelBinding(path_, source, b);
+    Check(Canonical(Member(replaced, "content")) == Canonical(content),
+          "deferred placement test changed the model");
+    fail([&] { retry(replaced); });
+    std::cout
+        << "PASS deferred launch rejects missing, moved and replaced inputs\n";
     auto faults = [&](const Json& assets, const Json& cfg) {
       return managed::FaultKeys::From(std::string(64, '2'), assets,
                                       PortableSettings(cfg));

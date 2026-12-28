@@ -71,19 +71,20 @@ void Direction(const Json& row, const std::string& root,
     Sha(item, "binding_sha256");
   }
 }
-void PlacementPaths(const std::string& state, const std::string& model) {
+void PlacementPaths(const std::string& state, const std::string& model,
+                    const Json& models) {
   namespace fs = std::filesystem;
   const fs::path root(state), weights(model);
-  const auto separate = [](const fs::path& a, const fs::path& b) {
-    const auto relative = a.lexically_relative(b);
-    return !relative.empty() && *relative.begin() == "..";
-  };
   Check(root.is_absolute() && root.has_filename() &&
             fs::weakly_canonical(root).string() == state &&
             weights.is_absolute() && weights.has_filename() &&
-            fs::canonical(weights).string() == model &&
-            separate(root, weights) && separate(weights, root),
+            fs::canonical(weights).string() == model,
         "separate canonical model and service directories required");
+  Settings placement{};
+  placement.directory = state;
+  placement.model = model;
+  placement.models = models;
+  CheckModelPlacement(placement);
 }
 
 void CheckDeploymentModels(const Json& models) {
@@ -115,8 +116,8 @@ Json ParseModelBinding(const std::string& bytes, const std::string& state,
             Sha(binding, "state_sha256") == Digest(state) &&
             Same(Member(binding, "content"), content),
         "wrong deployment or model identity");
-  PlacementPaths(state, Text(binding, "model_dir"));
   CheckDeploymentModels(Member(binding, "models"));
+  PlacementPaths(state, Text(binding, "model_dir"), Member(binding, "models"));
   const auto& inventory = Member(binding, "inventory");
   CheckModelInventory(inventory);
   Check(Integer(content, "files") == Integer(inventory, "model_assets"),
@@ -126,8 +127,8 @@ Json ParseModelBinding(const std::string& bytes, const std::string& state,
 
 Json ModelBinding(const std::string& state, const std::string& model,
                   const Json& models) {
-  PlacementPaths(state, model);
   CheckDeploymentModels(models);
+  PlacementPaths(state, model, models);
   const auto proof = MeasureModel(model);
   CheckModelContent(proof.content);
   auto record = Object({{"format", String("q4t-model-deployment-v1")},
@@ -156,6 +157,13 @@ Json VerifyModelBinding(const std::string& state, const std::string& model,
             Same(binding, Placement(state, content)),
         "approved deployment changed");
   return binding;
+}
+
+void CheckLaunchBinding(const Json& verified, const Json& inventory,
+                        const Json& models) {
+  Check(Same(Member(verified, "inventory"), inventory) &&
+            Same(Member(verified, "models"), models),
+        "model placement changed during supervision");
 }
 
 ApprovedPair ReadApproval(const std::string& manifest,

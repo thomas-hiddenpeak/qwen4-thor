@@ -158,6 +158,8 @@ Json QualifyRelease(const std::map<std::string, std::string>& options) {
         kInvalid);
   const auto bridge = proposal ? options.at("--prepare-approval") : "none";
   Check(bridge == "none" || bridge == "rev796", kInvalid);
+  Check(bridge == "none" || !options.contains("--model-profile-config"),
+        "rev796 bridge requires the original path-bound v29 pair");
   Request req{};
   req.package = options.at("--package");
   req.manifest = options.at("--manifest-sha256");
@@ -194,9 +196,13 @@ Json QualifyRelease(const std::map<std::string, std::string>& options) {
         {{"primary", Member(Member(primary.receipt, "release"), "sha256")},
          {"fallback", Member(Member(fallback.receipt, "release"), "sha256")}});
     auto legacy = List();
-    if (bridge == "rev796")
+    if (bridge == "rev796") {
+      Check(Integer(primary.bundle.manifest, "version") == 29 &&
+                Integer(fallback.bundle.manifest, "version") == 29,
+            kInvalid);
       legacy = List({String(std::string(kLegacyPrimary)),
                      String(std::string(kLegacyFallback))});
+    }
     // Output is a proposal. Only the device administrator can install it.
     return Object({{"format", String("q4t-native-release-approval-v1")},
                    {"qualification", record},

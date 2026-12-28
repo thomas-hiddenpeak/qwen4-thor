@@ -893,6 +893,10 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
     backend.engine_hash = Sha(identity, "binary_sha256");
     backend.model = model;
     backend.models = models;
+    if (portable) {
+      backend.lease = Text(manifest, "lock_path");
+      Check(backend.lease.starts_with('/'), "missing deployment lease");
+    }
     const auto& capacity = Member(capacities, role);
     backend.capacity = ModelCapacity(capacity);
     auto active = settings;
