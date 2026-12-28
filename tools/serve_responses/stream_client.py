@@ -11600,6 +11600,7 @@ def _guard_operation_headers(client, response_id=None):
     """Guard a private SDK copy, including changes during async credential resolution."""
     def reject_defaults():
         for headers in (getattr(client, '_custom_headers', None),
+                        getattr(client, '_q4t_adapter_headers', None),
                         getattr(getattr(client, '_client', None), 'headers', None)):
             if hasattr(type(headers), 'keys') and any(
                     k.lower() in ('idempotency-key', 'x-stainless-retry-count',
@@ -11654,10 +11655,10 @@ def _pin_operation_defaults(client, scoped, response_id):
         if hasattr(client, name):
             setattr(scoped, name, getattr(client, name))
     headers = getattr(client, '_custom_headers', None)
+    copied = getattr(scoped, '_custom_headers', None)
     if hasattr(type(headers), 'keys'):
         # Reject selectors introduced while copying before restoring the
         # original headers. Existing defaults still use the operation guards.
-        copied = getattr(scoped, '_custom_headers', None)
         if hasattr(type(copied), 'keys'):
             for key in copied.keys():
                 if key in headers:
@@ -11670,6 +11671,12 @@ def _pin_operation_defaults(client, scoped, response_id):
                     raise ResponseStreamProtocolError(
                         'Unexpected OpenAI-Beta on SDK copy', response_id)
         scoped._custom_headers = dict(headers)
+    elif hasattr(type(copied), 'keys'):
+        # A wrapper may expose SDK defaults only on its request copy. Take
+        # the first visible snapshot, but keep checking the original mapping
+        # for operation controls added during credential resolution.
+        scoped._custom_headers = dict(copied)
+        scoped._q4t_adapter_headers = copied
     prior = getattr(client, '_q4t_operation_headers', None)
     scoped._q4t_operation_headers = prior if isinstance(prior, tuple) else _transport_headers(scoped)
 
@@ -11756,6 +11763,7 @@ def _explicit_response_headers(client):
     # Shipped independently in the reader and the write helper. Check both
     # sources, without changing any client defaults or request headers.
     for defaults in (getattr(client, '_custom_headers', None),
+                     getattr(client, '_q4t_adapter_headers', None),
                      getattr(getattr(client, '_client', None), 'headers', None)):
         # SDK defaults also accept mapping-protocol objects such as Message.
         if hasattr(type(defaults), 'keys') and any(

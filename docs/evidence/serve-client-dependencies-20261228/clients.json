@@ -1,0 +1,201 @@
+{
+  "batch": {
+    "cases": 140,
+    "gets": 520,
+    "modes": 10
+  },
+  "node": {
+    "node-6.34.0": {
+      "pages": {
+        "bound_run_requests": true,
+        "calls": 44,
+        "checked_wire": 15,
+        "explicit_scope": true,
+        "foreign_status": 404,
+        "identity_scenarios": 20,
+        "independent_iterators": 2,
+        "malformed_pages": 10,
+        "malformed_posts": 4,
+        "repeated_cursor": true,
+        "verified_pages": 2,
+        "version": "6.34.0",
+        "write_lookups": 7
+      },
+      "required_fields": {
+        "distinct_bodies": 99,
+        "nested_item_cases": 13,
+        "nested_run_cases": 16,
+        "requests": 187,
+        "required_fields": 31,
+        "source_responses": 175,
+        "valid_extended_or_nullable_cases": 2,
+        "version": "6.34.0"
+      }
+    },
+    "node-7.47.0": {
+      "pages": {
+        "bound_run_requests": true,
+        "calls": 44,
+        "checked_wire": 15,
+        "explicit_scope": true,
+        "foreign_status": 404,
+        "identity_scenarios": 20,
+        "independent_iterators": 2,
+        "malformed_pages": 10,
+        "malformed_posts": 4,
+        "repeated_cursor": true,
+        "verified_pages": 2,
+        "version": "7.47.0",
+        "write_lookups": 7
+      },
+      "required_fields": {
+        "distinct_bodies": 99,
+        "nested_item_cases": 13,
+        "nested_run_cases": 16,
+        "requests": 187,
+        "required_fields": 31,
+        "source_responses": 175,
+        "valid_extended_or_nullable_cases": 2,
+        "version": "7.47.0"
+      }
+    }
+  },
+  "older_failed_batch_tests": [
+    "test_receipt_from_first_read_can_pin_a_later_async_read",
+    "test_second_file_is_rechecked_even_when_same_length"
+  ],
+  "python": {
+    "python-2.33.0": {
+      "adapter_tests": 5,
+      "after": {
+        "batch": [
+          "initial",
+          "initial"
+        ],
+        "eval": [
+          "initial",
+          "initial"
+        ],
+        "responses": [
+          "initial",
+          "initial"
+        ]
+      },
+      "batch_eval_tests": 35,
+      "before": {
+        "batch": [
+          "initial",
+          "later"
+        ],
+        "eval": [
+          "initial",
+          "later"
+        ],
+        "responses": [
+          "initial",
+          "later"
+        ]
+      },
+      "older_failed_get_pairs": 3
+    },
+    "python-2.8.1": {
+      "adapter_tests": 5,
+      "after": {
+        "batch": [
+          "initial",
+          "initial"
+        ],
+        "eval": [
+          "initial",
+          "initial"
+        ],
+        "responses": [
+          "initial",
+          "initial"
+        ]
+      },
+      "batch_eval_tests": 35,
+      "before": {
+        "batch": [
+          "initial",
+          "later"
+        ],
+        "eval": [
+          "initial",
+          "later"
+        ],
+        "responses": [
+          "initial",
+          "later"
+        ]
+      },
+      "older_failed_get_pairs": 3
+    },
+    "python-3.42.1": {
+      "adapter_tests": 5,
+      "after": {
+        "batch": [
+          "initial",
+          "initial"
+        ],
+        "eval": [
+          "initial",
+          "initial"
+        ],
+        "responses": [
+          "initial",
+          "initial"
+        ]
+      },
+      "batch_eval_tests": 35,
+      "before": {
+        "batch": [
+          "initial",
+          "later"
+        ],
+        "eval": [
+          "initial",
+          "later"
+        ],
+        "responses": [
+          "initial",
+          "later"
+        ]
+      },
+      "older_failed_get_pairs": 3
+    },
+    "python-3.55.1": {
+      "adapter_tests": 5,
+      "after": {
+        "batch": [
+          "initial",
+          "initial"
+        ],
+        "eval": [
+          "initial",
+          "initial"
+        ],
+        "responses": [
+          "initial",
+          "initial"
+        ]
+      },
+      "batch_eval_tests": 35,
+      "before": {
+        "batch": [
+          "initial",
+          "later"
+        ],
+        "eval": [
+          "initial",
+          "later"
+        ],
+        "responses": [
+          "initial",
+          "later"
+        ]
+      },
+      "older_failed_get_pairs": 3
+    }
+  }
+}
