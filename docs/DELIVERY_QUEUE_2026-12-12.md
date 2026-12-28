@@ -6,7 +6,33 @@
 
 从[当前状态](STATUS.md)和[交接检查](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)核对提交、在途操作与回执。
 按[贡献指南](../CONTRIBUTING.md)复用或新建 Issue，原子提交、独立评审、核对主线和实际渠道后关单。
-验收明细写入对应回执，过程追加到[日志](log/README.md)。完成一组后用实际缺口更新下表。
+验收明细写入对应回执，过程追加到[日志](log/README.md)。本次按下列交付边界冻结，保留未验工作。
+
+## Serve 阶段冻结
+
+截至 2026-12-28，以单机原生 LLM 服务、只读项目查询和故障后接续为本阶段主业务。
+本节区分实际登记、已验证的客户端和待部署代码。总计划仍有效，冻结期间不扩展接口覆盖。
+
+| 可用范围 | 已核实的能力 | 使用条件 |
+|---|---|---|
+| [rev798 主备](evidence/native-device-20261228/README.md) | 原生托管、Chat、Responses、工具回填、流式终态、查回及租户隔离 | 实机验收后停机登记。使用核准包的 `bin/q4t service`。保持 STOPPED |
+| [外部应用](evidence/native-control-rebind-20261228/README.md) | 两包使用保留的读取器及 Python SDK 2.8.1、2.33.0 核实项目资料查询 | 按原场景复用。每包有 51 个流事件、查回和异客户 404 记录 |
+| [接管与媒体](evidence/native-pair-recovery-20261228/README.md) | 观察进程替换、实际主到备切换、再次故障保护，两包 Node 7.47.0 的 Opus 会话 | 只覆盖记录中的故障和客户端组合。维护冷启动、宿主重启和长稳另验 |
+| [新客户端 #1712](evidence/serve-projection-20261228/README.md) | 工具续答及项目标题包在返回普通和 beta 输入页前核对可见调用 ID。六版 SDK 内存传输 | 从[工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/clients.json)取包。未在 rev798 重跑新客户端的实机组合。旧操作保留签发包和原目录 |
+| [#1690 后台选项](evidence/serve-background-options-20261228/README.md)、[#1694 跨轮回执](evidence/serve-input-transformations-20261228/README.md) | 仅源码候选通过 L2 | rev798 尚未提供。需用时集中 L3，核对两包、排空相关在途操作、复核队列格式和回退 |
+
+[总台账](serve-master-goals-v2.json)逐条保留 13 个有剩余工作的任务域。
+
+* A01、A07、A08、A09、A10、A11、A12 保留条件默认值和显式空值、嵌套消息与输出投影、
+  工具和多媒体历史、结构化事件、持久对象、Batch、供应商及 SDK 错误与恢复组合。
+  12 个依赖生成或来源检测的接口、真实账户和试听仍待条件具备。
+* R07、R08、R09 保留 NVML 不可用冷启动、整服务物理内存上限及压力恢复、宿主入口组合。
+  [#1314](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) 等待可归因的再现证据。
+* Q01、Q02、Q03 保留新组合业务、综合发行、最终审计及用户安排的 24 小时实跑。已执行 0 小时。
+
+本次交接完成后另行商定下一阶段。[模型适配 #1713](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1713)
+和[精确 KV 研究 #1653](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1653)独立排期，不要求先补完应用 API。
+下列记录用于复现与排期参考，不自动开始新一轮开发或设备操作。
 
 ## 当前有限队列
 
@@ -16,7 +42,7 @@
 [#1710 的 CPU 合同检查](evidence/serve-cpu-contract-20261228/README.md)承接 A01、A07。
 共享构建修复执行 L2，验证了两种 CMake 模式和 METEOR 约束。L1 重放了 417 个不同 Chat 请求，
 核对了 679 条本地 Responses 向量。依赖工具仓固定版本和原生开发环境，回退须成对还原。
-下一组先按下表核对尚未覆盖的输出投影。本批保持 STOPPED，不换包、不启动模型。
+已接续核对工具标识，其他输出投影保留。本批保持 STOPPED，不换包、不启动模型。
 
 [**#1655 的 C/C++ 托管主备**](evidence/native-device-20261228/README.md)已在设备登记 rev798，当前 STOPPED。
 L2 复用了相同身份的容量证据，补验了实际托管工具、媒体和网关故障接管。
@@ -65,7 +91,7 @@ rev798 没有按供应商计费的托管工具报告，媒体后端和真实账�
 下次发行尚未排期，新增组合预计约 30 分钟，依赖同批两包和设备窗口。
 
 [作业读取与恢复 #1688](evidence/serve-client-dependencies-20261228/README.md) 完成 L1。
-新任务从[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/bb755f7b58b92277df1440cf44b8e7088de54957/README.zh-CN.md#batch-结果与-evals)校验并导入 Batch 和 Evals，旧任务保留签发包和原请求。
+新任务从[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.zh-CN.md#batch-结果与-evals)校验并导入 Batch 和 Evals，旧任务保留签发包和原请求。
 已核对引擎 CI 的调用、旧包随附客户端与 rev798 管理入口。现用原生包不加载应用客户端。
 旧包的验收脚本和固定证据仍需原检出。
 
@@ -79,7 +105,7 @@ rev798 没有按供应商计费的托管工具报告，媒体后端和真实账�
 
 | 后续可另排的场景 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| A01、A07 请求和输出 | 先核对普通和 beta 响应查回的工具与媒体历史投影。复用原件与已有签封实测，保留未覆盖的条件默认值及显式空值。回退保留原请求、断点和客户端 | L1，首组离线对照约 30 分钟。影响服务执行时再做 L2 |
+| A01、A07 请求和输出 | 输入页调用标识已核对。剩余条件默认值、显式空值及媒体历史投影按业务另排。回退保留原请求、断点和客户端 | L1，每组离线对照预计 30 分钟。影响服务执行时再做 L2 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条路径](evidence/serve-orphan-boundaries-20261222/README.md)已有独立诊断。故障再次出现时保留断言、时间线和任务链接。保留原时限和失败记录 | 出现现场后 L1 约 30 分钟，运行时改动另做 L2 |
 | 用户准备长稳 | Q03。已核验本版脚本及计划，实际开始前[复查](#当前设备的长稳入口)证据盘至少 12 GiB、连续设备窗口及登记身份。不足时保留原计划，先隔离空间压力 | L1 检查约 1 分钟，用户另排连续 24 小时 |
 
@@ -113,8 +139,8 @@ rev798 没有按供应商计费的托管工具报告，媒体后端和真实账�
 [#1684 语音请求与中断](evidence/serve-speech-contract-20261228/README.md)核对原请求、音频归属、PCM 和转录。
 遇到错误时停止派发，保留原始请求、签发客户端、操作键和可信断点。
 新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `1840fc20adff`、
-续答 `7ace54658a93`、项目标题 `7c57a618775e` 或两轮查询 `2f47a14b398c`。
-[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/bb755f7b58b92277df1440cf44b8e7088de54957/clients.json)列出完整摘要。
+续答 `b739ae8e07c1`、项目标题 `f951bce1f65f` 或两轮查询 `2f47a14b398c`。
+[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/clients.json)列出完整摘要。
 
 [#1680 原请求与续流](evidence/serve-stream-options-20261228/README.md)核对流式 GET 的显式填充开关。
 [该版四包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6a73593abeea3ca2616de82ff7e024fa52c90b4d/clients.json)保留给原操作，须另查语音选项和音频事件。
