@@ -2294,7 +2294,7 @@ for await (const page of iterEvalPages('eval.run.output_item', after =>
 }
 ```
 
-rev798 采用[独立客户端](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d0ea079f8bbdb8ced1a921ebda71fb00cee4ac59/README.zh-CN.md#batch-结果与-evals)。
+rev798 采用[独立客户端](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/184709354d0907396f05fb2d217c57cc14a2f9b0/README.zh-CN.md#batch-结果与-evals)。
 在工具仓根目录执行 `sha256sum -c batch-evals.sha256`，或在本版引擎仓核对同一组来源。
 许可和 17 份源码都应通过。
 

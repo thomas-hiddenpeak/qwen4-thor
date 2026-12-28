@@ -64,19 +64,19 @@ and the pending 24-hour stability run.
 <a id="离线核对客户端"></a>
 ## Verify client packages offline
 
-If a write loses its reply, use the [offline recovery guide](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d0ea079f8bbdb8ced1a921ebda71fb00cee4ac59/README.md#check-a-lost-write-before-doing-anything-else)
-in tools source `d0ea079f8`. Match the verb, path template including the beta selector
+If a write loses its reply, use the [offline recovery guide](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/184709354d0907396f05fb2d217c57cc14a2f9b0/README.md#check-a-lost-write-before-doing-anything-else)
+in tools source `184709354`. Match the verb, path template including the beta selector
 and exact SDK version. A later GET reports current state. Keep the original operation
 pending if its outcome is unknown. The same checkout provides 20 first-send methods
 for new operations. No engine or model is needed for the lookup.
 
-Use the [Batch and Evals clients](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d0ea079f8bbdb8ced1a921ebda71fb00cee4ac59/README.md#batch-results-and-evals)
+Use the [Batch and Evals clients](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/184709354d0907396f05fb2d217c57cc14a2f9b0/README.md#batch-results-and-evals)
 from that checkout. Verify the 18 entries with `sha256sum -c batch-evals.sha256`
 in the tools root. For ongoing jobs, keep the issuing client, original request,
 key and checkpoints. Keep shared project and tenant settings unchanged.
 
-Client-only applications can use the [independent tools repository](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d0ea079f8bbdb8ced1a921ebda71fb00cee4ac59/README.md#chat-and-responses-clients)
-at `d0ea079f8`. Its `tools/client_handoff.py` reproduces the three archives
+Client-only applications can use the [independent tools repository](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/184709354d0907396f05fb2d217c57cc14a2f9b0/README.md#chat-and-responses-clients)
+at `184709354`. Its `tools/client_handoff.py` reproduces the three archives
 below from a shallow checkout. The tools repository also offers
 [`--release-lookup`](docs/SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包) for new Chat and Responses
 lookups. Supply an approved record separately. The Node lookup client needs
@@ -99,14 +99,14 @@ omit `q4t_audio` for text alone. Stop on an invalid audio event and preserve the
 Review the [input rules](docs/SDK_METHOD_COMPATIBILITY.md#核对-responses-工具结果中的媒体) before using an earlier package.
 
 For new work involving
-[project queries, journal inspection, Files pagination and legacy function conversion](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d0ea079f8bbdb8ced1a921ebda71fb00cee4ac59/README.md#project-queries-journal-inspection-and-files), use the tools source checkout at `d0ea079f8`.
+[project queries, journal inspection, Files pagination and legacy function conversion](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/184709354d0907396f05fb2d217c57cc14a2f9b0/README.md#project-queries-journal-inspection-and-files), use the tools source checkout at `184709354`.
 
 For [multi-round Chat queries with the Node SDK](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/06b20eca9ed826381940ba6a60586ec62da07a20/README.md#query-project-records-with-the-node-sdk), use tools source `06b20eca9`.
 Python on the client checks the captured response and records each tool call.
 If the follow-up disconnects, inspect the original journal before deciding how to proceed.
 The service runs independently of these clients.
 
-For new [cache groups and visual queries](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d0ea079f8bbdb8ced1a921ebda71fb00cee4ac59/README.md#cache-groups-and-visual-queries), use tools source `d0ea079f8`.
+For new [cache groups and visual queries](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/184709354d0907396f05fb2d217c57cc14a2f9b0/README.md#cache-groups-and-visual-queries), use tools source `184709354`.
 Preparing a group needs a local tokenizer. Video sampling runs in a CPU worker.
 These examples require a source checkout and ship separately from the four
 client archives. Run them on the application machine. Keep approved records

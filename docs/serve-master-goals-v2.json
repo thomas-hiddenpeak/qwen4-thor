@@ -41899,6 +41899,8 @@
         "pending_receipt_client": {
           "level": 1,
           "issue": 1704,
+          "tools_commit": "184709354d0907396f05fb2d217c57cc14a2f9b0",
+          "lookup_sha256": "02043c7f8fada70afa7000e3e5e3b5608667eaa175fd9f553ca28c68053e3910",
           "evidence": "evidence/serve-poll-recovery-20261228/README.md",
           "receipt": "evidence/serve-poll-recovery-20261228/change-validation.json",
           "sdk_versions": 6,
