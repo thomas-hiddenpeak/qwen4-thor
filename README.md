@@ -10,9 +10,9 @@ Use `q4t serve` for direct inference. Current source builds also provide a C++
 their own service manager, HTTP gateway and rollback procedures.
 
 **Developers** can build and run the native engine from this repository alone.
-[Clients and development tools](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/README.md) live in a separate repository.
+[Clients and development tools](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fdc8961328daaf6fe8f2bff6d3bbea4b15e2919/README.md) live in a separate repository.
 For development tests, GPU leases, historic evidence or legacy builds,
-[prepare the pinned checkout](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/README.md#prepare-an-isolated-checkout)
+[prepare the pinned checkout](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fdc8961328daaf6fe8f2bff6d3bbea4b15e2919/README.md#prepare-an-isolated-checkout)
 under `.q4t-work/qa`. The engine and registered service do not fetch these tools.
 
 [Build](#build) · [Run the server](#run-the-server) · [Managed deployments](#managed-deployments) ·
@@ -121,7 +121,7 @@ These examples require a source checkout and ship separately from the four
 client archives. Run them on the application machine. Keep approved records
 and journals private.
 
-From a trusted **tools** checkout at `bb755f7b5` or `28d4da614`, use Python 3.11 or later, Git with
+From a trusted **tools** checkout at `bb755f7b5` or `3fdc89613`, use Python 3.11 or later, Git with
 `archive --mtime` support and GNU gzip to build and verify the
 standalone Python and Node.js client archive. This operation requires no model, GPU,
 or running service.
@@ -213,7 +213,7 @@ cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
 cmake --build .q4t-work/dev-build --parallel
 ```
 
-For development tests, [prepare the matching checkout](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/README.md#prepare-an-isolated-checkout)
+For development tests, [prepare the matching checkout](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fdc8961328daaf6fe8f2bff6d3bbea4b15e2919/README.md#prepare-an-isolated-checkout)
 first. From the engine root, keep the whole test run under one lease. Development
 tests return a nonzero status on SKIP by default.
 
