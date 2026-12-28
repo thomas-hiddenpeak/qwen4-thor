@@ -1265,8 +1265,21 @@ def _message_ids(rows, rid, history=None):
         seen[key] = message
 
 
-def _submitted_messages(request, rid, history):
-    """Only the posted messages are sources. Leave references and tool payloads to their readers."""
+def _check_result_content(value, kind, rid, *, append=False, program=False):
+    # A Responses request can name a conversation and still uses the input
+    # union. Only the conversation items route uses the append contract.
+    function_input = kind == 'function_call_output' and not append
+    shape = (_FUNCTION_RESULT_SHAPE if function_input else
+             _CONVERSATION_NODES[_CONVERSATION_SHAPES[kind]]['properties']['output'])
+    if (not _conversation_shape(value, shape) or not _stored_tool_json(value)
+            or isinstance(value, list) and any(not _reference_media(part, False, function_input)
+                for part in value if part['type'] in ('input_image', 'input_file'))):
+        reason = 'Invalid program child result' if program else 'Invalid tool result content'
+        raise ResponseStreamProtocolError(reason, rid)
+
+
+def _submitted_parts(request, rid, history):
+    """Check submitted messages and tool results before looking up any projection."""
     rows = request.get('input')
     # PromptRegistry normalizes a null tail to no additional rows. An
     # ordinary Responses creation rejects an explicitly null input.
@@ -1285,6 +1298,14 @@ def _submitted_messages(request, rid, history):
         if not message:
             if kind is None and not _has_field(item, 'id'):
                 raise invalid
+            if kind in ('function_call_output', 'custom_tool_call_output'):
+                # Do not parse arbitrary tool text or allow a redacted URL
+                # to replace an actual input source.
+                value = _field(item, 'output')
+                if isinstance(value, (list, tuple)):
+                    value = [_supplied_fields(part, rid, 'tool result part') for part in value]
+                program = _field(_field(item, 'caller'), 'type') == 'program'
+                _check_result_content(value, kind, rid, program=program)
             continue
         row = _supplied_fields(item, rid, 'input message')
         content = row.get('content')
@@ -1529,7 +1550,7 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     pin_profile = (*profile, inherited) if inherited else profile
     expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals,
                                             complete, pin_profile, catalog)}
-    _submitted_messages(request, response_id, history)
+    _submitted_parts(request, response_id, history)
     request = {**effective, **inherited} if inherited else effective
     registered = prompt_version is not None and 'variables' in prompt_version['definition']
     expected['tool_policy']['review'] = _review_policy(request, response_id, registered=registered)
@@ -9989,15 +10010,7 @@ def _bound_results(resource, results, confirmed_call_ids, bindings, rid, *, immu
             raise ResponseStreamProtocolError('Missing synchronous tool result', rid)
         tag = kind + '_output'
         value = results[key]
-        # A Responses request can name a conversation while still using
-        # the input union. Only the direct items route needs append shapes.
-        function_input = tag == 'function_call_output' and not append
-        shape = (_FUNCTION_RESULT_SHAPE if function_input else
-                 _CONVERSATION_NODES[_CONVERSATION_SHAPES[tag]]['properties']['output'])
-        if (not _conversation_shape(value, shape) or not _stored_tool_json(value)
-                or isinstance(value, list) and any(not _reference_media(part, False, function_input)
-                    for part in value if part['type'] in ('input_image', 'input_file'))):
-            raise ResponseStreamProtocolError('Invalid tool result content', rid)
+        _check_result_content(value, tag, rid, append=append)
         _check_function_result(value, schema, rid)
         item = dict(type=tag, call_id=key, output=deepcopy(value))
         if parent is not None:
@@ -11520,7 +11533,7 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
         _request_context(original, response_id, cursor, tool_history, approvals, stored=True,
                          legacy_queue=legacy_queue, prompt_version=prompt_version)
     else:
-        _submitted_messages(original, response_id, tool_history)
+        _submitted_parts(original, response_id, tool_history)
     # The named selector is independent of beta=true and of prompt use.
     catalog = _prompt_catalog(prompt_version, response_id)
     agents = _history_has(_agent_history_row, catalog[1] if catalog else (), original, tool_history)

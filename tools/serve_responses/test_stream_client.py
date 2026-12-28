@@ -5110,6 +5110,50 @@ class PromptBindingTests(unittest.TestCase):
         part['image_url'] = url
         self.assertIs(read_response_terminal(frames[3:], cursor=cursor, **opts), reply)
 
+    def test_submitted_tool_media_before_delivery_or_sdk(self):
+        from unittest.mock import Mock
+
+        reply = dict(id='resp_a', object='response', status='completed', output=[],
+                     previous_response_id='resp_prev', background=True, tools=[])
+        image = dict(type='input_image', detail='low', file_id='file_a')
+        file = dict(type='input_file', file_data='YQ==')
+        for kind in ('function_call_output', 'custom_tool_call_output'):
+            item = dict(type=kind, call_id='c')
+            body = dict(previous_response_id='resp_prev', tools=[], background=True, input=[item])
+            for output in ('{"type":"input_image","image_url":null}', [image, file], []):
+                item['output'] = output
+                self.assertIs(read_response_resource(reply, request=body), reply)
+            optional = [dict(type='input_image', file_id='file_a'),
+                        dict(file, filename=None, file_url=None),
+                        dict(type='input_text', text='ok', prompt_cache_breakpoint=None)]
+            invalid = [[dict(image, detail=None)], [dict(image, file_id=None)],
+                       [dict(image, image_url='AQ==')], [dict(file, file_id='f')],
+                       [dict(file, file_data=None)], [dict(file, detail=None)],
+                       [image, dict(image, file_id=None, image_url='AB==')], None]
+            if kind == 'function_call_output':
+                item['output'] = tuple(optional)
+                self.assertIs(read_response_resource(reply, request=body), reply)
+            else:
+                invalid.extend([[part] for part in optional])
+            for output in invalid:
+                item['output'] = output
+                before = deepcopy(body)
+                with self.subTest(kind=kind, output=output):
+                    for read in (read_response_resource, response_client_calls):
+                        with self.assertRaises(ResponseStreamProtocolError):
+                            read(reply, request=body)
+                    for beta in (False, True):
+                        client = Mock()
+                        for fn in (retrieve_stored_response, cancel_background_response):
+                            with self.assertRaises(ResponseStreamProtocolError):
+                                fn(client, body, response_id=reply['id'], beta=beta)
+                        cursor = ResponseStreamCursor(reply['id'], 2)
+                        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Invalid tool result content'):
+                            resume_stored_response(client, dict(body, stream=True), cursor=cursor, beta=beta)
+                        self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
+                        self.assertEqual(client.mock_calls, [])
+                    self.assertEqual(body, before)
+
     def test_submitted_message_sources(self):
         from unittest.mock import Mock
         request = dict(background=True, tools=[])

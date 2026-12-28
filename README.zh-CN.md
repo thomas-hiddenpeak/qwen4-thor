@@ -56,14 +56,16 @@ n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主�
 
 ## 离线核对客户端
 
-只需要客户端的应用可以直接使用[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/README.zh-CN.md#chat-和-responses-客户端)的 `84f4e842c`。
+只需要客户端的应用可以直接使用[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d6e4181305e93e80b32112ef10394db74461c69f/README.zh-CN.md#chat-和-responses-客户端)的 `d6e418130`。
 用 `tools/client_handoff.py` 即可从浅克隆复现下文三套归档。
 新建 Chat 与 Responses 发行记录查询还可选工具仓的 [`--release-lookup`](docs/SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包)。
 核准的记录需另行提供。Node 查询客户端需在客户机上使用 Python 3。已有操作保留原签发包、目录和断点。
+四套客户端在派发或恢复前均核对 Responses 工具结果中的图片和文件来源。
+使用旧包请先核对[原件要求](docs/SDK_METHOD_COMPATIBILITY.md#核对-responses-工具结果中的媒体)。
 
-新任务需要[项目查询、日志对账、Files 分页与旧函数转换](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ba8a6413d74970d86edc789d1c48a12a6d23be0/README.zh-CN.md#项目查询日志对账与文件分页)时，请使用工具仓 `1ba8a6413` 的源码检出。
-新建[缓存分组与视觉查询](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d80bb6ffda73ddfd45906fdeb95eb425a16e02c1/README.zh-CN.md#缓存分组与视觉查询)时，请使用工具仓 `d80bb6ffd` 的源码。准备缓存分组需本地分词器，视频采样使用 CPU 子进程。
-原四套归档内容不变。请在应用端运行这些客户端，妥善保管核准的资料与私有日志。
+新任务需要[项目查询、日志对账、Files 分页与旧函数转换](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d6e4181305e93e80b32112ef10394db74461c69f/README.zh-CN.md#项目查询日志对账与文件分页)时，请使用工具仓 `d6e418130` 的源码检出。
+新建[缓存分组与视觉查询](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d6e4181305e93e80b32112ef10394db74461c69f/README.zh-CN.md#缓存分组与视觉查询)时，请使用工具仓 `d6e418130` 的源码。准备缓存分组需本地分词器，视频采样使用 CPU 子进程。
+这些示例随源码提供，四套客户端归档均不包含它们。请在应用端运行这些客户端，妥善保管核准的资料与私有日志。
 
 在可信的**引擎仓**检出中，用 Python 3.11 或更新版、支持 `archive --mtime` 的 Git
 和 GNU gzip 生成独立 Python、Node 客户端包并核对。
