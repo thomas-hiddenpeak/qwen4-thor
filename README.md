@@ -3,16 +3,16 @@
 [简体中文](README.zh-CN.md) · [Deployment and acceptance](docs/DELIVERY_QUEUE_2026-12-12.md) · [Documentation](docs/README.md) · [Engineering guidelines](docs/ENGINEERING_GOVERNANCE.md)
 
 Qwen4-Thor is a native C++23 inference engine and application server for
-[Qwen3.8-Flash-Next](https://modelscope.cn/models/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream)
+[Qwen3.8-Flash-Next-NVFP4](docs/MODEL.md)
 on NVIDIA Jetson AGX Thor (Blackwell, SM110a). Both host and device code use C++23 with CUDA 13.3.
 Use `q4t serve` for direct inference. Current source builds also provide a C++
 `q4t service` command for supervised local inference. Registered deployments have
 their own service manager, HTTP gateway and rollback procedures.
 
 **Developers** can build and run the native engine from this repository alone.
-[Clients and development tools](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.md) live in a separate repository.
+[Clients and development tools](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/63523ab4304c70fe0db945aaf27eeed49d5094c5/README.md) live in a separate repository.
 For development tests, GPU leases, historic evidence or legacy builds,
-[prepare the pinned checkout](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.md#prepare-an-isolated-checkout)
+[prepare the pinned checkout](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/63523ab4304c70fe0db945aaf27eeed49d5094c5/README.md#prepare-an-isolated-checkout)
 under `.q4t-work/qa`. The engine and registered service do not fetch these tools.
 
 [Build](#build) · [Run the server](#run-the-server) · [Managed deployments](#managed-deployments) ·
@@ -34,6 +34,17 @@ Use the approved package's `bin/q4t service` for managed operations. The
 engine, its service manager and its rollback package have separate identities.
 Only isolated user code may use CPython or QuickJS. Reviewed native libraries
 including OpenSSL and GStreamer are still required for the relevant features.
+
+**Checkpoint selection for new builds.** Direct commands look for
+`$HOME/models/dev/llm/nv-community/Qwen3.8-Flash-Next-NVFP4` first and use
+`/opt/q4t/models/Qwen3.8-Flash-Next-NVFP4` if that directory is absent.
+Pass `--model-dir` to select a different read-only directory, including the
+[SSD-Stream checkpoint](https://modelscope.cn/models/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream).
+The standard checkpoint includes PLE and MTP in its root index. No conversion or
+second copy of the embedding table is needed. Keep v0.1.0 and rev798 on their
+original SSD-Stream weights. For a new supervised instance, supply the model
+directory explicitly and use a fresh state directory. See the
+[Thor checks](docs/evidence/flash-nvfp4-20261229/README.md).
 
 **PLE SSD Stream** reads pages of a 51.2 GB FP8 n-gram embedding table from local NVMe
 using Linux `io_uring`. The second backbone layer (index 1) uses this table. Reading on
@@ -154,7 +165,7 @@ the creation receipt. Avoid resubmitting a generation while its outcome is unkno
 - `qwen4_exp` has 48 layers, with 36 linear-attention and 12 full-attention layers.
 - Each MoE layer routes to 10 of 512 experts and uses a shared expert. Quantization is NVFP4 W4A4.
 - Grouped-query attention uses 24 query heads, two key/value heads, a head dimension of 256, and interleaved MRoPE.
-- PLE performs 16 deterministic lookups per token. Each FP8 row occupies 160 bytes in a 51.2 GB sidecar file.
+- PLE performs 16 deterministic lookups per token. Each FP8 row occupies 160 bytes in a 51.2 GB table.
 - Multi-token prediction (MTP) uses a single full-attention layer for speculative decoding.
 - A 27-layer vision transformer processes images and video.
 - The model context limit is 262,144 tokens. The largest nominal context in the formal HTTP evaluation matrix is 204,800 tokens.

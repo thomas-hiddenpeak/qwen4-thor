@@ -76,6 +76,8 @@ class SafetensorsFile {
   // Look up a tensor by name; nullptr if absent.
   const TensorInfo* Find(const std::string& name) const;
   size_t num_tensors() const;
+  // Absolute file offset corresponding to TensorInfo::data_start == 0.
+  uint64_t data_offset() const;
 
   // Read a tensor's bytes into `dst` (must be at least byte_size()).
   Status ReadTensor(const TensorInfo& t, void* dst) const;

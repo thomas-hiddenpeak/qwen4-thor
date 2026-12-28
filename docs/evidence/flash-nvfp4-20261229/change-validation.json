@@ -1,0 +1,50 @@
+{
+  "level": 2,
+  "inputs": {
+    ".github/workflows/change-checks.yml": "f280798cd8db10248e9229488a06bc5e4a8308c48e0418f54c2bb8a64ec2c587",
+    ".github/workflows/host-checks.yml": "81f440e9376b353556d3f108751e16993fa8e945b7ea7e428da93d9bb78a363a",
+    "CMakeLists.txt": "89993aa6291e53ce8aead9ade4b1ccd81a6a7b2330a0f669cc81cb53a6adae29",
+    "docs/serve-input-semantics-v1.json": "e03a91ef65f2bc45c3ae1f444812ee4b5820b10c750f8192726b046670abc83f",
+    "include/q4t/io/flash_checkpoint.h": "3a6c5fa906953943f452b1c9d17fabf886ec0e8f5389cb4c9a70c2c5eb591f11",
+    "include/q4t/io/flash_ple.h": "87530065f92ff95e7bfe781c851769191503fa97a49b4d9ad0b65d481725e476",
+    "include/q4t/io/safetensors.h": "0c8b172e11d803bc86244441fff63a2128ebbf6d037c6f7a476fa3d21f77f31b",
+    "include/q4t/io/weight_loader.h": "1fb50b9ac36ae896d5c4c473948337183f71b596ab953ddf4625c4c0e4b1e999",
+    "include/q4t/model/model.h": "692e6cf30d5535072711a75e942cb412738ae89f01985dacb00a796831429051",
+    "include/q4t/ple/page_reader.h": "5dca25d4b275d3bfcb11c2fa8d85778dd6265fb99161b4bf4d53e46cdf035f36",
+    "include/q4t/ple/ple_embedding.h": "03bce47ef686210165a2362d57560f813f9499fd22934e8fda5915addf0efbeb",
+    "include/q4t/runtime/memory_budget.h": "0424d1ebccadc78abf035adfee170d77d1bbeb7ec3382f34a8cc4734b765baa5",
+    "include/q4t/runtime/startup_plan.h": "0bce5e68757987944c5c131c032e90f54f6349788f168ef7b4a1d698c2baa94b",
+    "src/io/flash_checkpoint.cpp": "977bc22b20c846c11742dd49023283ea29fb5816b008ccd453c4c690974977af",
+    "src/io/safetensors.cpp": "6f0a2262ab0bc8b47934864f98189df8ffced1662603584fb445165c34fd020b",
+    "src/io/weight_loader.cpp": "689c0c2d1c6d1788c980ebec13b51bc3f5e04b155c291ed5e98cff4c5006d403",
+    "src/main.cpp": "78c3d27cef6c21f856fb79dbc5f646e4eb42ff611ed6e201e7cab3c73598aca2",
+    "src/model/model.cu": "691b8733550ed5336402ed1bcaea61f41b7326216fe7803f8ddc44ec7de01de3",
+    "src/mtp/moe_bf16.cu": "abbfeca95cd7df0d50e44aaba71b3ac037182698661bd74f195e37691a08c493",
+    "src/mtp/mtp.cu": "36a31aacb8d30317ac24ed79e96da824f5c4b6d6b4ab8794b3bc959c62ffbb44",
+    "src/ple/page_reader.cpp": "441a5d7ea206f9523c33188d1a108d01bccc131ec3276ca530721e8bdd9972d3",
+    "src/ple/ple_embedding.cpp": "7a607c199c8d6f76f18d9232a656e55732c772a2518465baa7864b585ab8ff84",
+    "src/runtime/memory_budget.cpp": "7176fceb69ba43cfffc8243315647246a8c1328fb4e0051c980d45d60430b4a7",
+    "src/runtime/startup_model_plan.cpp": "b3348799d2701d3ba375eaf33cd66d3f80d9ef89e8d301a0bdfc1d0cc66ee153",
+    "src/runtime/startup_mtp_plan.cpp": "02c8ff10fd28746e7304599fc6d88fe168ed8255a35983a71606e80163cffa04",
+    "src/runtime/startup_plan.cpp": "3124928502a3b0b8a614bd709fc4cb68e39364d7d49f43ac85054ef4ce791662",
+    "src/server/chat_server.cpp": "946ec278f8534b28e10c76f274d3860c84b8d205d84dd31eb032f500c311ca43",
+    "src/service/native_assets.cpp": "f6ad9026195e8f4a9287b72c152551ffc83af6e2282d4d5aa184939b38a17e79",
+    "tests/flash_checkpoint_test.cpp": "c1da34fc04d89a28cd115473b2aabb30727d758c457e1d36fd89143476615317",
+    "tests/ple_page_reader_test.cpp": "e7a20578b286fa9cf9465fd38eda877d3bbfb2800cd70577d8dcea63aa574d31",
+    "tests/runtime_memory_budget_test.cpp": "94a2f9bf62337308f9ad06a8d3337cf7c456df63b47b821ad8ca9ab944ad8b47",
+    "tools/serve_audit/inventory.json": "c59eb3a2f9fce9b340848427057bf1733aeba9a0d744b3cedf3c666ec817d0e4"
+  },
+  "artifacts": {
+    "docs/evidence/flash-nvfp4-20261229/cpu.txt": "0c915fdf1cbac6cd2d7ba52c479dc392878d6fbb92eee120b789fb7f2ac43496",
+    "docs/evidence/flash-nvfp4-20261229/run1-lease.json": "0926249f0d220e7a912a675907518e6eeec632b0c25650c7cfa578c7e8467fe0",
+    "docs/evidence/flash-nvfp4-20261229/run2-lease.json": "86e9f8fd2ca90265e4804b26abfb2cf0f7cfe977cdccdc2b2127c88cb56ac74b",
+    "docs/evidence/flash-nvfp4-20261229/observations.json": "15b63c76b96afa47fbe83af225261eed71b50449df649a28749ccdd8e50b5d36",
+    "docs/evidence/flash-nvfp4-20261229/local.json": "7e239e71ba78debc0f38b338b850721f5e05b3f4a8af6a178159289981d526ee",
+    "docs/evidence/flash-nvfp4-20261229/verify.py": "8055a7cb06c7ab7ec326fab232095146f0bc4204f1898409aa084b2f3e4cce16"
+  },
+  "verify": "docs/evidence/flash-nvfp4-20261229/verify.py",
+  "device": {
+    "record": "docs/evidence/flash-nvfp4-20261229/run2-lease.json",
+    "kind": "gpu-lease"
+  }
+}

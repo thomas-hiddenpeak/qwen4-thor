@@ -337,9 +337,11 @@ Status LoadMtp(const MtpConfig& cfg, const uint16_t* main_embed,
   Status s;
   if (!cfg.subset_head_dir.empty()) {
     SubsetHeadData data;
-    s = ReadSubsetHead(cfg.subset_head_dir,
-                       std::filesystem::path(cfg.mtp_dir).parent_path().string(),
-                       cfg.vocab, cfg.hs, &data);
+    const auto root = index->Has("mtp.layers.0.mlp.experts.gate_up_proj")
+                          ? std::filesystem::path(cfg.mtp_dir).parent_path()
+                          : std::filesystem::path(cfg.mtp_dir);
+    s = ReadSubsetHead(cfg.subset_head_dir, root.string(), cfg.vocab, cfg.hs,
+                       &data);
     if (!s.ok()) return s;
     if (!(s = alloc(&out->subset_head, kSubsetWeightBytes))) return s;
     if (cudaMalloc(reinterpret_cast<void**>(&out->subset_ids),

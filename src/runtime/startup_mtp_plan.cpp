@@ -1,3 +1,4 @@
+#include "q4t/io/flash_checkpoint.h"
 #include "q4t/runtime/startup_plan.h"
 
 #include <cstdint>
@@ -153,12 +154,17 @@ Status PlanMtpResources(const mtp::MtpConfig& cfg, StartupPlan* plan) {
   full.idx_compress = cfg.idx_compress;
   status = startup_detail::PlanFull(*loader, layer + ".self_attn", full, plan);
   if (!status.ok()) return status;
-  if (!(status = tensor(layer + ".mlp.experts.gate_up_proj",
-                        {cfg.E, 2 * cfg.moe_is, cfg.hs})))
-    return status;
-  if (!(status = tensor(layer + ".mlp.experts.down_proj",
-                        {cfg.E, cfg.hs, cfg.moe_is})))
-    return status;
+  io::DraftExpertLayout expert_layout;
+  status = io::InspectDraftExperts(*loader, layer + ".mlp", cfg.E, cfg.hs,
+                                   cfg.moe_is, &expert_layout);
+  if (!status.ok()) return status;
+  // Both disk formats populate the same two BF16 device allocations.
+  status = plan->Add(layer + ".mlp.experts.gate_up_proj",
+                     {cfg.E, 2 * cfg.moe_is, cfg.hs}, sizeof(uint16_t));
+  if (!status.ok()) return status;
+  status = plan->Add(layer + ".mlp.experts.down_proj",
+                     {cfg.E, cfg.hs, cfg.moe_is}, sizeof(uint16_t));
+  if (!status.ok()) return status;
   status = startup_detail::PlanMoEExtra(*loader, layer + ".mlp", cfg.E, cfg.hs,
                                         cfg.shared_is, plan);
   if (!status.ok()) return status;

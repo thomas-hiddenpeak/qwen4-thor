@@ -1,3 +1,4 @@
+#include "q4t/io/flash_checkpoint.h"
 #include "q4t/server/web_execution.h"
 #include "q4t/server/shell_network.h"
 #include "q4t/server/tts_assets.h"
@@ -447,18 +448,18 @@ Status ChatServer::Start(const ServerOptions& opts) {
       if (mem_total == 0) {
         return Status::Fail("could not read MemTotal from /proc/meminfo");
       }
-      // Keep the whole index estimate, including optional tensors. This is
-      // not an exact count of the weights loaded by the enabled capabilities.
       size_t weights = 0;
+      io::FlashLayout layout;
       {
-        io::WeightIndex* idx = nullptr;
-        if (io::WeightIndex::Open(cfg.index_path, &idx).ok()) {
-          weights = idx->total_size();
-          delete idx;
-        }
-      }
-      if (weights == 0) {
-        return Status::Fail("could not read weight total_size (budget)");
+        io::WeightIndex* raw = nullptr;
+        s = io::WeightIndex::Open(cfg.index_path, &raw);
+        if (!s.ok()) return s;
+        std::unique_ptr<io::WeightIndex> idx(raw);
+        s = io::ResolveFlashLayout(*idx, cfg.model_dir, cfg.ple_sidecar,
+                                   &layout);
+        if (!s.ok()) return s;
+        s = io::FlashMainBytes(*idx, cfg.model_dir, layout, &weights);
+        if (!s.ok()) return s;
       }
       runtime::BudgetRequest breq;
       breq.mem_fraction = opts.mem_fraction;
@@ -662,7 +663,7 @@ Status ChatServer::Start(const ServerOptions& opts) {
               size_t(opts.max_seq) * mtp::SuffixDrafter::kMaxMemoryBytes +
               SuffixTokenCache::kMaxBytes;
         mtp::MtpConfig mcfg;
-        mcfg.mtp_dir = opts.model_dir + "/mtp";
+        mcfg.mtp_dir = layout.mtp_dir;
         mcfg.max_prefill = cfg.max_prefill;
         mcfg.max_len = full.max_len;
         breq.mtp_workspace_bytes =
@@ -681,7 +682,7 @@ Status ChatServer::Start(const ServerOptions& opts) {
         if (!s.ok()) return Status::Fail("MTP budget index: " + s.message());
         const std::unique_ptr<io::WeightIndex> mtp_index(raw_index);
         io::WeightLoader* raw_loader = nullptr;
-        s = io::WeightLoader::Create(mcfg.mtp_dir, *mtp_index, 1, &raw_loader);
+        s = io::WeightLoader::Create(mcfg.mtp_dir, *mtp_index, 8, &raw_loader);
         if (!s.ok()) return Status::Fail("MTP budget loader: " + s.message());
         const std::unique_ptr<io::WeightLoader> mtp_loader(raw_loader);
 #ifdef Q4T_STARTUP_RESOURCE_PLAN
@@ -693,23 +694,11 @@ Status ChatServer::Start(const ServerOptions& opts) {
           mtp_loader->SetKeepPageCache(true, "");
         }
 #endif
-        // Sum mapped tensor bytes from shard headers: the exported index's
-        // total_size does not match the tensors listed in its MTP weight_map.
-        // The loader reads each weight through one host vector; gate_up
-        // retains its capacity while loading down_proj. No payload is read.
-        for (const auto& group : mtp_index->ShardGroups()) {
-          for (const auto& name : group.second) {
-            const io::TensorInfo* tensor = mtp_loader->FindTensor(name);
-            if (!tensor) return Status::Fail("MTP budget tensor: " + name);
-            const size_t bytes = static_cast<size_t>(tensor->byte_size());
-            if (bytes >
-                std::numeric_limits<size_t>::max() - breq.mtp_weights_bytes)
-              return Status::Fail("MTP budget weight bytes overflow");
-            breq.mtp_weights_bytes += bytes;
-            breq.mtp_load_host_bytes =
-                std::max(breq.mtp_load_host_bytes, bytes);
-          }
-        }
+        breq.mtp_block_fp8 = layout.embedded();
+        s = io::DraftWeightBytes(*mtp_index, *mtp_loader,
+                                 &breq.mtp_weights_bytes,
+                                 &breq.mtp_load_host_bytes);
+        if (!s.ok()) return s;
       }
       runtime::BudgetModelParams params;
       params.num_layers = cfg.num_layers;
@@ -915,7 +904,7 @@ Status ChatServer::Start(const ServerOptions& opts) {
   } else {
     PhaseTimer pt("mtp_load");
     mtp::MtpConfig mcfg;
-    mcfg.mtp_dir = opts.model_dir + "/mtp";
+    mcfg.mtp_dir = model_.Get().mtp_dir;
     mcfg.subset_head_dir = opts.mtp_subset_head;
     mcfg.max_prefill = cfg.max_prefill;  // MTP draft-extend runs over the whole
                                          // prompt; size its workspace to match.

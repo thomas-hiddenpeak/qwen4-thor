@@ -13,6 +13,7 @@
 
 #include <cstdint>
 #include <cstddef>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -54,10 +55,12 @@ class PlePageReader {
   // is the table row offset within the file (0 for the full sidecar).
   // `row_range_begin` / `row_range_end` delimit the valid global row-id range
   // [begin, end); ids outside are skipped (output left zeroed). For TP=1 this
-  // is [0, total_rows).
+  // is [0, total_rows). Optional byte offsets locate equally sized parts
+  // in logical row order. Page alignment stays relative to the file.
   static Status Create(const std::string& path, size_t row_bytes,
                         int64_t file_row_start, int64_t row_range_begin,
-                        int64_t row_range_end, PlePageReader** out);
+                        int64_t row_range_end, PlePageReader** out,
+                       std::span<const uint64_t> parts = {});
 
   ~PlePageReader();
   PlePageReader(const PlePageReader&) = delete;

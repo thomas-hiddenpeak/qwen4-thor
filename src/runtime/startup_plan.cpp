@@ -167,11 +167,12 @@ Status BuildStartupPlan(const model::ModelConfig& cfg,
                                cfg.moe_resident_slots, &residency);
   if (!status.ok()) return status;
   StartupPlan plan;
-  status = PlanMainResources(cfg, residency, &plan);
+  std::string mtp_dir;
+  status = PlanMainResources(cfg, residency, &plan, &mtp_dir);
   if (!status.ok()) return status;
   if (!opts.no_mtp) {
     mtp::MtpConfig mtp;
-    mtp.mtp_dir = cfg.model_dir + "/mtp";
+    mtp.mtp_dir = mtp_dir;
     mtp.subset_head_dir = opts.mtp_subset_head;
     mtp.max_len = cfg.max_len;
     mtp.max_seq = cfg.max_seq;

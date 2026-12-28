@@ -40,6 +40,22 @@ BudgetModelParams MtpParams() {
 }
 }  // namespace
 
+Q4T_TEST(budget_mtp_projected_fp8_and_packed_bf16) {
+  const auto params = MtpParams();
+  auto req = MtpRequest(8192);
+  req.mtp_load_host_bytes = 62914560;
+  const auto packed = ComputeMemoryBudget(params, req, kWeights, kRoom);
+  Q4T_CHECK(packed.feasible && packed.loading_host_peak == 3355443200ULL);
+  req.mtp_block_fp8 = true;
+  const auto fp8 = ComputeMemoryBudget(params, req, kWeights, kRoom);
+  Q4T_CHECK(fp8.feasible && fp8.loading_host_peak == 62914560);
+  Q4T_CHECK(fp8.fixed == packed.fixed && fp8.mtp_weights == packed.mtp_weights);
+  req.mtp_load_host_bytes = 1;
+  const auto minimum = ComputeMemoryBudget(params, req, kWeights, kRoom);
+  Q4T_CHECK(minimum.loading_host_peak == 640 * 2560 * 3 + 100 * 2);
+  return true;
+}
+
 Q4T_TEST(budget_agent_explicit_slots_are_atomic) {
   auto request = MtpRequest(208896);
   request.max_seq = 4;

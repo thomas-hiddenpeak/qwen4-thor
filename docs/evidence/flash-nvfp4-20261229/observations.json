@@ -1,0 +1,631 @@
+{
+  "run1": {
+    "binary": "d7e8db80d23159560d78ca9bad9184f33628c587184539d9a6bdc100feb868cc",
+    "stages": {
+      "plain": {
+        "requests": [
+          [
+            "ready",
+            200,
+            "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+          ],
+          [
+            "models",
+            200,
+            "7238d94caedcb8e9110e609959deeab4d478ecec67f7201f15be2510dd1e6765"
+          ],
+          [
+            "chat",
+            200,
+            "e1b282d0d7bf9bf219373e390f098047fe3ded25bfff8531f67baa3ef8bb7aff"
+          ],
+          [
+            "repeat",
+            200,
+            "baabe280a1779b38db89b723d3890d684acc7a7d5f7b5ebde0d97b540cbf80e5"
+          ]
+        ],
+        "port": 56787,
+        "pid": 3306857,
+        "args": [
+          "--model-dir",
+          "Qwen3.8-Flash-Next-NVFP4",
+          "--no-mtp"
+        ],
+        "readiness_seconds": 80.95,
+        "verified_at": [
+          "ready",
+          "chat",
+          "end"
+        ],
+        "chat": "42",
+        "repeat": "The quick brown fox jumps over the lazy dog.",
+        "draft_counts": [],
+        "business_verified": true,
+        "exit": 0,
+        "ports_closed": true,
+        "responses": {
+          "chat": "{\"id\":\"chatcmpl-auto-1ed3c699bc35fa46085e49d9e6a37dbc\",\"object\":\"chat.completion\",\"created\":1798481080,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"42\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":84,\"completion_tokens\":3,\"total_tokens\":87}}",
+          "models": "{\"object\":\"list\",\"data\":[{\"id\":\"qwen3.8-flash-next\",\"object\":\"model\",\"created\":1798481080,\"owned_by\":\"q4t\"}]}",
+          "ready": "{\"status\":\"ready\",\"live\":true,\"ready\":true}",
+          "repeat": "{\"id\":\"chatcmpl-auto-5eb2805bcd42b3531b997fe326bb3798\",\"object\":\"chat.completion\",\"created\":1798481080,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The quick brown fox jumps over the lazy dog.\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":89,\"completion_tokens\":11,\"total_tokens\":100}}"
+        },
+        "inputs": {
+          "chat": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "What is 19 + 23? Return only the number."
+              }
+            ]
+          },
+          "repeat": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Repeat exactly the following sentence, without quotation marks: The quick brown fox jumps over the lazy dog."
+              }
+            ]
+          }
+        },
+        "log": [
+          "[q4t][budget]   weights=78.74 GB  fixed=81.61 GB (estimated allocations+margin)",
+          "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1",
+          "[startup-reservation] {\"schema\":1,\"event\":\"finalized\",\"status\":\"PASS\",\"count\":1541,\"device_bytes\":79025839888,\"allocated\":1541,\"consumed\":1541,\"freed\":1541,\"unhanded_remaining\":0,\"handed_live\":0,\"release_unknown\":0,\"error\":\"none\",\"backend_rc\":0,\"error_index\":0,\"prepared\":true,\"startup_complete\":true,\"finalized\":true,\"active\":false,\"strategy\":\"stable_descending_bytes\",\"plan_sha256\":\"0e6a148bcc76f8507e42326e4029148aa680700390ed5f00d3303f5c0c793bc9\"}",
+          "[q4t][cuda-quota] {\"event\":\"server_destroyed\",\"enabled\":true,\"limit_bytes\":118728574156,\"charged_bytes\":0,\"live_bytes\":0,\"pending_bytes\":0,\"unknown_bytes\":0,\"peak_bytes\":79162134944,\"entries\":0,\"poisoned\":false,\"byte_rejections\":0,\"entry_rejections\":0,\"stream_rejections\":0,\"contract_failures\":0,\"backend_failures\":0,\"scope\":\"process_requested_cuda_bytes\",\"physical_ram_limit\":false}"
+        ]
+      },
+      "standard": {
+        "requests": [
+          [
+            "ready",
+            200,
+            "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+          ],
+          [
+            "models",
+            200,
+            "c65cd19a86cadb5232aa9c156d76f7ac87c9d8a4e620b9776c3ff75d11b43c18"
+          ],
+          [
+            "chat",
+            200,
+            "a3155d36fae97b8f879f7f42aa2f6d5be0ae539c18a70f728c9ad4a8f05a2a83"
+          ],
+          [
+            "repeat",
+            200,
+            "4fda8df29255b0fdfb8efe51b951825c57ae799da8d74a16b098e6623c9b71ed"
+          ],
+          [
+            "tool",
+            200,
+            "16a3356d973bf81c6c1342521719b80bb1510872542edf734cec390f129becb4"
+          ],
+          [
+            "followup",
+            200,
+            "baa4b34263f43a1e6370795d19bdcb50b862b2ca612f6da02da784ac4be34278"
+          ]
+        ],
+        "port": 47711,
+        "pid": 3308496,
+        "args": [],
+        "readiness_seconds": 70.74,
+        "verified_at": [
+          "ready",
+          "chat",
+          "followup",
+          "end"
+        ],
+        "chat": "42",
+        "repeat": "The quick brown fox jumps over the lazy dog.",
+        "tool": {
+          "name": "lookup",
+          "arguments": "{\"code\":\"THOR\"}"
+        },
+        "followup": "7319",
+        "finish": [
+          "stop"
+        ],
+        "stream_done": true,
+        "draft_counts": [
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            2
+          ]
+        ],
+        "business_verified": true,
+        "exit": 0,
+        "ports_closed": true,
+        "responses": {
+          "chat": "{\"id\":\"chatcmpl-auto-5c9e8bc49e720f252515371d4f56db46\",\"object\":\"chat.completion\",\"created\":1798481152,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"42\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":84,\"completion_tokens\":3,\"total_tokens\":87}}",
+          "followup": "data: {\"id\":\"chatcmpl-auto-3c953ea3b505f6bfaa16f1b5cc6b2292\",\"object\":\"chat.completion.chunk\",\"created\":1798481155,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"ba2d739a0922a28f1d66122b0df60e16ab697fb12aab85bc9953a0f04c88a19d0b803a64a375da159153602cb83fd4522b4b9\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-3c953ea3b505f6bfaa16f1b5cc6b2292\",\"object\":\"chat.completion.chunk\",\"created\":1798481155,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"7\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"f940b230a9f38cc06abfc03ee67df67b31fee453ff99bc0bca9eafd3e1a391545f8cf1a8e14e74dbb5334f874d7ff7df0f2c58f86d9fe6df1591e4a40fd3e0c5b8bea4b5447b1d22e4f1e7b536c3894d593fbb67b3b7322b0ff30cf6ceabe99f0c6474c5c6204a80216ecf628cd10049fc10c4636bd4468888877d3\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-3c953ea3b505f6bfaa16f1b5cc6b2292\",\"object\":\"chat.completion.chunk\",\"created\":1798481155,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"3\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"01861eecb0505a0b326d33e9e2ded737f6c3e07afc73798d6023e9436229d2cfc5aa3c9a4aafe243b2becb59d380cc54317f7c0f785ed833f240007e8e333759f61020ddaf3f36ad8d2a4465e1ed98858df1e7870d5e6c69f4d0fa70874b580b0058cb4a60ea29fd3f6a20ce882472c24fd968faaf5d3610038728b\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-3c953ea3b505f6bfaa16f1b5cc6b2292\",\"object\":\"chat.completion.chunk\",\"created\":1798481155,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"1\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"e6710d8751c61a75b9623dc7bcbac70c1a89e9688f2fdbec8344da36b32ac9b3d40d186756498d6a123f0aa07f9b2e1d93cbe81db050bf11e51a725\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-3c953ea3b505f6bfaa16f1b5cc6b2292\",\"object\":\"chat.completion.chunk\",\"created\":1798481155,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"9\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"d4f1f12a2266d2e76e033dfae5e29a998f6a64ae50a3f22ed3c7fff40b0ba989687eaef96bd01f9731556cd8750962c3d9ab4c6d70db61cfbc110f123d0679a62fc26144ec4e4d89c6b55557d116e8c6a8e9a8d3a250d454b48c5ece8562a44f7be96cfa37f220b0ed8c9064a604948fb9d993827899dde84190592\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-3c953ea3b505f6bfaa16f1b5cc6b2292\",\"object\":\"chat.completion.chunk\",\"created\":1798481155,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"a3\"}\r\n\r\ndata: [DONE]\r\n\r\n",
+          "models": "{\"object\":\"list\",\"data\":[{\"id\":\"qwen3.8-flash-next\",\"object\":\"model\",\"created\":1798481152,\"owned_by\":\"q4t\"}]}",
+          "ready": "{\"status\":\"ready\",\"live\":true,\"ready\":true}",
+          "repeat": "{\"id\":\"chatcmpl-auto-9c23bd77e3d1577bed918a4d8cbce993\",\"object\":\"chat.completion\",\"created\":1798481153,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The quick brown fox jumps over the lazy dog.\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":89,\"completion_tokens\":11,\"total_tokens\":100}}",
+          "tool": "{\"id\":\"chatcmpl-auto-af79b981b7859b966ae60d1b7e415969\",\"object\":\"chat.completion\",\"created\":1798481153,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_chatcmpl-auto-af79b981b7859b966ae60d1b7e415969_0\",\"type\":\"function\",\"function\":{\"name\":\"lookup\",\"arguments\":\"{\\\"code\\\":\\\"THOR\\\"}\"}}]},\"finish_reason\":\"tool_calls\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":363,\"completion_tokens\":27,\"total_tokens\":390}}"
+        },
+        "inputs": {
+          "chat": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "What is 19 + 23? Return only the number."
+              }
+            ]
+          },
+          "followup": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Use the lookup tool for code THOR. Then reply with only the numeric value returned by the tool."
+              },
+              {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "id": "call_chatcmpl-auto-af79b981b7859b966ae60d1b7e415969_0",
+                    "type": "function",
+                    "function": {
+                      "name": "lookup",
+                      "arguments": "{\"code\":\"THOR\"}"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "tool_call_id": "call_chatcmpl-auto-af79b981b7859b966ae60d1b7e415969_0",
+                "content": "7319"
+              }
+            ],
+            "tools": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "lookup",
+                  "description": "Look up the numeric value for a given code.",
+                  "strict": true,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "enum": [
+                          "THOR"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "code"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            ],
+            "tool_choice": "none",
+            "stream": true
+          },
+          "repeat": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Repeat exactly the following sentence, without quotation marks: The quick brown fox jumps over the lazy dog."
+              }
+            ]
+          },
+          "tool": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 128,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Use the lookup tool for code THOR. Then reply with only the numeric value returned by the tool."
+              }
+            ],
+            "tools": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "lookup",
+                  "description": "Look up the numeric value for a given code.",
+                  "strict": true,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "enum": [
+                          "THOR"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "code"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            ],
+            "tool_choice": {
+              "type": "function",
+              "function": {
+                "name": "lookup"
+              }
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "log": [
+          "[q4t][budget]   weights=78.74 GB  fixed=88.14 GB (estimated allocations+margin)",
+          "[q4t][budget]   mtp_weights=5214301696 mtp_buffers=522240 mtp_scratch=6476920 mtp_checkpoints=346927104 mtp_forward_temp=4206736",
+          "[q4t][budget]   loading_host_peak=3355443200 startup_envelope=91883934850 runtime_peak=89770120466 estimated_total=91883934850",
+          "[q4t] MTP loaded (k=3 max_seq=1)",
+          "[q4t][capabilities] effective mtp=1 media_allowed=0 vision_loaded=0 max_seq=1",
+          "[mtp-accept] request=chatcmpl-auto-5c9e8bc49e720f252515371d4f56db46 draft_counts=0,1,0,0",
+          "[mtp-accept] request=chatcmpl-auto-9c23bd77e3d1577bed918a4d8cbce993 draft_counts=0,1,0,2",
+          "[startup-reservation] {\"schema\":1,\"event\":\"finalized\",\"status\":\"PASS\",\"count\":1606,\"device_bytes\":85541278088,\"allocated\":1606,\"consumed\":1606,\"freed\":1606,\"unhanded_remaining\":0,\"handed_live\":0,\"release_unknown\":0,\"error\":\"none\",\"backend_rc\":0,\"error_index\":0,\"prepared\":true,\"startup_complete\":true,\"finalized\":true,\"active\":false,\"strategy\":\"stable_descending_bytes\",\"plan_sha256\":\"281c12b1a51f1fe344326d8223d0a2b47b3141f47255a7d39023c6417b25b3b5\"}",
+          "[q4t][cuda-quota] {\"event\":\"server_destroyed\",\"enabled\":true,\"limit_bytes\":118728574156,\"charged_bytes\":0,\"live_bytes\":0,\"pending_bytes\":0,\"unknown_bytes\":0,\"peak_bytes\":85715436200,\"entries\":0,\"poisoned\":false,\"byte_rejections\":0,\"entry_rejections\":0,\"stream_rejections\":0,\"contract_failures\":0,\"backend_failures\":0,\"scope\":\"process_requested_cuda_bytes\",\"physical_ram_limit\":false}"
+        ]
+      },
+      "legacy": {
+        "requests": [
+          [
+            "ready",
+            200,
+            "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+          ],
+          [
+            "models",
+            200,
+            "0c2b04e043ba47ddb1e4cd3aa4597f1e5af9774c862f60e8e42157cc1c5f2b25"
+          ],
+          [
+            "chat",
+            200,
+            "b6b0970f01756d94de646a88a04323234a868429ee13af934c4f91f0ea32ba72"
+          ],
+          [
+            "repeat",
+            200,
+            "586a550646dba6f9317996271ee6a91bf1f8a19ae2f69b87e784ca761409672e"
+          ]
+        ],
+        "port": 56645,
+        "pid": 3309429,
+        "args": [
+          "--model-dir",
+          "Qwen3.8-Flash-Next-NVFP4-SSD-Stream"
+        ],
+        "readiness_seconds": 35.75,
+        "verified_at": [
+          "ready",
+          "chat",
+          "end"
+        ],
+        "chat": "42",
+        "repeat": "The quick brown fox jumps over the lazy dog.",
+        "draft_counts": [
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            2
+          ]
+        ],
+        "business_verified": true,
+        "exit": 0,
+        "ports_closed": true,
+        "responses": {
+          "chat": "{\"id\":\"chatcmpl-auto-a298d2cc3d0fe0c4121f6d172dc9f3b6\",\"object\":\"chat.completion\",\"created\":1798481192,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"42\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":84,\"completion_tokens\":3,\"total_tokens\":87}}",
+          "models": "{\"object\":\"list\",\"data\":[{\"id\":\"qwen3.8-flash-next\",\"object\":\"model\",\"created\":1798481192,\"owned_by\":\"q4t\"}]}",
+          "ready": "{\"status\":\"ready\",\"live\":true,\"ready\":true}",
+          "repeat": "{\"id\":\"chatcmpl-auto-26d8a69b27804e8da6a4004bacf21ca7\",\"object\":\"chat.completion\",\"created\":1798481193,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The quick brown fox jumps over the lazy dog.\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":89,\"completion_tokens\":11,\"total_tokens\":100}}"
+        },
+        "inputs": {
+          "chat": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "What is 19 + 23? Return only the number."
+              }
+            ]
+          },
+          "repeat": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Repeat exactly the following sentence, without quotation marks: The quick brown fox jumps over the lazy dog."
+              }
+            ]
+          }
+        },
+        "log": [
+          "[q4t][budget]   weights=84.00 GB  fixed=93.39 GB (estimated allocations+margin)",
+          "[q4t][budget]   mtp_weights=5214301696 mtp_buffers=522240 mtp_scratch=6476920 mtp_checkpoints=346927104 mtp_forward_temp=4206736",
+          "[q4t][budget]   loading_host_peak=3355443200 startup_envelope=97137396808 runtime_peak=95023582424 estimated_total=97137396808",
+          "[q4t] MTP loaded (k=3 max_seq=1)",
+          "[q4t][capabilities] effective mtp=1 media_allowed=0 vision_loaded=0 max_seq=1",
+          "[mtp-accept] request=chatcmpl-auto-a298d2cc3d0fe0c4121f6d172dc9f3b6 draft_counts=0,1,0,0",
+          "[mtp-accept] request=chatcmpl-auto-26d8a69b27804e8da6a4004bacf21ca7 draft_counts=0,1,0,2",
+          "[startup-reservation] {\"schema\":1,\"event\":\"finalized\",\"status\":\"PASS\",\"count\":1606,\"device_bytes\":85541278088,\"allocated\":1606,\"consumed\":1606,\"freed\":1606,\"unhanded_remaining\":0,\"handed_live\":0,\"release_unknown\":0,\"error\":\"none\",\"backend_rc\":0,\"error_index\":0,\"prepared\":true,\"startup_complete\":true,\"finalized\":true,\"active\":false,\"strategy\":\"stable_descending_bytes\",\"plan_sha256\":\"281c12b1a51f1fe344326d8223d0a2b47b3141f47255a7d39023c6417b25b3b5\"}",
+          "[q4t][cuda-quota] {\"event\":\"server_destroyed\",\"enabled\":true,\"limit_bytes\":118728574156,\"charged_bytes\":0,\"live_bytes\":0,\"pending_bytes\":0,\"unknown_bytes\":0,\"peak_bytes\":85715436200,\"entries\":0,\"poisoned\":false,\"byte_rejections\":0,\"entry_rejections\":0,\"stream_rejections\":0,\"contract_failures\":0,\"backend_failures\":0,\"scope\":\"process_requested_cuda_bytes\",\"physical_ram_limit\":false}"
+        ]
+      }
+    },
+    "elapsed_seconds": 195.27,
+    "complete": true
+  },
+  "run2": {
+    "binary": "8172afd3fa71fd07100d443b0ee6e1bfe51ac117bd8f0059a61c36df12e1f1ed",
+    "stages": {
+      "standard": {
+        "requests": [
+          [
+            "ready",
+            200,
+            "12d380882f15867e9bea57bd0b56f1bf9c61b3804e93f6ad6a04a5953acde1ba"
+          ],
+          [
+            "models",
+            200,
+            "77214d93aafba2592d861eebc2aedbac859faaa7d4c67f6dfa3edd36ab9514f6"
+          ],
+          [
+            "chat",
+            200,
+            "5c9b87e4ebfd0cd3cad5ba61f8cac8f169ad846fd8a0b0b8d81f60825a4acdce"
+          ],
+          [
+            "repeat",
+            200,
+            "045739e752605cecf147de5659dc6f6018cc009012a5c026fc8923b70c971bd8"
+          ],
+          [
+            "tool",
+            200,
+            "7ba7c76abe28b3a57d31e0268eded82e1d2f68c02db26b073a4e67036debc9d5"
+          ],
+          [
+            "followup",
+            200,
+            "48b0a35f36380ab7208bebe5ba856f73e8d98a99bfd5d54d32598452fff3c056"
+          ]
+        ],
+        "port": 40965,
+        "pid": 3311225,
+        "args": [],
+        "readiness_seconds": 43.29,
+        "verified_at": [
+          "ready",
+          "chat",
+          "followup",
+          "end"
+        ],
+        "chat": "42",
+        "repeat": "The quick brown fox jumps over the lazy dog.",
+        "tool": {
+          "name": "lookup",
+          "arguments": "{\"code\":\"THOR\"}"
+        },
+        "followup": "7319",
+        "finish": [
+          "stop"
+        ],
+        "stream_done": true,
+        "draft_counts": [
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            2
+          ]
+        ],
+        "business_verified": true,
+        "exit": 0,
+        "ports_closed": true,
+        "responses": {
+          "chat": "{\"id\":\"chatcmpl-auto-69875e298b5172941a5936d49a57e1f3\",\"object\":\"chat.completion\",\"created\":1798481332,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"42\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":84,\"completion_tokens\":3,\"total_tokens\":87}}",
+          "followup": "data: {\"id\":\"chatcmpl-auto-85372890f9a35b2ef9f822bd38cb941d\",\"object\":\"chat.completion.chunk\",\"created\":1798481335,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"3346a1949592789d2b2bbba2c5d162f92b9ed08ab6ccad29a2c1f585cd4d63bd00dd047a4045a17d1c38ae5a1e5fc436b0bf2ee0d3ee48317932c0213ba02838e7a1b76ed4d8e7c7f48fe90fabcfe3eda519250d283f9006a567177bf734ae4cee4652311a1b59e693087f1895f1536630c14\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-85372890f9a35b2ef9f822bd38cb941d\",\"object\":\"chat.completion.chunk\",\"created\":1798481335,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"7\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"b8939f5e60f3ccd5bcc5b4f1efe753991c2feeb478c1469f74f3129913912e0238571faf21e83e6b84e557e89b225a5e3c84acb50bc347a4e6716c647b802ad8f591135796ca3ab99fa2235b8793d06b35d3459759aad7b7c67c8dc4cdce553f7b2657918b38b43c21242a62289471b6c8897f99de1984e135cb035\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-85372890f9a35b2ef9f822bd38cb941d\",\"object\":\"chat.completion.chunk\",\"created\":1798481335,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"3\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"f94154579e5416302c964fdc528e6b4c0ae7785ada3ef62d36eefa3ea23b81cd21873a4f4e5eb63e0632189632d9b5410eeab9e453b2cdb1389077a\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-85372890f9a35b2ef9f822bd38cb941d\",\"object\":\"chat.completion.chunk\",\"created\":1798481335,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"1\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"da57e558e760b617f3ade34a92a16501600bde38e2d8276aa1213c8c49c7fedfc7bd05b0f5b69d0467ddbb2e47d3075dccaa15954a4fbd68f0facd0c40f17d2c817a48dba5eb47e540738d8f9b9b8f243d8b05eb6a6ddc3800780fc19b6ce0195b2eda73dee427925136d6dd7e20c4b954195eee2841aa6bb529457\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-85372890f9a35b2ef9f822bd38cb941d\",\"object\":\"chat.completion.chunk\",\"created\":1798481335,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"9\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"8e240665770a0e0fd52c59cc2a2025fcc338ed016eae8e21211d44de0248b2a0ba0b2f6004ad00600eab6698fe0e62cf225cc68b5553f04bba549f4\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-85372890f9a35b2ef9f822bd38cb941d\",\"object\":\"chat.completion.chunk\",\"created\":1798481335,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"3561cd872acd65cd184d0c195561b118d07e0f6e38d8746b819e98cf87d7095ed80dbb9d4638729583454aced4e94523250370faa94b86a0131da1be6197c4c3ab\"}\r\n\r\ndata: [DONE]\r\n\r\n",
+          "models": "{\"object\":\"list\",\"data\":[{\"id\":\"qwen3.8-flash-next\",\"object\":\"model\",\"created\":1798481332,\"owned_by\":\"q4t\"}]}",
+          "ready": "{\"status\":\"ready\",\"live\":true,\"ready\":true}",
+          "repeat": "{\"id\":\"chatcmpl-auto-ee707d959142bcb217bdc6e008d5d4b8\",\"object\":\"chat.completion\",\"created\":1798481333,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"The quick brown fox jumps over the lazy dog.\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":89,\"completion_tokens\":11,\"total_tokens\":100}}",
+          "tool": "{\"id\":\"chatcmpl-auto-6e14168bf2c8e33ef4d3f97f337a69c2\",\"object\":\"chat.completion\",\"created\":1798481333,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_chatcmpl-auto-6e14168bf2c8e33ef4d3f97f337a69c2_0\",\"type\":\"function\",\"function\":{\"name\":\"lookup\",\"arguments\":\"{\\\"code\\\":\\\"THOR\\\"}\"}}]},\"finish_reason\":\"tool_calls\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":363,\"completion_tokens\":27,\"total_tokens\":390}}"
+        },
+        "inputs": {
+          "chat": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "What is 19 + 23? Return only the number."
+              }
+            ]
+          },
+          "followup": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Use the lookup tool for code THOR. Then reply with only the numeric value returned by the tool."
+              },
+              {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "id": "call_chatcmpl-auto-6e14168bf2c8e33ef4d3f97f337a69c2_0",
+                    "type": "function",
+                    "function": {
+                      "name": "lookup",
+                      "arguments": "{\"code\":\"THOR\"}"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "tool_call_id": "call_chatcmpl-auto-6e14168bf2c8e33ef4d3f97f337a69c2_0",
+                "content": "7319"
+              }
+            ],
+            "tools": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "lookup",
+                  "description": "Look up the numeric value for a given code.",
+                  "strict": true,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "enum": [
+                          "THOR"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "code"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            ],
+            "tool_choice": "none",
+            "stream": true
+          },
+          "repeat": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Repeat exactly the following sentence, without quotation marks: The quick brown fox jumps over the lazy dog."
+              }
+            ]
+          },
+          "tool": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 128,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Use the lookup tool for code THOR. Then reply with only the numeric value returned by the tool."
+              }
+            ],
+            "tools": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "lookup",
+                  "description": "Look up the numeric value for a given code.",
+                  "strict": true,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "enum": [
+                          "THOR"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "code"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            ],
+            "tool_choice": {
+              "type": "function",
+              "function": {
+                "name": "lookup"
+              }
+            },
+            "parallel_tool_calls": false
+          }
+        },
+        "log": [
+          "[q4t][budget]   weights=78.74 GB  fixed=88.14 GB (estimated allocations+margin)",
+          "[q4t][budget]   mtp_weights=5214301696 mtp_buffers=522240 mtp_scratch=6476920 mtp_checkpoints=346927104 mtp_forward_temp=4206736",
+          "[q4t][budget]   loading_host_peak=62914560 startup_envelope=88591406210 runtime_peak=89770120466 estimated_total=89770120466",
+          "[q4t] MTP loaded (k=3 max_seq=1)",
+          "[q4t][capabilities] effective mtp=1 media_allowed=0 vision_loaded=0 max_seq=1",
+          "[mtp-accept] request=chatcmpl-auto-69875e298b5172941a5936d49a57e1f3 draft_counts=0,1,0,0",
+          "[mtp-accept] request=chatcmpl-auto-ee707d959142bcb217bdc6e008d5d4b8 draft_counts=0,1,0,2",
+          "[startup-reservation] {\"schema\":1,\"event\":\"finalized\",\"status\":\"PASS\",\"count\":1606,\"device_bytes\":85541278088,\"allocated\":1606,\"consumed\":1606,\"freed\":1606,\"unhanded_remaining\":0,\"handed_live\":0,\"release_unknown\":0,\"error\":\"none\",\"backend_rc\":0,\"error_index\":0,\"prepared\":true,\"startup_complete\":true,\"finalized\":true,\"active\":false,\"strategy\":\"stable_descending_bytes\",\"plan_sha256\":\"281c12b1a51f1fe344326d8223d0a2b47b3141f47255a7d39023c6417b25b3b5\"}",
+          "[q4t][cuda-quota] {\"event\":\"server_destroyed\",\"enabled\":true,\"limit_bytes\":118728574156,\"charged_bytes\":0,\"live_bytes\":0,\"pending_bytes\":0,\"unknown_bytes\":0,\"peak_bytes\":85715436200,\"entries\":0,\"poisoned\":false,\"byte_rejections\":0,\"entry_rejections\":0,\"stream_rejections\":0,\"contract_failures\":0,\"backend_failures\":0,\"scope\":\"process_requested_cuda_bytes\",\"physical_ram_limit\":false}"
+        ]
+      }
+    },
+    "elapsed_seconds": 47.61,
+    "complete": true
+  }
+}
