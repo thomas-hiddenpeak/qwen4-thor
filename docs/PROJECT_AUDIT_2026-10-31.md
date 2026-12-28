@@ -146,7 +146,7 @@ CPU复现证明参数/预算矛盾，调度至失败的链路由源码确认；�
 
 ### A6 · P2 · 发布监督器误把结束时统计当作实时生成进度
 
-位置：[supervisor看门狗](../tools/release/release.py#L264)、
+位置：[supervisor看门狗](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/release/release.py#L264)、
 [指标更新点](../src/server/chat_generation.cpp#L1627)、
 [请求deadline范围](../src/server/chat_generation.cpp#L179)。
 
@@ -163,7 +163,7 @@ supervisor以`q4t_generation_tokens_total`不变1260秒判定执行停滞，
 建议改用真实执行进度信号并覆盖prefill/排队/生成阶段，或明确限制
 发布profile的请求deadline。不能仅把阈值加大后宣称已检测GPU停滞。
 
-证据：[监督器复现](evidence/project-audit-20261031/watchdog_probe.py)、
+证据：[监督器复现](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/project-audit-20261031/watchdog_probe.py)、
 [结果](evidence/project-audit-20261031/watchdog-probe.log)。
 
 ### A7 · P2 · 独立IO合同入口无法链接
@@ -184,8 +184,8 @@ weight_loader_contract_test.cpp，两者各自定义全局`__wrap_pread`和
 
 ### A8 · P2 · GPU guard未前置检查pidfd能力
 
-位置：[signal_identity](../tools/evalscope/gpu_exclusive.py#L119)、
-[启动子进程](../tools/evalscope/gpu_exclusive.py#L318)。
+位置：[signal_identity](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/evalscope/gpu_exclusive.py#L119)、
+[启动子进程](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/evalscope/gpu_exclusive.py#L318)。
 
 本机CMake自动选中uv Python3.13.14，其os没有pidfd_open。公共CTest
 20组中的guard组因此失败：停止脱离进程组的自有子进程时抛AttributeError，

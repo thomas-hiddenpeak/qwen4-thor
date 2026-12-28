@@ -13,7 +13,7 @@
 **尚不能提供整服务物理内存硬上限。** [#865](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/865)
 仅影响需要这项保证的部署。当前设备的宿主资源域、CUDA 申请额度与余量保护各自有效，沿用原有配置。
 
-平台变更后，在目标机的完整源码目录执行一次[只读检查](../tools/serve_audit/physical_limit_preflight.py)。
+平台变更后，在目标机的完整源码目录执行一次[只读检查](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_audit/physical_limit_preflight.py)。
 
 ```sh
 python3 -IB tools/serve_audit/physical_limit_preflight.py

@@ -5,7 +5,7 @@
 使用反射384、FFT1024、hop256、周期Hann、Slaney面积归一化、
 幅值epsilon1e-9和log下限1e-5。原生C++不依赖Python或librosa。
 
-[生成器](../../../../tools/native_tts/speaker_feature_reference.py)只提取
+[生成器](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/native_tts/speaker_feature_reference.py)只提取
 完整计算函数，去掉缓存装饰器与无关导入；版本与每个文件SHA见
 [manifest](manifest.json)。包括短反射边界、噪声、多频和非整hop尾部，
 比较完整矩阵最大绝对误差1e-4，不以均值或余弦隐藏局部误差。

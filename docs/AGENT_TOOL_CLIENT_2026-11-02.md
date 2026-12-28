@@ -248,9 +248,9 @@ save_receipt(directory / (prefix + "history.json"), history)
 
 ## Node 客户端保存 Chat 原始响应
 
-源码客户端的 `api.chat(request, { signal, sink })` 会按接收顺序把字节交给可选的 `sink`。每次调用收到独立的 `Buffer`，可以保存、修改或转移其所有权。客户端核对 SDK 解析结果、工具参数和 SSE 终态时使用原始字节。完整响应上限为 8 MiB，异步写入变慢时同一上限仍覆盖 SDK 读取。 [客户端实现](../tools/examples/js/chat_client.mjs)
+源码客户端的 `api.chat(request, { signal, sink })` 会按接收顺序把字节交给可选的 `sink`。每次调用收到独立的 `Buffer`，可以保存、修改或转移其所有权。客户端核对 SDK 解析结果、工具参数和 SSE 终态时使用原始字节。完整响应上限为 8 MiB，异步写入变慢时同一上限仍覆盖 SDK 读取。 [客户端实现](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/examples/js/chat_client.mjs)
 
-调用方取消或达到 `timeoutMs` 时，本次调用会拒绝，即使 `sink` 或自定义 Fetch 仍在等待。异常的 `capture` 保留已经读取的原始前缀和 `transport_eof`，客户端不会重试生成。回调自身已发起的文件或网络写入由应用收尾。只从成功返回的完整响应提取和执行工具。 [合同与失败反例](../tools/examples/js/test_chat_client.mjs)
+调用方取消或达到 `timeoutMs` 时，本次调用会拒绝，即使 `sink` 或自定义 Fetch 仍在等待。异常的 `capture` 保留已经读取的原始前缀和 `transport_eof`，客户端不会重试生成。回调自身已发起的文件或网络写入由应用收尾。只从成功返回的完整响应提取和执行工具。 [合同与失败反例](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/examples/js/test_chat_client.mjs)
 
 Node SDK 7.47.0 与 6.34.0 各通过 8 项定向合同。每版经本机 HTTP 回放 8 次，使用 rev754 两个受管服务已经保存的工具 JSON 与 SSE 原文，逐字核对 `read_project_audio` 调用及回答。源码客户端可单独使用。此项已随后续版本交付。 [原始回包与摘要](evidence/serve-chat-usage-contract-20261211/managed.json)
 
@@ -308,7 +308,7 @@ e6fdd13b不变。
 
 Chat 返回音频时，Python 和 Node 的完整响应均可从 `message.audio` 读取 Base64 数据、转写、ID 和有效期。使用 `append_final` 或 `appendFinal` 续写会话，客户端会把音频投影为 `{"id": "audio_…"}`，已接收的完整响应仍可保存或播放。流式响应在结束标记和用量均到齐后才返回。[实机音频回放](evidence/serve-chat-audio-readers-20261207/summary.json)
 
-[chat_client.py](../tools/examples/chat_client.py)只用Python标准库，要求
+[chat_client.py](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/examples/chat_client.py)只用Python标准库，要求
 Python 3.11或更新版本。面向本项目的单choice、greedy、解析messages
 协议；不是通用OpenAI SDK，也不直接适配当前vLLM业务端点。
 
@@ -357,7 +357,7 @@ function.arguments原文，不把推理重复拼入content。模板重新渲染�
 下面的 `-B` 写法也可在原引擎检出使用。演示只读固定样例，按真实资料查询时选择
 `project_query.py`。命令行使用获准的本机免密入口。需鉴权的项目查询请传入已配置的客户端。
 
-[agent_tools_demo.py](../tools/examples/agent_tools_demo.py)演示应用如何
+[agent_tools_demo.py](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/examples/agent_tools_demo.py)演示应用如何
 显式校验并执行本地只读lookup，再把`{"code":"831907"}`作为工具结果
 提交给模型。默认最多4次生成请求、8次工具调用；正常任务为工具请求
 加最终回答两轮。每轮默认512输出tokens，可用`--max-tokens`选择
@@ -392,7 +392,7 @@ python3 -B tools/examples/agent_tools_demo.py \
 
 ## 待执行验证与边界
 
-[test_chat_client.py](../tools/examples/test_chat_client.py)提供19项离线
+[test_chat_client.py](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/examples/test_chat_client.py)提供19项离线
 合同定义，接入公共host CTest的`q4t_agent_tool_client_contracts`。
 覆盖实际报文字段的SSE/JSON一致性、交错分片、UTF-8、结束顺序、EOF
 异常、限额、参数与大整数、历史不变、请求凭据、显式取消、只读工具

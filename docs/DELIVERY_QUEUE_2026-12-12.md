@@ -10,14 +10,19 @@
 
 ## 当前有限队列
 
+本轮唯一优先项为 [#1491 主仓分离](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491)。
+L1 预计 1 至 3 小时。先核对[工具仓公开主线](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/sources.tsv)与分离前原件，
+再移除对应副本，核实原生构建、客户端归档、CI、历史证据与回退，最后核对引擎主线。
+[工作区、版本和旧路径恢复](DEVELOPMENT_WORKSPACE.md)适用于本页的研发脚本。
+不换包、不启动模型。其余功能、SDK 扩展和长稳暂缓，后续事项保留在下表。
+
 [**#1655 的 C/C++ 托管主备**](evidence/native-device-20261228/README.md)已在设备登记 rev798，当前 STOPPED。
 L2 复用了相同身份的容量证据，补验了实际托管工具、媒体和网关故障接管。
 L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registration-20261224/registration/README.md)
 和已有的[六向接续](evidence/native-admission-20261228/README.md)单独保留。
 
 [#1665 的 v29 短验](evidence/native-soak-20261228/README.md)已通过 L2。
-[长稳计划](#当前设备的长稳入口)由用户选择时间执行，实跑 0 小时。客户端工作可并行，
-不要求换包。
+[长稳计划](#当前设备的长稳入口)由用户选择时间执行，实跑 0 小时。无需换包。
 
 [#1706 发行记录查询](APPLICATION_SERVICE.md#responses-任务记录与手动接续)已完成 [Thor L2 恢复复核](evidence/serve-lookup-pending-20261228/README.md)
 和[独立查询包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/bb755f7b58b92277df1440cf44b8e7088de54957/clients.json)浅克隆复建。六版 SDK 使用内存传输，真实读取 rev798 记录。
@@ -33,7 +38,7 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 [Node SDK 多轮项目查询 #1700](evidence/serve-project-node-20261228/README.md) 已按 L1 交付到[工具仓源码](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/06b20eca9ed826381940ba6a60586ec62da07a20/README.zh-CN.md#用-node-sdk-查询项目资料)。
 依赖客户端的受信 SDK 和核准资料。两版 SDK 的断线记录可离线核对。原任务保留签发版本、身份与日志。
-引擎 CI 和设备验收保留共用适配器，#1491 继续按调用方核对其余工具。无需换包或等待长稳。
+引擎 CI 和设备验收通过固定版工具仓复原共用适配器。无需换包或等待长稳。
 
 [工具用量 #1698](evidence/serve-tool-usage-20261228/README.md) 已通过 L1 的六版 SDK 对照和[四包重建](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6dcc3c09d0a2298c9730008049db7a0b1cf50a1d/clients.json)。
 已在使用该版本的操作保留原包。若报告不一致，保留原件并停止交付工具或轮询。
@@ -70,10 +75,9 @@ rev798 没有按供应商计费的托管工具报告，媒体后端和真实账�
 登记升级后继续按原方法回执读取 SDK 和写入索引。旧检出可[直接查表](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)，
 无需切回旧设备包。下列估时从各自前提满足后计。
 
-| 后续可独立安排的场景 | 依赖、完成条件与回退 | 级别和预估 |
+| 后续可另排的场景 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
 | A01、A07 请求和输出 | 继续检查普通和 beta 响应的条件默认值、显式空值和其余输出投影。复用工具结果原件、旧客户端与签封实测，先复现再修正。回退保留原请求、断点和客户端 | L1，首组受影响的回放约 30 分钟。影响服务执行时再做 L2 |
-| [#1491 研发工具边界](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491) | 对照其余工具的实际调用复核引擎 CI 和旧包验收。只迁移能独立运行的工具，保留固定证据和原入口。按原版检出回退 | L1，按调用方核对约 30 分钟。涉及实机路径另列 L2 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条路径](evidence/serve-orphan-boundaries-20261222/README.md)已有独立诊断。故障再次出现时保留断言、时间线和任务链接。保留原时限和失败记录 | 出现现场后 L1 约 30 分钟，运行时改动另做 L2 |
 | 用户准备长稳 | Q03。已核验本版脚本及计划，实际开始前[复查](#当前设备的长稳入口)证据盘至少 12 GiB、连续设备窗口及登记身份。不足时保留原计划，先隔离空间压力 | L1 检查约 1 分钟，用户另排连续 24 小时 |
 
@@ -167,7 +171,7 @@ python3 -IB tools/ci/release_evidence.py --since-commit "$base" \
 
 ### 容量证据是否适用
 
-[容量证据复用检查](../tools/ci/release_capacity.py)可在签封后独立运行。输入摘要须取自已核验的前序发行回执和候选资格记录。检查读取本地的四份包及其容量记录，原始路径需仍可访问。只比较同角色。模型、协议、容量策略、入口、实时工作进程、共享原生输入或推理设置变化时停止复用。服务业务、心跳、客户端和停止恢复各自保留验收要求。
+[容量证据复用检查](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/ci/release_capacity.py)可在签封后独立运行。输入摘要须取自已核验的前序发行回执和候选资格记录。检查读取本地的四份包及其容量记录，原始路径需仍可访问。只比较同角色。模型、协议、容量策略、入口、实时工作进程、共享原生输入或推理设置变化时停止复用。服务业务、心跳、客户端和停止恢复各自保留验收要求。
 
 ~~~sh
 python3 -IB tools/ci/release_capacity.py \
@@ -191,7 +195,7 @@ rev796 的[发行前清单](evidence/serve-tool-registration-20261224/registrati
 
 交接、来源清单和默认双包核对共用[同一映射](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)。回退旧版工具时人工逐项对照原始回执。对现有部署只查依赖的场景，独立客户端和项目示例按各自渠道验收。
 
-签封后、登记前，用[只读核对工具](../tools/ci/release_conditions.py)将当前队列与两包证据对齐。
+签封后、登记前，用[只读核对工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/ci/release_conditions.py)将当前队列与两包证据对齐。
 给出上一版的发行回执和候选的 registration 目录。未给出新发行回执时，结果的 issued_revision 为空。
 各组以完整的来源回执集合匹配，可共享个别依赖。重复覆盖、遗漏、摘要改变、主备角色或协议错配都会报错。
 同目录的 distribution-plan.json 提供两包文件的预期摘要。组内客户端和管理文件的路径并集须对应 source-reuse.json 的两类清单。核对工具同时检查每个包的文件摘要和计划内的已变路径。此步可在签封后立即执行，优先发现漏装或沿用旧版的文件。
@@ -280,11 +284,13 @@ python3 -IB tools/ci/release_conditions.py \
 **rev798 已做短验。长稳由用户执行，实跑 0 小时。** 对照[核验记录](evidence/native-soak-20261228/README.md)
 和[本版计划摘要](evidence/native-soak-20261228/day.json)。在登记设备的主工作区根目录执行。
 保留原始固定工作区、主备包、旧版语音参考、核准文件和停机登记。准备连续的独占 GPU 窗口。
+从引擎根目录按[说明](DEVELOPMENT_WORKSPACE.md)准备同版工作区，保留原操作目录。
 证据盘可用空间全程至少 12 GiB，需另留增长余量。只读预检不会预留空间。
 
 ```sh
 day=.q4t-work/native-soak-20261228/driver-05/.q4t-work/day-01
-python3 -IB tools/ci/serve_handoff.py --check --installed build --soak-space &&
+test "$(git -C .q4t-work/qa rev-parse HEAD^)" = "$(git rev-parse HEAD)" &&
+  python3 -IB .q4t-work/qa/tools/ci/serve_handoff.py --ref HEAD^ --check --installed "$PWD/build" --soak-space &&
   "$day/operator" check
 ```
 
@@ -349,7 +355,8 @@ python3 -IB "$history_tool" check "$file" &&
 在已登记的 Thor 工作区根目录，用新版源码核对已停止的部署和长稳证据盘。命令不启动模型。
 
 ```sh
-python3 -IB tools/ci/serve_handoff.py --check --installed build --soak-space
+test "$(git -C .q4t-work/qa rev-parse HEAD^)" = "$(git rev-parse HEAD)" &&
+  python3 -IB .q4t-work/qa/tools/ci/serve_handoff.py --ref HEAD^ --check --installed "$PWD/build" --soak-space
 ```
 
 返回 0 表示此刻满足空间门槛。返回 1 表示余量不足，按命令列出的字节数补足并复查。
@@ -386,7 +393,7 @@ python3 -IB tools/serve_soak/native_report.py \
 
 签封后，随包业务、精确提交的阶段 CI 和操作员源码准备可以并行。设备保留空间查询同样要取得发布锁。受管业务释放租约后，再执行保留槽位计划。登记租约的回执目录从本轮发行目录派生。阶段 CI、受管包、回退、槽位计划与操作员入口齐备后执行一次停止态登记。普通客户端字段的 L1 回归可以独立合入。
 
-运行配置观察字段与旧资格的直接依赖已接入常规 PR。改动对应投影、MCP 资格源码或历史输入时，选择器会同时验证新采集结果和旧记录的精确身份。 [选择规则](../tools/ci/check_change.py) · [原故障](evidence/serve-integrated-recovery-release-20261213/phase-repair/verification.json)
+运行配置观察字段与旧资格的直接依赖已接入常规 PR。改动对应投影、MCP 资格源码或历史输入时，选择器会同时验证新采集结果和旧记录的精确身份。 [选择规则](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/ci/check_change.py) · [原故障](evidence/serve-integrated-recovery-release-20261213/phase-repair/verification.json)
 
 * **L1 局部变更。** 运行受影响单元、合同、正反例。复用证据时核对依赖源码、测试、输入及相关协议版本。客户端回放标明传输方式。改文档只检查新增引用和机器可读文件。
 * **L2 关键变更。** 推理、内存和调度、持久状态、进程恢复、安装与安全接入变更，验证相应实机业务及边界组合。纯主机持久化故障可以用真实 Thor 文件系统；GPU 工作走项目独占租约。只在容量或包身份确实改变时增加相应组合。性能优化继续遵循既有性能评估规范。
@@ -399,7 +406,7 @@ python3 -IB tools/ci/check_change.py --base origin/main --head HEAD --plan
 python3 -IB tools/ci/check_change.py --base origin/main --head HEAD
 ```
 
-阶段冻结时，可在两个原生源码树各自完成 CMake 配置后，运行 [发行预检](../tools/ci/release_preflight.py)。传入原设备发行回执、包角色、对应封包、原生源码根和 CMake 生成的 `chat_protocol_sources.json`。若公开声明另行冻结，使用 `--docs` 指定该目录。输出列出每份随包 schema 的变化，以及这次程序和协议能否继续对应原容量记录。协议相同但尚未提供二进制时结果是 `awaiting_binary`；模型资产、配置与入口的复用分别核对。本次在构建前即可识别资格差异，并查到三份变化的 schema。 [实际对照](evidence/serve-chat-uploads-release-20261212/preflight.json)
+阶段冻结时，可在两个原生源码树各自完成 CMake 配置后，运行 [发行预检](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/ci/release_preflight.py)。传入原设备发行回执、包角色、对应封包、原生源码根和 CMake 生成的 `chat_protocol_sources.json`。若公开声明另行冻结，使用 `--docs` 指定该目录。输出列出每份随包 schema 的变化，以及这次程序和协议能否继续对应原容量记录。协议相同但尚未提供二进制时结果是 `awaiting_binary`；模型资产、配置与入口的复用分别核对。本次在构建前即可识别资格差异，并查到三份变化的 schema。 [实际对照](evidence/serve-chat-uploads-release-20261212/preflight.json)
 
 签封后、受管服务启动前，以 `verify-seal` 分别核验两份包的 schema。增量发行可在编译和设备验收前用 `plan-distribution` 从已登记双包及审定提交固定随包客户端、内外层模块。新制包须[按当前清单选择客户端](#冻结新制包的客户端清单)。对该组候选，将 `--distribution-plan`、`--plan-sha256` 和 `--role` 一并传给同一签封入口。需要本轮媒体保护的候选，在制订分发计划时加上 [`--live-worker-record`](evidence/serve-live-distribution-20261214/README.md)，再把对应计划和摘要交给签封检查。旧 schema 回执仍按原输入复核。 [当前双包命令及读回](evidence/serve-distribution-preflight-20261213/README.md) · [早期 schema 实测](evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json)
 
@@ -418,6 +425,6 @@ Chat 输出解析器会直接编译生产解析代码和已有的 19 个 JSON、
 `verify` 指向可在 CPU 上复核原始结果的脚本。L2 另附 `device.kind` 和
 `device.record`。普通 GPU 使用 `gpu-lease` 原始完成记录。启动验收时给
 `gpu_exclusive.py` 加 `--compute-backend nvml --nvml-session`，以便
-[合并检查](../tools/ci/check_change.py)核对采样次数和工作进程回收。默认逐次采样缺少这份回执。
+[合并检查](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/ci/check_change.py)核对采样次数和工作进程回收。默认逐次采样缺少这份回执。
 纯主机及专门的冷启动场景使用 `thor-host` 的 `arch`、`model` 身份和独立核对真实业务的脚本。
 回执的 `level` 取 1 或 2。所列证据失配、原测试为空或校验器失败均阻止相关合并。

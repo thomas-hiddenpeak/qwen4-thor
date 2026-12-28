@@ -10,7 +10,7 @@
 | 操作方法、参数、API | 改动作者与实现一起维护 | [直接运行](SERVE_USAGE.md)、[托管接入](SERVE_ACCESS.md)、[API](SERVE_API_GUIDE.md)、[音频](SERVE_AUDIO.md)。区分直接运行、预构建包和独立客户端 |
 | 设计、约束与取舍 | 开发者在机制变动时修订 | [架构](ARCHITECTURE.md)、[评估](EVALUATION.md)与对应专题。注明实现条件、失败原因及重开依据 |
 | 当前状态与下一步 | 执行 Agent 在有意义的改动时核对 | [状态](STATUS.md)保留当前登记、任务概览、接续要点与最近变化。详细进展查[任务表](serve-master-goals-v2.json)和[队列](DELIVERY_QUEUE_2026-12-12.md) |
-| 发行身份和运行状态 | 发行执行者在登记及交接时复核 | 用[刷新工具](../tools/serve_audit/refresh_release_handoff.py)从已核实的回执更新摘要，按[交接规则](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)对账。运行状态另查现场 |
+| 发行身份和运行状态 | 发行执行者在登记及交接时复核 | 用[刷新工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_audit/refresh_release_handoff.py)从已核实的回执更新摘要，按[交接规则](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)对账。运行状态另查现场 |
 | 实验、业务验收和已结束阶段 | 执行者在对应里程碑归档 | 记录提交、对象、条件、结果、限制、回退和证据。原始失败、历史结论和旧版实测保留原身份 |
 
 ## 每次变更
@@ -25,15 +25,19 @@
    日期以项目本地时间为准。勘误也写新条目。证据、日志和快照中的旧结论保留日期和来源。
 3. 影响读者路径时，从相应入口实际走一次，优先复用同一提交的回执。涉及模型或 GPU 的验证按项目分级与独占约定执行。
    只做语法检查时标明范围。更改标题或迁移文件时检查入链，为仍受引用的历史入口保留导航。
-4. 从最终提交核对本次差异。以下命令要求工作区与 HEAD 一致，基线取该 PR 实际目标提交。
+4. 从最终提交核对本次差异。先按[独立工作区](DEVELOPMENT_WORKSPACE.md)准备配套工具。工作区须与 HEAD 一致，基线取该 PR 实际目标提交。
 
-```sh
-python3 -IB tools/ci/check_change.py --base origin/main --head HEAD
+```bash
+git diff --check origin/main...HEAD &&
+  revisions=$(python3 -IB .q4t-work/pinned-tools/tools/engine_workspace.py --engine . --base origin/main --output .q4t-work/qa-pr) &&
+  read -r qa_head qa_base <<< "$revisions" &&
+  test "$(git -C .q4t-work/qa-pr rev-parse HEAD)" = "$qa_head" &&
+  (cd .q4t-work/qa-pr && python3 -IB tools/ci/check_change.py --base "$qa_base" --head HEAD)
 ```
 
 ## 自动检查边界
 
-[PR 选择器](../tools/ci/check_change.py)在 `host-contracts` 中调用[文档检查](../tools/ci/documents.py)。
+[PR 选择器](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/ci/check_change.py)在 `host-contracts` 中调用[文档检查](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/ci/documents.py)。
 它比较基线与拟合入提交。日志显示变化页数、新增链接目标和因删除标题或文件而需要复核的引用页数。
 
 | 变化 | 拦截条件 | 仍需执行者核对 |
@@ -42,7 +46,7 @@ python3 -IB tools/ci/check_change.py --base origin/main --head HEAD
 | 更新 SDK 手册或交付登记 | [应用目录表](SDK_METHOD_COMPATIBILITY.md#核对应用目录)缺少当前包、仍列已撤销的包，或最后两列的交付说明、文件登记指向其他版本 | 逐包验实物，并从应用目录按所选版本核对实际内容。历史说明保留原版本 |
 | 删除 Markdown 文件或标题 | 候选提交中其他页面仍指向被移除的目标 | 旧版本的外部书签、指向正确位置但含义已变的链接 |
 | 更新日期日志 | 删除日志或破坏原有条目，包含字节及行尾变化 | 新条目是否讲清原因、操作和下一步 |
-| 修改启动表、Chat 示例或相关解析器 | [针对性测试](../tools/ci/test_documents.py)发现选项名、文本字段或示例 TTL 不匹配 | 参数默认值、运行行为、版本支持及真实场景。仅实现变化时提示复核文档 |
+| 修改启动表、Chat 示例或相关解析器 | [针对性测试](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/ci/test_documents.py)发现选项名、文本字段或示例 TTL 不匹配 | 参数默认值、运行行为、版本支持及真实场景。仅实现变化时提示复核文档 |
 
 引入新的 Markdown 语法或替换解析器时，同步更新检查与失败用例。修正误报时保留原例，
 先核实实际渲染或实现。规则成本过高时缩小到实际受影响的输入，保留同类失败的覆盖。

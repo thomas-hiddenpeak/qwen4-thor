@@ -9,6 +9,12 @@ Use `q4t serve` for direct inference. Current source builds also provide a C++
 `q4t service` command for supervised local inference. Registered deployments have
 their own service manager, HTTP gateway and rollback procedures.
 
+**Developers** can build and run the native engine from this repository alone.
+[Clients and development tools](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/README.md) live in a separate repository.
+For development tests, GPU leases, historic evidence or legacy builds,
+[prepare the pinned checkout](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/README.md#prepare-an-isolated-checkout)
+under `.q4t-work/qa`. The engine and registered service do not fetch these tools.
+
 [Build](#build) · [Run the server](#run-the-server) · [Managed deployments](#managed-deployments) ·
 [Installed version](docs/STATUS.md#当前实际默认) · [API compatibility](docs/APPLICATION_SERVICE.md#api-兼容矩阵) ·
 [Client versions](docs/SDK_METHOD_COMPATIBILITY.md) · [Acceptance queue](docs/DELIVERY_QUEUE_2026-12-12.md)
@@ -115,15 +121,15 @@ These examples require a source checkout and ship separately from the four
 client archives. Run them on the application machine. Keep approved records
 and journals private.
 
-From a trusted **engine** checkout, use Python 3.11 or later, Git with
+From a trusted **tools** checkout at `bb755f7b5` or `28d4da614`, use Python 3.11 or later, Git with
 `archive --mtime` support and GNU gzip to build and verify the
 standalone Python and Node.js client archive. This operation requires no model, GPU,
 or running service.
 
 ```sh
-package=$(python3 -IB tools/ci/client_handoff.py --build |
+package=$(python3 -IB tools/client_handoff.py --build |
   python3 -c 'import json, sys; print(json.load(sys.stdin)["archive"])') &&
-python3 -IB tools/ci/client_handoff.py --check "$package"
+python3 -IB tools/client_handoff.py --check "$package"
 ```
 
 The output identifies the commit, archive path, SHA-256 digest, and `files`. The default
@@ -205,23 +211,32 @@ cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14 \
   -DQ4T_CUDA_ARCHITECTURES=110a -DQ4T_ENABLE_XGRAMMAR=ON
 cmake --build .q4t-work/dev-build --parallel
+```
 
-# Development tests return a nonzero status on SKIP by default. See tools/release for release checks.
-python3 tools/evalscope/gpu_exclusive.py \
-  --output .q4t-work/manual-tests/lease -- \
-  ctest --test-dir .q4t-work/dev-build --output-on-failure
+For development tests, [prepare the matching checkout](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/README.md#prepare-an-isolated-checkout)
+first. From the engine root, keep the whole test run under one lease. Development
+tests return a nonzero status on SKIP by default.
+
+```bash
+test "$(git -C .q4t-work/qa rev-parse HEAD^)" = "$(git rev-parse HEAD)" &&
+  python3 -IB .q4t-work/qa/tools/evalscope/gpu_exclusive.py \
+  --output .q4t-work/qa/.q4t-work/manual-tests/lease -- \
+  ctest --test-dir "$PWD/.q4t-work/dev-build" --output-on-failure
 ```
 
 <a id="使用"></a>
 ## Run the server
 
 Prepare the [model assets](docs/MODEL.md), check that the device and port are available,
-then start the local text server from the repository root. During development, keep startup,
+then start the local text server from the repository root. For direct use, run
+`./.q4t-work/dev-build/q4t serve --host 127.0.0.1 --port 8000`.
+For the development example below, prepare `.q4t-work/qa` as above and keep startup,
 requests, and shutdown within the same lease.
 
 ```bash
-python3 -IB tools/evalscope/gpu_exclusive.py --output .q4t-work/manual-serve/lease -- \
-  ./.q4t-work/dev-build/q4t serve --host 127.0.0.1 --port 8000 \
+test "$(git -C .q4t-work/qa rev-parse HEAD^)" = "$(git rev-parse HEAD)" &&
+  python3 -IB .q4t-work/qa/tools/evalscope/gpu_exclusive.py --output .q4t-work/qa/.q4t-work/manual-serve/lease -- \
+  "$PWD/.q4t-work/dev-build/q4t" serve --host 127.0.0.1 --port 8000 \
   --max-seq 1 --max-prefill 8192 --max-len 208896
 ```
 
@@ -551,7 +566,7 @@ state if a member is still present or ownership cannot be verified.
 
 Keep the registered executable for gateway policies, TLS, client quotas, upgrades
 and rollback. To reproduce the older Python dispatcher, configure a separate
-build directory with `-DQ4T_ENABLE_LEGACY_SERVICE=ON`. This builds the matching
+build directory inside the pinned qualification checkout with `-DQ4T_ENABLE_LEGACY_SERVICE=ON`. This builds the matching
 packaged Guardian. The default Guardian rejects legacy `--config` arguments
 before opening a file. The packaged Guardian rejects native worker commands.
 Keep each build with its own state and executables. Never point the local
@@ -624,7 +639,7 @@ The project code uses the MIT license. The terms set by each model publisher app
   now runs in an isolated C++ worker by default, with a 32 MiB limit on live
   interpreter allocations. It needs no script or host shell. The static help
   text retains the [just-bash license](src/server/contracts/shell_help.inc).
-  For a legacy comparison build, set `-DQ4T_ENABLE_LEGACY_SHELL=ON` and
+  In the pinned qualification checkout, set `-DQ4T_ENABLE_LEGACY_SHELL=ON` and
   [prepare its pinned asset](tools/serve_responses/shell_runtime/README.md).
   This replaces the experimental switch. The retained rev796 pair still
   uses its original worker.

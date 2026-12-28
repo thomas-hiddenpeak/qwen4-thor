@@ -45,7 +45,7 @@
   [全注意力](../src/model/full_attention.cu)第 1456、1600–1675 行附近按当前查询重新选组。
   512 个完整组各含 4 个 token，加上未满组的 0–3 个，最多 2051 个。
 - [命令分发](../src/main.cpp)将直接推理 `serve` 与管理已封装服务的 `service` 分开。
-  [托管控制面](../src/service/service_cli.cpp)仍使用 Python。直接文本推理不需要 Python，
+  [托管控制面](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/src/service/service_cli.cpp)仍使用 Python。直接文本推理不需要 Python，
   [Python 执行工具](../src/server/native_python.cpp)单独按需加载解释器。nginx 和 systemd 可选。
 
 ## 覆盖数字能证明什么

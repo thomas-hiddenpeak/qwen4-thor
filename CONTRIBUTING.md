@@ -17,9 +17,16 @@
 4. 对照最终差异更新受影响的手册、状态和追加日志。执行本次适用的测试，
    从干净的已提交工作区运行下面的选择器。基线应当是已核对的目标提交。
 
-```sh
-git diff --check origin/main...HEAD
-python3 -IB tools/ci/check_change.py --base origin/main --head HEAD
+先按[独立工作区](docs/DEVELOPMENT_WORKSPACE.md)准备固定版工具检出。引擎 PR 从实际分支根执行，
+使用全新的 `.q4t-work/qa-pr` 路径。基线和待验版本分别还原，不能直接比较一次临时提交与原生树。
+研发程序变更提交到工具仓，固定版本更新另在引擎仓复核。
+
+```bash
+git diff --check origin/main...HEAD &&
+  revisions=$(python3 -IB .q4t-work/pinned-tools/tools/engine_workspace.py --engine . --base origin/main --output .q4t-work/qa-pr) &&
+  read -r qa_head qa_base <<< "$revisions" &&
+  test "$(git -C .q4t-work/qa-pr rev-parse HEAD)" = "$qa_head" &&
+  (cd .q4t-work/qa-pr && python3 -IB tools/ci/check_change.py --base "$qa_base" --head HEAD)
 ```
 
 ## 提交 PR 和独立审查

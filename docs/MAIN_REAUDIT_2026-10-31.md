@@ -70,7 +70,7 @@ claim的收尾；涉及已提交DMA时仍须遵守已知完成/保留payload合�
 
 ### R4 · P2 · 监督器只等待主进程，可能把遗留worker误报为已停止
 
-位置：[supervise的finally回收](../tools/release/release.py#L298)。
+位置：[supervise的finally回收](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/release/release.py#L298)。
 
 退出时先向所有进程组发SIGTERM，但后续只等待组长Popen对象；只有
 组长wait超时才对该组发SIGKILL。若组长先退出，忽略/未完成TERM的

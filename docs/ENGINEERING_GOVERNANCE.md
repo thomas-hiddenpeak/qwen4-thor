@@ -1,5 +1,8 @@
 # Qwen4-Thor 工程治理
 
+> 本页研发与验收脚本从[配套工作区](DEVELOPMENT_WORKSPACE.md)按原路径运行。
+> 独立客户端使用所注明的工具仓版本，设备操作沿用原登记目录。
+
 **首版 · 2026-12-16**　适用于推理引擎、Serve、工具、交付、研究和文档。
 [执行入口](../AGENTS.md) · [当前状态](STATUS.md) · [验收规范](EVALUATION.md) ·
 [首版实施与复核](GOVERNANCE_ROLLOUT_2026-12-16.md)
@@ -87,7 +90,7 @@ Serve 的承诺保留在[总计划](SERVE_MASTER_PLAN_2026-11-08.md)和
 同一问题复用已有 Issue。对照合并提交与交付渠道核对完成条件。复核治理效果时，
 从一个真实问题追溯到用户能使用的入口，记录接续错误、返工和等待，未知耗时保留未知。
 
-复用[变更检查](../tools/ci/check_change.py)和[完整阶段作业](../.github/workflows/host-checks.yml)。
+复用[变更检查](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/ci/check_change.py)和[完整阶段作业](../.github/workflows/host-checks.yml)。
 按真实风险分级。混合变更分别记录结论，选择器不能降低人工识别出的必要验证。
 
 | 级别 | 工作内容 | 放行依据 |
@@ -102,19 +105,19 @@ GPU 数值测试和 profile 全阶段使用同一把跨工作区独占锁。竞�
 修复后只重验受影响项。不得拼接不同身份或不同租约来满足完整阶段要求。
 
 涉及发行回执 `docs/evidence/**/issued.json` 或 SDK 恢复索引生成器的变更，
-[变更检查](../tools/ci/check_change.py)会离线执行
+[变更检查](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/ci/check_change.py)会离线执行
 `python3 -IB tools/serve_audit/sdk_recovery_matrix.py --check`。
 该命令按[原验收输入](evidence/serve-sdk-beta-recovery-20261219/change-validation.json)核对方法回执，
 重建写入明细与 SDK 索引。当前登记仍由交接检查核对，发行资格仍按实际影响取证。
 
 ### 项目资料查询的回归选择
 
-[变更检查](../tools/ci/check_change.py)跟踪三套 Python 业务单元和 Node 两轮项目查询。
+[变更检查](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/ci/check_change.py)跟踪三套 Python 业务单元和 Node 两轮项目查询。
 修改 Python Chat 读取器会选中全部四套。修改 Python Responses 读取器、项目回执实现、
 共享的 Python 辅助进程或 Chat、Responses 录制样本，两种语言都会回放两轮查询。
 修改 Node Responses 读取器或 SDK 加载器会触发 Node 回放。
 新增依赖时同步核对 `PROJECT_APP_INPUTS` 和
-[选择器测试](../tools/ci/test_check_change.py)，保留无关改动的反例。
+[选择器测试](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/ci/test_check_change.py)，保留无关改动的反例。
 
 同一套测试在一次差异中运行一次。任务持久化改动仍须提供 L2 证据。
 PR 的 Node 项目查询用内存传输，不要求安装 SDK。阶段 CI 在同一组测试中复用已安装的固定 SDK，

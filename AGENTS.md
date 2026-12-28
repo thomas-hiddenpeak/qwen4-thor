@@ -14,6 +14,7 @@ PLE SSD Stream 按需读取 NVMe 上的 51.2 GB FP8 表，主机等待读取完�
 
 | 想了解什么 | 读哪个文档 |
 |---|---|
+| 研发、评测和复核历史所需的工具 | [独立工作区](docs/DEVELOPMENT_WORKSPACE.md) |
 | 当前进展到哪了、下一步做什么 | [docs/STATUS.md](docs/STATUS.md) |
 | 交付队列、验收分级与长稳入口 | [有限队列](docs/DELIVERY_QUEUE_2026-12-12.md) |
 | 应用接口与客户端 | [能力矩阵](docs/APPLICATION_SERVICE.md) · [SDK](docs/SDK_METHOD_COMPATIBILITY.md) |
@@ -46,7 +47,7 @@ PLE SSD Stream 按需读取 NVMe 上的 51.2 GB FP8 表，主机等待读取完�
 7. **验证以真实环境为准**: 开发过程直接在本机 Thor 上构建、运行、
    测试, 不假设 CI 环境。
 8. **GPU 验证跨会话互斥**：开发验证的模型加载、HTTP、GPU 数值测试及 profile
-   均经 `tools/evalscope/gpu_exclusive.py --output .q4t-work/<阶段>/lease -- <命令>`
+   均在[固定版本的独立工作区](docs/DEVELOPMENT_WORKSPACE.md)经 `tools/evalscope/gpu_exclusive.py --output .q4t-work/<阶段>/lease -- <命令>`
    运行；一个阶段的完整驱动持有同一把锁，不在中间空档释放。
    锁跨本仓库 worktree 共享。检测到竞争或监控失败记 ENV_ABORT，
    仅停止自己的进程，保留现场；轮询不能证明没有短于采样间隔的干扰。
@@ -63,8 +64,9 @@ PLE SSD Stream 按需读取 NVMe 上的 51.2 GB FP8 表，主机等待读取完�
     实现就要求先换库。解释器和实际执行的生产脚本须一并核查。构建工具、
     链接库、动态加载、子进程和外部服务分别审查。随包携带、静态链接、
     延迟加载或默认关闭功能均不能代替消除依赖。保留原功能、验收标准与回退。
-    可独立使用的 Python 研发工具迁往[工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)，
-    该仓不能成为引擎构建、部署、启动或恢复条件。现存差距与逐项替换见
+    研发脚本、客户端和历史兼容程序由[工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools)维护。
+    引擎仓保留原生源码、构建和 CI 配置、文档、夹具和历史证据。
+    工具仓不能成为引擎构建、部署、启动或恢复条件。现存差距与逐项替换见
     [依赖边界](docs/ARCHITECTURE.md#生产依赖边界)。
     nginx前置兼容属于可选集成，不能成为
     默认发行、核心LLM服务或自监护恢复的强制依赖；不能以随包携带
@@ -100,7 +102,9 @@ PLE SSD Stream 按需读取 NVMe 上的 51.2 GB FP8 表，主机等待读取完�
 按[有限交付队列](docs/DELIVERY_QUEUE_2026-12-12.md)执行。L1 局部字段、协议和客户端只做相关单元及合同回归；L2 推理、资源、状态与恢复改动做针对性实机组合；L3 在阶段综合发行集中完成完整 CI、主回退双包和设备登记。2026-10-20 的发行收尾授权适用于正式发行，不要求每个子任务换包。等待 CI 或设备时继续独立源码及验收准备。所有未完成项继续保留于总台账。
 
 [接续与交接命令](docs/GOVERNANCE_ROLLOUT_2026-12-16.md)可核对提交、现场与待处理动作。
-Serve 接续先执行 `python3 -IB tools/ci/serve_handoff.py --check`，或复用同一提交的核对结果。
+Serve 接续先按[独立工作区](docs/DEVELOPMENT_WORKSPACE.md#核对身份与交接)核对父提交，
+从引擎根执行 `python3 -IB .q4t-work/qa/tools/ci/serve_handoff.py --ref HEAD^ --check`，
+或复用同一提交的核对结果。开发脚本路径均相对独立工作区。只在真实仓库开发、推送和签发。
 默认读取 Git，另查未提交工作和实际部署。版本冲突先对账，继续不依赖该结论的工作。
 治理改动按使用入口验收。主线规则须核实主线包含改动及对应检查实际执行，工作分支推送只记阶段进展。
 涉及用户可见行为时同步维护对应手册并核对交付渠道。状态页保留登记与任务概览在前，
@@ -120,8 +124,10 @@ cmake --build .q4t-work/dev-build --parallel
 
 # 运行（默认开启 MTP k=3；--no-mtp 回退普通 decode；评估参数与顺序见
 # docs/EVALUATION.md）
-python3 -IB tools/evalscope/gpu_exclusive.py --output .q4t-work/manual-serve/lease -- \
-  ./.q4t-work/dev-build/q4t serve --max-seq 1 --max-prefill 8192 --max-len 208896
+# 先按上文准备与当前提交匹配的研发工作区
+test "$(git -C .q4t-work/qa rev-parse HEAD^)" = "$(git rev-parse HEAD)" &&
+  python3 -IB .q4t-work/qa/tools/evalscope/gpu_exclusive.py --output .q4t-work/qa/.q4t-work/manual-serve/lease -- \
+  "$PWD/.q4t-work/dev-build/q4t" serve --max-seq 1 --max-prefill 8192 --max-len 208896
 ```
 
 Chat 默认温度为 1。测试 MTP 时显式选择符合条件的贪心请求。

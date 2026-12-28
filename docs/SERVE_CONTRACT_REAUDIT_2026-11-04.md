@@ -53,11 +53,11 @@ tokenization内部虽检查取消，等待另一个请求释放tokenizer锁时�
 
 ### R2：客户端能力不能相互外推
 
-- [标准库ChatClient](../tools/examples/chat_client.py)仍经urllib单次
+- [标准库ChatClient](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/examples/chat_client.py)仍经urllib单次
   socket超时；[原客户端合同](AGENT_TOOL_CLIENT_2026-11-02.md)已明确
   不保证整轮墙钟截止。不能把[11j](SERVE_TASK_DEADLINE_RESULT_2026-11-04.md)
   独立持久客户端的全程网络截止当作这个示例也已经具备。
-- [JS辅助类](../tools/examples/js/chat_client.mjs)有总截止和零重试，
+- [JS辅助类](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/examples/js/chat_client.mjs)有总截止和零重试，
   但构造SDK时固定本机占位Key；没有显式Key/CA配置或UI delta回调。
   这是项目辅助类的范围，不代表官方SDK缺少TLS或流式能力。选择该
   辅助类接入独立Key网关时需先补齐，不能静默回退为匿名访问。

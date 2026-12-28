@@ -8,6 +8,11 @@
 可直接运行 `q4t serve`。当前源码还提供 C++ 实现的 `q4t service`，用于本机推理与监护。
 登记版另有配套的服务管理程序、HTTP 入口与回退流程。
 
+**开发者**可仅用本仓构建、运行原生引擎。[客户端与研发工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/README.zh-CN.md)
+在独立仓库维护。开发测试、GPU 租约、历史验收与旧版构建请先
+[准备固定版本的工作区](docs/DEVELOPMENT_WORKSPACE.md)，默认示例使用 `.q4t-work/qa`。
+引擎及登记服务不会拉取这些工具。
+
 [构建](#构建) · [直接运行与参数](#使用) · [托管服务](#原生服务入口与可选前置) ·
 [设备登记](docs/STATUS.md#当前实际默认) · [接口矩阵](docs/APPLICATION_SERVICE.md#api-兼容矩阵) ·
 [客户端版本](docs/SDK_METHOD_COMPATIBILITY.md) · [待办与验收](docs/DELIVERY_QUEUE_2026-12-12.md)
@@ -90,14 +95,14 @@ n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主�
 新建[缓存分组与视觉查询](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/bb755f7b58b92277df1440cf44b8e7088de54957/README.zh-CN.md#缓存分组与视觉查询)时，请使用工具仓 `bb755f7b5` 的源码。准备缓存分组需本地分词器，视频采样使用 CPU 子进程。
 这些示例随源码提供，四套客户端归档均不包含它们。请在应用端运行这些客户端，妥善保管核准的资料与私有日志。
 
-在可信的**引擎仓**检出中，用 Python 3.11 或更新版、支持 `archive --mtime` 的 Git
+在可信的**工具仓** `bb755f7b5` 或 `28d4da614` 检出中，用 Python 3.11 或更新版、支持 `archive --mtime` 的 Git
 和 GNU gzip 生成独立 Python、Node 客户端包并核对。
 这一步无需模型、GPU 或运行中的服务。
 
 ```sh
-package=$(python3 -IB tools/ci/client_handoff.py --build |
+package=$(python3 -IB tools/client_handoff.py --build |
   python3 -c 'import json, sys; print(json.load(sys.stdin)["archive"])') &&
-python3 -IB tools/ci/client_handoff.py --check "$package"
+python3 -IB tools/client_handoff.py --check "$package"
 ```
 
 成功时输出提交、归档路径、SHA-256 和 `files`。默认包有 8 个文件。核对工具续答还可用 [10 文件独立包](docs/SDK_METHOD_COMPATIBILITY.md#工具续答独立包)，在构建和校验两步都追加 `--tool-followup`。
@@ -164,21 +169,29 @@ cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14 \
   -DQ4T_CUDA_ARCHITECTURES=110a -DQ4T_ENABLE_XGRAMMAR=ON
 cmake --build .q4t-work/dev-build --parallel
+```
 
-# 开发测试（默认SKIP也非零退出；发布范围与入口见tools/release）
-python3 tools/evalscope/gpu_exclusive.py \
-  --output .q4t-work/manual-tests/lease -- \
-  ctest --test-dir .q4t-work/dev-build --output-on-failure
+开发测试先[准备配套工作区](docs/DEVELOPMENT_WORKSPACE.md)，再从引擎根目录执行。
+整个测试阶段共用同一租约。默认 SKIP 也以非零状态退出。
+
+```bash
+test "$(git -C .q4t-work/qa rev-parse HEAD^)" = "$(git rev-parse HEAD)" &&
+  python3 -IB .q4t-work/qa/tools/evalscope/gpu_exclusive.py \
+  --output .q4t-work/qa/.q4t-work/manual-tests/lease -- \
+  ctest --test-dir "$PWD/.q4t-work/dev-build" --output-on-failure
 ```
 
 ## 使用
 
 从仓库根目录启动本机文本服务。示例使用开发构建，需先备妥[模型资产](docs/MODEL.md)。
-请先确认设备和端口可用。开发时在租约内完成启动、请求与停止。
+请先确认设备和端口可用。直接使用可执行
+`./.q4t-work/dev-build/q4t serve --host 127.0.0.1 --port 8000`。
+下列开发示例须先按上文准备 `.q4t-work/qa`，在同一租约内完成启动、请求与停止。
 
 ```bash
-python3 -IB tools/evalscope/gpu_exclusive.py --output .q4t-work/manual-serve/lease -- \
-  ./.q4t-work/dev-build/q4t serve --host 127.0.0.1 --port 8000 \
+test "$(git -C .q4t-work/qa rev-parse HEAD^)" = "$(git rev-parse HEAD)" &&
+  python3 -IB .q4t-work/qa/tools/evalscope/gpu_exclusive.py --output .q4t-work/qa/.q4t-work/manual-serve/lease -- \
+  "$PWD/.q4t-work/dev-build/q4t" serve --host 127.0.0.1 --port 8000 \
   --max-seq 1 --max-prefill 8192 --max-len 208896
 ```
 
@@ -433,7 +446,7 @@ C++ Guardian 独立核实致命信号后可自动切换一次。控制器、模�
 仍有成员或归属不明时保留现场。
 
 入口策略、TLS、客户配额、升级及回退继续使用登记程序。复现旧版 Python 分发入口时，
-请在单独构建目录指定 `-DQ4T_ENABLE_LEGACY_SERVICE=ON`，同步构建配套的托管版 Guardian。
+请在配套研发工作区内的单独构建目录指定 `-DQ4T_ENABLE_LEGACY_SERVICE=ON`，同步构建配套的托管版 Guardian。
 默认 Guardian 会在打开文件前拒绝旧版 `--config` 参数，托管版拒绝原生工作进程命令。
 各构建分别使用自己的程序和状态。不要对登记状态使用本机入口，
 也不要单独替换已验收组合里的程序。按[入口配置](docs/SERVE_ACCESS.md#原生服务入口与可选前置)
@@ -494,7 +507,7 @@ CPython 3.12。保留的 rev796 的 METEOR 评分器也仍使用 CPython。
 由 C++ 管理。[托管 Shell](docs/evidence/native-shell-promotion-20261227/README.md)
 默认使用隔离的 C++ 工作进程，解释器同时持有的分配限额为 32 MiB。
 无需脚本或宿主 Shell，静态帮助文字保留 [just-bash 许可](src/server/contracts/shell_help.inc)。
-单独构建旧版作对照时使用 `-DQ4T_ENABLE_LEGACY_SHELL=ON` 并
+在配套研发工作区内构建旧版作对照时使用 `-DQ4T_ENABLE_LEGACY_SHELL=ON` 并
 [准备原固定资源](tools/serve_responses/shell_runtime/README.md)。
 此选项替代原实验开关。保留的 rev796 主备包仍使用原工作进程。
 

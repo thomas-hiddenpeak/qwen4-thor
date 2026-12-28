@@ -101,7 +101,7 @@ Git blob与原件核对见[收尾清单](evidence/serve-ops-custody-20261103.jso
 139份Git blob、135原件和6个本机产物逐字节/身份核对通过，变更文档
 566个链接核对通过。原封存检查器要求其尚未创建的receipt链接先存在，
 保留失败并仅延后该固定自引用检查；修订检查器另行封存于
-[收尾脚本](evidence/serve-ops-closeout-20261103/audit-custody.py)，未重跑模型。
+[收尾脚本](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/serve-ops-closeout-20261103/audit-custody.py)，未重跑模型。
 Git副本不继承私有包权限的保证，原权限由独立记录证明。
 此前14个历史失效文档链接仍未修复，不称全库文档检查全通过。
 

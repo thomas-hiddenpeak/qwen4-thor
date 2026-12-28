@@ -217,7 +217,7 @@ PROTOCOL_ABORT或INCOMPLETE，不伪装成候选NO_GO。只在固定150门禁
 合成夹具。off门禁计算须在下一预定槽前完成，超时停止，不后移on时隙。
 这些是按卡实现检查，不允许试运行真实请求验证驱动。
 
-[离线脚本](evidence/b1a-decision-design-20261018/design_check.py)核验正交性、
+[离线脚本](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/b1a-decision-design-20261018/design_check.py)核验正交性、
 非中心t反演与可达出口：合成零效应可得到GO_ITEM，合成退化可得到NO_GO；
 两模式各200000次边界模拟误接受率为5.0475%/4.9830%，符合模型公式。
 这不是本机性能预测，不验证正态/同方差/漂移假设，也不是完整驱动测试。

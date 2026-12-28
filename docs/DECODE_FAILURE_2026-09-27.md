@@ -47,7 +47,7 @@ prefill读回错误的500处理不同，必须独立修复。
 | 五档性能 | 本节点未运行，不声明性能无回退或更新正式参考 |
 
 新增可复现工具：
-[run_decode_failure.py](../tools/evalscope/run_decode_failure.py)。
+[run_decode_failure.py](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/evalscope/run_decode_failure.py)。
 `--fixture-plan`读取原readback测试的命令及请求，`--binary`显式指定
 候选；输出目录必须新建。该工具不提供性能或整模型数值结论。
 

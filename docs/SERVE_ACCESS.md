@@ -1,5 +1,8 @@
 # 托管服务与外部接入
 
+> 本页研发与验收脚本从[配套工作区](DEVELOPMENT_WORKSPACE.md)按原路径运行。
+> 独立客户端使用所注明的工具仓版本，设备操作沿用原登记目录。
+
 [项目首页](../README.md) · [文档导航](README.md) · [设备登记](STATUS.md#当前实际默认) · [版本与限制](DELIVERY_QUEUE_2026-12-12.md)
 
 命令从仓库根目录运行。示例涉及本机路径时，先检查对应的模型、密钥或发行包是否可用。
@@ -1826,9 +1829,9 @@ const result = await createTranscription(client, {
 console.log(result.text);
 ```
 
-从同一份源码获取 [Python](../tools/serve_audio/client.py) 或 [Node](../tools/serve_audio/client.mjs)
+从同一份源码获取 [Python](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_audio/client.py) 或 [Node](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_audio/client.mjs)
 及同语言的[单次写入助手](SDK_METHOD_COMPATIBILITY.md#单次写入)，保留目录结构。
-Node 使用 22 或更新版本，TypeScript 另取[类型声明](../tools/serve_audio/client.d.mts)。
+Node 使用 22 或更新版本，TypeScript 另取[类型声明](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_audio/client.d.mts)。
 传入官方 SDK 的请求字段。Python 异步函数在原名后加 `_async` 并使用 `await`。
 翻译用 `create_translation` 或 `createTranslation`，指定服务登记的翻译模型及原音频文件。
 
@@ -1877,9 +1880,9 @@ console.log(result.usage.total_tokens);
 ```
 
 异步 Python 用 `await create_completion_async(async_client, request)`。从同一提交取
-[Python](../tools/serve_completions/client.py) 或 [Node](../tools/serve_completions/client.mjs)
+[Python](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_completions/client.py) 或 [Node](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_completions/client.mjs)
 和对应语言的[单次写入助手](SDK_METHOD_COMPATIBILITY.md#单次写入)，保留原目录。
-TypeScript 另取[类型声明](../tools/serve_completions/client.d.mts)。Node 使用 22 或更新版本。
+TypeScript 另取[类型声明](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_completions/client.d.mts)。Node 使用 22 或更新版本。
 
 若原请求提供 `request_id` 和配套的 `cancel_token`，助手要求回包 ID 与原请求一致。取消令牌应保密，不能用作查回键。
 用量按提示下限和全部候选的生成预算核对。未带后缀的 token ID 请求另核对准确的输入数量。
@@ -2043,9 +2046,9 @@ const tokens = await countResponseInputTokens(client, {input: 'hello'}, {beta: t
 ### 压缩后继续工具回合
 
 用同一客户身份把压缩窗口的 `output` 原样放回下一次 `input`。Python 请从同一提交取
-[压缩读取器](../tools/serve_responses/compact_client.py)、[程序工具类型](../tools/serve_responses/program_client.py)、
-[单次写入助手](../tools/serve_responses/write_client.py)
-和[历史校验模块](../tools/serve_responses/stream_client.py)，保留相对路径。rev794 主备包自带旧版，
+[压缩读取器](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_responses/compact_client.py)、[程序工具类型](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_responses/program_client.py)、
+[单次写入助手](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_responses/write_client.py)
+和[历史校验模块](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_responses/stream_client.py)，保留相对路径。rev794 主备包自带旧版，
 八文件 Chat 和 Responses 独立包仅含其中的 `stream_client.py`。以下示例用于已确认无需再执行工具的历史。
 
 ```python

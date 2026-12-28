@@ -127,7 +127,7 @@ identity.json及result.json。它不能证明新实现正确。
 
 - [ ] 先审核现有草稿与失败/清理路径，确认DNS子进程、TLS、响应体、
   EOF、超时/abort及SDK Fetch语义；不把用户sink/CPU工作称为可抢占。
-- [ ] 补齐应用来源闭包：[engine.RUNTIME_FILES](../tools/project_tasks/engine.py)
+- [ ] 补齐应用来源闭包：[engine.RUNTIME_FILES](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/project_tasks/engine.py)
   当前列17项，含chat_client.py，尚未包含其新增依赖deadline_http.py。
   持久任务虽然有独立传输层，仍导入共享parser；来源身份不能忽略。
 - [ ] 对新应用来源做显式兼容审核；保留已有compatible_runtimes和

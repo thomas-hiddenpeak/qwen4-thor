@@ -1,5 +1,8 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+> 本页研发与验收脚本从[配套工作区](DEVELOPMENT_WORKSPACE.md)按原路径运行。
+> 独立客户端使用所注明的工具仓版本，设备操作沿用原登记目录。
+
 ## 从后台轮询恢复同一条响应
 
 [六版 SDK 对照](evidence/serve-poll-recovery-20261228/README.md)覆盖普通和 beta Responses 的查询、取消回包和流式接续。
@@ -263,7 +266,7 @@ Python 在 `extra_body` 内传 `q4t_audio`，Node 直接放入请求体。只需
 
 [独立工具仓 `bb755f7b5`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/bb755f7b58b92277df1440cf44b8e7088de54957/README.zh-CN.md#chat-和-responses-客户端)使用
 `python3 -IB tools/client_handoff.py`。其中[两轮发行记录查询包](#两轮发行记录查询包)仅在工具仓提供，
-用于新建 Chat 和普通或 beta Responses 查询。另三包与引擎仓的 `python3 -IB tools/ci/client_handoff.py`
+用于新建 Chat 和普通或 beta Responses 查询。另三包与配套工作区的 `python3 -IB tools/ci/client_handoff.py`
 逐件相同。两处都支持 `--build`、`--check` 和 `--check-files`，选项见[应用目录](#核对应用目录)。
 [完整摘要](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/bb755f7b58b92277df1440cf44b8e7088de54957/clients.json)按包区分。工具续答包不含 Chat 辅助模块。
 变更版本先核对原操作的完整归档摘要，不能拼装或用较旧的包恢复另一版任务。
@@ -1838,12 +1841,12 @@ import { singleWriteClient } from './tools/serve_responses/write_client.mjs';
 const box = await singleWriteClient(client).containers.create({name: 'records'});
 ```
 
-只需[Python 文件](../tools/serve_responses/write_client.py)或 [Node 文件](../tools/serve_responses/write_client.mjs)。可按实际目录调整导入路径，TypeScript 同目录放置[声明](../tools/serve_responses/write_client.d.mts)。[六版 SDK 实测](evidence/serve-sdk-single-write-20261218/README.md)包含同步、异步、JSON、multipart 和无正文删除。SDK 重试次数为零时，HTTP 仍可能跟随重定向，且转发的计数仍为零。助手同时禁用两者。即使收到允许重试的 429 或 503，也交由应用判断。
+只需[Python 文件](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_responses/write_client.py)或 [Node 文件](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_responses/write_client.mjs)。可按实际目录调整导入路径，TypeScript 同目录放置[声明](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_responses/write_client.d.mts)。[六版 SDK 实测](evidence/serve-sdk-single-write-20261218/README.md)包含同步、异步、JSON、multipart 和无正文删除。SDK 重试次数为零时，HTTP 仍可能跟随重定向，且转发的计数仍为零。助手同时禁用两者。即使收到允许重试的 429 或 503，也交由应用判断。
 
 用原客户端执行读取和关闭连接。副本与原客户端共用传输，不要单独关闭副本。副本拒绝再次复制、再次写入或读取，不能用于自动轮询、多步工作流或需要另发请求的组合方法。Node 的 fetchOptions 不能覆盖 method、headers、body 或 signal。代理和自定义传输须禁用自行重发。响应丢失时保留原操作键、资源 ID 及请求内容，先查询业务状态。助手无法判定服务端是否已执行，也不会给旧包增加回执。
 
-使用同一提交的 [Python 助手](../tools/serve_responses/write_client.py)、[Node 助手](../tools/serve_responses/write_client.mjs)
-和 [TypeScript 声明](../tools/serve_responses/write_client.d.mts)。各专题的 `helpers.json` 固定当时验收的版本，
+使用同一提交的 [Python 助手](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_responses/write_client.py)、[Node 助手](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_responses/write_client.mjs)
+和 [TypeScript 声明](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_responses/write_client.d.mts)。各专题的 `helpers.json` 固定当时验收的版本，
 升级时从同一份源码取文件。不要混用历史清单和当前声明。
 [Batch 查回、取消后读状态和搜索后读活动](evidence/serve-batch-wire-20261220/README.md)要求完整的 HTTP 200 JSON，
 核对传输编码、长度、UTF-8 及重复字段。Node 的语音、Completions、Decisions、向量、审核、输入计数、Batch、Upload、容器和向量库整数校验需要支持
@@ -1868,9 +1871,9 @@ python3 -ISB tools/recovery.py --method GET --path '/v1/responses/{response_id}?
 `first_send` 为空时本指南未给出首发建议，`read_after_loss` 为空时不要自行补出读取路径。
 [核对依据与回退](evidence/serve-client-guide-20261228/README.md)保留 rev794 声明、之后的证据与设备登记各自的适用范围。
 
-以下命令从引擎仓根目录运行。
+以下命令从配套工作区根目录运行。
 
-从完整源码运行[离线查询](../tools/serve_audit/single_attempt_guide.py)，无需服务、凭据或模型。使用路径模板，勿传真实 ID。
+从完整源码运行[离线查询](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_audit/single_attempt_guide.py)，无需服务、凭据或模型。使用路径模板，勿传真实 ID。
 省略筛选会列出 120 个组合。找不到精确匹配时命令报错。
 
 ```bash
@@ -1896,7 +1899,7 @@ python3 -IB tools/serve_audit/stored_write_matrix.py --method GET --path '/v1/ev
 Node 新请求可用 [`compactWindow`](SERVE_ACCESS.md#按原选择器计数和压缩) 完成发送与检查。
 如果已发起压缩请求，将尚未等待的请求交给 [`readCompactWindow`](SERVE_ACCESS.md#node-读取压缩窗口)，不要再次发送。
 
-表中 20 个方法均有首次发送时的校验，覆盖六版 SDK。`direct_delivery=source_checkout` 表示从完整工具仓或引擎仓源码取同版入口。
+表中 20 个方法均有首次发送时的校验，覆盖六版 SDK。`direct_delivery=source_checkout` 表示从完整工具仓或配套工作区取同版入口。
 `direct_source` 指向 `docs/evidence/` 下的依据，`direct_checks` 是抽核正常、异常和断线的历史记录数。
 全部 120 个组合的事后处理仍按原限制执行。
 
@@ -2422,7 +2425,7 @@ MCP 审批回执的 `request_id` 和 `approval_request_id` 必须相同。标准
 
 #### 查回动作、工具声明和代理身份
 
-取同一提交的 [Python](../tools/serve_responses/write_client.py) 或 [Node](../tools/serve_responses/write_client.mjs) 助手，检查动作、截图、待确认及已确认项、调用方、命令结果、推理摘要、工具和配置声明。
+取同一提交的 [Python](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_responses/write_client.py) 或 [Node](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_responses/write_client.mjs) 助手，检查动作、截图、待确认及已确认项、调用方、命令结果、推理摘要、工具和配置声明。
 复现本次截图验收时，按[助手摘要](evidence/serve-history-screenshots-20261222/helpers.json)的 `after` 核对文件。
 普通及 beta 输入页允许 MCP 错误为字符串。会话列表和单项中该字段可省略、为 `null` 或为合同中的错误对象。
 多代理输入页的消息、调用及返回条目中，若 `agent` 为对象，必须有字符串 `agent_name`。
@@ -3158,7 +3161,7 @@ Python SDK 同步与异步入口取同版仓库，独立包包含标准库 Pytho
 
 ### 读取已存 Chat 的单页消息
 
-用同版仓库的 [Python 助手](../tools/serve_chat_storage/python_client.py)和校验器。
+用同版仓库的 [Python 助手](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_chat_storage/python_client.py)和校验器。
 从原始创建、原键查回或此前已核实的详情中保存 `X-Q4T-Chat-History`。下面的 `client`、`completion_id` 和 `tag` 分别为原项目的 SDK 客户端、完成 ID 和该标识。
 
 ~~~python
@@ -3496,7 +3499,7 @@ Node 入口也通过本机 Python 子进程核对收据。应用按需提供 SDK
   结果不明时按[查询错误](APPLICATION_SERVICE.md#发行记录查询的错误处理)对账。
 * 这个包不含通用任务管理、项目标题、单独的写入助手或 `tool_recovery.py`。
   原引擎检出与查询包各自保留配套实现。工具仓从所选检出的 HEAD 核验，
-  还原时取回原工具仓提交和完整归档。下文 `--source-commit` 仅用于引擎仓的三套旧有入口。
+  还原时取回原工具仓提交和完整归档。下文 `--source-commit` 仅用于配套工作区的三套旧有入口。
 
 ### 核对应用目录
 
@@ -3535,7 +3538,7 @@ python3 -IB tools/ci/client_handoff.py --build
 python3 -IB tools/ci/client_handoff.py --check /path/to/q4t-chat-responses-handoff.tar.gz
 ```
 
-[核验工具](../tools/ci/client_handoff.py)的 `--build` 和 `--check` 默认按 HEAD 提交核对来源，忽略工作区未提交的修改。`--check-files` 会读取指定目录中的实际文件，包括未提交的变化。若需复核早期包，给命令追加 `--source-commit` 和相应的完整 40 位提交 ID。使用当时将该包登记为当前包的提交，不能把归档摘要当成提交号。该提交须保留独立包交付记录和八文件清单。核对来源时可查看[交付记录](serve-master-goals-v2.json)中的 `execution_queue.chat_responses_client_handoff`。提交、证据或包内容不匹配时停止使用，先确认本次交接的提交和用途。
+[核验工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/ci/client_handoff.py)的 `--build` 和 `--check` 默认按 HEAD 提交核对来源，忽略工作区未提交的修改。`--check-files` 会读取指定目录中的实际文件，包括未提交的变化。若需复核早期包，给命令追加 `--source-commit` 和相应的完整 40 位提交 ID。使用当时将该包登记为当前包的提交，不能把归档摘要当成提交号。该提交须保留独立包交付记录和八文件清单。核对来源时可查看[交付记录](serve-master-goals-v2.json)中的 `execution_queue.chat_responses_client_handoff`。提交、证据或包内容不匹配时停止使用，先确认本次交接的提交和用途。
 
 生成沿用 Git 归档和 gzip，写入 `build/clients/<sha256>/`，不会覆盖冲突文件。只读校验不解包到磁盘。验证通过后，将包解压到新的应用目录并保留相对路径。Python 和 Node 的 Chat 入口在 `tools/examples/chat_client.py` 和 `tools/examples/js/chat_client.mjs`。Responses 入口在 `tools/serve_responses/stream_client.py` 和 `stream_client.mjs`，附 TypeScript 声明。包中还包括许可证和两个传输模块。官方 SDK 由应用提供，Python 的 `tool_recovery.py` 随项目源码维护。核验无需模型、设备登记或网络服务。
 
@@ -3555,7 +3558,7 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --check /path/to/q4t-resp
 Python 的 `stream_client` 与 `write_client` 都会[保留原项目](#为一次写入或恢复保留原项目)。
 退回 `0fc211b6dd52` 时仍须按项目隔离客户端与环境。
 其中 `write_client` 支持[固定配置核对上传](#多步核对文件时固定客户端配置)。
-容器列表也可从本包读取。合并 Batch 结果仍需引擎源码。遍历 Files 可另取[工具仓源码](#工具仓源码客户端)。
+容器列表也可从本包读取。合并 Batch 结果可用工具仓源码。遍历 Files 可另取[工具仓源码](#工具仓源码客户端)。
 用 `--check` 核实收到的归档后，解压到新目录，保留相对路径。应用机器只需这套文件和已适配的 SDK。
 Python 在解包根目录导入 `tools.serve_responses.tool_input_recovery`，
 Node 从 `./tools/serve_responses/tool_input_recovery.mjs` 导入。TypeScript 入口包含同名声明。
@@ -3587,7 +3590,7 @@ Chat 的文件部件只接受 PDF。使用同一租户的 file_id，或在 file_
 
 离线回放保留未完整结束的 SSE，去掉最后一帧后按相同 ID 查询一次。四版 Python 均覆盖同步和异步，两版 Node 覆盖异步。20 次查询均收到官方 NotFoundError，保留 object_not_found 和原始错误体。40 次反例分别把错误伪装为成功、或用另一 ID 的合法结果替换，均由协议校验拒绝。未核验的正文不会推进游标，断点保持在序号 1。客户端未重新发起 POST。
 
-调用方应保留响应 ID 和最后核验的位置，检查当前租户及访问权限。404 本身无法判断对象是否属于其他租户。请勿自动重提可能执行工具的请求。[回放脚本](evidence/serve-response-lookup-errors-20261215/replay.py) · [验证记录](evidence/serve-response-lookup-errors-20261215/change-validation.json)
+调用方应保留响应 ID 和最后核验的位置，检查当前租户及访问权限。404 本身无法判断对象是否属于其他租户。请勿自动重提可能执行工具的请求。[回放脚本](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/serve-response-lookup-errors-20261215/replay.py) · [验证记录](evidence/serve-response-lookup-errors-20261215/change-validation.json)
 
 ## rev786 的 Responses 和 Assistants 独立客户端
 
@@ -3797,8 +3800,8 @@ Node 源码客户端已修复工具调用后续分片的校验。省略调用 ID
 
 ## 项目工具中断后逐项对账
 
-对 [project_query.py](../tools/examples/project_query.py) 等使用同一格式的本地工具日志，
-从原引擎检出或[工具仓源码](#工具仓源码客户端)执行[只读检查](../tools/examples/tool_recovery.py)。
+对 [project_query.py](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/examples/project_query.py) 等使用同一格式的本地工具日志，
+从原引擎检出或[工具仓源码](#工具仓源码客户端)执行[只读检查](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/examples/tool_recovery.py)。
 使用创建该任务时的检出，将 `RUN` 指向已停止的任务目录。工具仓也支持以 `-IB` 运行。
 私有报告放在原目录以外，选择尚不存在的输出文件。
 
@@ -4109,7 +4112,7 @@ Node 7.47.0 和 Python 2.33.0 已在 Thor 原生 TLS 上交叉创建 Upload、�
 
 Node 6.34.0 和 7.47.0 的请求类型允许在 `assistant.content` 中交错传入 `text` 和 `refusal`。源码版按输入顺序渲染，保留标注偏移。历史音频的转录与现有整段话、正文或拒答相同时只送入模型一次。已登记的 rev762 仍只接受单独的拒答片段，使用交错历史需要包含此修复的服务。 [构建与官方类型身份](evidence/serve-chat-mixed-history-20261212/build.json) · [原生对照](evidence/serve-chat-mixed-history-20261212/cpu.json)
 
-使用 `store: true` 后，`GET /v1/chat/completions/{id}/messages` 的 `content` 返回按序拼接的正文，`refusal` 返回原显式字段，未传该字段时返回按序拼接的拒答。标准 `content_parts` 提供受支持的正文片段，仅含拒答时为 `null`。需要恢复原始交错次序的客户端可读取扩展字段 `original_content_parts`。Node 7.47.0 在 Thor 原生 TLS 上验证了工具回填、JSON、SSE 和两页历史。 [原始 HTTP 回包](evidence/serve-chat-mixed-history-20261212/http.json.gz) · [逐字段校验](evidence/serve-chat-mixed-history-20261212/verify.py)
+使用 `store: true` 后，`GET /v1/chat/completions/{id}/messages` 的 `content` 返回按序拼接的正文，`refusal` 返回原显式字段，未传该字段时返回按序拼接的拒答。标准 `content_parts` 提供受支持的正文片段，仅含拒答时为 `null`。需要恢复原始交错次序的客户端可读取扩展字段 `original_content_parts`。Node 7.47.0 在 Thor 原生 TLS 上验证了工具回填、JSON、SSE 和两页历史。 [原始 HTTP 回包](evidence/serve-chat-mixed-history-20261212/http.json.gz) · [逐字段校验](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/serve-chat-mixed-history-20261212/verify.py)
 
 ## 其他近期 SDK 验证
 
@@ -4149,7 +4152,7 @@ ChatKit 的浏览器工作流在两档容量各收到三次实时任务更新，
 
 ChatKit 的原生 TLS 实测使用 Node 7.47.0 的管理方法和浏览器协议。主、回退程序各用四版 Python SDK 的严格校验及两版 Node SDK读回四份实测管理页面，共 48 次回放。官方 ChatKit 序列化器还对两种程序两档容量的 222 个实际浏览器对象逐字段复核。 [主程序](evidence/serve-chatkit-tool-output-20261208/compatibility.json) · [回退程序](evidence/serve-chatkit-tool-output-20261208/fallback.json) · [附加历史回放与反例](evidence/serve-chatkit-tool-output-20261208/browser-serialization.json)
 
-rev716 的 `POST /v1/realtime/sessions` 可直接使用官方 SDK 的具名方法。两份受管服务的文本会话都返回了旧版与新版的模态和输出预算字段。Python 2.8.1、2.33.0、3.42.1、3.55.1 在默认与严格模式下均能读回原有字段，包括值为空的转写配置。用两份脱敏实机响应做 CPU 回放时，严格模式还拒绝了全部 8 份字段类型损坏的票据。Node 6.34.0 和 7.47.0 已在原生 TLS 入口实测签发。用凭据更新 WebSocket 预算的实测客户端为 Node 7.47.0。[四版 Python 的回放结果](evidence/serve-realtime-credential-response-20261208/strict-sdk-replay.json) · [实机签发](evidence/serve-realtime-credential-response-20261208/candidate.json) · [回放脚本](evidence/serve-realtime-credential-response-20261208/replay_sdk.py)
+rev716 的 `POST /v1/realtime/sessions` 可直接使用官方 SDK 的具名方法。两份受管服务的文本会话都返回了旧版与新版的模态和输出预算字段。Python 2.8.1、2.33.0、3.42.1、3.55.1 在默认与严格模式下均能读回原有字段，包括值为空的转写配置。用两份脱敏实机响应做 CPU 回放时，严格模式还拒绝了全部 8 份字段类型损坏的票据。Node 6.34.0 和 7.47.0 已在原生 TLS 入口实测签发。用凭据更新 WebSocket 预算的实测客户端为 Node 7.47.0。[四版 Python 的回放结果](evidence/serve-realtime-credential-response-20261208/strict-sdk-replay.json) · [实机签发](evidence/serve-realtime-credential-response-20261208/candidate.json) · [回放脚本](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/serve-realtime-credential-response-20261208/replay_sdk.py)
 
 六版官方 SDK 从 Thor 按同一 Responses ID 分别读回了 37 个事件、原页引用及相同终态。Python 2.8.1 与 Node 6.34.0 收到 `in-memory`，其他四版收到 `in_memory`。老版 Node 同时收到终态的 `output_text`。四版 Python 均使用严格校验。将新版 Node 的原始回包直接交给旧版 Python 时，旧版拒绝了缓存期限拼写。30 条本地回放复用了各版实际协商的流和原始 Chat、503、404 回包。 [逐客户端记录](evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json) 总表保留 1,386 个方法与版本组合，用 cited_response_stream_read 标明这六次实机读取。 [兼容矩阵](evidence/serve-mediawiki-fulltext-20261205/matrix.csv)
 
@@ -4427,7 +4430,7 @@ MCP 工具可在一次调用中返回带 MIME 类型的音频。启用原生 ASR
 python3 -IB docs/evidence/serve-mcp-audio-results-20261211/verify_replies.py
 ```
 
-Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 分别通过 SDK 发起六条 HTTP 请求。它们都保留相同的音频字节、调用 ID、模型答案与用量。输入计数为 381，损坏音频的公开错误码为 `mcp_audio_invalid`。在已安装这些 SDK 的环境，可向 `verify_sdk.py --sdk-plan` 提供本机路径清单进行回放。[六版实测](evidence/serve-mcp-audio-results-20261211/sdk-audio.json) · [回放脚本](evidence/serve-mcp-audio-results-20261211/verify_sdk.py)
+Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 分别通过 SDK 发起六条 HTTP 请求。它们都保留相同的音频字节、调用 ID、模型答案与用量。输入计数为 381，损坏音频的公开错误码为 `mcp_audio_invalid`。在已安装这些 SDK 的环境，可向 `verify_sdk.py --sdk-plan` 提供本机路径清单进行回放。[六版实测](evidence/serve-mcp-audio-results-20261211/sdk-audio.json) · [回放脚本](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/serve-mcp-audio-results-20261211/verify_sdk.py)
 
 当调用方显式选定 MCP 工具时，Python 3.55.1 在工作进程中断后收到 503 和 `mcp_worker_failed`。Node 7.47.0 从嵌套选择读到远端 JSON-RPC 故障的 502 和参数位置 `tool_choice.tools[0]`。Python 2.8.1 从正常列出的目录选择未知工具，收到 400 和 `invalid_mcp_binding`。可给上面的回包校验命令加 `--catalog`，核对这三个错误及故障后的录音与 Chat 回答。[SDK 与服务回包](evidence/serve-mcp-audio-results-20261211/catalog-worker.json)
 
@@ -4455,7 +4458,7 @@ Thor 上已从两个 SDK 版本验证这个行为。6.34.0 使用主程序，7.4
 | Node 6.34.0 | 700 | 无解析值 | JSON 解析抛出 `SyntaxError`，流仍能读出事件 | 仍可读到 792 |
 | Node 7.47.0 | 792 | 792 | 两个入口均取得最终版本 | 无解析值 |
 
-使用 [Python 同步和异步](evidence/serve-sdk-parsed-20261222/read.py) 或 [Node](evidence/serve-sdk-parsed-20261222/read.mjs) 示例中的 `json` 和 `events` 路径。
+使用 [Python 同步和异步](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/serve-sdk-parsed-20261222/read.py) 或 [Node](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/serve-sdk-parsed-20261222/read.mjs) 示例中的 `json` 和 `events` 路径。
 两者均以 `responses.create` 显式传入严格整数格式。按[单次写入](#单次写入)关闭重试和 HTTP 跳转，选择一个入口发起一次请求。
 流式请求将事件交给 `read_response_terminal`、`read_response_terminal_async` 或 `readResponseTerminal`，保留完整创建体和游标。
 

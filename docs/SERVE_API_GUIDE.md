@@ -1,5 +1,8 @@
 # Chat、Responses 与原生 API
 
+> 本页研发与验收脚本从[配套工作区](DEVELOPMENT_WORKSPACE.md)按原路径运行。
+> 独立客户端使用所注明的工具仓版本，设备操作沿用原登记目录。
+
 [项目首页](../README.md) · [文档导航](README.md) · [设备登记](STATUS.md#当前实际默认) · [版本与限制](DELIVERY_QUEUE_2026-12-12.md)
 
 命令从仓库根目录运行。示例涉及本机路径时，先检查对应的模型、密钥或发行包是否可用。
@@ -295,7 +298,7 @@ URL路径参数编码。只读基础模型的删除返回403，未知模型返�
 配置中。鉴权、配额、TLS与CORS均可使用原生入口，外部nginx仍可选。
 字段/schema、当前验收边界和SDK示例见
 [Completions合同](SERVE_COMPLETIONS_2026-11-08.md)及
-[官方SDK接入示例](../tools/serve_completions/sdk.mjs)。
+[官方SDK接入示例](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_completions/sdk.mjs)。
 
 通过 `GET /v1/capabilities` 的 `model` 和 `model_aliases` 确认 Chat 可用名称。
 旧回包只有主名时，使用该主名。模型列表还可以包含独立的语音和嵌入模型。

@@ -32,13 +32,18 @@
 ## 在长任务中保留接续点
 
 长等待、交接或可能已生效的外部动作需要对账时使用。简短修改复用已有记录。
-运行前确认当前工作区和任务。以下示例只记录说明，不提交或执行发布。
+从实际引擎根目录执行。先[准备并核对配套工作区](DEVELOPMENT_WORKSPACE.md#核对身份与交接)。
+记录器按自身路径上两级定位仓库。用独立的临时目录运行已核对的单文件记录器，
+以便检查真实分支、未提交修改和原检查点。以下示例只保存接续说明。
 
 ```sh
-python3 -IB tools/ci/work_checkpoint.py save client-review-01 \
+checkpoint_dir=$(mktemp -d .q4t-work/checkpoint-tool.XXXXXXXX) &&
+  cp .q4t-work/qa/tools/ci/work_checkpoint.py "$checkpoint_dir/" &&
+  git -C .q4t-work/qa show HEAD:tools/ci/work_checkpoint.py | cmp - "$checkpoint_dir/work_checkpoint.py" &&
+  python3 -IB "$checkpoint_dir/work_checkpoint.py" save client-review-01 \
   --base origin/main --verified '客户端字段回归已通过，见本次验证日志' \
   --pending '核对上一轮推送在远端是否已生效' --next '准备独立回放'
-python3 -IB tools/ci/work_checkpoint.py review client-review-01
+python3 -IB "$checkpoint_dir/work_checkpoint.py" review client-review-01
 ```
 
 记录写入本工作区忽略目录 `.q4t-work/checkpoints/`，同名不能覆盖。每次确认后用新名称。
@@ -57,15 +62,15 @@ python3 -IB tools/ci/work_checkpoint.py review client-review-01
 
 ## 核对交付状态
 
-在仓库根目录执行。命令读取指定提交，忽略未提交内容。日常读取不需要连接 GitHub、模型或设备。
+在已核对的[独立工作区](DEVELOPMENT_WORKSPACE.md)根执行。命令读取指定提交，忽略未提交内容。日常读取不需要连接 GitHub、模型或设备。
 
 ```sh
-python3 -IB tools/ci/serve_handoff.py --check
-python3 -IB tools/ci/serve_handoff.py --json
+python3 -IB tools/ci/serve_handoff.py --ref HEAD^ --check
+python3 -IB tools/ci/serve_handoff.py --ref HEAD^ --json
 python3 -IB tools/ci/serve_handoff.py --ref origin/main --as-of "$(date -Iseconds)"
 ```
 
-* 默认固定 HEAD。从任务表定位发行回执，核对 Q02、主备清单、引擎、条件性部署记录和长稳归属。
+* 第一条和第二条固定实际引擎提交 `HEAD^`，省略 `--ref` 时检查组合后的临时 HEAD。从任务表定位发行回执，核对 Q02、主备清单、引擎、条件性部署记录和长稳归属。
   分开列出仍有剩余工作的总项、可独立工作、待随包验证和外部依赖。存在源码回执不等于已经交付。
 * Chat 和 Responses 独立包在终端和 PR 摘要中分别显示当前、回退摘要的前 12 位。终端另列说明路径。
   JSON 的 `standalone_client.current` 与 `previous` 各含 `sha256` 和 `guide`。
@@ -108,7 +113,7 @@ python3 -IB tools/ci/serve_handoff.py --ref origin/main --as-of "$(date -Isecond
   逐份计算其源码验收回执最后一次变更到观察点的时间。先核对本地引用是否新鲜。
   浅历史显示未知。回执更新时间不代表用户首次需要、整组就绪或首次可用的时间。
   查看最早的记录，核实有没有用户被阻塞，再决定是否合批。按需运行，普通 CI 不遍历历史。
-* [变更选择器](../tools/ci/check_change.py)在状态页、总表、发行回执、摘要生成器、核对工具及其 CI 入口变化时运行这项 L1 检查。
+* [变更选择器](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/ci/check_change.py)在状态页、总表、发行回执、摘要生成器、核对工具及其 CI 入口变化时运行这项 L1 检查。
   两种包的源码及登记版本的说明、`readback.json` 或 `change-validation.json` 单独变化时也会执行。
   保留当前登记、任务概览和历史记录的次序。发生冲突先对照确切版本、主备身份和来源，
   禁止只改历史文字来通过。若读取协议升级，先用旧反例验证新入口再撤销旧匹配检查。

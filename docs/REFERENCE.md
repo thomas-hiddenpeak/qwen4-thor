@@ -556,7 +556,7 @@ GPU exclusive lease，监控失败或竞争记ENV_ABORT，仅停自己的进程�
    必要构建与静态核对。质量及五档E2E完整通过后，再做直接合同和
    分段细分析。A/B均按plain与MTP k=3分组，max_seq=1、
    max_prefill=8192、max_len=208896，不接受静默缩容量。
-2. 用现有[run_acceptance.py](../tools/evalscope/run_acceptance.py)：
+2. 用现有[run_acceptance.py](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/evalscope/run_acceptance.py)：
    现有固定检索质量A/B×两模式×11题，最多44 HTTP/4次完整加载；
    性能A/B×两模式×五档×3，最多60 HTTP/4次完整加载。五档名义输入
    为1024、4096、8192、45056、204800；当前snap-records实际输入按

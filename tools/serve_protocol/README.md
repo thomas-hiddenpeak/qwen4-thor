@@ -70,7 +70,7 @@ C++ 探针覆盖。探针不分词、不编译 grammar、不加载模型；动�
 
 独立探针默认从当前检出生成协议头，只编译请求规划与解析所需的 CPU
 源码。可用 `--generated` 指定已核对的生产生成目录。
-[八个业务驱动](build_probe.py)使用同一种输入格式。同一次改动中被选中的
+[八个业务驱动](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_protocol/build_probe.py)使用同一种输入格式。同一次改动中被选中的
 驱动共用一个临时探针，直接运行单个驱动时也能自行构建。配置专用
 `Q4T_*_PROBE` 后保留该选择，路径无效时检查失败。媒体预检另需分词器。
 Chat 输入和采样共用固定版本的 Schema 校验环境。没有 `ensurepip` 时，
@@ -99,7 +99,7 @@ cp tools/serve_protocol/package*.json .q4t-work/js-sdk/
 npm ci --prefix .q4t-work/js-sdk --ignore-scripts --no-audit --no-fund
 ```
 
-[`chat_client.mjs`](../examples/js/chat_client.mjs) 接收显式注入的 `OpenAI`
+[`chat_client.mjs`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/examples/js/chat_client.mjs) 接收显式注入的 `OpenAI`
 类和 `/v1` base URL，提供 `models()`、`capabilities()`、`chat()`。
 固定 SDK 的解析结果与原始 wire 再次对照：响应 ID/model/created、usage、
 唯一终态、DONE 和完整 EOF；出现额外尾帧、缺少 usage 或不完整参数即拒绝。

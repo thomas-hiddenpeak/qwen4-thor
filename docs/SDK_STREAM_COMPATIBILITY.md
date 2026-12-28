@@ -1,5 +1,8 @@
 # 官方 SDK 的流式兼容记录
 
+> 本页研发与验收脚本从[配套工作区](DEVELOPMENT_WORKSPACE.md)按原路径运行。
+> 独立客户端使用所注明的工具仓版本，设备操作沿用原登记目录。
+
 [rev796 签封服务](evidence/serve-signed-service-20261224/README.md)的两份主备包都已验证 Python 同步、异步和 Node 的 beta 创建查回、续流和取消。另用两包真实的[项目资料流](evidence/serve-tool-registration-20261224/registration/project-stream-sdks.json)做六版本离线回放。下面按各自版本保留先前证据。
 
 ### Responses beta 从首事件恢复
@@ -231,7 +234,7 @@ Node 7.47.0 经原生 HTTPS 开启会话事件订阅。发送第二个回合返�
 | 3.42.1、3.55.1 | `beta.agents.sessions` | 会话、轮次、轮次列表和五个事件的公开字段一致。另一客户查询该轮次得到 404。 |
 | 2.8.1 | 通用 `get` 与 `openai.Stream` | 同样的 JSON、事件和 404 可读。此版没有 `beta.agents.sessions` 类型化入口。 |
 
-旧版通用调用须带 `OpenAI-Beta: agents=v1`。传入 `cast_to=dict[str, Any]`，订阅时另传 `stream=True`、`stream_cls=openai.Stream[dict[str, Any]]` 和 `Accept: text/event-stream`。2.8.1 默认模式在收到合法的会话 JSON 后，使用裸 `dict` 会抛出 `ValueError`。通用调用返回普通字典。[可运行的客户端示例](../tools/serve_audit/agent_turn_quota_sdk.py)
+旧版通用调用须带 `OpenAI-Beta: agents=v1`。传入 `cast_to=dict[str, Any]`，订阅时另传 `stream=True`、`stream_cls=openai.Stream[dict[str, Any]]` 和 `Accept: text/event-stream`。2.8.1 默认模式在收到合法的会话 JSON 后，使用裸 `dict` 会抛出 `ValueError`。通用调用返回普通字典。[可运行的客户端示例](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_audit/agent_turn_quota_sdk.py)
 
 Python 验证使用原设备业务的对象副本。原生 HTTP 处理器重新读取四份响应，事件投影与 Node 当时收到的五个事件逐项核对 ID 和类型。使用相应版本的解释器运行 `python -I -B tools/serve_audit/agent_turn_quota_sdk.py`，加 `--strict` 可复核该 SDK 的严格模式。[六组验证结果](evidence/serve-responses-errors-20261126/agent-quota-python.json)
 
@@ -300,7 +303,7 @@ rev530 已发行 Responses 失败分类、取消流序号和旧 Beta 工具输�
 
 ## Responses 压缩进度与逐事件验证
 
-Python 2.8.1 和 2.33.0 会把 `response.compaction.compacting` 构造成 `ResponseAudioDeltaEvent`，但实例里的 `type` 仍是原始标签。2.8.1 还缺少嵌套压缩输出项类型。需要按类分派时，项目读取器为这两个版本补齐进度和输出项类型。3.42.1 和 3.55.1 直接使用各自 SDK 的事件联合类型。四版都从同一条 111 帧的 Thor 流读到了相同的进度索引、项 ID 和最终加密内容。[原始流](evidence/serve-compaction-business-20261109/automatic.wire) · [源代码](../tools/serve_responses/compact_client.py)
+Python 2.8.1 和 2.33.0 会把 `response.compaction.compacting` 构造成 `ResponseAudioDeltaEvent`，但实例里的 `type` 仍是原始标签。2.8.1 还缺少嵌套压缩输出项类型。需要按类分派时，项目读取器为这两个版本补齐进度和输出项类型。3.42.1 和 3.55.1 直接使用各自 SDK 的事件联合类型。四版都从同一条 111 帧的 Thor 流读到了相同的进度索引、项 ID 和最终加密内容。[原始流](evidence/serve-compaction-business-20261109/automatic.wire) · [源代码](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/serve_responses/compact_client.py)
 
 ```python
 from openai import Stream
@@ -328,13 +331,13 @@ python3 -m tools.serve_audit.response_event_matrix
 
 直接调用离线托管 shell 时，四个 Python 版本用下文的 `CompatibleStreamEvent`，两个 Node 版本用官方读取器。已验证它们按原响应 ID 得到相同的 stdout/stderr 增量、结束载荷和 call_id。 [实测回包与客户端](evidence/serve-hosted-shell-output-20261212/README.md)
 
-在 TypeScript 客户端中可从 `tools/serve_responses/stream_client.mjs` 导入 `CompatibleResponseStreamEvent`，将官方的 `ResponseStreamEvent` 作为类型参数。它为旧版官方 SDK 补齐压缩进度和本地命令事件，保留新版的原生类型。Node 6.34 原声明会在分派 `response.compaction.compacting` 时报 TS2678。6.34.0 与 7.47.0 的新消费者分别从同一条 Thor 原始 SSE 读完 111 帧，均读到序号 3 的压缩项及同一终态。该份 TypeScript 夹具覆盖 49 个事件标签，均通过两版的编译检查。 [可编译示例](evidence/serve-node-compaction-type-20261212/consumer.mts) · [编译与回放结果](evidence/serve-node-compaction-type-20261212/node.json)
+在 TypeScript 客户端中可从 `tools/serve_responses/stream_client.mjs` 导入 `CompatibleResponseStreamEvent`，将官方的 `ResponseStreamEvent` 作为类型参数。它为旧版官方 SDK 补齐压缩进度和本地命令事件，保留新版的原生类型。Node 6.34 原声明会在分派 `response.compaction.compacting` 时报 TS2678。6.34.0 与 7.47.0 的新消费者分别从同一条 Thor 原始 SSE 读完 111 帧，均读到序号 3 的压缩项及同一终态。该份 TypeScript 夹具覆盖 49 个事件标签，均通过两版的编译检查。 [可编译示例](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/serve-node-compaction-type-20261212/consumer.mts) · [编译与回放结果](evidence/serve-node-compaction-type-20261212/node.json)
 
 rev762 的原生 TLS 入口已读回两条历史工具流。按原序号续读分别得到 9 帧和 33 帧，与完整流的后缀逐帧一致。MCP 拒绝记录保留原调用 ID 和 `mcp_approval_denied` 错误，另一租户读取两条记录均返回 404。该次读回把原始 HTTP 覆盖提高到 49/59。 [当前逐事件矩阵](evidence/serve-stored-tool-wire-20261212/matrix.csv) · [设备回执](evidence/serve-stored-tool-wire-20261212/device.json)
 
 加入音频、转录和托管 shell 输出后，六版 SDK 矩阵已有 55/59 种原始 SSE。Python 2.8.1 和 2.33.0 的旧类型保留 shell 字段；需要按类型分派的调用方可使用 `CompatibleStreamEvent`。 [完整矩阵](evidence/serve-audio-shell-event-matrix-20261213/matrix.csv) · [逐版结果](evidence/serve-audio-shell-event-matrix-20261213/summary.json)
 
-Node SDK 6.34.0 的类型联合缺少本地命令的新增、分片和完成事件。源码中的 `ResponseStreamEventWithShellCommands` 可用于接收官方迭代器并按标签分派。7.47.0 已声明的事件类型会原样保留。两版均通过 TypeScript 5.9.3 严格编译，并从同一份原生 HTTP 流读回命令字符串及其索引。rev774 的主包和独立回退包均携带这份声明。 [可编译示例](evidence/serve-stored-tool-wire-20261212/commands.mts) · [两版编译与执行结果](evidence/serve-stored-tool-wire-20261212/typescript.json) · [双包文件摘要](evidence/serve-assistants-terminal-release-20261213/registration/packages.json)
+Node SDK 6.34.0 的类型联合缺少本地命令的新增、分片和完成事件。源码中的 `ResponseStreamEventWithShellCommands` 可用于接收官方迭代器并按标签分派。7.47.0 已声明的事件类型会原样保留。两版均通过 TypeScript 5.9.3 严格编译，并从同一份原生 HTTP 流读回命令字符串及其索引。rev774 的主包和独立回退包均携带这份声明。 [可编译示例](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/serve-stored-tool-wire-20261212/commands.mts) · [两版编译与执行结果](evidence/serve-stored-tool-wire-20261212/typescript.json) · [双包文件摘要](evidence/serve-assistants-terminal-release-20261213/registration/packages.json)
 
 ```typescript
 import type { ResponseStreamEvent } from 'openai/resources/responses/responses.mjs';
@@ -351,7 +354,7 @@ for await (const event of events) {
 
 原 SDK 记录分别保留了 35 帧本地工具调用和 38 帧 MCP 调用失败。工具的命令分片能按命令索引拼回终态，失败的 MCP 项能按 ID 对回最终响应。12 月 9 日的四版 Python、两版 Node 回放覆盖这两条记录。 [历史矩阵](evidence/serve-response-tool-event-readers-20261209/matrix.csv) · [来源与原回执摘要](evidence/serve-response-tool-event-readers-20261209/sources.json)
 
-在两版旧 Python SDK 上，本地命令的新增、分片和结束事件都可能被构造成音频事件。跨版本回放还有两个影响终态的字段。历史响应保留当时的 `in-memory` 或 `in_memory`，MCP 的错误可能是早期字符串或后来的结构化对象。项目的 `CompatibleStreamEvent` 保留原值与嵌套项类型。四版 Python 对两条原始记录的全部 73 帧均通过严格校验，又各用公开流式接口读取两次。读取器可识别冻结目录里的 59 个标签；托管 shell 的两个输出事件目前只有数据合同用例。[完整回执](evidence/serve-response-tool-event-readers-20261209/receipt.json) · [严格校验用例](../tools/serve_responses/test_compact_client.py)
+在两版旧 Python SDK 上，本地命令的新增、分片和结束事件都可能被构造成音频事件。跨版本回放还有两个影响终态的字段。历史响应保留当时的 `in-memory` 或 `in_memory`，MCP 的错误可能是早期字符串或后来的结构化对象。项目的 `CompatibleStreamEvent` 保留原值与嵌套项类型。四版 Python 对两条原始记录的全部 73 帧均通过严格校验，又各用公开流式接口读取两次。读取器可识别冻结目录里的 59 个标签；托管 shell 的两个输出事件目前只有数据合同用例。[完整回执](evidence/serve-response-tool-event-readers-20261209/receipt.json) · [严格校验用例](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_responses/test_compact_client.py)
 
 ```python
 from openai import Stream
@@ -384,7 +387,7 @@ with raw.parse(to=Stream[CompatibleStreamEvent]) as stream:
 
 [rev768](evidence/serve-container-count-release-20261212/issued.json) 提供直接 Code Interpreter、凭据隔离和修复后的工具输入计数。[rev770 主备两包](evidence/serve-python-runtime-release-20261212/issued.json)已交付程序化 Python 子调用。
 
-Node 6.34.0 可在运行时读取这类响应，其 TypeScript 输出联合缺少 `program` 与 `program_output`。源码客户端可从 `tools/serve_responses/stream_client.mjs` 用 `import type` 导入 `ProgramResponse<Response>` 与 `ProgramStreamEvent<ResponseStreamEvent>`，在详情、输出项和终态事件里按标签读取程序及 Python 子调用。Node 7.47.0 可以直接使用其 SDK 原类型。两版严格编译的消费者均读取同一项目内容和 36 帧，四种错误写法均被编译器拒绝。 [消费者](evidence/serve-program-python-sdk-20261212/node-types/consumer.mts) · [逐版结果](evidence/serve-program-python-sdk-20261212/node-types/node.json)
+Node 6.34.0 可在运行时读取这类响应，其 TypeScript 输出联合缺少 `program` 与 `program_output`。源码客户端可从 `tools/serve_responses/stream_client.mjs` 用 `import type` 导入 `ProgramResponse<Response>` 与 `ProgramStreamEvent<ResponseStreamEvent>`，在详情、输出项和终态事件里按标签读取程序及 Python 子调用。Node 7.47.0 可以直接使用其 SDK 原类型。两版严格编译的消费者均读取同一项目内容和 36 帧，四种错误写法均被编译器拒绝。 [消费者](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/serve-program-python-sdk-20261212/node-types/consumer.mts) · [逐版结果](evidence/serve-program-python-sdk-20261212/node-types/node.json)
 
 程序化 Python 的同一份真实响应已由四版 Python 和两版 Node 默认读取器读出，36 帧连续。Python 2.8.1 和 2.33.0 的原生严格类型各拒绝 7 帧，随包程序化类型可读详情与全部 36 帧，也能拒绝缺少父调用 ID 的反例。 [六版回放](evidence/serve-program-python-sdk-20261212/README.md)
 

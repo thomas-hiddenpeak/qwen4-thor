@@ -19,7 +19,7 @@ SSD按需模式及其他可选功能仍需显式配置，没有安装常驻服�
 实现见[专家张量合同](../include/q4t/quant/moe_tensor_contract.h)、
 [定长读取](../src/io/weight_loader.cpp)、
 [驻留与任务回收](../src/quant/moe_residency.cpp)、
-[监督停止](../tools/release/release.py)。原审计在修复前后的反例均保留，
+[监督停止](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/release/release.py)。原审计在修复前后的反例均保留，
 本轮直接验证消除了其对应失败；不声明项目所有异常路径均已覆盖。
 
 ## 验证与工程接受

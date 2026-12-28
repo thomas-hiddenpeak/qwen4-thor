@@ -1,5 +1,8 @@
 # 应用服务层与 OpenAI 兼容矩阵
 
+> 本页研发与验收脚本从[配套工作区](DEVELOPMENT_WORKSPACE.md)按原路径运行。
+> 独立客户端使用所注明的工具仓版本，设备操作沿用原登记目录。
+
 > **本机 rev798** 的[设备交接](evidence/native-device-20261228/README.md)包含两种容量的验收依据、实测工具业务、故障恢复和媒体边界。
 > Python 和 Node 客户端从独立渠道取得。方法统计引用上次声明核对，未对本批重新执行完整方法矩阵。
 >
@@ -877,7 +880,7 @@ q4t safety publish --object-store-dir /srv/q4t/objects --client-id alpha < appro
 ## API 兼容矩阵
 
 [冻结目录](evidence/serve-scope-decision-20261120/endpoints.json)按路径划分范围。
-[方法核对工具](../tools/serve_audit/scope_methods.py)按 HTTP 方法和路径统计，
+[方法核对工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_audit/scope_methods.py)按 HTTP 方法和路径统计，
 排除组织管理的微调模型删除操作。rev792 的[发行声明](serve-openapi-bundle-v1.json)
 在 231 项必做方法中有 219 项匹配预期成功状态码。[未声明的 12 项](evidence/serve-storage-guard-release-20261216/issued.json)
 涉及图像生成和编辑、视频生成和资产管理、内容来源检测。图片和视频输入理解另有实测。
@@ -1021,7 +1024,7 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 独立包 `3d81d9677fa5` 支持[按回答 ID 查询一次](evidence/serve-stored-response-read-20261217/README.md)。后台任务还在运行时，应用可使用已保存的 ID 继续 GET。一次只发一条 GET，沿用原请求的校验，额外返回字段须按本次 GET 明确选择。`ResponsePending` 只提供 ID 与状态。
 
-[两轮发行记录查询示例](../tools/examples/response_project_receipt.py)可用[十四文件查询包](SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包)或完整源码。
+[两轮发行记录查询示例](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/tools/examples/response_project_receipt.py)可用[十四文件查询包](SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包)或完整源码。
 下文以解包根目录或原检出为准。应用另备公开记录，在 `build/` 或 `.q4t-work/` 下为每项操作分配独立私有目录。
 服务端需支持创建回执。应用固定服务与租户身份、公开记录的路径和摘要，不把凭据交给模型。
 
