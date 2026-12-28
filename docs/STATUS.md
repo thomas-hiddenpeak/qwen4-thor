@@ -45,10 +45,11 @@
 
 ## 接续与本轮选择
 
-* [#1491](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491) 先收口主仓分离。
+* [#1491](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491) 分离前后从 59,299 个路径变为 52,029 个，新增两份入口说明。
   [独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/README.zh-CN.md)按路径核实了 7,272 项。
-  原生构建在本仓进行。研发验证与旧版兼容使用[配套工作区](DEVELOPMENT_WORKSPACE.md)，
-  设备登记及长稳进度未变。后续功能另排。
+  原生构建在本仓进行。研发验证与旧版兼容使用[配套工作区](DEVELOPMENT_WORKSPACE.md)。
+  浅克隆复原、配对基线、历史回退和实际登记已核对。
+  [跨仓回执归属](DELIVERY_QUEUE_2026-12-12.md#验收依赖与排期)仍待修正。设备登记及长稳进度未变。后续功能另排。
 
 * [#1706](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1706) 自动发行记录查询的首轮曾在创建时间改变后仍读取资料。
   [v7 目录](APPLICATION_SERVICE.md#responses-任务记录与手动接续)为两轮保留已核实的轮询记录。[Thor 复核](evidence/serve-lookup-pending-20261228/README.md)覆盖四个写入退出点和八组本地冲突。[工具仓 `bb755f7b5`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/bb755f7b58b92277df1440cf44b8e7088de54957/clients.json)浅克隆复建通过，设备不变。
@@ -88,7 +89,7 @@
 
 * [#1686](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1686) 已在[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/a3deb78f2f8267d0f9c20cf7c2f3610ecd827062/README.zh-CN.md#写入失联后先核对)交付离线恢复查询及 20 种首次发送方法。
   [逐项复核](evidence/serve-client-guide-20261228/README.md)覆盖六版 SDK、普通和 beta 目标。四个独立包和设备登记不变。
-  历史验收与发行脚本引用继续按 #1491 核对。
+  历史验收与发行脚本按[原提交或匹配的工作区](DEVELOPMENT_WORKSPACE.md#原路径与回退)复核。
 
 * [#1684](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1684) 读取器源码已检查原语音选项、音频事件和预算中止。
   已修复完整流首段音频过早与 Python SDK 扩展字段漏检。

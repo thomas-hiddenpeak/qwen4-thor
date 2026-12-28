@@ -1,5 +1,8 @@
 # SRV-08 合同与固定 JavaScript SDK
 
+> 研发脚本按原路径从[配套工作区](../../docs/DEVELOPMENT_WORKSPACE.md)根目录运行。
+> 已签发任务和设备操作使用原版工具与操作目录。临时工作区不能用于签发或登记。
+
 [读取公开历史](../../docs/SDK_METHOD_COMPATIBILITY.md#提交历史游标前的检查)时，配套校验器通过 `x-q4t-approval-alias` 比较 MCP 回执的两个请求标识。
 仅用标准校验器时，请自行确认它们相同。会话和 Responses 的消息阶段与自定义工具状态按各自合同核对。
 

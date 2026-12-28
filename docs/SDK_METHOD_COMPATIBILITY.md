@@ -3522,7 +3522,8 @@ python3 -IB tools/ci/client_handoff.py --tool-followup --check-files /path/to/fo
 python3 -IB tools/ci/client_handoff.py --project-title --check-files /path/to/project
 ```
 
-* `commit` 是登记版本。默认取核验工具所在仓库的 HEAD。核对旧任务时，追加 `--source-commit` 和原登记提交的完整 40 位 ID。
+* `commit` 是本次读取交付记录的版本，默认为核验工具所在工作区的 HEAD。
+  配套工作区的默认值是本地临时提交。交接时分别记录实际引擎 `HEAD^` 和固定工具版本，不能用临时提交签发或回取。核对旧任务时，追加 `--source-commit` 和原登记提交的完整 40 位 ID。
   `source_commit` 是配套源码版本。十文件包和十六文件包可能在源码提交之后才完成登记。取出这份源码后，仍用登记提交核对它。
 * `--check-files` 只读所选清单，逐件核对普通文件、执行位和 SHA-256。目录在核对期间应保持稳定，根目录本身、内部路径和清单文件都不能用符号链接。
   允许目录含其他文件。八文件检查通过仅说明这八项相符。需要标题示例时须用 `--project-title`。
@@ -3531,7 +3532,8 @@ python3 -IB tools/ci/client_handoff.py --project-title --check-files /path/to/pr
 
 ### 生成与复核独立包
 
-在可信的项目 Git 仓库中执行下列命令。第一条从提交中的八个文件生成包并打印路径和摘要。第二条用于核对收到的包，替换成实际路径即可。两条命令可以独立使用。
+新应用优先使用[独立工具仓](../README.zh-CN.md#离线核对客户端)。
+下列旧版复核命令在可信的配套工作区或签发时的引擎检出中执行。第一条从提交中的八个文件生成包并打印路径和摘要。第二条用于核对收到的包，替换成实际路径即可。两条命令可以独立使用。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
@@ -3565,7 +3567,8 @@ Node 从 `./tools/serve_responses/tool_input_recovery.mjs` 导入。TypeScript �
 该目录内的 `write_client`、`stream_client` 和 `tool_input_recovery` 必须配套。不要覆盖已有八文件包的目录，
 也不要让两套同名模块同时出现在导入路径中。工具续答包不含 Chat 示例或推理服务。
 
-命令输出中的 `commit` 是登记这套交付的提交，`source_commit` 是打包使用的源码版本。
+`commit` 标识读取交付记录的提交，`source_commit` 标识打包使用的源码。
+配套工作区的默认 `commit` 仅在本地有效。复核原登记时使用签发时的真实提交。
 `--source-commit` 选择含有交付记录的提交，默认 HEAD。查看交接 JSON 的 `tool_followup_client.matches_tree`。
 完整历史使用固定的源码提交。浅克隆仅在所选文件的内容和执行位都吻合时可直接复建，
 否则还需取得登记的源码提交。归档摘要必须与交付记录一致。

@@ -40,8 +40,9 @@ test "$(git -C "$qa" rev-parse HEAD^)" = "$(git rev-parse HEAD)" &&
   python3 -IB "$qa/tools/ci/serve_handoff.py" --check
 ```
 
-`HEAD^` 是实际引擎提交。此时旧客户端成员在独立仓库，输出中可能提示需要原提交。
-`HEAD` 是本地复原的工具与引擎组合。核对已停机的登记须从实际设备根传入
+`HEAD^` 是实际引擎提交。旧客户端成员已移走，`standalone_client` 为 `null`，另两项 `matches_tree` 为 `false`。
+`HEAD` 是本地复原的工具与引擎组合。给两条交接命令追加 `--json` 可分别查看[来源核对](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)。
+交接须记录引擎真实提交和工具仓固定提交。核对已停机的登记须从实际设备根传入
 `--installed "$PWD/build"`，长稳前另按[设备交接](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)
 复核空间和原操作目录。工作区没有复制设备登记、客户状态或运行密钥。
 交接自检不会启动模型。原操作目录和证据均须保留。

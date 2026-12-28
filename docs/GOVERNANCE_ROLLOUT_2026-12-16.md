@@ -67,11 +67,15 @@ python3 -IB "$checkpoint_dir/work_checkpoint.py" review client-review-01
 ```sh
 python3 -IB tools/ci/serve_handoff.py --ref HEAD^ --check
 python3 -IB tools/ci/serve_handoff.py --ref HEAD^ --json
+python3 -IB tools/ci/serve_handoff.py --json
 python3 -IB tools/ci/serve_handoff.py --ref origin/main --as-of "$(date -Iseconds)"
 ```
 
 * 第一条和第二条固定实际引擎提交 `HEAD^`，省略 `--ref` 时检查组合后的临时 HEAD。从任务表定位发行回执，核对 Q02、主备清单、引擎、条件性部署记录和长稳归属。
   分开列出仍有剩余工作的总项、可独立工作、待随包验证和外部依赖。存在源码回执不等于已经交付。
+* 分离后的实际引擎提交中 `standalone_client` 为 `null`，另外两包的 `matches_tree` 为 `false`。
+  第三条从配套工作区临时 HEAD 复核三套旧客户端来源。核对结果须分别记录真实引擎和工具仓的完整提交。
+  临时提交只用于本地复核，不能充当公开或登记版本。
 * Chat 和 Responses 独立包在终端和 PR 摘要中分别显示当前、回退摘要的前 12 位。终端另列说明路径。
   JSON 的 `standalone_client.current` 与 `previous` 各含 `sha256` 和 `guide`。
   两版分别检查清单、说明和回执，当前版本还比对该提交的八份源码和指向前版的记录。

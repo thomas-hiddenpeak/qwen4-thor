@@ -149,6 +149,11 @@ A08、A12、Q01 的通用项目查询、工具日志、Files 分页与旧函数�
 
 ### 验收依赖与排期
 
+**跨仓签发核对**　[工具仓 #45](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/45#issuecomment-8148154185)
+记录了直接比较分离前后两棵原生树时的误报。下列旧版命令只用于分离前的真实版本。
+当前配套工作区可复查旧证据。临时提交不能用作发行来源。
+新跨仓回执必须按各次签发时固定的工具版本核对验证器和输入，完成适配前不得据此签发。
+
 **冻结候选时**　[核对基线到候选之间的验收记录](evidence/serve-release-receipt-discovery-20261217/README.md)。把 `base` 和 `candidate` 设成上次发行基线和本次候选的完整提交 ID。可在构建或排队期间独立执行。
 
 ~~~sh
@@ -399,12 +404,10 @@ python3 -IB tools/serve_soak/native_report.py \
 * **L2 关键变更。** 推理、内存和调度、持久状态、进程恢复、安装与安全接入变更，验证相应实机业务及边界组合。纯主机持久化故障可以用真实 Thor 文件系统；GPU 工作走项目独占租约。只在容量或包身份确实改变时增加相应组合。性能优化继续遵循既有性能评估规范。
 * **L3 阶段发行。** 登记前固定生产提交、阶段 CI 提交及双包身份。手工运行 Phase host contracts，或推送显式 `q4t-rc-*` 标签。若只修正开发工具或夹具，须保留首轮失败，核对提交之间全部改动与构建、封包、管理器、客户端及操作入口的输入，证明原证据仍适用。修正提交通过完整阶段 CI 后才能登记。同一候选复用已经成功的完整运行。发行保留可回退包和设备身份；仅实际受影响的业务重做实机测试。完整主机 CI 与双包登记集中在这一步。切换时已逐字节比对旧版与阶段版的完整 job，自运行机配置到最后一步均一致。
 
-工作分支以 PR 的 `host-contracts` 为合并检查。合入前核对受检 head；若基线又改动相关依赖，更新候选并重验受影响合同。普通推送不触发第二次全量 CI。以下两条命令分别列出和执行本次检查。
-
-```sh
-python3 -IB tools/ci/check_change.py --base origin/main --head HEAD --plan
-python3 -IB tools/ci/check_change.py --base origin/main --head HEAD
-```
+工作分支以 PR 的 `host-contracts` 为合并检查。合入前核对受检 head；若基线又改动相关依赖，更新候选并重验受影响合同。普通推送不触发第二次全量 CI。
+按[贡献指南](../CONTRIBUTING.md#从问题到提交)同时准备拟合入提交和比较基线，使用返回的 `qa_base`。
+仅查看计划时在其中的 `check_change.py` 命令末尾追加 `--plan`。
+不要直接比较临时工作区的 `HEAD` 与原生 `origin/main`，否则会把复原的工具全部计为新增。
 
 阶段冻结时，可在两个原生源码树各自完成 CMake 配置后，运行 [发行预检](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/ci/release_preflight.py)。传入原设备发行回执、包角色、对应封包、原生源码根和 CMake 生成的 `chat_protocol_sources.json`。若公开声明另行冻结，使用 `--docs` 指定该目录。输出列出每份随包 schema 的变化，以及这次程序和协议能否继续对应原容量记录。协议相同但尚未提供二进制时结果是 `awaiting_binary`；模型资产、配置与入口的复用分别核对。本次在构建前即可识别资格差异，并查到三份变化的 schema。 [实际对照](evidence/serve-chat-uploads-release-20261212/preflight.json)
 
