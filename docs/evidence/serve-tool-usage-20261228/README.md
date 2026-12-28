@@ -2,14 +2,14 @@
 
 [引擎 #1698](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1698) · [核对工具用量](../../SDK_METHOD_COMPATIBILITY.md#恢复时核对工具用量)
 
-从引擎 `9d5e3be0ad0e7197abd926a81b4482778c2ee93c` 生成，只更新 Python 和 Node Responses 读取器。
+从引擎 `4e219a4d8f220774b83c3930713cc2f7ef668911` 生成，只更新 Python 和 Node Responses 读取器。
 [逐文件记录](readback.json)保留前后摘要和交叉拒绝。每包在六版 SDK 上的
 [1,440 组项目查询](project.json.gz)与[前版](../serve-turn-client-20261228/README.md)一致。
 rev798 不生成托管计费用量。缺省保持未知。客户端更新不改变服务端计费或工具执行能力。
 
 ```bash
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/99e3af67ee17083e07d9a1b734b9e9f700b3deb63ff7870a081316412a5b8e52/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/f696a63de05be1bf1eb414da32f72d5e2ecc445162de17f5cdfa73e40845784f/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-tool-usage-20261228/verify.py
 ```
 
@@ -26,8 +26,10 @@ python3 -IB tools/ci/client_handoff.py --source-commit 9deb67b98aad08d8273001b61
 ## 原始回放
 
 旧包读取负搜索次数后仍交付函数调用，排队响应的模型总数错误时仍交付轮询 ID。
-旧版回放也未核对工具用量被新增、移除或替换。两端各三项定向回归复现后通过，
-读取与工具恢复测试 Python 685 项、Node 652 项通过。原始请求不接收输出字段 `tool_usage`。
+旧版回放也未核对工具用量被新增、移除或替换。独立审查后又复现只收到异常终态时空游标会先记录错误 ID。
+现已核对首帧终态、下一次读取中断和同一游标重试。另测 Python 仅通过 `model_extra` 表达的缓存写入量和
+整数值 `Decimal` 的终态重读。常规六版 SDK 在修正前后均拒绝超额缓存。
+读取与工具恢复测试 Python 687 项、Node 653 项通过。原始请求不接收输出字段 `tool_usage`。
 
 [输入](cases.py)基于[网页搜索 JSON](../serve-web-provider-20261128/responses.wire)、[离线 SSE](../serve-web-provider-20261128/responses-offline.wire)、
 [排队记录](../serve-background-options-20261228/http.json)及[前版跨轮与工具用例](../serve-turn-client-20261228/cases.py)。
