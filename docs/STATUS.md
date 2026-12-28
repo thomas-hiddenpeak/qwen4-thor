@@ -14,7 +14,7 @@
 [设备交接、来源与停机回退](evidence/native-device-20261228/README.md) · [操作说明](SERVE_ACCESS.md#rev798-托管操作)。
 原 rev796 主备、原管理器和客户状态均保留。
 [公开独立发行 v0.1.0](releases/v0.1.0.md)提供直接推理与本机监护。其标签指向独立源码快照，
-程序、状态目录与 rev798 分开使用。[实机核验](releases/v0.1.0-verification.md) · [旧版预览](releases/serve-rev796-preview.1.md)仍可查。
+程序、状态目录与 rev798 分开使用。[实机核验与编译条件](releases/v0.1.0-verification.md) · [旧版预览](releases/serve-rev796-preview.1.md)仍可查。
 [长稳操作](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)已核对 rev798 的原生管理器。
 [实机短验](evidence/native-soak-20261228/README.md)通过，24 小时实跑为 **0 小时**。
 交接检查要求三处时长与[未执行的计划回执](evidence/native-soak-20261228/day.json)一致。实际运行另留回执。
