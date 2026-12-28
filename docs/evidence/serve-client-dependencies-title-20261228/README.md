@@ -3,7 +3,8 @@
 [#1688](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1688) · [操作范围](../../SDK_METHOD_COMPATIBILITY.md#为一次写入或恢复保留原项目) · [源码和身份](readback.json) · [L1 回执](change-validation.json)
 
 从可信引擎检出生成、核对，再[逐文件验证](../../SDK_METHOD_COMPATIBILITY.md#核对应用目录)解包后的应用目录。
-本包取自 `aa6638fa9e5316abdd69494144e436c1490be3b2`。只更新 Python 读取器，沿用同版 Node、声明与许可。
+本包取自 `aa6638fa9e5316abdd69494144e436c1490be3b2`。
+Python 端更新读取器 `stream_client.py` 和写入助手 `write_client.py`，沿用同版 Node、声明与许可。
 此项交付不改变服务登记。每份新包用六版 SDK 复核 1,440 组[项目查询恢复](project.json.gz)，与前版一致。
 四版 Python SDK 的[配置对照](defaults.json.gz)另按包内可用入口运行。
 

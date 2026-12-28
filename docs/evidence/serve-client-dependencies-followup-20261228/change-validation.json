@@ -20,7 +20,7 @@
     "tools/serve_responses/write_client.py": "d0d16783baa6c8772bda3289235a8628cb5eddbe3acc78ef6af711b1411af67f"
   },
   "artifacts": {
-    "docs/evidence/serve-client-dependencies-followup-20261228/README.md": "bc436626683b47caab78db9fc01570e1b23e8ffc0859ab81ed84c9b15d24cf6d",
+    "docs/evidence/serve-client-dependencies-followup-20261228/README.md": "57f47ccc534c533b671b9b7e41dd16dc7d1eef99e980c40d2efa491ba12cd46d",
     "docs/evidence/serve-client-dependencies-followup-20261228/defaults.json.gz": "93caa64c73f6b50525021126d6f57a25d6f7a708551835985e6e414073e4edcb",
     "docs/evidence/serve-client-dependencies-followup-20261228/project.json.gz": "278a6ef2f0e885e62620b6a2acab61e583b2c7bd3904a5c8bafb8b752d8d93f0",
     "docs/evidence/serve-client-dependencies-followup-20261228/readback.json": "6f227d55e982c8bc22ca342cc16240db132fbdbf143ce41d60265a8e9ec4397d",

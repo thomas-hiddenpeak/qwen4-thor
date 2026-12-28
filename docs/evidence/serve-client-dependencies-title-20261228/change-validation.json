@@ -26,7 +26,7 @@
     "tools/serve_responses/write_client.py": "d0d16783baa6c8772bda3289235a8628cb5eddbe3acc78ef6af711b1411af67f"
   },
   "artifacts": {
-    "docs/evidence/serve-client-dependencies-title-20261228/README.md": "6c1cecd0b335948b94a6af534977187c7be12fe473570cdd2c92d5e68393eeac",
+    "docs/evidence/serve-client-dependencies-title-20261228/README.md": "a46285cd756c9f2bb6ccff811dc6dfcfc5a8189d63d6066e17e10d5b066d21a7",
     "docs/evidence/serve-client-dependencies-title-20261228/defaults.json.gz": "93caa64c73f6b50525021126d6f57a25d6f7a708551835985e6e414073e4edcb",
     "docs/evidence/serve-client-dependencies-title-20261228/project.json.gz": "278a6ef2f0e885e62620b6a2acab61e583b2c7bd3904a5c8bafb8b752d8d93f0",
     "docs/evidence/serve-client-dependencies-title-20261228/readback.json": "2bb34e42b1387c22c76311834e0c5de7a538b8a5611eb811f935ca8969e58818",
