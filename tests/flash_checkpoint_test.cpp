@@ -6,10 +6,12 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <memory>
 #include <vector>
 
+#include "q4t/mtp/subset_head.h"
 #include "q4t/ple/page_reader.h"
 #include "q4t/test.h"
 
@@ -134,6 +136,19 @@ bool CheckReal(const char* variable, bool embedded) {
   size_t main = 0;
   Q4T_CHECK(io::FlashMainBytes(*index, root, layout, &main).ok());
   Q4T_CHECK(main == (embedded ? 78741574138ULL : 83995036096ULL));
+
+  // Include the complete source shard, not just the lm_head byte range.
+  const auto* source = index->ShardOf("lm_head.weight");
+  Q4T_CHECK(source);
+  const auto size = std::filesystem::file_size(root + "/" + *source);
+  const size_t limit = mtp::SubsetReadCacheBudget(layout.embedded());
+  Q4T_CHECK(limit == ((embedded ? 6ULL : 4ULL) << 30));
+  Q4T_CHECK((size > mtp::kSubsetReadCacheBudget) == embedded);
+  size_t subset = size + mtp::kSubsetWeightBytes + mtp::kSubsetIdBytes;
+  for (const char* file : {"model.safetensors.index.json", "tokenizer.json",
+                           "tokenizer_config.json", "generation_config.json"})
+    subset += std::filesystem::file_size(root + "/" + file);
+  Q4T_CHECK(subset < limit);
 
   // Compare the first, interior and last rows of every PLE shard with ordinary
   // bounded file reads.

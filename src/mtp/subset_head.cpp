@@ -5,6 +5,7 @@
 #include <fstream>
 #include <iterator>
 
+#include "q4t/io/flash_ple.h"
 #include "q4t/io/json.h"
 #include "q4t/trace/sha256.h"
 
@@ -64,6 +65,9 @@ Status ReadSubsetHead(const std::string& directory,
   if (!map || shard.empty() || std::filesystem::path(shard).filename() != shard ||
       map->GetString("lm_head.weight") != shard)
     return Status::Fail("subset head: source head identity mismatch");
+  const bool embedded = map->Has(std::string(io::flash_ple::kTable) +
+                                 "shard_0.weight");
+  const size_t allowance = SubsetReadCacheBudget(embedded);
   size_t cache_bytes = 0;
   for (const std::string& path : {
            model_directory + "/" + shard,
@@ -75,7 +79,7 @@ Status ReadSubsetHead(const std::string& directory,
            directory + "/token_ids.bin"}) {
     std::error_code error;
     const auto bytes = std::filesystem::file_size(path, error);
-    if (error || bytes > kSubsetReadCacheBudget - cache_bytes)
+    if (error || bytes > allowance - cache_bytes)
       return Status::Fail("subset head: validation file-cache budget exceeded");
     cache_bytes += bytes;
   }

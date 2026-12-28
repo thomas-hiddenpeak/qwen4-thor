@@ -792,7 +792,7 @@
     "src/server/chat_response_parser.cpp": "78ef4576dad30cd3d4bdf719c53e287882c14293599852214e706be17ca77c20",
     "src/server/chat_responses.cpp": "908dfe71b0de7c29a8051085f97f5cd8f95154bc91208edcda066a1020b88887",
     "src/server/chat_scheduler.cpp": "0bae3c58c3471ca267196db1e93a475c2e78ba0a0a8a6c57ab4d5e9f4ae96bd4",
-    "src/server/chat_server.cpp": "946ec278f8534b28e10c76f274d3860c84b8d205d84dd31eb032f500c311ca43",
+    "src/server/chat_server.cpp": "4198d201f186bc14e01060c597b252a55af2734971f8f78c2569ff1c73bb821c",
     "src/server/chat_storage.cpp": "0f51dcaebe824542a9f68de9b2f399e1d477195b2ba352914892b40e48835569",
     "src/server/chat_storage_options.cpp": "44a9da20f7f72b2fc448a02d09fdfb112c38b7cb0a9c8eca3296e43d5c32d99c",
     "src/server/chat_template.cpp": "b8927edff1eb61c5551b0456528a0f2f7603bbdf3d69a2f95b4f8668876664cb",

@@ -15,6 +15,12 @@ inline constexpr size_t kSubsetIdBytes = size_t{kSubsetRows} * sizeof(int32_t);
 // Conservative allowance for files read while validating the artifact.
 inline constexpr size_t kSubsetReadCacheBudget = size_t{4} << 30;
 
+// Standard NVFP4 places lm_head in a 5.29 GiB shard. Charge the entire
+// validation allowance during admission and enforce it during hashing.
+inline constexpr size_t SubsetReadCacheBudget(bool embedded) {
+  return embedded ? (size_t{6} << 30) : kSubsetReadCacheBudget;
+}
+
 struct SubsetHeadData {
   std::vector<uint16_t> weights;
   std::vector<int32_t> ids;

@@ -670,7 +670,8 @@ Status ChatServer::Start(const ServerOptions& opts) {
             mtp::MtpWorkspaceBytes(mcfg, cfg.max_prefill, full);
         breq.mtp_k = mtp_k_;
         if (!opts.mtp_subset_head.empty()) {
-          breq.extra_fixed_bytes += mtp::kSubsetReadCacheBudget;
+          breq.extra_fixed_bytes +=
+              mtp::SubsetReadCacheBudget(layout.embedded());
           breq.mtp_weights_bytes +=
               mtp::kSubsetWeightBytes + mtp::kSubsetIdBytes;
           breq.mtp_load_host_bytes =
