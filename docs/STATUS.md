@@ -45,6 +45,9 @@
 
 ## 接续与本轮选择
 
+* [#1684](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1684) 读取器源码已检查原语音选项、音频事件和预算中止。
+  真实录音回放及 Python、Node 单测通过。六版 SDK 和独立客户端交付待核对。设备保持停机。
+
 * [#1682](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1682) 修复登记升级后离线 SDK、单次指南和 Responses 错误查询失败。
   [恢复矩阵](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)保留 rev794 的方法声明，另查当前登记。
   9,150 条恢复记录和 120 条建议未变。发行回执变更会触发离线复核。

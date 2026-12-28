@@ -521,6 +521,19 @@ function createControls(request, id, complete) {
       (options.include_obfuscation !== undefined && typeof options.include_obfuscation !== 'boolean'))) {
     throw new ResponseStreamProtocolError('Invalid original stream_options', id);
   }
+  const audio = request.q4t_audio;
+  if (audio !== undefined) {
+    // Undefined members are omitted on the wire. Only the service can
+    // resolve a name or authorize a custom voice.
+    const only = (value, fields) => metadataRecord(value) &&
+      fields.every(k => Object.hasOwn(value,k)) &&
+      Object.keys(value).every(k => fields.includes(k) || value[k] === undefined);
+    if (!only(audio, ['format','voice']) || audio.format !== 'pcm16')
+      throw new ResponseStreamProtocolError('Invalid original speech options', id);
+    const voice = only(audio.voice, ['id']) ? audio.voice.id : audio.voice;
+    if (!shortText(voice, 4 * 256) || voice.includes('\0') || codePoints(voice) > 256)
+      throw new ResponseStreamProtocolError('Invalid original speech voice', id);
+  }
   // JSON.stringify emits decimal values outside int64 at both rounded limits.
   if (seed != null && (!Number.isInteger(seed) || Math.abs(seed) >= 2 ** 63))
     throw new ResponseStreamProtocolError('Invalid original seed', id);
@@ -540,6 +553,7 @@ function operationSettings(request, id, stored = false, prefix) {
   // complete request, including defaults for fields omitted on the wire.
   createControls(request, id, stored);
   const expected = operationText(request, id, stored);
+  if (stored || request.q4t_audio !== undefined) expected.q4t_audio = request.q4t_audio !== undefined;
   expected.image = imageSelection(request, id, stored, prefix);
   for (const [key, fallback] of [['background', false], ['store', true]]) {
     if (!stored && (!Object.hasOwn(request, key) || request[key] === undefined)) continue;
@@ -575,6 +589,11 @@ function checkOperation(resource, expected, id, stored = false) {
   const full = stored || Object.hasOwn(resource, 'created_at');
   checkQueue(resource?.status, expected.background, id);
   for (const [key, value] of Object.entries(expected)) {
+    if (key === 'q4t_audio') {
+      if (!value && Object.hasOwn(resource, key))
+        throw new ResponseStreamProtocolError('Unexpected speech receipt', id);
+      continue;
+    }
     if (key === 'image') {
       const actual = resolvedImage(resource, id);
       const terminal = resource.object === 'response' && terminals.has('response.' + resource.status);
@@ -1482,11 +1501,13 @@ function matchesSegment(observed, expected, begins, ends) {
 // Native events are ordered as samples, audio.done, transcript, transcript.done.
 // A saved cursor can start partway through any of these groups.
 class Speech {
-  constructor(suffix = false) {
+  constructor(suffix = false, requested = true) {
     this.suffix = suffix;
+    this.requested = requested;
     this.phase = 0;
     this.data = [];
-    this.text = [];
+    this.transcript = null;
+    this.pcmBytes = 0;
     this.size = 0;
   }
   accept(kind, event, id) {
@@ -1496,21 +1517,31 @@ class Speech {
       return;
     }
     const field = kind.slice('response.audio.'.length);
+    // AudioProgress binds speech to the final answer, never an item.
+    if (this.requested === false ||
+        ['response','item','agent','output_index','item_id','content_index'].some(k => Object.hasOwn(event,k)))
+      throw new ResponseStreamProtocolError('Unexpected speech event or owner', id);
+    if (field.endsWith('done') && Object.hasOwn(event,'delta'))
+      throw new ResponseStreamProtocolError('Unexpected speech payload on done', id);
     if (this.suffix && !this.phase) {
       if (field === 'done') this.phase = 1;
       if (field === 'transcript.delta') this.phase = 2;
       if (field === 'transcript.done') this.phase = 3;
     }
     if (field === 'delta' && this.phase <= 1) {
-      canonicalBytes(event.delta, 64 * 1024, id);
+      if (this.data.at(-1)?.endsWith('='))
+        throw new ResponseStreamProtocolError('Speech data after padding', id);
+      this.pcmBytes += canonicalBytes(event.delta, 64 * 1024, id).length;
       this.data.push(event.delta);
       this.phase = 1;
     } else if (field === 'done' && this.phase === 1) {
+      if (!this.suffix && this.pcmBytes % 2)
+        throw new ResponseStreamProtocolError('Incomplete speech sample', id);
       this.phase = 2;
       return;
-    } else if (field === 'transcript.delta' && [2, 3].includes(this.phase)) {
+    } else if (field === 'transcript.delta' && this.phase === 2) {
       if (!shortText(event.delta, audioLimit)) throw new ResponseStreamProtocolError('Invalid speech transcript', id);
-      this.text.push(event.delta);
+      this.transcript = event.delta;
       this.phase = 3;
     } else if (field === 'transcript.done' && this.phase === 3) {
       this.phase = 4;
@@ -1519,22 +1550,33 @@ class Speech {
       throw new ResponseStreamProtocolError('Unexpected audio event order', id);
     }
     this.size += Buffer.byteLength(event.delta);
-    if (this.size > audioLimit || this.data.length + this.text.length > audioLimit / 256) {
+    if (this.size > audioLimit || this.data.length + Number(this.transcript !== null) > audioLimit / 256) {
       throw new ResponseStreamProtocolError('Audio event capacity exceeded', id);
     }
   }
   matches(audio, stored) {
     if (!this.phase) return stored || this.suffix;
     if (!stored && this.phase !== 4) return false;
-    return matchesSegment(this.data.join(''), audio.data, !this.suffix, this.phase >= 2) &&
-      matchesSegment(this.text.join(''), audio.transcript, !this.suffix, this.phase === 4);
+    // A native transcript delta contains the whole utterance.
+    return (this.transcript === null || this.transcript === audio.transcript) &&
+      matchesSegment(this.data.join(''), audio.data, !this.suffix, this.phase >= 2);
   }
 }
 
 function verifyAudio(resource, id, speech, stored) {
   const audio = resource.q4t_audio;
+  if (audio == null && Object.hasOwn(resource, 'q4t_audio'))
+    throw new ResponseStreamProtocolError('Null speech receipt', id);
+  if (!speech?.requested && !speech?.phase) speech = null;
   if (!speech && audio == null) return resource;
   const completed = resource.status === 'completed';
+  // CompleteAudio publishes its closing events together. A fallback
+  // read can follow a transport cut anywhere in a cancelled/failed stream.
+  if (!completed && speech?.phase) {
+    const prefix = speech.phase === 1 && !speech.data.at(-1).endsWith('=');
+    if (!prefix && (resource.status === 'incomplete' || (!stored && speech.phase !== 4)))
+      throw new ResponseStreamProtocolError('Invalid interrupted speech ending', id);
+  }
   const text = completed ? speechText(resource, id) : '';
   if (!text) {
     if (audio != null || (completed && speech?.phase)) {
@@ -9174,7 +9216,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   }
   const messages = request?.stream === true
     ? new Messages(suffix, probabilities, probabilities.include, retrievalInclude) : new ProjectedAnnotations(suffix);
-  const speech = request?.q4t_audio == null ? null : new Speech(suffix);
+  const speech = new Speech(suffix, context.operation.q4t_audio ?? null);
   const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory,
     retrievalInclude ?? probabilities?.include, promptVersion);
   checkResponseOrigin(responseId, context, responseId, {identity});
@@ -9228,10 +9270,10 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     }
     if (calls?.accept(kind, event, responseId)) pending = true;
     if (messages?.accept(kind, event, responseId)) pending = true;
-    if (speech) {
+    speech.accept(kind, event, responseId);
+    if (speech.requested || speech.phase) {
       pending ||= kind.startsWith('response.audio.') ||
         ['response.output_text.done', 'response.refusal.done'].includes(kind);
-      speech.accept(kind, event, responseId);
     }
     if (pending && cursor && cursor === checkpoint) {
       // Keep unverified output replayable after disconnect.

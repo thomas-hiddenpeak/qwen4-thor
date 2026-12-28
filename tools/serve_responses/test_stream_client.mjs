@@ -6133,6 +6133,85 @@ function spoken() {
   return { request, item, events };
 }
 
+test('speech contract checks original options before dispatch and recovery', async () => {
+  const call = {type:'function_call',id:'fc_a',call_id:'new',name:'read',arguments:'{}',status:'completed'};
+  const response = {object:'response',id:'resp_a',status:'completed',output:[call]};
+  const base = {input:'query',tools:[{type:'function',name:'read'}],stream:true};
+  for (const voice of ['Ryan','😀'.repeat(256),{id:'private-voice'},{id:'猫'.repeat(256)}]) {
+    const request = {...base,q4t_audio:{format:'pcm16',voice,ignored:undefined}};
+    assert.deepEqual(responseClientCalls(response,{request}),[call]);
+  }
+  assert.deepEqual(responseClientCalls(response,{request:{...base,q4t_audio:undefined}}),[call]);
+  const bad = [null,[],{},{format:'pcm16'},{voice:'Ryan'},{format:'wav',voice:'Ryan'},
+    {format:'pcm16',voice:'Ryan',speed:1},...[null,1,'','a\0b','\ud800','😀'.repeat(257),[],{},
+      {id:''},{id:'a\0b'},{id:'😀'.repeat(257)},{id:'private-voice',extra:true}].map(voice=>({format:'pcm16',voice}))];
+  for (const q4t_audio of bad) {
+    const request = {...base,q4t_audio};
+    assert.throws(() => responseClientCalls(response,{request}),
+      e => e instanceof ResponseStreamProtocolError && !e.message.includes('private-voice'));
+    const cursor = new ResponseStreamCursor('resp_a',0);
+    const client = {get responses() { assert.fail('unexpected SDK access'); }};
+    for (const [read,opts] of [[retrieveStoredResponse,{responseId:'resp_a'}],
+      [cancelBackgroundResponse,{responseId:'resp_a'}],[resumeStoredResponse,{cursor}],[replayStoredResponse,{cursor}]]) {
+      await assert.rejects(read(client,{...request,background:true},{...opts,beta:true}),ResponseStreamProtocolError);
+    }
+    assert.deepEqual([cursor.sequence_number,cursor.terminal],[0,false]);
+  }
+});
+
+test('speech contract rejects contradictory frames before fallback', async () => {
+  const patches = ['item','agent','item_id','output_index','content_index','response'].map(k=>[1,{[k]:null}]);
+  patches.push([2,{delta:null}],[3,{output_index:0}],[4,{delta:'bad'}]);
+  for (const [i, extra] of patches) {
+    const fixture = spoken();
+    Object.assign(fixture.events[i],extra);
+    for (const request of [fixture.request,undefined]) {
+      const cursor = new ResponseStreamCursor();
+      await assert.rejects(readResponseTerminal(fixture.events.slice(0,i+1),{request,cursor,
+        retrieveStored: async()=>assert.fail('unexpected lookup')}),ResponseStreamProtocolError);
+      assert.equal(cursor.sequence_number,0);
+    }
+  }
+});
+
+test('speech contract binds transcript, PCM and explicit omission', async () => {
+  const {events,request,item} = spoken();
+  const unexpected = async()=>assert.fail('unexpected lookup');
+  assert.equal(await readResponseTerminal(events,{request:{}}),item);
+  await assert.rejects(readResponseTerminal(events.slice(0,2),{request:{input:'query'},
+    retrieveStored:unexpected}),/speech/);
+  assert.throws(()=>readResponseResource(item,{request:{input:'query'}}),/speech/);
+  assert.throws(()=>readResponseResource({...item,status:'cancelled',q4t_audio:null}),ResponseStreamProtocolError);
+  for (const [i,replacement] of [[1,['AQI=','AQI=']],[1,['AQ==']],[3,['o','k']]]) {
+    const copy = spoken().events;
+    copy.splice(i,1,...replacement.map(delta=>({...copy[i],delta})));
+    copy.forEach((event,j)=>event.sequence_number=j);
+    await assert.rejects(readResponseTerminal(copy.slice(0,-1),{request,retrieveStored:unexpected}),
+      ResponseStreamProtocolError);
+  }
+  const partial = spoken().events.slice(0,4);
+  partial[3].delta = 'o';
+  await assert.rejects(readResponseTerminal(partial,{request,retrieveStored:async()=>item}),ResponseStreamProtocolError);
+  for (let start=1;start<=4;start++) {
+    const cursor = new ResponseStreamCursor('resp_say',start);
+    assert.equal(await readResponseTerminal(events.slice(start+1),{request,cursor}),item);
+  }
+});
+
+test('speech contract keeps only an unpadded PCM prefix on budget exhaustion', async () => {
+  const {request, item} = spoken();
+  const response = {id:item.id,object:'response',status:'incomplete',output:[]};
+  for (let i=1;i<=4;i++) {
+    const events = spoken().events.slice(0,i+1);
+    events.push({type:'response.incomplete',response,sequence_number:events.length});
+    await assert.rejects(readResponseTerminal(events,{request}),ResponseStreamProtocolError);
+    if (i === 1) {
+      events[1].delta = 'AQID';
+      assert.equal(await readResponseTerminal(events,{request}),response);
+    }
+  }
+});
+
 test('a speech receipt must bind PCM16 samples to the final assistant text', () => {
   const { request, item } = spoken();
   assert.equal(readResponseResource(item), item);

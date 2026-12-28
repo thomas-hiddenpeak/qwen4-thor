@@ -964,6 +964,20 @@ def _create_controls(request, rid, complete):
                 or 'include_obfuscation' in options and type(options['include_obfuscation']) is not bool):
             raise ResponseStreamProtocolError('Invalid original stream_options', rid)
 
+    if 'q4t_audio' in request:
+        audio = request['q4t_audio']
+        if (not isinstance(audio, Mapping) or audio.keys() != {'format', 'voice'}
+                or audio['format'] != 'pcm16'):
+            raise ResponseStreamProtocolError('Invalid original speech options', rid)
+        voice = audio['voice']
+        if isinstance(voice, Mapping) and voice.keys() == {'id'}:
+            voice = voice['id']
+        # The service resolves names and authorizes custom voices. Count
+        # Unicode scalars, not bytes, as in ParseSpeechRequest.
+        if (not isinstance(voice, str) or not 1 <= len(voice) <= 256
+                or '\0' in voice or not _short_text(voice, 4 * 256)):
+            raise ResponseStreamProtocolError('Invalid original speech voice', rid)
+
     # SignedSeed checks the actual JSON decimal. float(-2**63) serializes
     # below INT64_MIN, while an integer spelling of INT64_MIN is exact.
     seed = request.get('seed')
@@ -989,6 +1003,8 @@ def _operation_settings(request, rid, *, stored=False, prefix=None):
     # lookup has the entire operation and must also enforce omitted defaults.
     _create_controls(request, rid, stored)
     expected = _operation_text(request, rid, stored)
+    if stored or 'q4t_audio' in request:
+        expected['q4t_audio'] = 'q4t_audio' in request
     expected['image'] = _image_selection(request, rid, stored, prefix)
     for key, default in (('background', False), ('store', True)):
         if stored or key in request:
@@ -1029,6 +1045,10 @@ def _check_operation(resource, expected, rid, *, stored=False):
     full = stored or 'created_at' in extra or _progress_has(resource, 'created_at')
     _check_queue(_field(resource, 'status'), expected.get('background'), rid)
     for key, value in expected.items():
+        if key == 'q4t_audio':
+            if not value and (key in extra or _progress_has(resource, key)):
+                raise ResponseStreamProtocolError('Unexpected speech receipt', rid)
+            continue
         if key == 'image':
             actual = _resolved_image(resource, rid)
             terminal = (_field(resource, 'object') == 'response'
@@ -2142,11 +2162,13 @@ def _matches_segment(observed, expected, *, begins, ends):
 class _Speech:
     """Check only the native opt-in. A saved cursor can start inside the audio."""
 
-    def __init__(self, suffix=False):
+    def __init__(self, suffix=False, *, requested=True):
         self.suffix = suffix
+        self.requested = requested
         self.phase = 0
         self.data = []
-        self.text = []
+        self.transcript = None
+        self.pcm_bytes = 0
         self.size = 0
 
     def accept(self, kind, event, identifier):
@@ -2156,21 +2178,31 @@ class _Speech:
                 self.suffix = False
             return
         field = kind[len('response.audio.'):]
+        # AudioProgress binds speech to the final answer, never an item.
+        if self.requested is False or any(_progress_has(event, k) for k in (
+                'response', 'item', 'agent', 'output_index', 'item_id', 'content_index')):
+            raise ResponseStreamProtocolError('Unexpected speech event or owner', identifier)
+        if field.endswith('done') and _progress_has(event, 'delta'):
+            raise ResponseStreamProtocolError('Unexpected speech payload on done', identifier)
         if self.suffix and not self.phase:
             self.phase = {'done': 1, 'transcript.delta': 2, 'transcript.done': 3}.get(field, 0)
         if field == 'delta' and self.phase in (0, 1):
+            if self.data and self.data[-1].endswith('='):
+                raise ResponseStreamProtocolError('Speech data after padding', identifier)
             value = _field(event, 'delta')
-            _canonical_bytes(value, 64 * 1024, identifier)
+            self.pcm_bytes += len(_canonical_bytes(value, 64 * 1024, identifier))
             self.data.append(value)
             self.phase = 1
         elif field == 'done' and self.phase == 1:
+            if not self.suffix and self.pcm_bytes % 2:
+                raise ResponseStreamProtocolError('Incomplete speech sample', identifier)
             self.phase = 2
             return
-        elif field == 'transcript.delta' and self.phase in (2, 3):
+        elif field == 'transcript.delta' and self.phase == 2:
             value = _field(event, 'delta')
             if not _short_text(value, _AUDIO_LIMIT):
                 raise ResponseStreamProtocolError('Invalid speech transcript', identifier)
-            self.text.append(value)
+            self.transcript = value
             self.phase = 3
         elif field == 'transcript.done' and self.phase == 3:
             self.phase = 4
@@ -2178,7 +2210,7 @@ class _Speech:
         else:
             raise ResponseStreamProtocolError('Unexpected audio event order', identifier)
         self.size += len(value.encode())
-        if self.size > _AUDIO_LIMIT or len(self.data) + len(self.text) > _AUDIO_LIMIT // 256:
+        if self.size > _AUDIO_LIMIT or len(self.data) + (self.transcript is not None) > _AUDIO_LIMIT // 256:
             raise ResponseStreamProtocolError('Audio event capacity exceeded', identifier)
 
     def matches(self, audio, stored):
@@ -2186,18 +2218,29 @@ class _Speech:
             return stored or self.suffix
         if not stored and self.phase != 4:
             return False
-        for actual, expected, done in ((''.join(self.data), audio['data'], self.phase >= 2),
-                                       (''.join(self.text), audio['transcript'], self.phase == 4)):
-            if not _matches_segment(actual, expected, begins=not self.suffix, ends=done):
-                return False
-        return True
+        # The native writer emits one complete transcript, even on a
+        # suffix read or a disconnect before transcript.done.
+        return ((self.transcript is None or self.transcript == audio['transcript']) and
+                _matches_segment(''.join(self.data), audio['data'],
+                                 begins=not self.suffix, ends=self.phase >= 2))
 
 
 def _audio(resource, identifier, speech, *, stored):
     audio = _field(resource, 'q4t_audio')
+    if audio is None and _progress_has(resource, 'q4t_audio'):
+        raise ResponseStreamProtocolError('Null speech receipt', identifier)
+    if speech is not None and not speech.requested and not speech.phase:
+        speech = None
     if speech is None and audio is None:
         return resource
-    completed = _field(resource, 'status') == 'completed'
+    status = _field(resource, 'status')
+    completed = status == 'completed'
+    # CompleteAudio publishes its closing events together. A fallback
+    # read can follow a transport cut anywhere in a cancelled/failed stream.
+    if not completed and speech is not None and speech.phase:
+        prefix = speech.phase == 1 and not speech.data[-1].endswith('=')
+        if not prefix and (status == 'incomplete' or (not stored and speech.phase != 4)):
+            raise ResponseStreamProtocolError('Invalid interrupted speech ending', identifier)
     text = _speech_text(resource, identifier) if completed else ''
     if not text:
         if audio is not None or (completed and speech is not None and speech.phase):
@@ -10800,7 +10843,7 @@ class _Terminal:
         suffix = self.saw_output or self.progress == 'resumed'
         self.messages = (_Messages(suffix, self.probabilities, self.probabilities.include, retrieval_include)
                          if request.get('stream') is True else _ProjectedAnnotations(suffix))
-        self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
+        self.speech = _Speech(suffix, requested=self.context['operation'].get('q4t_audio'))
         self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests, tool_history,
                                 _tool_projection(retrieval_include, self.probabilities), prompt_version)
         _check_response_origin(self.response_id, self.context, self.response_id, identity=self.identity)
@@ -10860,10 +10903,10 @@ class _Terminal:
             pending |= self.calls.accept(kind, event, self.response_id)
         if self.messages is not None:
             pending |= self.messages.accept(kind, event, self.response_id)
-        if self.speech is not None:
+        self.speech.accept(kind, event, self.response_id)
+        if self.speech.requested or self.speech.phase:
             pending |= kind.startswith('response.audio.') or kind in (
                 'response.output_text.done', 'response.refusal.done')
-            self.speech.accept(kind, event, self.response_id)
         if pending and self.cursor is not None and self.cursor is self.checkpoint:
             # Hold the public position before any unverified output.
             self.cursor = ResponseStreamCursor(self.cursor.response_id,

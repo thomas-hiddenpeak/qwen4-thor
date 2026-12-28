@@ -1663,6 +1663,17 @@ For JSON or stored lookup, use `read_response_resource(item, request=body)` or
 `readResponseResource(item, { request: body })`. Require a completed response
 and a verified `q4t_audio` before treating the utterance as complete.
 
+Omit the field to request text alone. A null opt-in is invalid. Use exactly
+`format: "pcm16"` and a `voice` name or an object with only the `id` field.
+The name or ID has 1–256 Unicode scalar values and cannot contain NUL. The
+service checks voice availability and permission. Keep the full original
+request. Partial options cannot establish whether speech was enabled.
+
+A native audio event belongs to the final answer. Reject item and agent
+selectors, deltas on done markers and data after base64 padding. The native
+writer sends the complete transcript in a single delta. A cancelled or
+budget-limited response can retain a PCM prefix without a complete recording.
+
 When audio is requested, the reader keeps its public cursor before the first
 unverified audio fragment or final text event until the terminal is accepted.
 Resume from the saved position after a transport error. A successful suffix
