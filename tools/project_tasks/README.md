@@ -194,6 +194,10 @@ Conversations。三条路径分别在 Thor 上验证迁移、恢复、身份与�
 
 ### 双包切换前检查
 
+[rev800 交接](../../docs/evidence/nvfp4-device-20261229/README.md)验证了主备的应用查询和服务恢复。
+这不授予旧任务的 SQLite 迁移许可。既有任务保留原身份、数据库、读取器与凭据，
+重开前核对原协议，跨批迁移须另行验证。
+
 源码客户端已核验 [C/C++ 双包的六向接续](../../docs/evidence/native-admission-20261228/README.md)。
 rev796 两个角色的主名只读任务可显式迁往 [rev798](../../docs/evidence/native-device-20261228/README.md)
 的主包 `d7b932e8` 或备包 `a883e977`，本批两包也可互迁。操作前保留原客户端和账本，

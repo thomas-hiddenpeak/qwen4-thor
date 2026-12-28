@@ -10,16 +10,16 @@
 
 ## Serve 阶段冻结
 
-截至 2026-12-28，以单机原生 LLM 服务、只读项目查询和故障后接续为本阶段主业务。
+2026-12-28 冻结客户端范围，2026-12-29 更新标准 NVFP4 设备登记。以单机原生 LLM 服务、只读项目查询和故障后接续为本阶段主业务。
 本节区分实际登记、已验证的客户端和待部署代码。总计划仍有效，冻结期间不扩展接口覆盖。
 
 | 可用范围 | 已核实的能力 | 使用条件 |
 |---|---|---|
-| [rev798 主备](evidence/native-device-20261228/README.md) | 原生托管、Chat、Responses、工具回填、流式终态、查回及租户隔离 | 实机验收后停机登记。使用核准包的 `bin/q4t service`。保持 STOPPED |
-| [外部应用](evidence/native-control-rebind-20261228/README.md) | 两包使用保留的读取器及 Python SDK 2.8.1、2.33.0 核实项目资料查询 | 按原场景复用。每包有 51 个流事件、查回和异客户 404 记录 |
-| [接管与媒体](evidence/native-pair-recovery-20261228/README.md) | 观察进程替换、实际主到备切换、再次故障保护，两包 Node 7.47.0 的 Opus 会话 | 只覆盖记录中的故障和客户端组合。维护冷启动、宿主重启和长稳另验 |
-| [新客户端 #1712](evidence/serve-projection-20261228/README.md) | 工具续答及项目标题包在返回普通和 beta 输入页前核对可见调用 ID。六版 SDK 内存传输 | 从[工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/clients.json)取包。未在 rev798 重跑新客户端的实机组合。旧操作保留签发包和原目录 |
-| [#1690 后台选项](evidence/serve-background-options-20261228/README.md)、[#1694 跨轮回执](evidence/serve-input-transformations-20261228/README.md) | 仅源码候选通过 L2 | rev798 尚未提供。需用时集中 L3，核对两包、排空相关在途操作、复核队列格式和回退 |
+| [rev800 主备](evidence/nvfp4-device-20261229/README.md) | 原生托管、Chat、Responses、工具回填、流式终态、查回及租户隔离 | 设备登记后验证一次已认证 Chat，交接保持 STOPPED。使用核准包的 `bin/q4t service` |
+| [外部应用](evidence/nvfp4-managed-20261229/managed.json) | Python 2.8.1、2.33.0 分别在同批主备上完成项目资料查询 | 每包 51 个流事件、查回和异客户 404。使用独立客户端 |
+| [接管与媒体](evidence/nvfp4-managed-20261229/README.md) | 观察进程替换、主到备自动切换、再次故障保护、停机双向切换和两包 Node 7.47.0 的 Opus 会话 | 记录中的故障与客户端组合在隔离安装验证。维护冷启动、宿主重启和长稳另验 |
+| [新客户端 #1712](evidence/serve-projection-20261228/README.md) | 工具续答及项目标题包在返回普通和 beta 输入页前核对可见调用 ID。六版 SDK 内存传输 | 从[工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/clients.json)取包。未在 rev800 重跑此客户端的实机组合。旧操作保留签发包和原目录 |
+| [#1690 后台选项](evidence/serve-background-options-20261228/README.md)、[#1694 跨轮回执](evidence/serve-input-transformations-20261228/README.md) | 仅源码候选通过 L2 | rev800 未验这两个组合。需用时集中 L3，核对两包、排空相关在途操作、复核队列格式和回退 |
 
 [总台账](serve-master-goals-v2.json)逐条保留 13 个有剩余工作的任务域。
 
@@ -44,11 +44,10 @@
 核对了 679 条本地 Responses 向量。依赖工具仓固定版本和原生开发环境，回退须成对还原。
 已接续核对工具标识，其他输出投影保留。本批保持 STOPPED，不换包、不启动模型。
 
-[**#1655 的 C/C++ 托管主备**](evidence/native-device-20261228/README.md)已在设备登记 rev798，当前 STOPPED。
-参考设备已移除 SSD-Stream 权重，主备均无法启动。登记和验收记录保留。
-L2 复用了相同身份的容量证据，补验了实际托管工具、媒体和网关故障接管。
-L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registration-20261224/registration/README.md)
-和已有的[六向接续](evidence/native-admission-20261228/README.md)单独保留。
+[**#1726 的标准 NVFP4 主备**](evidence/nvfp4-device-20261229/README.md)已登记 rev800，当前 STOPPED。
+[程序和实机证据](evidence/nvfp4-managed-20261229/README.md)分别覆盖两档容量、Live、应用和托管故障恢复。
+保留 [rev798](evidence/native-device-20261228/README.md) 和 [rev796](evidence/serve-tool-registration-20261224/registration/README.md) 的原件与历史。
+本机旧 SSD-Stream 权重已移除，不能切到这些旧包运行。
 
 [#1665 的 v29 短验](evidence/native-soak-20261228/README.md)已通过 L2。
 [原长稳计划](#当前设备的长稳入口)暂停，实跑 0 小时。v1 候选由用户另定。
@@ -88,13 +87,13 @@ rev798 没有按供应商计费的托管工具报告，媒体后端和真实账�
 
 [Responses 后台窗口 #1690](evidence/serve-background-options-20261228/README.md) 完成 L2 源码短验。
 需要此字段的部署须等下一次 L3。在同一批主备上核对普通与 beta 创建、查回、队列恢复及双向回退。
-其余应用仅在具备匹配模型与有效核准的安装上可继续使用 rev798。
+其余应用按 rev800 已验组合使用。
 回退前停止新提交并处理在途任务，保留兼容的原版和快照。
 下次发行尚未排期，新增组合预计约 30 分钟，依赖同批两包和设备窗口。
 
 [作业读取与恢复 #1688](evidence/serve-client-dependencies-20261228/README.md) 完成 L1。
 新任务从[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.zh-CN.md#batch-结果与-evals)校验并导入 Batch 和 Evals，旧任务保留签发包和原请求。
-已核对引擎 CI 的调用、旧包随附客户端与 rev798 管理入口。现用原生包不加载应用客户端。
+此前已核对引擎 CI 的调用、旧包随附客户端与 rev798 管理入口。现用原生包不加载应用客户端。
 旧包的验收脚本和固定证据仍需原检出。
 
 [独立查询 #1686](evidence/serve-client-guide-20261228/README.md) 已按 L1 交付到[工具仓 `a3deb78f2`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/a3deb78f2f8267d0f9c20cf7c2f3610ecd827062/README.zh-CN.md#写入失联后先核对)。
@@ -132,11 +131,11 @@ rev798 没有按供应商计费的托管工具报告，媒体后端和真实账�
 **登记保留，主备当前均不可用。** 参考设备已移除原 SSD-Stream 权重，无法按旧登记启动或回退。
 [源码](MODEL.md)默认选择标准 NVFP4。托管交付须对选定模型和配套主备包重新核验、核准并登记。
 
-[本机 rev798](evidence/native-device-20261228/issued.json) 已登记，主包 `a6c06de16cf0`、同批回退包 `eb33e86b81ab`。本机配置为回环 HTTP。原生 TLS 和独立密钥可用于受控内网，nginx 和 systemd 可选。服务意图为 `STOPPED`。切换和启动前核对[服务管理入口](SERVE_ACCESS.md)及实际客户配置。
+[本机 rev800](evidence/nvfp4-device-20261229/issued.json) 已登记，主包 `125b5fa6fcca`、同批回退包 `71481a5b1d0a`。本机配置为回环 HTTP。原生 TLS 和独立密钥可用于受控内网，nginx 和 systemd 可选。服务意图为 `STOPPED`。切换和启动前核对[服务管理入口](SERVE_ACCESS.md)及实际客户配置。
 
 * **写入与查回。** 关闭 SDK 和代理的自动重试及重定向。丢失确认时，从[恢复矩阵](SDK_METHOD_COMPATIBILITY.md#按操作选择恢复方式)选择查回方式。文件、上传会话和分片的创建可按原键查回，上传取消有单独的交接记录。没有确认时保持未决。不能把创建回执当作删除或完成回执。
 * **保存的内容。** 新记录可按 `X-Q4T-Chat-History` 和 `q4t_history_id` 约束同一代历史。遇到冲突停止并重新核对。旧记录缺失标识时仍需唯一完成 ID。带媒体、审批和工具的记录须保留原始内容、关联 ID、调用方和执行结果。
-* **任务与回退。** 只读项目查询的[六个迁移方向](evidence/native-admission-20261228/README.md)覆盖原 rev796 迁入和本批互迁，已迁入的任务不得直接降回 rev796。按原任务及明确的目标角色显式迁移。保留的 rev796 中 v231 和 v230 两包可互为回退，保留 rev794 的原包、原数据和配置。使用新增能力或新格式后不能直接降回 rev794，更不能把未决操作重发给旧包。
+* **任务与回退。** 只读项目查询的[六个迁移方向](evidence/native-admission-20261228/README.md)限于原 rev796 迁入 rev798 及 rev798 两包互迁，未授权跨到 rev800，已迁入的任务不得直接降回 rev796。按原任务及明确的目标角色显式迁移。保留的 rev796 中 v231 和 v230 两包可互为回退，保留 rev794 的原包、原数据和配置。使用新增能力或新格式后不能直接降回 rev794，更不能把未决操作重发给旧包。
 * **旧环境。** 仍固定 rev794 时不启用文件创建查回、已存 Chat 的条件操作或新版多代理选择。保留完整未压缩历史，避免自定义工具重名。[登记前逐项说明](HISTORY_DELIVERY_QUEUE_2026-12-24.md#已登记版本与使用限制)保留旧客户端搭配及限制。
 
 ## 已核验的源码与独立客户端
@@ -162,7 +161,7 @@ rev798 没有按供应商计费的托管工具报告，媒体后端和真实账�
 
 [#1667 缓存字段](evidence/serve-response-cache-20261228/README.md)及
 [#1485 标识与风格](evidence/serve-response-echo-20261228/README.md)已进入单轮 `6577bd903d69`、工具续答 `a3163eb3eec0` 和项目标题 `9cda3453edf6`。
-[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/README.zh-CN.md#chat-和-responses-客户端)已复现三套相同摘要的归档。新任务按[应用目录](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取用。rev798 不附带客户端，[登记时的独立包](evidence/native-device-20261228/clients.json)供对应在途任务使用。
+[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/README.zh-CN.md#chat-和-responses-客户端)已复现三套相同摘要的归档。新任务按[应用目录](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取用。rev800 与 rev798 均不附带客户端，[rev798 登记时的独立包](evidence/native-device-20261228/clients.json)供对应在途任务使用。
 沿用旧包须自行[核实缓存字段](SDK_METHOD_COMPATIBILITY.md#核对-responses-缓存字段)及[原始标识与风格](SDK_METHOD_COMPATIBILITY.md#核对-responses-用户标识与风格)。
 A08、Q01 新建两轮发行记录查询另取[十四文件查询包](SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包)。
 [工具仓主线验证](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/11#issuecomment-8133076796)已核对客户端字节与回放。
@@ -296,11 +295,16 @@ python3 -IB tools/ci/release_conditions.py \
 
 ## 冻结版本与验收结论
 
-### rev798 当前部署
+### rev800 当前部署
 
-[本机回执](evidence/native-device-20261228/README.md)给出设备实际登记、成对凭据、分发器、SDK 以及停机回退条件。
-本机当前仅保留登记和包，缺少原权重。以下切换和回退均要求目标安装的模型身份与核准记录一致。
-自动切换限本批核准的原生主备。回到原 rev796 须停机、核对历史和数据格式并按原检查点迁移。
+[设备回执](evidence/nvfp4-device-20261229/README.md)列明标准 NVFP4 程序、独立核准和主备恢复范围。
+[已验证的停机切换](evidence/nvfp4-managed-20261229/recovery.json)仅在同批双包及有效周期之间进行。
+登记时保护原客户状态，随后用独立网络中的安装入口核对认证、生成和停机。
+
+### rev798 历史部署
+
+[旧回执](evidence/native-device-20261228/README.md)保留原程序与周期身份。
+本机已无原权重，不可启动旧主备或依靠原长稳计划恢复。
 
 ### rev796 历史部署
 
@@ -320,7 +324,7 @@ python3 -IB tools/ci/release_conditions.py \
 
 > **当前暂停执行。** 以下命令与短验记录绑定原 rev798 及 SSD-Stream 权重。
 > 旧模型已移除，保留命令便于审计。v1 的 24 小时长稳由用户另排，候选待定。
-> 如改用标准版，先核验实际候选和管理入口，再签发匹配的长稳计划。
+> 禁止对 rev800 使用这组命令。v1 先确定候选和管理入口，再核验匹配的长稳计划。
 
 **rev798 已做短验。长稳由用户执行，实跑 0 小时。** 对照[核验记录](evidence/native-soak-20261228/README.md)
 和[本版计划摘要](evidence/native-soak-20261228/day.json)。在登记设备的主工作区根目录执行。
@@ -367,7 +371,7 @@ day=.q4t-work/native-soak-20261228/driver-05/.q4t-work/day-01
 
 ### rev796 历史入口
 
-以下原操作仅适用于已核对恢复的 rev796 与该版交接材料，禁止对 rev798 使用。
+以下原操作仅适用于已核对恢复的 rev796 与该版交接材料，禁止对 rev798 或 rev800 使用。
 rev796 的计划和操作脚本已只读核对。长稳由用户安排，实跑 0 小时。证据目录至少需要 12 GiB 可用空间。余量会变化，[登记时的记录](evidence/serve-tool-registration-20261224/issued.json)不能代替启动前[实测](#长稳空间检查)。
 
 ### 按需还原旧实验

@@ -1,0 +1,81 @@
+{
+  "stage": "installed",
+  "status": "PASS",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 800,
+    "desired": "STOPPED",
+    "engine": "89874d321e49076e552ef8e1b53291365b983418eaf7fab52ab34ff19c1bf19c",
+    "fallback": "71481a5b1d0abbcbed9e8b6542ca31d15579aa48486ee5c404d0d0227ca1b87b",
+    "model_starts": 1,
+    "previous_profile_revision": 199,
+    "primary": "125b5fa6fcca2a21431ab872d397e8fb27696a1643fc94303e4953a10ddacb1d",
+    "profile_budget_preserved": true,
+    "profile_revision": 202,
+    "protected_files": 13,
+    "version_revision": 331
+  },
+  "declared_methods": 219,
+  "exact_success_declarations": 217,
+  "required_methods": 231,
+  "method_reference": {
+    "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a"
+  },
+  "pending_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ],
+  "method_scope": "Previous method declarations retained as reference. No full method replay on this registration.",
+  "physical_hard_limit_qualified": false,
+  "source_phase": {
+    "commit": "332afc8d7707b418929e9f394450c387ef7bdb3d",
+    "checked": true,
+    "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/52392407389",
+    "run_id": 52392407389,
+    "attempt": 1,
+    "arch": "arm64",
+    "conclusion": "success"
+  },
+  "predecessor": {
+    "status": "PASS",
+    "publication_revision": 798,
+    "desired": "STOPPED",
+    "engine": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+    "fallback": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea",
+    "model_starts": 0,
+    "previous_profile_revision": 198,
+    "primary": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+    "profile_budget_preserved": true,
+    "profile_revision": 199,
+    "protected_files": 13,
+    "version_revision": 328
+  },
+  "operator_hours": 0,
+  "operator_state": "deferred_to_v1",
+  "model_content": {
+    "files": 23,
+    "format": "q4t-model-content-v1",
+    "sha256": "f8d37fc012c01aeab524aa36ac0e728b926ec6a6213f3253002cc52c7659f1f6"
+  },
+  "candidate_sha256": "6d2398f0df9ebdb88e9492e631c2460221af9885e897d6db441b8f34bc17eeb1",
+  "approval_sha256": "d273a5c67568afe714de80bace7e4340497fb97e2136377f66c6206113b35a0a",
+  "location_sha256": "9b1c15553473d6c36be17167ad256594ae6ab509dfcf37026ab601648349bd0c",
+  "archive_plan_sha256": "8c58c1b4f4a81d2e218c07abc5724865c1506fc7f51211383fdaeb919d8784f4",
+  "retired_approval_sha256": "e8f8babe1381937e438ac129cab48a3a677d12c5ccc8e837f97dfa184ec4fcc9",
+  "recovery_pair": "70a5787756f95ea8b6495279df2d9654115b2e3657ed51bdbe0dc679c60253bd",
+  "phase_record_sha256": "da08edeedf2e0aa880bcb6779e11d8479b3804943fdb9aa8e25e5ed7ab239e84",
+  "device_record_sha256": "f311b235d7145d099a98e030072e9a0048904764adc12a6ad81e07c645a9b897",
+  "client_reference": "evidence/nvfp4-managed-20261229/managed.json",
+  "client_channels_sha256": "8d5b56043d86b9cf85543f05f2ee31ef18c404686577d8700457e9374dbd59dd"
+}

@@ -89,7 +89,7 @@ async function pollOnce(client, body, responseId, options, token, key, scope, sa
 
 该字段只出现在输出中，不能随原请求重发。它不含正文，不表示历史已删除。
 有权限的客户仍可从 `input_items` 读取原输入。全轮保留、空条目和当前轮不会产生省略记录。
-已签发的旧队列和 rev798 都可能没有该字段，不能据此推断模型已看过全部历史。
+已签发的旧队列和 rev798 都可能没有该字段，不能据此推断模型已看过全部历史。rev800 尚未完成两包续流与恢复组合验收。
 
 Python 3.55.1 可用 `getattr(response, "input_transformations", None)` 读取类型化条目。
 本次核对的较早 Python 版本以字典读取，Node 可用 `response.input_transformations?.map(item => item.id)`。
@@ -106,7 +106,7 @@ MCP 审批决定会开启用户轮次，审批提案和活跃 `wait_agent` 接�
 
 ## Responses 后台窗口与原键查回
 
-**仅已通过源码短验。当前登记的 rev798 不接受 `background_options`。**
+**仅已通过源码短验。旧 rev798 不接受 `background_options`。rev800 尚未完成两包的队列恢复和回退组合验收。**
 在支持这一字段的候选服务上，普通和 `?beta=true` 的 `POST /v1/responses` 都可以提交以下请求。
 
 ```json
@@ -277,7 +277,7 @@ Python 在 `extra_body` 内传 `q4t_audio`，Node 直接放入请求体。只需
 [国际化域名和邮箱修正](evidence/native-idna-20261224/README.md)。含 Unicode 15.1 扩展 I 汉字的合法标签，
 旧 Python 读取器可能误拒。
 
-[**本机 rev798**](evidence/native-device-20261228/README.md) 的两套原生服务包均不含 Python 或 Node 客户端。
+[**本机 rev800**](evidence/nvfp4-device-20261229/README.md) 的两套原生服务包均不含 Python 或 Node 客户端。
 新应用按[用途选择独立包](#核对应用目录)，先复核包和解压后的实际文件。
 本次分别用 OpenAI Python 2.8.1 和 2.33.0 从服务外核对主备工具业务，
 并用 Node 7.47.0 核对两包实时会话。其余历史 SDK 组合仍以各自的验收记录为准。
@@ -772,7 +772,7 @@ Python 2.x 可能保留 `cache_write_tokens: 0.0`，应用可按零理解。助�
 
 普通及 beta Responses 的 [Python 和 Node 读取器](evidence/serve-tool-usage-20261228/README.md)
 分别检查模型 `usage`、托管工具 `tool_usage` 和审核用量。创建请求中不要发送 `tool_usage`。
-rev798 的项目网页搜索没有此报告。缺少报告时保留未知状态，不能用可见的搜索动作数推算计费次数。
+rev798 的项目网页搜索没有此报告。rev800 也未验收供应商计费结果。缺少报告时保留未知状态，不能用可见的搜索动作数推算计费次数。
 
 若收到报告，`web_search.num_requests` 和 `image_gen` 的各项计数均应为 0 至 2⁵³−1 的整数。
 图像总量等于输入与输出之和。输入的文本、图像分项应相加为输入总量。若有输出明细，也须与输出总量相符。
@@ -3500,9 +3500,9 @@ Node 入口也通过本机 Python 子进程核对收据。应用按需提供 SDK
 
 * 在解包根目录另备核准的公开文件 `docs/evidence/<name>/issued.json`。
   `<name>` 须匹配 `[A-Za-z0-9_-]+`。使用可信交接中 64 位小写十六进制的文件摘要。
-  例如[本次回执](evidence/native-device-20261228/issued.json)的文件摘要为
-  `2e2bb27ee6e8e1767879f99d907e9097ab174c18b106a1c463a5ab9654f5665a`。
-  按原路径保留字节与换行，预期引用第 4 至 6 行，版本为 798。登记文件与当前运行状态须分别核对。
+  例如[本次回执](evidence/nvfp4-device-20261229/issued.json)的文件摘要为
+  `8082fc74ca958096909c16d4c059dffbeb26cb8879261b20a9801c5305b37ca9`。
+  按原路径保留字节与换行，预期引用第 4 至 6 行，版本为 800。登记文件与当前运行状态须分别核对。
 * 参照[示例与恢复边界](APPLICATION_SERVICE.md#客户端与恢复边界)选择 Chat 或 Responses。
   在解包目录的私有 `.q4t-work/` 或 `build/` 下为新任务指定尚未创建的目录。
   已有任务保留原客户端、原绝对路径、原用户、原记录与完整操作目录。禁止换包搬迁或重发不确定的写入。

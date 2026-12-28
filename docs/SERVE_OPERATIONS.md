@@ -18,9 +18,10 @@
 [早期交接](SERVE_TASK_PROTOCOL_RESULT_2026-11-04.md)的 63b29f13→fc63db28 仅适用于对应版本。
 CA 交接和密钥轮换各有入口。迁移不会自动请求模型或重试状态未知的工具。
 
-[本机 rev798](SERVE_ACCESS.md#rev798-托管操作)使用核准包内的 `bin/q4t service` 管理。
-服务停机回退不自动迁移 SQLite 任务。原 rev796 只读任务可[迁入本批](evidence/native-admission-20261228/README.md)，
-本批主备之间可显式迁移。已迁入的任务不得直接退回旧版。保留原程序、任务和检查点。
+[本机 rev800](SERVE_ACCESS.md#rev800-托管操作)使用核准包内的 `bin/q4t service` 管理。
+停机回退不自动迁移 SQLite 任务。保留原程序、任务和检查点。
+[历史六向迁移](evidence/native-admission-20261228/README.md)仅覆盖 rev796 与 rev798 对应的方向。
+切勿把上一批迁移许可用于 rev800。
 检查长稳计划或选择
 运行窗口时，使用[当前设备的长稳入口](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)。
 
