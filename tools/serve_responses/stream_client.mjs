@@ -2048,12 +2048,16 @@ class Messages {
     }
     // Only compaction is progressive here. Results and approvals are
     // published whole, including the action they settle, even on added.
-    // Reject visible conflicts before an EOF can trigger a fallback GET.
-    if (!running && Object.hasOwn(item,'output')) {
-      if (['function_call_output','custom_tool_call_output'].includes(type))
-        checkResultContent(item.output, type, id, {strict:true});
-      else if (type === 'computer_call_output')
+    // A finished result must carry its payload. Leave unfinished notices
+    // eligible for recovery, but reject visible conflicts before EOF.
+    if (['function_call_output','custom_tool_call_output','computer_call_output'].includes(type)) {
+      const present = Object.hasOwn(item, 'output');
+      if (!present && (done || item.status === 'completed'))
+        throw new ResponseStreamProtocolError('Missing tool result output', id);
+      if (present && type === 'computer_call_output')
         checkReturnedScreenshot(item.output, projection, id);
+      else if (present)
+        checkResultContent(item.output, type, id, {strict:true});
     }
     const compact = type === 'compaction';
     if (compact) {

@@ -73,6 +73,29 @@ test('retained tool media before delivery and recovery', async () => {
   }
 });
 
+test('final result event requires output before EOF lookup', async () => {
+  for (const type of ['function_call_output','custom_tool_call_output','computer_call_output']) {
+    for (const [suffix,status] of [['added','completed'],['done','completed'],['done',null]]) {
+      const item = {type,call_id:'old',id:'out'};
+      if (status) item.status = status;
+      const event = {type:'response.output_item.'+suffix,output_index:0,item,sequence_number:3};
+      const cursor = new ResponseStreamCursor('resp_a',2);
+      let reads = 0;
+      await assert.rejects(readResponseTerminal([event], {cursor,request:{input:'go',stream:true},
+        retrieveStored:() => { reads++; }}),
+        e => e instanceof ResponseStreamProtocolError && /Missing tool result output/.test(e.message));
+      assert.deepEqual([cursor.sequence_number,cursor.terminal,reads],[2,false,0]);
+    }
+    const item = {type,call_id:'old',id:'out',status:'in_progress'};
+    const pending = {type:'response.output_item.added',output_index:0,item,sequence_number:3};
+    const cursor = new ResponseStreamCursor('resp_a',2);
+    let reads = 0;
+    await assert.rejects(readResponseTerminal([pending], {cursor,request:{input:'go',stream:true},
+      retrieveStored:() => { reads++; throw Error('pending lookup'); }}), /pending lookup/);
+    assert.deepEqual([cursor.sequence_number,cursor.terminal,reads],[2,false,1]);
+  }
+});
+
 test('result event media before EOF lookup', async () => {
   const image = {type:'input_image',detail:'low',image_url:'AQ==',file_id:'a'};
   const shot = {type:'computer_screenshot'};

@@ -2708,13 +2708,16 @@ class _Messages:
         # Compaction is progressive. Other supplemental results and approvals
         # are already complete when added, including the action they settle.
         view = None if running else _output_view(item, rid)
-        # A conflicting result already seen on the stream is not a missing
-        # terminal. Reject it before an EOF can cause a fallback GET.
-        if not running and 'output' in view:
-            if tag in ('function_call_output', 'custom_tool_call_output'):
-                _check_result_content(view['output'], tag, rid, strict=True)
-            elif tag == 'computer_call_output':
+        # A finished result must carry its payload. Leave unfinished notices
+        # eligible for recovery, but reject visible conflicts before EOF.
+        if tag in ('function_call_output', 'custom_tool_call_output', 'computer_call_output'):
+            present = 'output' in view
+            if not present and (done or view.get('status') == 'completed'):
+                raise ResponseStreamProtocolError('Missing tool result output', rid)
+            if present and tag == 'computer_call_output':
                 _check_returned_screenshot(view['output'], projection, rid)
+            elif present:
+                _check_result_content(view['output'], tag, rid, strict=True)
         if tag == 'compaction':
             if running:
                 valid = prior is not None or self.suffix

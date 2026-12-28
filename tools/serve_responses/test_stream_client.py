@@ -5198,6 +5198,34 @@ class PromptBindingTests(unittest.TestCase):
                 self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
                 lookup.assert_not_called()
 
+    def test_final_result_event_requires_output_before_eof_lookup(self):
+        from unittest.mock import Mock
+
+        for kind in ('function_call_output', 'custom_tool_call_output', 'computer_call_output'):
+            for suffix, status in [('added', 'completed'), ('done', 'completed'), ('done', None)]:
+                with self.subTest(kind=kind, event=suffix, status=status):
+                    row = dict(type=kind, call_id='old', id='out')
+                    if status:
+                        row['status'] = status
+                    event = dict(type='response.output_item.'+suffix, output_index=0,
+                                 item=row, sequence_number=3)
+                    cursor = ResponseStreamCursor('resp_a', 2)
+                    lookup = Mock(side_effect=AssertionError('Unexpected fallback lookup'))
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'Missing tool result output'):
+                        read_response_terminal([event], cursor=cursor, request=dict(input='go', stream=True),
+                                               retrieve_stored=lookup)
+                    self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
+                    lookup.assert_not_called()
+            row = dict(type=kind, call_id='old', id='out', status='in_progress')
+            pending = dict(type='response.output_item.added', output_index=0, item=row, sequence_number=3)
+            cursor = ResponseStreamCursor('resp_a', 2)
+            lookup = Mock(side_effect=TimeoutError('pending lookup'))
+            with self.assertRaisesRegex(TimeoutError, 'pending lookup'):
+                read_response_terminal([pending], cursor=cursor, request=dict(input='go', stream=True),
+                                       retrieve_stored=lookup)
+            lookup.assert_called_once()
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
+
     def test_terminal_tool_media_before_dispatch(self):
         tool = dict(type='function_call', id='fc_a', call_id='new', name='read', arguments='{}', status='completed')
         body = dict(input='q', tools=[dict(type='function', name='read')], previous_response_id='prev')
