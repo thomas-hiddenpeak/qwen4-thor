@@ -1,0 +1,470 @@
+[
+  {
+    "sdk": "python-2.8.1",
+    "mode": "extra_body",
+    "observed": [
+      [
+        "responses",
+        {
+          "background": true,
+          "input": "test",
+          "model": "q4t",
+          "background_options": {
+            "completion_window": "soonest",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses",
+        {
+          "background": true,
+          "input": "test",
+          "model": "q4t",
+          "background_options": {
+            "completion_window": "2h",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses",
+        {
+          "background": true,
+          "input": "test",
+          "model": "q4t",
+          "background_options": {
+            "completion_window": "8h",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "background": true,
+          "input": "test",
+          "model": "q4t",
+          "background_options": {
+            "completion_window": "soonest",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "background": true,
+          "input": "test",
+          "model": "q4t",
+          "background_options": {
+            "completion_window": "2h",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "background": true,
+          "input": "test",
+          "model": "q4t",
+          "background_options": {
+            "completion_window": "8h",
+            "continuation_id": "group-one"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "sdk": "python-2.33.0",
+    "mode": "extra_body",
+    "observed": [
+      [
+        "responses",
+        {
+          "background": true,
+          "input": "test",
+          "model": "q4t",
+          "background_options": {
+            "completion_window": "soonest",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses",
+        {
+          "background": true,
+          "input": "test",
+          "model": "q4t",
+          "background_options": {
+            "completion_window": "2h",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses",
+        {
+          "background": true,
+          "input": "test",
+          "model": "q4t",
+          "background_options": {
+            "completion_window": "8h",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "background": true,
+          "input": "test",
+          "model": "q4t",
+          "background_options": {
+            "completion_window": "soonest",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "background": true,
+          "input": "test",
+          "model": "q4t",
+          "background_options": {
+            "completion_window": "2h",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "background": true,
+          "input": "test",
+          "model": "q4t",
+          "background_options": {
+            "completion_window": "8h",
+            "continuation_id": "group-one"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "sdk": "python-3.42.1",
+    "mode": "extra_body",
+    "observed": [
+      [
+        "responses",
+        {
+          "model": "q4t",
+          "background": true,
+          "input": "test",
+          "background_options": {
+            "completion_window": "soonest",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses",
+        {
+          "model": "q4t",
+          "background": true,
+          "input": "test",
+          "background_options": {
+            "completion_window": "2h",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses",
+        {
+          "model": "q4t",
+          "background": true,
+          "input": "test",
+          "background_options": {
+            "completion_window": "8h",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "model": "q4t",
+          "background": true,
+          "input": "test",
+          "background_options": {
+            "completion_window": "soonest",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "model": "q4t",
+          "background": true,
+          "input": "test",
+          "background_options": {
+            "completion_window": "2h",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "model": "q4t",
+          "background": true,
+          "input": "test",
+          "background_options": {
+            "completion_window": "8h",
+            "continuation_id": "group-one"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "sdk": "python-3.55.1",
+    "mode": "named",
+    "observed": [
+      [
+        "responses",
+        {
+          "model": "q4t",
+          "background": true,
+          "background_options": {
+            "completion_window": "soonest",
+            "continuation_id": "group-one"
+          },
+          "input": "test"
+        }
+      ],
+      [
+        "responses",
+        {
+          "model": "q4t",
+          "background": true,
+          "background_options": {
+            "completion_window": "2h",
+            "continuation_id": "group-one"
+          },
+          "input": "test"
+        }
+      ],
+      [
+        "responses",
+        {
+          "model": "q4t",
+          "background": true,
+          "background_options": {
+            "completion_window": "8h",
+            "continuation_id": "group-one"
+          },
+          "input": "test"
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "model": "q4t",
+          "background": true,
+          "background_options": {
+            "completion_window": "soonest",
+            "continuation_id": "group-one"
+          },
+          "input": "test"
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "model": "q4t",
+          "background": true,
+          "background_options": {
+            "completion_window": "2h",
+            "continuation_id": "group-one"
+          },
+          "input": "test"
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "model": "q4t",
+          "background": true,
+          "background_options": {
+            "completion_window": "8h",
+            "continuation_id": "group-one"
+          },
+          "input": "test"
+        }
+      ]
+    ]
+  },
+  {
+    "sdk": "node-6.34.0",
+    "mode": "js-body",
+    "observed": [
+      [
+        "responses",
+        {
+          "model": "q4t",
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": "soonest",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses",
+        {
+          "model": "q4t",
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": "2h",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses",
+        {
+          "model": "q4t",
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": "8h",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "model": "q4t",
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": "soonest",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "model": "q4t",
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": "2h",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "model": "q4t",
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": "8h",
+            "continuation_id": "group-one"
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "sdk": "node-7.47.0",
+    "mode": "js-body",
+    "observed": [
+      [
+        "responses",
+        {
+          "model": "q4t",
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": "soonest",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses",
+        {
+          "model": "q4t",
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": "2h",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses",
+        {
+          "model": "q4t",
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": "8h",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "model": "q4t",
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": "soonest",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "model": "q4t",
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": "2h",
+            "continuation_id": "group-one"
+          }
+        }
+      ],
+      [
+        "responses?beta=true",
+        {
+          "model": "q4t",
+          "input": "test",
+          "background": true,
+          "background_options": {
+            "completion_window": "8h",
+            "continuation_id": "group-one"
+          }
+        }
+      ]
+    ]
+  }
+]
