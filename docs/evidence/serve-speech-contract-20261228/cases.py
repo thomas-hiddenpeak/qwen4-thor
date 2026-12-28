@@ -56,6 +56,30 @@ def recordings():
     assert len(full) == 24 and full[18]['type'] == 'response.audio.transcript.delta'
     for off in (8, 11, 18, 19):
         add('eof-'+str(off), 'full', events=full[:off])
+    start = deepcopy(full[:1])
+    start[0]['response']['q4t_audio'] = None
+    add('early-receipt', 'full', 'progress', events=start)
+    early = deepcopy(full[:9])
+    early[7], early[8] = early[8], early[7]
+    for i, event in enumerate(early):
+        event['sequence_number'] = i
+    add('early-pcm', 'full', 'order', events=early)
+    add('early-eof', 'full', 'answer', events=early[:8])
+    # A numeric suffix can be cut a second time. Use identical sequence
+    # numbers and one quartet-aligned or deliberately shifted fragment.
+    for offset, name in [(0, 'aligned'), (1, 'unaligned')]:
+        fragment = full[9]['delta'][offset:offset+64]
+        assert receipt['data'].index(fragment) % 4 == offset
+        add(name, 'suffix', 'alignment' if offset else None,
+            events=[dict(full[9], delta=fragment)])
+    cancel = rows['cancel-replay']
+    closed = deepcopy(cancel['events'])
+    answer = cancel['resource']['output'][0]['content'][0]['text']
+    for event in (full[17], dict(full[18], delta=answer), full[19]):
+        closed.append(dict(event, sequence_number=len(closed)))
+    add('cancel-closed', 'cancel-replay', events=closed)
+    closed[-2]['delta'] = 'Unrelated speech'
+    add('cancel-mismatch', 'cancel-replay', 'cancel', events=closed)
     for name, index, field in [('item', 8, 'item'), ('owner', 9, 'agent'), ('foreign-id', 10, 'item_id'),
                                ('content', 17, 'content_index'), ('output', 18, 'output_index'),
                                ('response', 8, 'response'), ('audio-done', 17, 'delta'),

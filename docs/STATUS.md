@@ -46,7 +46,7 @@
 ## 接续与本轮选择
 
 * [#1684](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1684) 读取器源码已检查原语音选项、音频事件和预算中止。
-  首轮评审后修复中断与进度回执边界。相关回归已通过，更新四包及复审中。设备登记不变。
+  首轮评审后修复中断与进度回执边界。[六版 SDK 1,240 组对照](evidence/serve-speech-contract-20261228/README.md)和三包回放通过，待核对工具仓。设备登记不变。
 
 * [#1682](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1682) 修复登记升级后离线 SDK、单次指南和 Responses 错误查询失败。
   [恢复矩阵](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)保留 rev794 的方法声明，另查当前登记。

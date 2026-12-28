@@ -62,25 +62,25 @@
     "tools/examples/test_response_project_title.py": "890984ad0933b1ee740451dad24b4d898b29966eb6b5dae2969958accc16f1bd",
     "tools/serve_responses/build_contract.py": "d896cac3eaf9291c54f135bd457d9cd2a45a2899027b77b19ddfa31f6673f80e",
     "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
-    "tools/serve_responses/stream_client.mjs": "e8e23ff1053c0553de95c1acc52a4fef15063f1b50637067481a8662181b52aa",
-    "tools/serve_responses/stream_client.py": "a39975a9a3ca67a9b98ec2ee39890f3619035fbb07dca77fda11cedff75273ae",
-    "tools/serve_responses/test_stream_client.mjs": "cd58372d3cf02e91787db0034a3b6812e462b7597aa2e818150f491fdb5cdd39",
-    "tools/serve_responses/test_stream_client.py": "c5fec0c246b3f0f8ecc0fef8ffd100c7a76944aeb18a44761056bbff34fb2a23",
+    "tools/serve_responses/stream_client.mjs": "126b5c453858060e7a002bf441da26f73c8062060b400a2db3b5b4f75d5285d2",
+    "tools/serve_responses/stream_client.py": "8d751e80e7bfcbcd002aa1c3b2d281e1b6e528d419637bfe85f75f18348e8c77",
+    "tools/serve_responses/test_stream_client.mjs": "f8bea49877b71234c5e527fd7be8d8d393c808e63ccaabd54956f21b3e95255a",
+    "tools/serve_responses/test_stream_client.py": "3bf3e0ef596fcecfd4393c820b6a1cd73bf269298d6c4b00592dc316b06ba379",
     "tools/serve_responses/test_tool_input_recovery.mjs": "22f178043814d8554fffd84415eae4021e08f40f5282b2bbe27e953f0376f119",
     "tools/serve_responses/test_tool_input_recovery.py": "c62409c6762a35cab157363cf001c45eccb2cce749b49696c37bca7c7da8a0e0"
   },
   "artifacts": {
-    "docs/evidence/serve-speech-contract-20261228/README.md": "4f3ed39f3376bbafeb2afa1a0473ab8db6f40d72a72b1288c509fb2fd8d9b710",
+    "docs/evidence/serve-speech-contract-20261228/README.md": "2d291e4043c50fc35ff57dbae499725b3d0cb972328d70683e27fd7980f0dbdc",
     "docs/evidence/serve-speech-contract-20261228/audio.mjs": "5ea78f527b84aa443a557914eff95d40e471be0d9be4e33ae309f6e9116057c6",
     "docs/evidence/serve-speech-contract-20261228/audio.py": "4ce00289c77470e63864c39177b8e806c020c8d412da915ee9d8bb209ee37006",
-    "docs/evidence/serve-speech-contract-20261228/cases.py": "b5a64c52da58e48c6b44b5127ff97711e09276b021d0e504fc757653605ac240",
+    "docs/evidence/serve-speech-contract-20261228/cases.py": "592b9e42366aacc20cb0606345823b32eb5f5012879c939d4c80e4612aaed4fc",
     "docs/evidence/serve-speech-contract-20261228/collect.py": "5f674d97927bf4f94185f79180bd15452858376d41789ce03ca3611ee7122370",
     "docs/evidence/serve-speech-contract-20261228/history.py": "f14e0ec2e24876805ae3b70f0bdefb79f40002f73727fd8aa3d9a29481df90c9",
     "docs/evidence/serve-speech-contract-20261228/operations.json.gz": "06c3f9c1ccd301b6ada04c725cdebdf4cce25b5058a9887ec04e44d076771eb2",
     "docs/evidence/serve-speech-contract-20261228/project.json.gz": "4733ffba356f7b9c54cdd43f6a199ad79997b0de1b744b8b3ff56087fce7cf81",
-    "docs/evidence/serve-speech-contract-20261228/readback.json": "88cc7cf01d0e52edac0ac9721d16c8f3a952b3c79ab1feae3f393d736452e434",
-    "docs/evidence/serve-speech-contract-20261228/recordings.json.gz": "1a2a85841237886d21c3ef079d073267ee6b93f394915bd87aa290ef7fd25975",
-    "docs/evidence/serve-speech-contract-20261228/verify.py": "3c3e40eac88f02345c5726ffa5f573d78cfe8a415c5e4d5202d1a5a21220b156"
+    "docs/evidence/serve-speech-contract-20261228/readback.json": "a9f897affcaab719f8741460904e9b7510cb2fbf3da292f8db12b67fd33bbad0",
+    "docs/evidence/serve-speech-contract-20261228/recordings.json.gz": "1d4bf41b099de935f0b79fb44ff4c40bdcc5eac245f55d24c2f08818233e26a4",
+    "docs/evidence/serve-speech-contract-20261228/verify.py": "77abd6fc992fa4b46d48c482dea184888036196309be6bcd1feff66370643892"
   },
   "verify": "docs/evidence/serve-speech-contract-20261228/verify.py"
 }

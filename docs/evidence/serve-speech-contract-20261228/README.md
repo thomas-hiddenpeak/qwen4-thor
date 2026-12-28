@@ -3,11 +3,11 @@
 [#1684](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1684) · [字段合同](../../SDK_METHOD_COMPATIBILITY.md#核对-responses-语音请求与中断) · [文件清单](readback.json) · [L1 回执](change-validation.json)
 
 从可信检出生成独立包，核实收到的归档。解包到新的应用目录后再用[逐文件检查](../../SDK_METHOD_COMPATIBILITY.md#核对应用目录)核实实际文件。
-本包源码为 `3ac9be32ee42e73d498b1119baaff0d13b78316b`，不替换设备程序。
+本包源码为 `aa6364743b495056a40be670ceb6e632075f1468`，不替换设备程序。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/2ff4d13aa617212db31dd93bdd34eba323c611e976895ce88b6bef90b4e6bf61/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/1351ce8b4c9fb5d5110fa4fa86542663aefd7057fd0d6fde22538ddc8132983b/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-speech-contract-20261228/verify.py
 ```
 
@@ -43,8 +43,11 @@ Python 2.8.1、2.33.0、3.42.1、3.55.1 各跑同步及异步，Node 6.34.0、7.
 | 指向无关对象、结束事件带增量 | 160 | 读到错误帧即拒绝，不再查回 |
 | 转录被截断或拆成两次 | 40 | 截断时查回核对失败，重复时立即拒绝。游标停在 7 |
 | 调用方先 GET，再传入错误的语音配置 | 80 | 读取已到达的回包时拒绝 |
+| 首次评审后增加的合法片段和取消回包 | 40 | 对齐片段和保留原转录的取消均可查回 |
+| 进度快照带空回执、音频后又追加正文 | 40 | 在错误处停止，不发补查 |
+| 提前朗读后断流、错位的 Base64 片段、取消转录不符 | 60 | 查回后拒绝，分别保留位置 6、8、25 |
 
-合计 1,100 对。[项目恢复](project.json.gz)另有 1,440 项，逐项与前版一致。
+合计 1,240 对。[项目恢复](project.json.gz)另有 1,440 项，逐项与前版一致。
 三个共享包各只改 Python、Node 的 Responses 读取器，交叉核验新旧包均拒绝。
 项数按 SDK 入口及输入计数，同一原始录音的变体不计为独立实机请求。
 

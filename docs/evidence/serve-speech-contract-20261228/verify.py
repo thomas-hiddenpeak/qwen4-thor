@@ -21,7 +21,7 @@ def delivery(folder, previous, files):
     now = load(folder/'readback.json')
     before = load(HERE.parent/previous/'readback.json')
     assert now['previous_archive_sha256'] == before['final_archive_sha256']
-    assert now['source_commit'] == '3ac9be32ee42e73d498b1119baaff0d13b78316b'
+    assert now['source_commit'] == 'aa6364743b495056a40be670ceb6e632075f1468'
     assert not now['installed'] and now['cross_archive_rejections'] == 2
     assert set(now['files']) == set(before['files']) == set(files)
     assert now['files'] == {name:sha256((ROOT/name).read_bytes()).hexdigest() for name in files}
@@ -40,12 +40,12 @@ def audio(key, row, fixed):
     query = [['beta', 'true']] if row['beta'] else []
     first = list(query)
     if row['stream']:
-        if name == 'suffix':
+        if name in ('suffix', 'aligned', 'unaligned'):
             first.append(['starting_after', '8'])
         first.append(['stream', 'true'])
     sent = [first]
-    if (name.startswith('eof-') or name == 'cancel-replay' or
-            issue == 'transcript' or (issue == 'frame' and not fixed)):
+    if (name.startswith(('eof-', 'cancel-')) or name in ('aligned', 'unaligned', 'early-eof') or
+            issue == 'transcript' or (issue in ('frame', 'progress', 'order') and not fixed)):
         sent.append(query)
     cursor = None
     terminal = False
@@ -53,8 +53,14 @@ def audio(key, row, fixed):
         terminal = name in ('full', 'suffix') or (issue == 'duplicate' and not fixed)
         if terminal:
             cursor = 24 if issue == 'duplicate' else 23
+        elif name.startswith('cancel-'):
+            cursor = 25
+        elif name == 'early-receipt':
+            cursor = None if fixed else 0
+        elif name in ('early-eof', 'early-pcm'):
+            cursor = 6
         else:
-            cursor = 25 if name == 'cancel-replay' else 7
+            cursor = 8 if name in ('aligned', 'unaligned') else 7
     return [sent, 'rejected' if fixed and issue else row['status'], cursor, terminal]
 
 
@@ -65,7 +71,7 @@ def verify():
     native = load(HERE.parent/'serve-responses-audio-20261212'/'execution.json')['business']
     assert (native['events'], native['audio_frames'], native['pcm_bytes']) == (24, 9, 72960)
     counts = Counter()
-    for name, size in [('recordings', 50), ('operations', 60)]:
+    for name, size in [('recordings', 64), ('operations', 60)]:
         samples = source[name]()
         if name == 'recordings':
             assert samples['full/ordinary']['digest'] == native['pcm_sha256']
@@ -94,8 +100,9 @@ def verify():
                             old = evidence['old'][tag][api][key]
                             assert (old == want) == category.startswith('valid_')
                             counts[category] += 1
-    assert counts == dict(valid_audio=220, valid_operation=300, before_send=300,
-                          frame=160, transcript=20, duplicate=20, option=80)
+    assert counts == dict(valid_audio=260, valid_operation=300, before_send=300,
+                          frame=160, transcript=20, duplicate=20, option=80, progress=20,
+                          order=20, answer=20, alignment=20, cancel=20)
     print(counts)
 
 
