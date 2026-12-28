@@ -55,9 +55,9 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 [#1678 图像上下文](evidence/serve-image-policy-20261228/README.md)已核对普通及 beta 的设置和回显。
 已见策略记入 `q4t_rc4` 断点。保留签发包、原请求和最近可信快照。
-新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `948a48556f2c`、
-续答 `55a5dd7f8acc`、项目标题 `2d7ca146f19a` 或两轮查询 `892c3380f5e5`。
-[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3d26bd19277a6cbcfe81f65665e30659d8a15c17/clients.json)列出完整摘要。
+新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `8dcad6892616`、
+续答 `4be715a0007c`、项目标题 `50e798963b5c` 或两轮查询 `ee8b8b98964a`。
+[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/a5a0729f06975bef0c660d8541057ef845a4aec3/clients.json)列出完整摘要。
 
 [#1676 历史与返回的工具结果](evidence/serve-history-contract-20261228/README.md)已覆盖普通及 beta 查回。
 [该版四包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/797eeb0f0d08376b63e5e6328a61c7e17ded2a3a/clients.json)用于原操作，图像策略由应用另查。
