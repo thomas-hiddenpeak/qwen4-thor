@@ -5153,6 +5153,25 @@ class PromptBindingTests(unittest.TestCase):
                 self.assertEqual((cursor.sequence_number, cursor.terminal), (1, False))
         self.assertFalse(sdk.mock_calls)
 
+    def test_image_policy_partial_options_still_require_a_multi_image_echo(self):
+        image = dict(type='input_image', file_id='file_a', detail='auto')
+        picture = dict(role='user', content=[image])
+        call = dict(type='function_call', id='fc_a', call_id='new', name='read', arguments='{}', status='completed')
+        body = dict(input=[picture, picture], tools=[dict(type='function', name='read')], previous_response_id='prev')
+        reply = dict(object='response', id='resp_a', previous_response_id='prev', status='completed', output=[call])
+        for mode in ('disabled', 'enabled'):
+            resource = dict(reply, image=dict(context_compression=mode))
+            self.assertEqual(response_client_calls(resource, request=body), [call])
+        single = dict(body, input=[picture])
+        self.assertEqual(response_client_calls(reply, request=single), [call])
+        resource = dict(reply, image=dict(context_compression='enabled'), output=[])
+        first = dict(type='response.created', sequence_number=0, response=dict(id='resp_a', status='in_progress'))
+        last = dict(type='response.completed', sequence_number=1, response=resource)
+        cursor = ResponseStreamCursor()
+        self.assertIs(read_response_terminal([first, last], request=body, cursor=cursor), resource)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'image'):
+            response_client_calls(reply, request=body)
+
     def test_image_policy_registered_inputs_and_sdk_projection(self):
         image = dict(type='input_image', detail='auto', file_id='file_a')
         user = dict(role='user', content=[image])

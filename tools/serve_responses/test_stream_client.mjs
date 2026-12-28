@@ -43,6 +43,25 @@ test('image policy before dispatch and recovery', async () => {
   }
 });
 
+test('image policy requires an echo for multiple images even with partial options', async () => {
+  const image = {type:'input_image',file_id:'file_a',detail:'auto'};
+  const picture = {role:'user',content:[image]};
+  const call = {type:'function_call',id:'fc_a',call_id:'new',name:'read',arguments:'{}',status:'completed'};
+  const request = {input:[picture,picture],tools:[{type:'function',name:'read'}],previous_response_id:'prev'};
+  const reply = {object:'response',id:'resp_a',previous_response_id:'prev',status:'completed',output:[call]};
+  for (const mode of ['disabled','enabled']) {
+    const resource = {...reply,image:{context_compression:mode}};
+    assert.deepEqual(responseClientCalls(resource,{request}),[call]);
+  }
+  assert.deepEqual(responseClientCalls(reply,{request:{...request,input:[picture]}}),[call]);
+  const resource = {...reply,output:[],image:{context_compression:'enabled'}};
+  const first = {type:'response.created',sequence_number:0,response:{id:'resp_a',status:'in_progress'}};
+  const last = {type:'response.completed',sequence_number:1,response:resource};
+  const cursor = new ResponseStreamCursor();
+  assert.equal(await readResponseTerminal([first,last],{request,cursor}),resource);
+  assert.throws(() => responseClientCalls(reply,{request}),/image/);
+});
+
 test('image policy checks expanded user inputs', () => {
   const user = {role:'user',content:[{type:'input_image',detail:'auto',file_id:'file_a'}]};
   const prompt = {id:'pmpt_a',version:'1'};

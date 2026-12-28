@@ -908,8 +908,7 @@ def _image_selection(request, rid, complete, prefix):
             raise ResponseStreamProtocolError('Invalid request image policy', rid)
         if policy != 'auto':
             return (policy,)
-    elif not complete:
-        return (None, 'enabled', 'disabled')
+    partial = not explicit and not complete
 
     count = 0
     for rows in (prefix, request.get('input')):
@@ -923,7 +922,11 @@ def _image_selection(request, rid, complete, prefix):
                 if _field(part, 'type') == 'input_image':
                     count += 1
                     if count >= 2:
-                        return ('enabled',)
+                        # An omitted setting in a partial request could hide an
+                        # explicit override. Both choices still publish a mode.
+                        return ('enabled', 'disabled') if partial else ('enabled',)
+    if partial:
+        return (None, 'enabled', 'disabled')
     # No option was posted: auto only publishes a field when it is enabled.
     single = 'disabled' if explicit else None
     if ((request.get('prompt') is not None and prefix is None)

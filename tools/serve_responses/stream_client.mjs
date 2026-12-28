@@ -477,7 +477,8 @@ function imageSelection(request, id, complete, prefix) {
     if (!['auto','enabled','disabled'].includes(policy))
       throw new ResponseStreamProtocolError('Invalid request image policy', id);
     if (policy !== 'auto') return [policy];
-  } else if (!complete) return [null,'enabled','disabled'];
+  }
+  const partial = !explicit && !complete;
 
   let count = 0;
   for (const rows of [prefix,request.input]) {
@@ -485,10 +486,14 @@ function imageSelection(request, id, complete, prefix) {
     for (const row of rows) {
       if (row?.role !== 'user' || !Array.isArray(row.content)) continue;
       for (const part of row.content) {
-        if (part?.type === 'input_image' && ++count >= 2) return ['enabled'];
+        if (part?.type === 'input_image' && ++count >= 2) {
+          // A partial request could hide an explicit override, but both choices publish a mode.
+          return partial ? ['enabled','disabled'] : ['enabled'];
+        }
       }
     }
   }
+  if (partial) return [null,'enabled','disabled'];
   // Omitted auto publishes a field only when it is enabled.
   const single = explicit ? 'disabled' : null;
   if ((request.prompt != null && prefix == null) || request.agent != null || request.session != null ||
