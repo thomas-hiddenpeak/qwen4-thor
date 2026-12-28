@@ -30,13 +30,16 @@
 仅隔离执行用户代码时可使用 CPython 或 QuickJS。相应功能仍需要经核验的
 OpenSSL、GStreamer 等原生库。
 
-**新构建的权重选择。** 直接运行时先查找
+**新构建的权重选择。** 主要适配 NVIDIA 标准版 NVFP4。直接运行时先查找
 `$HOME/models/dev/llm/nv-community/Qwen3.8-Flash-Next-NVFP4`，
 目录不存在时使用 `/opt/q4t/models/Qwen3.8-Flash-Next-NVFP4`。
 用 `--model-dir` 显式指定其他只读目录，仍支持
 [SSD-Stream 权重](https://modelscope.cn/models/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream)。
 标准版的根索引包含 PLE 和 MTP，无需转换或另存整张嵌入表。
-v0.1.0 和 rev798 继续使用原 SSD-Stream 权重。新建托管实例需显式传入模型目录，
+v0.1.0 和 rev798 仍需 SSD-Stream 权重。参考设备保留 rev798 登记和主备包，
+旧权重已移除，rev798 无法启动或切换备包。恢复托管服务需按选定权重
+重新核验、核准并登记主备包。
+用新源码构建并新建托管实例时需显式传入模型目录，
 并使用新的状态目录。详见 [Thor 验证记录](docs/evidence/flash-nvfp4-20261229/README.md)。
 
 **PLE SSD Stream** 在主干第 2 层（从 0 计为 1）使用 51.2 GB FP8

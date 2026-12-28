@@ -10,10 +10,11 @@
 > 该文件用于对照上游模型语义；本项目实际执行路径以src/代码为准。
 > 模型最大配置不是当前发布验收范围，后者见[STATUS](STATUS.md)。
 
-两种模型目录均只读。新源码默认使用标准版。已登记的 rev798 和独立发行 v0.1.0 保留旧版。
+模型目录均只读。新源码主要适配 NVIDIA 标准版 NVFP4。独立发行 v0.1.0 和
+已登记的 rev798 仍依赖旧版 SSD-Stream。参考设备已移除旧权重，保留[原登记和主备包](STATUS.md#当前实际默认)。
 
 - 标准版位于 `~/models/dev/llm/nv-community/Qwen3.8-Flash-Next-NVFP4`。
-- 旧版可用 `--model-dir` 指定 `~/models/dev/llm/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream`。
+- 旧版需另行提供，用 `--model-dir` 指定实际目录。原路径为 `~/models/dev/llm/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream`。
 - [Thor 实测与回退](evidence/flash-nvfp4-20261229/README.md)列出输入身份与验收边界。
 
 ## 总览

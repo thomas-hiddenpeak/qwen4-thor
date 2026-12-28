@@ -31,10 +31,10 @@ PLE SSD Stream 按需读取 NVMe 上的 51.2 GB FP8 表，主机等待读取完�
 
 ## 硬性约定
 
-1. **模型目录只读**。标准权重位于
-   `~/models/dev/llm/nv-community/Qwen3.8-Flash-Next-NVFP4`，旧版位于
-   `~/models/dev/llm/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream`,
-   两者均绝不写入、移动、修改。
+1. **模型目录只读**。以 NVIDIA 标准 NVFP4 权重为主，当前目录为
+   `~/models/dev/llm/nv-community/Qwen3.8-Flash-Next-NVFP4`。兼容旧版 SSD-Stream，历史目录为
+   `~/models/dev/llm/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream`。
+   本机旧权重已移除。对所有在用或另行提供的模型目录，绝不写入、移动、修改。
 2. **构建产物只进 `build/` 或 `.q4t-work/`** (已被 .gitignore 排除)。
 3. **reference/ 目录只读**, 存放外部参考项目源码, 不参与构建,
    不修改其内容。
