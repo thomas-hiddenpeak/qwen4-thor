@@ -173,6 +173,8 @@ class DocumentChanges(unittest.TestCase):
 class PublishedExamples(unittest.TestCase):
     def test_example_selection_keeps_source_requirements(self):
         command = check_change.unit_for('tools/ci/test_documents.py')
+        for guide in ('README.md', 'README.zh-CN.md', 'docs/AGENT_CACHE_INTEGRATION.md'):
+            self.assertIn(command, check_change.select([guide])[0])
         for path in check_change.DOC_EXAMPLES:
             jobs, _, needs = check_change.select([path])
             self.assertIn(command, jobs)

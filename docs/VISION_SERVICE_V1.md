@@ -112,8 +112,13 @@ TLS/独立 API Key 按需启用，后端仍只监听 loopback；客户端支持
 
 ## 交接与回退
 
-默认程序仍为文本/MTP；视觉必须显式启用。`build/q4t.release.json`
-记录本机默认身份、细分接受矩阵及原精确 pair。发布/回退包位于
+**以下命令仅用于 2026-11-06 视觉 v1 的原发行环境。** 先从工具仓切回当时的
+引擎工作区根目录，确认该环境仍使用当时的默认程序和配对文件。
+当前 rev798 托管登记请按[本批停机回退说明](evidence/native-device-20261228/README.md)
+操作，不得对它执行下列旧命令。
+
+当时的默认程序使用文本/MTP，视觉必须显式启用。`build/q4t.release.json`
+记录当时的默认身份、细分接受矩阵及配对文件。发布和回退包位于
 `.q4t-work/vision-production-20261106/release-v1/`；请保留整个目录及
 `previous/dependency-inventory.json` 列出的原包路径。
 

@@ -47,6 +47,7 @@
 
 * [工具仓 `d80bb6ffd`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d80bb6ffda73ddfd45906fdeb95eb425a16e02c1/README.zh-CN.md#缓存分组与视觉查询) 独立提供缓存分组与视觉查询。
   [L1 回执](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/15#issuecomment-8133773197)核对真实分词器、五请求模拟流程及 CPU 视频采样。引擎旧缓存演示已移出，历史操作保留原检出。
+  首页和缓存指南变更会触发交接检查。[历史视觉回退](VISION_SERVICE_V1.md#交接与回退)仅适用于原环境。
   视觉硬解码与实际缓存命中另验，设备登记不变。
 
 * [工具仓 `84f4e842c`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/README.zh-CN.md#恢复两轮发行记录查询) 在原有三包外新增[两轮发行记录查询包](SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包)。
