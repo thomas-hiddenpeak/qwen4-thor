@@ -47,7 +47,7 @@
 
 * [#1694](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1694) 为普通和 beta Responses 增加了跨轮省略回执。
   只返回本客户可见的推理 ID，沿用旧队列原始投影。Thor 实测四次生成，另验原键查回和重启续流。
-  [短验回执](evidence/serve-input-transformations-20261228/README.md)已列入下一批主备条件，rev798 尚未包含。
+  已复核输入语义索引的五处来源摘要。[短验回执](evidence/serve-input-transformations-20261228/README.md)已列入下一批主备条件，rev798 尚未包含。
 
 * [#1692](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1692) 读取器已补后台选项检查，非法原件在交付工具和访问 SDK 前拒绝。
   [三包对照](evidence/serve-background-client-20261228/README.md)通过。[独立工具仓 `4d9eabf22`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/clients.json)四包已在浅克隆复建。rev798 不接收新字段。

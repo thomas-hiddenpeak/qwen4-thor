@@ -2,6 +2,7 @@
   "level": 2,
   "inputs": {
     "docs/serve-application-v1.schema.json": "6354ac46686406373b950d6aacd1763c2d0bed3589c8f9b493b9e72bf05affd0",
+    "docs/serve-input-semantics-v1.json": "d2600fa2ebc1be437d4aa79208f006ebba14a6b82e2817341a9f620a2e1633a4",
     "docs/serve-openapi-bundle-v1.json": "f28901766eb114ac5c5b35276b1861322f9b704bd0f5c3a7055cad3a24de80c6",
     "include/q4t/server/responses_input.h": "c5d76d881941b1c4539e2f407f6d594e951f08079771b8c49069f79cc029cf23",
     "include/q4t/server/responses_output.h": "107e4c2ffd59447634a2c1e8fc2dd6ec42d02df310af8cecb4d6001c925a40f7",
