@@ -9,6 +9,7 @@
 #include <cerrno>
 
 #include "native_access.h"
+#include "native_approval.h"
 #include "native_recovery.h"
 #include "native_selection.h"
 
@@ -133,6 +134,14 @@ Launch Inputs::Model(uint64_t generation, const std::string& capacity,
         kBad);
   const auto& model =
       capacity == plan_.primary_sha ? profiles_.primary : profiles_.light;
+  // Recheck on each generation, including recovery within a live Guardian.
+  if (!profiles_.content_.IsNull()) {
+    const auto binding = registration::VerifyModelBinding(
+        plan_.state, model.backend_.model, profiles_.content_);
+    Check(registration::Same(profiles::Member(binding, "models"),
+                             model.backend_.models),
+          "model placement changed during supervision");
+  }
   const auto token = Credential();
   Launch result;
   result.faults = model.faults_;

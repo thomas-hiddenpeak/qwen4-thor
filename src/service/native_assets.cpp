@@ -1,5 +1,5 @@
-// Check the main model against the same inventories used in a managed
-// qualification. Shard identity uses stat fields, not a full weight digest.
+// Full content measurements happen at enrollment and relocation. The
+// runtime inventory remains a bounded check of that particular placement.
 #include "native_state.h"
 
 #include <dirent.h>
@@ -13,6 +13,7 @@
 #include <filesystem>
 #include <map>
 #include <memory>
+#include <set>
 
 #include "native_access.h"
 #include "q4t/io/flash_ple.h"
@@ -111,15 +112,17 @@ void CheckEdges(int fd, size_t size) {
   }
 }
 
-std::string MetadataHash(int fd, size_t size) {
+std::string FileHash(int fd, size_t size, std::string* copy) {
   trace::Sha256Stream hash(size);
   std::array<uint8_t, 65536> bytes;
   while (size) {
     const size_t n = std::min(bytes.size(), size);
-    Check(read(fd, bytes.data(), n) == ssize_t(n) &&
-              hash.Add({bytes.data(), n}).ok(),
-          "model metadata read failed");
-    size -= n;
+    const auto got = read(fd, bytes.data(), n);
+    if (got < 0 && errno == EINTR) continue;
+    Check(got > 0 && hash.Add({bytes.data(), size_t(got)}).ok(),
+          "model content read failed");
+    if (copy) copy->append(reinterpret_cast<char*>(bytes.data()), got);
+    size -= got;
   }
   return Encode(w::String(trace::HexDigest(hash.Snapshot())));
 }
@@ -168,10 +171,29 @@ struct CloseDir {
 };
 
 struct Inventory {
-  Rows assets, files;
+  Rows assets, files, content;
+  std::set<std::string> shards;
   size_t entries = 0, json_bytes = 0;
   bool weight = false, ple = false, embedded = false;
-  bool stat_only = false;
+  bool stat_only = false, measure = false;
+
+  void ReadIndex(const std::string& bytes, const std::string& prefix) {
+    io::JsonParseLimits limits;
+    limits.reject_duplicate_keys = true;
+    Json index;
+    Check(io::ParseJson(bytes, &index, false, limits).ok(),
+          "invalid model index");
+    auto* map = index.Find("weight_map");
+    Check(map && map->IsObject() && !map->object.empty(), "empty model index");
+    for (const auto& entry : map->object) {
+      const auto& name = entry.second;
+      Check(name.IsString() && name.str.ends_with(".safetensors") &&
+                name.str.size() <= 4096,
+            "invalid model shard");
+      shards.emplace(prefix + name.str);
+      Check(shards.size() <= kMaxAssets, "too many model shards");
+    }
+  }
 
   void Visit(OwnedFd fd, const std::string& prefix, size_t depth) {
     Check(fd.Get() >= 0 && depth <= kMaxDepth && prefix.size() < 4096,
@@ -213,12 +235,22 @@ struct Inventory {
       Check(file.Get() >= 0 && fstat(file.Get(), &actual) == 0 &&
                 Identity(actual) == identity,
             kChanged);
-      if (!depth && ext == ".json") {
+      const bool metadata = !depth && ext == ".json";
+      const bool index = measure && name == "model.safetensors.index.json";
+      if (metadata || index) {
         Check(size_t(info.st_size) <= kMaxJsonBytes - json_bytes,
               "model metadata exceeds 512 MiB");
         json_bytes += info.st_size;
-        files.emplace(path, MetadataHash(file.Get(), info.st_size));
-      } else {
+      }
+      if (measure || metadata) {
+        std::string bytes;
+        const auto sha =
+            FileHash(file.Get(), info.st_size, index ? &bytes : nullptr);
+        if (index) ReadIndex(bytes, prefix);
+        if (metadata) files.emplace(path, sha);
+        if (measure) content.emplace(path, sha);
+      }
+      if (!metadata) {
         CheckEdges(file.Get(), info.st_size);
         if (!depth && ext == ".safetensors")
           embedded |= HasEmbeddedPle(file.Get(), info.st_size);
@@ -230,14 +262,13 @@ struct Inventory {
     }
   }
 };
-}  // namespace
-
-Json ModelInventory(const std::string& root) {
+Json Inspect(const std::string& root, Json* content) {
   auto inspect = [&](Inventory& data) {
     constexpr int flags = O_DIRECTORY | O_RDONLY | O_NOFOLLOW | O_CLOEXEC;
     data.Visit(OwnedFd(open(root.c_str(), flags)), "", 0);
   };
   Inventory list;
+  list.measure = content != nullptr;
   inspect(list);
   const bool indexed = list.files.contains("model.safetensors.index.json");
   Check(list.weight && (list.ple || (indexed && list.embedded)) &&
@@ -245,6 +276,13 @@ Json ModelInventory(const std::string& root) {
             list.files.contains("tokenizer.json") &&
             list.files.contains("tokenizer_config.json"),
         "incomplete main model inventory");
+  if (content) {
+    for (const auto& name : list.shards)
+      Check(list.content.contains(name), "model shard outside inventory");
+    *content = w::Object({{"format", w::String("q4t-model-content-v1")},
+                          {"files", w::Unsigned(list.content.size())},
+                          {"sha256", w::String(Fingerprint(list.content))}});
+  }
   // Catch a renamed input or a file added while other metadata was being
   // hashed. The operator must still keep the model immutable through use.
   Inventory observed;
@@ -257,6 +295,39 @@ Json ModelInventory(const std::string& root) {
        {"model_files_sha256", w::String(Fingerprint(list.files))},
        {"model_assets", w::Unsigned(list.assets.size())},
        {"model_assets_sha256", w::String(Fingerprint(list.assets))}});
+}
+
+}  // namespace
+
+Json ModelInventory(const std::string& root) { return Inspect(root, nullptr); }
+
+ModelProof MeasureModel(const std::string& root) {
+  Check(std::filesystem::canonical(root) == root,
+        "use a canonical model directory");
+  ModelProof proof;
+  proof.inventory = Inspect(root, &proof.content);
+  Check(std::filesystem::canonical(root) == root, kChanged);
+  return proof;
+}
+
+Json VerifyModelContent(const std::string& root, const Json& expected) {
+  // Metadata is a fast runtime guard, never proof for a new location.
+  // In particular, a same-tick rewrite may preserve every stat field.
+  CheckModelContent(expected);
+  const auto proof = MeasureModel(root);
+  Check(Text(proof.content, "sha256") == Text(expected, "sha256") &&
+            Integer(proof.content, "files") == Integer(expected, "files"),
+        "model content differs from qualification");
+  return proof.inventory;
+}
+
+void CheckModelContent(const Json& content) {
+  Check(w::HasKeys(content, {"format", "files", "sha256"}) &&
+            Text(content, "format") == "q4t-model-content-v1" &&
+            Integer(content, "files") >= 5 &&
+            Integer(content, "files") <= kMaxAssets &&
+            AccessHash(Text(content, "sha256")),
+        "invalid portable model identity");
 }
 
 void CheckModelInventory(const Json& value) {

@@ -33,7 +33,8 @@ int main(int argc, char** argv) {
   const ImageKit kit{"q4t-control-pack", "bin", kImages, Manifest()};
   if (argc > 1 && std::string_view(argv[1]) == "prepare-capacity")
     return RunCapacityTool(argc, argv, kit);
-  if (argc > 1 && std::string_view(argv[1]) == "stage-pair")
+  if (argc > 1 && (std::string_view(argv[1]) == "stage-pair" ||
+                   std::string_view(argv[1]) == "stage-pair-v30"))
     return RunServiceTool(argc, argv, kit);
   const int status = RunImageTool(argc, argv, kit);
   if (status == 2) {

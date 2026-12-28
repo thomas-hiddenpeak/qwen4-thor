@@ -1,5 +1,9 @@
 #include "native_access.h"
+#include "native_approval.h"
+#include "native_managed_model.h"
+#include "native_package_format.h"
 #include "native_limits.h"
+#include "native_selection.h"
 #include "native_state.h"
 #include "native_usage.h"
 #include "q4t/server/client_policy_admin.h"
@@ -1153,6 +1157,9 @@ class Fixture {
     replace(local);
     Check(Run("version-status").Find("model_inventory")->IsNull(),
           "old state was implicitly qualified");
+    Run("rebind-model", false,
+        {"--expected-selection", Text(Run("version-status"), "selection"),
+         "--model-dir", model});
     Run("check");
     Run("start");
     Until([](const Json& r) { return r.GetBool("business_ready"); });
@@ -1197,6 +1204,310 @@ class Fixture {
     Run("init", false, init_);
     Check(!fs::exists(path_), "model without PLE accepted");
     std::cout << "PASS missing PLE and prelaunch shard replacement\n";
+  }
+  void PortableModel() {
+    using profiles::Canonical;
+    using profiles::Member;
+    const auto source = root_ / "main-model";
+    auto fail = [](auto test) {
+      try {
+        test();
+      } catch (const std::exception&) {
+        return;
+      }
+      throw std::runtime_error("accepted an invalid model deployment");
+    };
+    auto extra = Parse(kAudioProfile);
+    extra.object.emplace_back("native_embedding",
+                              Member(Parse(kModelProfile), "native_embedding"));
+    auto a = NormalizeModels(extra);
+    auto relocated = Encode(extra);
+    for (auto i = relocated.find("/absent"); i != std::string::npos;
+         i = relocated.find("/absent"))
+      relocated.replace(i, 7, "/mounted");
+    auto b = NormalizeModels(Parse(relocated));
+    auto sealed = PortableSettings(a);
+    Check(
+        Canonical(sealed) == Canonical(PortableSettings(b)) &&
+            Canonical(sealed).find("directory") == std::string::npos &&
+            Canonical(a) == Canonical(ManagedModelProfile(a)) &&
+            Canonical(a) == Canonical(profiles::ModelSettings(a, sealed, {})) &&
+            Canonical(b) ==
+                Canonical(profiles::ModelSettings(sealed, sealed, b)),
+        "managed auxiliary placement did not roundtrip");
+    fail([&] { profiles::ModelSettings(a, sealed, b); });
+    auto altered = relocated;
+    altered.replace(altered.find("75"), 2, "74");
+    fail([&] {
+      profiles::ModelSettings(sealed, sealed, NormalizeModels(Parse(altered)));
+    });
+    const auto record = registration::ModelBinding(path_, source, b);
+    const auto data = Canonical(record) + "\n";
+    const auto& content = Member(record, "content");
+    // The controller and engine can only be paired under the same model
+    // identity. Keep the old program layout readable without mixing formats.
+    const auto pin = w::String(std::string(64, '5'));
+    auto files = w::Object({});
+    for (auto name : package::kControl)
+      files.object.emplace_back(std::string("bin/") + name, pin);
+    for (auto name :
+         {"gateway-policy.json", "profile-primary.json", "profile-light.json"})
+      files.object.emplace_back(name, pin);
+    auto images = w::Object({});
+    auto workers = w::Object({});
+    for (auto name : package::kLive) {
+      images.object.emplace_back(name, pin);
+      workers.object.emplace_back(name, pin);
+    }
+    for (auto name :
+         {"q4t", "q4t.release.json", "acceptance.json", "client-policy.json"})
+      images.object.emplace_back(name, pin);
+    const auto live = w::Object({{"profile", w::String("q4t-live-workers-v1")},
+                                 {"engine_sha256", pin},
+                                 {"files", workers}});
+    const auto pair = package::Images(package::Control(files), live);
+    const auto pair_pin = w::String(package::Pin(pair));
+    files.object.emplace_back("images.json", pair_pin);
+    auto controller = [&](bool portable) {
+      return w::Object(
+          {{"version", w::Unsigned(portable ? 30 : 29)},
+           {"profile", w::String(portable ? "q4t-service-recovery-v30"
+                                          : "q4t-service-recovery-v29")},
+           {"weight_shards_rehashed", w::Boolean(portable)},
+           {"model_assets", portable ? content : w::Object({})},
+           {"images_sha256", pair_pin},
+           {"files", files}});
+    };
+    auto engine = [&](bool portable, const Json& sha) {
+      return w::Object({{"version", w::Unsigned(portable ? 13 : 12)},
+                        {"weight_shards_rehashed", w::Boolean(portable)},
+                        {portable ? "model_content_sha256" : "model_dir", sha},
+                        {"files", images},
+                        {"live_workers", live}});
+    };
+    auto current = engine(true, Member(content, "sha256"));
+    auto legacy = engine(false, w::String(source));
+    Check(Canonical(package::Binding(controller(true), current)) ==
+                  Canonical(pair) &&
+              Canonical(package::Binding(controller(false), legacy)) ==
+                  Canonical(pair),
+          "expected managed program binding");
+    fail([&] { package::Binding(controller(true), legacy); });
+    fail([&] { package::Binding(controller(false), current); });
+    fail([&] { package::Binding(controller(true), engine(true, pin)); });
+    current.object.emplace_back("model_dir", w::String(source));
+    fail([&] { package::Binding(controller(true), current); });
+    std::cout << "PASS v29/v12 and v30/v13 pairs, mixed formats, digest and "
+                 "directory override\n";
+    const auto parsed = registration::ParseModelBinding(data, path_, content);
+    Check(Canonical(Member(parsed, "models")) == Canonical(b),
+          "admin document lost nested model locations");
+    fail([&] { registration::ParseModelBinding(data, root_, content); });
+    fail([&] { registration::ParseModelBinding(data + "\n", path_, content); });
+    fail([&] { registration::VerifyModelBinding(path_, source, content); });
+    auto faults = [&](const Json& assets, const Json& cfg) {
+      return managed::FaultKeys::From(std::string(64, '2'), assets,
+                                      PortableSettings(cfg));
+    };
+    const auto first = faults(content, a);
+    Check(first.ple == faults(content, b).ple &&
+              first.cuda == faults(content, b).cuda &&
+              first.unknown == faults(content, b).unknown,
+          "deployment location reset a fault key");
+    auto file = source / "weights.safetensors";
+    std::ofstream(file) << std::string(16384, 'a');
+    auto good = MeasureModel(source);
+    VerifyModelContent(source, good.content);
+    const auto time = fs::last_write_time(file);
+    std::fstream(file, std::ios::in | std::ios::out).seekp(8192).put('b');
+    fs::last_write_time(file, time);
+    auto wrong = MeasureModel(source);
+    Check(Canonical(good.content) != Canonical(wrong.content) &&
+              faults(good.content, a).ple != faults(wrong.content, b).ple,
+          "interior bytes not covered");
+    fail([&] { VerifyModelContent(source, good.content); });
+    fail([&] { registration::ParseModelBinding(data, path_, wrong.content); });
+    auto index = source / "model.safetensors.index.json";
+    std::ofstream(index) << R"({"weight_map":{"x":"../weights.safetensors"}})";
+    fail([&] { MeasureModel(source); });
+    std::ofstream(index) << R"({"weight_map":{"x":"weights.safetensors"}})";
+    MeasureModel(source);
+    std::cout << "PASS portable identity, nine auxiliary paths, approval, "
+                 "drift and fault keys\n";
+  }
+
+  void AuxiliaryRelocation() {
+    const auto config = root_ / "new-profile.json";
+    auto move = [&](bool success) {
+      return Run("rebind-model", success,
+                 {"--expected-selection",
+                  Text(Run("version-status"), "selection"), "--model-dir",
+                  root_ / "main-model", "--model-profile-config", config});
+    };
+    std::string input = kModelProfile;
+    auto changed = input;
+    changed.replace(changed.find("thor"), 4, "other");
+    std::ofstream(config) << changed;
+    move(false);
+    input.replace(input.find("absent"), 6, "mounted");
+    std::ofstream(config) << input;
+    move(true);
+    Check(ReadNative().find("/mounted/vector data") != std::string::npos,
+          "optional model path not updated");
+    Run("check");
+    std::cout << "PASS optional location changed, alias override refused\n";
+  }
+  void LegacyRelocation() {
+    const auto before = root_ / "main-model";
+    const auto after = root_ / "other";
+    fs::copy(before, after, fs::copy_options::recursive);
+    const auto pin = path_ / "model-content.json";
+    const auto expected = Hash(pin);
+    const auto id = Text(Run("version-status"), "selection");
+    const auto original = ReadNative();
+    const auto ledger = Hash(path_ / "native-ledger.json");
+    auto move = [&](bool ok) {
+      return Run("rebind-model", ok,
+                 {"--expected-selection", id, "--model-dir", after});
+    };
+    fs::rename(pin, root_ / "original");
+    fs::create_symlink(root_ / "original", pin);
+    move(false);
+    fs::remove(pin);
+    Check(!Run("version-status").Has("model_content"),
+          "legacy instance has a content receipt");
+    fs::rename(before, root_ / "missing");
+    move(false);
+    fs::rename(root_ / "missing", before);
+    fs::rename(after / "weights.safetensors", root_ / "saved");
+    std::ofstream(after / "weights.safetensors") << "unexpected";
+    move(false);
+    Check(!fs::exists(pin) && ReadNative() == original,
+          "failed enrollment modified legacy state");
+    fs::rename(root_ / "saved", after / "weights.safetensors");
+    move(true);
+    Check(Hash(pin) == expected &&
+              Hash(path_ / "native-ledger.json") == ledger &&
+              Load(path_).model == after,
+          "legacy migration changed checkpoint or ledger");
+    std::cout << "PASS legacy enrollment requires verified original and copy\n";
+  }
+  void Relocation() {
+    const auto before = root_ / "main-model";
+    const auto after = root_ / "new-volume";
+    fs::copy(before, after, fs::copy_options::recursive);
+    Check(!fs::equivalent(before / "weights.safetensors",
+                          after / "weights.safetensors"),
+          "fixture must use independent inodes");
+    const auto original = fs::canonical("/proc/self/exe");
+    const auto pair = root_ / "alternate";
+    fs::create_directory(pair);
+    fs::copy_file(original, pair / "q4t");
+    fs::copy_file(original.parent_path() / "q4t-guardian",
+                  pair / "q4t-guardian");
+    program_ = pair / "q4t";
+    auto status =
+        Run("upgrade", true,
+            {"--expected-selection", Text(Run("version-status"), "selection"),
+             "--engine-sha256", Hash(program_), "--guardian-sha256",
+             Hash(pair / "q4t-guardian")});
+    const auto id = Text(status, "selection");
+    const auto ledger = Hash(path_ / "native-ledger.json");
+    const auto bytes = ReadNative();
+    const auto digest = profiles::Canonical(*status.Find("model_content"));
+    auto move = [&](const fs::path& path, bool ok = false) {
+      return Run("rebind-model", ok,
+                 {"--expected-selection", id, "--model-dir", path});
+    };
+    Run("model-binding", false, {"--model-dir", after});
+    const auto config = root_ / "managed-models.json";
+    auto full = Parse(kAudioProfile);
+    std::ofstream(config) << Encode(full);
+    Run("model-binding", false,
+        {"--model-dir", after, "--model-profile-config", config});
+    full.object.emplace_back(
+        "native_embedding",
+        profiles::Member(Parse(kModelProfile), "native_embedding"));
+    std::ofstream(config) << Encode(full);
+    auto binding =
+        Run("model-binding", true,
+            {"--model-dir", after, "--model-profile-config", config});
+    Check(profiles::Canonical(*binding.Find("content")) == digest &&
+              Text(binding, "model_dir") == after &&
+              Text(*binding.Find("inventory"), "model_assets_sha256") !=
+                  Text(*status.Find("model_inventory"), "model_assets_sha256"),
+          "physical identity confused with portable digest");
+    fs::rename(before, root_ / "offline");
+    Run("check", false);
+    for (const auto& name : {"guardian.lock", "writer.lock"}) {
+      auto lock = Lock(Load(path_), name);
+      move(after);
+    }
+    const auto shard = after / "weights.safetensors";
+    const auto saved = root_ / "saved";
+    fs::rename(shard, saved);
+    move(after);
+    fs::create_symlink(saved, shard);
+    move(after);
+    fs::remove(shard);
+    std::ofstream(shard) << "[]";
+    fs::last_write_time(shard, fs::last_write_time(saved));
+    move(after);
+    fs::rename(saved, shard);
+    fs::create_directory_symlink(after, root_ / "alias");
+    move(root_ / "alias");
+    std::ofstream(after / "extra.bin") << "{}";
+    move(after);
+    fs::remove(after / "extra.bin");
+    Check(ReadNative() == bytes && Hash(path_ / "native-ledger.json") == ledger,
+          "a refused move changed selection or history");
+    auto changed = move(after, true);
+    move(after);  // stale selection
+    Check(Text(changed, "selection") != id &&
+              profiles::Canonical(*changed.Find("model_content")) == digest &&
+              Load(path_).model == after &&
+              ReadNative().find(before) == std::string::npos &&
+              changed.Find("previous")->IsObject() &&
+              Hash(path_ / "native-ledger.json") == ledger,
+          "move failed to preserve both programs and ledger");
+    Run("check");
+    auto restored = Run("rollback", true,
+                        {"--expected-selection", Text(changed, "selection")});
+    program_ = original;
+    Check(Load(path_).model == after &&
+              Hash(path_ / "native-ledger.json") == ledger,
+          "rollback resurrected old model path");
+    std::cout << "PASS relocation, paired rollback, stale, locks, links, "
+                 "missing and wrong bytes\n";
+    std::ofstream(root_ / "visibility") << "idle";
+    const auto started = Run("start");
+    Run("rebind-model", false,
+        {"--expected-selection", Text(restored, "selection"), "--model-dir",
+         root_ / "offline"});
+    OwnedFd pin;
+    Check(OpenProcess({static_cast<pid_t>(Integer(started, "model_pid")),
+                       Integer(started, "model_start_ticks")},
+                      &pin)
+                  .ok() &&
+              SignalProcess(pin.Get(), SIGKILL).ok(),
+          "fixture fault failed");
+    Until(
+        [](const Json& r) {
+          return Integer(r, "model_generation") == 2 &&
+                 r.GetBool("business_ready");
+        },
+        16);
+    const auto stop = Run("stop");
+    Check(stop.GetBool("stop_durable") && stop.GetBool("cleanup_confirmed"),
+          "relocated model failed to stop");
+    const auto recovered = Hash(path_ / "native-ledger.json");
+    Run("rebind-model", true,
+        {"--expected-selection", Text(restored, "selection"), "--model-dir",
+         root_ / "offline"});
+    Check(Hash(path_ / "native-ledger.json") == recovered,
+          "relocation reset fault history");
+    std::cout << "PASS live move refused, replacement generation ready, "
+                 "history preserved\n";
   }
   void Clients(bool wrong) {
     const auto file = root_ / "policy";
@@ -2875,7 +3186,9 @@ int main(int argc, char** argv) {
     const bool memory = argc == 2 && std::string(argv[1]) == "--test-memory";
     const bool objects = argc == 2 && std::string(argv[1]) == "--test-objects";
     const bool models = argc == 2 && std::string(argv[1]) == "--test-models";
-    Check((argc == 1 || ingress || memory || objects || models) &&
+    const bool relocate =
+        argc == 2 && std::string(argv[1]) == "--test-relocation";
+    Check((argc == 1 || ingress || memory || objects || models || relocate) &&
               prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) == 0,
           "test setup failed");
     std::cout << std::unitbuf;
@@ -2883,6 +3196,22 @@ int main(int argc, char** argv) {
     auto root =
         fs::canonical("/proc/self/exe").parent_path() / SystemId("uuid");
     fs::create_directory(root);
+    if (relocate) {
+      Fixture(root / "portable").PortableModel();
+      Fixture(root / "legacy").LegacyRelocation();
+      Fixture(root / "auxiliary", false, false, false, {}, false, true)
+          .AuxiliaryRelocation();
+      Fixture(root / "relocate").Relocation();
+      Fixture(root / "inventory").Inventory();
+      Fixture(root / "drift").InventoryDrift();
+      Fixture(root / "version").SwitchPair();
+      while (waitpid(-1, nullptr, WNOHANG) > 0) {
+      }
+      bool empty = false;
+      Check(NoChildren(&empty).ok() && empty, "relocation test leaked child");
+      fs::remove_all(root);
+      return 0;
+    }
     if (models) {
       ProfileInputs(root / "profile-inputs");
       ModelContracts();

@@ -98,8 +98,8 @@ void CheckBridgePolicies(const Bundle& a, const Bundle& b) {
         "quota_enforced", "tls", "tls_configuration", "model_assets",
         "recovery_profile_policy"})
     Equal(a.manifest, b.manifest, key);
-  for (auto key : {"model_dir", "model_files", "settings", "live_transport",
-                   "client_policy"})
+  for (auto key : {"model_dir", "model_content_sha256", "model_files",
+                   "settings", "live_transport", "client_policy"})
     Equal(a.engine, b.engine, key);
   const auto& first = Member(a.engine, "files");
   const auto& second = Member(b.engine, "files");
@@ -153,7 +153,9 @@ Json AutomaticPermit(const Bundle& a, const Bundle& b) {
 
 Json QualifyRelease(const std::map<std::string, std::string>& options) {
   const bool proposal = options.contains("--prepare-approval");
-  Check(options.size() == (proposal ? 10 : 9), kInvalid);
+  Check(options.size() ==
+            (proposal ? 10u : 9u) + options.contains("--model-profile-config"),
+        kInvalid);
   const auto bridge = proposal ? options.at("--prepare-approval") : "none";
   Check(bridge == "none" || bridge == "rev796", kInvalid);
   Request req{};
@@ -161,6 +163,9 @@ Json QualifyRelease(const std::map<std::string, std::string>& options) {
   req.manifest = options.at("--manifest-sha256");
   req.model = options.at("--model-dir");
   req.offline = true;
+  if (options.contains("--model-profile-config"))
+    req.offline_models = NormalizeModels(
+        ReadNativeProfile(options.at("--model-profile-config")));
   Input primary(req, req.package, req.manifest, options.at("--release"),
                 options.at("--release-sha256"));
   Input fallback(req, options.at("--fallback-package"),

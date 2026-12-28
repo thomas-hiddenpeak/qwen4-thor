@@ -3,6 +3,7 @@
 #include "native_access.h"
 #include "native_managed_version.h"
 #include "native_registration.h"
+#include "native_approval.h"
 
 #include <poll.h>
 #include <pthread.h>
@@ -124,9 +125,13 @@ int RunJournal(int argc, char** argv) {
     const auto engine =
         r::Decode(r::File(package + "/engine/manifest.json",
                           profiles::Sha(manifest, "engine_manifest_sha256")));
-    gate =
-        std::make_unique<versions::Gate>(root.Get(), directory, id, package,
-                                         sha, Text(engine, "model_dir"), cycle);
+    const auto model =
+        Integer(manifest, "version") == 30
+            ? r::BoundModel(directory,
+                            profiles::Member(manifest, "model_assets"))
+            : Text(engine, "model_dir");
+    gate = std::make_unique<versions::Gate>(root.Get(), directory, id, package,
+                                            sha, model, cycle);
     const auto& head = gate->Snapshot();
     state = w::Object({{"service_id", w::String(id)},
                        {"policy", profiles::Member(head, "format")},

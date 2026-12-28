@@ -1,6 +1,6 @@
 # 原生引擎与独立研发工具
 
-[English setup](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/63523ab4304c70fe0db945aaf27eeed49d5094c5/README.md#prepare-an-isolated-checkout) · [使用手册](../README.zh-CN.md) · [变更流程](../CONTRIBUTING.md) · [设备状态](STATUS.md)
+[English setup](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3e3bd9281dd902f5a216b36ca27c6f4cd0d12651/README.md#prepare-an-isolated-checkout) · [使用手册](../README.zh-CN.md) · [变更流程](../CONTRIBUTING.md) · [设备状态](STATUS.md)
 
 | 要做的事 | 工作位置 |
 |---|---|
@@ -143,6 +143,14 @@ METEOR 编译选项时报错，不能据此跳过校验或使用别版生成头�
 `change-checks.yml` 和 `host-checks.yml` 的完整固定提交。CI 在临时检出中还原比较双方，
 分别采用各自版本，执行原变更选择器。首次分离的基线直接核对旧树。不同版本比较要求工具仓包含双方历史。
 工具或版本核验失效时停止本次研发验证并保留现场。已登记的服务继续独立运行。
+
+## 模型位置迁移验收
+
+[工具仓 3e3bd9281](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3e3bd9281dd902f5a216b36ca27c6f4cd0d12651/engine/sources.tsv)
+核对 7,276 个路径，清单 SHA-256 为 `0469de5c573582f89fe2cceaaeb733147cd2c828b8f8e96522c7d9c5b8d2bd69`。
+在配套工作区运行 `python3 -IB docs/evidence/managed-model-binding-20261229/verify.py`，
+离线复核[迁出、故障接管和回迁](evidence/managed-model-binding-20261229/README.md)。
+不读取模型，不向设备写入核准或部署记录。旧记录仍使用原工具版本。
 
 ## 标准 NVFP4 验收
 

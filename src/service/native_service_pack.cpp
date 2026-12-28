@@ -36,7 +36,8 @@ void Private(int dir, Json& files, const Path& base, const Json& previous,
 }
 
 Json Engine(const Json& previous, const Json& live, const Path& images,
-            const Path& base, int dir, const Json& decision) {
+            const Path& base, int dir, const Json& decision,
+            const ModelProof* portable) {
   Check(Integer(previous, "version") == 11 && previous.Has("python") &&
             !Flag(previous, "weight_shards_rehashed"),
         kBase);
@@ -82,14 +83,22 @@ Json Engine(const Json& previous, const Json& live, const Path& images,
        {"acceptance_decision_sha256", Member(files, "acceptance.json")}});
   Put(dir, files, "q4t.release.json", Canonical(release) + "\n");
   auto manifest =
-      Object({{"version", Unsigned(12)},
+      Object({{"version", Unsigned(portable ? 13 : 12)},
               {"managed_service_accepted", Boolean(false)},
-              {"weight_shards_rehashed", Boolean(false)},
+              {"weight_shards_rehashed", Boolean(portable != nullptr)},
               {"files", files},
               {"live_workers", live},
               {"protocol_sha256", Member(decision, "protocol_sha256")}});
-  for (auto key : {"repository", "model_dir", "model_files", "settings",
-                   "client_policy", "live_transport"})
+  if (portable)
+    manifest.object.emplace_back("model_content_sha256",
+                                 Member(portable->content, "sha256"));
+  else
+    manifest.object.emplace_back("model_dir", Member(previous, "model_dir"));
+  const auto& settings = Member(previous, "settings");
+  manifest.object.emplace_back(
+      "settings", portable ? PortableSettings(settings) : settings);
+  for (auto key :
+       {"repository", "model_files", "client_policy", "live_transport"})
     manifest.object.emplace_back(key, Member(previous, key));
   Persist(dir, "manifest.json", Canonical(manifest) + "\n");
   return manifest;
@@ -97,6 +106,7 @@ Json Engine(const Json& previous, const Json& live, const Path& images,
 
 struct Candidate {
   std::string manifest, model;
+  Json models;
   Json Report(const Bundle& bundle) const {
     return Object(
         {{"manifest_sha256", String(manifest)},
@@ -112,6 +122,7 @@ struct Candidate {
     req.package = path;
     req.manifest = manifest;
     req.model = model;
+    req.offline_models = models;
     req.offline = true;
     return Bundle(req, Object({{"package", String(path)},
                                {"manifest_sha256", String(manifest)}}));
@@ -120,7 +131,8 @@ struct Candidate {
 
 Candidate Make(const ImageKit& kit, const Json& review, const Json& capacity,
                const std::string& approved, const Path& live, const Path& app,
-               const Path& images, const Path& base, size_t role, int parent) {
+               const Path& images, const Path& base, size_t role, int parent,
+               const ModelProof* portable) {
   const auto* label = evidence::kRoles.at(role);
   const auto& current = Member(capacity, label);
   const auto& source = Member(Member(review, "sources"), label);
@@ -148,7 +160,7 @@ Candidate Make(const ImageKit& kit, const Json& review, const Json& capacity,
             Same(package::Images(control, workers), programs),
         kChanged);
   auto proof = evidence::Qualify(review, capacity, programs, service, base,
-                                 live, app, role);
+                                 live, app, role, portable);
   const std::string scope = role ? "NATIVE_FALLBACK_TLS_PRIMARY_LIGHT"
                                  : "NATIVE_PRIMARY_TLS_PRIMARY_LIGHT";
   auto decision = Object(
@@ -181,11 +193,17 @@ Candidate Make(const ImageKit& kit, const Json& review, const Json& capacity,
     Put(root.Get(), files, file.c_str(), proof.records[i]);
   }
   const auto engine = Engine(old, workers, images / "engine", base / "engine",
-                             payload.Get(), decision);
+                             payload.Get(), decision, portable);
   std::erase_if(service.object,
                 [](const auto& field) { return field.first == "python"; });
-  Set(service, "version", Unsigned(29));
-  Set(service, "profile", String("q4t-service-recovery-v29"));
+  Set(service, "version", Unsigned(portable ? 30 : 29));
+  Set(service, "profile",
+      String(portable ? "q4t-service-recovery-v30"
+                      : "q4t-service-recovery-v29"));
+  if (portable) {
+    Set(service, "weight_shards_rehashed", Boolean(true));
+    Set(service, "model_assets", portable->content);
+  }
   Set(service, "files", files);
   Set(service, "engine_manifest_sha256", String(package::Pin(engine)));
   Set(service, "recovery_profiles", std::move(proof.registry));
@@ -194,7 +212,9 @@ Candidate Make(const ImageKit& kit, const Json& review, const Json& capacity,
   Check(Same(package::Binding(service, engine), programs), kChanged);
   Persist(root.Get(), "manifest.json", Canonical(service) + "\n");
   Sync(root.Get());
-  return Candidate{package::Pin(service), Text(engine, "model_dir")};
+  return Candidate{
+      package::Pin(service), Text(old, "model_dir"),
+      portable ? ManagedModelProfile(Member(old, "settings")) : Json{}};
 }
 
 Json Inspect(const Path& path, const Candidate& primary,
@@ -213,7 +233,7 @@ Json Inspect(const Path& path, const Candidate& primary,
        {"model_actions", Boolean(false)}});
 }
 
-Json Stage(const ImageKit& kit, char** argv) {
+Json Stage(const ImageKit& kit, char** argv, bool portable) {
   const std::string pin = argv[2];
   const auto review = Decode(File(argv[3], pin));
   const auto capacity = Decode(File(argv[4], Sha(review, "capacity_sha256")));
@@ -240,6 +260,15 @@ Json Stage(const ImageKit& kit, char** argv) {
         kInvalid);
   evidence::CheckGroup(live, argv[5]);
   evidence::CheckGroup(app, argv[6]);
+  ModelProof proof;
+  if (portable) {
+    const auto& source = Member(capacity, "primary");
+    const auto prior = Decode(File(Path(argv[9]) / "manifest.json",
+                                   Sha(source, "previous_manifest_sha256")));
+    const auto engine = Decode(File(Path(argv[9]) / "engine/manifest.json",
+                                    Sha(prior, "engine_manifest_sha256")));
+    proof = MeasureModel(Text(engine, "model_dir"));
+  }
   const Path target = argv[11];
   const auto name = target.filename().string();
   Check(target.is_absolute() && target.lexically_normal() == target &&
@@ -254,9 +283,11 @@ Json Stage(const ImageKit& kit, char** argv) {
       kTarget);
   auto stage = Child(parent.Get(), temp, false);
   const auto a = Make(kit, review, capacity, pin, argv[5], argv[6], argv[7],
-                      argv[9], 0, stage.Get());
+                      argv[9], 0, stage.Get(), portable ? &proof : nullptr);
   const auto b = Make(kit, review, capacity, pin, argv[5], argv[6], argv[8],
-                      argv[10], 1, stage.Get());
+                      argv[10], 1, stage.Get(), portable ? &proof : nullptr);
+  Check(a.model == b.model && Same(a.models, b.models),
+        "different qualification directories");
   Check(Names(stage.Get(), 2) == std::set<std::string>{"primary", "fallback"},
         kChanged);
   Sync(stage.Get());
@@ -281,7 +312,8 @@ Json Stage(const ImageKit& kit, char** argv) {
 
 void PrintServiceUsage(const ImageKit& kit) {
   std::fprintf(stderr,
-               "%s stage-pair REVIEW_SHA REVIEW_FILE CAPACITY_FILE LIVE_DIR "
+               "%s stage-pair-v30|stage-pair REVIEW_SHA REVIEW_FILE "
+               "CAPACITY_FILE LIVE_DIR "
                "APPLICATION_DIR PRIMARY_IMAGES FALLBACK_IMAGES PRIMARY_BASE "
                "FALLBACK_BASE NEW_PAIR\n",
                kit.tool);
@@ -294,7 +326,9 @@ int RunServiceTool(int argc, char** argv, const ImageKit& kit) {
   try {
     umask(0077);
     Check(geteuid() != 0, "run as the service owner");
-    std::puts(Canonical(Stage(kit, argv)).c_str());
+    std::puts(Canonical(Stage(kit, argv,
+                              std::string_view(argv[1]) == "stage-pair-v30"))
+                  .c_str());
     return 0;
   } catch (const std::exception& error) {
     std::fprintf(stderr, "%s rejected service pair. %s\n", kit.tool,

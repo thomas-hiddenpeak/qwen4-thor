@@ -84,11 +84,22 @@ Json VerifyProfiles(const std::string& package, const std::string& expected,
                     const std::string& model);
 Json ModelInventory(const std::string& root);
 void CheckModelInventory(const Json& value);
+// Portable identity never contains a path, timestamp or inode. The separate
+// inventory pins the actual files on this installation between full reads.
+struct ModelProof {
+  Json content;
+  Json inventory;
+};
+ModelProof MeasureModel(const std::string& root);
+Json VerifyModelContent(const std::string& root, const Json& expected);
+void CheckModelContent(const Json& content);
 Json NormalizeApplication(const Json& input, const std::string& state);
 Json DescribeApplication(const Json& profile);
 void AppendApplication(const Json& profile, std::vector<std::string>* args);
 bool MatchesApplication(const Json& expected, const Json& config);
 Json NormalizeModels(const Json& input);
+Json ManagedModelProfile(const Json& settings);
+Json PortableSettings(const Json& settings);
 Json DescribeModels(const Json& profile);
 void AppendModels(const Json& profile, std::vector<std::string>* args,
                   bool include_names = true);
@@ -114,6 +125,8 @@ struct Selection {
   std::string id;
 };
 Selection ReadSelection(const std::string& directory);
+Selection RebindModel(const std::string& directory, const std::string& expected,
+                      const std::string& model, const Json& models);
 Json DescribeSelection(const Selection& selection);
 Selection SwitchSelection(const std::string& directory,
                           const std::string& expected,

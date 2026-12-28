@@ -51,6 +51,11 @@
 
 ## 接续与本轮选择
 
+* [#1723 托管模型位置迁移](evidence/managed-model-binding-20261229/README.md)完成 L2 短验。
+  源码本机实例可停机重绑相同内容，Thor 覆盖真实目录往返、故障接管及 4 条 Chat。
+  v30/v13 的独立部署记录与主备格式完成合同检查，尚未用合格新双包执行 L3。
+  旧签发件及设备保持原状。[监护诊断](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1724)另行跟踪。
+
 * [#1719 标准 NVFP4 权重](evidence/flash-nvfp4-20261229/README.md)已通过 L2 定向验证。
   新源码直接读取标准版权重，旧版 SSD-Stream 用 `--model-dir` 选择。Thor 验证覆盖标准版
   普通解码、默认 MTP、子集 head、工具回填和旧版 MTP。v0.1.0 和 rev798 的程序保持原状，旧权重随后移除。

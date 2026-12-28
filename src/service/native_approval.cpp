@@ -5,6 +5,7 @@
 #include <unistd.h>
 
 #include <cerrno>
+#include <filesystem>
 
 #include "native_access.h"
 #include "native_package_format.h"
@@ -14,6 +15,7 @@ namespace {
 constexpr auto kUnapproved = "native release requires administrator approval";
 constexpr int kOpen = O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK | O_RDONLY;
 constexpr size_t kLimit = 8192;
+constexpr size_t kPlacementLimit = 64 * 1024;
 
 OwnedFd Directory(int parent, const char* name) {
   OwnedFd fd(openat(parent, name, kOpen | O_DIRECTORY));
@@ -24,7 +26,8 @@ OwnedFd Directory(int parent, const char* name) {
   return fd;
 }
 
-std::string Read(int directory, const std::string& manifest) {
+std::string Read(int directory, const std::string& manifest,
+                 size_t limit = kLimit) {
   Check(AccessHash(manifest), kUnapproved);
   const auto name = manifest + ".json";
   OwnedFd fd(openat(directory, name.c_str(), kOpen));
@@ -33,7 +36,7 @@ std::string Read(int directory, const std::string& manifest) {
   Check(fd.Get() >= 0 && !fstat(fd.Get(), &before) && S_ISREG(before.st_mode) &&
             before.st_uid == 0 && before.st_nlink == 1 &&
             (before.st_mode & 07777) == 0444 && before.st_size > 0 &&
-            static_cast<uint64_t>(before.st_size) <= kLimit,
+            static_cast<uint64_t>(before.st_size) <= limit,
         kUnapproved);
   std::string bytes(before.st_size, '\0');
   for (size_t n = 0; n < bytes.size();) {
@@ -68,7 +71,92 @@ void Direction(const Json& row, const std::string& root,
     Sha(item, "binding_sha256");
   }
 }
+void PlacementPaths(const std::string& state, const std::string& model) {
+  namespace fs = std::filesystem;
+  const fs::path root(state), weights(model);
+  const auto separate = [](const fs::path& a, const fs::path& b) {
+    const auto relative = a.lexically_relative(b);
+    return !relative.empty() && *relative.begin() == "..";
+  };
+  Check(root.is_absolute() && root.has_filename() &&
+            fs::weakly_canonical(root).string() == state &&
+            weights.is_absolute() && weights.has_filename() &&
+            fs::canonical(weights).string() == model &&
+            separate(root, weights) && separate(weights, root),
+        "separate canonical model and service directories required");
+}
+
+void CheckDeploymentModels(const Json& models) {
+  // Published profiles require every qualified auxiliary backend. Refuse
+  // unusable proposals before spending time reading all weight shards.
+  Check(Same(ManagedModelProfile(models), models),
+        "incomplete deployment model profile");
+}
+
+Json Placement(const std::string& state, const Json& content) {
+  auto etc = Directory(AT_FDCWD, "/etc");
+  auto parent = Directory(etc.Get(), "q4t");
+  auto dir = Directory(parent.Get(), "models");
+  return ParseModelBinding(Read(dir.Get(), Digest(state), kPlacementLimit),
+                           state, content);
+}
 }  // namespace
+
+Json ParseModelBinding(const std::string& bytes, const std::string& state,
+                       const Json& content) {
+  Check(bytes.size() <= kPlacementLimit, "model deployment too large");
+  auto binding = Decode(bytes);
+  CheckModelContent(content);
+  Check(w::HasKeys(binding, {"format", "state", "state_sha256", "model_dir",
+                             "content", "inventory", "models"}) &&
+            Canonical(binding) + "\n" == bytes &&
+            Text(binding, "format") == "q4t-model-deployment-v1" &&
+            Text(binding, "state") == state &&
+            Sha(binding, "state_sha256") == Digest(state) &&
+            Same(Member(binding, "content"), content),
+        "wrong deployment or model identity");
+  PlacementPaths(state, Text(binding, "model_dir"));
+  CheckDeploymentModels(Member(binding, "models"));
+  const auto& inventory = Member(binding, "inventory");
+  CheckModelInventory(inventory);
+  Check(Integer(content, "files") == Integer(inventory, "model_assets"),
+        "deployment has a different model file count");
+  return binding;
+}
+
+Json ModelBinding(const std::string& state, const std::string& model,
+                  const Json& models) {
+  PlacementPaths(state, model);
+  CheckDeploymentModels(models);
+  const auto proof = MeasureModel(model);
+  CheckModelContent(proof.content);
+  auto record = Object({{"format", String("q4t-model-deployment-v1")},
+                        {"state", String(state)},
+                        {"state_sha256", String(Digest(state))},
+                        {"model_dir", String(model)},
+                        {"content", proof.content},
+                        {"models", models},
+                        {"inventory", proof.inventory}});
+  const auto bytes = Canonical(record) + "\n";
+  Check(Same(ParseModelBinding(bytes, state, proof.content), record),
+        "invalid model deployment");
+  return record;
+}
+
+std::string BoundModel(const std::string& state, const Json& content) {
+  return Text(Placement(state, content), "model_dir");
+}
+
+Json VerifyModelBinding(const std::string& state, const std::string& model,
+                        const Json& content) {
+  const auto binding = Placement(state, content);
+  Check(Text(binding, "model_dir") == model, "unexpected model directory");
+  auto inventory = ModelInventory(model);
+  Check(Same(Member(binding, "inventory"), inventory) &&
+            Same(binding, Placement(state, content)),
+        "approved deployment changed");
+  return binding;
+}
 
 ApprovedPair ReadApproval(const std::string& manifest,
                           std::string_view previous) {

@@ -461,10 +461,10 @@ void CheckGroup(const Json& group, const Path& path) {
 Qualification Qualify(const Json& review, const Json& capacity,
                       const Json& images, const Json& previous,
                       const Path& base, const Path& live, const Path& app,
-                      size_t role) {
+                      size_t role, const ModelProof* portable) {
   const auto* label = kRoles.at(role);
   const auto& current = Member(capacity, label);
-  const auto& identity = Member(current, "identity");
+  auto identity = Member(current, "identity");
   const auto& old = Member(previous, "recovery_profiles");
   const auto& apps = Member(review, "application");
   const auto& realtime = Member(review, "live");
@@ -477,6 +477,18 @@ Qualification Qualify(const Json& review, const Json& capacity,
                 Sha(Member(images, "live_workers"), "engine_sha256") &&
             Sha(current, "images_sha256") == package::Pin(images),
         kFailure);
+  // Only project the exact physical installation that produced the signed
+  // capacity and business evidence. A different checkpoint needs new proof.
+  if (portable) {
+    Check(Same(Member(previous, "model_assets"),
+               Member(identity, "model_assets")) &&
+              Text(portable->inventory, "model_assets_sha256") ==
+                  Digest(Canonical(Member(identity, "model_assets"))) &&
+              Text(portable->inventory, "model_files_sha256") ==
+                  Digest(Canonical(Member(identity, "model_files"))),
+          "portable model differs from qualification");
+    Set(identity, "model_assets", portable->content);
+  }
   Set(registry, "identity", identity);
   auto receipts = Object({});
   Qualification result;

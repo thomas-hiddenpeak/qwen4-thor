@@ -69,9 +69,14 @@ inline bool Native(const Json& service) {
     Check(!service.Has("images_sha256"), kInvalid);
     return false;
   }
-  Check(version == 29 && profile == "q4t-service-recovery-v29" &&
+  Check(((version == 29 && profile == "q4t-service-recovery-v29") ||
+         (version == 30 && profile == "q4t-service-recovery-v30")) &&
             !service.Has("python"),
         kInvalid);
+  if (version == 30) {
+    CheckModelContent(Member(service, "model_assets"));
+    Check(profiles::Flag(service, "weight_shards_rehashed"), kInvalid);
+  }
   const auto& files = Member(service, "files");
   Check(files.IsObject() && files.object.size() == kControl.size() + 4,
         kInvalid);
@@ -88,9 +93,18 @@ inline Json Binding(const Json& service, const Json& engine) {
     Check(Integer(engine, "version") == 11, kInvalid);
     return {};
   }
-  Check(Integer(engine, "version") == 12 && !engine.Has("python") &&
-            !engine.Has("hosted_shell"),
+  const bool portable = Integer(service, "version") == 30;
+  Check(Integer(engine, "version") == (portable ? 13 : 12) &&
+            !engine.Has("python") && !engine.Has("hosted_shell"),
         kInvalid);
+  if (portable)
+    Check(!engine.Has("model_dir") &&
+              profiles::Flag(engine, "weight_shards_rehashed") &&
+              Sha(engine, "model_content_sha256") ==
+                  Sha(Member(service, "model_assets"), "sha256"),
+          kInvalid);
+  else
+    Check(!engine.Has("model_content_sha256"), kInvalid);
   const auto& files = Member(engine, "files");
   constexpr std::array metadata{
       "q4t.release.json",       "acceptance.json",

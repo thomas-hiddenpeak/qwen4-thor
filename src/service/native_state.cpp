@@ -463,6 +463,29 @@ Json DescribePair(const Settings& s) {
   }
   return programs;
 }
+
+// Keep the content receipt immutable across upgrades and rollbacks. Both
+// program selections still use their original, backwards-readable formats.
+constexpr auto kContentReceipt = "model-content.json";
+Json Receipt(const Settings& s, const Json& content) {
+  CheckModelContent(content);
+  Check(Integer(content, "files") == Integer(s.inventory, "model_assets"),
+        "model asset count changed");
+  return w::Object(
+      {{"format", w::String("q4t-local-model-content-v1")},
+       {"service_id", w::String(s.id)},
+       {"metadata_sha256", w::String(Text(s.inventory, "model_files_sha256"))},
+       {"content", content}});
+}
+
+Json PinnedContent(const Settings& s) {
+  auto record = Read(s.directory + "/" + kContentReceipt);
+  const auto* content = record.Find("content");
+  Check(content && Encode(Receipt(s, *content)) == Encode(record),
+        "model receipt differs from service");
+  return *content;
+}
+
 void CheckPair(const Settings& a, const Settings& b) {
   Check(
       a.id == b.id && a.model == b.model && a.model_hash == b.model_hash &&
@@ -521,6 +544,10 @@ Json DescribeSelection(const Selection& selection) {
         "initial_resource_sha256",
         w::String(resources::Validate(s.resource).binding_sha256));
   result.object.emplace_back("model_inventory", s.inventory);
+  if (!s.inventory.IsNull() &&
+      fs::symlink_status(s.directory + "/" + kContentReceipt).type() !=
+          fs::file_type::not_found)
+    result.object.emplace_back("model_content", PinnedContent(s));
   if (!s.models.IsNull())
     result.object.emplace_back("model_profile", DescribeModels(s.models));
   if (!s.application.IsNull())
@@ -538,6 +565,70 @@ Json DescribeSelection(const Selection& selection) {
     result.object.emplace_back("client_policy_sha256",
                                w::String(s.policy_sha256));
   return result;
+}
+
+Selection RebindModel(const std::string& directory, const std::string& expected,
+                      const std::string& model, const Json& models) {
+  const auto observed = Load(directory);
+  auto instance = LockInstance(observed, InstanceAction::kSwitch);
+  auto writer = Lock(observed, "writer.lock");
+  const auto current = ReadSelection(directory);
+  const auto& s = current.active;
+  Check(current.id == expected && !s.inventory.IsNull() &&
+            fs::equivalent(s.engine, "/proc/self/exe"),
+        "need selected program, current selection and pinned inventory");
+  const auto ledger = ReadState(s);
+  Check(Text(ledger, "desired") == "STOPPED", "stop before rebinding model");
+  for (const auto& slot : ledger.Find("active")->object)
+    Check(slot.second.IsNull(), "unfinished grant requires reconciliation");
+  SeparateStorage(s, model);
+  Check(Outside(model, directory), "keep model outside service state");
+  if (!models.IsNull())
+    Check(Encode(DescribeModels(models)) == Encode(DescribeModels(s.models)),
+          "rebind cannot change auxiliary models, aliases or limits");
+  const bool enroll =
+      fs::symlink_status(directory + "/" + kContentReceipt).type() ==
+      fs::file_type::not_found;
+  Json reference;
+  if (enroll) {
+    // Legacy installations have no content digest. Never learn it from
+    // an unverified replacement or trust configuration JSON alone.
+    s.Verify();
+    const auto old = MeasureModel(s.model);
+    Check(Encode(old.inventory) == Encode(s.inventory), "source model changed");
+    reference = old.content;
+  } else {
+    reference = PinnedContent(s);
+  }
+  const auto proof = MeasureModel(model);
+  Check(Encode(reference) == Encode(proof.content) &&
+            Text(s.inventory, "model_files_sha256") ==
+                Text(proof.inventory, "model_files_sha256"),
+        "replacement differs from enrolled model");
+  auto relocate = [&](Settings next) {
+    next.model = model;
+    next.inventory = proof.inventory;
+    if (!models.IsNull()) next.models = models;
+    next.Verify();
+    return EncodeSettings(next);
+  };
+  auto target = relocate(s);
+  if (!current.previous.IsNull())
+    target = w::Object(
+        {{"format", w::String("q4t-local-v2")},
+         {"active", target},
+         {"previous", relocate(DecodeSettings(directory, current.previous))}});
+  const auto bytes = SelectionBytes(target);
+  Check(ReadSelection(directory).id == expected, "selection changed");
+  if (enroll)
+    Write(directory, kContentReceipt, SelectionBytes(Receipt(s, reference)));
+  Check(Encode(PinnedContent(s)) == Encode(reference) &&
+            Encode(ModelInventory(model)) == Encode(proof.inventory) &&
+            ReadSelection(directory).id == expected,
+        "binding changed before commit");
+  // One durable rename updates both paths. Do not reset any fault budget.
+  Write(directory, "native.json", bytes);
+  return ReadSelection(directory);
 }
 
 Selection SwitchSelection(const std::string& directory,
@@ -616,7 +707,7 @@ Settings Initialize(const std::string& directory, const std::string& model,
   const auto root = fs::canonical(model);
   Check(fs::weakly_canonical(directory) == directory,
         "use a canonical path for the native state directory");
-  const auto inventory = ModelInventory(root);
+  const auto proof = MeasureModel(root);
   Settings settings{directory,
                     SystemId("uuid"),
                     engine,
@@ -628,7 +719,7 @@ Settings Initialize(const std::string& directory, const std::string& model,
                     Hash(root / "config.json"),
                     port,
                     capacity};
-  settings.inventory = inventory;
+  settings.inventory = proof.inventory;
   if (!resource.IsNull()) {
     resources::Validate(resource);
     settings.resource = resource;
@@ -661,6 +752,8 @@ Settings Initialize(const std::string& directory, const std::string& model,
     }
   }
   Persist(settings, InitialState(settings));
+  Write(directory, kContentReceipt,
+        SelectionBytes(Receipt(settings, proof.content)));
   Write(directory, "native.json", config);
   OwnedFd parent(
       open(fs::path(directory).parent_path().c_str(), O_DIRECTORY | O_CLOEXEC));

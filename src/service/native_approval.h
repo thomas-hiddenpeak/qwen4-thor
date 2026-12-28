@@ -5,6 +5,16 @@
 #include "native_registration.h"
 
 namespace q4t::service::native::registration {
+// Device administrators pin a measured deployment separately from program
+// approval. No path or stat fingerprint enters the portable package.
+Json ModelBinding(const std::string& state, const std::string& model,
+                  const Json& models);
+Json ParseModelBinding(const std::string& bytes, const std::string& state,
+                       const Json& content);
+std::string BoundModel(const std::string& state, const Json& content);
+Json VerifyModelBinding(const std::string& state, const std::string& model,
+                        const Json& content);
+
 struct ApprovedPair {
   Json direction;
   std::string release;

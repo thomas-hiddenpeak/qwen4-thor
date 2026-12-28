@@ -16,6 +16,8 @@ std::string Sha(const Json& j, const char* key);
 std::string Canonical(const Json& value);
 bool Flag(const Json& value, const char* key);
 Json ModelCapacity(Json capacity);
+Json ModelSettings(const Json& settings, const Json& identity,
+                   const Json& placement);
 void Configuration(Json capacity, const Json& observed, bool primary);
 uint64_t Memory(const Json& memory, const Json& capacity);
 void Environment(const Json& env);

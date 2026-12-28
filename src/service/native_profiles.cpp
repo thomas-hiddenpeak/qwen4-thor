@@ -18,6 +18,7 @@
 #include <string_view>
 
 #include "native_access.h"
+#include "native_approval.h"
 #include "native_managed_model.h"
 #include "q4t/server/client_policy.h"
 #include "q4t/trace/sha256.h"
@@ -407,27 +408,28 @@ void Environment(const Json& env) {
   Sha(env, "lease_result_sha256");
 }
 
-Json ModelSettings(const Json& settings, const Json& identity) {
-  Json input = Object({{"version", Unsigned(1)}});
-  for (const auto* name : {"native_embedding", "native_asr", "native_tts",
-                           "native_tts_base", "native_tts_design"})
-    input.object.emplace_back(name, Member(settings, name));
-  if (const auto* names = settings.Find("model_names"))
-    input.object.emplace_back("model_names", *names);
-  auto resolved = NormalizeModels(input);
-  for (const auto& [name, config] : input.object) {
-    if (name == "version" || name == "model_names") continue;
-    Same(config, Member(resolved, name.c_str()));
-    auto fixed = config;
-    Remove(fixed, "directory");
-    if (name == "native_asr") {
-      for (auto& [key, nested] : fixed.object)
-        if (key == "alignment" || key == "vad" || key == "speaker" ||
-            key == "separator")
-          Remove(nested, "directory");
+Json ModelSettings(const Json& settings, const Json& identity,
+                   const Json& placement) {
+  const auto resolved = placement.IsNull() ? ManagedModelProfile(settings)
+                                           : NormalizeModels(placement);
+  if (!placement.IsNull()) {
+    Same(placement, resolved);
+    Same(settings, PortableSettings(settings));
+    if (settings.Has("model_names"))
+      Same(Member(settings, "model_names"), Member(resolved, "model_names"));
+    else {
+      auto defaults = resolved;
+      Remove(defaults, "model_names");
+      Same(NormalizeModels(defaults), resolved);
     }
+  }
+  for (const auto& [name, config] : resolved.object) {
+    if (name == "version" || name == "model_names") continue;
+    const auto fixed = DescribeModels(config);
+    Same(placement.IsNull() ? config : fixed, Member(settings, name.c_str()));
     Same(fixed, Member(identity, name.c_str()));
   }
+  Check(resolved.object.size() == 7, "incomplete managed models");
   return resolved;
 }
 
@@ -761,7 +763,8 @@ std::string ManagedProfiles::ProcessLease(const std::string& path,
 ManagedProfiles ManagedProfiles::Read(const std::string& path,
                                       const std::string& expected,
                                       const std::string& model,
-                                      const std::string& state) {
+                                      const std::string& state,
+                                      const Json& offline_models) {
   using namespace profiles;
   Check(AccessHash(expected), "supply an approved manifest SHA-256");
   Package package(path);
@@ -792,8 +795,13 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
   const auto engine_sha = Sha(manifest, "engine_manifest_sha256");
   auto engine = package.Read(package.engine.Get(), "manifest.json", engine_sha);
   if (current) package.NativeFiles(manifest, engine);
-  Check(Integer(engine, "version") == (current ? 12 : 11) &&
-            Text(engine, "model_dir") == model,
+  const bool portable = Integer(manifest, "version") == 30;
+  Check(offline_models.IsNull() || (portable && state.empty()),
+        "unexpected model profile override");
+  Check(Integer(engine, "version") == (portable  ? 13
+                                       : current ? 12
+                                                 : 11) &&
+            (portable || Text(engine, "model_dir") == model),
         "wrong engine manifest or model directory");
   Programs(package, files, engine, identity, current);
   const auto& settings = Member(engine, "settings");
@@ -827,7 +835,6 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
   for (const auto& entry : settings.object)
     Check(std::ranges::find(fields, entry.first) != std::end(fields),
           "unknown managed setting");
-  const auto models = ModelSettings(settings, identity);
   Same(Member(engine, "model_files"), Member(identity, "model_files"));
   Same(Member(manifest, "model_assets"), Member(identity, "model_assets"));
   const auto decision = Decision(package, engine);
@@ -852,11 +859,28 @@ ManagedProfiles ManagedProfiles::Read(const std::string& path,
                 Integer(b, "startup_required_bytes"),
         "recovery pair has inconsistent evidence or no memory benefit");
   Directory(model);
-  auto inventory = ModelInventory(model);
+  const auto& assets = Member(identity, "model_assets");
+  auto deployment = offline_models;
+  Json inventory;
+  if (!portable) {
+    inventory = ModelInventory(model);
+    Check(Text(inventory, "model_assets_sha256") == Digest(Canonical(assets)),
+          "legacy model files differ from qualification");
+  } else if (state.empty()) {
+    // Offline qualification cannot assume the administrator has already
+    // approved this installation. Inspect the bytes, never a local cache.
+    inventory = VerifyModelContent(model, assets);
+  } else {
+    const auto bound = registration::VerifyModelBinding(state, model, assets);
+    inventory = Member(bound, "inventory");
+    deployment = Member(bound, "models");
+    result.content_ = assets;
+  }
+  Check(!portable || !deployment.IsNull(),
+        "portable package requires a deployment model profile");
+  const auto models = ModelSettings(settings, identity, deployment);
   Check(Text(inventory, "model_files_sha256") ==
-                Digest(Canonical(Member(identity, "model_files"))) &&
-            Text(inventory, "model_assets_sha256") ==
-                Digest(Canonical(Member(identity, "model_assets"))),
+            Digest(Canonical(Member(identity, "model_files"))),
         "main model inventory differs from qualification");
   std::string token_hash;
   const auto clients = ManagedClients(package, engine, token_hash);
