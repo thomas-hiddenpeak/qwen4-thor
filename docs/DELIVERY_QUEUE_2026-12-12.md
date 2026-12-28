@@ -19,6 +19,10 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 [长稳计划](#当前设备的长稳入口)由用户选择时间执行，实跑 0 小时。客户端工作可并行，
 不要求换包。
 
+[Node SDK 多轮项目查询 #1700](evidence/serve-project-node-20261228/README.md) 已按 L1 交付到[工具仓源码](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/06b20eca9ed826381940ba6a60586ec62da07a20/README.zh-CN.md#用-node-sdk-查询项目资料)。
+依赖客户端的受信 SDK 和核准资料。两版 SDK 的断线记录可离线核对。原任务保留签发版本、身份与日志。
+引擎 CI 和设备验收保留共用适配器，#1491 继续按调用方核对其余工具。无需换包或等待长稳。
+
 [工具用量 #1698](evidence/serve-tool-usage-20261228/README.md) 已通过 L1 的六版 SDK 对照和[四包重建](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6dcc3c09d0a2298c9730008049db7a0b1cf50a1d/clients.json)。
 新任务可选该版本，无需等待设备换包。若报告不一致，保留原件并停止交付工具或轮询。
 [原签发包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/2bab9c374916bc2f52f37aeb447ee749ebebd7c2/clients.json)能打开 `q4t_rc5`，需额外核对托管工具用量和后台模型用量。

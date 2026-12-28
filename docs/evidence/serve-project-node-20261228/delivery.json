@@ -1,0 +1,92 @@
+{
+  "engine_base": "1376674513d5ca0f551d30a4dc91206e5d3e9f9a",
+  "removed_sha256": "a7cdb2ccb4e2b66fa8082842af1194005a789723d983d2493961d9c99251ac2f",
+  "tools": "06b20eca9ed826381940ba6a60586ec62da07a20",
+  "files": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "README.md": "6b475333ac2eb170cc5abcbad6216937f6ca54f9a9194145f10b52db199ccc5b",
+    "README.zh-CN.md": "f8cf8f0ecd205fd577003290ccb480ba2895b8c119b3e2474d42b25f46ba16bf",
+    "batch-evals.sha256": "916c5cd52f698d3ccfe9dbda8ba1474837ac6f340224eea5d4259bc1c96345fe",
+    "clients.json": "7852133449e7a2bc4efdfb0561f4b3e93f1d9c38133324bbbda65a045d2d0744",
+    "tests/chat_fixtures.py": "c0b3826a08e0f71181f6a5de576911cd0d0d5351b2f7596476a7f8a54cc0aab5",
+    "tests/fixtures/project_loader.mjs": "e0e6e2e616223f1baa49166b36f5ba07a78cf46cd7f07872b3c8f9c4dcec91dc",
+    "tests/fixtures/project_peer.cjs": "838ef1e6756108e971bdb013037efe90361ce09a62beb01308f20403a9edbaf2",
+    "tests/fixtures/project_preload.mjs": "a101a6f24a3aa4b55b8a38cdd1673a38d8c6a956efaa270d5ea72e6bee01f939",
+    "tests/fixtures/project_transport.mjs": "f5ed325672f2da7743f699e75e7537a7c6ecaf23fdd8d3f6c6cd7a13376dc115",
+    "tests/test_node_project.py": "3c737d59ded07249c3b26a0c3a9b46558b8459d141ab8d0d13963ac58e45f719",
+    "tools/examples/chat_client.py": "4502e66b2eef669c684c38b66254a90da390098f957010900161cbc3e18ff9ed",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/examples/js/project_profile.mjs": "ed3f40bd2a23b9fb6bd94f279558973d0b56ae12e94200b19abca306bd0901dd",
+    "tools/examples/project_query.py": "ebdbf9abbc7224399f73fab5ff0c444d76679af8e8f64836b92d88c9b1cc4952",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/tool_recovery.py": "b5143a9d79628af48f2f592dd22e1654033047f2889d9be2ec5f49b161b1cbaa",
+    "tools/serve_protocol/js_client.py": "a436bab95afc185ef641efa3d76b6d0364eb7b22cab720c4d29e944d9e0f3873",
+    "tools/serve_protocol/query_project.py": "2b4e34a1ebf2a8322d0ff79251ca934abb1e1d18d850ef0db378c75237068c1e",
+    "tools/serve_protocol/run_sdk.mjs": "34d7c88b6a9a618dd1cf356adef2fdb80a8b3fb354444ed248d8d3cbf5481c0d",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6"
+  },
+  "archives": {
+    "reader": {
+      "sha256": "f696a63de05be1bf1eb414da32f72d5e2ecc445162de17f5cdfa73e40845784f",
+      "files": 8
+    },
+    "followup": {
+      "sha256": "7a3b25b91f2337fbbc82bcad1a8552ba8717d9bb62b6c5ade31a10ed9c02b5a2",
+      "files": 10
+    },
+    "title": {
+      "sha256": "5902bd3415fe07a41623e883bf1ff4d42c0afe3ad28f544e083f19ef47c9b250",
+      "files": 16
+    },
+    "lookup": {
+      "sha256": "c98d9ea2a8ec0b7d4749bb831c492872a88508ec1ad2d0f30f06d995700a83e3",
+      "files": 14
+    }
+  },
+  "sdk_tests": {
+    "6.34.0": [
+      "test_help_without_sdk_from_a_different_directory",
+      "test_capability_limit_preserves_alias_allowance",
+      "test_capability_reader_disagreement_stops_before_chat",
+      "test_child_exit_preserves_bytes",
+      "test_cut_after_tool_execution_does_not_repeat_the_read",
+      "test_disagreement_never_dispatches",
+      "test_disconnect",
+      "test_failed_capture_stops_before_the_tool_plan",
+      "test_fractional_schema_version_does_not_become_integer",
+      "test_invalid_second_call_stops_the_entire_batch",
+      "test_json_reads_source_and_retains_complete_receipt",
+      "test_local_errors_never_launch_a_child",
+      "test_missing_record_is_a_business_result",
+      "test_missing_terminal",
+      "test_oversized_capabilities_stop_before_chat",
+      "test_preflight_rejects_an_unexpected_protocol_before_chat",
+      "test_server_error_no_retry",
+      "test_stream_cli_orders_the_full_batch",
+      "test_version_mismatch_fails_before_io"
+    ],
+    "7.47.0": [
+      "test_help_without_sdk_from_a_different_directory",
+      "test_capability_limit_preserves_alias_allowance",
+      "test_capability_reader_disagreement_stops_before_chat",
+      "test_child_exit_preserves_bytes",
+      "test_cut_after_tool_execution_does_not_repeat_the_read",
+      "test_disagreement_never_dispatches",
+      "test_disconnect",
+      "test_failed_capture_stops_before_the_tool_plan",
+      "test_fractional_schema_version_does_not_become_integer",
+      "test_invalid_second_call_stops_the_entire_batch",
+      "test_json_reads_source_and_retains_complete_receipt",
+      "test_local_errors_never_launch_a_child",
+      "test_missing_record_is_a_business_result",
+      "test_missing_terminal",
+      "test_oversized_capabilities_stop_before_chat",
+      "test_preflight_rejects_an_unexpected_protocol_before_chat",
+      "test_server_error_no_retry",
+      "test_stream_cli_orders_the_full_batch",
+      "test_version_mismatch_fails_before_io"
+    ]
+  }
+}

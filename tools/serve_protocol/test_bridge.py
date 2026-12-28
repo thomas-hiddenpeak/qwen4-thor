@@ -133,10 +133,48 @@ class Bridge(unittest.TestCase):
         self.assertEqual(inspect_recovery(self.journal)["state"], "RECORDS_INVALID")
         self.assertEqual(self.calls.read_bytes(), before)
 
-    def test_explicit_capability_identity_override_is_enforced(self):
-        with self.assertRaises(ProtocolError):
-            self.client.capabilities(protocol_sha256="0"*64)
+    def capability_body(self, change):
+        config = json.loads(self.config.read_bytes())
+        config["capabilityBody"] = change(config["capabilities"])
+        self.config.write_text(json.dumps(config))
+
+    def rejected_preflight(self, reason):
+        with self.assertRaisesRegex(ProtocolError, reason):
+            self.run_query()
         self.assertEqual(len(self.submitted()), 1)
+        self.assertTrue(self.submitted()[0]["url"].endswith("/v1/capabilities"))
+        self.assertFalse((self.journal / "round-00-submitted.json").exists())
+
+    def test_fractional_schema_version_does_not_become_integer(self):
+        self.capability_body(lambda caps: json.dumps(dict(caps, schema_version=1.0)))
+        self.rejected_preflight("unsupported capability document")
+
+    def test_oversized_capabilities_stop_before_chat(self):
+        self.capability_body(lambda caps: json.dumps(caps).ljust(70 * 1024))
+        self.rejected_preflight("oversized capability response")
+
+    def test_capability_limit_preserves_alias_allowance(self):
+        self.capability_body(lambda caps: json.dumps(dict(caps, model_aliases=["alias"])).ljust(65537))
+        self.assertEqual(self.client.capabilities()["model_aliases"], ["alias"])
+
+    def test_optional_protocol_digest_on_node_discovery(self):
+        client = JsSdkClient(self.client.base_url, self.sdk, timeout=3)
+        self.assertEqual(client.capabilities()["protocol_source_sha256"],
+                         CAPS["protocol_source_sha256"])
+        for pin in ("0" * 64, ""):
+            client = JsSdkClient(self.client.base_url, self.sdk,
+                                 protocol_sha256=pin, timeout=3)
+            with self.assertRaisesRegex(JsSdkError, "protocol identity mismatch"):
+                client.capabilities()
+        self.assertEqual(len(self.submitted()), 3)
+        self.assertTrue(all(c["url"].endswith("/v1/capabilities")
+                            for c in self.submitted()))
+
+    def test_explicit_capability_identity_override_is_enforced(self):
+        for pin in ("0" * 64, ""):
+            with self.assertRaises(ProtocolError):
+                self.client.capabilities(protocol_sha256=pin)
+        self.assertEqual(len(self.submitted()), 2)
 
     def test_actual_sdk_models_discovery(self):
         self.assertEqual(self.client.models()["data"][0]["id"], CAPS["model"])

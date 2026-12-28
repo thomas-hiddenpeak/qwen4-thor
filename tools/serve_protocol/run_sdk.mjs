@@ -14,7 +14,7 @@ const input = parseJson(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.
   { exactNumbers: true });
 const { OpenAI, version } = loadSdk(process.env.Q4T_NODE_SDK_DIR);
 const client = new ChatClient(OpenAI, { baseURL: input.base_url, model: input.model,
-  protocolSha256: input.protocol_sha256, timeoutMs: input.timeout_ms ?? 120000,
+  protocolSha256: input.protocol_sha256 ?? undefined, timeoutMs: input.timeout_ms ?? 120000,
   apiKey: input.api_key ?? undefined, caFile: input.ca_file ?? undefined,
   connectHost: input.connect_host ?? undefined });
 const wire = [];

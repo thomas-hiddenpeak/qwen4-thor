@@ -78,6 +78,11 @@ n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主�
 使用旧包请先核对[原件要求](docs/SDK_METHOD_COMPATIBILITY.md#核对-responses-工具结果中的媒体)。
 
 新任务需要[项目查询、日志对账、Files 分页与旧函数转换](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6dcc3c09d0a2298c9730008049db7a0b1cf50a1d/README.zh-CN.md#项目查询日志对账与文件分页)时，请使用工具仓 `6dcc3c09d` 的源码检出。
+
+使用 [Node SDK 多轮 Chat 查询](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/06b20eca9ed826381940ba6a60586ec62da07a20/README.zh-CN.md#用-node-sdk-查询项目资料)时，请取工具仓 `06b20eca9` 的源码。
+客户端用 Python 核对响应原文并记录每次工具调用。如果续答断线，先核对原日志再决定如何处置。
+服务可以独立于这些客户端运行。
+
 新建[缓存分组与视觉查询](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6dcc3c09d0a2298c9730008049db7a0b1cf50a1d/README.zh-CN.md#缓存分组与视觉查询)时，请使用工具仓 `6dcc3c09d` 的源码。准备缓存分组需本地分词器，视频采样使用 CPU 子进程。
 这些示例随源码提供，四套客户端归档均不包含它们。请在应用端运行这些客户端，妥善保管核准的资料与私有日志。
 

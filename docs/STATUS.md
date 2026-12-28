@@ -45,6 +45,9 @@
 
 ## 接续与本轮选择
 
+* [#1700](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1700) 多轮 Node SDK 项目查询已交付到[工具仓 `06b20eca9`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/06b20eca9ed826381940ba6a60586ec62da07a20/README.zh-CN.md#用-node-sdk-查询项目资料)。
+  [两版 SDK 回放](evidence/serve-project-node-20261228/README.md)确认续答中断时仅有一次工具读取，能力文档原文校验挡住了两类错误。引擎保留验收桥接，设备登记与四个客户端包不变。
+
 * [#1698](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1698) Python 和 Node 已在交付工具及轮询前分别校验模型与托管工具用量，完整回放核对原终态。旧响应可缺省工具用量。
   [六版 SDK 与三包对照](evidence/serve-tool-usage-20261228/README.md)通过，[工具仓 `6dcc3c09d`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6dcc3c09d0a2298c9730008049db7a0b1cf50a1d/clients.json)四包已复建。首帧用量异常不会绑定空游标，Python 扩展投影与精确十进制原件已复核。设备登记不变。
 

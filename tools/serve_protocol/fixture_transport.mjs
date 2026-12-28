@@ -19,6 +19,9 @@ globalThis.fetch = async (url, init) => {
   appendFileSync(config.calls, JSON.stringify({ url: String(url), method: init.method,
     request, request_raw: init.body ?? null })+'\n');
   const path = new URL(url).pathname;
+  if (path === '/v1/capabilities' && config.capabilityBody !== undefined) {
+    return new Response(config.capabilityBody, { headers: { 'content-type': 'application/json' } });
+  }
   if (path === '/v1/capabilities') return Response.json(config.capabilities);
   if (path === '/v1/models') return Response.json({ object: 'list', data: [
     { id: config.capabilities.model, object: 'model', created: 42, owned_by: 'q4t' }] });

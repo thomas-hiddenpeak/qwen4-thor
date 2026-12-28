@@ -1,0 +1,173 @@
+{
+  "tools": "06b20eca9ed826381940ba6a60586ec62da07a20",
+  "cases": [
+    {
+      "sdk": "6.34.0",
+      "stream": false,
+      "mode": "normal",
+      "requests": [
+        "http://127.0.0.1:1/v1/capabilities",
+        "http://127.0.0.1:1/v1/chat/completions",
+        "http://127.0.0.1:1/v1/chat/completions"
+      ],
+      "source": {
+        "path": "docs/evidence/native-device-20261228/issued.json",
+        "sha256": "2e2bb27ee6e8e1767879f99d907e9097ab174c18b106a1c463a5ab9654f5665a",
+        "start_line": 4,
+        "end_line": 7,
+        "citation": "[docs/evidence/native-device-20261228/issued.json:L4-L7]",
+        "text": "4:   \"publication\": {\n5:     \"status\": \"PASS\",\n6:     \"publication_revision\": 798,\n7:     \"desired\": \"STOPPED\",",
+        "truncated": false
+      },
+      "answer": "资料已读取 [docs/evidence/native-device-20261228/issued.json:L4-L7]",
+      "state": "COMPLETED",
+      "retry": false,
+      "starts": 1,
+      "results": 1,
+      "bytes_captured": [
+        506,
+        367
+      ]
+    },
+    {
+      "sdk": "6.34.0",
+      "stream": true,
+      "mode": "normal",
+      "requests": [
+        "http://127.0.0.1:1/v1/capabilities",
+        "http://127.0.0.1:1/v1/chat/completions",
+        "http://127.0.0.1:1/v1/chat/completions"
+      ],
+      "source": {
+        "path": "docs/evidence/native-device-20261228/issued.json",
+        "sha256": "2e2bb27ee6e8e1767879f99d907e9097ab174c18b106a1c463a5ab9654f5665a",
+        "start_line": 4,
+        "end_line": 7,
+        "citation": "[docs/evidence/native-device-20261228/issued.json:L4-L7]",
+        "text": "4:   \"publication\": {\n5:     \"status\": \"PASS\",\n6:     \"publication_revision\": 798,\n7:     \"desired\": \"STOPPED\",",
+        "truncated": false
+      },
+      "answer": "资料已读取 [docs/evidence/native-device-20261228/issued.json:L4-L7]",
+      "state": "COMPLETED",
+      "retry": false,
+      "starts": 1,
+      "results": 1,
+      "bytes_captured": [
+        1125,
+        991
+      ]
+    },
+    {
+      "sdk": "6.34.0",
+      "stream": true,
+      "mode": "followup-cut",
+      "requests": [
+        "http://127.0.0.1:1/v1/capabilities",
+        "http://127.0.0.1:1/v1/chat/completions",
+        "http://127.0.0.1:1/v1/chat/completions"
+      ],
+      "source": {
+        "path": "docs/evidence/native-device-20261228/issued.json",
+        "sha256": "2e2bb27ee6e8e1767879f99d907e9097ab174c18b106a1c463a5ab9654f5665a",
+        "start_line": 4,
+        "end_line": 7,
+        "citation": "[docs/evidence/native-device-20261228/issued.json:L4-L7]",
+        "text": "4:   \"publication\": {\n5:     \"status\": \"PASS\",\n6:     \"publication_revision\": 798,\n7:     \"desired\": \"STOPPED\",",
+        "truncated": false
+      },
+      "answer": null,
+      "state": "REQUEST_OUTCOME_UNKNOWN",
+      "retry": false,
+      "starts": 1,
+      "results": 1,
+      "bytes_captured": [
+        1125,
+        246
+      ]
+    },
+    {
+      "sdk": "7.47.0",
+      "stream": false,
+      "mode": "normal",
+      "requests": [
+        "http://127.0.0.1:1/v1/capabilities",
+        "http://127.0.0.1:1/v1/chat/completions",
+        "http://127.0.0.1:1/v1/chat/completions"
+      ],
+      "source": {
+        "path": "docs/evidence/native-device-20261228/issued.json",
+        "sha256": "2e2bb27ee6e8e1767879f99d907e9097ab174c18b106a1c463a5ab9654f5665a",
+        "start_line": 4,
+        "end_line": 7,
+        "citation": "[docs/evidence/native-device-20261228/issued.json:L4-L7]",
+        "text": "4:   \"publication\": {\n5:     \"status\": \"PASS\",\n6:     \"publication_revision\": 798,\n7:     \"desired\": \"STOPPED\",",
+        "truncated": false
+      },
+      "answer": "资料已读取 [docs/evidence/native-device-20261228/issued.json:L4-L7]",
+      "state": "COMPLETED",
+      "retry": false,
+      "starts": 1,
+      "results": 1,
+      "bytes_captured": [
+        506,
+        367
+      ]
+    },
+    {
+      "sdk": "7.47.0",
+      "stream": true,
+      "mode": "normal",
+      "requests": [
+        "http://127.0.0.1:1/v1/capabilities",
+        "http://127.0.0.1:1/v1/chat/completions",
+        "http://127.0.0.1:1/v1/chat/completions"
+      ],
+      "source": {
+        "path": "docs/evidence/native-device-20261228/issued.json",
+        "sha256": "2e2bb27ee6e8e1767879f99d907e9097ab174c18b106a1c463a5ab9654f5665a",
+        "start_line": 4,
+        "end_line": 7,
+        "citation": "[docs/evidence/native-device-20261228/issued.json:L4-L7]",
+        "text": "4:   \"publication\": {\n5:     \"status\": \"PASS\",\n6:     \"publication_revision\": 798,\n7:     \"desired\": \"STOPPED\",",
+        "truncated": false
+      },
+      "answer": "资料已读取 [docs/evidence/native-device-20261228/issued.json:L4-L7]",
+      "state": "COMPLETED",
+      "retry": false,
+      "starts": 1,
+      "results": 1,
+      "bytes_captured": [
+        1125,
+        991
+      ]
+    },
+    {
+      "sdk": "7.47.0",
+      "stream": true,
+      "mode": "followup-cut",
+      "requests": [
+        "http://127.0.0.1:1/v1/capabilities",
+        "http://127.0.0.1:1/v1/chat/completions",
+        "http://127.0.0.1:1/v1/chat/completions"
+      ],
+      "source": {
+        "path": "docs/evidence/native-device-20261228/issued.json",
+        "sha256": "2e2bb27ee6e8e1767879f99d907e9097ab174c18b106a1c463a5ab9654f5665a",
+        "start_line": 4,
+        "end_line": 7,
+        "citation": "[docs/evidence/native-device-20261228/issued.json:L4-L7]",
+        "text": "4:   \"publication\": {\n5:     \"status\": \"PASS\",\n6:     \"publication_revision\": 798,\n7:     \"desired\": \"STOPPED\",",
+        "truncated": false
+      },
+      "answer": null,
+      "state": "REQUEST_OUTCOME_UNKNOWN",
+      "retry": false,
+      "starts": 1,
+      "results": 1,
+      "bytes_captured": [
+        1125,
+        246
+      ]
+    }
+  ]
+}

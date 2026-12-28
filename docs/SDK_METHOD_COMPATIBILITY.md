@@ -3344,6 +3344,22 @@ Batch 只交付通过输入、结果行与下载核对的完整索引。Evals �
 `base_url` 与其入口保持一致。已有任务保留原私有日志目录和原版本，不迁移到新检出。
 开发实测仍须全程遵守[独占要求](../AGENTS.md#硬性约定)。
 
+### 用 Node SDK 查询项目资料
+
+新建多轮 Chat 查询请用[工具仓 `06b20eca9` 的源码和命令](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/06b20eca9ed826381940ba6a60586ec62da07a20/README.zh-CN.md#用-node-sdk-查询项目资料)。
+在该仓根目录用 `python3 -IB tools/serve_protocol/query_project.py --help` 核对参数。
+Linux 应用端需 Python 3.11+、Node.js 22+ 及明确选定的 OpenAI 包目录。
+默认 SDK 为 7.47.0，也可选 `--sdk-version 6.34.0`。默认使用 SSE，`--no-stream` 选择 JSON。
+服务端无需这些工具。四个既有归档的内容均保持原样。
+
+只把获准交给目标服务的项目资料放在客户端私有检出的 `docs/` 或 `build/q4t.release.json`。
+客户端读取能力原文并检查两端解释。需要固定协议时提供 `--protocol-sha256`。
+Node 负责一次请求，Python 核对整批参数和工具顺序后才读资料，保留每次尝试及结果。
+收到 `REQUEST_OUTCOME_UNKNOWN` 时，即使续答没有终态，也可能已完成本地读取。
+等写入方退出后，用原版本的 `tools/examples/tool_recovery.py` [检查原日志](#项目工具中断后逐项对账)。
+按工具标识、引用行号和摘要核对证据。检查过程不会重发或重做。
+见[两版 SDK 和真实登记记录回放](evidence/serve-project-node-20261228/README.md)。
+
 ### 两轮发行记录查询包
 
 从[工具仓的固定版本](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6dcc3c09d0a2298c9730008049db7a0b1cf50a1d/README.zh-CN.md#恢复两轮发行记录查询)为新任务取包。

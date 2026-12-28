@@ -41854,6 +41854,25 @@
           "project_title": "evidence/serve-tool-usage-title-20261228/README.md",
           "installed": false,
           "whole_task_complete": false
+        },
+        "node_project_journal": {
+          "level": 1,
+          "issue": 1700,
+          "tools_commit": "06b20eca9ed826381940ba6a60586ec62da07a20",
+          "tools_issue": 37,
+          "tools_main": "bae8d9e84b71f2eaf7dd7be13a6affd20425c161",
+          "evidence": "evidence/serve-project-node-20261228/README.md",
+          "receipt": "evidence/serve-project-node-20261228/change-validation.json",
+          "node_sdk_versions": [
+            "6.34.0",
+            "7.47.0"
+          ],
+          "public_record_replays": 6,
+          "interrupted_followups": 2,
+          "automatic_retries": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
         }
       }
     },
