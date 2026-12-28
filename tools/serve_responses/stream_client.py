@@ -11450,13 +11450,150 @@ async def read_response_terminal_async(events, *, response_id=None, cursor=None,
     return resource
 
 
+_POLL_DIGESTS = (*_RESPONSE_IDENTITY, 'turns')
+
+
+def _poll_key(key):
+    # Node sorts names by UTF-16, then JSON.stringify enumerates array
+    # indices first. "01" and 2**32 - 1 are ordinary property names.
+    if not isinstance(key, str):
+        raise ValueError
+    if re.fullmatch(r'0|[1-9][0-9]{0,9}', key) and int(key) < 2**32 - 1:
+        return 0, int(key)
+    return 1, key.encode('utf-16-be')
+
+
+def _poll_json(value, encoder, *, history=False, root=True):
+    """Match Node's sorted JSON for rp1 without changing existing SSE pins."""
+    if isinstance(value, Mapping):
+        yield '{'
+        for i, key in enumerate(sorted(value, key=_poll_key)):
+            if i:
+                yield ','
+            yield encoder.encode(key)
+            yield ':'
+            local = history or (root and key == 'history')
+            yield from _poll_json(value[key], encoder, history=local, root=False)
+        yield '}'
+    elif isinstance(value, (list, tuple)):
+        yield '['
+        for i, item in enumerate(value):
+            if i:
+                yield ','
+            yield from _poll_json(item, encoder, history=history, root=False)
+        yield ']'
+    elif type(value) is float or (history and type(value) is Decimal):
+        number = float(value)
+        if type(value) is Decimal and Decimal(str(number)) != value:
+            # The local page reader retained more than a double can carry.
+            yield from _history_json(value, encoder)
+            return
+        if not math.isfinite(number):
+            raise ValueError
+        # Use the shortest round-tripping digits. JS uses fixed notation
+        # for [1e-6, 1e21) and never pads the exponent or writes -0.
+        if number == 0:
+            yield '0'
+        elif 1e-6 <= abs(number) < 1e21:
+            yield format(Decimal(str(number)), 'f').removesuffix('.0')
+        else:
+            yield str(number).replace('e-0', 'e-')
+    elif value is None or isinstance(value, (str, int)):
+        yield encoder.encode(value)
+    else:
+        yield from _poll_json(encoder.default(value), encoder, history=history, root=False)
+
+
+def _poll_pin(original, rid, history, approvals, legacy_queue, prompt_version):
+    # Bind local evidence separately from the original stored JSON body.
+    values = {'request': original} if original else {}
+    values['prompt_scores'] = [legacy_queue, prompt_version]
+    if history is not None:
+        values['history'] = history
+    if approvals is not None:
+        values['proposals'] = approvals
+    return _tool_digest(values, rid, chunks=_poll_json)
+
+
 class ResponsePending(RuntimeError):
-    """A stored ID was recovered, but the resource still needs polling."""
+    """A pending JSON lookup. Pass this verified notice to the next SDK operation."""
+
+    __slots__ = ('_receipt',)
 
     def __init__(self, response_id, status):
         self.response_id = response_id
         self.status = status
+        self._receipt = None
         super().__init__('Stored response is ' + status)
+
+    def _verified(self):
+        if self._receipt is None or self._receipt[:2] != (self.response_id, self.status):
+            raise ValueError('Expected a verified pending Response')
+        return self._receipt
+
+    def checkpoint(self, *, key, scope):
+        """Save the last verified JSON observation, never a stream position."""
+        rid, status, selectors, pin, entries = self._verified()
+        identity = dict(entries)
+        image = {None: '-', 'enabled': 'e', 'disabled': 'd'}[identity.get('image')]
+        flags = ('q' if status == 'queued' else 'i') + selectors + image
+        body = '.'.join(['q4t_rp1', flags, pin.hex(), str(identity.get('max_output_tokens', '-')),
+                         *(identity[k].hex() if k in identity else '-' for k in _POLL_DIGESTS)])
+        return body + '.' + _checkpoint_mac(key, scope, rid, body)
+
+    @classmethod
+    def from_checkpoint(cls, token, *, response_id, key, scope):
+        """Restore with the original tenant, operation scope, key and response ID."""
+        _require_stored_id(response_id)
+        invalid = ValueError('Invalid pending Response checkpoint')
+        if not isinstance(token, str) or len(token) > 512 or not token.isascii():
+            raise invalid
+        body, _, tag = token.rpartition('.')
+        if not hmac.compare_digest(tag, _checkpoint_mac(key, scope, response_id, body)):
+            raise invalid
+        fields = body.split('.')
+        if len(fields) != 9 or fields[0] != 'q4t_rp1':
+            raise invalid
+        _, flags, pin, limit, *digests = fields
+        if (not re.fullmatch('[qi][01]{2}[ed-]', flags) or not re.fullmatch('[0-9a-f]{64}', pin)
+                or any(v != '-' and not re.fullmatch('[0-9a-f]{64}', v) for v in digests)
+                or limit != '-' and (not re.fullmatch('[1-9][0-9]{0,9}', limit) or int(limit) >= 2**31)):
+            raise invalid
+        identity = {k: bytes.fromhex(v) for k, v in zip(_POLL_DIGESTS, digests) if v != '-'}
+        if limit != '-':
+            identity['max_output_tokens'] = int(limit)
+        if flags[3] != '-':
+            identity['image'] = 'enabled' if flags[3] == 'e' else 'disabled'
+        notice = cls(response_id, 'queued' if flags[0] == 'q' else 'in_progress')
+        notice._receipt = (response_id, notice.status, flags[1:3], bytes.fromhex(pin), tuple(identity.items()))
+        return notice
+
+
+def _poll_binding(checks, beta, multi_agent, pending, cursor=None):
+    # Validate before the SDK can send a lookup or a cancellation. Never
+    # attach a JSON status or sequence to an SSE cursor.
+    rid = checks['response_id']
+    if type(beta) is not bool or type(multi_agent) is not bool:
+        raise ResponseStreamProtocolError('Invalid stored response selectors', rid)
+    selectors = str(int(beta)) + str(int(multi_agent))
+    if pending is None:
+        return selectors, {}, None
+    invalid = ResponseStreamProtocolError('Pending receipt differs from original operation', rid)
+    if type(pending) is not ResponsePending:
+        raise invalid
+    try:
+        target, status, flags, pin, entries = pending._verified()
+    except ValueError:
+        raise invalid from None
+    if (rid != target or selectors != flags
+            or pin != _poll_pin(checks['request'], rid, checks['tool_history'],
+                                checks['mcp_approval_requests'], checks['legacy_queue'], checks['prompt_version'])):
+        raise invalid
+    identity = dict(entries)
+    if cursor is not None and any(k in identity and identity[k] != v
+                                  for k, v in cursor._progress_identity.items()):
+        raise invalid
+    return selectors, identity, status
 
 
 def _stored_request(request, response_id):
@@ -11567,15 +11704,15 @@ def _local_response_calls(original, response_id, tool_history, approvals, prompt
     return calls
 
 
-def _checked_recovery(resource, checks):
+def _checked_recovery(resource, checks, poll=None):
     return _recovered(resource, checks['request'], checks['response_id'], checks['legacy_queue'],
                       tool_history=checks['tool_history'], approvals=checks['mcp_approval_requests'],
                       retrieval_include=checks.get('retrieval_include'),
-                      prompt_version=checks['prompt_version'])
+                      prompt_version=checks['prompt_version'], poll=poll)
 
 
 def _recovered(resource, original, response_id, legacy_queue=None, *, prompt_version=None,
-               tool_history=None, approvals=None, retrieval_include=None):
+               tool_history=None, approvals=None, retrieval_include=None, poll=None):
     """Shared by the SDK helpers and the project receipt bridge."""
     rid = _field(resource, 'id')
     if (not isinstance(rid, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', rid)
@@ -11586,6 +11723,12 @@ def _recovered(resource, original, response_id, legacy_queue=None, *, prompt_ver
         raise ResponseStreamProtocolError('Stored response reuses its previous response ID', response_id)
     _check_recovery_binding(resource, original, response_id, legacy_queue=legacy_queue)
     pending = _field(resource, 'status') in ('queued', 'in_progress')
+    if poll is not None:
+        selectors, identity, previous = poll
+        if previous == 'in_progress' and _field(resource, 'status') == 'queued':
+            raise ResponseStreamProtocolError('Pending response returned to queue', response_id)
+        if pending or previous:
+            _bind_response_identity(identity, resource, response_id, partial=pending)
     if pending or prompt_version is not None:
         # A lookup without a known ID must not expose the returned ID until
         # the prompt, its effective budget and the original operation match.
@@ -11608,7 +11751,11 @@ def _recovered(resource, original, response_id, legacy_queue=None, *, prompt_ver
         calls.catalog.check_result_sources(resource, response_id, calls.projection)
         calls.restrict_prompt(resource, context['tool_policy'], response_id)
         calls.verify(resource, response_id, stored=True)
-        raise ResponsePending(rid, _field(resource, 'status'))
+        notice = ResponsePending(rid, _field(resource, 'status'))
+        if poll is not None:
+            pin = _poll_pin(original, response_id, tool_history, approvals, legacy_queue, prompt_version)
+            notice._receipt = (rid, notice.status, selectors, pin, tuple(identity.items()))
+        raise notice
     return resource
 
 
@@ -12183,10 +12330,11 @@ def _stored_checks(original, response_id, tool_history, approvals, legacy_queue=
 
 
 @contextmanager
-def _lookup_progress(checks):
+def _lookup_progress(checks, poll):
     # The first ID may arrive in this lookup. A snapshot that failed
     # validation or a terminal still awaiting EOF cannot establish it.
     cursor = ResponseStreamCursor()
+    cursor._progress_identity = dict(poll[1])
     checks['cursor'] = cursor
     try:
         yield
@@ -12210,50 +12358,53 @@ def _check_lookup_target(checks, cursor=None, context=None):
                               checks.get('retrieval_include'))
 
 
-def _lookup_json(reply, checks):
+def _lookup_json(reply, checks, poll):
     # A JSON lookup has no committed stream position. A rejected reply
     # cannot supply a new recovery ID via a protocol exception.
     try:
-        return read_response_resource(_checked_recovery(reply, checks), **checks)
+        return read_response_resource(_checked_recovery(reply, checks, poll), **checks)
     except ResponseStreamProtocolError as exc:
         exc.response_id = checks['response_id']
         raise
 
 
 def recover_stored_response(client, request, *, key, capabilities, multi_agent=False, beta=False,
-                            response_id=None, tool_history=None, mcp_approval_requests=None, legacy_queue=None, prompt_version=None):
+                            response_id=None, tool_history=None, mcp_approval_requests=None,
+                            legacy_queue=None, prompt_version=None, pending=None):
     """Use one SDK lookup with the original JSON body. Never retry a creation."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
     checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue, prompt_version, multi_agent)
     # PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
     checks['retrieval_include'] = original.get('include') or ()
     _check_lookup_target(checks)
+    poll = _poll_binding(checks, beta, multi_agent, pending)
     reply = _response_api(client, response_id, beta, options, checks['request'], writing=True).create(**options)
     if original.get('stream'):
-        with reply as events, _lookup_progress(checks):
+        with reply as events, _lookup_progress(checks, poll):
             records = _check_recovery_stream(events, response_id, checks['request'])
             checked = (_recovery_event(event, original, response_id, records, checks['legacy_queue']) for event in events)
             return _checked_recovery(read_response_terminal(checked, **checks), checks)
-    return _lookup_json(reply, checks)
+    return _lookup_json(reply, checks, poll)
 
 
 async def recover_stored_response_async(client, request, *, key, capabilities, multi_agent=False, beta=False,
                                         response_id=None, tool_history=None, mcp_approval_requests=None,
-                                        legacy_queue=None, prompt_version=None):
+                                        legacy_queue=None, prompt_version=None, pending=None):
     """Async variant of recover_stored_response. No implicit polling or tool execution."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
     checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests, legacy_queue, prompt_version, multi_agent)
     # PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
     checks['retrieval_include'] = original.get('include') or ()
     _check_lookup_target(checks)
+    poll = _poll_binding(checks, beta, multi_agent, pending)
     reply = await _response_api(client, response_id, beta, options, checks['request'], writing=True).create(**options)
     if original.get('stream'):
         async with reply as events:
             records = _check_recovery_stream(events, response_id, checks['request'])
             checked = (_recovery_event(event, original, response_id, records, checks['legacy_queue']) async for event in events)
-            with _lookup_progress(checks):
+            with _lookup_progress(checks, poll):
                 return _checked_recovery(await read_response_terminal_async(checked, **checks), checks)
-    return _lookup_json(reply, checks)
+    return _lookup_json(reply, checks, poll)
 
 
 # Cancel returns the stored snapshot. Web images are synthesized separately
@@ -13657,28 +13808,31 @@ def _retrieval(request, response_id, multi_agent, include, tool_history, approva
     return options, checks
 
 
-def _retrieved(reply, checks):
-    resource = _checked_recovery(reply, checks)
+def _retrieved(reply, checks, poll=None):
+    resource = _checked_recovery(reply, checks, poll)
     return read_response_resource(resource, **checks)
 
 
 def retrieve_stored_response(client, request, *, response_id, multi_agent=False, beta=False,
-                             retrieval_include=(), tool_history=None, mcp_approval_requests=None, legacy_queue=None, prompt_version=None):
+                             retrieval_include=(), tool_history=None, mcp_approval_requests=None,
+                             legacy_queue=None, prompt_version=None, pending=None):
     """Issue one JSON GET for a known ID. ResponsePending leaves polling to the caller."""
     options, checks = _retrieval(request, response_id, multi_agent, retrieval_include,
                                  tool_history, mcp_approval_requests, legacy_queue, prompt_version)
+    poll = _poll_binding(checks, beta, multi_agent, pending)
     reply = _response_api(client, response_id, beta, options, checks['request']).retrieve(response_id, **options)
-    return _retrieved(reply, checks)
+    return _retrieved(reply, checks, poll)
 
 
 async def retrieve_stored_response_async(client, request, *, response_id, multi_agent=False, beta=False,
                                          retrieval_include=(), tool_history=None, mcp_approval_requests=None,
-                                         legacy_queue=None, prompt_version=None):
+                                         legacy_queue=None, prompt_version=None, pending=None):
     """Async variant of retrieve_stored_response. No implicit polling or tool execution."""
     options, checks = _retrieval(request, response_id, multi_agent, retrieval_include,
                                  tool_history, mcp_approval_requests, legacy_queue, prompt_version)
+    poll = _poll_binding(checks, beta, multi_agent, pending)
     reply = await _response_api(client, response_id, beta, options, checks['request']).retrieve(response_id, **options)
-    return _retrieved(reply, checks)
+    return _retrieved(reply, checks, poll)
 
 
 def _resume(request, cursor, multi_agent, include, tool_history, approvals, legacy_queue=None, prompt_version=None):
@@ -13713,14 +13867,17 @@ def _resume(request, cursor, multi_agent, include, tool_history, approvals, lega
 
 
 def resume_stored_response(client, request, *, cursor, multi_agent=False, beta=False,
-                           retrieval_include=(), tool_history=None, mcp_approval_requests=None, legacy_queue=None, prompt_version=None):
+                           retrieval_include=(), tool_history=None, mcp_approval_requests=None,
+                           legacy_queue=None, prompt_version=None, pending=None):
     """Read one GET stream from the last verified cursor. Never reissue the POST."""
     rid, options, checks = _resume(request, cursor, multi_agent, retrieval_include,
                                    tool_history, mcp_approval_requests, legacy_queue, prompt_version)
+    poll = _poll_binding(checks, beta, multi_agent, pending, cursor)
     reply = _response_api(client, rid, beta, options, checks['request']).retrieve(rid, **options)
     with reply as events:
         records = _check_recovery_stream(events, rid, checks['request'], options.get('starting_after'))
         terminal = _Terminal(can_retrieve=False, stored_stream=True, **checks)
+        terminal.identity.update(poll[1])
         for event in events:
             terminal.accept(_recovery_event(event, checks['request'], rid, records, checks['legacy_queue']))
         return terminal.finish()
@@ -13728,14 +13885,16 @@ def resume_stored_response(client, request, *, cursor, multi_agent=False, beta=F
 
 async def resume_stored_response_async(client, request, *, cursor, multi_agent=False, beta=False,
                                        retrieval_include=(), tool_history=None, mcp_approval_requests=None,
-                                       legacy_queue=None, prompt_version=None):
+                                       legacy_queue=None, prompt_version=None, pending=None):
     """Async variant of resume_stored_response. No implicit polling or tool execution."""
     rid, options, checks = _resume(request, cursor, multi_agent, retrieval_include,
                                    tool_history, mcp_approval_requests, legacy_queue, prompt_version)
+    poll = _poll_binding(checks, beta, multi_agent, pending, cursor)
     reply = await _response_api(client, rid, beta, options, checks['request']).retrieve(rid, **options)
     async with reply as events:
         records = _check_recovery_stream(events, rid, checks['request'], options.get('starting_after'))
         terminal = _Terminal(can_retrieve=False, stored_stream=True, **checks)
+        terminal.identity.update(poll[1])
         async for event in events:
             terminal.accept(_recovery_event(event, checks['request'], rid, records, checks['legacy_queue']))
         return terminal.finish()
@@ -13915,20 +14074,23 @@ def _replay_cursor(cursor, observed, request):
 
 
 def replay_stored_response(client, request, *, cursor, observed=None, multi_agent=False, beta=False,
-                           retrieval_include=(), tool_history=None, mcp_approval_requests=None, legacy_queue=None, prompt_version=None):
+                           retrieval_include=(), tool_history=None, mcp_approval_requests=None,
+                           legacy_queue=None, prompt_version=None, pending=None):
     """Read one full GET without advancing cursor. Pass the prior terminal if already read."""
     return resume_stored_response(client, request, cursor=_replay_cursor(cursor, observed, request),
                                   multi_agent=multi_agent, beta=beta, retrieval_include=retrieval_include,
-                                  tool_history=tool_history, mcp_approval_requests=mcp_approval_requests, legacy_queue=legacy_queue, prompt_version=prompt_version)
+                                  tool_history=tool_history, mcp_approval_requests=mcp_approval_requests,
+                                  pending=pending, legacy_queue=legacy_queue, prompt_version=prompt_version)
 
 
 async def replay_stored_response_async(client, request, *, cursor, observed=None, multi_agent=False, beta=False,
                                        retrieval_include=(), tool_history=None, mcp_approval_requests=None,
-                                       legacy_queue=None, prompt_version=None):
+                                       legacy_queue=None, prompt_version=None, pending=None):
     """Async full replay. No suffix fallback, polling, tool dispatch or POST."""
     return await resume_stored_response_async(client, request, cursor=_replay_cursor(cursor, observed, request),
                                               multi_agent=multi_agent, beta=beta, retrieval_include=retrieval_include,
-                                              tool_history=tool_history, mcp_approval_requests=mcp_approval_requests, legacy_queue=legacy_queue, prompt_version=prompt_version)
+                                              tool_history=tool_history, mcp_approval_requests=mcp_approval_requests,
+                                              pending=pending, legacy_queue=legacy_queue, prompt_version=prompt_version)
 
 
 def _cancellation(request, response_id, multi_agent, tool_history, approvals, legacy_queue=None, prompt_version=None):
@@ -13948,21 +14110,24 @@ def _cancellation(request, response_id, multi_agent, tool_history, approvals, le
 
 
 def cancel_background_response(client, request, *, response_id, multi_agent=False, beta=False,
-                               tool_history=None, mcp_approval_requests=None, legacy_queue=None, prompt_version=None):
+                               tool_history=None, mcp_approval_requests=None,
+                               legacy_queue=None, prompt_version=None, pending=None):
     """Cancel the supplied ID once. Check the actual status, or retrieve by ID after an error."""
     options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests, legacy_queue, prompt_version)
+    poll = _poll_binding(checks, beta, multi_agent, pending)
     api = _response_api(client, response_id, beta, options, checks['request'], writing=True)
     reply = api.cancel(response_id, **options)
-    return _retrieved(reply, checks)
+    return _retrieved(reply, checks, poll)
 
 
 async def cancel_background_response_async(client, request, *, response_id, multi_agent=False, beta=False,
-                                           tool_history=None, mcp_approval_requests=None, legacy_queue=None, prompt_version=None):
+                                           tool_history=None, mcp_approval_requests=None, legacy_queue=None, prompt_version=None, pending=None):
     """Async cancellation. Never retry, poll or run a tool on behalf of the caller."""
     options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests, legacy_queue, prompt_version)
+    poll = _poll_binding(checks, beta, multi_agent, pending)
     api = _response_api(client, response_id, beta, options, checks['request'], writing=True)
     reply = await api.cancel(response_id, **options)
-    return _retrieved(reply, checks)
+    return _retrieved(reply, checks, poll)
 
 
 _ASSISTANT_RUN_END = frozenset('thread.run.' + status for status in (

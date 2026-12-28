@@ -9515,7 +9515,7 @@ export async function readResponseTerminal(events, options = {}) {
 }
 
 async function readTerminal(events, { responseId, cursor, retrieveStored, request,
-  retrievalInclude, mcpApprovalRequests, toolHistory, legacyQueue, promptVersion }, storedStream) {
+  retrievalInclude, mcpApprovalRequests, toolHistory, legacyQueue, promptVersion, [pollBinding]:poll }, storedStream) {
   if (cursor && responseId != null) cursor._checkId(responseId);
   responseId = cursor?.response_id ?? responseId;
   if (cursor?.terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
@@ -9526,7 +9526,7 @@ async function readTerminal(events, { responseId, cursor, retrieveStored, reques
   const policy = context.toolPolicy.review;
   // Pending output can switch to a private cursor. Retain the original
   // constraints until the terminal and EOF have both been verified.
-  const identity = cursor?._progressIdentity ?? {};
+  const identity = { ...cursor?._progressIdentity, ...poll?.identity };
   const format = answerFormat(request, responseId, promptVersion);
   const checkpoint = cursor;
   let progress = cursor?._progress ?? null;
@@ -9674,7 +9674,26 @@ async function readTerminal(events, { responseId, cursor, retrieveStored, reques
   return terminal;
 }
 
-/** The receipt identifies an existing resource that still needs polling. */
+const pendingReceipts = new WeakMap();
+const pollBinding = Symbol('pollBinding');
+const pollDigests = [...responseIdentityKeys, 'turns'];
+
+function pollPin(checks) {
+  // The Python rp1 encoder mirrors sortedKeys and JSON.stringify, including
+  // index properties, UTF-16 key order and number spelling. Keep SSE pins stable.
+  return toolPin(checks.request, checks.responseId, checks.toolHistory, checks.mcpApprovalRequests,
+    [checks.legacyQueue, checks.promptVersion]);
+}
+
+function verifiedPending(notice) {
+  const receipt = pendingReceipts.get(notice);
+  if (!receipt || notice.response_id !== receipt.id || notice.status !== receipt.status) {
+    throw new TypeError('Expected a verified pending Response');
+  }
+  return receipt;
+}
+
+/** A pending JSON lookup. Pass this verified notice to the next SDK operation. */
 export class ResponsePending extends Error {
   constructor(responseId, status) {
     super('Stored response is ' + status);
@@ -9682,6 +9701,60 @@ export class ResponsePending extends Error {
     this.response_id = responseId;
     this.status = status;
   }
+
+  checkpoint({key, scope}) {
+    const {id, status, selectors, pin, identity} = verifiedPending(this);
+    const image = {enabled:'e', disabled:'d'}[identity.image] ?? '-';
+    const flags = (status === 'queued' ? 'q' : 'i') + selectors + image;
+    const body = ['q4t_rp1', flags, pin, identity.max_output_tokens ?? '-',
+      ...pollDigests.map(k => identity[k] ?? '-')].join('.');
+    return body + '.' + checkpointMac(key, scope, id, body);
+  }
+
+  static fromCheckpoint(token, {responseId, key, scope}) {
+    requireStoredId(responseId);
+    const invalid = new TypeError('Invalid pending Response checkpoint');
+    if (typeof token !== 'string' || token.length > 512) throw invalid;
+    const last = token.lastIndexOf('.');
+    const body = token.slice(0,last), tag = token.slice(last + 1);
+    const expected = checkpointMac(key, scope, responseId, body);
+    if (last < 0 || !hexDigest(tag) || !timingSafeEqual(Buffer.from(tag), Buffer.from(expected))) throw invalid;
+    const [version, flags, pin, limit, ...digests] = body.split('.');
+    if (version !== 'q4t_rp1' || digests.length !== pollDigests.length ||
+        !/^[qi][01]{2}[ed-]$/.test(flags) || !hexDigest(pin) ||
+        digests.some(v => v !== '-' && !hexDigest(v)) ||
+        (limit !== '-' && (!/^[1-9][0-9]{0,9}$/.test(limit) || Number(limit) >= 2**31))) throw invalid;
+    const identity = {};
+    for (const [i,v] of digests.entries()) if (v !== '-') identity[pollDigests[i]] = v;
+    if (limit !== '-') identity.max_output_tokens = Number(limit);
+    if (flags[3] !== '-') identity.image = flags[3] === 'e' ? 'enabled' : 'disabled';
+    const status = flags[0] === 'q' ? 'queued' : 'in_progress';
+    const notice = new ResponsePending(responseId, status);
+    pendingReceipts.set(notice, {id:responseId, status, selectors:flags.slice(1,3), pin, identity});
+    return notice;
+  }
+}
+
+function bindPoll(checks, beta = false, multiAgent, pending, cursor) {
+  const {responseId:id} = checks;
+  if (typeof beta !== 'boolean' || typeof multiAgent !== 'boolean') {
+    throw new ResponseStreamProtocolError('Invalid stored response selectors', id);
+  }
+  const selectors = String(Number(beta)) + Number(multiAgent);
+  if (pending == null) {
+    checks[pollBinding] = {selectors, identity:{}};
+    return;
+  }
+  const invalid = new ResponseStreamProtocolError('Pending receipt differs from original operation', id);
+  let prior;
+  try { prior = verifiedPending(pending); } catch { throw invalid; }
+  const {identity, status} = prior;
+  if (id !== prior.id || selectors !== prior.selectors || pollPin(checks) !== prior.pin ||
+      Object.entries(cursor?._progressIdentity ?? {}).some(([k,v]) => Object.hasOwn(identity,k) && identity[k] !== v)) {
+    throw invalid;
+  }
+  // Never advance a JSON notice while checking the next operation.
+  checks[pollBinding] = {selectors, identity:{...identity}, previous:status};
 }
 
 function checkRecoveryBinding(resource, original, responseId, context, legacyQueue) {
@@ -9746,6 +9819,11 @@ function recoveredResource(resource, checks) {
   }
   checkRecoveryBinding(resource, original, responseId, undefined, legacyQueue);
   const pending = resource.status === 'queued' || resource.status === 'in_progress';
+  const poll = checks[pollBinding];
+  if (poll.previous === 'in_progress' && resource.status === 'queued') {
+    throw new ResponseStreamProtocolError('Pending response returned to queue', responseId);
+  }
+  if (pending || poll.previous) bindResponseIdentity(poll.identity, resource, responseId, pending);
   let context;
   if (pending || promptVersion != null) {
     context = requestContext(original, responseId, undefined, checks.toolHistory, checks.mcpApprovalRequests,
@@ -9767,7 +9845,10 @@ function recoveredResource(resource, checks) {
     calls.catalog.checkResultSources(resource, responseId, calls.projection);
     calls.restrictPrompt(resource, context.toolPolicy, responseId);
     calls.verify(resource, responseId, true);
-    throw new ResponsePending(id, resource.status);
+    const notice = new ResponsePending(id, resource.status);
+    pendingReceipts.set(notice, {id, status:resource.status, selectors:poll.selectors,
+      pin:pollPin(checks), identity:poll.identity});
+    throw notice;
   }
   return resource;
 }
@@ -10518,7 +10599,7 @@ function requireStoredId(responseId) {
 }
 
 /** Send one marked SDK lookup. Never recreate a missing resource or dispatch tools. */
-export async function recoverStoredResponse(client, request, { key, capabilities, multiAgent = false, beta,
+export async function recoverStoredResponse(client, request, { key, capabilities, multiAgent = false, beta, pending:previous,
   responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion, signal } = {}) {
   if (responseId != null) requireStoredId(responseId);
   const receipt = capabilities?.responses?.creation_receipt;
@@ -10536,6 +10617,7 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   const headers = { 'Idempotency-Key': key, 'OpenAI-Beta': multiAgent ? 'responses_multi_agent=v1' : null };
   const original = storedRequest(request, responseId);
   const checks = storedChecks(original, responseId, toolHistory, mcpApprovalRequests, legacyQueue, promptVersion, multiAgent);
+  bindPoll(checks, beta, multiAgent, previous);
   // PlanResponseCreationReceipt replays with the unexpanded POST's selectors.
   checks.retrievalInclude = original.include ?? [];
   checkLookupTarget(checks);
@@ -12004,7 +12086,7 @@ export async function recoverStoredWrite(client, target, request,
   return writeReceipt(reply, checks);
 }
 
-function knownResponse(client, request, { responseId, multiAgent = false,
+function knownResponse(client, request, { responseId, multiAgent = false, beta, pending,
   toolHistory, mcpApprovalRequests, legacyQueue, promptVersion, signal }, cursor) {
   requireStoredId(responseId);
   if (typeof multiAgent !== 'boolean') {
@@ -12012,6 +12094,7 @@ function knownResponse(client, request, { responseId, multiAgent = false,
   }
   const checks = storedChecks(storedRequest(request, responseId), responseId, toolHistory,
     mcpApprovalRequests, legacyQueue, promptVersion, multiAgent, cursor);
+  bindPoll(checks, beta, multiAgent, pending, cursor);
   const options = recoveryOptions(client, signal, responseId);
   options.headers = { 'OpenAI-Beta': multiAgent ? 'responses_multi_agent=v1' : null };
   return { checks, options };

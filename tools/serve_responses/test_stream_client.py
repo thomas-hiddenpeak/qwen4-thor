@@ -15977,6 +15977,98 @@ class DelegatedResultTests(unittest.TestCase):
             self.read(*self.pair('send_message', args, self.done, self.target))
 
 
+class PendingReceiptTests(unittest.TestCase):
+    auth = dict(scope='tenant/lookup', key=b'p' * 32)
+    body = dict(input='private record', background=True, stream=True, store=True)
+    snapshot = dict(object='response', id='resp_poll', status='queued', background=True,
+                    output=[], store=True, metadata={})
+
+    def setUp(self):
+        from unittest.mock import Mock
+        self.client = Mock()
+        self.api = self.client.with_options.return_value.responses
+        self.prior = self.poll(None, max_output_tokens=48, model='q4t')
+
+    def poll(self, prior, **fields):
+        self.api.retrieve.return_value = dict(self.snapshot, **fields)
+        with self.assertRaises(ResponsePending) as result:
+            retrieve_stored_response(self.client, self.body, response_id='resp_poll', pending=prior)
+        return result.exception
+
+    def test_pending_receipt_has_the_node_request_pin(self):
+        metadata = {'10': 'b', '2': 'a', '\ue000': 'last', '😀': 'first'}
+        self.body = dict(self.body, temperature=1e-5, metadata=metadata)
+        notice = self.poll(None, temperature=1e-5, metadata=metadata)
+        token = notice.checkpoint(**self.auth)
+        self.assertEqual(token.split('.')[2],
+                         '9c45fc3ba134d0e87c91335f9939180ae6e4a96ba42342a81d6add65590f3dce')
+        saved = ResponsePending.from_checkpoint(token, response_id='resp_poll', **self.auth)
+        self.api.retrieve.reset_mock()
+        for changed in (dict(temperature=1.1e-5), dict(metadata={**metadata, '2': 'b'})):
+            with self.assertRaises(ResponseStreamProtocolError):
+                retrieve_stored_response(self.client, {**self.body, **changed},
+                                         response_id='resp_poll', pending=saved)
+        self.api.retrieve.assert_not_called()
+
+    def test_restore_and_bind_before_sending(self):
+        token = self.prior.checkpoint(**self.auth)
+        self.assertTrue(token.startswith('q4t_rp1.'))
+        self.assertLessEqual(len(token), 512)
+        self.assertNotIn(self.body['input'], token)
+        saved = ResponsePending.from_checkpoint(token, response_id='resp_poll', **self.auth)
+        self.assertEqual(saved.checkpoint(**self.auth), token)
+        with self.assertRaises(ValueError):
+            ResponsePending('resp_poll', 'queued').checkpoint(**self.auth)
+        for change in (dict(key=b'k'*32), dict(scope='other'), dict(response_id='resp_q'),
+                       dict(token=token+'0'), dict(token='q4t_rc6.'+token[8:])):
+            with self.assertRaises(ValueError):
+                ResponsePending.from_checkpoint(**(dict(self.auth, token=token, response_id='resp_poll') | change))
+        for body, options in [(dict(self.body, max_output_tokens=None), {}),
+                              (dict(self.body, input='changed'), {}), (self.body, dict(multi_agent=True)),
+                              (self.body, dict(beta=True)), (self.body, dict(response_id='resp_wrong')),
+                              (self.body, dict(pending=ResponsePending('resp_poll', 'queued')))]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                cancel_background_response(self.client, body, **(dict(response_id='resp_poll', pending=saved) | options))
+        changed = ResponsePending.from_checkpoint(token, response_id='resp_poll', **self.auth)
+        changed.status = 'in_progress'
+        with self.assertRaises(ResponseStreamProtocolError):
+            cancel_background_response(self.client, self.body, response_id='resp_poll', pending=changed)
+        self.api.cancel.assert_not_called()
+        self.api.retrieve.assert_called_once()
+        self.assertEqual(saved.checkpoint(**self.auth), token)
+
+    def test_partial_chain_and_cancellation(self):
+        progress = self.poll(self.prior, status='in_progress')
+        token = progress.checkpoint(**self.auth)
+        for patch in (dict(status='queued'), dict(status='in_progress', max_output_tokens=49),
+                      dict(status='completed'), dict(status='completed', max_output_tokens=48, model='other')):
+            self.api.retrieve.return_value = dict(self.snapshot, **patch)
+            with self.assertRaises(ResponseStreamProtocolError):
+                retrieve_stored_response(self.client, self.body, response_id='resp_poll', pending=progress)
+        reply = dict(self.snapshot, status='cancelled', max_output_tokens=48, model='q4t')
+        self.api.cancel.return_value = dict(reply, max_output_tokens=1024)
+        with self.assertRaises(ResponseStreamProtocolError):
+            cancel_background_response(self.client, self.body, response_id='resp_poll', pending=progress)
+        self.assertEqual(progress.checkpoint(**self.auth), token)
+        self.api.cancel.return_value = reply
+        self.assertEqual(cancel_background_response(self.client, self.body, response_id='resp_poll',
+                                                    pending=progress), reply)
+        self.assertEqual(self.api.cancel.call_count, 2)
+
+    def test_pending_and_stream_must_agree_before_get(self):
+        cursor = ResponseStreamCursor('resp_poll')
+        frame = dict(type='response.created', sequence_number=0,
+                     response=dict(id='resp_poll', max_output_tokens=49))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal([frame], request=self.body, cursor=cursor)
+        before = cursor.checkpoint(**self.auth)
+        for read in (resume_stored_response, replay_stored_response):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Pending receipt'):
+                read(self.client, self.body, cursor=cursor, pending=self.prior)
+        self.api.retrieve.assert_called_once()
+        self.assertEqual(cursor.checkpoint(**self.auth), before)
+
+
 class EffectiveOutputLimitTests(unittest.TestCase):
     auth = dict(scope='turns', key=b'q' * 32)
 
