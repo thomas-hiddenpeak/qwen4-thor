@@ -510,13 +510,38 @@ function resolvedImage(resource, id) {
   return image.context_compression;
 }
 
-function turnSources(request, complete, template, history) {
+function queueAgentWait(queues, row, key, id) {
+  if (row.action !== 'wait_agent' || typeof key !== 'string') return;
+  const parent = row.agent == null ? 'root' : row.agent.agent_name;
+  const {target} = jsonObject(row.arguments,id,'agent arguments');
+  if (typeof parent === 'string' && parent && typeof target === 'string' &&
+      target.startsWith(parent + '/') && target.length > parent.length + 1) {
+    if (!queues.has(target)) queues.set(target,new Set());
+    queues.get(target).add(key);
+  }
+}
+
+function consumeWaitChild(queues, waiting, row) {
+  // One child message per open wait. Only the call output settles it.
+  if ((row?.type === 'message' || row?.type == null) && row?.role === 'assistant' &&
+      ['completed','incomplete'].includes(row.status)) {
+    const queue = queues.get(row.agent?.agent_name);
+    if (queue) for (const key of queue) {
+      queue.delete(key);
+      if (waiting.has(key)) return true;
+    }
+  }
+  return false;
+}
+
+function turnSources(request, complete, template, history, id) {
   // Only the original visible history is available here. Never expand
   // private prefixes, sealed data or media in a client reader.
   const context = request.reasoning?.context;
   const prompt = request.prompt != null && template == null;
   const managed = request.agent != null || request.session != null;
-  if (context !== 'current_turn' && (context != null || (complete && !(prompt && request.reasoning === undefined) && !managed))) return false;
+  const implicit = managed || (prompt && request.reasoning === undefined);
+  if (context !== 'current_turn' && (context != null || (complete && !implicit))) return false;
   if (!freshInput(request) && !creationSource(request)) return null;
   // History and template bindings are validated by the tool reader.
   // Only visible originals can supply removal IDs.
@@ -528,15 +553,25 @@ function turnSources(request, complete, template, history) {
   const missing = prior == null && (request.previous_response_id != null || request.conversation != null);
   const gap = prompt ? inherited.length : (missing || managed ? 0 : -1);
   const known = new Set(items(history?.sealed_prefix?.items).map(r => r?.id).filter(applicationId));
+  const queues = new Map(), waiting = new Set(), children = new Set();
+  for (let i = 0; i < rows.length; ++i) {
+    const key = rows[i]?.id;
+    if (applicationId(key)) known.add(key);
+    if (itemReference(rows[i]) && refs.has(key)) rows[i] = refs.get(key);
+    const row = rows[i], call = row?.call_id;
+    if (row?.type === 'multi_agent_call' && typeof call === 'string') {
+      waiting.add(call);
+      queueAgentWait(queues,row,call,id);
+    } else if (row?.type === 'multi_agent_call_output') waiting.delete(call);
+    else if (consumeWaitChild(queues,waiting,row)) children.add(i);
+  }
   const required = new Set(), eligible = new Map();
   const anonymous = [];
   let boundary = false, possible = false, compacted = false;
   for (let i = rows.length - 1; i >= 0; --i) {
     if (i + 1 === gap) possible = true;
-    const key = rows[i]?.id;
-    const row = itemReference(rows[i]) ? refs.get(key) ?? rows[i] : rows[i];
-    const kind = row?.type;
-    if (applicationId(key)) known.add(key);
+    if (children.has(i)) continue;
+    const row = rows[i], key = row?.id, kind = row?.type;
     if (itemReference(row)) {
       if (possible && applicationId(key)) eligible.set(key,i);
       possible = true;
@@ -670,7 +705,7 @@ function operationSettings(request, id, stored = false, prefix, history, effecti
   // complete request, including defaults for fields omitted on the wire.
   const extended = createControls(request, id, stored);
   const expected = operationText(request, id, stored);
-  expected.turns = turnSources(effective, stored, prefix, history);
+  expected.turns = turnSources(effective, stored, prefix, history, id);
   if (stored || request.q4t_audio !== undefined) expected.q4t_audio = request.q4t_audio !== undefined;
   expected.image = imageSelection(request, id, stored, prefix);
   for (const [key, fallback] of [['background', false], ['store', true]]) {
@@ -6771,15 +6806,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
     const key = row?.call_id ?? (kind === 'local_shell_call_output' ? aliases.get(row.id) : undefined);
     const active = !!(waiting.size || searches), child = row?.caller?.type === 'program';
     const call = !child && (callTypes.includes(kind) || registeredActionCalls.includes(kind));
-    // One child message per open wait, in call order, without settling the call.
-    if (kind === 'message' && row.role === 'assistant' && ['completed','incomplete'].includes(row.status) &&
-        row.agent != null) {
-      const queue = agentWaits.get(row.agent.agent_name);
-      if (queue) for (const pending of queue) {
-        queue.delete(pending);
-        if (waiting.has(pending)) return;
-      }
-    }
+    if (consumeWaitChild(agentWaits,waiting,row)) return;
     if (active && kind === 'message' && agentHistoryRow(row)) invalid();
     const terminal = mcpHasResult(row);
     if (terminal) {
@@ -6808,14 +6835,7 @@ export function resolveRegisteredCalls(sources, request, history, id, {materiali
       returning = automatic = steering = false;
     if (kind === 'multi_agent_call') {
       waiting.add(key);
-      if (row.action === 'wait_agent') {
-        const parent = row.agent?.agent_name ?? 'root';
-        const {target} = jsonObject(row.arguments,id,'agent arguments');
-        if (parent && typeof target === 'string' && target.startsWith(parent + '/') && target.length > parent.length + 1) {
-          if (!agentWaits.has(target)) agentWaits.set(target,new Set());
-          agentWaits.get(target).add(key);
-        }
-      }
+      queueAgentWait(agentWaits,row,key,id);
     } else if (kind === 'multi_agent_call_output') {
       waiting.delete(key);
       automatic = true;
@@ -9662,7 +9682,8 @@ function recoveredResource(resource, checks) {
   const pending = resource.status === 'queued' || resource.status === 'in_progress';
   let context;
   if (pending || promptVersion != null) {
-    context = requestContext(original, responseId, undefined, undefined, undefined, false, legacyQueue, promptVersion);
+    context = requestContext(original, responseId, undefined, checks.toolHistory, checks.mcpApprovalRequests,
+      false, legacyQueue, promptVersion);
     if (!pending) {
       matchPrompt(context.prompt, promptSignature(resource.prompt, responseId, true), responseId);
       checkPromptTop(resource, context.promptScores, responseId);

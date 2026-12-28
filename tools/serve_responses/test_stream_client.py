@@ -1855,12 +1855,20 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
         for by_key in (True, False):
             for sync in (True, False):
                 for status in ('queued', 'in_progress'):
-                    for conflict in (None, 'history', 'previous', 'approval'):
+                    for scenario in (None, 'history', 'previous', 'approval', 'valid_turn', 'foreign_turn'):
+                        conflict = None if scenario == 'valid_turn' else scenario
                         rid = 'resp_prior' if conflict == 'previous' else 'resp_found'
                         body = dict(input='Q', previous_response_id='resp_prior', background=True)
                         snap = dict(object='response', id=rid, previous_response_id='resp_prior', status=status,
                                     store=True, background=True, output=[], metadata={})
                         items = []
+                        if scenario in ('valid_turn', 'foreign_turn'):
+                            body['reasoning'] = dict(context='current_turn')
+                            snap.update(reasoning=body['reasoning'], input_transformations=[
+                                dict(id='rs_old', type='reasoning', action='removed', reason='turn_boundary')])
+                            if scenario == 'valid_turn':
+                                items.append(dict(type='reasoning', id='rs_old', summary=[
+                                    dict(type='summary_text', text='prior')]))
                         if conflict == 'approval':
                             decision = dict(type='mcp_approval_response', approval_request_id='ask', approve=True)
                             items.append(dict(decision, id='old', approve=False))
@@ -1881,7 +1889,7 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                             sdk.retrieve = send
                             options.update(response_id=rid)
                             read = retrieve_stored_response if sync else retrieve_stored_response_async
-                        with self.subTest(by_key=by_key, sync=sync, status=status, conflict=conflict):
+                        with self.subTest(by_key=by_key, sync=sync, status=status, scenario=scenario):
                             with self.assertRaises(ResponseStreamProtocolError if conflict else ResponsePending) as err:
                                 if sync:
                                     read(client, body, **options)
@@ -5211,6 +5219,26 @@ class PromptBindingTests(unittest.TestCase):
                 else:
                     with self.assertRaisesRegex(ResponseStreamProtocolError, 'input transformations'):
                         response_client_calls(changed, request=original, **opts)
+
+    def test_turn_receipts_skip_wait_agent_child_messages(self):
+        user = dict(role='user', content='ask')
+        old = dict(type='reasoning', id='rs_old', summary=[dict(type='summary_text', text='prior')])
+        parts = [dict(type='output_text', text='794', annotations=[])]
+        pair = dict(call_id='wait', action='wait_agent')
+        call = dict(pair, type='multi_agent_call', arguments='{"target":"root/reader"}')
+        child = dict(type='message', id='child', role='assistant', agent=dict(agent_name='root/reader'),
+                     status='completed', content=parts)
+        result = dict(pair, type='multi_agent_call_output', output=parts)
+        reasoning = dict(context='current_turn')
+        request = dict(input=[user, old, call, child, result], reasoning=reasoning)
+        answer = dict(object='response', id='resp_a', status='completed', output=[], reasoning=reasoning)
+        receipt = dict(answer, input_transformations=[
+            dict(id='rs_old', type='reasoning', action='removed', reason='turn_boundary')])
+        self.assertEqual(response_client_calls(answer, request=request), [])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'input transformations'):
+            response_client_calls(receipt, request=request)
+        request['input'].append(dict(role='user', content='next'))
+        self.assertEqual(response_client_calls(receipt, request=request), [])
 
     def test_turn_receipts_use_the_mcp_decision_as_a_user_turn(self):
         old = dict(type='reasoning', id='rs_old', summary=[dict(type='summary_text', text='prior')])

@@ -950,13 +950,38 @@ def _resolved_image(resource, rid):
     return fields['context_compression']
 
 
-def _turn_sources(request, complete, template, history):
+def _queue_agent_wait(queues, row, key, rid):
+    if _field(row, 'action') != 'wait_agent' or not isinstance(key, str):
+        return
+    agent = _field(row, 'agent')
+    parent = _field(agent, 'agent_name') if agent is not None else 'root'
+    target = _json_object(_field(row, 'arguments'), rid, 'agent arguments').get('target')
+    if (isinstance(parent, str) and parent and isinstance(target, str)
+            and target.startswith(parent + '/') and len(target) > len(parent) + 1):
+        queues.setdefault(target, deque()).append(key)
+
+
+def _consume_wait_child(queues, waiting, row):
+    # An open wait consumes at most one child message, in call order.
+    # Only the corresponding call output settles the wait.
+    if (_field(row, 'type') in ('message', None) and _field(row, 'role') == 'assistant'
+            and _field(row, 'status') in ('completed', 'incomplete')):
+        name = _field(_field(row, 'agent'), 'agent_name')
+        queue = queues.get(name) if isinstance(name, str) else None
+        while queue:
+            if queue.popleft() in waiting:
+                return True
+    return False
+
+
+def _turn_sources(request, complete, template, history, rid):
     # Previous turns can supply a prefix. A reference can stand for one
     # unknown item, but cannot turn an unrelated ID into a removal.
     context = _field(request.get('reasoning'), 'context')
     prompt = request.get('prompt') is not None and template is None
     managed = request.get('agent') is not None or request.get('session') is not None
-    if context != 'current_turn' and (context is not None or complete and not (prompt and 'reasoning' not in request) and not managed):
+    implicit = managed or (prompt and 'reasoning' not in request)
+    if context != 'current_turn' and (context is not None or complete and not implicit):
         return False
     if not _fresh_input(request) and not _creation_source(request):
         return None
@@ -979,18 +1004,32 @@ def _turn_sources(request, complete, template, history):
     gap = len(inherited) if prompt else (0 if missing or managed else -1)
     sealed = items(_field(_field(history, 'sealed_prefix'), 'items'))
     known = {_field(r, 'id') for r in sealed if _application_id(_field(r, 'id'))}
+    queues, waiting, children = {}, set(), set()
+    for i, row in enumerate(rows):
+        key = _field(row, 'id')
+        if _application_id(key):
+            known.add(key)
+            if _item_reference(row):
+                rows[i] = row = refs.get(key, row)
+        kind, call = _field(row, 'type'), _field(row, 'call_id')
+        if kind == 'multi_agent_call' and isinstance(call, str):
+            waiting.add(call)
+            _queue_agent_wait(queues, row, call, rid)
+        elif kind == 'multi_agent_call_output' and isinstance(call, str):
+            waiting.discard(call)
+        elif _consume_wait_child(queues, waiting, row):
+            children.add(i)
+
     required, eligible = set(), {}
     boundary = possible = compacted = False
     anonymous = []
     for i in reversed(range(len(rows))):
         if i + 1 == gap:
             possible = True
+        if i in children:
+            continue
         row = rows[i]
         key = _field(row, 'id')
-        if _application_id(key):
-            known.add(key)
-            if _item_reference(row):
-                row = refs.get(key, row)
         kind = _field(row, 'type')
         if _item_reference(row):
             if possible and _application_id(key):
@@ -1149,7 +1188,7 @@ def _operation_settings(request, rid, *, stored=False, prefix=None, history=None
     # lookup has the entire operation and must also enforce omitted defaults.
     extended = _create_controls(request, rid, stored)
     expected = _operation_text(request, rid, stored)
-    expected['turns'] = _turn_sources(request, stored, prefix, history)
+    expected['turns'] = _turn_sources(request, stored, prefix, history, rid)
     if stored or 'q4t_audio' in request:
         expected['q4t_audio'] = 'q4t_audio' in request
     expected['image'] = _image_selection(request, rid, stored, prefix)
@@ -8084,14 +8123,8 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
         active = bool(waiting or searches)
         child = _field(_field(row, 'caller'), 'type') == 'program'
         call = not child and kind in (*_CALL_TYPES, *_REGISTERED_ACTION_CALLS)
-        # The native projection consumes at most one child message per open
-        # wait. Never treat an arbitrary agent message as a tool result.
-        if (kind == 'message' and _field(row, 'role') == 'assistant'
-                and _field(row, 'status') in ('completed', 'incomplete') and _field(row, 'agent') is not None):
-            queue = agent_waits.get(row['agent']['agent_name'])
-            while queue:
-                if queue.popleft() in waiting:
-                    return
+        if _consume_wait_child(agent_waits, waiting, row):
+            return
         if active and kind == 'message' and _agent_history_row(row):
             raise invalid
         terminal = _mcp_has_result(row)
@@ -8131,11 +8164,7 @@ def _registered_calls(rows, request, history, rid, *, materialize=False, outputs
             returning = automatic = steering = False
         if kind == 'multi_agent_call':
             waiting.add(key)
-            if _field(row, 'action') == 'wait_agent':
-                parent = row['agent']['agent_name'] if row.get('agent') is not None else 'root'
-                target = _json_object(_field(row, 'arguments'), rid, 'agent arguments').get('target')
-                if parent and isinstance(target, str) and target.startswith(parent + '/') and len(target) > len(parent) + 1:
-                    agent_waits.setdefault(target, deque()).append(key)
+            _queue_agent_wait(agent_waits, row, key, rid)
         elif kind == 'multi_agent_call_output':
             waiting.discard(key)
             automatic = True
@@ -11477,8 +11506,8 @@ def _recovered(resource, original, response_id, legacy_queue=None, *, prompt_ver
     if pending or prompt_version is not None:
         # A lookup without a known ID must not expose the returned ID until
         # the prompt, its effective budget and the original operation match.
-        context = _request_context(original, response_id, legacy_queue=legacy_queue,
-                                   prompt_version=prompt_version)
+        context = _request_context(original, response_id, history=tool_history, proposals=approvals,
+                                   legacy_queue=legacy_queue, prompt_version=prompt_version)
         if not pending:
             _match_prompt(context['prompt'], _prompt_signature(_field(resource, 'prompt'), response_id,
                                                                resolved=True), response_id)

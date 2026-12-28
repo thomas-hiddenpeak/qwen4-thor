@@ -77,6 +77,24 @@ test('turn receipts respect local prompt history and reference evidence', () => 
   }
 });
 
+test('turn receipts skip wait_agent child messages', () => {
+  const user = {role:'user',content:'ask'};
+  const old = {type:'reasoning',id:'rs_old',summary:[{type:'summary_text',text:'prior'}]};
+  const parts = [{type:'output_text',text:'794',annotations:[]}], pair = {call_id:'wait',action:'wait_agent'};
+  const call = {...pair,type:'multi_agent_call',arguments:'{"target":"root/reader"}'};
+  const child = {type:'message',id:'child',role:'assistant',agent:{agent_name:'root/reader'},
+    status:'completed',content:parts};
+  const result = {...pair,type:'multi_agent_call_output',output:parts};
+  const reasoning = {context:'current_turn'}, request = {input:[user,old,call,child,result],reasoning};
+  const answer = {object:'response',id:'resp_a',status:'completed',output:[],reasoning};
+  const receipt = {...answer,input_transformations:[
+    {id:'rs_old',type:'reasoning',action:'removed',reason:'turn_boundary'}]};
+  assert.deepEqual(responseClientCalls(answer,{request}),[]);
+  assert.throws(() => responseClientCalls(receipt,{request}),/input transformations/);
+  request.input.push({role:'user',content:'next'});
+  assert.deepEqual(responseClientCalls(receipt,{request}),[]);
+});
+
 test('turn receipts use the MCP decision as a user turn', () => {
   const old = {type:'reasoning',id:'rs_old',summary:[{type:'summary_text',text:'prior'}]};
   const proposal = {type:'mcp_approval_request',id:'ask',server_label:'project',name:'read',arguments:'{}'};
@@ -2770,12 +2788,20 @@ test('one known-ID GET pins the context, projection and cancellation signal', as
 test('pending recovery checks frozen history before handing out a polling ID', async () => {
   for (const byKey of [true, false]) {
     for (const status of ['queued','in_progress']) {
-      for (const conflict of [null,'history','previous','approval']) {
+      for (const scenario of [null,'history','previous','approval','valid_turn','foreign_turn']) {
+        const conflict = scenario === 'valid_turn' ? null : scenario;
         const rid = conflict === 'previous' ? 'resp_prior' : 'resp_found';
         const body = {input:'Q', previous_response_id:'resp_prior', background:true};
         const snap = {object:'response', id:rid, previous_response_id:'resp_prior', status,
           store:true, background:true, output:[], metadata:{}};
         const items = [];
+        if (scenario === 'valid_turn' || scenario === 'foreign_turn') {
+          body.reasoning = {context:'current_turn'};
+          snap.reasoning = body.reasoning;
+          snap.input_transformations = [{id:'rs_old',type:'reasoning',action:'removed',reason:'turn_boundary'}];
+          if (scenario === 'valid_turn') items.push({type:'reasoning',id:'rs_old',
+            summary:[{type:'summary_text',text:'prior'}]});
+        }
         if (conflict === 'approval') {
           const decision = {type:'mcp_approval_response', approval_request_id:'ask', approve:true};
           items.push({...decision, id:'old', approve:false});
