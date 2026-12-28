@@ -1923,6 +1923,94 @@ class ResponsesRecoveryTests(unittest.TestCase):
         self.assertEqual(len(self.api.requests), count)
         self.read.assert_called_once()
 
+    def check_local_journal_conflict(self):
+        files = {p.name: store.digest(p.read_bytes().hex()) for p in self.root.iterdir()}
+        count = len(self.api.requests)
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.resume()
+        self.assertEqual(len(self.api.requests), count)
+        self.assertEqual(files, {p.name: store.digest(p.read_bytes().hex()) for p in self.root.iterdir()})
+
+    def test_old_staged_poll_cannot_overwrite_a_newer_tip(self):
+        self.api.pending = "queued"
+        with patch.object(lookup._PollHistory, "_publish", side_effect=OSError), self.assertRaises(OSError):
+            self.job().start(capabilities=self.caps)
+        history = self.root / "call-poll-history"
+        pending = self.root / "call-poll-tip.next"
+        queued, staged = history.read_bytes(), pending.read_bytes()
+        self.api.pending = "in_progress"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.resume()
+        current = history.read_bytes()
+        history.write_bytes(queued)
+        store.write_new(pending, staged)
+        self.api.pending = "queued"
+        self.check_local_journal_conflict()
+        self.read.assert_not_called()
+        history.write_bytes(current)
+        pending.unlink()
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.resume()
+        self.api.pending = None
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.read.assert_called_once()
+
+    def test_appended_second_poll_requires_the_exact_first_tip(self):
+        self.api.pending = "queued"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.job().start(capabilities=self.caps)
+        self.api.pending = "in_progress"
+        with patch.object(lookup._PollHistory, "_publish", side_effect=OSError), self.assertRaises(OSError):
+            self.resume()
+        tip = self.root / "call-poll-tip"
+        original = tip.read_bytes()
+        tip.unlink()
+        self.check_local_journal_conflict()
+        store.write_new(tip, (self.root / "call-poll-tip.next").read_bytes())
+        self.check_local_journal_conflict()
+        self.read.assert_not_called()
+        tip.write_bytes(original)
+        self.api.pending = None
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.read.assert_called_once()
+
+    def check_staged_answer_poll(self, boundary, conflict):
+        self.api.cut = 2
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job().start(capabilities=self.caps)
+        self.api.pending = "in_progress"
+        with patch.object(lookup._PollHistory, boundary, side_effect=OSError), self.assertRaises(OSError):
+            self.resume()
+        path = self.root / ("answer-events" if conflict == "events" else "answer-history")
+        original = path.read_bytes()
+        path.unlink()
+        if conflict == "events":
+            log = lookup._AnswerEvents(self.root, lookup._load(self.root / "result")["answer"],
+                                       lookup._RESPONSES_FORMAT)
+            log.create()
+            for row in self.api.events()[:2]:
+                event = deepcopy(row)
+                event["response"]["created_at"] += 1
+                log.record(store.encode(event))
+        self.api.pending = None
+        self.check_local_journal_conflict()
+        path.unlink(missing_ok=True)
+        store.write_new(path, original)
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.read.assert_called_once()
+
+    def test_staged_answer_poll_checks_history_before_append(self):
+        self.check_staged_answer_poll("_append", "history")
+
+    def test_staged_answer_poll_checks_history_before_publish(self):
+        self.check_staged_answer_poll("_publish", "history")
+
+    def test_staged_answer_poll_checks_stream_before_append(self):
+        self.check_staged_answer_poll("_append", "events")
+
+    def test_staged_answer_poll_checks_stream_before_publish(self):
+        self.check_staged_answer_poll("_publish", "events")
+
     def test_pending_reservation_recovers_before_append_without_another_create(self):
         self.api.pending = "queued"
         with self.assertRaises(lookup.responses.ResponsePending):

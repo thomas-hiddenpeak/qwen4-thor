@@ -716,9 +716,11 @@ class ResponsesReleaseLookup:
                                 raise UnresolvedRead("unrelated final polling history")
                     if version in _RESPONSES_HISTORY or "history" in receipt:
                         history = _AnswerHistory(root, saved["answer"], version)
-                        history.restore(expected_id=rid, repair=capabilities is not None)
+                        publish = history.plan_restore(expected_id=rid, repair=capabilities is not None)
                         if history.rid != rid or history.digest.hex() != receipt.get("history"):
                             raise UnresolvedRead("unrelated final answer history")
+                        if publish is not None:
+                            publish()
                     return answer
                 # The normal answer path can repair a pin and GET it without
                 # consulting creation capabilities. Stop before either action.
@@ -787,18 +789,27 @@ class ResponsesReleaseLookup:
         terminal = log.replay(body, rid, create=create) if log is not None else None
         if terminal is not None:
             rid = terminal.response_id
-        binding = None
+        binding = publish = None
         if poll is not None:
             # The first-turn receipt may be durable before call-id is saved.
             # For the answer a verified SSE creation must still exist.
             expected = ... if rid is None and not body["stream"] and not create else rid
-            poll.restore(expected_id=expected)
+            publish = poll.plan_restore(expected_id=expected)
             if pin is not None and not body["stream"] and poll.rid is None:
                 raise UnresolvedRead("missing first-turn polling history")
             rid = rid or poll.rid
             binding = poll.for_read(terminal)
         if history is not None:
-            history.prepare(rid)
+            if publish is None:
+                history.prepare(rid)
+            else:
+                # A terminal observation cannot precede an unfinished poll
+                # commit. Check the complete local state before either write.
+                history.restore(expected_id=rid, repair=False)
+                if history.rid is not None:
+                    raise UnresolvedRead("pending poll after terminal answer")
+        if publish is not None:
+            publish()
         if rid is not None:
             if pin is None:
                 _save(path, dict(operation=digest, id=rid))
@@ -924,7 +935,7 @@ class _EventLog:
             raise UnresolvedRead("unrelated stream event record")
         return self.head
 
-    def frames(self, *, for_append=False):
+    def frames(self, *, for_append=False, with_prefix=False):
         if not os.path.lexists(self.path):
             raise UnresolvedRead("missing stream event record")
         before = store.private(self.path)
@@ -944,7 +955,7 @@ class _EventLog:
             frame = raw[offset + 36:offset + 36 + size]
             if not size or len(frame) != size or hashlib.sha256(digest + frame).digest() != check:
                 raise UnresolvedRead("damaged stream event record")
-            frames.append(frame)
+            frames.append((frame, offset, digest) if with_prefix else frame)
             offset, digest = offset + 36 + size, check
         if self.pin_tail and raw[:32] != digest:
             raise UnresolvedRead("stream event tail does not match its record")
@@ -1045,25 +1056,42 @@ class _AnswerJournal(_EventLog):
         store.sync(self.path.parent)
 
     def restore(self, *, expected_id=..., repair=True):
-        for frame in self.frames(for_append=True):
+        publish = self.plan_restore(expected_id=expected_id, repair=repair)
+        if publish is not None:
+            publish()
+
+    def _check_published(self, expected):
+        present = os.path.lexists(self.tip)
+        if present != (expected is not None) or (present and _load(self.tip) != expected):
+            raise UnresolvedRead("missing or mismatched answer history tip")
+
+    def plan_restore(self, *, expected_id=..., repair=True):
+        """Validate under the intent lock. Defer any disk repair to the caller."""
+        previous = None
+        for frame, size, digest in self.frames(for_append=True, with_prefix=True):
+            if self.rid is not None:
+                previous = self._tip_value(size, digest)
             self._restore_frame(json.loads(frame))
         # Chat can restore without an ID. For Responses an explicit None
         # means neither a polling file nor a creation event was present.
         if expected_id is not ... and self.rid not in (None, expected_id):
             raise UnresolvedRead("unrelated answer history ID")
-        expected = self._tip_value(self.size, self.digest)
-        if os.path.lexists(self.pending):
-            if not repair:
-                raise UnresolvedRead("interrupted answer history commit")
-            staged = _load(self.pending)
-            if self.rid is None or staged != expected:
-                self._recover_append(staged, expected, expected_id)
-            self._publish()
-        elif self.rid is not None or os.path.lexists(self.tip):
-            if not os.path.lexists(self.tip) or _load(self.tip) != expected:
-                raise UnresolvedRead("missing or mismatched answer history tip")
+        expected = self._tip_value(self.size, self.digest) if self.rid is not None else None
+        if not os.path.lexists(self.pending):
+            self._check_published(expected)
+            return None
+        if not repair:
+            raise UnresolvedRead("interrupted answer history commit")
+        staged = _load(self.pending)
+        if staged == expected:
+            # Already appended. The surviving tip must identify exactly the
+            # preceding frame, or be absent for the very first publication.
+            self._check_published(previous)
+            return self._publish
+        self._check_published(expected)
+        return self._plan_append(staged, expected_id)
 
-    def _recover_append(self, staged, expected, expected_id):
+    def _plan_append(self, staged, expected_id):
         raise UnresolvedRead("interrupted answer history commit")
 
 
@@ -1102,22 +1130,19 @@ class _PollHistory(_AnswerJournal):
             raise UnresolvedRead("inconsistent polling receipts")
         self.rid, self.token, self.binding = rid, row["receipt"], binding
 
-    def restore(self, *, expected_id=..., repair=True):
+    def plan_restore(self, *, expected_id=..., repair=True):
         # Seven identity fields can each appear once. There is one initial
         # status and at most one change from queued to in_progress.
         if os.path.lexists(self.path) and store.private(self.path).st_size > 16384:
             raise UnresolvedRead("oversized polling history")
-        super().restore(expected_id=expected_id, repair=repair)
+        return super().plan_restore(expected_id=expected_id, repair=repair)
 
     def _tip_value(self, size, digest):
         # The checkpoint is bounded and authenticated. Save it with the
         # proposed tip so a crash before append can be repaired locally.
         return dict(size=size, digest=digest.hex(), id=self.rid, receipt=self.token)
 
-    def _recover_append(self, staged, expected, expected_id):
-        if self.rid is not None or os.path.lexists(self.tip):
-            if not os.path.lexists(self.tip) or _load(self.tip) != expected:
-                raise UnresolvedRead("unrelated prior polling tip")
+    def _plan_append(self, staged, expected_id):
         row = dict(id=staged.get("id"), receipt=staged.get("receipt"))
         self._restore_frame(row)
         if expected_id is not ... and self.rid != expected_id:
@@ -1127,8 +1152,13 @@ class _PollHistory(_AnswerJournal):
         size = self.size + len(frame) + 36
         if staged != self._tip_value(size, digest):
             raise UnresolvedRead("invalid staged polling history")
-        self._append(len(frame).to_bytes(4, "big") + digest + frame)
-        self.size, self.digest = size, digest
+
+        def publish():
+            self._append(len(frame).to_bytes(4, "big") + digest + frame)
+            self.size, self.digest = size, digest
+            self._publish()
+
+        return publish
 
     def for_read(self, terminal):
         selectors, previous, status = self.binding
