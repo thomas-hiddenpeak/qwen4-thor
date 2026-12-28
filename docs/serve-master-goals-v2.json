@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-projection-20261228/change-validation.json",
         "evidence/serve-cpu-contract-20261228/change-validation.json",
         "evidence/serve-audio-shell-release-20261212/issued.json",
         "evidence/serve-responses-audio-20261212/execution.json",
@@ -2977,6 +2978,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-projection-20261228/change-validation.json",
         "evidence/serve-cpu-contract-20261228/change-validation.json",
         "evidence/serve-assistant-message-terminals-20261213/after.jsonl.gz",
         "evidence/serve-audio-shell-release-20261212/issued.json",
@@ -11899,6 +11901,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-projection-20261228/change-validation.json",
         "evidence/serve-assistant-message-terminals-20261213/clients.json",
         "evidence/serve-responses-audio-20261212/execution.json",
         "evidence/serve-chat-uploads-release-20261212/issued.json",
@@ -25071,8 +25074,8 @@
       }
     }
   ],
-  "next_task": "Keep the verified rev798 operator plan for the user. Independent client recovery work can continue without a new device release.",
-  "next": "rev798 原生双包已停机登记，#1665 的 v29 长稳驱动通过 L2 短验。长稳实跑为 0 小时，由用户另排。客户端输入和恢复组合可独立推进。R07 继续暂缓。R08、R09、真实供应商、12 项媒体与来源接口、语音试听及其他应用和 SDK 组合继续保留。35B-A3B 单独排期。",
+  "next_task": "Keep rev798 STOPPED and retain the verified operator plan for the user. Serve compatibility is frozen. Discuss the next stage before further development or testing.",
+  "next": "Serve 当前应用兼容阶段冻结。rev798 主备维持 STOPPED。未完成 13 个任务域留在总计划，24 小时实跑为 0 小时。下阶段安排另议，模型适配无需等待应用长尾。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -32068,7 +32071,9 @@
     ],
     "scope": "normal single-Thor native LLM deployment",
     "deferred_by_user": [
-      "Qwen4-35B-A3B adaptation"
+      "R07 冷启动维护",
+      "24 小时长稳由用户另排",
+      "新模型及内存调度另议"
     ],
     "registered_baseline": 798,
     "registration": "evidence/native-device-20261228/issued.json",
@@ -33193,9 +33198,11 @@
           "blocks": "A claim of 24-hour stability, including the preserved one-hour checkpoint."
         }
       ],
-      "independent_work": "L1 client or protocol changes use affected tests and identity-matched evidence. CI or device registration does not gate source work.",
+      "independent_work": "Serve compatibility frozen at rev798 and tools b62cc3141. Preserve pending cases and the issuing client for each operation. Discuss the next stage before starting more work.",
       "deferred_by_user": [
-        "Qwen4-35B-A3B adaptation"
+        "R07 冷启动维护",
+        "24 小时长稳由用户另排",
+        "新模型及内存调度另议"
       ],
       "verified_independent": {
         "batch_audio_cache_after_file_erasure": {
@@ -41939,6 +41946,21 @@
           "installed": false,
           "whole_task_complete": false,
           "local_conflict_checks": 8
+        },
+        "responses_input_call_ids": {
+          "issue": 1712,
+          "level": 1,
+          "tools_commit": "b62cc314117eea355708b3d7081ea4029766c48e",
+          "receipt": "evidence/serve-projection-20261228/change-validation.json",
+          "evidence": "evidence/serve-projection-20261228/README.md",
+          "packages": "evidence/serve-projection-20261228/packages.json",
+          "sdk_versions": 6,
+          "transport": "in_memory",
+          "valid": 828,
+          "invalid_rejected": 1476,
+          "invalid_returned_before": 1368,
+          "installed": false,
+          "whole_task_complete": false
         }
       }
     },
@@ -46733,6 +46755,32 @@
       ],
       "installed": false,
       "whole_task_complete": false
+    },
+    "phase_freeze_20261228": {
+      "guide": "DELIVERY_QUEUE_2026-12-12.md#serve-阶段冻结",
+      "registration": "evidence/native-device-20261228/issued.json",
+      "scope": "Single Thor LLM service, project queries and recovery on rev798. Input page client changes validated offline.",
+      "open_domains": [
+        "A01",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A12",
+        "R07",
+        "R08",
+        "R09",
+        "Q01",
+        "Q02",
+        "Q03"
+      ],
+      "source_only_issues": [
+        1690,
+        1694
+      ],
+      "next_stage_requires_user_direction": true,
+      "master_complete": false
     }
   }
 }

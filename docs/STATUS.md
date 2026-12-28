@@ -45,12 +45,17 @@
 
 ## 接续与本轮选择
 
+* [本阶段冻结范围](DELIVERY_QUEUE_2026-12-12.md#serve-阶段冻结)以 rev798 和已核验的独立客户端为界。
+  [#1712 输入页](evidence/serve-projection-20261228/README.md)核对普通和 beta Responses 的工具调用标识。
+  新任务取[工具仓 `b62cc3141`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/clients.json)的续答或项目标题包，旧操作沿用签发版本。
+  本次只增加客户端 L1 证据。13 个任务域仍有未验项，下一步由用户另定。
+
 * [#1710 的 CPU 验收入口](evidence/serve-cpu-contract-20261228/README.md)修复了 Chat 与 Responses
   从空目录生成头文件时共同遇到的错误。两种构建模式生成的 19 个文件一致，保留 METEOR 编译选项及词表检查。
   418 个 Chat 位置共 417 个不同请求，schema 与原生判定一致。679 个本地 Responses 向量通过。
   [工具仓 #49](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/pull/49)增加重放和路径保护。
   [配套版本 39 项](evidence/serve-cpu-contract-20261228/paired.log)通过。原版测试及依赖摘要单独保留。
-  仍须核对其他工具及媒体历史的输出投影。设备、客户端发行包和长稳进度未变。
+  其他工具及媒体历史的输出投影仍有未验项。该次检查未更换客户端或设备包。
 
 * [#1491](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491) 移走 7,272 个原路径，新增两份入口说明。跟踪文件由 59,299 个减至 52,029 个。
   [独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/README.zh-CN.md)按路径核实了 7,272 项。

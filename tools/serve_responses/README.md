@@ -177,7 +177,13 @@ Passing only `after` retains the original single-cursor check.
 Commit a page only after processing all its items. Keep the same progress
 on errors. [Cross-page examples](../../docs/SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)
 Check [the page contract](../../docs/SDK_METHOD_COMPATIBILITY.md#提交历史游标前的检查) before saving progress.
-A malformed entry rejects the entire page. Send the original multi-agent
+A malformed entry rejects the entire page. On Responses input pages only,
+check visible call and program parent IDs against the 256-byte UTF-8 limit.
+Computer IDs use 1–128 ASCII letters, digits, hyphens or underscores.
+Server searches require a null ID, client searches a nonempty ID. Preserve
+omitted function result selectors. Conversation fragments can retain longer IDs.
+See the [six SDK replays](../../docs/evidence/serve-projection-20261228/README.md).
+Send the original multi-agent
 option independently of beta. Custom calls and results have a status on
 Responses input pages and omit it on conversation pages. Both helpers
 compare the two MCP approval identifiers and check all eight selectors.

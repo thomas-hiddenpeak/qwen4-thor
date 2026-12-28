@@ -10,9 +10,9 @@ Use `q4t serve` for direct inference. Current source builds also provide a C++
 their own service manager, HTTP gateway and rollback procedures.
 
 **Developers** can build and run the native engine from this repository alone.
-[Clients and development tools](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ab1bbb6b32937f6650bbf9e52857e194510ab84/README.md) live in a separate repository.
+[Clients and development tools](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.md) live in a separate repository.
 For development tests, GPU leases, historic evidence or legacy builds,
-[prepare the pinned checkout](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ab1bbb6b32937f6650bbf9e52857e194510ab84/README.md#prepare-an-isolated-checkout)
+[prepare the pinned checkout](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.md#prepare-an-isolated-checkout)
 under `.q4t-work/qa`. The engine and registered service do not fetch these tools.
 
 [Build](#build) · [Run the server](#run-the-server) · [Managed deployments](#managed-deployments) ·
@@ -70,19 +70,19 @@ and the pending 24-hour stability run.
 <a id="离线核对客户端"></a>
 ## Verify client packages offline
 
-If a write loses its reply, use the [offline recovery guide](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/bb755f7b58b92277df1440cf44b8e7088de54957/README.md#check-a-lost-write-before-doing-anything-else)
-in tools source `bb755f7b5`. Match the verb, path template including the beta selector
+If a write loses its reply, use the [offline recovery guide](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.md#check-a-lost-write-before-doing-anything-else)
+in tools source `b62cc3141`. Match the verb, path template including the beta selector
 and exact SDK version. A later GET reports current state. Keep the original operation
 pending if its outcome is unknown. The same checkout provides 20 first-send methods
 for new operations. No engine or model is needed for the lookup.
 
-Use the [Batch and Evals clients](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/bb755f7b58b92277df1440cf44b8e7088de54957/README.md#batch-results-and-evals)
+Use the [Batch and Evals clients](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.md#batch-results-and-evals)
 from that checkout. Verify the 18 entries with `sha256sum -c batch-evals.sha256`
 in the tools root. For ongoing jobs, keep the issuing client, original request,
 key and checkpoints. Keep shared project and tenant settings unchanged.
 
-Client-only applications can use the [independent tools repository](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/bb755f7b58b92277df1440cf44b8e7088de54957/README.md#chat-and-responses-clients)
-at `bb755f7b5`. Its `tools/client_handoff.py` reproduces the three archives
+Client-only applications can use the [independent tools repository](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.md#chat-and-responses-clients)
+at `b62cc3141`. Its `tools/client_handoff.py` builds the three archives
 below from a shallow checkout. The tools repository also offers
 [`--release-lookup`](docs/SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包) for new Chat and Responses
 lookups. Supply an approved record separately. The Node lookup client needs
@@ -90,6 +90,8 @@ Python 3 on the client machine. Keep the original package, directory and
 checkpoints for each existing operation. New automatic Responses lookups
 use `responses-release-v7`. Keep the entire private directory, including
 `poll-key`, to verify progress across both turns. Older readers cannot open v7.
+The tool continuation and project title packages [check tool IDs](docs/SDK_METHOD_COMPATIBILITY.md#查回动作工具声明和代理身份)
+before returning ordinary or beta input pages. Keep the last confirmed cursor on an error.
 All four clients check image and file
 sources in submitted, retained and returned Responses tool results before
 dispatch or recovery. If a stream contains conflicting sources or a
@@ -108,7 +110,7 @@ omit `q4t_audio` for text alone. Stop on an invalid audio event and preserve the
 Review the [input rules](docs/SDK_METHOD_COMPATIBILITY.md#核对-responses-工具结果中的媒体) before using an earlier package.
 
 For new work involving
-[project queries, journal inspection, Files pagination and legacy function conversion](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/bb755f7b58b92277df1440cf44b8e7088de54957/README.md#project-queries-journal-inspection-and-files), use the tools source checkout at `bb755f7b5`.
+[project queries, journal inspection, Files pagination and legacy function conversion](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.md#project-queries-journal-inspection-and-files), use the tools source checkout at `b62cc3141`.
 
 For [multi-round Chat queries with the Node SDK](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/06b20eca9ed826381940ba6a60586ec62da07a20/README.md#query-project-records-with-the-node-sdk), use tools source `06b20eca9`.
 Python on the client checks the captured response and records each tool call.
@@ -121,7 +123,7 @@ These examples require a source checkout and ship separately from the four
 client archives. Run them on the application machine. Keep approved records
 and journals private.
 
-From a trusted **tools** checkout at `bb755f7b5` or `3fdc89613`, use Python 3.11 or later, Git with
+From a trusted **tools** checkout at `b62cc3141`, use Python 3.11 or later, Git with
 `archive --mtime` support and GNU gzip to build and verify the
 standalone Python and Node.js client archive. This operation requires no model, GPU,
 or running service.
@@ -213,7 +215,7 @@ cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
 cmake --build .q4t-work/dev-build --parallel
 ```
 
-For development tests, [prepare the matching checkout](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ab1bbb6b32937f6650bbf9e52857e194510ab84/README.md#prepare-an-isolated-checkout)
+For development tests, [prepare the matching checkout](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.md#prepare-an-isolated-checkout)
 first. From the engine root, keep the whole test run under one lease. Development
 tests return a nonzero status on SKIP by default.
 

@@ -1,11 +1,11 @@
 # 原生引擎与独立研发工具
 
-[English setup](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ab1bbb6b32937f6650bbf9e52857e194510ab84/README.md#prepare-an-isolated-checkout) · [使用手册](../README.zh-CN.md) · [变更流程](../CONTRIBUTING.md) · [设备状态](STATUS.md)
+[English setup](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.md#prepare-an-isolated-checkout) · [使用手册](../README.zh-CN.md) · [变更流程](../CONTRIBUTING.md) · [设备状态](STATUS.md)
 
 | 要做的事 | 工作位置 |
 |---|---|
 | 构建和运行默认 C/C++ 引擎、托管、恢复 | 引擎仓。使用[原生构建](../README.zh-CN.md#构建)或原登记包。无需检出工具仓。 |
-| 使用独立客户端、回放和转换工具 | [工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ab1bbb6b32937f6650bbf9e52857e194510ab84/README.zh-CN.md)。从根目录运行 `tools/client_handoff.py`。在途任务沿用签发时的版本。 |
+| 使用独立客户端、回放和转换工具 | [工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.zh-CN.md)。从根目录运行 `tools/client_handoff.py`。在途任务沿用签发时的版本。 |
 | 执行研发脚本、旧客户端合同、评测、主机测试、历史验收和旧版构建 | 下面的独立工作区。按原路径运行 `tools/ci/`、`tools/evalscope/`、`tests/` 和 `docs/evidence/` 下的程序。 |
 | 改代码、提交、出包和登记 | 对应的真实仓库与经核准的发行输入。临时工作区的提交仅用于读取和测试，禁止推送、签发或登记。 |
 
@@ -143,3 +143,13 @@ METEOR 编译选项时报错，不能据此跳过校验或使用别版生成头�
 `change-checks.yml` 和 `host-checks.yml` 的完整固定提交。CI 在临时检出中还原比较双方，
 分别采用各自版本，执行原变更选择器。首次分离的基线直接核对旧树。不同版本比较要求工具仓包含双方历史。
 工具或版本核验失效时停止本次研发验证并保留现场。已登记的服务继续独立运行。
+
+## 输入页与独立包
+
+[工具仓 `b62cc3141`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/engine/sources.tsv)
+核对 7,274 个路径。清单 SHA-256 为 `18186344636b5e9fa1208c6660b4014c383937dfb87b9d324a827c8193e97466`。
+新增一份[分页回执](evidence/serve-projection-20261228/README.md)核验程序，更新两份共用客户端和两份测试。
+在配套工作区运行 `python3 -IB docs/evidence/serve-projection-20261228/verify.py`。应用使用
+[工具仓四包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/clients.json)，在工具仓根目录运行 `tools/client_handoff.py`。
+配套工作区中的 `tools/ci/client_handoff.py` 读取历史引擎登记，十和十六文件包停在前版。
+回退时按[签发记录](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取回原客户端，保持原操作目录。
