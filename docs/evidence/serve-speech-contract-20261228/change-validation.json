@@ -70,7 +70,7 @@
     "tools/serve_responses/test_tool_input_recovery.py": "c62409c6762a35cab157363cf001c45eccb2cce749b49696c37bca7c7da8a0e0"
   },
   "artifacts": {
-    "docs/evidence/serve-speech-contract-20261228/README.md": "8ca58f2db3960d0bdc165c1830cc3916a2e6d2a8e3bcb9cdb2d415eb4b51590e",
+    "docs/evidence/serve-speech-contract-20261228/README.md": "3908b8d3312bc35af5c04670bcd7594dc596641a0e854260e92be5ce97425360",
     "docs/evidence/serve-speech-contract-20261228/audio.mjs": "5ea78f527b84aa443a557914eff95d40e471be0d9be4e33ae309f6e9116057c6",
     "docs/evidence/serve-speech-contract-20261228/audio.py": "4ce00289c77470e63864c39177b8e806c020c8d412da915ee9d8bb209ee37006",
     "docs/evidence/serve-speech-contract-20261228/cases.py": "8fee10b3a18d676b8fd3a249e75b1635d58297d425f7a60ac5b216bb351d2c39",
