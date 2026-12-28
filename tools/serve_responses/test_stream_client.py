@@ -5148,8 +5148,8 @@ class PromptBindingTests(unittest.TestCase):
                             with self.assertRaises(ResponseStreamProtocolError):
                                 fn(client, body, response_id=reply['id'], beta=beta)
                         cursor = ResponseStreamCursor(reply['id'], 2)
-                        with self.assertRaises(ResponseStreamProtocolError):
-                            resume_stored_response(client, body, cursor=cursor, beta=beta)
+                        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Invalid tool result content'):
+                            resume_stored_response(client, dict(body, stream=True), cursor=cursor, beta=beta)
                         self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
                         self.assertEqual(client.mock_calls, [])
                     self.assertEqual(body, before)

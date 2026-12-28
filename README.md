@@ -64,8 +64,8 @@ and the pending 24-hour stability run.
 <a id="离线核对客户端"></a>
 ## Verify client packages offline
 
-Client-only applications can use the [independent tools repository](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fbe676958ab8f1e37fccbbb654d60189d99f1ca/README.md#chat-and-responses-clients)
-at `3fbe67695`. Its `tools/client_handoff.py` reproduces the three archives
+Client-only applications can use the [independent tools repository](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d6e4181305e93e80b32112ef10394db74461c69f/README.md#chat-and-responses-clients)
+at `d6e418130`. Its `tools/client_handoff.py` reproduces the three archives
 below from a shallow checkout. The tools repository also offers
 [`--release-lookup`](docs/SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包) for new Chat and Responses
 lookups. Supply an approved record separately. The Node lookup client needs
@@ -75,11 +75,12 @@ sources in the submitted Responses tool results before dispatch or recovery.
 Review the [input rules](docs/SDK_METHOD_COMPATIBILITY.md#核对-responses-工具结果中的媒体) before using an earlier package.
 
 For new work involving
-[project queries, journal inspection, Files pagination and legacy function conversion](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fbe676958ab8f1e37fccbbb654d60189d99f1ca/README.md#project-queries-journal-inspection-and-files), use the tools source checkout at `3fbe67695`.
-For new [cache groups and visual queries](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fbe676958ab8f1e37fccbbb654d60189d99f1ca/README.md#cache-groups-and-visual-queries), use tools source `3fbe67695`.
+[project queries, journal inspection, Files pagination and legacy function conversion](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d6e4181305e93e80b32112ef10394db74461c69f/README.md#project-queries-journal-inspection-and-files), use the tools source checkout at `d6e418130`.
+For new [cache groups and visual queries](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d6e4181305e93e80b32112ef10394db74461c69f/README.md#cache-groups-and-visual-queries), use tools source `d6e418130`.
 Preparing a group needs a local tokenizer. Video sampling runs in a CPU worker.
-The four archives retain their original contents. Keep approved records
-and journals private. These clients run on the application machine.
+These examples require a source checkout and ship separately from the four
+client archives. Run them on the application machine. Keep approved records
+and journals private.
 
 From a trusted **engine** checkout, use Python 3.11 or later, Git with
 `archive --mtime` support and GNU gzip to build and verify the

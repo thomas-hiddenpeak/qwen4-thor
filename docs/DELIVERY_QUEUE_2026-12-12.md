@@ -56,7 +56,7 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 [#1674 工具结果媒体原件](evidence/serve-result-media-20261228/README.md)覆盖普通和 beta 的交付与查回。
 新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `cb9503a5be9b`、
 续答 `692b47c0f65d`、项目标题 `945d76b27e14` 或两轮查询 `8767323cd7a5`。
-[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fbe676958ab8f1e37fccbbb654d60189d99f1ca/clients.json)列出四包。旧版任务原地恢复，应用先查媒体原件。
+[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d6e4181305e93e80b32112ef10394db74461c69f/clients.json)列出四包。旧版任务原地恢复，应用先查媒体原件。
 以下记录说明前次交付。
 
 [#1667 缓存字段](evidence/serve-response-cache-20261228/README.md)及

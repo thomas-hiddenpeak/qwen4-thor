@@ -40,7 +40,8 @@ test('submitted tool media must have one real source before delivery or SDK acce
         await assert.rejects(retrieveStoredResponse(client,request,opts),ResponseStreamProtocolError);
         await assert.rejects(cancelBackgroundResponse(client,request,opts),ResponseStreamProtocolError);
         const cursor = new ResponseStreamCursor(reply.id,2);
-        await assert.rejects(resumeStoredResponse(client,request,{cursor,beta}),ResponseStreamProtocolError);
+        await assert.rejects(resumeStoredResponse(client,{...request,stream:true},{cursor,beta}),
+          error => error instanceof ResponseStreamProtocolError && /Invalid tool result content/.test(error.message));
         assert.deepEqual([cursor.sequence_number,cursor.terminal],[2,false]);
       }
       assert.deepEqual(request,before);
