@@ -21,7 +21,7 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 | 后续可独立安排的场景 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| A01、A07 请求和输出 | 继续检查普通和 beta 回复中继承与引用的历史、条件默认值和输出投影。复用工具结果原件、旧客户端与签封实测，先复现再修正。回退保留原请求、断点和客户端 | L1，首组受影响的回放约 30 分钟。影响服务执行时再做 L2 |
+| A01、A07 请求和输出 | 继续检查普通和 beta 响应的条件默认值、显式空值和其余输出投影。复用工具结果原件、旧客户端与签封实测，先复现再修正。回退保留原请求、断点和客户端 | L1，首组受影响的回放约 30 分钟。影响服务执行时再做 L2 |
 | [#1491 研发工具边界](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491) | 对照已迁出的客户端复核引擎 CI、旧包验收与设备脚本的实际调用。只迁移能独立运行的工具，保留固定证据和原入口。按原版检出回退 | L1，按调用方核对约 30 分钟。涉及实机路径另列 L2 |
 | [监督器首次 CI 失败](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1314) | R01、R09、Q03。[两条路径](evidence/serve-orphan-boundaries-20261222/README.md)已有独立诊断。故障再次出现时保留断言、时间线和任务链接。保留原时限和失败记录 | 出现现场后 L1 约 30 分钟，运行时改动另做 L2 |
 | 用户准备长稳 | Q03。已核验本版脚本及计划，实际开始前[复查](#当前设备的长稳入口)证据盘至少 12 GiB、连续设备窗口及登记身份。不足时保留原计划，先隔离空间压力 | L1 检查约 1 分钟，用户另排连续 24 小时 |
@@ -53,10 +53,14 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 ## 已核验的源码与独立客户端
 
-[#1674 工具结果媒体原件](evidence/serve-result-media-20261228/README.md)覆盖普通和 beta 的交付与查回。
-新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `cb9503a5be9b`、
-续答 `692b47c0f65d`、项目标题 `945d76b27e14` 或两轮查询 `8767323cd7a5`。
-[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d6e4181305e93e80b32112ef10394db74461c69f/clients.json)列出四包。旧版任务原地恢复，应用先查媒体原件。
+[#1676 历史与返回的工具结果](evidence/serve-history-contract-20261228/README.md)覆盖普通及 beta 查回。
+流中有冲突或已完成的工具结果缺少 `output` 时停止补查，保留已确认的断点。
+新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `6cf2ee93ce32`、
+续答 `d03d28a299b7`、项目标题 `df148b1f3414` 或两轮查询 `272d12ff69a3`。
+[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/8e785e6589664e01c27ebe3902966d0866deb2f7/clients.json)列出完整摘要。
+
+[#1674 的前版](evidence/serve-result-media-20261228/README.md)已检查直接提交的结果。
+[原四包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/7b1ddedee2992af6b7d4cc32b6d9808d4c1cc2cb/clients.json)保留给既有任务，应用须另查历史与返回的工具结果。
 以下记录说明前次交付。
 
 [#1667 缓存字段](evidence/serve-response-cache-20261228/README.md)及
