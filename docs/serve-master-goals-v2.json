@@ -41877,6 +41877,8 @@
         "effective_output_limit_client": {
           "level": 1,
           "issue": 1702,
+          "tools_commit": "8d90387fc1006d354a50c254b2e0269594d120de",
+          "lookup_sha256": "850cd95c718727cde2901ceec1b60e5f38d59ec827b9ae71a99c5a1d9439256f",
           "evidence": "evidence/serve-output-limit-20261228/README.md",
           "receipt": "evidence/serve-output-limit-20261228/change-validation.json",
           "sdk_versions": 6,
