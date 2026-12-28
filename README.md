@@ -19,15 +19,17 @@ under `.q4t-work/qa`. The engine and registered service do not fetch these tools
 [Installed version](docs/STATUS.md#当前实际默认) · [API compatibility](docs/APPLICATION_SERVICE.md#api-兼容矩阵) ·
 [Client versions](docs/SDK_METHOD_COMPATIBILITY.md) · [Acceptance queue](docs/DELIVERY_QUEUE_2026-12-12.md)
 
-**[Download the Thor preview](https://github.com/thomas-hiddenpeak/qwen4-thor/releases/tag/q4t-serve-rev796-preview.1)** ·
-[Checksums and quick start](docs/releases/serve-rev796-preview.1.md).
-The Linux aarch64 binary runs `q4t serve` directly. Supply the model separately.
-The preview predates the local service manager. Registered packages through rev796
-require their pinned Python interpreter.
+**[Download Q4T v0.1.0 for Thor](https://github.com/thomas-hiddenpeak/qwen4-thor/releases/tag/v0.1.0)** ·
+[Checksums and quick start](docs/releases/v0.1.0.md).
+The standalone Linux aarch64 archive includes `q4t` and `q4t-guardian`.
+Run `q4t serve` directly or use `q4t service` for local supervision.
+Supply the model separately. The default loopback endpoint has no authentication.
+The [rev796 preview](docs/releases/serve-rev796-preview.1.md) supports direct inference only.
+Registered packages through rev796 require their pinned Python interpreter.
 
 **[Reference device release rev798](docs/evidence/native-device-20261228/README.md)** uses a C/C++
 service manager and two native packages. It was registered with a STOPPED
-intent. The public download above remains the earlier standalone preview.
+intent. Keep this installation separate from the standalone download.
 Use the approved package's `bin/q4t service` for managed operations. The
 engine, its service manager and its rollback package have separate identities.
 Only isolated user code may use CPython or QuickJS. Reviewed native libraries

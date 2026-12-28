@@ -4,13 +4,19 @@ on:
   push:
     tags: ['q4t-rc-*']
   workflow_dispatch:
+    inputs:
+      arm64:
+        description: Run all phase contracts on an ARM64 host for a Thor release
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   phase-host-contracts:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ inputs.arm64 && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     # Cold codec/document setup installs about 300 packages. Allow its bounded
     # download window plus the clean build and unchanged contract checks.
     timeout-minutes: 65
@@ -34,6 +40,11 @@ jobs:
       - name: Ensure host dependencies
         timeout-minutes: 18
         run: |
+          case "$(dpkg --print-architecture)" in
+            amd64) mirrors=(azure.archive.ubuntu.com/ubuntu archive.ubuntu.com/ubuntu) ;;
+            arm64) mirrors=(ports.ubuntu.com/ubuntu-ports) ;;
+            *) exit 1 ;;
+          esac
           packages=()
           command -v g++-14 >/dev/null || packages+=(g++-14)
           command -v cmake >/dev/null || packages+=(cmake)
@@ -65,13 +76,13 @@ jobs:
             apt_options=(-o "Dir::Etc::sourcelist=$source_file" -o Dir::Etc::sourceparts=-
               -o APT::Update::Error-Mode=any -o Acquire::Retries=1 -o Acquire::https::Timeout=20)
             fetched=false
-            for mirror in azure.archive.ubuntu.com archive.ubuntu.com; do
-              printf '%s\n' 'Types: deb' "URIs: https://$mirror/ubuntu/" \
+            for mirror in "${mirrors[@]}"; do
+              printf '%s\n' 'Types: deb' "URIs: https://$mirror/" \
                 'Suites: noble noble-updates noble-security' \
                 'Components: main restricted universe multiverse' \
                 'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' > "$source_file"
               # A mirror can keep a socket busy while delivering too slowly.
-              # Reserve time for the second mirror and the local-only install.
+              # Leave time for any fallback mirror and the local-only install.
               if sudo timeout --kill-after=5s 60s apt-get "${apt_options[@]}" update &&
                   sudo timeout --kill-after=5s 330s apt-get "${apt_options[@]}" --download-only install -y --no-install-recommends "${packages[@]}"; then
                 fetched=true
@@ -79,7 +90,7 @@ jobs:
               fi
             done
             if [[ $fetched != true ]]; then
-              echo 'Could not fetch all host contract dependencies from either signed Ubuntu mirror.' >&2
+              echo 'Could not fetch all host contract dependencies from the signed Ubuntu sources.' >&2
               exit 1
             fi
             sudo apt-get "${apt_options[@]}" --no-download install -y --no-install-recommends "${packages[@]}"
@@ -91,9 +102,16 @@ jobs:
         timeout-minutes: 2
         working-directory: ${{ runner.temp }}
         run: |
+          arch=$(dpkg --print-architecture)
+          case "$arch" in
+            amd64) digest=86f0f503139203e8d75f1832b309ec084b0de5dfb6b72e11d0327790d3ffb90b ;;
+            arm64) digest=3dc67fd2c26c50a27d48933f7d5e0b1ca4a63bde4135f20959ee67394d2dcce0 ;;
+            *) exit 1 ;;
+          esac
           curl --fail --silent --show-error --location --retry 2 --max-time 25 \
-            https://nginx.org/packages/ubuntu/pool/nginx/n/nginx/nginx_1.30.6-1~noble_amd64.deb -o nginx.deb
-          echo '86f0f503139203e8d75f1832b309ec084b0de5dfb6b72e11d0327790d3ffb90b  nginx.deb' | sha256sum -c -
+            "https://nginx.org/packages/ubuntu/pool/nginx/n/nginx/nginx_1.30.6-1~noble_$arch.deb" -o nginx.deb
+          echo "$digest  nginx.deb" | sha256sum -c -
+          test "$(dpkg-deb -f nginx.deb Architecture)" = "$arch"
           dpkg-deb -x nginx.deb q4t-nginx
           echo "Q4T_TEST_NGINX=$PWD/q4t-nginx/usr/sbin/nginx" >> "$GITHUB_ENV"
       - name: Protect runner system document resources
@@ -138,7 +156,7 @@ jobs:
           -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++-14
           -DPython3_EXECUTABLE=/usr/bin/python3
       - name: Build with warnings as errors
-        run: cmake --build build/public-host --parallel 2
+        run: cmake --build build/public-host --parallel ${{ inputs.arm64 && 4 || 2 }}
       - name: Run all public host contracts
         run: >-
           ctest --test-dir build/public-host --no-tests=error
