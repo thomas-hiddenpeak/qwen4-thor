@@ -46,7 +46,8 @@
 ## 接续与本轮选择
 
 * [#1684](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1684) 读取器源码已检查原语音选项、音频事件和预算中止。
-  已修复完整流首段音频过早与 Python SDK 扩展字段漏检。复查客户端交付中，设备登记不变。
+  已修复完整流首段音频过早与 Python SDK 扩展字段漏检。
+  [六版 SDK 1,360 组对照](evidence/serve-speech-contract-20261228/README.md)和三包回放通过，待核对工具仓。设备登记不变。
 
 * [#1682](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1682) 修复登记升级后离线 SDK、单次指南和 Responses 错误查询失败。
   [恢复矩阵](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)保留 rev794 的方法声明，另查当前登记。

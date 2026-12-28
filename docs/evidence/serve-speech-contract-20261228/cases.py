@@ -14,7 +14,7 @@ VERSIONS = SOURCE['VERSIONS']
 
 
 def operations():
-    """One original submission, varied only by a malformed speech option."""
+    """Vary speech opt-in and the presence of a tool-only audio receipt."""
     samples = {}
     for name, row in SOURCE['cases']().items():
         if row['label'] != 'off':
@@ -22,6 +22,17 @@ def operations():
         samples[name] = row
         samples[name.replace('/off/', '/null/')] = dict(
             row, body=dict(row['body'], q4t_audio=None), valid=False)
+        if name.startswith('function/') and row['route'] == 'get':
+            # The original tool call is followed by a spoken-eligible
+            # message. Project a tool-only copy for both controls.
+            tool = json.loads(row['saved'])
+            assert [v['type'] for v in tool['output']] == ['function_call', 'message']
+            tool['output'] = tool['output'][:1]
+            opt_in = dict(row, saved=json.dumps(tool), body=dict(row['body'], **AUDIO['REQUEST']))
+            samples[name.replace('/off/', '/opt-in/')] = opt_in
+            saved = dict(tool, q4t_audio=None)
+            samples[name.replace('/off/', '/null-receipt/')] = dict(
+                opt_in, saved=json.dumps(saved), invalid_receipt=True, valid=False)
     return samples
 
 
@@ -54,6 +65,12 @@ def recordings():
         add(name, name)
     full = rows['full']['events']
     assert len(full) == 24 and full[18]['type'] == 'response.audio.transcript.delta'
+    streaming = dict(AUDIO['REQUEST'], stream=True)
+    add('strict-full', 'full', body=streaming)
+    add('strict-suffix', 'suffix', body=streaming)
+    add('strict-eof', 'full', events=full[:9], body=streaming)
+    add('empty-parent', 'full', 'parent',
+        events=[*full[:3], dict(full[8], sequence_number=3)], body=streaming)
     for off in (8, 11, 18, 19):
         add('eof-'+str(off), 'full', events=full[:off])
     start = deepcopy(full[:1])

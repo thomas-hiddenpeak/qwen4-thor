@@ -3,11 +3,11 @@
 [#1684](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1684) · [字段合同](../../SDK_METHOD_COMPATIBILITY.md#核对-responses-语音请求与中断) · [文件清单](readback.json) · [L1 回执](change-validation.json)
 
 从可信检出生成独立包，核实收到的归档。解包到新的应用目录后再用[逐文件检查](../../SDK_METHOD_COMPATIBILITY.md#核对应用目录)核实实际文件。
-本包源码为 `aa6364743b495056a40be670ceb6e632075f1468`，不替换设备程序。
+本包源码为 `cb164bae5df24646e46a19066a7b6edc9300fd21`，不替换设备程序。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --project-title --build
-python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/3194ad8f22af062efc412b22724661d71bf1576bf1d9bea94a93eebba638bb9b/q4t-responses-project-title.tar.gz
+python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/b69f6356d762a8c89244f32841c587f5794d9d4192ef8117e68b4aa8ee5fb8bc/q4t-responses-project-title.tar.gz
 python3 -IB docs/evidence/serve-speech-contract-title-20261228/verify.py
 ```
 
