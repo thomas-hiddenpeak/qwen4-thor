@@ -119,6 +119,13 @@ Batch 有产物时可[一次接收文件和索引](SERVE_ACCESS.md#一次取回-
 [源码短验](evidence/serve-chatkit-session-status-20261220/README.md)覆盖真实 TLS 取消和查回。
 rev794 主备包没有此入口。按[客户端指引](SDK_METHOD_COMPATIBILITY.md#核对-chatkit-会话状态)保留未决操作，避免再次取消。
 
+### Responses 省略的推理输入
+
+[`input_transformations`](SDK_METHOD_COMPATIBILITY.md#核对跨轮省略的推理条目)已完成源码短验，rev798 尚未包含。
+服务仅在 `current_turn` 确实移除历史推理时列出客户可见的原始条目 ID。
+来源按归并后的消息位置判定。内部补回的私有前缀、未贡献内容的空条目和其他原因的裁剪不计入。
+排队恢复核对已存事件、快照与解析后的历史。续流会核对游标之前的事件。
+
 ### Responses 后台窗口的执行边界
 
 [HTTP 后台选项](SDK_METHOD_COMPATIBILITY.md#responses-后台窗口与原键查回)已通过 L2 源码短验，rev798 尚未包含。

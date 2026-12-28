@@ -1,0 +1,35 @@
+{
+  "level": 2,
+  "inputs": {
+    "docs/serve-application-v1.schema.json": "6354ac46686406373b950d6aacd1763c2d0bed3589c8f9b493b9e72bf05affd0",
+    "docs/serve-openapi-bundle-v1.json": "f28901766eb114ac5c5b35276b1861322f9b704bd0f5c3a7055cad3a24de80c6",
+    "include/q4t/server/responses_input.h": "c5d76d881941b1c4539e2f407f6d594e951f08079771b8c49069f79cc029cf23",
+    "include/q4t/server/responses_output.h": "107e4c2ffd59447634a2c1e8fc2dd6ec42d02df310af8cecb4d6001c925a40f7",
+    "include/q4t/server/responses_plan.h": "688eb4d23d6cb3d6adafca910b93ccbf0fa66e13579a58bfd5b6aab43e80dcb5",
+    "src/server/responses_api.cpp": "7068c978d13b83be8adc8ff4b818f8c544be3573ca1425c5c1d2998078bc19f8",
+    "src/server/responses_execution.cpp": "a5ec65e3348fc35bd59c60139c158732d8dd23e47c0e8a0025a1ee1567ad1b52",
+    "src/server/responses_input.cpp": "4e7049cecf63c9bc2413266756dc8fde6f47f35884996013beaa3f52a322940e",
+    "src/server/responses_output.cpp": "952cc89dd64ecbb7b71847e15df20d99cdf1089fc894891b25c621169f599219",
+    "src/server/responses_plan.cpp": "ea795833a6d5773261ffd01a65d24d9e39949c13823e04e4fc18bf645cd902d2",
+    "tests/server_responses_api_test.cpp": "2a64168827928cd764a0f282452fc1ccc0918497f461ba7d8ff6ba8ed4fc2004",
+    "tests/server_responses_background_test.cpp": "827c2f4af4f3a37c83fa9c1660b5947a9f64e13c5a2d11a816dc291edbbc770b",
+    "tests/server_responses_tokens_test.cpp": "243c4c024347006a581014acf15706da067f2d9e6cde14ead60f4911751d6339",
+    "tools/serve_audit/inventory.json": "efe698204bf31476eb9fdbe57e3545e514afe33407eeed9a77a61b3c5e0423c1",
+    "tools/serve_responses/build_contract.py": "ee34d40ec22f628af88b3c850c4146ebe5c4b525e8fbadc7ea6ec2f83f2ad1a7",
+    "tools/serve_responses/test_request_fields_contract.py": "8d60e4892e929c12fba923fcd0a2390255eb337a5659bf980c431d887c425571"
+  },
+  "artifacts": {
+    "docs/evidence/serve-input-transformations-20261228/README.md": "10949fd7d8bad441414499cc9a8149f8c71fd8a6a15eb00ce457f4f38efbeac3",
+    "docs/evidence/serve-input-transformations-20261228/first.json": "f68c447a0402bc722ed6703a846ca9ae3d0a971bc4ac2542a6741c9e3e710f6b",
+    "docs/evidence/serve-input-transformations-20261228/http.json": "1c2415168ac64c1ca205765dea2417d6a9af75c26cd426c47074ab1dc6423e19",
+    "docs/evidence/serve-input-transformations-20261228/lease.json": "25f156097b910378e42a5873c2c2c82f4fd933239555588f600289bb155e350c",
+    "docs/evidence/serve-input-transformations-20261228/tests.json": "23d056869677e4c39a6ee80460ea0c5dca2d74b7142da938098a6dd8e52a2869",
+    "docs/evidence/serve-input-transformations-20261228/verify.py": "5d000131d720518cc22f915464d6b151967f25653d63dc7c6e772eff9479d59b",
+    "docs/evidence/serve-input-transformations-20261228/wire.json": "ae4ca83ddb5998b433696c5c04e4125c1ef15f40c420b3cec15f688f58732fc8"
+  },
+  "verify": "docs/evidence/serve-input-transformations-20261228/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-input-transformations-20261228/lease.json"
+  }
+}
