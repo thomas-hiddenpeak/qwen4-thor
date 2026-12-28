@@ -1,0 +1,22 @@
+{
+  "source_commit": "9ca981d5a6b9ef23cf76259c6322f2bf40ae0c5f",
+  "files": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/chat_client.py": "4502e66b2eef669c684c38b66254a90da390098f957010900161cbc3e18ff9ed",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
+    "tools/serve_responses/stream_client.mjs": "c8f5e640e14c345c2985f0f6b686a1cd4aec11032d83ac0db5fc4fc4feace091",
+    "tools/serve_responses/stream_client.py": "c5b734bab788a0162e3665f2cf016a3adbff4903ed647ca850e16aedcbfa2bba"
+  },
+  "final_archive_sha256": "7b1d8301dbf81147948361124f0be8432957afdcf13d3b4d0087863b0597b599",
+  "previous_archive_sha256": "cb9503a5be9bba3bdb3b1795040706183d52ff03fd2cc558bda25b25211130c2",
+  "previous_receipt_commit": "162bd7a13ecf07cf627508a324368e0298047c66",
+  "changed": [
+    "tools/serve_responses/stream_client.mjs",
+    "tools/serve_responses/stream_client.py"
+  ],
+  "cross_archive_rejections": 2,
+  "installed": false
+}

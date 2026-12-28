@@ -1,0 +1,26 @@
+{
+  "level": 1,
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-history-contract-20261228/verify.py": "3449f37cc6b4d5b9423e2c99746f77b8161e298ffb887c08afdc8592b2f031b9",
+    "docs/evidence/serve-response-local-target-20261223/after.json.gz": "6883bca25d2c3374661343a6c4371ca5a1c45e7e454e21ea19d9fdccf7db0ccc",
+    "docs/evidence/serve-result-media-followup-20261228/readback.json": "313dff224c864cfa359370d44d0380e9023a3e5b297317cd19c08b3758350243",
+    "tools/ci/client_handoff.py": "e6b0dd93ee551c0928fdb5d01729c8983c663c28e34ae39695cf8c946455d190",
+    "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
+    "tools/serve_responses/stream_client.mjs": "331c49139392981694e7599194be59f0e4ba41b2341873fbb12979ef15a97dc6",
+    "tools/serve_responses/stream_client.py": "6cbe3515ca06c9a7e3d2b42113e5fc762a15383120fa43b47f785c271e7489dc",
+    "tools/serve_responses/tool_input_recovery.d.mts": "512d12634f582013ad1aaf21c1121708b7eb5b773c91e7d9e459360e69f26a76",
+    "tools/serve_responses/tool_input_recovery.mjs": "2b9ed01c29f49f49e7be517e28120abf3a5dd9980bb95b9e44128e28b9c0e114",
+    "tools/serve_responses/tool_input_recovery.py": "37105ab3545354c336373922637403cbe7bf3d6b6ace57e7682a9e4eb962850c",
+    "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+    "tools/serve_responses/write_client.mjs": "65c88e6f9345efffc1a3854c9d47f2df17b4a42c9bdeac0d8a99719248f70e18",
+    "tools/serve_responses/write_client.py": "6b40e085a03e9064d15c393f3bfc085a7214d8d8e4d1cad9e33eb3992c0ba2b9"
+  },
+  "artifacts": {
+    "docs/evidence/serve-history-contract-followup-20261228/README.md": "a65579b140f265590571554953b9598636c9d1581094e1ffcb14a48598cf4328",
+    "docs/evidence/serve-history-contract-followup-20261228/project.json.gz": "6883bca25d2c3374661343a6c4371ca5a1c45e7e454e21ea19d9fdccf7db0ccc",
+    "docs/evidence/serve-history-contract-followup-20261228/readback.json": "4efde4070599d5ec771890ba0cc560abcc95e19b1c6eea5d30c6873e0ac377fd",
+    "docs/evidence/serve-history-contract-followup-20261228/verify.py": "f0f5b7f7f901d0f15d7d52c42a20c48f4ee8b2d354acf59adf4a9cedc6773fcb"
+  },
+  "verify": "docs/evidence/serve-history-contract-followup-20261228/verify.py"
+}
