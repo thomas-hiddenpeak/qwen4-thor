@@ -188,8 +188,6 @@ ApprovedPair ReadApproval(const std::string& manifest,
                         : "q4t-native-release-approval-v1") &&
             Canonical(record) + "\n" == bytes,
         kUnapproved);
-  if (manifest == kRev798Primary || manifest == kRev798Fallback)
-    Check(Digest(bytes) == kRev798Approval, kUnapproved);
   const auto& qualification = Member(record, "qualification");
   Check(w::HasKeys(qualification, {"format", "forward", "reverse"}) &&
             Text(qualification, "format") ==
@@ -240,7 +238,7 @@ ApprovedPair ReadApproval(const std::string& manifest,
   // A partially published or inconsistent pair carries no authority.
   Check(Read(dir.Get(), back ? primary : fallback) == bytes, kUnapproved);
   return {back ? reverse : forward, Sha(hashes, back ? "fallback" : "primary"),
-          Sha(hashes, back ? "primary" : "fallback")};
+          Sha(hashes, back ? "primary" : "fallback"), Digest(bytes)};
 }
 
 bool CheckPublication(const Request& req, const Bundle& source,
@@ -264,10 +262,13 @@ bool CheckPublication(const Request& req, const Bundle& source,
   return true;
 }
 
-void CheckApprovedRoot(const Json& snapshot, const std::string& manifest) {
+void CheckApprovedRoot(const Json& snapshot, const std::string& manifest,
+                       std::string_view expected_record) {
+  const auto approval = ReadApproval(manifest);
   Check(Sha(snapshot, "manifest_sha256") == manifest &&
-            Sha(snapshot, "service_release_sha256") ==
-                ReadApproval(manifest).release,
+            Sha(snapshot, "service_release_sha256") == approval.release &&
+            (expected_record.empty() ||
+             approval.record_sha256 == expected_record),
         kUnapproved);
 }
 

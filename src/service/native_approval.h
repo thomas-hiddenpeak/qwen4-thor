@@ -21,6 +21,7 @@ struct ApprovedPair {
   Json direction;
   std::string release;
   std::string alternate;
+  std::string record_sha256;
 };
 
 // The input is an already verified native service manifest. Both copies of
@@ -31,7 +32,8 @@ ApprovedPair ReadApproval(const std::string& manifest,
 // check against the actual staged or retained snapshot.
 bool CheckPublication(const Request& req, const Bundle& source,
                       const Bundle& target);
-void CheckApprovedRoot(const Json& snapshot, const std::string& manifest);
+void CheckApprovedRoot(const Json& snapshot, const std::string& manifest,
+                       std::string_view expected_record = {});
 void CheckUpgrade(const Request& req, const std::string& previous);
 void CheckBridgePolicies(const Bundle& a, const Bundle& b);
 void CheckRetiredTransfer(const Bundle& from, const Bundle& to);

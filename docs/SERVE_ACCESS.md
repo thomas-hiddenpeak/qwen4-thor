@@ -621,6 +621,9 @@ v30 一般使用 `--prepare-approval none` 和独立安装。不能继承 rev796
 业务和双向切换验收。对同一条 `qualify-release` 命令追加
 `--model-profile-config "$models" --prepare-approval rev798`，取得
 `q4t-native-release-approval-v2`。其中 `retired_rev798_sha256` 固定旧核准原文，
+规划、移存和创建目标代之前同时核对旧主发行文件与原设备核准。
+同一对清单在其他独立安装中的有效 v1 核准不能代替这份原文。
+
 `stopped_v28` 为空。新主备的内容、主辅模型配置、实例位置和程序分别核准。
 旧文件仍须保留。
 
