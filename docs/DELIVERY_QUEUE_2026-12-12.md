@@ -59,9 +59,9 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 [#1684 语音请求与中断](evidence/serve-speech-contract-20261228/README.md)核对原请求、音频归属、PCM 和转录。
 遇到错误时停止派发，保留原始请求、签发客户端、操作键和可信断点。
-新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `1351ce8b4c9f`、
-续答 `ce1a70e8652e`、项目标题 `3194ad8f22af` 或两轮查询 `a3a8e7ef9a4c`。
-[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/43a7022566f59f030be2fb8fefbc8cc12b5a9e17/clients.json)列出完整摘要。
+新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `daf194530895`、
+续答 `f13ed60bc591`、项目标题 `b69f6356d762` 或两轮查询 `053b68f09fa4`。
+[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4bffe1b9a2fa1a4a8113206c40ceaa6c0ad3ee41/clients.json)列出完整摘要。
 
 [#1680 原请求与续流](evidence/serve-stream-options-20261228/README.md)核对流式 GET 的显式填充开关。
 [该版四包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6a73593abeea3ca2616de82ff7e024fa52c90b4d/clients.json)保留给原操作，须另查语音选项和音频事件。
