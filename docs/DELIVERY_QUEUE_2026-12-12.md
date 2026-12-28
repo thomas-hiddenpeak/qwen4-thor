@@ -19,7 +19,7 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 [长稳计划](#当前设备的长稳入口)由用户选择时间执行，实跑 0 小时。客户端工作可并行，
 不要求换包。
 
-[读取器 #1696](evidence/serve-turn-client-20261228/README.md) 已完成 L1，覆盖[四套应用包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/27e827af00ffa46cbe310529a25fcf5fe099cdd9/clients.json)。
+[读取器 #1696](evidence/serve-turn-client-20261228/README.md) 已完成 L1，覆盖[四套应用包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/2bab9c374916bc2f52f37aeb447ee749ebebd7c2/clients.json)。
 新任务可直接使用。只有要求服务生成回执才依赖 #1694 的 L3。
 [前版签发包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/clients.json)留给原任务，不能读取 `q4t_rc5`。前台 JSON 创建可从首事件查回，后台 SSE 须在创建时选流式。
 
@@ -37,7 +37,7 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 下次发行尚未排期，新增组合预计约 30 分钟，依赖同批两包和设备窗口。
 
 [作业读取与恢复 #1688](evidence/serve-client-dependencies-20261228/README.md) 完成 L1。
-新任务从[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/27e827af00ffa46cbe310529a25fcf5fe099cdd9/README.zh-CN.md#batch-结果与-evals)校验并导入 Batch 和 Evals，旧任务保留签发包和原请求。
+新任务从[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/2bab9c374916bc2f52f37aeb447ee749ebebd7c2/README.zh-CN.md#batch-结果与-evals)校验并导入 Batch 和 Evals，旧任务保留签发包和原请求。
 已核对引擎 CI 的调用、旧包随附客户端与 rev798 管理入口。现用原生包不加载应用客户端。
 旧包的验收脚本和固定证据仍需原检出。
 
@@ -85,9 +85,9 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 [#1684 语音请求与中断](evidence/serve-speech-contract-20261228/README.md)核对原请求、音频归属、PCM 和转录。
 遇到错误时停止派发，保留原始请求、签发客户端、操作键和可信断点。
-新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `fa21cd279f13`、
-续答 `38fd5f7e808c`、项目标题 `3eb41d716148` 或两轮查询 `ac6d03a5ca99`。
-[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/27e827af00ffa46cbe310529a25fcf5fe099cdd9/clients.json)列出完整摘要。
+新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `7a7a97dce2d4`、
+续答 `a70f85c7ff8a`、项目标题 `0fe12979c29b` 或两轮查询 `1d2f14555c4f`。
+[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/2bab9c374916bc2f52f37aeb447ee749ebebd7c2/clients.json)列出完整摘要。
 
 [#1680 原请求与续流](evidence/serve-stream-options-20261228/README.md)核对流式 GET 的显式填充开关。
 [该版四包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6a73593abeea3ca2616de82ff7e024fa52c90b4d/clients.json)保留给原操作，须另查语音选项和音频事件。
