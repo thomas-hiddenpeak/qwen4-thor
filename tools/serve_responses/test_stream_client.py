@@ -6848,7 +6848,7 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
             read_response_terminal(frames[:1], request=request, cursor=cursor)
         token = cursor.checkpoint(**self.auth)
-        self.assertTrue(token.startswith('q4t_rc3.'))
+        self.assertTrue(token.startswith('q4t_rc6.'))
         self.assertNotIn(reply['model'], token)
         for change in (dict(model='another'), dict(created_at=0), dict(previous_response_id='resp_b')):
             for saved in (cursor, self.restore(token, response_id=reply['id'])):
@@ -6867,7 +6867,7 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(saved.checkpoint(**self.auth), prefix)
         self.assertIs(read_response_terminal(frames[3:], cursor=saved, request=request), reply)
         done = saved.checkpoint(**self.auth)
-        self.assertEqual(done.split('.')[-5:-1], prefix.split('.')[-5:-1])
+        self.assertEqual(done.split('.')[-7:-1], prefix.split('.')[-7:-1])
         self.assertTrue(self.restore(done, response_id=reply['id']).terminal)
 
     def test_sparse_identity_learns_omitted_fields_but_pins_explicit_null(self):
@@ -6895,7 +6895,7 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
             read_response_terminal(frames[:3], request=request, cursor=cursor)
         token = cursor.checkpoint(**self.auth)
-        self.assertTrue(token.startswith('q4t_rc3.'))
+        self.assertTrue(token.startswith('q4t_rc6.'))
         self.assertNotIn(reply['prompt']['id'], token)
         for patch in (dict(tool_choice='auto'), dict(parallel_tool_calls=True),
                       dict(max_tool_calls=2), dict(text=dict(format=dict(type='json_object')))):
@@ -6906,7 +6906,9 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
                 read_response_terminal(tail, request=request, cursor=resumed)
             self.assertEqual(resumed.checkpoint(**self.auth), token)
         self.assertIs(read_response_terminal(frames[3:], request=request, cursor=cursor), reply)
-        self.assertEqual(cursor.checkpoint(**self.auth).split('.')[9:13], token.split('.')[9:13])
+        done = cursor.checkpoint(**self.auth).split('.')
+        self.assertEqual(done[2][2:], token.split('.')[2][2:])
+        self.assertEqual(done[7:9], token.split('.')[7:9])
 
     def test_inherited_prompt_format_rejects_malformed_or_missing_native_echo(self):
         frames = PromptBindingTests.frames()
@@ -15973,3 +15975,121 @@ class DelegatedResultTests(unittest.TestCase):
         self.read(*self.pair('send_message', args, dict(target='root', status='delivered'), self.target))
         with self.assertRaises(ResponseStreamProtocolError):
             self.read(*self.pair('send_message', args, self.done, self.target))
+
+
+class EffectiveOutputLimitTests(unittest.TestCase):
+    auth = dict(scope='turns', key=b'q' * 32)
+
+    @staticmethod
+    def event(step, **fields):
+        row = dict(id='resp_a', **fields)
+        if step == 2:
+            row.update(object='response', status='completed', output=[])
+        return dict(type=('response.created', 'response.in_progress', 'response.completed')[step],
+                    sequence_number=step, response=row)
+
+    def test_effective_output_limit_survives_disconnect(self):
+        for options in ({}, dict(max_output_tokens=None), dict(max_output_tokens=48)):
+            body = dict(input='read', **options)
+            first = self.event(0, max_output_tokens=48)
+            progress = self.event(1)
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal([first, progress], request=body, cursor=cursor)
+            token = cursor.checkpoint(**self.auth)
+            self.assertTrue(token.startswith('q4t_rc6.'))
+            restored = ResponseStreamCursor.from_checkpoint(token, response_id='resp_a', **self.auth)
+            for saved in (cursor, restored):
+                for change in ({}, dict(max_output_tokens=None), dict(max_output_tokens=1024)):
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_terminal([self.event(2, **change)], request=body, cursor=saved)
+                    self.assertEqual(saved.checkpoint(**self.auth), token)
+                final = self.event(2, max_output_tokens=48)
+                self.assertIs(read_response_terminal([final], request=body, cursor=saved), final['response'])
+                self.assertTrue(saved.terminal)
+
+    def test_effective_output_limit_checked_before_id_or_pending_lookup(self):
+        for n in (0, -1, 1.5, True, '1', None, 2**31):
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'accepted output limit'):
+                read_response_terminal([self.event(0, max_output_tokens=n)], cursor=cursor)
+            self.assertIsNone(cursor.response_id)
+        first = self.event(0, max_output_tokens=1)
+        early = self.event(1, max_output_tokens=2)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'accepted output limit'):
+            read_response_terminal([first, early], retrieve_stored=lambda _: self.fail('unexpected GET'))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'accepted output limit'):
+            read_response_terminal([first], retrieve_stored=lambda _: self.event(2, max_output_tokens=2)['response'])
+
+    def test_effective_output_limit_learned_on_verified_get(self):
+        prefix = [self.event(0), self.event(1)]
+        cursor = ResponseStreamCursor()
+        reply = self.event(2, max_output_tokens=48)['response']
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(prefix, cursor=cursor, retrieve_stored=lambda _: dict(
+                reply, max_output_tokens=32, id='resp_other'))
+        before = cursor.checkpoint(**self.auth)
+        self.assertFalse(before.startswith('q4t_rc6.'))
+        self.assertIs(read_response_terminal([], cursor=cursor, retrieve_stored=lambda _: reply), reply)
+        token = cursor.checkpoint(**self.auth)
+        self.assertEqual((cursor.sequence_number, cursor.terminal), (1, False))
+        self.assertTrue(token.startswith('q4t_rc6.'))
+        restored = ResponseStreamCursor.from_checkpoint(token, response_id='resp_a', **self.auth)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'accepted output limit'):
+            read_response_terminal([self.event(2, max_output_tokens=1024)], cursor=restored)
+        self.assertEqual(restored.checkpoint(**self.auth), token)
+        self.assertEqual(read_response_terminal([self.event(2, max_output_tokens=48)], cursor=restored), reply)
+
+    def test_effective_output_limit_required_before_binding_a_terminal_id(self):
+        cursor = ResponseStreamCursor()
+        event = dict(self.event(2), sequence_number=0)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([event], cursor=cursor, request=dict(input='read', max_output_tokens=48))
+        self.assertIsNone(cursor.response_id)
+
+    def test_effective_output_limit_in_retained_decimal_terminal(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock
+        request = dict(input='read', stream=True)
+        settings = dict(max_output_tokens=48, object='response', store=True, background=False, metadata={},
+                        service_tier='default', temperature=1, top_p=1, instructions=None, truncation='disabled',
+                        reasoning=dict(effort='medium', context='all_turns', mode='standard', summary=None),
+                        text=dict(verbosity='medium', format=dict(type='text')),
+                        tools=[], tool_choice='auto', parallel_tool_calls=True, max_tool_calls=None, created_at=1)
+        first = self.event(0, status='in_progress', output=[], **settings)
+        last = dict(self.event(2, **settings), sequence_number=1)
+        last['response']['usage'] = dict(input_tokens=8, output_tokens=2, total_tokens=10,
+                                         input_tokens_details=dict(cached_tokens=5, cache_write_tokens=3),
+                                         output_tokens_details=dict(reasoning_tokens=2))
+        cursor = ResponseStreamCursor()
+        seen = read_response_terminal([first, last], request=request, cursor=cursor)
+        client = Mock()
+        get = client.with_options.return_value.responses.retrieve
+        get.return_value = nullcontext([first, last])
+        token = cursor.checkpoint(**self.auth)
+        for value in ('48.00000000000000001', '49.0', '1E9999', 'NaN', 'Infinity'):
+            with self.assertRaises(ResponseStreamProtocolError):
+                replay_stored_response(client, request, cursor=cursor,
+                                       observed=dict(seen, max_output_tokens=Decimal(value)))
+        get.assert_not_called()
+        observed = dict(seen, max_output_tokens=json.loads('48.0', parse_float=Decimal))
+        self.assertEqual(replay_stored_response(client, request, cursor=cursor, observed=observed), seen)
+        get.assert_called_once()
+        self.assertEqual(cursor.checkpoint(**self.auth), token)
+
+    def test_effective_output_limit_with_late_binding_and_turns(self):
+        from pathlib import Path
+        path = Path(__file__).resolve().parents[2] / 'tests/fixtures/responses_fields'
+        tokens = json.loads((path / 'output_limit_checkpoints.json').read_bytes())
+        self.assertEqual(len(tokens[1]), 512)
+        for t, seq in zip(tokens, (1, 2**53 - 1), strict=True):
+            saved = ResponseStreamCursor.from_checkpoint(t, response_id='resp_a', **self.auth)
+            self.assertEqual(saved.checkpoint(**self.auth), t)
+            self.assertEqual(saved.sequence_number, seq)
+        old = json.loads((path / 'turn_checkpoints.json').read_bytes())[0]
+        saved = ResponseStreamCursor.from_checkpoint(old, response_id='resp_a', **self.auth)
+        self.assertEqual(saved.checkpoint(**self.auth), old)
+        receipt = dict(id='rs_private', type='reasoning', action='removed', reason='turn_boundary')
+        step = self.event(2, max_output_tokens=1, input_transformations=[receipt])
+        self.assertIs(read_response_terminal([step], cursor=saved), step['response'])
+        self.assertTrue(saved.checkpoint(**self.auth).startswith('q4t_rc6.'))

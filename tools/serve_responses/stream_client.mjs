@@ -9244,20 +9244,37 @@ const turnVerbosity = ['-', 'low', 'medium', 'high'];
 const turnFormat = ['-', 'text', 'json_object', 'json_schema'];
 
 function packTurnCheckpoint(fields, identity) {
-  // Preserve all nine complete digests and the existing authenticator
-  // within 511 characters. Keep rc1 through rc4 byte-for-byte unchanged.
+  // Two uint32 limits cost 11 characters, one more than the maximum
+  // decimal tool limit. Keep all nine digests and the existing authenticator.
   const [,seq,output,phase,prompt,version,fmt,verbosity,pin,choice='-',parallel='-',limit='-',kind='-'] = fields;
   const image = identity.image == null ? '-' : identity.image === 'enabled' ? 'e' : 'd';
   const flags = [cursorPhases.indexOf(phase),output,turnVerbosity.indexOf(verbosity),
     image,parallel,turnFormat.indexOf(kind)].join('');
-  return ['q4t_rc5',seq.toString(16),flags,prompt,version,fmt,pin,choice,limit,
-    ...responseIdentityKeys.map(k => identity[k] ?? '-'), identity.turns];
+  let limits = limit;
+  if (identity.max_output_tokens != null) {
+    const packed = Buffer.alloc(8);
+    packed.writeUInt32BE(identity.max_output_tokens);
+    packed.writeUInt32BE(limit === '-' ? 0 : limit === 'n' ? 2 ** 31 : Number(limit), 4);
+    limits = packed.toString('base64url');
+  }
+  return [identity.max_output_tokens == null ? 'q4t_rc5' : 'q4t_rc6',
+    seq.toString(16),flags,prompt,version,fmt,pin,choice,limits,
+    ...responseIdentityKeys.map(k => identity[k] ?? '-'), identity.turns ?? '-'];
 }
 
 function unpackTurnCheckpoint(fields, invalid) {
   if (fields.length !== 14 || !/^(?:0|[1-9a-f][0-9a-f]{0,13})$/.test(fields[1]) ||
       !/^[0-5][01][0-3][ed-][01-][0-3]$/.test(fields[2])) throw invalid;
-  const [,seq,flags,prompt,version,fmt,pin,choice,limit,...digests] = fields;
+  const [tag,seq,flags,prompt,version,fmt,pin,choice,limits,...digests] = fields;
+  let limit = limits, budget;
+  if (tag === 'q4t_rc6') {
+    const packed = Buffer.from(limits, 'base64url');
+    if (packed.length !== 8 || packed.toString('base64url') !== limits) throw invalid;
+    budget = packed.readUInt32BE();
+    const calls = packed.readUInt32BE(4);
+    if (!budget || budget >= 2 ** 31 || calls > 2 ** 31) throw invalid;
+    limit = !calls ? '-' : calls === 2 ** 31 ? 'n' : String(calls);
+  }
   const [phase,output,verbosity,image,parallel,kind] = flags;
   const options = [choice,parallel,limit,turnFormat[kind]];
   fields.splice(0,fields.length,'q4t_rc3',String(parseInt(seq,16)),output,cursorPhases[phase],
@@ -9269,15 +9286,16 @@ function unpackTurnCheckpoint(fields, invalid) {
   }
   const receipt = digests.pop();
   fields.push(...digests);
+  if (budget && receipt === '-') return {budget};
   const raw = Buffer.from(receipt,'base64url');
   if (raw.length !== 32 || raw.toString('base64url') !== receipt) throw invalid;
-  return raw.toString('hex');
+  return {budget, turns:raw.toString('hex')};
 }
 
 function compactCheckpoint(fields, identity) {
   if (!Object.keys(identity).length) return fields.join('.');
   // Retain every digest, including explicit nulls, in the existing 512-character limit.
-  if (identity.turns) fields = packTurnCheckpoint(fields,identity);
+  if (identity.turns || identity.max_output_tokens != null) fields = packTurnCheckpoint(fields,identity);
   else {
     fields[0] = identity.image ? 'q4t_rc4' : 'q4t_rc3';
     if (identity.image) fields.push(identity.image === 'enabled' ? 'e' : 'd');
@@ -9288,7 +9306,8 @@ function compactCheckpoint(fields, identity) {
 }
 
 function expandCheckpoint(fields, invalid) {
-  const turns = fields[0] === 'q4t_rc5' ? unpackTurnCheckpoint(fields,invalid) : null;
+  const {turns, budget} = ['q4t_rc5', 'q4t_rc6'].includes(fields[0])
+    ? unpackTurnCheckpoint(fields,invalid) : {};
   let image;
   if (fields[0] === 'q4t_rc4') {
     if (![14,18].includes(fields.length) || !['e','d'].includes(fields.at(-5))) throw invalid;
@@ -9302,9 +9321,10 @@ function expandCheckpoint(fields, invalid) {
     fields[i] = raw.toString('hex');
   }
   const parts = fields.splice(-4);
-  if ((!image && !turns && parts.every(v => v === '-')) || parts.some(v => v !== '-' && !hexDigest(v))) throw invalid;
+  if ((!image && !turns && !budget && parts.every(v => v === '-')) || parts.some(v => v !== '-' && !hexDigest(v))) throw invalid;
   fields[0] = fields.length === 13 ? 'q4t_rc2' : 'q4t_rc1';
   const entries = responseIdentityKeys.map((key, i) => [key, parts[i]]).filter(([, v]) => v !== '-');
+  if (budget) entries.push(['max_output_tokens',budget]);
   if (turns) entries.push(['turns',turns]);
   if (image) entries.push(['image',image]);
   return Object.fromEntries(entries);
@@ -9425,6 +9445,11 @@ export class ResponseStreamCursor {
     this.#toolPin = verified.#toolPin;
     this.#promptTools = verified.#promptTools;
     this.#progressIdentity = verified.#progressIdentity;
+  }
+
+  _rememberOutputLimit(id, identity) {
+    // A verified GET can establish the limit, but has no SSE position.
+    if (this.#responseId === id) bindOutputLimit(this.#progressIdentity, identity, id, false);
   }
 
   _checkId(id) {
@@ -9608,6 +9633,8 @@ async function readTerminal(events, { responseId, cursor, retrieveStored, reques
         checkToolPolicy(resource, responseId, context.toolPolicy);
         checkNativeDefaults(resource, context.nativeDefaults, responseId);
         checkUsage(resource, responseId);
+        bindOutputLimit(identity, resource, responseId, !Object.hasOwn(resource, 'object'),
+          context.generation?.max_output_tokens);
         if (context.promptScores) {
           matchPrompt(context.prompt, promptSignature(resource.prompt, responseId, true), responseId);
           checkPromptTop(resource, context.promptScores, responseId);
@@ -9634,7 +9661,9 @@ async function readTerminal(events, { responseId, cursor, retrieveStored, reques
     const resource = await checkedRecoveryReply(retrieveStored(responseId), responseId);
     bindResponseIdentity(identity, resource, responseId);
     if (lookup) checkRecoveryBinding(resource, lookup, responseId, context);
-    return verifyTerminal(resource, responseId, { ...checks, stored: true });
+    const verified = verifyTerminal(resource, responseId, { ...checks, stored: true });
+    checkpoint?._rememberOutputLimit(responseId, identity);
+    return verified;
   }
   // A broken connection or rejected receipt must leave the terminal replayable.
   // An untagged notification may omit fields but cannot authorize a call.
@@ -12039,7 +12068,23 @@ export async function resumeStoredResponse(client, request, params = {}) {
     {signal:options.signal, after:query.starting_after});
 }
 
+function bindOutputLimit(identity, resource, id, partial, requested) {
+  // The server freezes its chosen limit even when the caller submitted null.
+  if (resource == null || !Object.hasOwn(resource, 'max_output_tokens') || resource.max_output_tokens === undefined) {
+    if (partial || (identity.max_output_tokens == null && requested == null)) return;
+    throw new ResponseStreamProtocolError('Missing accepted output limit', id);
+  }
+  const value = resource.max_output_tokens;
+  if (!Number.isInteger(value) || value < 1 || value >= 2 ** 31 ||
+      (requested != null && value !== requested) ||
+      (identity.max_output_tokens != null && identity.max_output_tokens !== value)) {
+    throw new ResponseStreamProtocolError('Invalid or changed accepted output limit', id);
+  }
+  identity.max_output_tokens = value;
+}
+
 function bindResponseIdentity(identity, resource, id, partial = false, observed = false) {
+  bindOutputLimit(identity, resource, id, partial);
   const ids = turnIds(resource,id);
   const current = resource?.reasoning?.context === 'current_turn';
   if (ids !== null || ((!partial || resource?.created_at !== undefined) && (identity.turns || current))) {

@@ -529,9 +529,26 @@ the reader receives the event. Keep the original exception.
 
 ### Cross-process checkpoints
 
+When the server reports `max_output_tokens`, the reader remembers that
+limit even if the request omitted it or supplied `null`. A partial progress
+event may omit the field. A later value must match and a full terminal must
+retain it. On mismatch, keep the previous verified position and hold tool
+dispatch. Do not add a resolved limit to the original request during recovery.
+A numeric position or an older checkpoint cannot recover an unseen limit.
+A verified same-ID fallback GET can supply the first observed limit for a
+cursor. It leaves the stream position and phase unchanged. A rejected GET
+cannot supply a limit. A full terminal must include an explicit request limit
+even when it is the first frame.
+
+Checkpoints with an observed limit use `q4t_rc6`. They retain the existing
+identity and prompt fields, image policy and turn receipt within 512 characters.
+Without a limit, a turn receipt uses `q4t_rc5`. Without either, the earlier
+formats below apply. Keep existing work on the issuing reader. See
+[SDK checks and rollback](../../docs/evidence/serve-output-limit-20261228/README.md).
+
 [Response identity checks](../../docs/evidence/serve-response-checkpoint-identity-20261221/README.md)
 apply during a single read even without a numbered cursor. A conflicting
-progress event stops the read before any lookup. Once a progress event reports an effective image compression mode, the reader
+progress event stops the read before any lookup. If only the image policy needs the extended format, the reader
 writes `q4t_rc4` and checks the mode again on resume. It keeps the same
 identity digests and prompt settings as `q4t_rc3`. The original request
 and template determine the expected mode. Automatic compression starts
@@ -803,12 +820,12 @@ A queue event or a saved queued cursor conflicts with that operation,
 even if a projected notification contains only an ID.
 The live cursor compares observed prompt settings across a cut. The
 [checkpoint update](../../docs/evidence/serve-prompt-checkpoint-20261221/README.md)
-uses `q4t_rc2` without identity fields or an observed image mode if it has seen the selector, parallelism, call limit
+uses `q4t_rc2` without identity fields, an image mode, a turn receipt or an output limit if it has seen the selector, parallelism, call limit
 or inherited format type. An omitted limit differs from a null limit.
 Native snapshots must retain a previously observed format. Explicit null
 or unknown formats stop recovery. In Node, undefined options are absent.
 The token stores the selector digest, never tool names. Without these
-echoes, identity fields or an observed image mode the reader writes `q4t_rc1`. Keep the signing reader for
+echoes, identity fields, an image mode, a turn receipt or an output limit the reader writes `q4t_rc1`. Keep the signing reader for
 each job. Older readers cannot load `q4t_rc2`. With numeric positions or
 `q4t_rc1`, compare these fields with the trusted first snapshot yourself.
 Keep that snapshot for response identity and verify permissions separately.
