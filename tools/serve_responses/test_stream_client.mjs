@@ -14802,6 +14802,78 @@ test('agent list, interruption and delivery are distinct', () => {
   assert.throws(() => read(...pair('send_message', args, done, target)), ResponseStreamProtocolError);
 });
 
+const pollAuth = {scope:'tenant/lookup', key:Buffer.alloc(32,'p')};
+const pollBody = {input:'private record', background:true, stream:true, store:true};
+const pollResource = {object:'response', id:'resp_poll', status:'queued', background:true,
+  output:[], store:true, metadata:{}};
+
+async function pollNotice(pending, fields = {max_output_tokens:48, model:'q4t'}) {
+  const client = {responses:{retrieve:async () => ({...pollResource,...fields})}};
+  let saved;
+  await assert.rejects(retrieveStoredResponse(client,pollBody,{responseId:'resp_poll',pending}),
+    e => (saved=e) instanceof ResponsePending);
+  return saved;
+}
+
+test('pending receipt restored with the issuing scope before another SDK request', async () => {
+  const prior = await pollNotice();
+  const token = prior.checkpoint(pollAuth);
+  assert.ok(token.startsWith('q4t_rp1.') && token.length <= 512 && !token.includes(pollBody.input));
+  const auth = {...pollAuth,responseId:'resp_poll'};
+  const saved = ResponsePending.fromCheckpoint(token,auth);
+  assert.equal(saved.checkpoint(pollAuth),token);
+  assert.throws(()=>new ResponsePending('resp_poll','queued').checkpoint(auth));
+  for (const bad of [{key:Buffer.alloc(32,'k')},{scope:'wrong'},{responseId:'resp_q'}]) {
+    assert.throws(()=>ResponsePending.fromCheckpoint(token,{...auth,...bad}));
+  }
+  for (const bad of [token+'0','q4t_rc6.'+token.slice(8)]) assert.throws(()=>ResponsePending.fromCheckpoint(bad,auth));
+  let requests = 0;
+  const client = {responses:{cancel:async () => { requests++; }}};
+  for (const [change,options] of [[{max_output_tokens:null},{}],[{input:'changed'},{}],[{},{multiAgent:true}],
+    [{},{beta:true}],[{},{responseId:'resp_wrong'}],[{},{pending:new ResponsePending('resp_poll','queued')}]]) {
+    await assert.rejects(cancelBackgroundResponse(client,{...pollBody,...change},
+      {responseId:'resp_poll',pending:saved,...options}), ResponseStreamProtocolError);
+  }
+  const changed = ResponsePending.fromCheckpoint(token,auth);
+  changed.status = 'in_progress';
+  await assert.rejects(cancelBackgroundResponse(client,pollBody,
+    {responseId:'resp_poll',pending:changed}),ResponseStreamProtocolError);
+  assert.equal(requests,0);
+  assert.equal(saved.checkpoint(pollAuth),token);
+});
+
+test('pending receipt carries earlier identity through sparse progress and cancellation', async () => {
+  const pending = await pollNotice(await pollNotice(),{status:'in_progress'});
+  const token = pending.checkpoint(pollAuth);
+  const options = {pending,responseId:'resp_poll'};
+  for (const patch of [{status:'queued'},{status:'in_progress',max_output_tokens:49},{status:'completed'},
+    {status:'completed',max_output_tokens:48,model:'other'}]) {
+    const client = {responses:{retrieve:async () => ({...pollResource,...patch})}};
+    await assert.rejects(retrieveStoredResponse(client,pollBody,options),ResponseStreamProtocolError);
+  }
+  const reply = {...pollResource, status:'cancelled',max_output_tokens:48,model:'q4t'};
+  let sends = 0;
+  const client = {responses:{cancel:async () => ++sends === 1 ? {...reply,max_output_tokens:1024} : reply}};
+  await assert.rejects(cancelBackgroundResponse(client,pollBody,options),ResponseStreamProtocolError);
+  assert.equal(pending.checkpoint(pollAuth),token);
+  assert.equal(await cancelBackgroundResponse(client,pollBody,options),reply);
+  assert.equal(sends,2);
+});
+
+test('pending receipt and stream cursor must agree before a GET', async () => {
+  const pending = await pollNotice(), cursor = new ResponseStreamCursor('resp_poll');
+  const frame = {type:'response.created',sequence_number:0,response:{id:'resp_poll',max_output_tokens:49}};
+  await assert.rejects(readResponseTerminal([frame],{request:pollBody,cursor}),/before a terminal/);
+  const before = cursor.checkpoint(pollAuth);
+  let requests = 0;
+  const client = {responses:{retrieve:async () => { requests++; }}};
+  for (const read of [resumeStoredResponse,replayStoredResponse])
+    await assert.rejects(read(client,pollBody,{cursor,pending}),/Pending receipt/);
+  assert.equal(requests,0);
+  assert.equal(cursor.checkpoint(pollAuth),before);
+});
+
+
 function budgetEvent(sequence_number, patch = {}) {
   const response = {id:'resp_a', ...patch};
   if (sequence_number === 2) Object.assign(response,{object:'response',status:'completed',output:[]});

@@ -1,5 +1,57 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## 从后台轮询恢复同一条响应
+
+如果先查到 `queued` 或 `in_progress`，之后准备交付工具或取消任务，请保存本次 SDK 助手抛出的 `ResponsePending`。
+Python 同步、异步和 Node 入口都可把它作为 `pending` 交给下一次操作。请求体、客户、原始创建键、
+响应 ID、普通或 beta 选择器、具名多智能体选择器、工具历史和审批记录仍由调用方保留。
+只有 ID 时可沿用原调用方式，无法由此还原先前看到的模型、创建时间和实际输出上限。
+
+下面的每次调用只读一次。`body`、`rid`、`options` 取自原任务。`options` 包含原选择器和本地历史。
+`scope` 唯一标识客户、服务实例和操作，`key` 是独立的本地断点密钥，至少 32 字节。密钥不写入断点。
+`save_pending` 和 `savePending` 由应用实现，连同原任务和工具执行记录一起在私有存储中原子更新。
+
+```python
+from tools.serve_responses.stream_client import ResponsePending, retrieve_stored_response
+
+def poll_once(client, body, rid, options, token, key, scope, save_pending):
+    prior = None if token is None else ResponsePending.from_checkpoint(
+        token, response_id=rid, key=key, scope=scope)
+    try:
+        return retrieve_stored_response(
+            client, body, response_id=rid, pending=prior, **options)
+    except ResponsePending as notice:
+        save_pending(rid, notice.checkpoint(key=key, scope=scope))
+        return None
+```
+
+```js
+import { ResponsePending, retrieveStoredResponse } from './tools/serve_responses/stream_client.mjs';
+
+async function pollOnce(client, body, responseId, options, token, key, scope, savePending) {
+  const pending = token == null ? undefined :
+    ResponsePending.fromCheckpoint(token, {responseId, key, scope});
+  try {
+    return await retrieveStoredResponse(client, body, {...options, responseId, pending});
+  } catch (notice) {
+    if (!(notice instanceof ResponsePending)) throw notice;
+    await savePending(responseId, notice.checkpoint({key, scope}));
+    return null;
+  }
+}
+```
+
+* 按创建键首次查回 JSON 时也可得到同样的记录。后续按键查回、按 ID 读取或显式取消时，
+  同时传 `pending` 和 `response_id` 或 `responseId`。本地记录与原请求、ID 或选择器冲突时在发送前停止。
+  若是收到取消回包后才发现身份冲突，取消可能已经发生。保留操作记录并按 ID 核实，不再发送取消或创建。
+* 查询返回的模型、创建时间、先前响应、会话、图像策略、跨轮回执和输出上限应与已观察的值相符。
+  稀疏进度可省略字段，完整终态不能丢失已确认的上限。执行中回到排队会被拒绝。冲突时保留最近可信记录，不执行工具。
+* `q4t_rp1` 记录 JSON 观察结果，最长 512 字符。保存时使用应用自己的递增版本防止旧记录覆盖新记录。
+  它不证明发送次数，也不包含 SSE 位置。只有允许流式查回的任务才使用续流或完整重放，传入原 `cursor` 和 `pending`。
+  二者有冲突时不会发出 GET。回放从最早事件开始，允许看到早期的排队帧。
+* 只有通过助手校验的 JSON 挂起回包才提供可保存的记录。手工构造的异常和只传递 ID 的上层通知无法生成此断点。
+  旧客户端不认识 `q4t_rp1`。在途操作使用签发版本，保留旧版包和 SSE 断点。恢复失败时不要丢掉断点退回只查 ID。
+
 ## 恢复时核对实际输出上限
 
 普通和 beta Responses 都适用。创建时省略 `max_output_tokens` 或传入 `null`，
@@ -2606,7 +2658,7 @@ Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次
 当前 ID 不能等于上一条响应或已记录的原始派发。流式请求见[断点检查](#流式断点的任务归属)。
 
 后台任务仍处于 queued 或 in_progress 时，Python 和 Node 查回助手会抛出
-`ResponsePending`。保存异常的 `response_id`，按应用的时间预算用同一租户和选择器查询该 ID。
+`ResponsePending`。保存异常的 `response_id` 和[轮询断点](#从后台轮询恢复同一条响应)，按应用的时间预算用同一租户和选择器查询该 ID。
 不要重新提交创建。本次实机查回发生在后台完成后。
 
 ```python

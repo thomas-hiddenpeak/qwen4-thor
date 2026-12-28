@@ -19,6 +19,10 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 [长稳计划](#当前设备的长稳入口)由用户选择时间执行，实跑 0 小时。客户端工作可并行，
 不要求换包。
 
+[#1704 后台 JSON 轮询接续](SDK_METHOD_COMPATIBILITY.md#从后台轮询恢复同一条响应) 按 L1 验证。
+依赖六版客户端 SDK、历史回执和独立工具仓。覆盖查回、取消回包、转入 SSE 和工具派发前核对。
+预计 50～90 分钟。旧任务保留原签发客户端和日志，独立交付无需设备换包。
+
 [恢复时核对输出上限 #1702](evidence/serve-output-limit-20261228/README.md) 已通过 L1 六版 SDK 对照和[四包重建](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/8d90387fc1006d354a50c254b2e0269594d120de/clients.json)。
 普通和 beta 的新任务可直接使用。已观察到[实际上限](SDK_METHOD_COMPATIBILITY.md#恢复时核对实际输出上限)后签发 `q4t_rc6`。
 原操作保留签发版本与日志。[上一版包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6dcc3c09d0a2298c9730008049db7a0b1cf50a1d/clients.json)无法读取新断点。无需设备换包。

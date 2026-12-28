@@ -290,7 +290,17 @@ A running snapshot can already contain a published program child or MCP call.
 The reader checks them against local records and accepts matching partial arguments.
 Keep the exact argument string once MCP reaches `calling`. A tool search can
 still have empty arguments at startup. Visible call IDs must already be unique.
-Poll the ID in `ResponsePending` with the original tenant and selectors.
+When a JSON lookup raises `ResponsePending`, retain its ID and pass the
+verified notice as `pending` on the next lookup, explicit cancellation,
+resume or replay. Supply the same ID, tenant, selectors, original body and
+tool history. The caller controls timing. A bare ID cannot establish the
+previous model, timestamp or output limit.
+
+Use [the polling examples](../../docs/SDK_METHOD_COMPATIBILITY.md#从后台轮询恢复同一条响应)
+to persist `q4t_rp1` checkpoints. Save them privately with the operation
+and an ordered execution journal. These observations have no SSE sequence.
+Only a verified JSON notice can issue one. An ID-only wrapper or manually
+constructed exception cannot. Keep earlier readers with their own operations.
 A rejected keyed JSON reply cannot establish a new response ID.
 For [stream recovery](../../docs/SDK_METHOD_COMPATIBILITY.md#流式断点的任务归属), keep the original
 request and dispatch records. A previous or dispatch ID cannot become the current ID.
