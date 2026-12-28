@@ -1405,6 +1405,32 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(copy.responses.mock_calls or copy.beta.responses.mock_calls)
                 self.assertEqual(cursor.sequence_number, 0)
 
+    async def test_foreground_json_get_preserves_the_original_and_checked_prefix(self):
+        from unittest.mock import Mock
+        auth = dict(scope='turns', key=b'q' * 32)
+        for body in (dict(input='Q'), dict(input='Q', stream=False), dict(input='Q', stream=None)):
+            original = dict(body)
+            fresh = ResponseStreamCursor('resp_a')
+            client = Mock()
+            get = client.with_options.return_value.responses.retrieve
+            get.side_effect = TimeoutError
+            for bad in (dict(body, background=True), dict(body, store=False), dict(body, stream_options={})):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    resume_stored_response(client, bad, cursor=fresh)
+            get.assert_not_called()
+            with self.assertRaises(TimeoutError):
+                resume_stored_response(client, body, cursor=fresh)
+            get.assert_called_once_with('resp_a', stream=True)
+            start = dict(type='response.created', sequence_number=0, response=dict(id='resp_a'))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal([start], cursor=fresh, request=body)
+            saved = ResponseStreamCursor.from_checkpoint(fresh.checkpoint(**auth), response_id='resp_a', **auth)
+            with self.assertRaises(TimeoutError):
+                await resume_stored_response_async(client, body, cursor=saved)
+            get.assert_called_with('resp_a', stream=True, starting_after=0)
+            self.assertEqual(body, original)
+            self.assertEqual(saved.sequence_number, 0)
+
     async def test_resume_requires_an_unfinished_single_target(self):
         from unittest.mock import Mock
         request = dict(stream=True, input='Q')
@@ -1829,12 +1855,20 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
         for by_key in (True, False):
             for sync in (True, False):
                 for status in ('queued', 'in_progress'):
-                    for conflict in (None, 'history', 'previous', 'approval'):
+                    for scenario in (None, 'history', 'previous', 'approval', 'valid_turn', 'foreign_turn'):
+                        conflict = None if scenario == 'valid_turn' else scenario
                         rid = 'resp_prior' if conflict == 'previous' else 'resp_found'
                         body = dict(input='Q', previous_response_id='resp_prior', background=True)
                         snap = dict(object='response', id=rid, previous_response_id='resp_prior', status=status,
                                     store=True, background=True, output=[], metadata={})
                         items = []
+                        if scenario in ('valid_turn', 'foreign_turn'):
+                            body['reasoning'] = dict(context='current_turn')
+                            snap.update(reasoning=body['reasoning'], input_transformations=[
+                                dict(id='rs_old', type='reasoning', action='removed', reason='turn_boundary')])
+                            if scenario == 'valid_turn':
+                                items.append(dict(type='reasoning', id='rs_old', summary=[
+                                    dict(type='summary_text', text='prior')]))
                         if conflict == 'approval':
                             decision = dict(type='mcp_approval_response', approval_request_id='ask', approve=True)
                             items.append(dict(decision, id='old', approve=False))
@@ -1855,7 +1889,7 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                             sdk.retrieve = send
                             options.update(response_id=rid)
                             read = retrieve_stored_response if sync else retrieve_stored_response_async
-                        with self.subTest(by_key=by_key, sync=sync, status=status, conflict=conflict):
+                        with self.subTest(by_key=by_key, sync=sync, status=status, scenario=scenario):
                             with self.assertRaises(ResponseStreamProtocolError if conflict else ResponsePending) as err:
                                 if sync:
                                     read(client, body, **options)
@@ -5109,6 +5143,160 @@ class PromptBindingTests(unittest.TestCase):
         self.assertEqual(cursor.checkpoint(**auth), token)
         part['image_url'] = url
         self.assertIs(read_response_terminal(frames[3:], cursor=cursor, **opts), reply)
+
+    def test_turn_receipts_before_tool_handoff_and_lookup(self):
+        from unittest.mock import Mock
+        def change(id):
+            return dict(id=id, type='reasoning', action='removed', reason='turn_boundary')
+        def item(id):
+            return dict(type='reasoning', id=id, summary=[dict(type='summary_text', text='prior')])
+        call = dict(type='function_call', id='fc_a', call_id='new', name='read', arguments='{}', status='completed')
+        reasoning = dict(context='current_turn')
+        reply = dict(object='response', id='resp_a', status='completed', output=[call], reasoning=reasoning)
+        request = dict(input=[dict(role='user', content='old'), item('rs_z'), dict(item('rs_empty'), summary=[]),
+                              item('rs_a'), dict(role='user', content='new'), item('rs_active')],
+                       tools=[dict(type='function', name='read')], reasoning=reasoning)
+        first, second = valid = [change('rs_z'), change('rs_a')]
+        full = dict(reply, input_transformations=valid)
+        for r in (reply, full):
+            self.assertEqual(response_client_calls(r, request=request), [call])
+        for bad in (None, [], 'x', [None], [first], [second, first], [first, first], [*valid, change('rs_active')],
+                    [first, change('rs_empty'), second], [first, change('rs_unknown')], [dict(first, type='message')],
+                    [dict(first, action='kept')], [dict(first, reason='prefix_mismatch')], [dict(first, id='')],
+                    [dict(first, text='private')], [dict(first, id='bad/ID')], [dict(first, id='x' * 129)]):
+            with self.assertRaises(ResponseStreamProtocolError) as error:
+                response_client_calls(dict(reply, input_transformations=bad), request=request)
+            self.assertNotIn('private', str(error.exception))
+        for mode in ('auto', 'all_turns'):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(full, reasoning=dict(context=mode)),
+                                      request=dict(request, reasoning=dict(context=mode)))
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(full, request=dict(request, input='query'))
+        client = Mock()
+        with self.assertRaises(ResponseStreamProtocolError):
+            retrieve_stored_response(client, response_id='resp_a', request=dict(request, input_transformations=valid))
+        self.assertEqual(client.mock_calls, [])
+        ref = dict(request, input=[dict(type='item_reference', id='rs_z'), dict(role='user', content='new')])
+        self.assertEqual(response_client_calls(dict(reply, input_transformations=[first]), request=ref), [call])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(full, request=ref)
+
+        generated = change('item_' + 'a' * 32)
+        anon = dict(request, input=[item('rs_z'), dict(item(None), id=None), item('rs_a'),
+                                   dict(role='user', content='new')])
+        del anon['input'][1]['id']
+        correct = dict(reply, input_transformations=[first, generated, second])
+        self.assertEqual(response_client_calls(correct, request=anon), [call])
+        for bad in (valid, [first, change('rs_other'), second], [generated, *valid], [*valid, generated]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(reply, input_transformations=bad), request=anon)
+
+    def test_turn_receipts_respect_local_prompt_history_and_reference_evidence(self):
+        call = dict(type='function_call', id='fc_a', call_id='new', name='read', arguments='{}', status='completed')
+        reasoning = dict(context='current_turn')
+        request = dict(input='Q', tools=[dict(type='function', name='read')], reasoning=reasoning)
+        reply = dict(object='response', id='resp_a', status='completed', output=[call], reasoning=reasoning)
+        removed = dict(id='rs_old', type='reasoning', action='removed', reason='turn_boundary')
+        old = dict(type='reasoning', id='rs_old', summary=[dict(type='summary_text', text='prior')])
+        msg = dict(type='message', id='rs_old', status='completed', role='user', content=[dict(type='input_text', text='hi')])
+        ref = dict(id='p', version='1')
+        previous = dict(previous_response_id='resp_prev')
+        reference = dict(input=[dict(type='item_reference', id='rs_old'), dict(role='user', content='Q')])
+        for present in (False, True):
+            items = [old] if present else []
+            version = dict(ref, object='prompt.version', definition=dict(variables={}, request=dict(input=items)))
+            for fields, echo, opts in (
+                    (dict(prompt=ref), dict(prompt=ref), dict(prompt_version=version)),
+                    (previous, previous, dict(tool_history=dict(inherited=dict(previous, items=items)))),
+                    (reference, {}, dict(tool_history=dict(referenced_items=[old if present else msg])))):
+                original = dict(request, **fields)
+                res = dict(reply, **echo)
+                self.assertEqual(response_client_calls(res, request=original, **opts), [call])
+                changed = dict(res, input_transformations=[removed])
+                if present:
+                    self.assertEqual(response_client_calls(changed, request=original, **opts), [call])
+                else:
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'input transformations'):
+                        response_client_calls(changed, request=original, **opts)
+
+    def test_turn_receipts_skip_wait_agent_child_messages(self):
+        user = dict(role='user', content='ask')
+        old = dict(type='reasoning', id='rs_old', summary=[dict(type='summary_text', text='prior')])
+        parts = [dict(type='output_text', text='794', annotations=[])]
+        pair = dict(call_id='wait', action='wait_agent')
+        call = dict(pair, type='multi_agent_call', arguments='{"target":"root/reader"}')
+        child = dict(type='message', id='child', role='assistant', agent=dict(agent_name='root/reader'),
+                     status='completed', content=parts)
+        result = dict(pair, type='multi_agent_call_output', output=parts)
+        reasoning = dict(context='current_turn')
+        request = dict(input=[user, old, call, child, result], reasoning=reasoning)
+        answer = dict(object='response', id='resp_a', status='completed', output=[], reasoning=reasoning)
+        receipt = dict(answer, input_transformations=[
+            dict(id='rs_old', type='reasoning', action='removed', reason='turn_boundary')])
+        self.assertEqual(response_client_calls(answer, request=request), [])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'input transformations'):
+            response_client_calls(receipt, request=request)
+        request['input'].append(dict(role='user', content='next'))
+        self.assertEqual(response_client_calls(receipt, request=request), [])
+
+    def test_turn_receipts_use_the_mcp_decision_as_a_user_turn(self):
+        old = dict(type='reasoning', id='rs_old', summary=[dict(type='summary_text', text='prior')])
+        proposal = dict(type='mcp_approval_request', id='ask', server_label='project', name='read', arguments='{}')
+        decision = dict(type='mcp_approval_response', approval_request_id='ask', approve=True)
+        result = dict(proposal, type='mcp_call', id='m', approval_request_id='ask', status='completed', output='ok')
+        request = dict(input=[old, proposal, decision], tools=[dict(type='mcp', server_label='project')],
+                       reasoning=dict(context='current_turn'), tool_choice='none')
+        change = dict(id='rs_old', type='reasoning', action='removed', reason='turn_boundary')
+        reply = dict(object='response', id='resp_a', status='completed', output=[],
+                     reasoning=request['reasoning'], input_transformations=[change])
+        self.assertEqual(response_client_calls(dict(reply, output=[result]), request=request), [])
+        root = dict(type='message', id='root', role='assistant', agent=dict(agent_name='root'),
+                    status='completed', content=[dict(type='output_text', text='answer', annotations=[])])
+        for tail in ([proposal], [root]):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'input transformations'):
+                response_client_calls(reply, request=dict(request, input=[old, *tail]))
+
+    def test_turn_receipts_survive_a_cursor_and_partial_progress(self):
+        auth = dict(scope='turns', key=b'q' * 32)
+        first = dict(id='rs_private', type='reasoning', action='removed', reason='turn_boundary')
+        change = dict(first, id='rs_other')
+        item = dict(id='resp_a', input_transformations=[first])
+        created = dict(type='response.created', sequence_number=0, response=item)
+        progress = dict(type='response.in_progress', sequence_number=1, response=dict(id='resp_a'))
+        final = dict(type='response.completed', sequence_number=2,
+                     response=dict(item, object='response', status='completed', output=[]))
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal([created, progress], cursor=cursor)
+        token = cursor.checkpoint(**auth)
+        self.assertTrue(token.startswith('q4t_rc5.') and len(token) <= 512)
+        self.assertNotIn('rs_private', token)
+        for saved in (cursor, ResponseStreamCursor.from_checkpoint(token, response_id='resp_a', **auth)):
+            for edits in ({}, dict(input_transformations=[change])):
+                bad = dict(id='resp_a', object='response', status='completed', output=[], **edits)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal([dict(final, response=bad)], cursor=saved)
+                self.assertEqual(saved.checkpoint(**auth), token)
+            self.assertIs(read_response_terminal([final], cursor=saved), final['response'])
+        cursor = ResponseStreamCursor()
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([created, dict(progress, response=dict(item, input_transformations=[change])),
+                                    final], cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+
+    def test_turn_receipts_cross_language_checkpoint_vectors(self):
+        from pathlib import Path
+        import json
+        path = Path(__file__).resolve().parents[2] / 'tests/fixtures/responses_fields/turn_checkpoints.json'
+        auth = dict(scope='turns', key=b'q' * 32)
+        for token, expected in zip(json.loads(path.read_bytes()), (1, 2**53 - 1), strict=True):
+            cursor = ResponseStreamCursor.from_checkpoint(token, response_id='resp_a', **auth)
+            self.assertEqual(cursor.sequence_number, expected)
+            self.assertEqual(cursor.checkpoint(**auth), token)
+            with self.assertRaises(ResponseStreamProtocolError):
+                ResponseStreamCursor.from_checkpoint(token, response_id='resp_b', **auth)
+        self.assertEqual(len(token), 511)
 
     def test_background_options_before_tool_dispatch_and_recovery(self):
         from unittest.mock import Mock

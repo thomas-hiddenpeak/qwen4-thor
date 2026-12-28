@@ -45,6 +45,9 @@
 
 ## 接续与本轮选择
 
+* [#1696](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1696) 已在工具交付前核对跨轮省略回执并恢复前台 JSON 创建后的流式查回。
+  [六版 SDK 对照](evidence/serve-turn-client-20261228/README.md)和三包项目查询通过。[工具仓 `2bab9c374`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/2bab9c374916bc2f52f37aeb447ee749ebebd7c2/clients.json)四包浅克隆复建通过。已覆盖后台轮询和子代理等待。旧版不能读取 `q4t_rc5`。
+
 * [#1694](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1694) 为普通和 beta Responses 增加了跨轮省略回执。
   只返回本客户可见的推理 ID，沿用旧队列原始投影。Thor 实测四次生成，另验原键查回和重启续流。
   已复核输入语义索引的五处来源摘要。[短验回执](evidence/serve-input-transformations-20261228/README.md)已列入下一批主备条件，rev798 尚未包含。
