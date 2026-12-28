@@ -950,9 +950,44 @@ def _resolved_image(resource, rid):
     return fields['context_compression']
 
 
+def _create_controls(request, rid, complete):
+    # These options are not part of a public Response. Validate the stored
+    # original before a lookup, and never include caller values in errors.
+    stream = request.get('stream')
+    if stream is not None and type(stream) is not bool:
+        raise ResponseStreamProtocolError('Invalid original stream flag', rid)
+    options = request.get('stream_options')
+    if options is not None:
+        if ((complete or 'stream' in request) and stream is not True
+                or not isinstance(options, Mapping)
+                or options.keys() - {'include_obfuscation'}
+                or 'include_obfuscation' in options and type(options['include_obfuscation']) is not bool):
+            raise ResponseStreamProtocolError('Invalid original stream_options', rid)
+
+    # SignedSeed checks the actual JSON decimal. float(-2**63) serializes
+    # below INT64_MIN, while an integer spelling of INT64_MIN is exact.
+    seed = request.get('seed')
+    if seed is not None:
+        exact = (type(seed) is int and -(2**63) <= seed < 2**63 or
+                 type(seed) is float and seed.is_integer() and -(2**63) < seed < 2**63)
+        if not exact:
+            raise ResponseStreamProtocolError('Invalid original seed', rid)
+    timeout = request.get('request_timeout_ms')
+    if timeout is not None and (type(timeout) not in (int, float)
+                                or not 1 <= timeout <= 10800000 or timeout != int(timeout)):
+        raise ResponseStreamProtocolError('Invalid original request_timeout_ms', rid)
+    if 'request_id' in request or 'cancel_token' in request:
+        key, token = request.get('request_id'), request.get('cancel_token')
+        if (not isinstance(key, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', key)
+                or key.startswith(('chatcmpl-auto-', 'cmpl-auto-'))
+                or not isinstance(token, str) or not re.fullmatch(r'[0-9a-f]{64}', token)):
+            raise ResponseStreamProtocolError('Invalid original cancellation fields', rid)
+
+
 def _operation_settings(request, rid, *, stored=False, prefix=None):
     # A general reader can have only a subset of the request. A stored
     # lookup has the entire operation and must also enforce omitted defaults.
+    _create_controls(request, rid, stored)
     expected = _operation_text(request, rid, stored)
     expected['image'] = _image_selection(request, rid, stored, prefix)
     for key, default in (('background', False), ('store', True)):
@@ -10982,6 +11017,7 @@ def _stored_request(request, response_id):
             or _LOCAL_HISTORY_KEYS & request.keys()
             or {'beta', 'betas', 'q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'} & request.keys()):
         raise ResponseStreamProtocolError('Expected the original stored JSON body', response_id)
+    _create_controls(request, response_id, True)
     _operation_text(request, response_id, True)
     _image_selection(request, response_id, True, None)
     _inference_settings(request, response_id)
@@ -13202,6 +13238,11 @@ def _resume(request, cursor, multi_agent, include, tool_history, approvals, lega
                                prompt_version=checks['prompt_version'])
     _check_lookup_target(checks, cursor, context)
     options['stream'] = True
+    # Streaming GET has its own projection. Carry only the explicit padding
+    # choice, independently of the beta and include selectors.
+    stream_options = checks['request'].get('stream_options')
+    if stream_options is not None and 'include_obfuscation' in stream_options:
+        options['include_obfuscation'] = stream_options['include_obfuscation']
     if cursor.sequence_number is not None:
         options['starting_after'] = cursor.sequence_number
     checks['cursor'] = cursor

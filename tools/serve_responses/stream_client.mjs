@@ -510,9 +510,35 @@ function resolvedImage(resource, id) {
   return image.context_compression;
 }
 
+function createControls(request, id, complete) {
+  // Public Responses omit these fields. Validate the submitted controls
+  // locally and never include caller values in errors.
+  const {stream, stream_options:options, seed, request_timeout_ms:timeout} = request;
+  if (stream != null && typeof stream !== 'boolean')
+    throw new ResponseStreamProtocolError('Invalid original stream flag', id);
+  if (options != null && (((complete || stream !== undefined) && stream !== true) ||
+      !metadataRecord(options) || Object.keys(options).some(k => k !== 'include_obfuscation' && options[k] !== undefined) ||
+      (options.include_obfuscation !== undefined && typeof options.include_obfuscation !== 'boolean'))) {
+    throw new ResponseStreamProtocolError('Invalid original stream_options', id);
+  }
+  // JSON.stringify emits decimal values outside int64 at both rounded limits.
+  if (seed != null && (!Number.isInteger(seed) || Math.abs(seed) >= 2 ** 63))
+    throw new ResponseStreamProtocolError('Invalid original seed', id);
+  if (timeout != null && (!Number.isInteger(timeout) || timeout < 1 || timeout > 10800000))
+    throw new ResponseStreamProtocolError('Invalid original request_timeout_ms', id);
+  const {request_id:key, cancel_token:token} = request;
+  if (key !== undefined || token !== undefined) {
+    if (typeof key !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(key) ||
+        key.startsWith('chatcmpl-auto-') || key.startsWith('cmpl-auto-') ||
+        typeof token !== 'string' || !/^[0-9a-f]{64}$/.test(token))
+      throw new ResponseStreamProtocolError('Invalid original cancellation fields', id);
+  }
+}
+
 function operationSettings(request, id, stored = false, prefix) {
   // Generic readers may receive only some options. Stored lookups bind the
   // complete request, including defaults for fields omitted on the wire.
+  createControls(request, id, stored);
   const expected = operationText(request, id, stored);
   expected.image = imageSelection(request, id, stored, prefix);
   for (const [key, fallback] of [['background', false], ['store', true]]) {
@@ -9314,6 +9340,7 @@ function storedRequest(request, responseId) {
         .some(k => Object.hasOwn(request, k))) {
     throw new ResponseStreamProtocolError('Expected the original stored JSON body', responseId);
   }
+  createControls(request, responseId, true);
   operationText(request, responseId, true);
   imageSelection(request, responseId, true, null);
   inferenceSettings(request, responseId);
@@ -11651,6 +11678,9 @@ export async function resumeStoredResponse(client, request, params = {}) {
     false, checks.legacyQueue, checks.promptVersion);
   checkLookupTarget(checks, cursor, context);
   query.stream = true;
+  // A stream GET needs its own padding selector, including explicit false.
+  const padding = checks.request.stream_options?.include_obfuscation;
+  if (padding !== undefined) query.include_obfuscation = padding;
   if (cursor.sequence_number !== null) query.starting_after = cursor.sequence_number;
   return checkedRecoveryReply(api.retrieve(responseId, query, options), responseId,
     events => readResponseTerminal(recoveryEvents(events, checks.request, responseId, checks.legacyQueue), { ...checks, cursor }),

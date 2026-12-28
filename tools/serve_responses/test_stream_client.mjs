@@ -8,6 +8,59 @@ import { AssistantStreamError, readAssistantMessages, readResponseTerminal, Resp
   recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, replayStoredResponse,
   cancellationInclude, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
 
+test('stream controls precede tool dispatch and recovery', async () => {
+  const call = {type:'function_call',id:'fc_a',call_id:'new',name:'read',arguments:'{}',status:'completed'};
+  const reply = {object:'response',id:'resp_a',status:'completed',output:[call]};
+  const base = {input:'query',tools:[{type:'function', name:'read'}],stream:true};
+  const pair = {request_id:'r_'+'0'.repeat(126), cancel_token:'a'.repeat(64)};
+  for (const extra of [{stream:null,stream_options:null},{stream_options:{}},
+    {stream_options:{include_obfuscation:false}}, {stream_options:{include_obfuscation:undefined}},
+    {seed:null,request_timeout_ms:null},{seed:Number.MIN_SAFE_INTEGER,request_timeout_ms:1},
+    {seed:Number.MAX_SAFE_INTEGER,request_timeout_ms:10800000},{seed:1e18},pair]) {
+    assert.deepEqual(responseClientCalls(reply,{request:{...base,...extra}}),[call]);
+  }
+  assert.deepEqual(responseClientCalls(reply,{request:{stream_options:{}}}),[call]);
+  const bad = [{stream:1},{stream_options:1},{stream_options:[]},{stream:false,stream_options:{}},
+    {stream:null,stream_options:{}},{stream_options:{include_usage:false}},
+    {stream_options:{include_obfuscation:null}},{stream_options:{include_obfuscation:0}},
+    {seed:false},{seed:2**63},{seed:-(2**63)},{seed:0.1},{seed:'3'},{request_timeout_ms:false},
+    {request_timeout_ms:0},{request_timeout_ms:10800001},{request_timeout_ms:1.5},{request_timeout_ms:'1'},
+    {request_id:'r'},{cancel_token:pair.cancel_token},{request_id:null,cancel_token:null},
+    ...['','r\n','0'.repeat(129),'chatcmpl-auto-x','cmpl-auto-0'].map(request_id => ({...pair,request_id})),
+    ...['A'.repeat(64),'0'.repeat(63),'x'.repeat(64),'0'.repeat(64)+'\n',null].map(cancel_token => ({...pair,cancel_token}))];
+  for (const extra of bad) {
+    const request = {...base,...extra};
+    assert.throws(() => responseClientCalls(reply,{request}),
+      e => e instanceof ResponseStreamProtocolError && !e.message.includes(pair.cancel_token));
+    const cursor = new ResponseStreamCursor('resp_a',0);
+    const client = {get responses() { assert.fail('unexpected SDK access'); }};
+    for (const [read,opts] of [[retrieveStoredResponse,{responseId:'resp_a'}],
+      [cancelBackgroundResponse,{responseId:'resp_a'}],[resumeStoredResponse,{cursor}],[replayStoredResponse,{cursor}]]) {
+      await assert.rejects(read(client,{...request,background:true},{...opts,beta:true}),ResponseStreamProtocolError);
+    }
+    assert.deepEqual([cursor.sequence_number,cursor.terminal],[0,false]);
+  }
+  assert.throws(() => responseClientCalls(reply,{request:{input:'query',stream_options:{}}}),ResponseStreamProtocolError);
+});
+
+test('stream controls forward only for stream GET', async () => {
+  for (const setting of [true,false,undefined]) {
+    const calls = [];
+    const client = {responses:{retrieve(id,query) { calls.push(query); throw Error('lost'); }}};
+    const cursor = new ResponseStreamCursor('resp_a',0);
+    const extra = setting === undefined ? {} : {include_obfuscation:setting};
+    const request = {input:'query',stream:true,stream_options:{...extra}};
+    const include = ['reasoning.encrypted_content'];
+    for (const read of [resumeStoredResponse,replayStoredResponse]) {
+      await assert.rejects(read(client,request,{cursor,beta:true,retrievalInclude:include}),/lost/);
+    }
+    await assert.rejects(retrieveStoredResponse(client,request,{responseId:'resp_a'}),/lost/);
+    assert.deepEqual(calls,[{stream:true,starting_after:0,include,beta:'true',...extra},
+      {stream:true,include,beta:'true',...extra},{}]);
+    assert.equal(cursor.sequence_number,0);
+  }
+});
+
 test('image policy before dispatch and recovery', async () => {
   const image = {type:'input_image',file_id:'file_a',detail:'auto'};
   const message = {role:'user',content:[image]};
