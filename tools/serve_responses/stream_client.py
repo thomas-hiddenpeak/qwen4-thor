@@ -352,6 +352,7 @@ def _check_wire_settings(resource, rid):
         if value is not None:
             _wire_double(value, upper, invalid)
 
+    _resolved_image(resource, rid)
     for key in ('background', 'store'):
         if key in resource and type(resource[key]) is not bool:
             raise invalid
@@ -896,10 +897,64 @@ def _operation_text(request, rid, complete):
     return expected
 
 
-def _operation_settings(request, rid, *, stored=False):
+def _image_selection(request, rid, complete, prefix):
+    # ParseResponsesEnvelope runs after prompt expansion but before resolving
+    # item references, previous turns, conversation state or tool results.
+    explicit = 'image' in request
+    if explicit:
+        fields = _wire_fields(request['image'], rid, 'image options')
+        policy = fields.get('context_compression', 'auto')
+        if fields.keys() - {'context_compression'} or policy not in ('auto', 'enabled', 'disabled'):
+            raise ResponseStreamProtocolError('Invalid request image policy', rid)
+        if policy != 'auto':
+            return (policy,)
+    partial = not explicit and not complete
+
+    count = 0
+    for rows in (prefix, request.get('input')):
+        if not isinstance(rows, (list, tuple)):
+            continue
+        for row in rows:
+            parts = _field(row, 'content')
+            if _field(row, 'role') != 'user' or not isinstance(parts, (list, tuple)):
+                continue
+            for part in parts:
+                if _field(part, 'type') == 'input_image':
+                    count += 1
+                    if count >= 2:
+                        # An omitted setting in a partial request could hide an
+                        # explicit override. Both choices still publish a mode.
+                        return ('enabled', 'disabled') if partial else ('enabled',)
+    if partial:
+        return (None, 'enabled', 'disabled')
+    # No option was posted: auto only publishes a field when it is enabled.
+    single = 'disabled' if explicit else None
+    if ((request.get('prompt') is not None and prefix is None)
+            or request.get('agent') is not None or request.get('session') is not None
+            or not complete and 'input' not in request):
+        return (single, 'enabled')
+    return (single,)
+
+
+def _resolved_image(resource, rid):
+    extra = None if isinstance(resource, Mapping) else getattr(resource, 'model_extra', None)
+    if isinstance(extra, Mapping) and 'image' in extra:
+        value = extra['image']
+    elif _progress_has(resource, 'image'):
+        value = _field(resource, 'image')
+    else:
+        return None
+    fields = _wire_fields(value, rid, 'response image')
+    if set(fields) != {'context_compression'} or fields['context_compression'] not in ('enabled', 'disabled'):
+        raise ResponseStreamProtocolError('Invalid resolved image policy', rid)
+    return fields['context_compression']
+
+
+def _operation_settings(request, rid, *, stored=False, prefix=None):
     # A general reader can have only a subset of the request. A stored
     # lookup has the entire operation and must also enforce omitted defaults.
     expected = _operation_text(request, rid, stored)
+    expected['image'] = _image_selection(request, rid, stored, prefix)
     for key, default in (('background', False), ('store', True)):
         if stored or key in request:
             value = request.get(key)
@@ -939,6 +994,17 @@ def _check_operation(resource, expected, rid, *, stored=False):
     full = stored or 'created_at' in extra or _progress_has(resource, 'created_at')
     _check_queue(_field(resource, 'status'), expected.get('background'), rid)
     for key, value in expected.items():
+        if key == 'image':
+            actual = _resolved_image(resource, rid)
+            terminal = (_field(resource, 'object') == 'response'
+                        and _field(resource, 'status') in _TERMINALS.values())
+            if actual is None and not (full or terminal or _carries_output(resource)):
+                continue
+            if actual not in value:
+                raise ResponseStreamProtocolError('Response image policy differs from request', rid)
+            # A resolved prompt may be the first proof of the effective mode.
+            expected[key] = (actual,)
+            continue
         if key in _OPERATION_TEXT:
             supplied = key in extra or _progress_has(resource, key)
             if supplied:
@@ -1199,9 +1265,9 @@ def _check_selection(resource, rid, policy, native):
 def _registered_options(request, version, rid):
     """Render local comparison fields. Never change the request or inherit transport options."""
     if version is None:
-        return {}
+        return {}, None
     definition = version['definition']
-    _, rendered = _render_registered_template(request, definition, rid, partial=True)
+    prefix, rendered = _render_registered_template(request, definition, rid, partial=True)
     settings = {key: rendered[key] for key in _REGISTERED_OPTIONS if key in rendered}
     # Registration validates the template before any explicit replacement.
     _inference_settings(settings, rid)
@@ -1212,7 +1278,8 @@ def _registered_options(request, version, rid):
         # still determines its own model and client-specific output budget.
         for name in ('instructions', 'top_p', 'temperature', 'reasoning', 'truncation'):
             settings.setdefault(name, None)
-    return {key: value for key, value in settings.items() if key not in request}
+    options = {key: value for key, value in settings.items() if key not in request}
+    return options, prefix if 'variables' in definition else None
 
 
 def _check_input_message(row, invalid, *, rendered=False, projected=False):
@@ -1566,7 +1633,7 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
                            active=effective is not request)
     # Keep explicit and inherited options distinct on resumption. Bind the
     # inherited format even before an event echoes any text settings.
-    inherited = _registered_options(request, prompt_version, response_id)
+    inherited, prefix = _registered_options(request, prompt_version, response_id)
     if effective is not request and effective['text']:
         inherited['text'] = effective['text']
     pin_profile = (*profile, inherited) if inherited else profile
@@ -1585,7 +1652,12 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
     # Input-only item projections can carry unrelated server limits.
     projected = stored or (fresh and ('input' not in request or 'model' in request))
     expected['tool_policy'].update(projected_limits=projected, local_budget=not stored)
-    expected['operation'] = _operation_settings(request, response_id, stored=complete)
+    expected['operation'] = _operation_settings(request, response_id, stored=complete, prefix=prefix)
+    if cursor is not None and 'image' in cursor._progress_identity:
+        seen = cursor._progress_identity['image']
+        if seen not in expected['operation']['image']:
+            raise ResponseStreamProtocolError('Changed image policy on resume', response_id)
+        expected['operation']['image'] = (seen,)
     expected.update(_inference_settings(request, response_id))
     if complete:
         expected['native_defaults'] = _native_defaults(request, response_id, legacy_queue)
@@ -10469,7 +10541,9 @@ _RESPONSE_IDENTITY = ('created_at', 'model', 'previous_response_id', 'conversati
 def _compact_checkpoint(fields, identity):
     # Keep every digest intact within the original 512-character token limit.
     if identity:
-        fields[0] = 'q4t_rc3'
+        fields[0] = 'q4t_rc4' if 'image' in identity else 'q4t_rc3'
+        if 'image' in identity:
+            fields.append({'enabled': 'e', 'disabled': 'd'}[identity['image']])
         fields.extend(identity[k].hex() if k in identity else '-' for k in _RESPONSE_IDENTITY)
         for i, value in enumerate(fields):
             if len(value) == 64:
@@ -10478,7 +10552,12 @@ def _compact_checkpoint(fields, identity):
 
 
 def _expand_checkpoint(fields, invalid):
-    if fields[0] != 'q4t_rc3':
+    image = None
+    if fields[0] == 'q4t_rc4':
+        if len(fields) not in (14, 18) or fields[-5] not in ('e', 'd'):
+            raise invalid
+        image = 'enabled' if fields.pop(-5) == 'e' else 'disabled'
+    elif fields[0] != 'q4t_rc3':
         return {}
     if len(fields) not in (13, 17):
         raise invalid
@@ -10493,10 +10572,13 @@ def _expand_checkpoint(fields, invalid):
         fields[i] = raw.hex()
     parts = fields[-4:]
     del fields[-4:]
-    if all(v == '-' for v in parts) or any(v != '-' and len(v) != 64 for v in parts):
+    if (image is None and all(v == '-' for v in parts)) or any(v != '-' and len(v) != 64 for v in parts):
         raise invalid
     fields[0] = 'q4t_rc2' if len(fields) == 13 else 'q4t_rc1'
-    return {k: bytes.fromhex(v) for k, v in zip(_RESPONSE_IDENTITY, parts) if v != '-'}
+    identity = {k: bytes.fromhex(v) for k, v in zip(_RESPONSE_IDENTITY, parts) if v != '-'}
+    if image is not None:
+        identity['image'] = image
+    return identity
 
 
 class ResponseStreamCursor:
@@ -10522,7 +10604,7 @@ class ResponseStreamCursor:
         self._tool_pin = None
         self._prompt_tools = {}  # Only values observed on this response.
         self._replay_check = None
-        self._progress_identity = {}  # Only digests of observed response fields.
+        self._progress_identity = {}  # Field digests and the resolved image mode only.
 
     @property
     def response_id(self):
@@ -10661,11 +10743,8 @@ class _Terminal:
         complete = can_retrieve and request.get('stream') is True and (
             request.get('background') is True or _creation_source(request))
         if complete:
-            # Snapshot only the binding fields before advancing a mutable SDK iterator.
-            self.lookup = {k: request.get(k) for k in ('background', 'store', *_GENERATION_SETTINGS)}
-            self.lookup.update((k, request[k]) for k in _OPERATION_TEXT if k in request)
-            tags = request.get('metadata')
-            self.lookup['metadata'] = dict(tags) if isinstance(tags, Mapping) else tags
+            # The operation and tool settings are already frozen by _request_context.
+            self.lookup = {k: request.get(k) for k in _GENERATION_SETTINGS}
         self.context = _request_context(request, self.response_id, cursor, tool_history,
                                         mcp_approval_requests, stored=self.lookup is not None,
                                         legacy_queue=legacy_queue, prompt_version=prompt_version)
@@ -10825,7 +10904,7 @@ class _Terminal:
         partial = not stored and not _has_field(resource, 'object')
         _bind_response_identity(self.identity, resource, self.response_id, partial=partial)
         if stored and self.lookup is not None:
-            _check_recovery_binding(resource, self.lookup, self.response_id, self.context['tool_policy'])
+            _check_recovery_binding(resource, self.lookup, self.response_id, self.context)
         return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
                                 self.speech, self.calls, self.messages, stored=stored,
                                 context=self.context, answer_format=self.answer_format,
@@ -10904,6 +10983,7 @@ def _stored_request(request, response_id):
             or {'beta', 'betas', 'q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'} & request.keys()):
         raise ResponseStreamProtocolError('Expected the original stored JSON body', response_id)
     _operation_text(request, response_id, True)
+    _image_selection(request, response_id, True, None)
     _inference_settings(request, response_id)
     _tool_settings(request, response_id, stored=True)
     return deepcopy(dict(request))
@@ -10940,14 +11020,17 @@ def _recovery_options(request, key, capabilities, multi_agent, response_id):
     return original, options
 
 
-def _check_recovery_binding(resource, original, response_id, tools=None, *, legacy_queue=None):
+def _check_recovery_binding(resource, original, response_id, context=None, *, legacy_queue=None):
     # A lookup may be the first time the application sees the ID. Bind the
     # native snapshots to the original operation before returning a polling ID.
-    settings = _operation_settings(original, response_id, stored=True)
+    settings = (context['operation'] if context is not None
+                else _operation_settings(original, response_id, stored=True))
     _check_operation(resource, settings, response_id, stored=True)
-    if tools is None:
+    if context is None:
         tools = _tool_settings(original, response_id, stored=True)
         _check_native_defaults(resource, _native_defaults(original, response_id, legacy_queue), response_id)
+    else:
+        tools = context['tool_policy']
     _check_tool_settings(resource, response_id, tools)
     _check_generation_settings(resource, original, response_id)
 
@@ -13153,6 +13236,10 @@ async def resume_stored_response_async(client, request, *, cursor, multi_agent=F
 def _bind_response_identity(identity, resource, rid, *, partial=False, observed=False):
     # Omitted progress fields cannot establish identity. An omitted field
     # on a full terminal must not erase a previously observed value.
+    image = _resolved_image(resource, rid)
+    if image is not None or not partial and 'image' in identity:
+        if identity.setdefault('image', image) != image:
+            raise ResponseStreamProtocolError('Replay changed response image policy', rid)
     for key in _RESPONSE_IDENTITY:
         # Compare an explicitly supplied prior terminal as a complete
         # projection. A new checkpoint only carries fields actually seen.

@@ -5110,6 +5110,158 @@ class PromptBindingTests(unittest.TestCase):
         part['image_url'] = url
         self.assertIs(read_response_terminal(frames[3:], cursor=cursor, **opts), reply)
 
+    def test_image_policy_before_dispatch_and_recovery(self):
+        from unittest.mock import Mock
+
+        image = dict(type='input_image', file_id='file_a', detail='auto')
+        message = dict(role='user', content=[image])
+        call = dict(type='function_call', id='fc_a', call_id='new', name='read', arguments='{}', status='completed')
+        reply = dict(object='response', id='resp_a', status='completed', output=[call])
+        base = dict(input=[message], tools=[dict(type='function', name='read')])
+        enabled = dict(context_compression='enabled')
+        disabled = dict(context_compression='disabled')
+        auto = dict(context_compression='auto')
+        old = dict(type='function_call_output', call_id='old', output=[image, image])
+        for change, expected in (
+                ({}, None), (dict(image={}), disabled), (dict(image=auto), disabled),
+                (dict(image=enabled), enabled), (dict(input=[message, message]), enabled),
+                (dict(input=[dict(message, content=[image, image])], image=auto), enabled),
+                (dict(input=[message, message], image=disabled), disabled),
+                (dict(input=[old, message], image=auto), disabled)):
+            body = dict(base, **change)
+            for result in (None, enabled, disabled, auto, {}, dict(enabled, extra=False)):
+                resource = dict(reply, image=result) if result is not None else reply
+                with self.subTest(body=change, result=result):
+                    if result == expected:
+                        self.assertEqual(response_client_calls(resource, request=body), [call])
+                    else:
+                        with self.assertRaisesRegex(ResponseStreamProtocolError, 'image'):
+                            response_client_calls(resource, request=body)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'image'):
+                response_client_calls(dict(reply, image=None), request=body)
+        sdk = Mock()
+        for bad in (None, False, [], dict(context_compression=None), dict(context_compression='low'),
+                    dict(enabled, other=0)):
+            body = dict(base, image=bad, background=True, stream=True)
+            for beta in (False, True):
+                cursor = ResponseStreamCursor('resp_a', 1)
+                for reader, opts in ((retrieve_stored_response, dict(response_id='resp_a')),
+                                     (cancel_background_response, dict(response_id='resp_a')),
+                                     (resume_stored_response, dict(cursor=cursor))):
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'image'):
+                        reader(sdk, body, beta=beta, **opts)
+                self.assertEqual((cursor.sequence_number, cursor.terminal), (1, False))
+        self.assertFalse(sdk.mock_calls)
+
+    def test_image_policy_partial_options_still_require_a_multi_image_echo(self):
+        image = dict(type='input_image', file_id='file_a', detail='auto')
+        picture = dict(role='user', content=[image])
+        call = dict(type='function_call', id='fc_a', call_id='new', name='read', arguments='{}', status='completed')
+        body = dict(input=[picture, picture], tools=[dict(type='function', name='read')], previous_response_id='prev')
+        reply = dict(object='response', id='resp_a', previous_response_id='prev', status='completed', output=[call])
+        for mode in ('disabled', 'enabled'):
+            resource = dict(reply, image=dict(context_compression=mode))
+            self.assertEqual(response_client_calls(resource, request=body), [call])
+        single = dict(body, input=[picture])
+        self.assertEqual(response_client_calls(reply, request=single), [call])
+        resource = dict(reply, image=dict(context_compression='enabled'), output=[])
+        first = dict(type='response.created', sequence_number=0, response=dict(id='resp_a', status='in_progress'))
+        last = dict(type='response.completed', sequence_number=1, response=resource)
+        cursor = ResponseStreamCursor()
+        self.assertIs(read_response_terminal([first, last], request=body, cursor=cursor), resource)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'image'):
+            response_client_calls(reply, request=body)
+
+    def test_image_policy_registered_inputs_and_sdk_projection(self):
+        image = dict(type='input_image', detail='auto', file_id='file_a')
+        user = dict(role='user', content=[image])
+        ref = dict(id='pmpt_a', version='1')
+        version = dict(ref, object='prompt.version', definition=dict(variables={}, request=dict(input=[user])))
+        body = dict(input=[user], prompt=ref, image={})
+        enabled = dict(context_compression='enabled')
+        disabled = dict(context_compression='disabled')
+        reply = dict(object='response', id='resp_a', status='completed', output=[], prompt=ref, image=enabled)
+        self.assertIs(read_response_resource(reply, request=body, prompt_version=version), reply)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'image'):
+            read_response_resource(dict(reply, image=disabled), request=body, prompt_version=version)
+        # With no retained version, a template may supply additional user images.
+        for echo in (enabled, disabled):
+            item = dict(reply, image=echo)
+            self.assertIs(read_response_resource(item, request=body), item)
+        direct = dict(body, image=disabled)
+        sdk = SimpleNamespace(**dict(reply, image=None), model_fields_set=set(reply)-{'image'},
+                              model_extra=dict(image=disabled))
+        self.assertIs(read_response_resource(sdk, request=direct), sdk)
+        sdk.model_extra['image'] = dict(context_compression='enabled')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'image'):
+            read_response_resource(sdk, request=direct)
+
+        version['definition']['request']['image'] = enabled
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Invalid registered prompt definition fields'):
+            read_response_resource(reply, request=body, prompt_version=version)
+
+    def test_image_policy_counts_before_history_resolution(self):
+        from unittest.mock import Mock
+        part = dict(type='input_image', detail='auto', file_id='file_a')
+        prior = dict(id='msg_a', role='user', type='message', status='completed', content=[part])
+        user = dict(role='user', content=[part])
+        enabled = dict(context_compression='enabled')
+        disabled = dict(context_compression='disabled')
+        for fields, history, echo in (
+                (dict(input=[dict(type='item_reference', id='msg_a'), user]),
+                 dict(referenced_items=[prior]), {}),
+                (dict(input=[user], previous_response_id='resp_prior'),
+                 dict(inherited=dict(previous_response_id='resp_prior', items=[prior])),
+                 dict(previous_response_id='resp_prior'))):
+            body = dict(fields, image={})
+            opts = dict(request=body, tool_history=history)
+            reply = dict(echo, object='response', id='resp_a', status='completed', output=[], image=disabled)
+            self.assertIs(read_response_resource(reply, **opts), reply)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'image'):
+                read_response_resource(dict(reply, image=enabled), **opts)
+
+        first = dict(type='response.created', response=dict(id='resp_a', object='response', status='in_progress'))
+        last = dict(type='response.completed', response=dict(id='resp_a', object='response',
+                                                            output=[], status='completed', image=disabled))
+        self.assertIs(read_response_terminal([first, last], request=dict(image=disabled)), last['response'])
+        changed = dict(first, response=dict(first['response'], image=enabled))
+        lookup = Mock()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'image'):
+            read_response_terminal([changed, last], retrieve_stored=lookup)
+        lookup.assert_not_called()
+
+    def test_image_policy_sparse_progress_and_checkpoint(self):
+        auth = dict(scope='image-scope', key=b'q' * 32)
+        enabled = dict(context_compression='enabled')
+        disabled = dict(context_compression='disabled')
+        cursor = ResponseStreamCursor()
+        entry = dict(id='resp_a', image=enabled)
+        first = dict(type='response.created', response=entry, sequence_number=0)
+        second = dict(type='response.in_progress', response=dict(id='resp_a'), sequence_number=1)
+        last = dict(type='response.completed', response=dict(entry, object='response', status='completed',
+                                                            output=[]), sequence_number=2)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal([first, second], cursor=cursor)
+        token = cursor.checkpoint(**auth)
+        self.assertTrue(token.startswith('q4t_rc4.') and len(token) <= 512)
+        for saved in (cursor, ResponseStreamCursor.from_checkpoint(token, response_id='resp_a', **auth)):
+            for echo in (disabled, None):
+                changed = dict(last['response'])
+                if echo is None:
+                    del changed['image']
+                else:
+                    changed['image'] = echo
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'image'):
+                    read_response_terminal([dict(last, response=changed)], cursor=saved)
+                self.assertEqual(saved.checkpoint(**auth), token)
+            self.assertIs(read_response_terminal([last], cursor=saved), last['response'])
+        wrong = dict(first, response=dict(entry, image=disabled))
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'image'):
+            read_response_terminal([wrong], cursor=cursor, request=dict(image=enabled),
+                                   retrieve_stored=lambda _: self.fail('unexpected fallback GET'))
+        self.assertIsNone(cursor.response_id)
+
     def test_retained_tool_media_before_delivery_and_recovery(self):
         from unittest.mock import Mock
 

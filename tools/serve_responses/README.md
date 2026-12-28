@@ -524,8 +524,17 @@ the reader receives the event. Keep the original exception.
 
 [Response identity checks](../../docs/evidence/serve-response-checkpoint-identity-20261221/README.md)
 apply during a single read even without a numbered cursor. A conflicting
-progress event stops the read before any lookup. With any observed
-creation time, model, parent response or conversation, the reader writes
+progress event stops the read before any lookup. Once a progress event reports an effective image compression mode, the reader
+writes `q4t_rc4` and checks the mode again on resume. It keeps the same
+identity digests and prompt settings as `q4t_rc3`. The original request
+and template determine the expected mode. Automatic compression starts
+at two direct user images after prompt expansion. Images from resolved
+history or tool results do not count. With fewer images, omitting `image`
+leaves it absent from the response. Posting `image: {}` yields `disabled`.
+See the [image policy matrix](../../docs/SDK_METHOD_COMPATIBILITY.md#核对-responses-图像上下文).
+
+Without an observed mode, any recorded
+creation time, model, parent response or conversation causes the reader to write
 `q4t_rc3`. This format retains digests of observed fields and any confirmed
 prompt settings. An omitted progress field can be supplied later. A null
 parent or conversation cannot become a different reference. If an identity
@@ -787,12 +796,12 @@ A queue event or a saved queued cursor conflicts with that operation,
 even if a projected notification contains only an ID.
 The live cursor compares observed prompt settings across a cut. The
 [checkpoint update](../../docs/evidence/serve-prompt-checkpoint-20261221/README.md)
-uses `q4t_rc2` without identity fields if it has seen the selector, parallelism, call limit
+uses `q4t_rc2` without identity fields or an observed image mode if it has seen the selector, parallelism, call limit
 or inherited format type. An omitted limit differs from a null limit.
 Native snapshots must retain a previously observed format. Explicit null
 or unknown formats stop recovery. In Node, undefined options are absent.
 The token stores the selector digest, never tool names. Without these
-echoes or identity fields the reader writes `q4t_rc1`. Keep the signing reader for
+echoes, identity fields or an observed image mode the reader writes `q4t_rc1`. Keep the signing reader for
 each job. Older readers cannot load `q4t_rc2`. With numeric positions or
 `q4t_rc1`, compare these fields with the trusted first snapshot yourself.
 Keep that snapshot for response identity and verify permissions separately.
