@@ -1,5 +1,24 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## 核对 Responses 原请求和续流参数
+
+使用普通或 beta 的读取助手时，保留创建时的 JSON、签发包、键和最近可信断点。
+例如，原请求为 `{"input":"Q","stream":true,"stream_options":{"include_obfuscation":false}}`，
+已读到事件 1。续流时应看到 `stream=true`、`starting_after=1` 和 `include_obfuscation=false`。
+完整重放保留开关，从事件 0 开始，不修改原游标。`include` 是本次读取单独选择的投影。
+
+| 原始条件 | 客户端行为 |
+|---|---|
+| `stream_options` 省略或为 `null` | 不增加填充参数，服务默认给流式增量加填充 |
+| `stream_options` 为对象 | 完整请求必须有 `stream: true`。空对象沿用默认值。唯一可选成员 `include_obfuscation` 必须是布尔值。不能混用 Chat 的 `include_usage` |
+| 明确打开或关闭填充 | 从 ID 开始的流式 GET、带位置续流与完整重放都传递该值。JSON GET 不带这个选项。原键查回仍使用原始请求体和查回标记 |
+| `seed`、`request_timeout_ms` | 可以省略或为 `null`。种子须为有符号 64 位整数，超时为 1 到 10,800,000 的整数毫秒。Node 的 Number 可能丢失大整数精度，请在安全整数范围内选择可跨语言复用的种子 |
+| `request_id`、`cancel_token` | 同时省略或一起提供。ID 限 1 到 128 个 ASCII 字母、数字、连字符或下划线，不能使用 `chatcmpl-auto-`、`cmpl-auto-` 前缀。取消值为 64 位小写十六进制字符串，须妥善保管 |
+
+这些控制字段未由响应完整回显。读端只能核对保留的原件。发现非法设置时，不发送查回请求、不推进断点、不交付工具。
+直接传入已经打开的流时，HTTP 请求此前已由调用方发出。仅持有部分选项时不能推断所有省略值。
+[六版 SDK 记录与回退](evidence/serve-stream-options-20261228/README.md)
+
 ## 核对 Responses 图像上下文
 
 在普通或 beta 请求中，`image.context_compression` 控制本轮图像压缩。
@@ -96,8 +115,8 @@
 变更版本先核对原操作的完整归档摘要，不能拼装或用较旧的包恢复另一版任务。
 需要缓存分组、视觉查询、通用项目查询、工具日志、Files 或旧函数转换时取[工具仓源码客户端](#工具仓源码客户端)。
 
-[单轮包](evidence/serve-image-policy-20261228/README.md)、[续答包](evidence/serve-image-policy-followup-20261228/README.md)和[项目标题包](evidence/serve-image-policy-title-20261228/README.md)
-都包含图像策略、工具结果媒体、缓存字段、用户标识与风格核对。请从同一交付中取得完整文件。这三套包的 Python 读取器也已包含
+[单轮包](evidence/serve-stream-options-20261228/README.md)、[续答包](evidence/serve-stream-options-followup-20261228/README.md)和[项目标题包](evidence/serve-stream-options-title-20261228/README.md)
+都包含续流参数、图像策略、工具结果媒体、缓存字段、用户标识与风格核对。请从同一交付中取得完整文件。这三套包的 Python 读取器也已包含
 [国际化域名和邮箱修正](evidence/native-idna-20261224/README.md)。含 Unicode 15.1 扩展 I 汉字的合法标签，
 旧 Python 读取器可能误拒。
 
@@ -125,6 +144,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [单轮 `8dcad6892616`](evidence/serve-image-policy-20261228/README.md)、[续答 `4be715a0007c`](evidence/serve-image-policy-followup-20261228/README.md)、[项目标题 `50e798963b5c`](evidence/serve-image-policy-title-20261228/README.md) | 应用核对原创建参数。旧包续流 GET 未带显式填充开关，沿用服务默认。详见[恢复前检查](evidence/serve-stream-options-20261228/README.md#恢复前检查)。 |
 | [单轮 `6cf2ee93ce32`](evidence/serve-history-contract-20261228/README.md)、[续答 `d03d28a299b7`](evidence/serve-history-contract-followup-20261228/README.md)、[项目标题 `df148b1f3414`](evidence/serve-history-contract-title-20261228/README.md) | 自行核对图像策略及最后可信快照。旧版无法读取 `q4t_rc4`，保留原签发包。[恢复前检查](evidence/serve-image-policy-20261228/README.md#恢复前检查) |
 | [单轮 `cb9503a5be9b`](evidence/serve-result-media-20261228/README.md)、[续答 `692b47c0f65d`](evidence/serve-result-media-followup-20261228/README.md)、[项目标题 `945d76b27e14`](evidence/serve-result-media-title-20261228/README.md) | 自行核对继承、引用、封存前文和返回的工具结果。遇到流中已见的冲突停止补查。详见[恢复前检查](evidence/serve-history-contract-20261228/README.md#恢复前检查)。 |
 | [单轮 `6577bd903d69`](evidence/serve-response-cache-20261228/README.md)、[续答 `a3163eb3eec0`](evidence/serve-response-cache-followup-20261228/README.md)、[项目标题 `9cda3453edf6`](evidence/serve-response-cache-title-20261228/README.md) | 交付答案、派发工具和查回前，自行[检查提交的工具结果](#核对-responses-工具结果中的媒体)，尤其是来源被置空的图片。 |
@@ -2341,6 +2361,7 @@ Python 异步入口为 `read_conversation_item_page_async`。指定字段用 [`i
 
 ### Responses 的 beta 恢复与断点续读
 
+对照[原请求和续流参数](#核对-responses-原请求和续流参数)核实流式 GET 与原键查回的区别。
 先[固定原项目配置](#为一次写入或恢复保留原项目)，保留原操作的普通或 beta 入口。
 
 **先检查客户端默认头。** 为 Responses 使用未预设 `OpenAI-Beta` 的客户端。
@@ -3227,9 +3248,9 @@ Node 入口也通过本机 Python 子进程核对收据。应用按需提供 SDK
 
 | 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
 |---|---|---|---|
-| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-image-policy-20261228/README.md) | [八文件摘要](evidence/serve-image-policy-20261228/readback.json) |
-| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-image-policy-followup-20261228/README.md) | [十文件摘要和源码](evidence/serve-image-policy-followup-20261228/readback.json) |
-| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-image-policy-title-20261228/README.md) | [十六文件摘要和源码](evidence/serve-image-policy-title-20261228/readback.json) |
+| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-stream-options-20261228/README.md) | [八文件摘要](evidence/serve-stream-options-20261228/readback.json) |
+| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-stream-options-followup-20261228/README.md) | [十文件摘要和源码](evidence/serve-stream-options-followup-20261228/readback.json) |
+| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-stream-options-title-20261228/README.md) | [十六文件摘要和源码](evidence/serve-stream-options-title-20261228/readback.json) |
 | `q4t-release-lookup.tar.gz` | 两轮发行记录查询，工具仓 `--release-lookup` | [十四文件包](#两轮发行记录查询包) | [工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/a5a0729f06975bef0c660d8541057ef845a4aec3/clients.json) |
 
 查询包使用上节的工具仓命令。以下命令用于前三套包。

@@ -497,6 +497,13 @@ sees its `asResponse()` method. Parsing the body with `.json()` can round
 scores. For already decoded objects, `readResponseResource` can check only
 the visible fields. Preserve the original body if a separate check is needed.
 
+Keep the original JSON. Streaming GETs, including full replay, forward an
+explicit `stream_options.include_obfuscation` boolean as `include_obfuscation`.
+Omitting the flag keeps the server default. A JSON GET carries no stream
+options. A marked lookup uses the original body. Responses does not accept
+Chat's `include_usage`. Check the [creation controls](../../docs/SDK_METHOD_COMPATIBILITY.md#核对-responses-原请求和续流参数)
+before resuming older jobs. Keep cancellation values out of logs.
+
 For streaming recovery, use `resumeStoredResponse` in Node or
 `resume_stored_response` and its async counterpart in Python. The readers
 [check citation and event positions](../../docs/evidence/serve-raw-positions-20261222/README.md)
