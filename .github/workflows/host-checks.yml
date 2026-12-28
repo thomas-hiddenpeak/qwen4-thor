@@ -18,6 +18,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Fetch the reviewed qualification sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: thomas-hiddenpeak/qwen4-thor-tools
+          ref: 28d4da614860afe7bede705d4f6cb333391649c5
+          path: .q4t-work/pinned-tools
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare the same qualification tree used for PR checks
+        run: |
+          qualified=$(python3 -IB .q4t-work/pinned-tools/tools/engine_workspace.py --engine . --revisions)
+          test "$(git rev-parse "$qualified^")" = "$(git rev-parse HEAD)"
+          git switch --detach "$qualified"
       - name: Ensure host dependencies
         timeout-minutes: 18
         run: |

@@ -53,7 +53,7 @@ BF16位模式和FLT_MAX，不覆盖全部FP32、NaN/Inf/负数。
 交付文件：
 
 - [修复补丁](../tools/verify/e4m3_site_http/full-format-fix.patch)。
-- [独立复现入口](../tools/verify/e4m3_site_http/reproduce_format.py)，
+- [独立复现入口](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/verify/e4m3_site_http/reproduce_format.py)，
   只在新.q4t-work目录复制header/应用补丁/编译/运行，不改默认代码，
   不依赖旧本机归档或模型文件；本轮已执行验证包装后的补丁结果。
 - [使用与范围](../tools/verify/e4m3_site_http/README.md)。

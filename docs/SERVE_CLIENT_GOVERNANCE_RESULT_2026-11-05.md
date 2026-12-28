@@ -64,7 +64,7 @@
 - 精确原默认/依赖与候选位于
   `.q4t-work/serve-client-governance-20261105/package-04/{previous,candidate}/`；
   已有三份先前包、两次失败现场均保留，不能覆盖或删除。
-- [离线审查入口](../tools/serve_client_governance/scoped_report.py)重读raw
+- [离线审查入口](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_client_governance/scoped_report.py)重读raw
   wire、真实资料、额度账、窗口、队列次序及guard；不启动模型。
 
 下一步只需决策已提出的额外1次启动，若授权则固定同一ELF的无策略

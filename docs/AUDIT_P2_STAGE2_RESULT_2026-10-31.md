@@ -53,7 +53,7 @@ full 4→5、subset 4→5，证明生产者在请求结束前实际推进。
 `.q4t-work/audit-p2-20261031/stage2/delivery-package/`，同级
 `evidence-archive/`与`health-archive/`有独立封条。
 
-通用[回退工具](../tools/verify/audit_p2/rollback.py)使用当前guard
+通用[回退工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/verify/audit_p2/rollback.py)使用当前guard
 检查历史封条与已知默认配对，具体最终入口见8项总收尾结果。
 分文件原子替换仍不等于跨文件断电事务。第三阶段仅补工具接受
 元数据，运行时b11ed66c及其测量身份保持。

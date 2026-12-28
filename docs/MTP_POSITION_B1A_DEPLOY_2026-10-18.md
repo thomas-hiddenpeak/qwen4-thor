@@ -20,7 +20,7 @@ B候选部署到build/q4t，并更新q4t.release.json；未重建二进制。
 未改变模型、服务参数、默认MTP k=3或--no-mtp回退语义；不扩展B1b。
 
 [部署记录](evidence/b1a-deploy-20261018/deployment.json)、
-[执行驱动](evidence/b1a-deploy-20261018/deploy.py)、
+[执行驱动](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/b1a-deploy-20261018/deploy.py)、
 [互斥退出](evidence/b1a-deploy-20261018/lease/exit.json)。
 已接受的计时不确定性、合同边界继续以[主线交付](MTP_POSITION_B1A_MERGE_2026-10-18.md)
 及最终审查为准，不因部署提高证据等级。没有追加采样或校准。
@@ -41,6 +41,6 @@ python tools/evalscope/gpu_exclusive.py \
   -- python .q4t-work/b1a-deploy-20261018/rollback.py
 ```
 
-[回退脚本](evidence/b1a-deploy-20261018/rollback.py)校验A/B和缓存身份后
+[回退脚本](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/b1a-deploy-20261018/rollback.py)校验A/B和缓存身份后
 恢复A及匹配元数据，不复用失配的9月sidecar。回退入口已保留、未执行；
 当前仍是B。若需要重复回退应使用新的lease输出路径，不覆盖旧现场。

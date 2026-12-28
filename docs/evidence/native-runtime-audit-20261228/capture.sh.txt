@@ -1,9 +1,0 @@
-set -euo pipefail
-umask 077
-dir=$(realpath "$(dirname "$0")")
-id=$1;shift
-out=$dir/$id
-mkdir -m700 "$out"
-export TMPDIR="$out" CUDA_VISIBLE_DEVICES=""
-timeout -k 6 150 "$dir/local/usr/bin/strace" -qq -ff -y -s 255 -o "$out/trace" -e trace=execve,execveat,prctl,seccomp,mmap,openat "$@" > "$out/result.log" 2>&1 || { tail -c500 "$out/result.log"; exit 1; }
-tail -c250 "$out/result.log"

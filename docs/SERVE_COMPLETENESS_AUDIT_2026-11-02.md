@@ -235,7 +235,7 @@ Responses、Assistants、embeddings、rerank、音频、广泛多模态、LoRA�
 ## 防止再次漏项的实际机制
 
 新增[机器清单](../tools/serve_audit/inventory.json)与
-[检查器](../tools/serve_audit/check_inventory.py)，已接入公共 host CI：
+[检查器](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_audit/check_inventory.py)，已接入公共 host CI：
 
 1. 每个现有路由 / 顶层字段必须有语义、限制与证据引用；新增或删除
    后不更新清单则失败。直接嵌套白名单变化也使清单过期。

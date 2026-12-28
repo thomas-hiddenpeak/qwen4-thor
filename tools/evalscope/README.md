@@ -1,5 +1,8 @@
 # HTTP E2E 验收
 
+> 研发脚本按原路径从[配套工作区](../../docs/DEVELOPMENT_WORKSPACE.md)根目录运行。
+> 已签发任务和设备操作使用原版工具与操作目录。临时工作区不能用于签发或登记。
+
 顺序与接受条件见 [EVALUATION.md](../../docs/EVALUATION.md)。性能优化
 必要构建后的第一项测试为真实evalscope HTTP E2E，不使用bench。
 Bug修复可先做针对缺陷的数值/差分测试；语义分数不能替代数值合同。

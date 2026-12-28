@@ -1,5 +1,8 @@
 # 当前文本发布的受控托管
 
+> 研发脚本按原路径从[配套工作区](../../docs/DEVELOPMENT_WORKSPACE.md)根目录运行。
+> 已签发任务和设备操作使用原版工具与操作目录。临时工作区不能用于签发或登记。
+
 入口：`service.py`。本机CPU合同及真实托管/MTP工具、systemd恢复与停止
 已[限定通过](../../docs/SERVE_MANAGED_SERVICE_RESULT_2026-11-03.md)。
 当前默认二进制和已接受业务范围见[STATUS](../../docs/STATUS.md)。

@@ -61,11 +61,11 @@
 代码入口：
 [健康投影](../include/q4t/server/service_health.h)、
 [永久故障](../include/q4t/runtime/model_health.h)、
-[监督器](../tools/serve_service/supervisor.py)、
-[包配置](../tools/serve_service/package.py)、
-[服务入口](../tools/serve_service/service.py)、
-[监控](../tools/serve_service/telemetry.py)、
-[网关绑定](../tools/serve_gateway/managed.py)、
+[监督器](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_service/supervisor.py)、
+[包配置](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_service/package.py)、
+[服务入口](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_service/service.py)、
+[监控](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_service/telemetry.py)、
+[网关绑定](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_gateway/managed.py)、
 [配额](../src/server/client_policy.cpp)、
 [语法进程](../src/server/grammar_process.cpp)。
 已有[真实业务接受](evidence/serve-closeout-business-20261107/README.md)

@@ -58,7 +58,7 @@ schema；temperature/top_p/stop等参数的支持/拒绝表仍属下一节点。
 HTTP覆盖深度、节点、非法数值/Unicode、重复键、根类型、stream类型、
 max_tokens范围/类型、取消入口、二次工具参数解析，以及错误长度头、
 TE/CL、超大正文声明、超大头和Expect。驱动
-[run_input_boundary.py](../tools/evalscope/run_input_boundary.py)保存请求
+[run_input_boundary.py](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/evalscope/run_input_boundary.py)保存请求
 原始字节、响应及健康状态，不向用户模型目录写文件。
 
 初版候选通过30类HTTP后，审查发现JSON文本形式工具参数使用二次

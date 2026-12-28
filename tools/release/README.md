@@ -1,5 +1,8 @@
 # 发布合同与主机前置门禁
 
+> 研发脚本按原路径从[配套工作区](../../docs/DEVELOPMENT_WORKSPACE.md)根目录运行。
+> 已签发任务和设备操作使用原版工具与操作目录。临时工作区不能用于签发或登记。
+
 当前默认、接受范围与回退以[STATUS](../../docs/STATUS.md)和
 [根README](../../README.md#使用)为准；serve默认完整head、MTP k=3，
 `--no-mtp`显式回退普通decode。下述text-v1包是2026-09-28冻结profile，

@@ -42,7 +42,7 @@ loopback阻止通过本机非loopback地址直接访问该监听socket，不是
 - 显式loopback下重跑真实Nginx七组矩阵，含200K输出与恢复。
 - tools/evalscope固定11题及五档各3次，MTP关闭，绑定最终二进制。
 
-直接测试工具：[tools/verify/listen_address/run.py](../tools/verify/listen_address/run.py)。
+直接测试工具：[tools/verify/listen_address/run.py](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/verify/listen_address/run.py)。
 冻结候选：`.q4t-work/listen-address-control-20260927/`；直接证据
 `.q4t-work/listen-address-tests-20260927/`；HTTP前缀
 `.q4t-work/e2e/listen-{proxy,quality,performance}-20260927/`。

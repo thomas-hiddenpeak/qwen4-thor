@@ -1,5 +1,9 @@
 # Prepare the legacy offline hosted shell interpreter
 
+Run these steps from a [pinned qualification checkout](../../../docs/DEVELOPMENT_WORKSPACE.md)
+or the original issuing revision. Keep build outputs within that checkout.
+The native engine checkout does not contain `prepare.mjs` or `workspace_shell.js`.
+
 These steps apply to rev796 and explicit legacy builds with
 `-DQ4T_ENABLE_LEGACY_SHELL=ON`. The [default C++ worker](../../../docs/evidence/native-shell-promotion-20261227/README.md)
 uses no JavaScript sidecar. Keep the asset with the legacy generation for rollback.

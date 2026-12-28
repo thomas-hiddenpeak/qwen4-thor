@@ -53,7 +53,7 @@ inactive/dead、MainPID0，容器空；原包/Key和三份仅plan的day计划保
 `c2f59bc80b92072a7c00b14323fb7588099719e798be65e7bf261d54ec03823c`。
 逐条字节/hash、原始SSE与工具来源、guard和安装记录已离线重建核对；
 含secret的请求、Key/私钥和ELF仅保留本机hash引用。归档不是灾备包。
-[核对工具](../tools/serve_prepare_lock/report.py)不新增HTTP/GPU业务。
+[核对工具](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_prepare_lock/report.py)不新增HTTP/GPU业务。
 
 下一项基础工作是标准库客户端总截止，以及JS辅助类可选Key/CA接入；
 协议迁移、多人公平/物理RAM分别按限定范围推进。高级部署仍由实际

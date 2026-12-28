@@ -8,8 +8,8 @@ stream. `default-second.webm` uses the existing VP8 clip first and has no
 declared duration. Both designate the second video as default.
 `default-short.mkv` selects the three-second H.264 clip ahead of a
 six-second VP9 alternative. These project-owned patterns test video
-selection independently of the model. See the [generator](../../../docs/evidence/serve-matroska-selection-20261215/inputs.py)
-and [variants](../../../docs/evidence/serve-matroska-selection-20261215/variants.py).
+selection independently of the model. See the [generator](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/serve-matroska-selection-20261215/inputs.py)
+and [variants](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/docs/evidence/serve-matroska-selection-20261215/variants.py).
 
 ## Matroska inputs
 

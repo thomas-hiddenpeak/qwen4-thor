@@ -25,7 +25,7 @@
 
 ## 本批CPU核对
 
-入口[prepare.py](../tools/serve_strict_transport/prepare.py)，原生
+入口[prepare.py](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/28d4da614860afe7bede705d4f6cb333391649c5/engine/tools/serve_strict_transport/prepare.py)，原生
 [payload_probe.cpp](../tools/serve_strict_transport/payload_probe.cpp)。
 只读模型tokenizer/config/generation_config，不加载权重、不调用CUDA、
 不启动HTTP。使用已交付生产build的静态库，运行时源码/程序及依赖SHA
