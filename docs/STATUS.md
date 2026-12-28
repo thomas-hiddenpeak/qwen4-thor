@@ -52,8 +52,9 @@
 ## 接续与本轮选择
 
 * [#1726 标准 NVFP4 托管双包](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1726)
-  正在执行 L3 综合发行。四组容量、Live 和应用通过。停机交接增加了原主发行文件
-  与原设备核准的交叉核验。新目录、双向资格与正式设备登记分开核对。
+  已完成[主备隔离验收](evidence/nvfp4-managed-20261229/README.md)。
+  两档容量、Live、应用、托管 SDK、双向切换与网关故障接管通过。
+  L3 尚需主线 ARM64 综合检查、独立核准、设备登记与安装后短验。
   当前登记仍按上表。24 小时长稳留给 v1。
 * [#1723 托管模型位置迁移](evidence/managed-model-binding-20261229/README.md)完成 L2 短验。
   源码本机实例可停机重绑相同内容，Thor 覆盖真实目录往返、故障接管及 4 条 Chat。

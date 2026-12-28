@@ -1,0 +1,42 @@
+{
+  "roles": {
+    "primary": {
+      "base": "cf86e44ed0f5cb18f231a70fd17738021595849a",
+      "parent": "f09a55ad7a1d81d142dda46dd93e27476b859235",
+      "source": "85c8c800fbc1da99967b793cc7db5721e234a0b9",
+      "tree_sha256": "8700eb9c7f947f60e768e67b5ef640a2de084d1b7b470cd882d0e3e47f0180e2",
+      "files": 3023,
+      "bundle_sha256": "d1321bd2461810a79309665f78a053f0007ecd24eeea9aca1c8f7763e0d48f32",
+      "incremental_sha256": "7b9a3f4a9d6e8f2865e76d647aa2c80184c9f438cb4f53cd3c12fb70c856e77b",
+      "options": {
+        "LEGACY_SERVICE": "OFF",
+        "LEGACY_SHELL": "OFF",
+        "NATIVE_TLS": "ON",
+        "XGRAMMAR": "ON"
+      }
+    },
+    "fallback": {
+      "base": "cf86e44ed0f5cb18f231a70fd17738021595849a",
+      "parent": "b006a0f3ab6fbf23bfe7869326010b514825a141",
+      "source": "a1943c68800ad9cdc43e4664ae12915af765cbaf",
+      "tree_sha256": "56d08a60396666a965fa41e7f41b042a27e86d38ce72e2c63701abe5e15185b8",
+      "files": 3023,
+      "bundle_sha256": "c2e7ee1e4ef3e5a033f4ad697bf7e40de52c35426ef975f1ef662ddbc4307498",
+      "incremental_sha256": "56d8500e4435cb83e7be5a888ccbed5e097715fbfdc352d7880b09b74969c0aa",
+      "options": {
+        "LEGACY_SERVICE": "OFF",
+        "LEGACY_SHELL": "OFF",
+        "NATIVE_TLS": "ON",
+        "XGRAMMAR": "ON"
+      }
+    }
+  },
+  "plan": {
+    "retained_fallback_inputs": {
+      "src/server/eval_model_grading.cpp": "dbe73df8961e707c1eb9532c9f7c05c65f528209d0675f5bd568bb724f9819c6",
+      "src/server/eval_model_grading.h": "76dd86e77adb0f649e8718e845e508abda7a9907c95768285f943acfe836ee35",
+      "src/server/eval_runs.cpp": "fedb4ad353c817122c8511110fd32893ebb63d94c91661228df01d92eb574d37"
+    },
+    "inputs": 1215
+  }
+}

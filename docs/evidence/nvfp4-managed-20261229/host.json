@@ -1,0 +1,105 @@
+{
+  "aborts": [
+    {
+      "completed_queries": 163,
+      "label": "capacity-1",
+      "receipt": "c0d28b40fc7dc1295d2da6a53785112f3d737ba57fc245a8861dc347a6b5b5cd",
+      "status": "ENV_ABORT",
+      "worker_reaped": true
+    },
+    {
+      "completed_queries": 48,
+      "label": "capacity-2",
+      "receipt": "a389062b59c23186c8754a5102fa16486125377ef2cf2613ec170e5b214dcf6d",
+      "status": "ENV_ABORT",
+      "worker_reaped": true
+    },
+    {
+      "completed_queries": 50,
+      "label": "application-1",
+      "receipt": "0940a4bdf6f97393568cb5dbf12266a74871232546cc0dd81190a39905b411d1",
+      "status": "ENV_ABORT",
+      "worker_reaped": true
+    }
+  ],
+  "arch": "aarch64",
+  "control": {
+    "base": "beddddeaf26a34fce0ec81e19c6e17660f488ccf8b4314b432701338c69bf57e",
+    "control": "abab59677a6246e09c933fa4f6be5aa073c56e8f15bc358dcb67be3d3409934e",
+    "files": {
+      "q4t": {
+        "link_pin": "b240def13dbe417177d4ba197ff3cc78b31004137690675259f0eede7a20bd7e",
+        "sha256": "50d5e31d16165af83a6298f1a5b6558ea5ec5f487f050225e74d11853adf8bc7",
+        "source": "control"
+      },
+      "q4t-cuda-probe": {
+        "link_pin": "7d0c8bf3130b391e4f0a0b6367393b6cce81aaa1f0ac0eeffa370383c1e6750c",
+        "sha256": "f6b83c0e19ae304425b8745a066520baedbe5c4622372802010b1c9999f8dcf8",
+        "source": "base"
+      },
+      "q4t-device-control": {
+        "link_pin": "987cc230308fd9053d51bd70c2a90124a164a2df082778e9c5c08bb84ceed285",
+        "sha256": "2b5bcca53acde882bb3b4511c2dd92722816719d79f01145b28ca2d426279bac",
+        "source": "base"
+      },
+      "q4t-guardian": {
+        "link_pin": "9b4daadcd72c7386440b5a59c6c311a2ea8b7a31202fc76b255ffa43f26678f8",
+        "sha256": "bea5a15e6fc9a71a3ca956887b4307e6cfd0d02d1dfd6c853682d13270bd42b7",
+        "source": "control"
+      },
+      "q4t-ingress": {
+        "link_pin": "6e2b6a3a475ceee5c9c4272435f24a232253ad9cdb2256b5253fefe3a59c8066",
+        "sha256": "121899b943e73adb267ea7295b9071ff25d71e2fd305cbf624e55a64096dfbc8",
+        "source": "base"
+      },
+      "q4t-resource-control": {
+        "link_pin": "148b296611d7aecdc7e13798da7ce456fac2bb530bfbc0237facee85c91e840a",
+        "sha256": "243975fc947d64589a06f71e019528e58e91002bfe797ffbac1d5c9e6deed9ab",
+        "source": "base"
+      },
+      "q4t-resource-enter": {
+        "link_pin": "ece57e091cf9b0771d92d6892b1ec05a8634b6c09c267a950df53220cc5dbe05",
+        "sha256": "7341247c9da2bf6d887c617203affa0eed10d4fd358875b1ada393597da40f55",
+        "source": "control"
+      }
+    },
+    "tool": "c2b6671d8a4318217f03190c93f85bb91afb798f285b5e8db70569f878a0ff50"
+  },
+  "deployment_authorized": false,
+  "inputs_unchanged": true,
+  "issuer_negatives": 10,
+  "issuer_test": "ef184625a62152027c786f8cab7fa4edc44ca71a3c8ee2e078edd4128223b72a",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "pair_negatives": 47,
+  "plan": {
+    "archived": false,
+    "automatic_start": false,
+    "desired": "STOPPED",
+    "entries": [
+      {
+        "entry_sha256": "ca587d9c54aa41389123794f9f8af88a0d0928ce9eb4aa087fdc5db085d51c09",
+        "pool": "service-publication-intents"
+      },
+      {
+        "entry_sha256": "c492ec012deadd0796c290b327759ee7b02bc38015b40fb5a6d5a7ce6220c732",
+        "pool": "version-registrations"
+      },
+      {
+        "entry_sha256": "4b62b2e8a91fd63711d791628cddf058a52114fc2e8ae41fa631b2ee0e39ab69",
+        "pool": "generations"
+      }
+    ],
+    "format": "q4t-native-deployment-capacity-v1",
+    "generations": 32,
+    "intents": 128,
+    "model_actions": false,
+    "plan_sha256": "8c58c1b4f4a81d2e218c07abc5724865c1506fc7f51211383fdaeb919d8784f4",
+    "registrations": 18,
+    "restored": false,
+    "revision": 798,
+    "version_revision": 328
+  },
+  "registered_before": 798,
+  "reverse_checked": true,
+  "trial_model_sha256": "7b2df4907335544a594cf04fcf682704b1302852754b8683cf55a2db4ac93bdb"
+}

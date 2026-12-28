@@ -1,0 +1,26 @@
+{
+  "source": "aa01086d5871a4257ec6d0c033c7be5c7fa2a510",
+  "engine_base": "cf86e44ed0f5cb18f231a70fd17738021595849a",
+  "tools": "47056ad588bcad8b88a9b46fe18eed78179c8bcc",
+  "retired_approval": [
+    "PASS old approval and release binding device",
+    "PASS old approval and release binding alternate",
+    "PASS old approval and release binding device"
+  ],
+  "host_regression": "PASS measured content, inventory and argv (10 negatives)",
+  "build_records": {
+    "primary-build.log": "d94ee82662ca21634ed8e12654b8b8524667c9d9075448a353712fe8dcbd028e",
+    "fallback-build.log": "d42724fefa05ca9c6d9faae3ddd99ac1dedac872ececb2a15636070a4bd56d38"
+  },
+  "superseded": {
+    "stage": "not_issued",
+    "reason": "Bind the prior primary service release before retirement and limit the fixed approval to that transfer.",
+    "receipt": "dee7d869485bf93a02d20f431384f5fb8debe1603b6127b306ff1506759752c8",
+    "manifests": {
+      "primary": "c4bef384ca3102a356d7e2920ee16043d5cdfdab8834cd958e751feccfa9ddbb",
+      "fallback": "93d0035a1001f065b8e0049bf008f7270dff3b37bfce3909cba89569d1c04a6b"
+    },
+    "managed_exit": "06cc8b65f83b03e7144466eb5ef28a3411d790cffee3c2688425919a258f329b"
+  },
+  "activation": "Requires independent approval and actual device registration"
+}

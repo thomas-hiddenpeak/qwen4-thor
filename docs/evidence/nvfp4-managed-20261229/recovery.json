@@ -1,0 +1,77 @@
+{
+  "candidate_sha256": "6d2398f0df9ebdb88e9492e631c2460221af9885e897d6db441b8f34bc17eeb1",
+  "lease": {
+    "child_returncode": 0,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "nvml_session": {
+      "completed_queries": 138,
+      "queries": 138,
+      "status": "OK",
+      "worker_reaped": true,
+      "worker_returncode": 0
+    },
+    "performance_acceptance": false,
+    "released": true,
+    "sha256": {
+      "events.jsonl": "88692ff3092a2950c247daafe830dfa46158a0e6372db2911e9d816897c53254",
+      "exit.json": "50b76d309ef69475c71545bbf560f65d8a8ce74a751de91c8a3c6dc84160f3aa",
+      "nvml-queries.jsonl": "3a122f157d4e492037693c4cd72ca060d696de8466852736b1a45343b95c6ddd"
+    },
+    "status": "COMPLETED"
+  },
+  "private_pair": "62ae524946ae94101a3f59c7231b3e1944ad52ddcf82c28a6be038d6032de957",
+  "records": {
+    "plan.json": "5fa336554602f4883028b787192bf8ce6b8aeb4dda8f9661390e0d6484780846",
+    "private-approval.json": "0fe67080fdfdb8e65c12a204fd3e6053594c967332c22431907917c30f6e73f3",
+    "result.json": "92dc63be97394e7dbc240ff38e6829cdb94d58b7116b96ffc804dd41a7f6e50e",
+    "service.log": "0b1782b2a0e26a850ffab9532905ed94290fbb8ab08706ee7098c35b825f36eb",
+    "startup.json": "04f58fbd5882c684a9e708ff74116d8b7bd3c72ab4f81523639d024fd0c49c3a",
+    "transfers.json": "41197e0a313c5626ba93fb6364afb6477c85ca38f9e1b23c716ae2ef9ec0f7c3"
+  },
+  "result": {
+    "chats": [
+      {
+        "finish": "stop",
+        "http": 200,
+        "text": "42",
+        "tokens": 87
+      },
+      {
+        "finish": "stop",
+        "http": 200,
+        "text": "42",
+        "tokens": 87
+      }
+    ],
+    "deployment_authorized": false,
+    "history": "657b9c0a62dab89b0323251e3b4d7c6a06e6a3c06329fb350f7d1938c206fc9e",
+    "inherited": true,
+    "model_starts": 2,
+    "observer_replaced": true,
+    "revoked": 401,
+    "roles": [
+      "gateway",
+      "gateway"
+    ],
+    "sealed": true,
+    "stopped": true,
+    "terminal": true
+  },
+  "transfers": {
+    "clients_preserved": true,
+    "exact_checkpoints": true,
+    "publications": [
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "refused": 2,
+    "registrations": 2,
+    "replayed": 4,
+    "selected": "primary",
+    "stopped": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "lease_inherited_by_child": true,
+  "performance_acceptance": false,
+  "nvml_session": {
+    "status": "OK",
+    "queries": 311,
+    "completed_queries": 311,
+    "worker_reaped": true,
+    "worker_returncode": 0
+  },
+  "released": true,
+  "seconds": 327.364,
+  "sha256": {
+    "exit.json": "3cca5425ec8339c4c3cd8c66ec698e9a84600156d04927c0454e2947e0a16339",
+    "events.jsonl": "c5fb91eaf23cefdeb21756a06d032cd0e23cbb9960ed1deecf54250a2b619f51",
+    "nvml-queries.jsonl": "094db18f6650128c6226edc7221fa7bce863033b222be11f26059af2c8f134a8"
+  }
+}
