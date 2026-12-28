@@ -53,11 +53,14 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 ## 已核验的源码与独立客户端
 
-[#1676 历史与返回的工具结果](evidence/serve-history-contract-20261228/README.md)覆盖普通及 beta 查回。
-流中有冲突或已完成的工具结果缺少 `output` 时停止补查，保留已确认的断点。
-新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `6cf2ee93ce32`、
-续答 `d03d28a299b7`、项目标题 `df148b1f3414` 或两轮查询 `272d12ff69a3`。
-[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/8e785e6589664e01c27ebe3902966d0866deb2f7/clients.json)列出完整摘要。
+[#1678 图像上下文](evidence/serve-image-policy-20261228/README.md)已核对普通及 beta 的设置和回显。
+已见策略记入 `q4t_rc4` 断点。保留签发包、原请求和最近可信快照。
+新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `948a48556f2c`、
+续答 `55a5dd7f8acc`、项目标题 `2d7ca146f19a` 或两轮查询 `892c3380f5e5`。
+[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3d26bd19277a6cbcfe81f65665e30659d8a15c17/clients.json)列出完整摘要。
+
+[#1676 历史与返回的工具结果](evidence/serve-history-contract-20261228/README.md)已覆盖普通及 beta 查回。
+[该版四包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/797eeb0f0d08376b63e5e6328a61c7e17ded2a3a/clients.json)用于原操作，图像策略由应用另查。
 
 [#1674 的前版](evidence/serve-result-media-20261228/README.md)已检查直接提交的结果。
 [原四包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/7b1ddedee2992af6b7d4cc32b6d9808d4c1cc2cb/clients.json)保留给既有任务，应用须另查历史与返回的工具结果。

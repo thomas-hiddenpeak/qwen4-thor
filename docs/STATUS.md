@@ -46,7 +46,9 @@
 ## 接续与本轮选择
 
 * [#1678](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1678) 已补充 Python、Node 的图像上下文检查。
-  使用本轮用户直接提交及提示展开的图像，核对自动选项和显式开关，保留已见策略。[六版 SDK 和跨语言断点](evidence/serve-image-policy-20261228/README.md)通过，工具仓待同步。设备登记不变。
+  使用本轮用户直接提交及提示展开的图像，核对自动选项和显式开关，保留已见策略。[六版 SDK 和跨语言断点](evidence/serve-image-policy-20261228/README.md)通过。
+  [工具仓 `3d26bd192`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3d26bd19277a6cbcfe81f65665e30659d8a15c17/clients.json)已从干净检出核对四包。新任务按[客户端清单](DELIVERY_QUEUE_2026-12-12.md#已核验的源码与独立客户端)选择。
+  旧任务保留签发客户端，旧版无法恢复 `q4t_rc4`。设备登记不变。
 
 * [#1676](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1676) Python 和 Node 读取器核对本地历史与返回结果中的媒体。
   保留合法的历史截图隐藏。流中已见错误结果时停止补查。[六版 SDK 回放](evidence/serve-history-contract-20261228/README.md)通过。
