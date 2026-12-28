@@ -62,6 +62,7 @@ struct Request {
   std::string fallback, fallback_manifest, fallback_release, fallback_hash;
   std::string plan, operation;
   bool first = false, repair = false, replay = false, offline = false;
+  Json offline_models{};
   uint64_t version_revision = 0;
   uint64_t revision = 0;
 };

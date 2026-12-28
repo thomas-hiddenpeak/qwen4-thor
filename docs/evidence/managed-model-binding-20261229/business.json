@@ -1,0 +1,218 @@
+{
+  "engine": "9f4d43e60935a6f6eddb614a150dd1778f2bd39e2ed2aef7d1ba0eafd0983c09",
+  "before": {
+    "controller": 0,
+    "model": 0
+  },
+  "generations": [
+    {
+      "generation": 1,
+      "program_and_location_verified": true,
+      "chat": [
+        {
+          "request": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "What is 19 + 23? Return only the number."
+              }
+            ]
+          },
+          "response": {
+            "id": "chatcmpl-auto-19d42b582030b5b0d7d75cc1fa03283b",
+            "object": "chat.completion",
+            "created": 1798486799,
+            "model": "qwen3.8-flash-next",
+            "choices": [
+              {
+                "index": 0,
+                "message": {
+                  "role": "assistant",
+                  "content": "42"
+                },
+                "finish_reason": "stop",
+                "logprobs": null
+              }
+            ],
+            "service_tier": "default",
+            "usage": {
+              "prompt_tokens": 84,
+              "completion_tokens": 3,
+              "total_tokens": 87
+            }
+          }
+        },
+        {
+          "request": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Repeat exactly the following sentence, without quotation marks: The quick brown fox jumps over the lazy dog."
+              }
+            ]
+          },
+          "response": {
+            "id": "chatcmpl-auto-10eccdaa4a6634507d9729f30f9ea4e4",
+            "object": "chat.completion",
+            "created": 1798486800,
+            "model": "qwen3.8-flash-next",
+            "choices": [
+              {
+                "index": 0,
+                "message": {
+                  "role": "assistant",
+                  "content": "The quick brown fox jumps over the lazy dog."
+                },
+                "finish_reason": "stop",
+                "logprobs": null
+              }
+            ],
+            "service_tier": "default",
+            "usage": {
+              "prompt_tokens": 89,
+              "completion_tokens": 11,
+              "total_tokens": 100
+            }
+          }
+        }
+      ]
+    },
+    {
+      "generation": 2,
+      "program_and_location_verified": true,
+      "chat": [
+        {
+          "request": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "What is 19 + 23? Return only the number."
+              }
+            ]
+          },
+          "response": {
+            "id": "chatcmpl-auto-92f636190c8d70f407debe697f3ee6dc",
+            "object": "chat.completion",
+            "created": 1798486862,
+            "model": "qwen3.8-flash-next",
+            "choices": [
+              {
+                "index": 0,
+                "message": {
+                  "role": "assistant",
+                  "content": "42"
+                },
+                "finish_reason": "stop",
+                "logprobs": null
+              }
+            ],
+            "service_tier": "default",
+            "usage": {
+              "prompt_tokens": 84,
+              "completion_tokens": 3,
+              "total_tokens": 87
+            }
+          }
+        },
+        {
+          "request": {
+            "model": "qwen3.8-flash-next",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 32,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Repeat exactly the following sentence, without quotation marks: The quick brown fox jumps over the lazy dog."
+              }
+            ]
+          },
+          "response": {
+            "id": "chatcmpl-auto-3ada157d0bb028c08d0afe70fa5c0c1c",
+            "object": "chat.completion",
+            "created": 1798486863,
+            "model": "qwen3.8-flash-next",
+            "choices": [
+              {
+                "index": 0,
+                "message": {
+                  "role": "assistant",
+                  "content": "The quick brown fox jumps over the lazy dog."
+                },
+                "finish_reason": "stop",
+                "logprobs": null
+              }
+            ],
+            "service_tier": "default",
+            "usage": {
+              "prompt_tokens": 89,
+              "completion_tokens": 11,
+              "total_tokens": 100
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "online_refused": true,
+  "isolated_fault": "SIGKILL",
+  "new_process": true,
+  "port_closed": true,
+  "exit": 0,
+  "elapsed_seconds": 224.18,
+  "name": "move1",
+  "stop": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "live_control": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "business_ready": false,
+    "generations": {
+      "controller": 2,
+      "model": 2
+    },
+    "revision": 19,
+    "quarantine": null
+  },
+  "final": {
+    "state": "STOPPED",
+    "desired": "STOPPED",
+    "live_control": false,
+    "stop_durable": true,
+    "cleanup_confirmed": true,
+    "business_ready": false,
+    "generations": {
+      "controller": 2,
+      "model": 2
+    },
+    "revision": 19,
+    "quarantine": null
+  },
+  "ledger": {
+    "desired": "STOPPED",
+    "generations": {
+      "controller": 2,
+      "model": 2
+    },
+    "active": {
+      "controller": null,
+      "model": null
+    },
+    "last_failure": 1,
+    "quarantine": null,
+    "revision": 19
+  }
+}

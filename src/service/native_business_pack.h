@@ -27,7 +27,7 @@ struct Qualification {
 Qualification Qualify(const Json& review, const Json& capacity,
                       const Json& images, const Json& previous,
                       const Path& base, const Path& live, const Path& app,
-                      size_t role);
+                      size_t role, const ModelProof* portable);
 void CheckGroup(const Json& group, const Path& path);
 }  // namespace evidence
 

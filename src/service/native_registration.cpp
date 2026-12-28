@@ -284,9 +284,11 @@ Bundle::Bundle(const Request& request, const Json& desc) {
       Sha(files, name.c_str());
     }
   }
-  Check(!Flag(manifest, "weight_shards_rehashed"), kInvalid);
-  const auto approved =
-      ManagedProfiles::Read(path, digest, request.model, request.state);
+  Check(Flag(manifest, "weight_shards_rehashed") ==
+            (Integer(manifest, "version") == 30),
+        kInvalid);
+  const auto approved = ManagedProfiles::Read(
+      path, digest, request.model, request.state, request.offline_models);
   bindings = approved.bindings;
   capabilities = approved.capabilities_;
   interruption = approved.interruption_;

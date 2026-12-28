@@ -57,12 +57,14 @@ struct ManagedProfiles {
   static ManagedProfiles Read(const std::string& package,
                               const std::string& approved,
                               const std::string& model,
-                              const std::string& state);
+                              const std::string& state,
+                              const Json& offline_models = {});
 
  private:
   friend class managed::Inputs;
   friend struct registration::Bundle;
   managed::ProbeImage probe_;
+  Json content_;
   std::string capabilities_;
   unsigned interruption_ = 0;
   ManagedProfiles() = default;

@@ -61,6 +61,10 @@ std::vector<std::string> ManagedModel::Compile(
   Check(PolicyIdentity(settings) == digest, "managed client policy changed");
   if (!application_.IsNull())
     settings.application = NormalizeApplication(application_, state);
+  // v30 binds the lease and storage layout after resolving the deployment.
+  // Both the environment default (HOME=state) and the empty application
+  // directory default live under state. Repeat this before each generation.
+  if (!settings.lease.empty()) CheckModelPlacement(settings);
 
   auto args = ModelArguments(settings, &legacy_);
   args.insert(args.end(), options_.begin(), options_.end());

@@ -1,0 +1,14 @@
+PASS budgets, generation, clock and durable intent
+PASS v29/v12 and v30/v13 pairs, mixed formats, digest and directory override
+PASS state, lease, object and nested model separation
+PASS deferred launch rejects missing, moved and replaced inputs
+PASS portable identity, nine auxiliary paths, approval, drift and fault keys
+PASS legacy enrollment requires verified original and copy
+PASS optional location changed, alias override refused
+PASS relocation, paired rollback, stale, locks, links, missing and wrong bytes
+PASS live move refused, replacement generation ready, history preserved
+PASS model inventory, links, bounds, legacy and live stop
+PASS missing PLE and prelaunch shard replacement
+PASS native version switch, pins, stale replay and rollback
+build/q4t PASS model-identity, admin proposal, nested isolation, rev796 refusal, no state writes
+control/bin/q4t PASS model-identity, admin proposal, nested isolation, rev796 refusal, no state writes

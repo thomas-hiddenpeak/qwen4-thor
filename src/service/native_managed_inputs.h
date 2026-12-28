@@ -25,6 +25,8 @@ class Inputs {
   const Json& Bindings() const { return profiles_.bindings; }
   const std::string& GatewayDigest() const { return digest_; }
   void Verify() const;
+  // Only on the launch path. Observation and stop must survive a lost disk.
+  void VerifyPlacement(const std::string& capacity) const;
 
   // Exactly once per granted generation. Retain this result for deferred
   // memory admission. Never recreate a previously used generation directory.

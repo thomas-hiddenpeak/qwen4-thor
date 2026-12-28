@@ -481,7 +481,7 @@ target="$engine_work/managed-images"
 
 `bin/` 下七个程序和 `engine/` 下四个程序由 `images.json` 绑定，回执应给出同一
 `images_sha256` 且 `model_actions`、`deployment_authorized` 均为 `false`。
-新格式 v29/v12 单独固定分发器和 Guardian，状态变更前核对实际执行文件，
+v29/v12 和 v30/v13 单独固定分发器和 Guardian，状态变更前核对实际执行文件，
 只读查询和停机保留兼容入口。此目录没有业务资格或部署批准，不能交给登记命令。
 [验证记录](evidence/native-bundle-20261227/README.md)包含新旧格式的拒绝条件。
 保留原 v28 安装及配套控制程序，不能靠删除脚本或改写版本号迁移。
@@ -535,10 +535,15 @@ SDK 与 Shell 回执及完整监控记录。保持所有输入不变，不从输
 `.partial` 的路径必须均不存在。旧包和所有实机输入保持只读。
 
 ```bash
-"$control_pack" stage-pair "$review_sha" "$business_review" "$capacity_evidence" \
+"$control_pack" stage-pair-v30 "$review_sha" "$business_review" "$capacity_evidence" \
   "$live_dir" "$application_dir" "$primary_images" "$fallback_images" \
   "$previous_primary" "$previous_fallback" "$new_pair"
 ```
+
+源码封包器的 `stage-pair-v30` 生成 v30/v13，完整读取原业务证据绑定的模型，
+保留主备程序、容量和模型内容约束。复现 v29/v12 仍使用原 `stage-pair`。
+两种入口都需要与业务证据匹配的原 v28 输入。缺少原件或实际更换模型时，
+不能将旧证据直接转换为新模型的发行资格。
 
 工具校验两个 GPU 租约、四组角色与容量、实机参数和语音来源，并核对双向
 合同。只有通过新包读取检查后才发布候选目录名。核对退出码和包外预期的
@@ -558,7 +563,7 @@ Ubuntu arm64 的 `gstreamer1.0-nice`。托管模型启动时重新构造进程�
 
 这些操作由独立构建的 C++ 管理程序执行。生产命令自行取得包绑定的租约，
 开发验证使用同一驱动传入的租约。设备当前为 v29 进程模式安装。
-v29 写入须使用目标包绑定的分发器。
+v29、v30 写入须使用目标包绑定的分发器。
 未登记恢复周期时只允许同一清单的发布，首次发布后还须核验批准的发行摘要。
 切换至不同原生清单或跨格式回退必须携带对应周期。
 先停机并核对 `STOPPED`、清理完成和全部身份。保留主备包、旧管理器、
@@ -571,7 +576,9 @@ rev796 保留原主备的固定摘要。原生 v29 另需管理员核准。签�
 发布修订取自 `deployment.publication_revision`，版本修订和来源周期来自
 `verify-versions`。每次签发先保存新的请求 UUID，它同时是新周期 ID。
 
-**只读核验。** 从上述记录分别取得两份发行文件的原路径和摘要。在独立构建中执行
+**只读核验。** 从上述记录分别取得两份发行文件的原路径和摘要。在独立构建中执行下列 v29 示例。
+v30 在命令末尾追加 `--model-profile-config "$models"`，提供与新位置一致的完整配置，
+见[部署记录](#托管主备的模型部署记录)。
 
 ```sh
 "$q4t" service qualify-release \
@@ -591,7 +598,8 @@ rev796 保留原主备的固定摘要。原生 v29 另需管理员核准。签�
 
 **准备原生核准文件。** 在上述只读命令末尾追加
 `--prepare-approval none`，将完整标准输出另存于私有工作目录。
-需要与原 rev796 主备停机交接时使用 `--prepare-approval rev796`。
+仅 v29 同一物理清单与原 rev796 主备停机交接时使用 `--prepare-approval rev796`。
+v30 使用 `--prepare-approval none` 和独立安装。不能继承 rev796 的位置绑定资格。
 按实际主、备次序输入。输出改为 `q4t-native-release-approval-v1` 提案，
 含原双向资格、两份发行文件摘要和明确允许的旧包清单摘要。该命令没有安装权限。
 真实业务决定需与引擎提交、主备角色、包清单和容量证据一致。
@@ -1144,6 +1152,69 @@ UUID，也不能接管正在运行的实例。撤销新准入后，已有模型�
 
 见[准入与实际 HTTP 回执](evidence/native-resource-entry-20261225/README.md)。
 
+## 停机迁移相同模型
+
+以下针对新源码。本机自监护的选择和登记主备的核准分开管理。
+**只迁移同一套内容。** 切换 SSD-Stream 和标准 NVFP4、重分片或更新分词器都需新资格。
+不要改写原签发件、清空恢复账本或用链接模拟旧目录。保留原件直至迁移核验通过。
+
+本机实例先用 `service stop` 确认 `stop_durable` 与 `cleanup_confirmed`，
+核对 `status` 中的 `STOPPED`，保留活动和上一版程序。按[本机示例](../README.zh-CN.md#从源码运行本机监护服务)
+设置变量。用 `version-status` 记录 `selection`、两个程序摘要和 `model_content`。
+由当前选定引擎执行以下命令。新目录使用无符号链接的绝对路径。
+
+```bash
+"$q4t" service version-status --state "$state"
+"$q4t" service rebind-model --state "$state" --expected-selection "$selection" --model-dir "$new_model"
+"$q4t" service check --state "$state"
+"$q4t" service version-status --state "$state"
+```
+
+首次 `init` 会将完整内容身份写入私有状态目录的 `model-content.json`。
+若仅有旧 `model_inventory`，首次迁移须从已核对的原位置完整读取，也可先对原位置执行一次
+`rebind-model`。仅固定 `config.json` 的旧状态需另外建实例。
+新位置将完整重读。仅迁移辅助模型时仍须提供当前主目录，可追加
+`--model-profile-config "$models"`，只允许更改已配置的目录。
+迁移同时持有实例锁与写锁，拒绝未销账的运行授权和过期选择。同一次原子替换更新
+本机活动与前一版本的模型位置。服务 ID、程序摘要、内容身份、隔离和故障预算保持不变。
+每次提交都刷新防重放的 `selection`，即便回迁原位置也不能再用旧值。
+如有中断，先重读选择与账本再判断结果。回迁时用最新选择和原目录重复上面流程。
+程序 `rollback` 沿用迁移后的位置。不要直接回写历史选择文件。
+
+## 托管主备的模型部署记录
+
+仅适用于新源码的 v30 服务包与 v13 引擎。原 v28/v29 核准和 rev798 不接受位置覆盖。
+程序双向资格与 `/etc/q4t/approvals/` 的独立核准继续生效。
+模型内容、已核准的辅助模型和限额仍受包约束。服务账户不能为自己核准新位置。
+
+1. 停止登记服务，确认持久停机、清理完成、无运行授权且没有其他维护操作，保留原记录与只读副本。
+   使用登记的规范绝对状态目录 `state` 和新模型目录 `new_model`。
+   按[模型配置](#源码版模型配置)准备私有 `models` 文件，包含全部五个顶层辅助模型、
+   已核准的嵌套项、限额和别名。保持目录隔离，文件在核验及运行期间不得改写。
+2. 从可信构建运行下列提案命令，将标准输出原样保存到私有新文件。
+   它会完整读取主权重，不改安装。独立复算主模型身份可用
+   `service model-identity --model-dir "$new_model"`。
+
+```bash
+"$q4t" service model-binding --state "$state" --model-dir "$new_model" --model-profile-config "$models"
+```
+
+3. 管理员从可信程序和上述位置独立复核提案，比较两包的 `model_assets`、
+   `model_content_sha256`、部署的 `content` 与辅助配置。确认 `state_sha256`
+   是状态绝对路径字节的 SHA-256（无换行）。首次安装或迁移均由管理员在停机期间
+   原子安装 `/etc/q4t/models/<state_sha256>.json`。上级目录须归 root，
+   组与其他人不可写，不得含符号链接。文件归 root，普通单链接、权限 `0444`，
+   最大 64 KiB。原样保留规范 JSON 与结尾换行。不得直接信任服务账户提供的摘要。
+4. 离线 `verify-profiles` 与 `qualify-release` 用新位置并追加
+   `--model-profile-config "$models"`。已登记的 `verify-profiles --selection-state`
+   以及 `verify-versions`、`managed-run` 按原命令提供新 `--model-dir`，
+   使用管理员记录，不传配置覆盖。核对发布、恢复周期和故障记账不变，再按授权启动。
+   服务组合包内租约和对象存储设置，检查它们与主模型及各嵌套辅助目录的隔离。
+   状态与模型目录不可互相包含。每代模型、暂缓后的每次重试和子进程放行前均复核核准记录、
+   原文件清单及辅助路径，运行期查询和停机不依赖模型盘。
+   若失败保持停机，原文件身份仍匹配时恢复原核准记录，
+   原件若已重建则需重新完整核验。模型内容变化需重新验收，不能只替换部署记录。
+
 ## 源码版模型配置
 
 用新版 `service init` 新建本机实例时，状态目录和租约文件须在主模型和
@@ -1156,12 +1227,13 @@ SHA-256 摘要。用 `service check` 核对当前文件。原本机状态的该�
 * 顶层 JSON 内容包括必需的 `config.json`、`tokenizer.json`、
   `tokenizer_config.json`，合计上限 512 MiB。
 * 递归核对 `.json`、`.bin`、`.safetensors`、`.tiktoken` 和 `.txt` 的相对名称、
-  设备、inode、大小、修改和状态变更时间，抽读文件首尾。权重未做整片内容哈希。
-  必须包含权重和 `ple/` 资产。最多 256 份非空普通文件，遍历上限 8,192 个目录项、
+  设备、inode、大小、修改和状态变更时间。启动时抽读文件首尾，初始化与迁移时完整读取。
+  必须包含权重及独立 `ple/` 资产或索引和内嵌 PLE 表。
+  最多 256 份非空普通文件，遍历上限 8,192 个目录项、
   32 层子目录，拒绝符号链接。复制或重建相同内容也可能改变身份。
 
 新增、丢失或替换受控文件会阻止启动、升级与回退。运行中可用 `status` 查询，
-也可用 `stop` 停机。不要手改状态摘要或覆盖旧目录。切换模型先准备经核验的
+也可用 `stop` 停机。不要手改状态摘要或覆盖旧目录。切换到不同内容时先准备经核验的
 独立目录与独立状态，保留原程序、状态和模型供回退。新格式不可交给旧读端。
 可选模型仍按下述配置单独核对。详见[实机证据](evidence/native-assets-20261224/README.md)。
 

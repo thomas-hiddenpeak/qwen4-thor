@@ -286,7 +286,8 @@ Review the [scope and isolation requirements](docs/SERVE_USAGE.md#跨会话公�
 ### Supervise a local server from source
 
 Use a **trusted host**. The default loopback listener is unauthenticated.
-Use it only on a single-user host. Keep both executables and the model at their original paths.
+Use it only on a single-user host. Keep both executables and the model in
+place until you perform a verified, stopped change.
 Set `MODEL_DIR` to the read-only model directory and `GPU_LOCK` to the existing
 regular lock file shared by **all** GPU users on this device. Never create a
 per-service substitute. Use a new private state path. Run `init` only once.
@@ -329,12 +330,30 @@ keeps the launch debit and backs off. A verified refusal can raise
 memory needs, including the configured headroom.
 
 Keep model directories read-only and separate from object storage. Place
-the state directory and lease outside them. New local instances bind the top-level JSON content and the
-file identities of metadata, tokenizer, weights, MTP and PLE assets.
-Inspect `model_inventory` with `service version-status --state "$state"`.
-A null value identifies older local state that only pins `config.json`.
-A failed check blocks new launches. Status and stop remain available.
-[Inventory and rollback](docs/SERVE_ACCESS.md#源码版模型配置)
+the state directory and lease outside them. On new source builds, `init`
+reads every managed model file in full once. Allow time for this operation.
+`service version-status --state "$state"` reports `model_content` for the
+checkpoint and `model_inventory` for its location. Each launch checks the
+inventory and top-level JSON. A failed check blocks new launches. Status
+and stop remain available.
+
+To move an identical checkpoint, stop the local service and confirm
+`stop_durable` and `cleanup_confirmed`. Set `selection` to the current
+`version-status` selection and `new_model` to the new absolute, canonical
+directory. Keep the original until the new location passes verification.
+
+```bash
+"$q4t" service rebind-model --state "$state" --expected-selection "$selection" --model-dir "$new_model"
+"$q4t" service check --state "$state"
+```
+
+This rehashes the new copy and updates both local program selections
+without resetting recovery history. An older instance with an inventory
+also needs the original files for its first move. An instance with a null
+inventory only pins `config.json` and cannot use this command.
+For [registered v30 packages](docs/SERVE_ACCESS.md#托管主备的模型部署记录)
+the administrator must approve the new location separately. Existing v28
+and v29 packages, including rev798, keep their original checks.
 
 For a previously approved recovery package, the source build offers a
 [read-only profile check](docs/SERVE_ACCESS.md#源码版恢复资格核验).

@@ -9,6 +9,7 @@
 #include <cerrno>
 
 #include "native_access.h"
+#include "native_approval.h"
 #include "native_recovery.h"
 #include "native_selection.h"
 
@@ -126,11 +127,22 @@ void Inputs::Verify() const {
   gateway::ReadInput(plan_.run.Get(), digest_);
 }
 
+void Inputs::VerifyPlacement(const std::string& capacity) const {
+  Check(capacity == plan_.primary_sha || capacity == plan_.light_sha, kBad);
+  if (profiles_.content_.IsNull()) return;
+  const auto& model =
+      capacity == plan_.primary_sha ? profiles_.primary : profiles_.light;
+  const auto binding = registration::VerifyModelBinding(
+      plan_.state, model.backend_.model, profiles_.content_);
+  registration::CheckLaunchBinding(
+      binding, profiles::Member(profiles_.bindings, "model_inventory"),
+      model.backend_.models);
+}
+
 Launch Inputs::Model(uint64_t generation, const std::string& capacity,
                      managed_limits::Migration migration) {
-  Check(generation > last_ && generation <= INT64_MAX &&
-            (capacity == plan_.primary_sha || capacity == plan_.light_sha),
-        kBad);
+  Check(generation > last_ && generation <= INT64_MAX, kBad);
+  VerifyPlacement(capacity);
   const auto& model =
       capacity == plan_.primary_sha ? profiles_.primary : profiles_.light;
   const auto token = Credential();

@@ -320,6 +320,23 @@ Json NormalizeModels(const Json& input) {
   return out;
 }
 
+Json ManagedModelProfile(const Json& settings) {
+  auto input = Object({{"version", Unsigned(1)}});
+  for (const auto& model : kModels)
+    input.object.emplace_back(model.key, *Field(settings, model.key));
+  if (const auto* names = settings.Find("model_names"))
+    input.object.emplace_back("model_names", *names);
+  return NormalizeModels(input);
+}
+
+Json PortableSettings(const Json& settings) {
+  auto result = settings;
+  for (auto& [name, value] : result.object)
+    for (const auto& model : kModels)
+      if (name == model.key) value = DescribeModels(value);
+  return result;
+}
+
 Json DescribeModels(const Json& profile) {
   Json result = profile;
   std::erase_if(result.object,

@@ -230,8 +230,8 @@ Chat 内容块断点的字段和 TTL 见[提示缓存示例](docs/SERVE_API_GUID
 
 ### 从源码运行本机监护服务
 
-仅在**可信主机**使用。默认回环端口没有鉴权，默认配置只适用于单用户主机。保持两个可执行文件
-和模型的原路径。`MODEL_DIR` 指向只读模型目录，`GPU_LOCK` 指向整台设备上所有 GPU
+仅在**可信主机**使用。默认回环端口没有鉴权，默认配置只适用于单用户主机。两个可执行文件
+和模型须按停机核验流程变更。`MODEL_DIR` 指向只读模型目录，`GPU_LOCK` 指向整台设备上所有 GPU
 使用方共享的已有普通锁文件，不要给各服务分别设锁。选择一个新建的私有状态目录，
 `init` 只执行一次。
 
@@ -263,11 +263,25 @@ state=.q4t-work/local-service
 记录本次监护期间最近一次受影响的模型代号，未触发时为 0。
 [内存压力保护](docs/evidence/native-memory-20261224/README.md)不预留内存，也不提供物理 RAM 硬上限。
 
-模型目录保持只读，与对象存储隔离。状态目录和租约文件放在模型目录之外。新建本机实例固定顶层 JSON
-内容及元数据、分词器、权重、MTP 与 PLE 的文件身份。用
-`service version-status --state "$state"` 查看 `model_inventory`。值为
-`null` 表示旧本机状态，仅固定 `config.json`。核对失败会阻止新启动，
-仍可查看状态和停机。详见[核对和回退](docs/SERVE_ACCESS.md#源码版模型配置)。
+模型目录保持只读，与对象存储隔离。状态目录和租约文件放在模型目录之外。
+新源码的 `init` 会完整读取一次全部受管模型文件，需预留时间。
+`service version-status --state "$state"` 显示模型内容 `model_content`
+与当前位置的文件身份 `model_inventory`。每次启动核对文件身份及顶层 JSON。
+核对失败会阻止新启动，仍可查询状态和停机。
+
+迁移相同权重前，先停机并确认 `stop_durable` 和 `cleanup_confirmed`。
+将 `selection` 设为 `version-status` 返回的当前选择，`new_model`
+设为新目录的规范绝对路径。保留原件直到核验通过。
+
+```bash
+"$q4t" service rebind-model --state "$state" --expected-selection "$selection" --model-dir "$new_model"
+"$q4t" service check --state "$state"
+```
+
+命令会完整核对副本并同时更新本机两个程序版本的模型位置，保留恢复历史。
+旧实例已有文件清单时，首次迁移还需读取原件。清单为 `null` 的旧实例仅固定了
+`config.json`，无法使用此命令。[登记版 v30](docs/SERVE_ACCESS.md#托管主备的模型部署记录)
+由管理员另行核准新位置。原有 v28、v29 包（包括 rev798）保留原校验。
 
 源码版支持[只读核对已批准的恢复包](docs/SERVE_ACCESS.md#源码版恢复资格核验)。
 单独提供可信发行摘要。核对不会改变在用版本或启动权限。

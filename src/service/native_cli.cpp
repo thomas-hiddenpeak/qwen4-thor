@@ -19,6 +19,7 @@
 #include <memory>
 
 #include "native_access.h"
+#include "native_approval.h"
 #include "native_deployment.h"
 #include "native_limits.h"
 #include "native_managed_control.h"
@@ -44,6 +45,10 @@ using namespace native;
 namespace fs = std::filesystem;
 
 constexpr char kHelp[] =
+    "q4t service model-identity --model-dir DIR (full content read)\n"
+    "q4t service model-binding --state DIR --model-dir DIR "
+    "--model-profile-config FILE "
+    "(print deployment proposal, no installation)\n"
     "q4t service managed-init|managed-publish|managed-rollback --state DIR "
     "--service-id UUID --request-id UUID --package DIR --manifest-sha256 SHA "
     "--model-dir DIR\n"
@@ -56,7 +61,8 @@ constexpr char kHelp[] =
     "--model-dir DIR --release FILE --release-sha256 SHA "
     "--fallback-package DIR --fallback-manifest-sha256 SHA "
     "--fallback-release FILE --fallback-release-sha256 SHA "
-    "[--prepare-approval none|rev796] (read only)\n"
+    "[--model-profile-config FILE] [--prepare-approval none|rev796] (read "
+    "only)\n"
     "q4t service managed-register|managed-deploy --state DIR --service-id UUID "
     "--root DIR --expected-revision N --package DIR --manifest-sha256 SHA "
     "--model-dir DIR --request-id NEW_CYCLE_UUID --fallback-package DIR "
@@ -101,9 +107,12 @@ constexpr char kHelp[] =
     "q4t service verify-resources --resource-directory DIR --service-id UUID "
     "[--sample-binding-sha256 SHA] (read only, sample inside service only)\n"
     "q4t service verify-profiles --package DIR --manifest-sha256 SHA "
-    "--model-dir DIR [--selection-state DIR --service-id UUID] "
+    "--model-dir DIR [--model-profile-config FILE | --selection-state DIR "
+    "--service-id UUID] "
     "[--deployment required] (read only, pinned managed recovery evidence)\n"
 #ifndef Q4T_MANAGED_ONLY
+    "q4t service rebind-model --state DIR --expected-selection SHA "
+    "--model-dir DIR [--model-profile-config FILE] (stopped only)\n"
     "q4t service init --state NEW_DIR --model-dir DIR --port PORT --lease "
     "FILE [--capacity-config JSON_FILE] [--client-policy-file FILE] "
     "[--ingress-config FILE] [--application-state-config FILE] "
@@ -551,6 +560,25 @@ Json Dispatch(int argc, char** argv) {
     ManagedProfiles::ProcessLease(options.at("--package"),
                                   options.at("--manifest-sha256"),
                                   ManagedProfiles::Actor::kDispatcher);
+  const auto with_models = options.contains("--model-profile-config");
+  const auto read_models = [&] {
+    return with_models ? NormalizeModels(ReadNativeProfile(
+                             options.at("--model-profile-config")))
+                       : Json{};
+  };
+  if (op == "model-binding") {
+    Check(options.size() == 3u && with_models && options.contains("--state") &&
+              options.contains("--model-dir"),
+          "model-binding requires --state, --model-dir and "
+          "--model-profile-config");
+    return registration::ModelBinding(options.at("--state"),
+                                      options.at("--model-dir"), read_models());
+  }
+  if (op == "model-identity") {
+    Check(options.size() == 1 && options.contains("--model-dir"),
+          "model-identity requires --model-dir");
+    return MeasureModel(options.at("--model-dir")).content;
+  }
   if (op == "qualify-release") return registration::QualifyRelease(options);
   if (op == "managed-init" || op == "managed-publish" ||
       op == "managed-rollback" || op == "managed-register" ||
@@ -688,7 +716,8 @@ Json Dispatch(int argc, char** argv) {
   if (op == "verify-profiles") {
     const bool inspect = options.contains("--selection-state");
     const bool installed = options.contains("--deployment");
-    Check(options.size() == (inspect ? 5u : 3u) + installed &&
+    Check(options.size() == (inspect ? 5u : 3u) + installed + with_models &&
+              !(inspect && with_models) &&
               (!installed ||
                (inspect && options.at("--deployment") == "required")) &&
               options.contains("--service-id") == inspect &&
@@ -705,10 +734,10 @@ Json Dispatch(int argc, char** argv) {
           options.at("--service-id"), options.at("--package"),
           options.at("--manifest-sha256"), deployment::Mode::kPublished);
     auto verified =
-        ManagedProfiles::Read(options.at("--package"),
-                              options.at("--manifest-sha256"),
-                              options.at("--model-dir"),
-                              inspect ? options.at("--selection-state") : "")
+        ManagedProfiles::Read(
+            options.at("--package"), options.at("--manifest-sha256"),
+            options.at("--model-dir"),
+            inspect ? options.at("--selection-state") : "", read_models())
             .bindings;
     if (inspect) {
       auto selection = profiles::Inspect({options.at("--selection-state"),
@@ -773,6 +802,15 @@ Json Dispatch(int argc, char** argv) {
         application ? options.at("--application-state-config") : std::string{},
         models ? options.at("--model-profile-config") : std::string{}, build,
         binding));
+  }
+  if (op == "rebind-model") {
+    Check(options.size() == 3u + with_models &&
+              options.contains("--expected-selection") &&
+              options.contains("--model-dir"),
+          "invalid rebind-model arguments");
+    return DescribeSelection(
+        RebindModel(directory, options.at("--expected-selection"),
+                    options.at("--model-dir"), read_models()));
   }
   if (op == "upgrade" || op == "rollback") {
     const bool rollback = op == "rollback";
@@ -853,8 +891,9 @@ int RunService(int argc, char** argv) {
   }
   try {
     auto reply = Dispatch(argc, argv);
-    if (std::string_view(argv[2]) == "qualify-release" &&
-        reply.Has("stopped_v28")) {
+    if (std::string_view(argv[2]) == "model-binding" ||
+        (std::string_view(argv[2]) == "qualify-release" &&
+         reply.Has("stopped_v28"))) {
       const auto data = native::profiles::Canonical(reply) + "\n";
       return std::fwrite(data.data(), 1, data.size(), stdout) == data.size() &&
                      !std::fflush(stdout)
