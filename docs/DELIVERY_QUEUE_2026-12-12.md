@@ -53,11 +53,14 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 ## 已核验的源码与独立客户端
 
-[#1678 图像上下文](evidence/serve-image-policy-20261228/README.md)已核对普通及 beta 的设置和回显。
-已见策略记入 `q4t_rc4` 断点。保留签发包、原请求和最近可信快照。
-新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `8dcad6892616`、
-续答 `4be715a0007c`、项目标题 `50e798963b5c` 或两轮查询 `ee8b8b98964a`。
-[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/a5a0729f06975bef0c660d8541057ef845a4aec3/clients.json)列出完整摘要。
+[#1680 原请求与续流](evidence/serve-stream-options-20261228/README.md)核对流式 GET 的显式填充开关。
+恢复前保留签发包、原请求与断点，原键查回使用带标记的原 JSON。
+新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `bad72e2916b2`、
+续答 `894b30676add`、项目标题 `fbbdcba54bae` 或两轮查询 `8d147749ecdd`。
+[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/f0a38f566d0c9ea1ca40cf814cebad5b540abd76/clients.json)列出完整摘要。
+
+[#1678 图像上下文](evidence/serve-image-policy-20261228/README.md)将已见策略写入 `q4t_rc4`。
+[该版四包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/58e36e351e9b0d493b3c5d821fa0094d6fa04821/clients.json)保留给原操作，续流 GET 使用默认填充。
 
 [#1676 历史与返回的工具结果](evidence/serve-history-contract-20261228/README.md)已覆盖普通及 beta 查回。
 [该版四包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/797eeb0f0d08376b63e5e6328a61c7e17ded2a3a/clients.json)用于原操作，图像策略由应用另查。
