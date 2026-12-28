@@ -964,6 +964,25 @@ def _create_controls(request, rid, complete):
                 or 'include_obfuscation' in options and type(options['include_obfuscation']) is not bool):
             raise ResponseStreamProtocolError('Invalid original stream_options', rid)
 
+    # Long windows require background work, even if a partial projection
+    # omitted that flag. A full stored request must have opted in explicitly.
+    extended = False
+    if 'background_options' in request:
+        background = request['background_options']
+        if (not isinstance(background, Mapping)
+                or background.keys() - {'completion_window', 'continuation_id'}):
+            raise ResponseStreamProtocolError('Invalid original background options', rid)
+        hint = background.get('continuation_id', '')
+        window = background.get('completion_window', 'soonest')
+        if (not isinstance(hint, str) or re.search(r'[\ud800-\udfff]', hint)
+                or window not in ('soonest', '2h', '8h')):
+            raise ResponseStreamProtocolError('Invalid original background options', rid)
+        extended = window != 'soonest'
+        if extended and (stream is True or options is not None
+                         or (complete or 'background' in request) and request.get('background') is not True
+                         or request.get('service_tier') not in (None, 'auto', 'default')):
+            raise ResponseStreamProtocolError('Incompatible original background window', rid)
+
     if 'q4t_audio' in request:
         audio = request['q4t_audio']
         if (not isinstance(audio, Mapping) or audio.keys() != {'format', 'voice'}
@@ -996,12 +1015,13 @@ def _create_controls(request, rid, complete):
                 or key.startswith(('chatcmpl-auto-', 'cmpl-auto-'))
                 or not isinstance(token, str) or not re.fullmatch(r'[0-9a-f]{64}', token)):
             raise ResponseStreamProtocolError('Invalid original cancellation fields', rid)
+    return extended
 
 
 def _operation_settings(request, rid, *, stored=False, prefix=None):
     # A general reader can have only a subset of the request. A stored
     # lookup has the entire operation and must also enforce omitted defaults.
-    _create_controls(request, rid, stored)
+    extended = _create_controls(request, rid, stored)
     expected = _operation_text(request, rid, stored)
     if stored or 'q4t_audio' in request:
         expected['q4t_audio'] = 'q4t_audio' in request
@@ -1012,6 +1032,8 @@ def _operation_settings(request, rid, *, stored=False, prefix=None):
             if value is not None and type(value) is not bool:
                 raise ResponseStreamProtocolError('Invalid operation flag', rid)
             expected[key] = default if value is None else value
+    if extended:
+        expected['background'] = True
     if stored or 'metadata' in request:
         tags = request.get('metadata')
         if tags is None:
