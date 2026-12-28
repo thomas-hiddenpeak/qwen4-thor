@@ -118,27 +118,17 @@ read 参数还要求原 JSON 解析为 int，所以桥接层会更严格拒绝 `
 
 ## 项目查询与恢复
 
-`query_project.py` 将实际 Node SDK 传输接入既有 Python 只读资料执行器。
-Node 不执行工具；原始字节通过独立继承管道即时送回日志 sink，子进程
-退出也保留已经收到的前缀。通用 sink 的 flush/fsync 由调用者负责；本轮
-验收逐块 fsync。已有 run-started/submitted/plan/tool-started/result/history
-原子持久记录格式不变，只读恢复检查可直接使用。
+独立的 `query_project.py` 已迁到[工具仓 `06b20eca9`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/06b20eca9ed826381940ba6a60586ec62da07a20/README.zh-CN.md#用-node-sdk-查询项目资料)。
+在该仓私有检出中运行，Node 发送请求，Python 保存原始字节、核对工具计划并执行核准的只读操作。
+参见[使用和恢复说明](../../docs/SDK_METHOD_COMPATIBILITY.md#用-node-sdk-查询项目资料)。
+本目录的 `js_client.py`、`sdk.mjs` 和 `run_sdk.mjs` 仍供引擎合同测试和设备验收使用。
+服务部署、启动及恢复均无需安装工具仓。
 
-```bash
-# 对已由本阶段持锁启动的本机服务执行；开发验收必须仍在同一 GPU lease 内。
-python3 -B tools/serve_protocol/query_project.py \
-  --base-url http://127.0.0.1:18099 \
-  --sdk-directory .q4t-work/js-sdk \
-  --directory .q4t-work/new-js-query \
-  --question '先读取 docs/MODEL.md，再回答 architectures 字段并给出引用。'
-python3 -B tools/examples/tool_recovery.py --directory .q4t-work/new-js-query
-```
-
-资料不存在是业务结果，模型必须如实报告错误；协议完成不代表资料查询
-成功。截断/断连、SDK错误或进程退出不产生成功 receipt，不提交半段历史，
-不执行工具、不自动重试。恢复器只给处置计划；跨进程通用恢复执行器尚未
-提供。显式新请求必须先核对最后完整历史、已启动工具结果和原请求资源，
-使用新凭据。404/202 本身均不能证明未执行。
+旧任务保留[原检出](https://github.com/thomas-hiddenpeak/qwen4-thor/tree/1376674513d5ca0f551d30a4dc91206e5d3e9f9a/tools/serve_protocol)、本地资料、身份和原日志。
+该版命令使用 `python3 -B`，请显式传入原先核对过的 `--protocol-sha256`。
+旧桥接层会把未指定的摘要误判为不匹配。当前桥接层保留显式摘要检查并从原始响应验证能力文档。
+资料缺失是工具返回的业务结果。断线不撤销已完成的工具读取，离线检查也不启动重试。
+404 或 202 单独出现时，仍需核对原请求的处置结果。
 
 ## 本机验证
 

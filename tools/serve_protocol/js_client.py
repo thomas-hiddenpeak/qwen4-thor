@@ -5,6 +5,7 @@ executes tools. The Python executor keeps its durable before-side-effect log.
 """
 import base64
 from dataclasses import asdict
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -15,8 +16,8 @@ import threading
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/examples"))
 from chat_client import (_completion, _choices_completion, prepare_tool_calls, request_credentials,
-                         request_timeout_ms, require, stream_requires_usage, validate_capabilities,
-                         dump_json, load_json)
+                         request_timeout_ms, require, stream_requires_usage, read_capabilities,
+                         dump_json, load_json, same_json_value)
 from project_records import VALIDATORS, CUSTOM_VALIDATORS
 
 
@@ -111,9 +112,13 @@ class JsSdkClient:
     def capabilities(self, *, model="qwen3.8-flash-next", protocol_sha256=None,
                      template_sha256=None):
         payload = self.call("capabilities", model=model)
-        return validate_capabilities(payload["result"], model,
-            protocol_sha256=protocol_sha256 or self.protocol_sha256,
-            template_sha256=template_sha256)
+        # Node reserialization can hide the original size and number types.
+        wire = base64.b64decode(payload["wire_base64"], validate=True)
+        pin = self.protocol_sha256 if protocol_sha256 is None else protocol_sha256
+        caps = read_capabilities(BytesIO(wire), model, protocol_sha256=pin,
+                                 template_sha256=template_sha256)
+        require(same_json_value(caps, payload["result"]), "JS/Python capability disagreement")
+        return caps
 
     def models(self):
         return self.call("models")["result"]

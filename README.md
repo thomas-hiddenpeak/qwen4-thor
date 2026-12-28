@@ -96,6 +96,12 @@ Review the [input rules](docs/SDK_METHOD_COMPATIBILITY.md#核对-responses-工�
 
 For new work involving
 [project queries, journal inspection, Files pagination and legacy function conversion](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6dcc3c09d0a2298c9730008049db7a0b1cf50a1d/README.md#project-queries-journal-inspection-and-files), use the tools source checkout at `6dcc3c09d`.
+
+For [multi-round Chat queries with the Node SDK](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/06b20eca9ed826381940ba6a60586ec62da07a20/README.md#query-project-records-with-the-node-sdk), use tools source `06b20eca9`.
+Python on the client checks the captured response and records each tool call.
+If the follow-up disconnects, inspect the original journal before deciding how to proceed.
+The service runs independently of these clients.
+
 For new [cache groups and visual queries](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6dcc3c09d0a2298c9730008049db7a0b1cf50a1d/README.md#cache-groups-and-visual-queries), use tools source `6dcc3c09d`.
 Preparing a group needs a local tokenizer. Video sampling runs in a CPU worker.
 These examples require a source checkout and ship separately from the four
