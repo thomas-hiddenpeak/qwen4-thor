@@ -61,9 +61,20 @@ def cases():
                        answer=after['output'][-1]['content'][0]['text'].strip())
             add(f'{window}/{beta}', row, original['first'], after, ('get','key','cancel'))
 
+    # Keep the original controls. Vary just the JSON rendering boundaries
+    # on retained requests, queued replies and terminal echoes together.
+    for name, window, beta, fields in (
+        ('index-keys', '2h', False, {'metadata':{'2':'a', '10':'b', '😀':'first', '\ue000':'last'}}),
+        ('tiny-number', '8h', True, {'temperature':0.00001}),
+    ):
+        original, after = background[window+'-create'], background[window+'-final']
+        row = dict(body=dict(original['body'], **fields), beta=beta, multi=False, calls=[],
+                   answer=after['output'][-1]['content'][0]['text'].strip())
+        add(name, row, dict(original['first'], **fields), dict(after, **fields), ('get','key','cancel'))
+
     for name,row in PRIOR['inputs']():
         if row['stream'] and row['route'] == 'key' and name.split('/')[0] in ('thor','function','custom','query'):
             events = PRIOR['events'](row['wire'])
             add(name, row, events[0]['response'], events[-1]['response'], ('resume','replay','key'), events)
-    assert len(issue) == 36 and len(follow) == 324
+    assert len(issue) == 42 and len(follow) == 402
     return issue, follow

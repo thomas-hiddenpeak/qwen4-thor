@@ -69,10 +69,10 @@
     "tools/serve_responses/eval_client.mjs": "be9f186cc059775faeb5429aea254e0040baa938aeba5c38151c98726cae6305",
     "tools/serve_responses/eval_client.py": "466727942f30cfec01db7411371afe3e05b2c2aba4046cdbc9fb9b214050496b",
     "tools/serve_responses/stream_client.d.mts": "a8c629db76561fef88d433a9aad66523009037b9090796c2676def46af2c08b0",
-    "tools/serve_responses/stream_client.mjs": "3ca11a23a46c42ab49e5480ef70a107ab100ba1c858477166da46e69432e5a30",
-    "tools/serve_responses/stream_client.py": "8990cec50ff750a79e125662ef1b1bf0368482ec22750a053036a9d5e2c77c61",
-    "tools/serve_responses/test_stream_client.mjs": "d3676281d00f0931e25e3a9c51bc66133beb17c789c8883bb41298d7d70ddbad",
-    "tools/serve_responses/test_stream_client.py": "289b0d2d7c7f8eddbfac96e64b9b935eb885541a5bd7b1ca3852f0e6415959e9",
+    "tools/serve_responses/stream_client.mjs": "1e382c2b334a883620db27f2101b6f28d10f9304d76d5e1cc5b815cd1722b7fe",
+    "tools/serve_responses/stream_client.py": "1e1f724da0cb355817182305c05ba8dfe99dda6ba5b20f6495781e9e418412a8",
+    "tools/serve_responses/test_stream_client.mjs": "8a05ce3ddca94adafb3e72f219ae1abfd070c5343ce978738d78b892982b6887",
+    "tools/serve_responses/test_stream_client.py": "7f770c39d48ec525b60922b0618d59ab307e0b3b5ef8d2dfa092ca62fd5b72f8",
     "tools/serve_responses/test_tool_input_recovery.mjs": "22f178043814d8554fffd84415eae4021e08f40f5282b2bbe27e953f0376f119",
     "tools/serve_responses/test_tool_input_recovery.py": "c62409c6762a35cab157363cf001c45eccb2cce749b49696c37bca7c7da8a0e0",
     "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
@@ -80,17 +80,17 @@
     "tools/serve_responses/write_client.py": "d0d16783baa6c8772bda3289235a8628cb5eddbe3acc78ef6af711b1411af67f"
   },
   "artifacts": {
-    "docs/evidence/serve-poll-recovery-20261228/README.md": "9c484d2fe6aa97fd69c8a38bc16db1720e35f34a28696798ce8708c7d1255560",
-    "docs/evidence/serve-poll-recovery-20261228/batch-evals.sha256": "3da04043e114b5ba6cbc2773ce757302b81a7718755bf02ee328971164fec0ad",
-    "docs/evidence/serve-poll-recovery-20261228/cases.py": "bff99550029c4b38d77a28dca625027718f511ca829536e60587765b6e6d92fc",
+    "docs/evidence/serve-poll-recovery-20261228/README.md": "cb53f56f10d01f2b3c9dcdd4355b8f7edc6cbf7c203b5707042fe551f32007d6",
+    "docs/evidence/serve-poll-recovery-20261228/batch-evals.sha256": "4636fac90a7468d76924d284fdcbdb368d671604c09b0db073b313cb70fa838a",
+    "docs/evidence/serve-poll-recovery-20261228/cases.py": "490bf7ca19b27f28c312c65ca43baa7188d71055f2e93ba8fe67826cf874a47a",
     "docs/evidence/serve-poll-recovery-20261228/collect.py": "31c2fe4647910c6716308be62b8fdababd12b18b4c8e07a0050a1f4d55a469c7",
-    "docs/evidence/serve-poll-recovery-20261228/observations.json.gz": "564c6bd9d6ec33375bddf6d87244bc3b92238a767a007bb0a4f51c76617939f5",
+    "docs/evidence/serve-poll-recovery-20261228/observations.json.gz": "c37e9e07533836ac3f055fc4c76812fe502014007edbccb359e1da380135b36c",
     "docs/evidence/serve-poll-recovery-20261228/poll.mts": "b1e4fdafa9d49e8beb6ed7a288e000bd8d86e7fd4d936767f91360146c0957df",
     "docs/evidence/serve-poll-recovery-20261228/project.json.gz": "4733ffba356f7b9c54cdd43f6a199ad79997b0de1b744b8b3ff56087fce7cf81",
     "docs/evidence/serve-poll-recovery-20261228/read.mjs": "f2b17e5edb86bf053accdb0ea4b4f7a2f5ac47a2d828f02c0e1dd9ce87acdb57",
     "docs/evidence/serve-poll-recovery-20261228/read.py": "89594739e3476ac2b4c5c83cb779ef83d7010cb70ec968a0a3028d318b5106bd",
-    "docs/evidence/serve-poll-recovery-20261228/readback.json": "1085cccdeccf5defafd8688de75672f0edc39ffa37f250061d17591534b0fbea",
-    "docs/evidence/serve-poll-recovery-20261228/verify.py": "b3b410207545d1125014daa8e55f24c3737001a65c436b6f26e762d1066ab327"
+    "docs/evidence/serve-poll-recovery-20261228/readback.json": "f4536eb6d7173af366e8e27b2b9161f70cac803ad64609b2ae20b33291f0e2f1",
+    "docs/evidence/serve-poll-recovery-20261228/verify.py": "875874caeb6ef41a9bfea135c5beda3e47b595bdb273bfad26c20777f244ffc8"
   },
   "verify": "docs/evidence/serve-poll-recovery-20261228/verify.py"
 }

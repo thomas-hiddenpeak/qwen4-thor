@@ -2,14 +2,14 @@
 
 [引擎 #1704](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1704) · [轮询接续](../../SDK_METHOD_COMPATIBILITY.md#从后台轮询恢复同一条响应)
 
-从引擎 `4df7ce5379d49a432e467e6f238040322516b411` 生成，更新 Python、Node 读取器和 TypeScript 声明。
+从引擎 `e24a95d40a8565ba53859912cfd67b11a4b3048d` 生成，更新 Python、Node 读取器和 TypeScript 声明。
 [逐文件记录](readback.json)保留前后摘要和交叉拒绝。每包在六版 SDK 上的
 [1,440 组项目查询](project.json.gz)与[前版](../serve-output-limit-title-20261228/README.md)一致。
 客户端验证来自相同响应的回执，不改变服务的调度、生成和设备登记。
 
 ```bash
 python3 -IB tools/ci/client_handoff.py --project-title --build
-python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/72190eda4e891782dd8915ec252fee612c0f5bf960bcb5d140f7905cf0b631f2/q4t-responses-project-title.tar.gz
+python3 -IB tools/ci/client_handoff.py --project-title --check build/clients/7c57a618775ef8577881721b7025804caf00de13b632f0a26c5c2d6209b6a897/q4t-responses-project-title.tar.gz
 python3 -IB docs/evidence/serve-poll-recovery-title-20261228/verify.py
 ```
 

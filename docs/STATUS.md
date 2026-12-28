@@ -47,7 +47,7 @@
 
 * [#1704](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1704) 为普通和 beta Responses 增加[轮询断点](SDK_METHOD_COMPATIBILITY.md#从后台轮询恢复同一条响应)。
   已复现仅存 ID 后无法查出模型、时间和输出上限变化。
-  修复数字键和小数跨语言误拒，原候选暂缓，待更新下列证据。[六版 SDK 对照](evidence/serve-poll-recovery-20261228/README.md)与[工具仓 `d0ea079f8`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d0ea079f8bbdb8ced1a921ebda71fb00cee4ac59/clients.json)四包浅克隆复建通过。设备不变。
+  已修复数字键和小数跨语言误拒。[六版 SDK 对照](evidence/serve-poll-recovery-20261228/README.md)与共享三包核对通过，待复建独立工具仓。设备不变。
 
 * [#1702](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1702) Python 和 Node 在流式恢复时核对服务选定的输出上限。
   同 ID 补查首次确认的上限写入 `q4t_rc6`，流位置不变。[六版 SDK 对照](evidence/serve-output-limit-20261228/README.md)与[工具仓 `8d90387fc`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/8d90387fc1006d354a50c254b2e0269594d120de/clients.json)四包浅克隆复建通过。原任务继续使用签发版本。

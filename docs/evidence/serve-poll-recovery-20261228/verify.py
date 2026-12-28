@@ -22,7 +22,7 @@ def delivery(folder, previous, files):
     now = load(folder/'readback.json')
     before = load(HERE.parent/previous/'readback.json')
     assert now['previous_archive_sha256'] == before['final_archive_sha256']
-    assert now['source_commit'] == '4df7ce5379d49a432e467e6f238040322516b411'
+    assert now['source_commit'] == 'e24a95d40a8565ba53859912cfd67b11a4b3048d'
     assert not now['installed'] and now['cross_archive_rejections'] == 2
     assert set(now['files']) == set(before['files']) == set(files)
     assert now['files'] == {name:sha256((ROOT/name).read_bytes()).hexdigest() for name in files}
@@ -87,9 +87,9 @@ def verify():
                 assert records[name] == expected, (side, api, name, records[name], expected)
                 if current:
                     counts[('stopped_' if rejected else 'valid_') + ('calls' if row['calls'] else 'answer')] += 1
-    assert len(sealed) == 36
-    assert counts == dict(issued=360, stopped_calls=480, stopped_answer=1680,
-                          valid_calls=360, valid_answer=720)
+    assert len(sealed) == 42
+    assert counts == dict(issued=420, stopped_calls=480, stopped_answer=2280,
+                          valid_calls=360, valid_answer=900)
     print(counts)
 
 
