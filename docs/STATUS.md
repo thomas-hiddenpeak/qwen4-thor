@@ -46,7 +46,7 @@
 ## 接续与本轮选择
 
 * [#1706](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1706) 自动发行记录查询的首轮曾在创建时间改变后仍读取资料。
-  [v7 目录](APPLICATION_SERVICE.md#responses-任务记录与手动接续)为两轮保留已核实的轮询记录。[Thor 复核](evidence/serve-lookup-pending-20261228/README.md)已覆盖正常中断。评审发现混合新旧文件时修复顺序有误，已加保护，待复核新归档。
+  [v7 目录](APPLICATION_SERVICE.md#responses-任务记录与手动接续)为两轮保留已核实的轮询记录。[Thor 复核](evidence/serve-lookup-pending-20261228/README.md)已覆盖四个写入退出点和八组本地冲突，待独立工具仓复建。
 
 * [#1704](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1704) 为普通和 beta Responses 增加[轮询断点](SDK_METHOD_COMPATIBILITY.md#从后台轮询恢复同一条响应)。
   已复现仅存 ID 后无法查出模型、时间和输出上限变化。

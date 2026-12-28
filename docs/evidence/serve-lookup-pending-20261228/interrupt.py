@@ -61,6 +61,39 @@ def crash(root, turn, method):
             app.resume()
         assert files == {p.name:p.read_bytes() for p in root.iterdir()}
         assert events() == ([] if turn == 'call' else [32,16])
+        rejected = []
+
+        def conflict(name):
+            before = {p.name:p.read_bytes() for p in root.iterdir()}
+            count = len(api.requests)
+            with expect(lookup.UnresolvedRead):
+                app.resume(capabilities=api.caps)
+            assert before == {p.name:p.read_bytes() for p in root.iterdir()}
+            assert len(api.requests) == count and events() == []
+            rejected.append(name)
+
+        # These are actual reservations left by the exited child. No prior
+        # tip is valid for its first observation, even if the bytes match.
+        tip = root / (turn + '-poll-tip')
+        lookup.store.write_new(tip, staged.read_bytes())
+        conflict('unexpected_tip')
+        tip.unlink()
+        if turn == 'answer':
+            history = root / 'answer-history'
+            history.unlink()
+            conflict('missing_history')
+            lookup.store.write_new(history, files[history.name])
+            log = lookup._AnswerEvents(root, lookup._load(root / 'result')['answer'], intent['version'])
+            rows = list(log.read())
+            assert len(rows) == 2
+            log.path.unlink()
+            log.create()
+            for row in rows:
+                row['response']['created_at'] += 1
+                log.record(lookup.store.encode(row))
+            conflict('different_stream_time')
+            log.path.write_bytes(files[log.path.name])
+        assert files == {p.name:p.read_bytes() for p in root.iterdir()}
         original = getattr(api, turn)
         original['created_at'] += 1
         with expect(lookup.responses.ResponseStreamProtocolError):
@@ -72,6 +105,7 @@ def crash(root, turn, method):
         assert proof == app.resume() and proof['publication_revision'] == 798
         assert events() == ([32,16] if turn == 'call' else [])
     return dict(turn=turn, boundary=method, exit=code, protected_read=True, offline_unchanged=True,
+                conflicts_stopped_without_changes_or_sends=rejected,
                 poll_recovered=True, observed_requests=[r[0] for r in api.requests], revision=798)
 
 

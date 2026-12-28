@@ -8,6 +8,9 @@
       "exit": 77,
       "protected_read": true,
       "offline_unchanged": true,
+      "conflicts_stopped_without_changes_or_sends": [
+        "unexpected_tip"
+      ],
       "poll_recovered": true,
       "observed_requests": [
         "call-get",
@@ -22,6 +25,9 @@
       "exit": 77,
       "protected_read": true,
       "offline_unchanged": true,
+      "conflicts_stopped_without_changes_or_sends": [
+        "unexpected_tip"
+      ],
       "poll_recovered": true,
       "observed_requests": [
         "call-get",
@@ -36,6 +42,11 @@
       "exit": 77,
       "protected_read": true,
       "offline_unchanged": true,
+      "conflicts_stopped_without_changes_or_sends": [
+        "unexpected_tip",
+        "missing_history",
+        "different_stream_time"
+      ],
       "poll_recovered": true,
       "observed_requests": [
         "call-create",
@@ -51,6 +62,11 @@
       "exit": 77,
       "protected_read": true,
       "offline_unchanged": true,
+      "conflicts_stopped_without_changes_or_sends": [
+        "unexpected_tip",
+        "missing_history",
+        "different_stream_time"
+      ],
       "poll_recovered": true,
       "observed_requests": [
         "call-create",

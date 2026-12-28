@@ -51,7 +51,7 @@ archives = packages['archives']
 assert {k: v['files'] for k, v in archives.items()} == dict(lookup=14, reader=8, followup=10, title=16)
 for name, item in archives.items():
     assert (item['sha256'] != item['previous']) == (name == 'lookup')
-assert archives['lookup']['sha256'] == 'd7980dfefa9f69b301d3914fb87f4560e15f60c7d1ae0fcf00afce9ef8edcf20'
+assert archives['lookup']['sha256'] == '2f47a14b398c4dc2b7d99d71ee581af9f164947cc5834c8243a99ed20bb047a5'
 
 host = load('host.json')
 assert load('isolated-host.json') == host
@@ -62,6 +62,10 @@ assert {(c['turn'], c['boundary']) for c in host['cuts']} == set(
 for cut in host['cuts']:
     assert cut['exit'] == 77 and cut['revision'] == 798
     assert all(cut[key] is True for key in ('protected_read', 'offline_unchanged', 'poll_recovered'))
+    conflicts = ['unexpected_tip']
+    if cut['turn'] == 'answer':
+        conflicts += ['missing_history', 'different_stream_time']
+    assert cut['conflicts_stopped_without_changes_or_sends'] == conflicts
     expected = (['call-get', 'call-get', 'answer-create'] if cut['turn'] == 'call'
                 else ['call-create', 'answer-create', 'answer-get', 'answer-get'])
     assert cut['observed_requests'] == expected
