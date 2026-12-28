@@ -45,6 +45,10 @@
 
 ## 接续与本轮选择
 
+* [#1680](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1680) 补齐 Responses 续流及完整重放的填充选项。
+  在交付工具和查回前核对流式设置、种子、超时与取消参数。[六版 SDK](evidence/serve-stream-options-20261228/README.md)及三包对照通过。
+  已核对[工具仓 `f0a38f566`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/f0a38f566d0c9ea1ca40cf814cebad5b540abd76/clients.json)四套客户端和[前版恢复要求](evidence/serve-stream-options-20261228/README.md#恢复前检查)。设备登记不变。
+
 * [#1678](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1678) 已补充 Python、Node 的图像上下文检查。
   使用本轮用户直接提交及提示展开的图像，核对自动选项和显式开关，保留已见策略。[六版 SDK 和跨语言断点](evidence/serve-image-policy-20261228/README.md)通过。
   独立评审在部分选项下复现双图终态缺少策略仍派发的问题。两端已修复。

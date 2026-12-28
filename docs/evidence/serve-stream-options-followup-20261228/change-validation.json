@@ -1,0 +1,27 @@
+{
+  "level": 1,
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-image-policy-followup-20261228/readback.json": "a19cf98b777d8cfacace3443e0902e652146611d8365f789feb9c7056f163b4f",
+    "docs/evidence/serve-response-local-target-20261223/after.json.gz": "6883bca25d2c3374661343a6c4371ca5a1c45e7e454e21ea19d9fdccf7db0ccc",
+    "docs/evidence/serve-stream-options-20261228/project.py": "aaf3695b6395099ebbff31663a135f8ecad4356e1c132719c39497b2841e3f9b",
+    "docs/evidence/serve-stream-options-20261228/verify.py": "afb1aa435d7a60e6cd1535542b77e0f3a0ee1386ce703fcdba6ac31b761faae2",
+    "tools/ci/client_handoff.py": "e6b0dd93ee551c0928fdb5d01729c8983c663c28e34ae39695cf8c946455d190",
+    "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
+    "tools/serve_responses/stream_client.mjs": "cf0a1e15ed9c42f0054992e3b059a48488e5c9a0a9bfaf5b5435bd4a81ee4a6a",
+    "tools/serve_responses/stream_client.py": "c4678662e47e970594780750fd447dfaae89a8b251030a202b1f0427084954fb",
+    "tools/serve_responses/tool_input_recovery.d.mts": "512d12634f582013ad1aaf21c1121708b7eb5b773c91e7d9e459360e69f26a76",
+    "tools/serve_responses/tool_input_recovery.mjs": "2b9ed01c29f49f49e7be517e28120abf3a5dd9980bb95b9e44128e28b9c0e114",
+    "tools/serve_responses/tool_input_recovery.py": "37105ab3545354c336373922637403cbe7bf3d6b6ace57e7682a9e4eb962850c",
+    "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+    "tools/serve_responses/write_client.mjs": "65c88e6f9345efffc1a3854c9d47f2df17b4a42c9bdeac0d8a99719248f70e18",
+    "tools/serve_responses/write_client.py": "6b40e085a03e9064d15c393f3bfc085a7214d8d8e4d1cad9e33eb3992c0ba2b9"
+  },
+  "artifacts": {
+    "docs/evidence/serve-stream-options-followup-20261228/README.md": "1bafb4f6afeac72694ded885033cd767542c1ac69b974126cd1208659a3d7f79",
+    "docs/evidence/serve-stream-options-followup-20261228/project.json.gz": "4733ffba356f7b9c54cdd43f6a199ad79997b0de1b744b8b3ff56087fce7cf81",
+    "docs/evidence/serve-stream-options-followup-20261228/readback.json": "a6ef3e496a52be3f260626e489341e4545ce08d3f98cd61cc60fd9478c99f8d2",
+    "docs/evidence/serve-stream-options-followup-20261228/verify.py": "176962fe816a91aa8ad51f077a2666159715972d1ec710395566166f2dd1bd42"
+  },
+  "verify": "docs/evidence/serve-stream-options-followup-20261228/verify.py"
+}

@@ -5110,6 +5110,70 @@ class PromptBindingTests(unittest.TestCase):
         part['image_url'] = url
         self.assertIs(read_response_terminal(frames[3:], cursor=cursor, **opts), reply)
 
+    def test_stream_controls_precede_tool_dispatch_and_recovery(self):
+        from unittest.mock import Mock
+        call = dict(type='function_call', id='fc_a', call_id='new', name='read', arguments='{}', status='completed')
+        reply = dict(object='response', id='resp_a', status='completed', output=[call])
+        base = dict(input='query', tools=[dict(type='function', name='read')], stream=True)
+        pair = dict(request_id='r_'+'0'*126, cancel_token='a'*64)
+        for extra in (dict(stream=None, stream_options=None), dict(stream_options={}),
+                      dict(stream_options=dict(include_obfuscation=False)), dict(seed=None, request_timeout_ms=None),
+                      dict(seed=-(2**63), request_timeout_ms=1), dict(seed=2**63-1, request_timeout_ms=10800000),
+                      dict(seed=-1.0, request_timeout_ms=1.0), pair):
+            self.assertEqual(response_client_calls(reply, request=dict(base, **extra)), [call])
+        # A partial projection may only contain the options, without its original stream flag.
+        self.assertEqual(response_client_calls(reply, request=dict(stream_options={})), [call])
+        bad = [dict(stream=1), dict(stream_options=1), dict(stream_options=[]),
+               dict(stream=False, stream_options={}), dict(stream=None, stream_options={}),
+               dict(stream_options=dict(include_usage=False)), dict(stream_options=dict(include_obfuscation=None)),
+               dict(stream_options=dict(include_obfuscation=0)), dict(seed=False), dict(seed=2**63),
+               dict(seed=-2**63-1), dict(seed=0.1), dict(seed='3'), dict(seed=float(-2**63)),
+               dict(request_timeout_ms=False), dict(request_timeout_ms=0), dict(request_timeout_ms=10800001),
+               dict(request_timeout_ms=1.5), dict(request_timeout_ms='1'), dict(request_id='r'),
+               dict(cancel_token=pair['cancel_token']), dict(request_id=None, cancel_token=None)]
+        bad += [dict(pair, request_id=key) for key in ('', 'r\n', '0'*129, 'chatcmpl-auto-x', 'cmpl-auto-0')]
+        bad += [dict(pair, cancel_token=key) for key in ('A'*64, '0'*63, 'x'*64, '0'*64+'\n', None)]
+        for extra in bad:
+            body = dict(base, **extra)
+            with self.assertRaises(ResponseStreamProtocolError) as err:
+                response_client_calls(reply, request=body)
+            self.assertNotIn(pair['cancel_token'], str(err.exception))
+            sdk = Mock()
+            cursor = ResponseStreamCursor('resp_a', 0)
+            for read, opts in ((retrieve_stored_response, dict(response_id='resp_a')),
+                               (cancel_background_response, dict(response_id='resp_a')),
+                               (resume_stored_response, dict(cursor=cursor)),
+                               (replay_stored_response, dict(cursor=cursor))):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read(sdk, dict(body, background=True), beta=True, **opts)
+            self.assertFalse(sdk.mock_calls)
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (0, False))
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(reply, request=dict(input='query', extra_body={'stream_options':{}}))
+
+    def test_stream_controls_forward_only_for_stream_get(self):
+        from unittest.mock import Mock
+        for setting in (True, False, None):
+            client = Mock()
+            scoped = client.with_options.return_value
+            scoped.beta = None
+            get = scoped.responses.retrieve
+            get.side_effect = TimeoutError
+            body = dict(input='query', stream=True, stream_options={})
+            extra = {} if setting is None else dict(include_obfuscation=setting)
+            body['stream_options'].update(extra)
+            cursor = ResponseStreamCursor('resp_a', 0)
+            for fn, fields in ((resume_stored_response, dict(starting_after=0)), (replay_stored_response, {})):
+                with self.assertRaises(TimeoutError):
+                    fn(client, body, beta=True, cursor=cursor, retrieval_include=['reasoning.encrypted_content'])
+                get.assert_called_with('resp_a', stream=True, include=['reasoning.encrypted_content'],
+                                       extra_query={'beta':'true'}, **extra, **fields)
+            with self.assertRaises(TimeoutError):
+                retrieve_stored_response(client, body, response_id='resp_a')
+            get.assert_called_with('resp_a')
+            self.assertEqual(get.call_count, 3)
+            self.assertEqual(cursor.sequence_number, 0)
+
     def test_image_policy_before_dispatch_and_recovery(self):
         from unittest.mock import Mock
 
