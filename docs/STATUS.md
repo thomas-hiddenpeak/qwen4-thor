@@ -46,7 +46,7 @@
 ## 接续与本轮选择
 
 * [#1692](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1692) 读取器已补后台选项检查，非法原件在交付工具和访问 SDK 前拒绝。
-  复审补查长窗口与已返回处理层级的冲突。正在更新三包和工具仓摘要。rev798 不接收新字段。
+  复审补查长窗口与已返回处理层级的冲突。已重建三包，继续核对工具仓。rev798 不接收新字段。
 
 * [#1690](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1690) 的 Responses HTTP 创建已在源码支持 `background_options`。
   Thor 候选完成两种后台窗口和一次前台生成，按原键查回与冲突拒绝均通过。

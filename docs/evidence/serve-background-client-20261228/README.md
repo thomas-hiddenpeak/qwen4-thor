@@ -2,14 +2,14 @@
 
 [引擎 #1692](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1692) · [核对原请求](../../SDK_METHOD_COMPATIBILITY.md#responses-后台窗口与原键查回)
 
-从引擎 `6b9f7a6d1c47cdc824dd8bec68d2edfc9530267c` 生成，只更新 Python 和 Node Responses 读取器。
+从引擎 `3ec9674a1405a9a57a1c2bda7714310d2e710abf` 生成，只更新 Python 和 Node Responses 读取器。
 [逐文件记录](readback.json)保留前后摘要和交叉拒绝。每包在六版 SDK 上的
 [1,440 组项目查询](project.json.gz)与[前版](../serve-client-dependencies-20261228/README.md)一致。
 rev798 仍不支持提交后台窗口。客户端检查不改变服务能力。
 
 ```bash
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/23f20c7c09dae6568c34170372ed7c4101c12d4969b6530f0093847bbed09f85/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/21b2f0e1a886c9f40fb9fc1a707778e746c00ddde50f705588b5e6fac8f5421e/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-background-client-20261228/verify.py
 ```
 
@@ -38,5 +38,6 @@ Python 675 项和 Node 642 项读取与工具恢复回归通过。按两个独�
 * 1,500 组非法原件在旧包各触发一次请求。新包在提交前拒绝，游标不变。
   覆盖选项为 null、未知成员、无效窗口、关联值为 null和流式长窗口。空对象 `{}` 是合法选项。
 * 完整请求需显式选择后台模式才能使用长窗口。只有部分记录时，按字段检查已有信息，
-  长窗口仍要求返回的后台标志与后台执行相符。仅凭最终响应无法证明原关联标识。
+  长窗口仍要求返回的后台标志与后台执行相符。部分回包如有处理层级，必须为 `default`。
+  评审补充的冲突层级用例在两端先失败再通过。仅凭最终响应无法证明原关联标识。
   运行中的任务保持原包。独立工具仓与设备登记各自核对交付。
