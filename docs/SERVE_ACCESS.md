@@ -2294,12 +2294,12 @@ for await (const page of iterEvalPages('eval.run.output_item', after =>
 }
 ```
 
-rev798 采用[独立客户端](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/2bab9c374916bc2f52f37aeb447ee749ebebd7c2/README.zh-CN.md#batch-结果与-evals)。
+rev798 采用[独立客户端](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/58efdb2c0067e0da788af379526bec08d51fc587/README.zh-CN.md#batch-结果与-evals)。
 在工具仓根目录执行 `sha256sum -c batch-evals.sha256`，或在本版引擎仓核对同一组来源。
 许可和 17 份源码都应通过。
 
 ```bash
-sha256sum -c docs/evidence/serve-turn-client-20261228/batch-evals.sha256
+sha256sum -c docs/evidence/serve-tool-usage-20261228/batch-evals.sha256
 ```
 
 以下两份四文件清单仅核对各自的历史版本。请为旧操作保留对应版本和断点。

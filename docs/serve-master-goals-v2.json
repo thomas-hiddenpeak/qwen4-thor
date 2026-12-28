@@ -41836,6 +41836,8 @@
         "hosted_usage_client": {
           "level": 1,
           "issue": 1698,
+          "tools_commit": "58efdb2c0067e0da788af379526bec08d51fc587",
+          "lookup_sha256": "b8ee7545bab389745e96daad7b717f2aaf47a0f7dd16cd4630bc07d27a2f8fee",
           "evidence": "evidence/serve-tool-usage-20261228/README.md",
           "receipt": "evidence/serve-tool-usage-20261228/change-validation.json",
           "sdk_versions": 6,

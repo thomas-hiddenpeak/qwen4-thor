@@ -46,7 +46,7 @@
 ## 接续与本轮选择
 
 * [#1698](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1698) Python 和 Node 已在交付工具及轮询前分别校验模型与托管工具用量，完整回放核对原终态。旧响应可缺省工具用量。
-  [六版 SDK 与三包对照](evidence/serve-tool-usage-20261228/README.md)通过，待独立工具仓复建。设备登记不变。
+  [六版 SDK 与三包对照](evidence/serve-tool-usage-20261228/README.md)通过，[工具仓 `58efdb2c0`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/58efdb2c0067e0da788af379526bec08d51fc587/clients.json)四包浅克隆复建通过。设备登记不变。
 
 * [#1696](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1696) 已在工具交付前核对跨轮省略回执并恢复前台 JSON 创建后的流式查回。
   [六版 SDK 对照](evidence/serve-turn-client-20261228/README.md)和三包项目查询通过。[工具仓 `2bab9c374`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/2bab9c374916bc2f52f37aeb447ee749ebebd7c2/clients.json)四包浅克隆复建通过。已覆盖后台轮询和子代理等待。旧版不能读取 `q4t_rc5`。
