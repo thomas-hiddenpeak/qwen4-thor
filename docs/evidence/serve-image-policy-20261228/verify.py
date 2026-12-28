@@ -21,7 +21,7 @@ def delivery(folder, previous, files):
     now = load(folder/'readback.json')
     before = load(HERE.parent/previous/'readback.json')
     assert now['previous_archive_sha256'] == before['final_archive_sha256']
-    assert now['source_commit'] == 'f93315fc46a8c391fe341add6fca4bf9c5282352'
+    assert now['source_commit'] == 'f80fa1b6a127c0fbf051e831ab21b9ac5507542d'
     assert not now['installed'] and now['cross_archive_rejections'] == 2
     assert set(now['files']) == set(before['files']) == set(files)
     assert now['files'] == {name:sha256((ROOT/name).read_bytes()).hexdigest() for name in files}

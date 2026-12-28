@@ -3,11 +3,11 @@
 [#1678](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1678) · [字段合同](../../SDK_METHOD_COMPATIBILITY.md#核对-responses-图像上下文) · [文件清单](readback.json) · [L1 回执](change-validation.json)
 
 从可信检出生成独立包，核实收到的归档。解包到新的应用目录后再用[逐文件检查](../../SDK_METHOD_COMPATIBILITY.md#核对应用目录)核实实际文件。
-本包源码为 `f93315fc46a8c391fe341add6fca4bf9c5282352`，不替换设备程序。
+本包源码为 `f80fa1b6a127c0fbf051e831ab21b9ac5507542d`，不替换设备程序。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --tool-followup --build
-python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/55a5dd7f8acc4efa1ec95ddba02c1c0b8a39cf61c7a48257234ce1d9e48b40d1/q4t-responses-tool-followup.tar.gz
+python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/4be715a0007c457137c8125a7ec5222df28b8fd422e4bee06240069574c3419e/q4t-responses-tool-followup.tar.gz
 python3 -IB docs/evidence/serve-image-policy-followup-20261228/verify.py
 ```
 

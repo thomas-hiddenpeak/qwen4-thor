@@ -1,5 +1,5 @@
 {
-  "source_commit": "f93315fc46a8c391fe341add6fca4bf9c5282352",
+  "source_commit": "f80fa1b6a127c0fbf051e831ab21b9ac5507542d",
   "files": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
     "tools/examples/chat_client.py": "4502e66b2eef669c684c38b66254a90da390098f957010900161cbc3e18ff9ed",
@@ -7,10 +7,10 @@
     "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
-    "tools/serve_responses/stream_client.mjs": "5dc10b377e4173d293f1c8a7df50894687844fd5853edf9c25cd72392ea035a5",
-    "tools/serve_responses/stream_client.py": "17b99d2c6b50e0ffa2fea1192171ce68028fdff872680a9c2ac1d6716088dc07"
+    "tools/serve_responses/stream_client.mjs": "166e47f533280f388297cfc84ec8284ad9e812d9f481b26a43689f96eb146509",
+    "tools/serve_responses/stream_client.py": "5f5affebc884278aaa36a5fa6713925d0dc4bb2454c3a670947add8b5fd72e68"
   },
-  "final_archive_sha256": "948a48556f2c9707602db3ee56bb82877c57134ee07ad0c2df34fb2759b69778",
+  "final_archive_sha256": "8dcad6892616b4faea8c5f6e8e972a4a0ce59f7c2bee4d075cfe553d71c69456",
   "previous_archive_sha256": "6cf2ee93ce32bbc725ddd9c265d9309085dc43cfb164c2f70c6c532ea54e647b",
   "previous_receipt_commit": "179972ed64b733cc35d736cf3302e34c18822be4",
   "changed": [

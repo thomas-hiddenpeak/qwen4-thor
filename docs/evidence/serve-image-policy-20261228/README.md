@@ -3,11 +3,11 @@
 [#1678](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1678) · [字段合同](../../SDK_METHOD_COMPATIBILITY.md#核对-responses-图像上下文) · [文件清单](readback.json) · [L1 回执](change-validation.json)
 
 从可信检出生成独立包，核实收到的归档。解包到新的应用目录后再用[逐文件检查](../../SDK_METHOD_COMPATIBILITY.md#核对应用目录)核实实际文件。
-本包源码为 `f93315fc46a8c391fe341add6fca4bf9c5282352`，不替换设备程序。
+本包源码为 `f80fa1b6a127c0fbf051e831ab21b9ac5507542d`，不替换设备程序。
 
 ```sh
 python3 -IB tools/ci/client_handoff.py --build
-python3 -IB tools/ci/client_handoff.py --check build/clients/948a48556f2c9707602db3ee56bb82877c57134ee07ad0c2df34fb2759b69778/q4t-chat-responses-handoff.tar.gz
+python3 -IB tools/ci/client_handoff.py --check build/clients/8dcad6892616b4faea8c5f6e8e972a4a0ce59f7c2bee4d075cfe553d71c69456/q4t-chat-responses-handoff.tar.gz
 python3 -IB docs/evidence/serve-image-policy-20261228/verify.py
 ```
 
@@ -56,3 +56,8 @@ python3 -IB tools/ci/client_handoff.py --source-commit 179972ed64b733cc35d736cf3
 
 复用[实机读回](../serve-image-speech-recovery-20261126/combined.json)中普通关闭和 beta 开启的两个实例，
 输入分别为 1,078 和 550 个 token。本轮未重新加载模型、请求外部图像或改变设备登记。
+
+[独立评审](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/pull/22#pullrequestreview-6525066722)
+补充了部分请求的对照。只知道前序响应与两张直接图片时，完成回包仍须给出实际开关。
+Python 和 Node 均复现了首轮候选错误派发。修复后单图省略、双图两种模式及精简进度通过，
+双图缺失回显时拒绝。这个组合在两端的单测中单列，未并入上表。更正后的四包摘要以最终清单为准。
