@@ -27,8 +27,8 @@
     "docs/evidence/serve-loss-read-index-20261222/sdk.csv": "fc091ef500f5acff73656853732f5a94312ce1ccda75ce92cb1261ed1e8185ba"
   },
   "artifacts": {
-    "docs/evidence/serve-client-guide-20261228/README.md": "61f37fb31289445d703c11d2490da43413288f5b78a8c876ceee28053d22ab62",
-    "docs/evidence/serve-client-guide-20261228/verify.py": "919d97f56fc5c1fc4b0b21612f74acb1d2e40d42c8e5d1abb51880bd2f2cb161",
+    "docs/evidence/serve-client-guide-20261228/README.md": "9fa261d0c3f40b00c36c08ad75aec4622f8af020fd596e5880640b9828df6970",
+    "docs/evidence/serve-client-guide-20261228/verify.py": "5e2278a7d9caea2a5a5d2e26b72a7277bf5502b34700c3506fee497992bbfc6b",
     "docs/evidence/serve-client-guide-20261228/dump.json.gz": "b7b47766a4da7f8539fd1ea85fe8daed59d3f2517c57e11486791367f036ad8b",
     "docs/evidence/serve-client-guide-20261228/identity.json": "484eb5f6ca1f1a89598851f84d40870043aded1a32126f39c5a5b0b8002fcf66"
   },

@@ -32,6 +32,9 @@ def table(path):
 
 
 def check(tools, export):
+    require(type(export) is dict and set(export) == {'engine_source', 'publication_revision', 'records'}
+            and type(export['publication_revision']) is int and type(export['records']) is list,
+            'Unexpected export envelope')
     pins = json.loads((HERE / 'identity.json').read_bytes())
     if tools is not None:
         for name, signature in pins['checkout'].items():
