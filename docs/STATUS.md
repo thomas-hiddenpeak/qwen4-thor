@@ -46,7 +46,7 @@
 ## 接续与本轮选择
 
 * [#1688](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1688) 修复 Python 包装器仅在 SDK 副本暴露请求头时操作中途读取新配置的问题。
-  四版 SDK 的 Batch、Evals、Responses 已通过原场景复核。下一步核验并交付独立客户端。设备登记不变。
+  四版 SDK 的 Batch、Evals、Responses 已通过原场景复核。[三包核验](evidence/serve-client-dependencies-20261228/README.md)完成，待独立工具仓复核。设备登记不变。
 
 * [#1686](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1686) 已在[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/a3deb78f2f8267d0f9c20cf7c2f3610ecd827062/README.zh-CN.md#写入失联后先核对)交付离线恢复查询及 20 种首次发送方法。
   [逐项复核](evidence/serve-client-guide-20261228/README.md)覆盖六版 SDK、普通和 beta 目标。四个独立包和设备登记不变。
