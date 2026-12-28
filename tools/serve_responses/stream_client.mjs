@@ -778,9 +778,10 @@ function validResultMedia(output, functionInput = false) {
     !['input_image','input_file'].includes(part.type) || referenceMedia(part, false, functionInput));
 }
 
-function checkResultContent(output, type, id, {append = false, program = false} = {}) {
+function checkResultContent(output, type, id, {strict = false, program = false} = {}) {
+  // Conversation appends and returned results use the stricter union.
   // A Responses follow-up with a conversation still uses the input union.
-  const functionInput = type === 'function_call_output' && !append;
+  const functionInput = type === 'function_call_output' && !strict;
   const shape = functionInput ? functionResultShape : conversationNodes[conversationShapes[type]].properties.output;
   if (!conversationShape(output, shape) || !storedToolJson(output) || !validResultMedia(output, functionInput)) {
     const reason = program ? 'Invalid program child result' : 'Invalid tool result content';
@@ -2033,7 +2034,7 @@ class Messages {
     this.size = 0;
   }
 
-  rememberOutput(index, item, id, event) {
+  rememberOutput(index, item, id, event, projection) {
     const running = event.type === 'response.compaction.compacting';
     if (!running && !otherOutput(item, id)) return this.rememberPhase(index, item, id, event);
     const done = event.type === 'response.output_item.done';
@@ -2047,6 +2048,13 @@ class Messages {
     }
     // Only compaction is progressive here. Results and approvals are
     // published whole, including the action they settle, even on added.
+    // Reject visible conflicts before an EOF can trigger a fallback GET.
+    if (!running && Object.hasOwn(item,'output')) {
+      if (['function_call_output','custom_tool_call_output'].includes(type))
+        checkResultContent(item.output, type, id, {strict:true});
+      else if (type === 'computer_call_output')
+        checkReturnedScreenshot(item.output, projection, id);
+    }
     const compact = type === 'compaction';
     if (compact) {
       let valid;
@@ -5306,11 +5314,7 @@ class Catalog {
         this.approvals.checkEcho(item, complete, this.priorOwners.owners, id, resource.output);
       }
       if (!historyResults.includes(item?.type) || managedPrefix(item)) continue;
-      if (item.type === 'computer_call_output' &&
-          (!screenshotSource(item.output, !selected) ||
-           (projection && !selected && Object.hasOwn(item.output, 'image_url')))) {
-        throw new ResponseStreamProtocolError('Invalid historical tool result screenshot',id);
-      }
+      if (item.type === 'computer_call_output') checkReturnedScreenshot(item.output, projection, id);
       // Check an existing receipt even when its parent call is hidden.
       let actual, key = item.type === 'local_shell_call_output' ? this.localResultTarget(item,id) : item.call_id;
       if (item.type === 'local_shell_call_output' &&
@@ -8503,7 +8507,7 @@ function boundResults(resource, results, confirmedCallIds, bindings, id,
     if (!results.has(key)) throw new ResponseStreamProtocolError('Missing synchronous tool result', id);
     const type = kind + '_output';
     const output = results.get(key);
-    checkResultContent(output, type, id, {append});
+    checkResultContent(output, type, id, {strict:append});
     checkFunctionResult(output, schema, id);
     const item = { type, call_id: key, output: structuredClone(output) };
     if (parent != null) item.caller = { type: 'program', caller_id: parent };
@@ -9120,7 +9124,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     let pending = false;
     // Retain explicit phases even in projected streams without a request.
     if (['response.output_item.added', 'response.output_item.done', 'response.compaction.compacting'].includes(kind)) {
-      if (messages.rememberOutput(event.output_index, event.item, responseId, event)) pending = true;
+      if (messages.rememberOutput(event.output_index, event.item, responseId, event, calls.projection)) pending = true;
     } else if (snapshots.has(kind) && Array.isArray(event.response?.output)) {
       for (const [index, item] of event.response.output.entries()) {
         if (messages.rememberPhase(index, item, event.response.id)) pending = true;
@@ -11146,6 +11150,12 @@ function checkCompactWindow(window, archive, multiAgent) {
   return window;
 }
 const screenshotUrl = 'computer_call_output.output.image_url';
+
+function checkReturnedScreenshot(shot, projection, id) {
+  const selected = projection?.has(screenshotUrl);
+  if (!screenshotSource(shot, !selected) || (projection && !selected && Object.hasOwn(shot, 'image_url')))
+    throw new ResponseStreamProtocolError('Invalid historical tool result screenshot',id);
+}
 
 function screenshotSource(output, allowHidden = false) {
   // An explicit submission needs a source before the lookup hides its URL.

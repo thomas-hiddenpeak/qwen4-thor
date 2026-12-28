@@ -1273,10 +1273,10 @@ def _valid_result_media(value, *, function_input=False):
         for part in value if part['type'] in ('input_image', 'input_file'))
 
 
-def _check_result_content(value, kind, rid, *, append=False, program=False):
-    # A Responses request can name a conversation and still uses the input
-    # union. Only the conversation items route uses the append contract.
-    function_input = kind == 'function_call_output' and not append
+def _check_result_content(value, kind, rid, *, strict=False, program=False):
+    # Conversation appends and returned results use the stricter union.
+    # A Responses creation naming a conversation still uses the input union.
+    function_input = kind == 'function_call_output' and not strict
     shape = (_FUNCTION_RESULT_SHAPE if function_input else
              _CONVERSATION_NODES[_CONVERSATION_SHAPES[kind]]['properties']['output'])
     if (not _conversation_shape(value, shape) or not _stored_tool_json(value)
@@ -2692,7 +2692,7 @@ class _Messages:
         name = _agent_owner(value, rid)
         return None if name is None else self._value(name, rid)
 
-    def remember_output(self, index, item, rid, event):
+    def remember_output(self, index, item, rid, event, projection):
         running = _field(event, 'type') == 'response.compaction.compacting'
         if not running and not _other_output(item, rid):
             return self.remember_phase(index, item, rid, event)
@@ -2708,6 +2708,13 @@ class _Messages:
         # Compaction is progressive. Other supplemental results and approvals
         # are already complete when added, including the action they settle.
         view = None if running else _output_view(item, rid)
+        # A conflicting result already seen on the stream is not a missing
+        # terminal. Reject it before an EOF can cause a fallback GET.
+        if not running and 'output' in view:
+            if tag in ('function_call_output', 'custom_tool_call_output'):
+                _check_result_content(view['output'], tag, rid, strict=True)
+            elif tag == 'computer_call_output':
+                _check_returned_screenshot(view['output'], projection, rid)
         if tag == 'compaction':
             if running:
                 valid = prior is not None or self.suffix
@@ -6395,10 +6402,7 @@ class _Catalog:
                 if supplied in local or _field(item, 'id') in local or key in local:
                     raise ResponseStreamProtocolError('Local shell action conflicts with result', rid)
             if kind == 'computer_call_output':
-                shot = _output_view(item, rid)['output']
-                if (not _screenshot_source(shot, allow_hidden=not selected)
-                        or (projection is not None and not selected and 'image_url' in shot)):
-                    raise ResponseStreamProtocolError('Invalid historical tool result screenshot', rid)
+                _check_returned_screenshot(_output_view(item, rid)['output'], projection, rid)
             # Even without the parent call we can check a previously
             # supplied result by either of its visible identifiers.
             actual = None
@@ -10035,7 +10039,7 @@ def _bound_results(resource, results, confirmed_call_ids, bindings, rid, *, immu
             raise ResponseStreamProtocolError('Missing synchronous tool result', rid)
         tag = kind + '_output'
         value = results[key]
-        _check_result_content(value, tag, rid, append=append)
+        _check_result_content(value, tag, rid, strict=append)
         _check_function_result(value, schema, rid)
         item = dict(type=tag, call_id=key, output=deepcopy(value))
         if parent is not None:
@@ -10727,7 +10731,8 @@ class _Terminal:
             # Retain explicit phases even in projected streams without a request.
             if kind in ('response.output_item.added', 'response.output_item.done', 'response.compaction.compacting'):
                 pending |= self.messages.remember_output(
-                    _field(event, 'output_index'), _field(event, 'item'), self.response_id, event)
+                    _field(event, 'output_index'), _field(event, 'item'), self.response_id, event,
+                    self.calls.projection)
             elif kind in ('response.created', 'response.queued', 'response.in_progress'):
                 snapshot = _field(event, 'response')
                 output = _field(snapshot, 'output')
@@ -12600,6 +12605,13 @@ def _reference_source(part, fields, image):
 
 
 _SCREENSHOT_URL = 'computer_call_output.output.image_url'
+
+
+def _check_returned_screenshot(shot, projection, rid):
+    selected = projection is not None and _SCREENSHOT_URL in projection
+    if (not _screenshot_source(shot, allow_hidden=not selected)
+            or (projection is not None and not selected and 'image_url' in shot)):
+        raise ResponseStreamProtocolError('Invalid historical tool result screenshot', rid)
 
 
 def _screenshot_source(output, allow_hidden=False):

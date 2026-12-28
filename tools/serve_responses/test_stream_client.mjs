@@ -73,6 +73,27 @@ test('retained tool media before delivery and recovery', async () => {
   }
 });
 
+test('result event media before EOF lookup', async () => {
+  const image = {type:'input_image',detail:'low',image_url:'AQ==',file_id:'a'};
+  const shot = {type:'computer_screenshot'};
+  const field = 'computer_call_output.output.image_url';
+  for (const [type,output,retrievalInclude] of [
+    ['function_call_output',[image],[]], ['custom_tool_call_output',[image],[]],
+    ['computer_call_output',{...shot,file_id:'a',image_url:'AQ=='},[field]],
+    ['computer_call_output',{...shot,image_url:'AQ=='},[]], ['computer_call_output',shot,[field]],
+  ]) {
+    const item = {type,call_id:'old',id:'out',status:'completed',output};
+    for (const suffix of ['added','done']) {
+      const event = {type:'response.output_item.'+suffix,output_index:0,item,sequence_number:3};
+      const cursor = new ResponseStreamCursor('resp_a',2);
+      let reads = 0;
+      await assert.rejects(readResponseTerminal([event], {cursor,request:{input:'go',stream:true},
+        retrievalInclude,retrieveStored:() => { reads++; }}), /tool result/);
+      assert.deepEqual([cursor.sequence_number,cursor.terminal,reads],[2,false,0]);
+    }
+  }
+});
+
 test('terminal tool media before dispatch', async () => {
   const tool = {type:'function_call',id:'fc_a',call_id:'new',name:'read',arguments:'{}',status:'completed'};
   const request = {input:'q',tools:[{type:'function',name:'read'}],previous_response_id:'prev'};

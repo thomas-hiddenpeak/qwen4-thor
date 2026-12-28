@@ -5176,6 +5176,28 @@ class PromptBindingTests(unittest.TestCase):
                 retrieve_stored_response(client, dict(input=[dict(result, output=value)]), response_id=reply['id'])
             self.assertEqual(client.mock_calls, [])
 
+    def test_result_event_media_before_eof_lookup(self):
+        from unittest.mock import Mock
+
+        image = dict(type='input_image', detail='low', image_url='AQ==', file_id='a')
+        shot = dict(type='computer_screenshot')
+        field = 'computer_call_output.output.image_url'
+        for kind, value, include in (
+                ('function_call_output', [image], []),
+                ('custom_tool_call_output', [image], []),
+                ('computer_call_output', dict(shot, file_id='a', image_url='AQ=='), [field]),
+                ('computer_call_output', dict(shot, image_url='AQ=='), []),
+                ('computer_call_output', shot, [field])):
+            row = dict(type=kind, call_id='old', id='out', status='completed', output=value)
+            for suffix in ('added', 'done'):
+                event = dict(type='response.output_item.'+suffix, output_index=0, item=row, sequence_number=3)
+                cursor, lookup = ResponseStreamCursor('resp_a', 2), Mock()
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool result'):
+                    read_response_terminal([event], cursor=cursor, request=dict(input='go', stream=True),
+                                           retrieval_include=include, retrieve_stored=lookup)
+                self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
+                lookup.assert_not_called()
+
     def test_terminal_tool_media_before_dispatch(self):
         tool = dict(type='function_call', id='fc_a', call_id='new', name='read', arguments='{}', status='completed')
         body = dict(input='q', tools=[dict(type='function', name='read')], previous_response_id='prev')
