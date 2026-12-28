@@ -6133,6 +6133,182 @@ function spoken() {
   return { request, item, events };
 }
 
+test('speech contract checks original options before dispatch and recovery', async () => {
+  const call = {type:'function_call',id:'fc_a',call_id:'new',name:'read',arguments:'{}',status:'completed'};
+  const response = {object:'response',id:'resp_a',status:'completed',output:[call]};
+  const base = {input:'query',tools:[{type:'function',name:'read'}],stream:true};
+  for (const voice of ['Ryan','😀'.repeat(256),{id:'private-voice'},{id:'猫'.repeat(256)}]) {
+    const request = {...base,q4t_audio:{format:'pcm16',voice,ignored:undefined}};
+    assert.deepEqual(responseClientCalls(response,{request}),[call]);
+  }
+  assert.deepEqual(responseClientCalls(response,{request:{...base,q4t_audio:undefined}}),[call]);
+  const bad = [null,[],{},{format:'pcm16'},{voice:'Ryan'},{format:'wav',voice:'Ryan'},
+    {format:'pcm16',voice:'Ryan',speed:1},...[null,1,'','a\0b','\ud800','😀'.repeat(257),[],{},
+      {id:''},{id:'a\0b'},{id:'😀'.repeat(257)},{id:'private-voice',extra:true}].map(voice=>({format:'pcm16',voice}))];
+  for (const q4t_audio of bad) {
+    const request = {...base,q4t_audio};
+    assert.throws(() => responseClientCalls(response,{request}),
+      e => e instanceof ResponseStreamProtocolError && !e.message.includes('private-voice'));
+    const cursor = new ResponseStreamCursor('resp_a',0);
+    const client = {get responses() { assert.fail('unexpected SDK access'); }};
+    for (const [read,opts] of [[retrieveStoredResponse,{responseId:'resp_a'}],
+      [cancelBackgroundResponse,{responseId:'resp_a'}],[resumeStoredResponse,{cursor}],[replayStoredResponse,{cursor}]]) {
+      await assert.rejects(read(client,{...request,background:true},{...opts,beta:true}),ResponseStreamProtocolError);
+    }
+    assert.deepEqual([cursor.sequence_number,cursor.terminal],[0,false]);
+  }
+});
+
+test('speech contract rejects contradictory frames before fallback', async () => {
+  const patches = ['item','agent','item_id','output_index','content_index','response'].map(k=>[1,{[k]:null}]);
+  patches.push([2,{delta:null}],[3,{output_index:0}],[4,{delta:'bad'}]);
+  for (const [i, extra] of patches) {
+    const fixture = spoken();
+    Object.assign(fixture.events[i],extra);
+    for (const request of [fixture.request,undefined]) {
+      const cursor = new ResponseStreamCursor();
+      await assert.rejects(readResponseTerminal(fixture.events.slice(0,i+1),{request,cursor,
+        retrieveStored: async()=>assert.fail('unexpected lookup')}),ResponseStreamProtocolError);
+      assert.equal(cursor.sequence_number,0);
+    }
+  }
+});
+
+test('speech contract binds transcript, PCM and explicit omission', async () => {
+  const {events,request,item} = spoken();
+  const unexpected = async()=>assert.fail('unexpected lookup');
+  assert.equal(await readResponseTerminal(events,{request:{}}),item);
+  await assert.rejects(readResponseTerminal(events.slice(0,2),{request:{input:'query'},
+    retrieveStored:unexpected}),/speech/);
+  assert.throws(()=>readResponseResource(item,{request:{input:'query'}}),/speech/);
+  assert.throws(()=>readResponseResource({...item,status:'cancelled',q4t_audio:null}),ResponseStreamProtocolError);
+  for (const [i,replacement] of [[1,['AQI=','AQI=']],[1,['AQ==']],[3,['o','k']]]) {
+    const copy = spoken().events;
+    copy.splice(i,1,...replacement.map(delta=>({...copy[i],delta})));
+    copy.forEach((event,j)=>event.sequence_number=j);
+    await assert.rejects(readResponseTerminal(copy.slice(0,-1),{request,retrieveStored:unexpected}),
+      ResponseStreamProtocolError);
+  }
+  const partial = spoken().events.slice(0,4);
+  partial[3].delta = 'o';
+  await assert.rejects(readResponseTerminal(partial,{request,retrieveStored:async()=>item}),ResponseStreamProtocolError);
+  for (let start=1;start<=4;start++) {
+    const cursor = new ResponseStreamCursor('resp_say',start);
+    assert.equal(await readResponseTerminal(events.slice(start+1),{request,cursor}),item);
+  }
+});
+
+test('speech contract resumes only on whole Base64 groups', async () => {
+  const { request, item, events } = spoken();
+  for (const [data, valid] of [['AAQIDAAA', false], ['AAQIDAAAAQIDAAAA', true]]) {
+    const sha256 = createHash('sha256').update(Buffer.from(data, 'base64')).digest('hex');
+    const result = { ...item, q4t_audio: { ...item.q4t_audio, data, sha256 } };
+    const cursor = new ResponseStreamCursor(item.id, 4);
+    const read = readResponseTerminal([{ ...events[1], sequence_number: 5, delta: 'AQID' }],
+      { request, cursor, retrieveStored: () => result });
+    if (valid) assert.equal(await read, result);
+    else await assert.rejects(read, ResponseStreamProtocolError);
+    assert.deepEqual([cursor.sequence_number, cursor.terminal], [4, false]);
+  }
+});
+
+test('speech contract rejects a null receipt on progress', async () => {
+  const { request, item, events } = spoken();
+  for (const body of [request, {}]) {
+    const cursor = new ResponseStreamCursor();
+    let called = false;
+    const start = { ...events[0], response: { id: item.id, q4t_audio: null } };
+    await assert.rejects(readResponseTerminal([start], { request: body, cursor,
+      retrieveStored: () => { called = true; return item; } }), ResponseStreamProtocolError);
+    assert.deepEqual([called, cursor.sequence_number], [false, null]);
+  }
+});
+
+test('speech contract binds an interrupted answer to its transcript', async () => {
+  const { request, item, events } = spoken();
+  for (const status of ['cancelled', 'failed']) {
+    const result = { ...item, status };
+    delete result.q4t_audio;
+    for (const n of [4, 5]) {
+      const read = frames => readResponseTerminal(frames, { request, retrieveStored: () => result });
+      assert.equal(await read(events.slice(0, n)), result);
+      const bad = structuredClone(events.slice(0, n));
+      bad[3].delta = 'unrelated';
+      await assert.rejects(read(bad), ResponseStreamProtocolError);
+    }
+  }
+});
+
+test('speech contract requires observed parent text before audio', async () => {
+  const { request, item, events } = spoken();
+  for (const kind of ['output_text', 'refusal']) {
+    for (const before of [true, false]) {
+      const marker = { type: 'response.' + kind + (before ? '.done' : '.delta') };
+      marker[before ? kind === 'refusal' ? 'refusal' : 'text' : 'delta'] = 'ok';
+      const frames = structuredClone(events.slice(0, 2));
+      frames.splice(before ? 1 : 2, 0, marker);
+      frames.forEach((event, n) => event.sequence_number = n);
+      let called = false;
+      await assert.rejects(readResponseTerminal(frames, { request,
+        retrieveStored: () => { called = true; return item; } }), ResponseStreamProtocolError);
+      assert.equal(called, false);
+    }
+  }
+});
+
+test('speech contract pending GET never carries audio', async () => {
+  const { request, item } = spoken();
+  const base = { id: 'resp_pending', object: 'response', status: 'queued', store: true, background: true,
+    output: [], metadata: {} };
+  for (const change of [{}, { q4t_audio: null }, { q4t_audio: item.q4t_audio }]) {
+    let reads = 0;
+    const client = { responses: { retrieve: async () => { reads++; return { ...base, ...change }; } } };
+    await assert.rejects(retrieveStoredResponse(client, { ...request, input: 'Q', background: true },
+      { responseId: base.id }), 'q4t_audio' in change ? ResponseStreamProtocolError : ResponsePending);
+    assert.equal(reads, 1);
+  }
+});
+
+test('speech contract EOF during audio binds visible text', async () => {
+  const { request, item, events } = spoken();
+  for (const delta of ['ok', 'o']) {
+    const prefix = [events[0], { type: 'response.output_text.delta', sequence_number: 1, delta },
+      { ...events[1], sequence_number: 2 }];
+    const read = readResponseTerminal(prefix, { request, retrieveStored: () => item });
+    if (delta === 'ok') assert.equal(await read, item);
+    else await assert.rejects(read, ResponseStreamProtocolError);
+  }
+});
+
+test('speech contract streaming requires parent bytes before PCM', async () => {
+  const { request, item, events } = spoken();
+  Object.assign(item.output[0], { id: 'msg_say', status: 'completed' });
+  const added = { type: 'response.output_item.added', sequence_number: 1, output_index: 0,
+    item: { type: 'message', role: 'assistant', content: [], status: 'in_progress', id: 'msg_say' } };
+  for (const prefix of [[events[0]], [events[0], added]]) {
+    let called = false;
+    const audio = { ...events[1], sequence_number: prefix.length };
+    await assert.rejects(readResponseTerminal([...prefix, audio], {
+      request: { ...request, stream: true }, retrieveStored: () => { called = true; return item; },
+    }), /open answer/);
+    assert.equal(called, false);
+  }
+});
+
+test('speech contract keeps only an unpadded PCM prefix on budget exhaustion', async () => {
+  const {request, item} = spoken();
+  const response = {id:item.id,object:'response',status:'incomplete',output:[]};
+  for (let i=1;i<=4;i++) {
+    const events = spoken().events.slice(0,i+1);
+    events.push({type:'response.incomplete',response,sequence_number:events.length});
+    await assert.rejects(readResponseTerminal(events,{request}),ResponseStreamProtocolError);
+    if (i === 1) {
+      events[1].delta = 'AQID';
+      assert.equal(await readResponseTerminal(events,{request}),response);
+    }
+  }
+});
+
 test('a speech receipt must bind PCM16 samples to the final assistant text', () => {
   const { request, item } = spoken();
   assert.equal(readResponseResource(item), item);

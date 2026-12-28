@@ -13230,6 +13230,196 @@ class ResponseSpeechTests(unittest.TestCase):
         for i, event in enumerate(self.events):
             event['sequence_number'] = i
 
+    def test_speech_contract_controls_before_delivery_and_recovery(self):
+        from unittest.mock import Mock
+        call = dict(type='function_call', id='fc_a', call_id='new', name='read', arguments='{}', status='completed')
+        response = dict(object='response', id='resp_a', status='completed', output=[call])
+        request = dict(input='query', tools=[dict(type='function', name='read')], stream=True)
+        for voice in ('Ryan', '😀'*256, dict(id='private-voice'), dict(id='猫'*256)):
+            opt = dict(format='pcm16', voice=voice)
+            self.assertEqual(response_client_calls(response, request=dict(request, q4t_audio=opt)), [call])
+        bad = [None, [], {}, dict(format='pcm16'), dict(voice='Ryan'), dict(format='wav', voice='Ryan'),
+               dict(format='pcm16', voice='Ryan', speed=1)]
+        bad.extend(dict(format='pcm16', voice=v) for v in (
+            None, 1, '', 'a\0b', '\ud800', '😀'*257, [], {}, dict(id=''), dict(id='a\0b'),
+            dict(id='😀'*257), dict(id='private-voice', extra=True)))
+        for value in bad:
+            body = dict(request, extra_body=dict(q4t_audio=value))
+            sdk = Mock()
+            cursor = ResponseStreamCursor('resp_a', 0)
+            with self.assertRaises(ResponseStreamProtocolError) as err:
+                response_client_calls(response, request=body)
+            self.assertNotIn('private-voice', str(err.exception))
+            for read, opts in ((retrieve_stored_response, dict(response_id='resp_a')),
+                               (cancel_background_response, dict(response_id='resp_a')),
+                               (resume_stored_response, dict(cursor=cursor)),
+                               (replay_stored_response, dict(cursor=cursor))):
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'speech'):
+                    read(sdk, dict(request, background=True, q4t_audio=value), beta=True, **opts)
+            self.assertFalse(sdk.mock_calls)
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (0, False))
+
+    def test_speech_contract_checks_audio_before_fallback(self):
+        for i, extra in ([(1, {k: None}) for k in ('item', 'agent', 'item_id', 'output_index',
+                                                   'content_index', 'response')] +
+                         [(2, dict(delta=None)), (3, dict(output_index=0)), (4, dict(delta='bad'))]):
+            events = deepcopy(self.events[:i+1])
+            events[-1].update(extra)
+            for request in (self.body, None):
+                cursor = ResponseStreamCursor()
+                with self.subTest(index=i, extra=extra), self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal(events, request=request, cursor=cursor,
+                                           retrieve_stored=lambda rid: self.fail('unexpected lookup'))
+                self.assertEqual(cursor.sequence_number, 0)
+
+    def test_speech_contract_transcript_pcm_and_omission(self):
+        # A partial request can omit the opt-in. A known complete request cannot.
+        self.assertIs(read_response_terminal(self.events, request={}), self.item)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'speech'):
+            read_response_terminal(self.events[:2], request=dict(input='query'),
+                                   retrieve_stored=lambda rid: self.fail('unexpected lookup'))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'speech'):
+            read_response_resource(self.item, request=dict(input='query'))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(dict(self.item, status='cancelled', q4t_audio=None))
+        for i, replacement in ((1, ['AQI=', 'AQI=']), (1, ['AQ==']), (3, ['o', 'k'])):
+            events = deepcopy(self.events)
+            events[i:i+1] = [dict(events[i], delta=v) for v in replacement]
+            for j, event in enumerate(events):
+                event['sequence_number'] = j
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events[:-1], request=self.body,
+                                       retrieve_stored=lambda rid: self.fail('unexpected lookup'))
+        events = deepcopy(self.events[:4])
+        events[-1]['delta'] = 'o'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events, request=self.body, retrieve_stored=lambda rid: self.item)
+        for start in range(1, 5):
+            cursor = ResponseStreamCursor('resp_say', start)
+            self.assertIs(read_response_terminal(self.events[start+1:], cursor=cursor,
+                                                 request=self.body), self.item)
+
+    def test_speech_contract_resume_requires_whole_base64_groups(self):
+        import base64
+        # The first occurrence is misaligned. The second example also
+        # contains a valid occurrence in another group.
+        for data, valid in [('AAQIDAAA', False), ('AAQIDAAAAQIDAAAA', True)]:
+            digest = hashlib.sha256(base64.b64decode(data)).hexdigest()
+            item = dict(self.item, q4t_audio=dict(self.receipt, data=data, sha256=digest))
+            cursor = ResponseStreamCursor(self.item['id'], 4)
+            events = [dict(self.events[1], sequence_number=5, delta='AQID')]
+            def get():
+                return read_response_terminal(events, request=self.body, cursor=cursor,
+                                              retrieve_stored=lambda rid: item)
+            if valid:
+                self.assertIs(get(), item)
+            else:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    get()
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (4, False))
+
+    def test_speech_contract_no_receipt_on_progress(self):
+        from unittest.mock import Mock
+        for snapshot in (dict(id=self.item['id'], q4t_audio=None),
+                         SimpleNamespace(id=self.item['id'], model_fields_set={'id'},
+                                         model_extra={'q4t_audio': None})):
+            for request in (self.body, {}):
+                cursor, stored = ResponseStreamCursor(), Mock(return_value=self.item)
+                with self.subTest(snapshot=snapshot, request=request), self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal([dict(self.events[0], response=snapshot)],
+                                           request=request, cursor=cursor, retrieve_stored=stored)
+                self.assertFalse(stored.mock_calls)
+                self.assertIsNone(cursor.sequence_number)
+
+    def test_speech_contract_interrupted_answer_binds_transcript(self):
+        for state in ('cancelled', 'failed'):
+            result = dict(self.item, status=state)
+            del result['q4t_audio']
+            for n in (4, 5):
+                with self.subTest(state=state, n=n):
+                    def read(events):
+                        return read_response_terminal(events, request=self.body, retrieve_stored=lambda rid: result)
+                    self.assertIs(read(self.events[:n]), result)
+                    bad = deepcopy(self.events[:n])
+                    bad[3]['delta'] = 'unrelated'
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read(bad)
+
+    def test_speech_contract_observed_parent_text_precedes_audio(self):
+        from unittest.mock import Mock
+        for kind in ('output_text', 'refusal'):
+            for before in (True, False):
+                marker = dict(type='response.'+kind+('.done' if before else '.delta'))
+                marker[kind if before and kind == 'refusal' else 'text' if before else 'delta'] = 'ok'
+                events = deepcopy(self.events[:2])
+                events.insert(1 if before else 2, marker)
+                for number, event in enumerate(events):
+                    event['sequence_number'] = number
+                stored = Mock(return_value=self.item)
+                with self.subTest(kind=kind, before=before), self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal(events, request=self.body, retrieve_stored=stored)
+                self.assertFalse(stored.mock_calls)
+
+    def test_speech_contract_pending_get_never_carries_audio(self):
+        from unittest.mock import Mock
+        request = dict(input='Q', background=True, **self.body['extra_body'])
+        base = dict(id='resp_pending', object='response', status='queued', store=True, background=True,
+                    output=[], metadata={})
+        for change in ({}, dict(q4t_audio=None), dict(q4t_audio=self.receipt)):
+            client = Mock()
+            get = client.with_options.return_value.responses.retrieve
+            get.return_value = dict(base, **change)
+            with self.subTest(change=change), self.assertRaises(ResponseStreamProtocolError if change else ResponsePending):
+                retrieve_stored_response(client, request, response_id=base['id'])
+            self.assertEqual(get.call_count, 1)
+
+    def test_speech_contract_eof_during_audio_binds_visible_text(self):
+        for value in ('ok', 'o'):
+            prefix = [self.events[0], dict(type='response.output_text.delta', sequence_number=1, delta=value),
+                      dict(self.events[1], sequence_number=2)]
+            def read():
+                return read_response_terminal(prefix, request=self.body, retrieve_stored=lambda rid: self.item)
+            if value == 'ok':
+                self.assertIs(read(), self.item)
+            else:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read()
+
+    def test_speech_contract_stream_needs_parent_bytes_before_pcm(self):
+        from unittest.mock import Mock
+        request = dict(self.body['extra_body'], stream=True)
+        self.item['output'][0].update(id='msg_say', status='completed')
+        added = dict(type='response.output_item.added', sequence_number=1, output_index=0,
+                     item=dict(type='message', role='assistant', content=[], status='in_progress', id='msg_say'))
+        for prefix in ([self.events[0]], [self.events[0], added]):
+            with self.subTest(end=prefix[-1]['type']):
+                stored = Mock(return_value=self.item)
+                audio = dict(self.events[1], sequence_number=len(prefix))
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'open answer'):
+                    read_response_terminal([*prefix, audio], request=request, retrieve_stored=stored)
+                self.assertFalse(stored.mock_calls)
+
+    def test_speech_contract_completed_tool_checks_sdk_extras(self):
+        call = dict(type='function_call', id='fc_a', call_id='new', name='read', arguments='{}', status='completed')
+        fields = dict(object='response', id='resp_a', status='completed', output=[call])
+        request = dict(input='query', tools=[dict(type='function', name='read')], **self.body['extra_body'])
+        item = SimpleNamespace(**fields, model_fields_set=set(fields), model_extra={})
+        self.assertEqual(response_client_calls(item, request=request), [call])
+        item.model_extra['q4t_audio'] = None
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'speech'):
+            response_client_calls(item, request=request)
+
+    def test_speech_contract_budget_stop_keeps_only_an_unpadded_pcm_prefix(self):
+        item = dict(id=self.item['id'], object='response', status='incomplete', output=[])
+        for limit in range(1, 5):
+            events = deepcopy(self.events[:limit+1])
+            events.append(dict(type='response.incomplete', response=item, sequence_number=len(events)))
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events, request=self.body)
+            if limit == 1:
+                events[1]['delta'] = 'AQID'
+                self.assertIs(read_response_terminal(events, request=self.body), item)
+
     def test_sample_digest_and_answer_are_bound(self):
         self.assertIs(read_response_resource(self.item), self.item)
         for patch in [dict(channels=True), dict(data='AQJ='), dict(sha256='b' * 64),

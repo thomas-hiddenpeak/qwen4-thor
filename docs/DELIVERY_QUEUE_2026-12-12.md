@@ -57,11 +57,14 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 
 ## 已核验的源码与独立客户端
 
+[#1684 语音请求与中断](evidence/serve-speech-contract-20261228/README.md)核对原请求、音频归属、PCM 和转录。
+遇到错误时停止派发，保留原始请求、签发客户端、操作键和可信断点。
+新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `daf194530895`、
+续答 `f13ed60bc591`、项目标题 `b69f6356d762` 或两轮查询 `053b68f09fa4`。
+[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4bffe1b9a2fa1a4a8113206c40ceaa6c0ad3ee41/clients.json)列出完整摘要。
+
 [#1680 原请求与续流](evidence/serve-stream-options-20261228/README.md)核对流式 GET 的显式填充开关。
-恢复前保留签发包、原请求与断点，原键查回使用带标记的原 JSON。
-新任务按[客户端手册](SDK_METHOD_COMPATIBILITY.md#核对应用目录)取单轮 `bad72e2916b2`、
-续答 `894b30676add`、项目标题 `fbbdcba54bae` 或两轮查询 `8d147749ecdd`。
-[工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/f0a38f566d0c9ea1ca40cf814cebad5b540abd76/clients.json)列出完整摘要。
+[该版四包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6a73593abeea3ca2616de82ff7e024fa52c90b4d/clients.json)保留给原操作，须另查语音选项和音频事件。
 
 [#1678 图像上下文](evidence/serve-image-policy-20261228/README.md)将已见策略写入 `q4t_rc4`。
 [该版四包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/58e36e351e9b0d493b3c5d821fa0094d6fa04821/clients.json)保留给原操作，续流 GET 使用默认填充。

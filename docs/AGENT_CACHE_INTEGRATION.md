@@ -107,8 +107,8 @@ token最长公共前缀。已有较长私有会话跨过P时不会回算补种�
 
 ## 可直接执行的完整Python示例
 
-新任务使用[独立工具仓 `f0a38f566`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/f0a38f566d0c9ea1ca40cf814cebad5b540abd76/README.zh-CN.md#缓存分组与视觉查询)的完整检出。
-[agent_cache_demo.py](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/f0a38f566d0c9ea1ca40cf814cebad5b540abd76/tools/examples/agent_cache_demo.py)使用标准库 Chat 客户端和本地分词器。
+新任务使用[独立工具仓 `4bffe1b9a`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4bffe1b9a2fa1a4a8113206c40ceaa6c0ad3ee41/README.zh-CN.md#缓存分组与视觉查询)的完整检出。
+[agent_cache_demo.py](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4bffe1b9a2fa1a4a8113206c40ceaa6c0ad3ee41/tools/examples/agent_cache_demo.py)使用标准库 Chat 客户端和本地分词器。
 一次运行实际发送 **5 条生成请求**，包括主会话保存 1 条、子会话并发 3 条、主会话继续 1 条。
 CPU 生成的主输入约 96K，子输入约 33K、48K、60K。准备时打印实际词元数并核对共享前缀。
 主请求须在写入边界后保留至少一个词元。这些材料仅用于演示接入。
