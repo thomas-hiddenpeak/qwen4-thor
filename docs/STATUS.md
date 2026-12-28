@@ -49,6 +49,7 @@
   从空目录生成头文件时共同遇到的错误。两种构建模式生成的 19 个文件一致，保留 METEOR 编译选项及词表检查。
   418 个 Chat 位置共 417 个不同请求，schema 与原生判定一致。679 个本地 Responses 向量通过。
   [工具仓 #49](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/pull/49)增加重放和路径保护。
+  [配套版本 39 项](evidence/serve-cpu-contract-20261228/paired.log)通过。原版测试及依赖摘要单独保留。
   仍须核对其他工具及媒体历史的输出投影。设备、客户端发行包和长稳进度未变。
 
 * [#1491](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1491) 移走 7,272 个原路径，新增两份入口说明。跟踪文件由 59,299 个减至 52,029 个。
