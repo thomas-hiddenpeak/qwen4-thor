@@ -288,10 +288,13 @@ Python 在 `extra_body` 内传 `q4t_audio`，Node 直接放入请求体。只需
 [签封服务验收](evidence/serve-signed-service-20261224/README.md)包括两包的 beta 断线查回、断点续流和显式取消。
 遇到写入结果未知时先核对，勿重发原操作。下文按版本保留旧约束。
 
-[直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
+[核对工具仓四包](#核对应用目录) · [复核历史引擎登记](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-从仓库根目录运行 `python3 -IB tools/ci/serve_handoff.py --check`，查看当前和回退版本的摘要前缀与说明路径。
-追加 `--json` 可读 `standalone_client`、`tool_followup_client` 和 `project_title_client` 中的完整摘要。交接命令只核对提交记录。收到的归档还需[验包](#生成与复核独立包)，使用前再[核对应用目录](#核对应用目录)。
+新应用在工具仓根目录用 `tools/client_handoff.py` 核对归档和应用目录。
+仅需复核旧引擎登记时，在[配套工作区](DEVELOPMENT_WORKSPACE.md)根目录运行
+`python3 -IB tools/ci/serve_handoff.py --check --json`。
+其中 `standalone_client.current`、`tool_followup_client` 和 `project_title_client`
+记录历史三包的摘要。交接命令不读取收到的归档。新版续答和项目标题包以工具仓清单为准。
 
 | 场景 | 操作 |
 |---|---|
@@ -301,6 +304,7 @@ Python 在 `extra_body` 内传 `q4t_audio`，Node 直接放入请求体。只需
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [续答 `7ace54658a93`、项目标题 `7c57a618775e`](evidence/serve-projection-20261228/clients-before.json) | 普通和 beta Responses 输入页需人工核对可见的调用 ID、搜索执行方和截图引用。异常时保留原游标，不交付部分页。 |
 | [单轮 `4464ece8de69`](evidence/serve-output-limit-20261228/README.md)、[续答 `e012aa29bad7`](evidence/serve-output-limit-followup-20261228/README.md)、[项目标题 `8f9a97660fc9`](evidence/serve-output-limit-title-20261228/README.md) | 此版核对输出上限，可读取 `q4t_rc6`。无法读取 `q4t_rp1`，须自行保留和核对 JSON 轮询历史。 |
 | [单轮 `f696a63de05b`](evidence/serve-tool-usage-20261228/README.md)、[续答 `7a3b25b91f23`](evidence/serve-tool-usage-followup-20261228/README.md)、[项目标题 `5902bd3415fe`](evidence/serve-tool-usage-title-20261228/README.md) | 此版核对工具用量，可读取 `q4t_rc5`。不能读取 `q4t_rc6`，需自行核对[服务选定的上限](#恢复时核对实际输出上限)。 |
 | [单轮 `7a7a97dce2d4`](evidence/serve-turn-client-20261228/README.md)、[续答 `a70f85c7ff8a`](evidence/serve-turn-client-followup-20261228/README.md)、[项目标题 `0fe12979c29b`](evidence/serve-turn-client-title-20261228/README.md) | 此版能读取 `q4t_rc5`。自行核对[工具用量](#恢复时核对工具用量)与轮询状态中的模型用量。 |
@@ -3562,6 +3566,14 @@ python3 -IB tools/ci/client_handoff.py --check /path/to/q4t-chat-responses-hando
 
 生成沿用 Git 归档和 gzip，写入 `build/clients/<sha256>/`，不会覆盖冲突文件。只读校验不解包到磁盘。验证通过后，将包解压到新的应用目录并保留相对路径。Python 和 Node 的 Chat 入口在 `tools/examples/chat_client.py` 和 `tools/examples/js/chat_client.mjs`。Responses 入口在 `tools/serve_responses/stream_client.py` 和 `stream_client.mjs`，附 TypeScript 声明。包中还包括许可证和两个传输模块。官方 SDK 由应用提供，Python 的 `tool_recovery.py` 随项目源码维护。核验无需模型、设备登记或网络服务。
 
+复核历史十文件、十六文件包时，给上述 `tools/ci/client_handoff.py` 命令分别加
+`--tool-followup` 或 `--project-title`。`commit` 标识交付记录所在提交，
+`source_commit` 标识打包源码。配套工作区的默认 `commit` 仅在本地有效。
+复核原登记时用 `--source-commit` 选择签发时含登记的真实引擎提交。
+若交接 JSON 的 `tool_followup_client.matches_tree` 或 `project_title_client.matches_tree` 为
+`false`，复建相应旧包还需取得登记的源码提交。浅克隆仅在所选文件的内容和执行位都吻合时可直接复建。
+只读验包只需交付记录所在的提交和待验归档。摘要不匹配时暂停使用。
+
 ### 工具续答独立包
 
 需要[核实已知 ID 的实际输入](#从续答输入页确认实际回填)、[续读断流](#从检查点续读工具续答)或[按原键恢复](#从原操作键核对续答输入)时，
@@ -3585,13 +3597,10 @@ Node 从 `./tools/serve_responses/tool_input_recovery.mjs` 导入。TypeScript �
 该目录内的 `write_client`、`stream_client` 和 `tool_input_recovery` 必须配套。不要覆盖已有八文件包的目录，
 也不要让两套同名模块同时出现在导入路径中。工具续答包不含 Chat 示例或推理服务。
 
-`commit` 标识读取交付记录的提交，`source_commit` 标识打包使用的源码。
-配套工作区的默认 `commit` 仅在本地有效。复核原登记时使用签发时的真实提交。
-`--source-commit` 选择含有交付记录的提交，默认 HEAD。查看交接 JSON 的 `tool_followup_client.matches_tree`。
-完整历史使用固定的源码提交。浅克隆仅在所选文件的内容和执行位都吻合时可直接复建，
-否则还需取得登记的源码提交。归档摘要必须与交付记录一致。
-只读验包只需交付记录所在的提交和待验归档。无法验包时暂停使用收到的文件。
-回退可从已核验的 `source_commit` 取三个模块的整套源码，保留相同原件、调用键和已确认的位置。
+复建时检出签发记录的工具仓 `commit`，再按上面的命令核对完整归档和
+`expected_archive_sha256`。`engine_source` 仅标识历史引擎来源，不能用于选择工具仓版本。
+核对失败时暂停使用，保留原件、调用键和已确认的位置。历史引擎签发的任务仍按
+[原登记](#生成与复核独立包)恢复。
 
 ## rev788 的随包基线
 

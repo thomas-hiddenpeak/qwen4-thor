@@ -25074,7 +25074,7 @@
       }
     }
   ],
-  "next_task": "Keep the verified rev798 operator plan for the user. Independent client recovery work can continue without a new device release.",
+  "next_task": "Keep rev798 STOPPED and retain the verified operator plan for the user. Serve compatibility is frozen. Discuss the next stage before further development or testing.",
   "next": "Serve 当前应用兼容阶段冻结。rev798 主备维持 STOPPED。未完成 13 个任务域留在总计划，24 小时实跑为 0 小时。下阶段安排另议，模型适配无需等待应用长尾。",
   "mcp_audio_result_20261211": {
     "tasks": [
