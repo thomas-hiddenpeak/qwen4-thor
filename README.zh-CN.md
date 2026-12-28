@@ -24,8 +24,9 @@
 默认回环入口没有鉴权。[rev796 预发行版](docs/releases/serve-rev796-preview.1.md)仅支持直接推理。
 到 rev796 为止，已登记服务包仍需要绑定的 Python 解释器。
 
-**[参考设备 rev798 发行](docs/evidence/native-device-20261228/README.md)** 使用 C/C++ 管理程序和两份原生包，
-登记时意图为 `STOPPED`。独立下载包与设备安装目录应分开保管。
+**[参考设备 rev800 发行](docs/evidence/nvfp4-device-20261229/README.md)** 使用 NVIDIA 标准版 NVFP4
+和两份已核准的原生包。设备已在认证 Chat 检查后停机。独立下载包与设备安装目录
+应分开保管。管理员核准的模型位置独立于两份程序。请保留主备包和恢复账本。
 托管操作使用核准包的 `bin/q4t service`。引擎、管理器和回退包分别核验身份。
 仅隔离执行用户代码时可使用 CPython 或 QuickJS。相应功能仍需要经核验的
 OpenSSL、GStreamer 等原生库。
@@ -36,9 +37,8 @@ OpenSSL、GStreamer 等原生库。
 用 `--model-dir` 显式指定其他只读目录，仍支持
 [SSD-Stream 权重](https://modelscope.cn/models/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream)。
 标准版的根索引包含 PLE 和 MTP，无需转换或另存整张嵌入表。
-v0.1.0 和 rev798 仍需 SSD-Stream 权重。参考设备保留 rev798 登记和主备包，
-旧权重已移除，rev798 无法启动或切换备包。恢复托管服务需按选定权重
-重新核验、核准并登记主备包。
+v0.1.0 和 rev798 仍需 SSD-Stream 权重。参考设备保留旧包和历史，旧权重已移除，
+rev798 和 rev796 在本机均无法启动。恢复使用已核准的 rev800 主备。
 用新源码构建并新建托管实例时需显式传入模型目录，
 并使用新的状态目录。详见 [Thor 验证记录](docs/evidence/flash-nvfp4-20261229/README.md)。
 
@@ -55,7 +55,7 @@ n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主�
 | 原生引擎 | 文本生成、图像与视频理解、工具调用、结构化输出 | `serve` 默认只监听 127.0.0.1:8000，视觉输入需 `--allow-media` |
 | 应用接口 | Chat、Responses、文件与检索、Batch、Assistants、Agents、实时会话等 | [发行 OpenAPI](docs/serve-openapi-bundle-v1.json)列出接口声明。[SDK 记录](docs/SDK_METHOD_COMPATIBILITY.md)列出实测组合。音频、检索和外部工具各有配置条件 |
 | 源码版本机服务 | C++ 启动、进程监护、持久停止 | 仅可信主机回环访问。`q4t-guardian` 与 `q4t` 放在同一目录 |
-| 已登记服务 | 原生鉴权、可选 TLS、配额、故障恢复、版本回退 | [登记包和回退包](docs/STATUS.md#当前实际默认)分别核验。rev798 控制面使用 C/C++，nginx 与 systemd 可选 |
+| 已登记服务 | 原生鉴权、可选 TLS、配额、故障恢复、版本回退 | [登记包和回退包](docs/STATUS.md#当前实际默认)分别核验。rev800 控制面使用 C/C++，nginx 与 systemd 可选 |
 
 模型上限、开发测试容量和设备配置分别记录。模型配置上限为 262144 token，
 下文的 208896 是单流测试配置。部署时以[实际选中的服务包](docs/STATUS.md#当前实际默认)

@@ -27,9 +27,11 @@ Supply the model separately. The default loopback endpoint has no authentication
 The [rev796 preview](docs/releases/serve-rev796-preview.1.md) supports direct inference only.
 Registered packages through rev796 require their pinned Python interpreter.
 
-**[Reference device release rev798](docs/evidence/native-device-20261228/README.md)** uses a C/C++
-service manager and two native packages. It was registered with a STOPPED
-intent. Keep this installation separate from the standalone download.
+**[Reference device release rev800](docs/evidence/nvfp4-device-20261229/README.md)** uses NVIDIA's
+standard NVFP4 checkpoint and two approved native packages. The device was
+stopped after an authenticated Chat check. Store this installation separately
+from the standalone download. Its administrator-approved model location is
+independent of both executables. Keep both packages and the recovery ledger.
 Use the approved package's `bin/q4t service` for managed operations. The
 engine, its service manager and its rollback package have separate identities.
 Only isolated user code may use CPython or QuickJS. Reviewed native libraries
@@ -43,10 +45,9 @@ Pass `--model-dir` to select a different read-only directory, including the
 [SSD-Stream checkpoint](https://modelscope.cn/models/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream).
 The standard checkpoint includes PLE and MTP in its root index. No conversion or
 second copy of the embedding table is needed. The v0.1.0 binary and rev798
-still require SSD-Stream. The reference device retains the rev798 registration
-and both packages. With the old weights removed, the device cannot start
-rev798 or switch to its fallback. To restore managed service, qualify,
-approve and register a package pair for the selected weights.
+still require SSD-Stream. The reference device retains the earlier packages
+and their history. The old weights have been removed, so neither rev798 nor
+rev796 can start on that device. Recovery uses the approved rev800 pair.
 For a new supervised instance built from source, supply the model
 directory explicitly and use a fresh state directory. See the
 [Thor checks](docs/evidence/flash-nvfp4-20261229/README.md).
@@ -66,7 +67,7 @@ How much I/O overlaps with previously submitted GPU work depends on scheduling.
 | Inference engine | Text generation, image and video understanding, tool calls, structured output | `serve` listens on `127.0.0.1:8000` by default. Visual input requires `--allow-media`. |
 | Application APIs | Chat, Responses, files and retrieval, Batch, Assistants, Agents, and real-time sessions | The [OpenAPI bundle](docs/serve-openapi-bundle-v1.json) describes the API surface. Check [tested SDK combinations](docs/SDK_METHOD_COMPATIBILITY.md). Audio, retrieval, and external tools have separate configuration requirements. |
 | Local service from source | C++ startup, supervision and durable stop on a trusted host | Loopback only. Keep `q4t-guardian` alongside `q4t`. |
-| Registered service | Native authentication, optional TLS, quotas, fault recovery, and rollback | Verify the [registered primary and fallback packages](docs/STATUS.md#当前实际默认) separately. The rev798 control plane runs in C/C++. nginx and systemd are optional. |
+| Registered service | Native authentication, optional TLS, quotas, fault recovery, and rollback | Verify the [registered primary and fallback packages](docs/STATUS.md#当前实际默认) separately. The rev800 control plane runs in C/C++. nginx and systemd are optional. |
 
 The model configuration allows 262,144 tokens. The example below uses a single sequence
 with a 208,896-token limit. For deployment, check the [selected package](docs/STATUS.md#当前实际默认)

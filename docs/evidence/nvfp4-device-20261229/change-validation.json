@@ -1,0 +1,53 @@
+{
+  "level": 2,
+  "inputs": {
+    "CMakeLists.txt": "89993aa6291e53ce8aead9ade4b1ccd81a6a7b2330a0f669cc81cb53a6adae29",
+    "cmake/native-control/CMakeLists.txt": "ad4da79f1393ef08503257ac715a915a0ca6b10af16a6657402c632819ff1b79",
+    "docs/MODEL.md": "4fdf0412d8446cc4f81252565625ebb0b853ec091dd2d962279a9c68286dea19",
+    "docs/evidence/native-device-20261228/issued.json": "2e2bb27ee6e8e1767879f99d907e9097ab174c18b106a1c463a5ab9654f5665a",
+    "docs/evidence/nvfp4-managed-20261229/candidate.json": "6d2398f0df9ebdb88e9492e631c2460221af9885e897d6db441b8f34bc17eeb1",
+    "docs/evidence/nvfp4-managed-20261229/capacity.json": "7a520b2201ea2e59bf43ebdc1aac5105ada641a523bcbcf459d82d5c2f9e25f2",
+    "docs/evidence/nvfp4-managed-20261229/change-validation.json": "43b424bdec9ec20f88fd72b4ec9aaa81e94626061c77660e109dab334f9f23a0",
+    "docs/evidence/nvfp4-managed-20261229/host.json": "5bcac8a84222d930cb81990da080bf9a28515579fbc927a76090d466385672f5",
+    "docs/evidence/nvfp4-managed-20261229/managed.json": "8d5b56043d86b9cf85543f05f2ee31ef18c404686577d8700457e9374dbd59dd",
+    "docs/serve-master-goals-v2.json": "aadfcece40eb11cf9026a6354ca5d64eb01e1ff0b963226697bc108f39970429",
+    "include/q4t/io/flash_ple.h": "87530065f92ff95e7bfe781c851769191503fa97a49b4d9ad0b65d481725e476",
+    "include/q4t/trace/sha256.h": "a6e262942df24aaeb704e6db2c288a9b8babb51efacf8608c6e5a709c5119ba4",
+    "src/service/guardian_main.cpp": "0cd8588b30a07cef9be4719003d3f01a4260cee85aa031254cccdd56815b4d34",
+    "src/service/native_approval.cpp": "5724678ded3855f74d5cc5c5fe974ff029cb8d5af4372527711b0696704be85e",
+    "src/service/native_assets.cpp": "44d9d6b901472e46e2bc7521545ca918611b2ceec18e41d8415435d788e36a88",
+    "src/service/native_capacity.cpp": "73bf9f498b67628e60c7506ca9cb6c09bcf7607991a2fab7cce159eaf38b2234",
+    "src/service/native_controller.cpp": "1bc90b8dd3cb2923348d6124a0ca417b0c14487656325b6cdb4c8ac7c3fc4727",
+    "src/service/native_deployment_capacity.cpp": "b7a135606479228a0c45e2270f65e6a825edac03d2864b8989bc70e24271ffd1",
+    "src/service/native_ledger.cpp": "4b7a11f7e4009c883b91ce03a97b803b5d07d3c54a8e6a8ec2cbd852383222b0",
+    "src/service/native_managed_admission.cpp": "3e592a81887018b1e057e47218a283ef2c9bab7e1df4f74eef6b75313715165e",
+    "src/service/native_managed_inputs.cpp": "304d0b3871a56e535036ff2ca0ce3c4f037087b0116514d8cf0db89e6c2334e6",
+    "src/service/native_managed_owner.cpp": "4840ff974cf3146e17fff19f32d37db7e68b13037230e259de189ca6a00ca455",
+    "src/service/native_managed_session.cpp": "359e40eb5dce139b5b3b1e90aac380a2bb3b6f4b91005b237c352167992883cb",
+    "src/service/native_managed_version.cpp": "0f4f7245bf46b0e1e318163d90fb4b8ba36bceeaafc59c2a9fa7874a5f7c8c07",
+    "src/service/native_publication.cpp": "c7ced82f7d5bf15f656ca6a720143834ae54065ca2a39f9dad9dfc0326dac293",
+    "src/service/native_version_transfer.cpp": "8f8e05fc13d1a67d8492238d20335b649aceabbc7498fc4505d6304b90942f87",
+    "tests/managed_generation/business.py": "19df8f91abef542f8c9cb779934541338c817e3b7cbd895a43ab7b7e5b4a0659",
+    "tests/managed_generation/deployment_capacity.py": "b364048c8bda05cec8eff48f1d90339744100a5f3d84409e466c2211e88a0957",
+    "tests/managed_generation/publication_contract.py": "38cc2737510c474909345bf2806f1df5a143a21811cb091e44382e897ee30afb",
+    "tests/managed_generation/version_contract.py": "114bc8987fa01a0f1179f39ef2f0936326bdc4739f1cd2d0e6cc75dbfccc0cdb",
+    "tests/managed_generation/version_loop.py": "3ba9f89333dae31a27aeb8f34ab7949a23a9bb719cdb90e3fcce5ab6f9fb41d5",
+    "tools/ci/check_phase.py": "e7d06e946034e83ce8d884c5a6e697fc10912f23b0abf5deccefd6d2a94cee45",
+    "tools/ci/serve_handoff.py": "b660978c9b7e8bc49054f6a2af3feef7b596093ca169d748511593cd8733e9b8",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "tools/evalscope/nvml_process_query.py": "0c7fff41c009a455ebfdfb4b84bae814b553647bea594f0f58e3a92eba5495da",
+    "tools/serve_audit/inventory.json": "e76b4d643a4c1aa8418c923b0b3c328f63b807bce0f843af937123d2851a3bfc",
+    "tools/serve_audit/refresh_release_handoff.py": "538663961c01796ca96195f6c84cc949fea6470922b15dbf2cbc98c50e37f8d7"
+  },
+  "artifacts": {
+    "docs/evidence/nvfp4-device-20261229/host.json": "f311b235d7145d099a98e030072e9a0048904764adc12a6ad81e07c645a9b897",
+    "docs/evidence/nvfp4-device-20261229/issued.json": "8082fc74ca958096909c16d4c059dffbeb26cb8879261b20a9801c5305b37ca9",
+    "docs/evidence/nvfp4-device-20261229/phase.json": "da08edeedf2e0aa880bcb6779e11d8479b3804943fdb9aa8e25e5ed7ab239e84",
+    "docs/evidence/nvfp4-device-20261229/verify.py": "1f428318e27ef9fe6b36cee5c641abc6bb3f0586c1a96f1f1b16a087785a19d5"
+  },
+  "verify": "docs/evidence/nvfp4-device-20261229/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/nvfp4-device-20261229/host.json"
+  }
+}

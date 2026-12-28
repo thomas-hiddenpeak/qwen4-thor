@@ -2,27 +2,24 @@
 
 ## 当前实际默认
 
-本机已登记 **默认 rev798**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev798 发行回执](evidence/native-device-20261228/issued.json)
-
-**当前无法启动或回退。** 2026-12-29 已移除本机 SSD-Stream 权重，主备包和登记保留。
-`managed-status` 确认 `STOPPED`，`verify-versions` 因旧模型目录缺失而失败。
-[新源码](MODEL.md)以 NVIDIA 标准 NVFP4 为主。恢复托管需按实际权重和程序重新核验、核准并登记。
+本机已登记 **默认 rev800**，使用只读 NVIDIA 标准 NVFP4 权重。[rev800 发行回执](evidence/nvfp4-device-20261229/issued.json)
+停机登记核对了 13 份客户与恢复状态。随后从实际安装入口启动 1 次，未认证访问返回 401，
+已认证 Chat 返回 200 和 `42`。已核对用量封账、进程和端口，最终意图为 `STOPPED`。
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f` |
-| 回退服务包清单 | `eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea` |
-| 默认引擎 | `996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4` |
+| 主服务包清单 | `125b5fa6fcca2a21431ab872d397e8fb27696a1643fc94303e4953a10ddacb1d` |
+| 回退服务包清单 | `71481a5b1d0abbcbed9e8b6542ca31d15579aa48486ee5c404d0d0227ca1b87b` |
+| 默认引擎 | `89874d321e49076e552ef8e1b53291365b983418eaf7fab52ab34ff19c1bf19c` |
 
-本批 v29 管理入口为核准包的 `bin/q4t service`，使用 C/C++ 执行托管与恢复。
-[设备交接、来源与停机回退](evidence/native-device-20261228/README.md) · [操作说明](SERVE_ACCESS.md#rev798-托管操作)。
-原 rev796 主备、原管理器和客户状态均保留。
-[公开独立发行 v0.1.0](releases/v0.1.0.md)提供直接推理与本机监护。其标签指向独立源码快照，
-程序、状态目录与 rev798 分开使用。[实机核验与阶段检查](releases/v0.1.0-verification.md) · [旧版预览](releases/serve-rev796-preview.1.md)仍可查。
-[原长稳计划](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)保留，当前不可执行。
-[实机短验](evidence/native-soak-20261228/README.md)通过，24 小时实跑为 **0 小时**。
-交接检查要求三处时长与[未执行的计划回执](evidence/native-soak-20261228/day.json)一致。实际运行另留回执。
-[冷启动维护](SERVE_COLD_START_2026-11-12.md#当前设备与维护入口)仍为旧包计划，R07 继续暂缓。
+使用核准的 v30 包内 `bin/q4t service`。管理器、引擎、恢复资格与模型部署记录分别核验。
+[设备交接及回退](evidence/nvfp4-device-20261229/README.md) · [管理入口](SERVE_ACCESS.md#rev800-托管操作) · [主备验收](evidence/nvfp4-managed-20261229/README.md)。
+本批主备之间可以按登记周期恢复。保留 [rev798](evidence/native-device-20261228/README.md)
+和 rev796 的旧程序、核准与历史。旧 SSD-Stream 权重已移除，这两版在本机均不能启动。
+[公开独立版 v0.1.0](releases/v0.1.0.md)与[预览版](releases/serve-rev796-preview.1.md)未更新。
+[24 小时长稳](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)实跑 **0 小时**，
+v1 候选由用户另定。原 rev798 计划只供追溯。
+[冷启动维护](SERVE_COLD_START_2026-11-12.md#当前设备与维护入口)继续暂缓。
 
 此前 231 个方法的范围核对中，219 个声明了预期成功状态，其中 217 个完全一致。
 这组计数沿用前次接口声明，本次按变更影响验证。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
@@ -51,21 +48,18 @@
 
 ## 接续与本轮选择
 
-* [#1726 标准 NVFP4 托管双包](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1726)
-  已完成[主备隔离验收](evidence/nvfp4-managed-20261229/README.md)。
-  两档容量、Live、应用、托管 SDK、双向切换与网关故障接管通过。
-  L3 尚需主线 ARM64 综合检查、独立核准、设备登记与安装后短验。
-  当前登记仍按上表。24 小时长稳留给 v1。
+* [#1726 标准 NVFP4 托管双包](evidence/nvfp4-device-20261229/README.md)已完成 L3。
+  设备登记前完成两档容量、Live、应用、托管 SDK、网关故障接管与耗尽保护、
+  双向切换和主线 ARM64 综合检查。管理员独立核准，现场移存三条旧记录并保留恢复检查点。
 * [#1723 托管模型位置迁移](evidence/managed-model-binding-20261229/README.md)完成 L2 短验。
   源码本机实例可停机重绑相同内容，Thor 覆盖真实目录往返、故障接管及 4 条 Chat。
   v30/v13 的独立部署记录、主备格式、存储隔离及暂缓后的核验完成合同检查。
-  尚未用合格新双包执行 L3。
-  旧签发件及设备保持原状。[监护诊断](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1724)另行跟踪。
+  后续双包验收与设备变更见 #1726。旧签发件保留。[监护诊断](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1724)另行跟踪。
 
 * [#1719 标准 NVFP4 权重](evidence/flash-nvfp4-20261229/README.md)已通过 L2 定向验证。
   新源码直接读取标准版权重，旧版 SSD-Stream 用 `--model-dir` 选择。Thor 验证覆盖标准版
   普通解码、默认 MTP、子集 head、工具回填和旧版 MTP。v0.1.0 和 rev798 的程序保持原状，旧权重随后移除。
-  本次交付源码，未替换设备主备包，未开始 35B-A3B 适配。
+  当时仅交付源码，未开始 35B-A3B 适配。
 
 * [本阶段冻结范围](DELIVERY_QUEUE_2026-12-12.md#serve-阶段冻结)以 rev798 和已核验的独立客户端为界。
   [#1712 输入页](evidence/serve-projection-20261228/README.md)核对普通和 beta Responses 的工具调用标识。
@@ -106,14 +100,14 @@
 
 * [#1694](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1694) 为普通和 beta Responses 增加了跨轮省略回执。
   只返回本客户可见的推理 ID，沿用旧队列原始投影。Thor 实测四次生成，另验原键查回和重启续流。
-  已复核输入语义索引的五处来源摘要。[短验回执](evidence/serve-input-transformations-20261228/README.md)已列入下一批主备条件，rev798 尚未包含。
+  已复核输入语义索引的五处来源摘要。[短验回执](evidence/serve-input-transformations-20261228/README.md)已列入主备核验条件，rev800 未验该组合。
 
 * [#1692](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1692) 读取器已补后台选项检查，非法原件在交付工具和访问 SDK 前拒绝。
   [三包对照](evidence/serve-background-client-20261228/README.md)通过。[独立工具仓 `4d9eabf22`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/clients.json)四包已在浅克隆复建。rev798 不接收新字段。
 
 * [#1690](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1690) 的 Responses HTTP 创建已在源码支持 `background_options`。
   Thor 候选完成两种后台窗口和一次前台生成，按原键查回与冲突拒绝均通过。
-  rev798 还不接受该字段。[L2 记录](evidence/serve-background-options-20261228/README.md)已列入下一批主备核验条件。
+  rev798 不接受该字段。rev800 此项组合仍需验收。[L2 记录](evidence/serve-background-options-20261228/README.md)已列入下一批主备核验条件。
 
 * [#1688](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1688) 修复 Python 包装器仅在 SDK 副本暴露请求头时操作中途读取新配置的问题。
   四版 SDK 的 Batch、Evals、Responses 已通过原场景复核。[三包核验](evidence/serve-client-dependencies-20261228/README.md)完成。

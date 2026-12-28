@@ -16953,7 +16953,7 @@
         "preflight_evidence": "evidence/serve-cold-refresh-preflight-20261116/README.md",
         "owner_cpu_tests": 2
       },
-      "current_execution_prerequisite": "Maintenance remains deferred. Verify a new plan against the installed release before scheduling, then verify exclusive device ownership at execution time. Do not use the retained rev796 plan on rev798.",
+      "current_execution_prerequisite": "Maintenance remains deferred. Verify a new plan against the installed release and exclusive device ownership before scheduling. The retained rev796 plan cannot qualify rev800.",
       "managed_live_rev430": "evidence/serve-live-default-20261123/README.md",
       "rev484_cold_preflight_20261125": {
         "receipt": "evidence/serve-cold-driver-cpu-20261112/rev484-preflight.json",
@@ -16969,8 +16969,8 @@
         "executed": false
       },
       "current_cold_preflight": {
-        "revision": 798,
-        "receipt": "evidence/native-device-20261228/issued.json",
+        "revision": 800,
+        "receipt": "evidence/nvfp4-device-20261229/issued.json",
         "executed": false,
         "model_starts": 0,
         "prepared": false,
@@ -17030,6 +17030,15 @@
         "level": 2,
         "scope": "standalone device disarm and retained resource leaf",
         "receipt": "evidence/serve-cold-path-20261214/change-validation.json"
+      },
+      "retained_rev798_cold_preflight": {
+        "revision": 798,
+        "receipt": "evidence/native-device-20261228/issued.json",
+        "executed": false,
+        "model_starts": 0,
+        "prepared": false,
+        "state": "deferred_by_user",
+        "plan_status": "awaiting_verified_plan"
       }
     },
     {
@@ -20763,7 +20772,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev798_delivered_remaining_deliveries",
+      "state": "rev800_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -21207,13 +21216,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 798,
+        "revision": 800,
         "state": "STOPPED",
-        "primary_manifest_sha256": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
-        "fallback_manifest_sha256": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea",
-        "binary_sha256": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
-        "new_gpu_starts": 0,
-        "evidence": "evidence/native-device-20261228/issued.json"
+        "primary_manifest_sha256": "125b5fa6fcca2a21431ab872d397e8fb27696a1643fc94303e4953a10ddacb1d",
+        "fallback_manifest_sha256": "71481a5b1d0abbcbed9e8b6542ca31d15579aa48486ee5c404d0d0227ca1b87b",
+        "binary_sha256": "89874d321e49076e552ef8e1b53291365b983418eaf7fab52ab34ff19c1bf19c",
+        "new_gpu_starts": 1,
+        "evidence": "evidence/nvfp4-device-20261229/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -24012,6 +24021,15 @@
         "binary_sha256": "fb2ae6433a9b6b8cbdcf433fcf7324c938545f81e251fe84e309b98c23b9ed74",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-tool-registration-20261224/issued.json"
+      },
+      "release_revision_798": {
+        "revision": 798,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+        "fallback_manifest_sha256": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea",
+        "binary_sha256": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/native-device-20261228/issued.json"
       }
     },
     {
@@ -25043,6 +25061,26 @@
         "original_missing_directory_errors": 13
       },
       "current_day_handoff": {
+        "revision": 800,
+        "receipt": "evidence/nvfp4-device-20261229/issued.json",
+        "owner": "user",
+        "checked": false,
+        "prepared": false,
+        "state": "awaiting_verified_plan",
+        "remaining": "At v1, select the exact candidate and verify its own 24-hour plan and resources, including the one-hour checkpoint. The rev798 plan belongs to a different pair.",
+        "hours_run": 0
+      },
+      "current_native_day_handoff": {
+        "revision": 800,
+        "receipt": "evidence/nvfp4-device-20261229/issued.json",
+        "owner": "user",
+        "checked": false,
+        "prepared": false,
+        "state": "awaiting_verified_plan",
+        "remaining": "At v1, select the exact candidate and verify its own 24-hour plan and resources, including the one-hour checkpoint. The rev798 plan belongs to a different pair.",
+        "hours_executed": 0
+      },
+      "retained_rev798_day_handoff": {
         "revision": 798,
         "receipt": "evidence/native-device-20261228/issued.json",
         "owner": "user",
@@ -25055,7 +25093,7 @@
         "plan_sha256": "e9348f60b27605b5cf0f04b07496c0d1a9c5fd39b2b57535a0a45dd7e84a0301",
         "source": "ef20e0fdbf5df5be173e8bff89319cf86922ae7c"
       },
-      "current_native_day_handoff": {
+      "retained_rev798_native_day_handoff": {
         "revision": 798,
         "receipt": "evidence/native-device-20261228/issued.json",
         "owner": "user",
@@ -25074,8 +25112,8 @@
       }
     }
   ],
-  "next_task": "Keep rev798 STOPPED and retain the verified operator plan for the user. Serve compatibility is frozen. Discuss the next stage before further development or testing.",
-  "next": "Serve 当前应用兼容阶段冻结。rev798 主备维持 STOPPED。未完成 13 个任务域留在总计划，24 小时实跑为 0 小时。下阶段安排另议，模型适配无需等待应用长尾。",
+  "next_task": "Keep rev800 STOPPED. Preserve the previous releases and their evidence. Leave the 24-hour run and candidate selection to the user for v1. The existing Serve compatibility scope stays frozen.",
+  "next": "参考设备 rev800 使用 NVIDIA 标准 NVFP4，交接保持 STOPPED。保留历史主备、恢复周期和未完成项。v1 再选定长稳候选，24 小时实跑由用户另排。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -32075,10 +32113,10 @@
       "24 小时长稳由用户另排",
       "新模型及内存调度另议"
     ],
-    "registered_baseline": 798,
-    "registration": "evidence/native-device-20261228/issued.json",
+    "registered_baseline": 800,
+    "registration": "evidence/nvfp4-device-20261229/issued.json",
     "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1481",
-    "handoff": "evidence/native-device-20261228/issued.json",
+    "handoff": "evidence/nvfp4-device-20261229/issued.json",
     "resolved_deployment_blocker": {
       "issue": "rev760 explicit video profile upgrade",
       "manager_manifest": "6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101",
@@ -32502,7 +32540,7 @@
     "conditional_deployment_blockers": [
       {
         "condition": "HTTP Responses clients requesting background_options, including beta and keyed recovery.",
-        "package_status": "source_qualified_not_in_registered_pair",
+        "package_status": "requires_package_review",
         "observed_on_revision": 798,
         "observed_packages": {
           "primary": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
@@ -32515,7 +32553,7 @@
       },
       {
         "condition": "Clients relying on input_transformations for current_turn reasoning, including beta and resumed streams.",
-        "package_status": "source_qualified_not_in_registered_pair",
+        "package_status": "requires_package_review",
         "observed_on_revision": 798,
         "observed_packages": {
           "primary": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
@@ -32959,14 +32997,10 @@
       "registered_evidence": "evidence/serve-python-runtime-release-20261212/issued.json"
     },
     "current_soak_operator": {
-      "publication_revision": 798,
-      "receipt": "evidence/native-device-20261228/issued.json",
-      "state": "prepared_checked",
-      "owned_by": "user",
-      "hours_run": 0,
-      "supplement": "evidence/native-soak-20261228/day.json",
-      "supplement_sha256": "f2549a390f8d23a21c3760b7ccf2377c5d7db5f75e41c29eecf5618bb72544e2",
-      "plan_sha256": "e9348f60b27605b5cf0f04b07496c0d1a9c5fd39b2b57535a0a45dd7e84a0301"
+      "publication_revision": 800,
+      "receipt": "evidence/nvfp4-device-20261229/issued.json",
+      "state": "awaiting_verified_plan",
+      "owned_by": "user"
     },
     "resolved_program_python_deployment_blocker": {
       "publication": 770,
@@ -32992,7 +33026,7 @@
     },
     "next_integrated_release": {
       "state": "not_scheduled",
-      "registered_parent": 798,
+      "registered_parent": 800,
       "gate": "Accumulate independent changes until a deployment needs a new integrated release. Preserve both installed roles."
     },
     "program_file_citation_acceptance": {
@@ -33077,7 +33111,7 @@
     },
     "bounded_next": {
       "scope": "Existing single-Thor serve deployment and scoped real provider acceptance.",
-      "registered_revision": 798,
+      "registered_revision": 800,
       "tracks": [
         {
           "task": "Private supplier project-record read",
@@ -33104,7 +33138,7 @@
           ],
           "estimate": "Half a day after the maintenance window opens.",
           "blocks": "Deployments requiring this cold-start guarantee.",
-          "user_window": "Deferred by the user. No machine-wide GPU maintenance. The retained rev796 plan cannot qualify rev798."
+          "user_window": "Deferred by the user. No machine-wide GPU maintenance. The retained rev796 plan cannot qualify rev800."
         },
         {
           "task": "R08 aggregate physical memory hard limit and pressure",
@@ -33191,10 +33225,11 @@
           "task": "Day stability",
           "level": "operator",
           "depends_on": [
+            "exact v1 candidate selected by the operator",
             "user-selected continuous device window",
             "source-verified day handoff for the registered primary in execution_queue.current_soak_operator"
           ],
-          "estimate": "The rev798 plan and short run are verified. Recheck current conditions before a user-run 24-hour window.",
+          "estimate": "Recheck the candidate and resources at v1, then reserve 24 uninterrupted hours. The rev798 short run and plan do not transfer.",
           "blocks": "A claim of 24-hour stability, including the preserved one-hour checkpoint."
         }
       ],
@@ -42025,42 +42060,45 @@
     "current_group": {
       "state": "no_stage_release_pending",
       "next_queue": "bounded_next",
-      "last_issued": "evidence/native-device-20261228/issued.json"
+      "last_issued": "evidence/nvfp4-device-20261229/issued.json"
     },
     "last_issued_group": {
       "state": "issued_stopped",
-      "revision_before": 796,
-      "revision": 798,
-      "receipt": "evidence/native-device-20261228/issued.json",
-      "last_issued": "evidence/native-device-20261228/issued.json",
-      "task": "Register the independently approved C/C++ pair while stopped and preserve the previous recovery cycle",
-      "previous_receipt": "evidence/serve-tool-registration-20261224/issued.json",
+      "revision_before": 798,
+      "revision": 800,
+      "receipt": "evidence/nvfp4-device-20261229/issued.json",
+      "last_issued": "evidence/nvfp4-device-20261229/issued.json",
+      "task": "Deploy the approved native pair on standard NVIDIA NVFP4 with a separate model location, retained history and installed Chat check",
+      "previous_receipt": "evidence/native-device-20261228/issued.json",
       "capacity": 4,
-      "delivery": "evidence/native-device-20261228/host.json",
+      "delivery": "evidence/nvfp4-device-20261229/host.json",
       "qualification": {
         "phase": {
-          "commit": "2f811642e748dead65e658676797eb6bffc94cb0",
-          "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/52162116990",
-          "attempt": 2,
-          "checked": true
+          "commit": "332afc8d7707b418929e9f394450c387ef7bdb3d",
+          "checked": true,
+          "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/52392407389",
+          "run_id": 52392407389,
+          "attempt": 1,
+          "arch": "arm64",
+          "conclusion": "success"
         },
-        "manager": "2562aaa3900ac95f498fada75cb8904c36a70538",
+        "manager": "aa01086d5871a4257ec6d0c033c7be5c7fa2a510",
         "runtime_by_role": {
-          "primary": "f09a55ad7a1d81d142dda46dd93e27476b859235",
-          "fallback": "b006a0f3ab6fbf23bfe7869326010b514825a141"
+          "primary": "85c8c800fbc1da99967b793cc7db5721e234a0b9",
+          "fallback": "a1943c68800ad9cdc43e4664ae12915af765cbaf"
         },
         "manifests": {
-          "primary": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
-          "fallback": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea"
+          "primary": "125b5fa6fcca2a21431ab872d397e8fb27696a1643fc94303e4953a10ddacb1d",
+          "fallback": "71481a5b1d0abbcbed9e8b6542ca31d15579aa48486ee5c404d0d0227ca1b87b"
         },
-        "approval_sha256": "e8f8babe1381937e438ac129cab48a3a677d12c5ccc8e837f97dfa184ec4fcc9",
-        "pair_sha256": "1f6a549f61cd09600fca044e2d9b69cf18e4519fa502ef8a9a466c3cc3764c19",
-        "bindings": "evidence/native-device-20261228/binding.json",
-        "clients": "evidence/native-device-20261228/clients.json",
-        "capacity": "evidence/native-capacity-proof-20261228/comparison.json",
-        "managed_business": "evidence/native-control-rebind-20261228/host.json",
-        "managed_recovery": "evidence/native-pair-recovery-20261228/recovery.json",
-        "media": "evidence/native-pair-recovery-20261228/media.json"
+        "approval_sha256": "d273a5c67568afe714de80bace7e4340497fb97e2136377f66c6206113b35a0a",
+        "pair_sha256": "70a5787756f95ea8b6495279df2d9654115b2e3657ed51bdbe0dc679c60253bd",
+        "bindings": "evidence/nvfp4-managed-20261229/binding.json",
+        "clients": "evidence/nvfp4-managed-20261229/managed.json",
+        "capacity": "evidence/nvfp4-managed-20261229/capacity.json",
+        "managed_business": "evidence/nvfp4-managed-20261229/managed.json",
+        "managed_recovery": "evidence/nvfp4-managed-20261229/recovery.json",
+        "media": "evidence/nvfp4-managed-20261229/review.json"
       }
     },
     "last_local_contract": {
@@ -43881,6 +43919,45 @@
           "managed_recovery": "evidence/native-pair-recovery-20261228/recovery.json",
           "media": "evidence/native-pair-recovery-20261228/media.json"
         }
+      },
+      {
+        "state": "issued_stopped",
+        "revision_before": 798,
+        "revision": 800,
+        "receipt": "evidence/nvfp4-device-20261229/issued.json",
+        "last_issued": "evidence/nvfp4-device-20261229/issued.json",
+        "task": "Deploy the approved native pair on standard NVIDIA NVFP4 with a separate model location, retained history and installed Chat check",
+        "previous_receipt": "evidence/native-device-20261228/issued.json",
+        "capacity": 4,
+        "delivery": "evidence/nvfp4-device-20261229/host.json",
+        "qualification": {
+          "phase": {
+            "commit": "332afc8d7707b418929e9f394450c387ef7bdb3d",
+            "checked": true,
+            "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/52392407389",
+            "run_id": 52392407389,
+            "attempt": 1,
+            "arch": "arm64",
+            "conclusion": "success"
+          },
+          "manager": "aa01086d5871a4257ec6d0c033c7be5c7fa2a510",
+          "runtime_by_role": {
+            "primary": "85c8c800fbc1da99967b793cc7db5721e234a0b9",
+            "fallback": "a1943c68800ad9cdc43e4664ae12915af765cbaf"
+          },
+          "manifests": {
+            "primary": "125b5fa6fcca2a21431ab872d397e8fb27696a1643fc94303e4953a10ddacb1d",
+            "fallback": "71481a5b1d0abbcbed9e8b6542ca31d15579aa48486ee5c404d0d0227ca1b87b"
+          },
+          "approval_sha256": "d273a5c67568afe714de80bace7e4340497fb97e2136377f66c6206113b35a0a",
+          "pair_sha256": "70a5787756f95ea8b6495279df2d9654115b2e3657ed51bdbe0dc679c60253bd",
+          "bindings": "evidence/nvfp4-managed-20261229/binding.json",
+          "clients": "evidence/nvfp4-managed-20261229/managed.json",
+          "capacity": "evidence/nvfp4-managed-20261229/capacity.json",
+          "managed_business": "evidence/nvfp4-managed-20261229/managed.json",
+          "managed_recovery": "evidence/nvfp4-managed-20261229/recovery.json",
+          "media": "evidence/nvfp4-managed-20261229/review.json"
+        }
       }
     ],
     "handover_writing_quality": {
@@ -44043,7 +44120,7 @@
       "issued": "evidence/serve-integrated-recovery-release-20261213/issued.json",
       "optional": "evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json"
     },
-    "phase_qualification_commit": "2f811642e748dead65e658676797eb6bffc94cb0",
+    "phase_qualification_commit": "332afc8d7707b418929e9f394450c387ef7bdb3d",
     "resolved_rev774_conditional_deployment_blockers": [
       {
         "condition": "Prebuilt client requires typed refusal history to pass admission across a subsequent Run or to preserve a single mixed-content Responses model turn.",
@@ -46718,28 +46795,34 @@
       "navigation": "DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口"
     },
     "registered_native_pair": {
-      "revision": 798,
+      "revision": 800,
       "roles": [
         {
-          "acceptance": "26b2cca83e019fe1b334abaf4ddfd7e54dff4e6f0e65e09decb3f61fa402aa1b",
-          "engine": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
-          "manifest": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
-          "release": "d9ac1119788cef15b7edde227d20d72b2f52ebbcac94e69427551ed1f1b4ae81",
+          "engine": "89874d321e49076e552ef8e1b53291365b983418eaf7fab52ab34ff19c1bf19c",
+          "manifest": "125b5fa6fcca2a21431ab872d397e8fb27696a1643fc94303e4953a10ddacb1d",
+          "release": "befefacb79e2d52030579b8063dc56b30f9628348758c7fec133ab4e248206cf",
           "role": "primary",
-          "source": "f09a55ad7a1d81d142dda46dd93e27476b859235"
+          "source": "85c8c800fbc1da99967b793cc7db5721e234a0b9",
+          "acceptance": "6f962b806df713dfb948b1d0652d2ed1dbf181a37e72209d92e3c5f1b7fba66e"
         },
         {
-          "acceptance": "f0ea682494e54d1d219e424acd070bd9e3c420c7da3c6fc9ea1db682f1b9d295",
-          "engine": "5f22dfff17ab80ee1be73f19554ed0686e36da74f12466195cb1480423d5b4b7",
-          "manifest": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea",
-          "release": "f7ce4ad9e0fc4ba57726716926aabf71b1a5cf96e4a06a5b5d3a468948504750",
+          "engine": "80643107da8b42adf68bcf79f2acc4149367c2c00c4be38f05f15ff862d6c096",
+          "manifest": "71481a5b1d0abbcbed9e8b6542ca31d15579aa48486ee5c404d0d0227ca1b87b",
+          "release": "62dc36fca54efdf92ee94bdb3395277545dcb99f9bc4f9873856e09a4a03898c",
           "role": "fallback",
-          "source": "b006a0f3ab6fbf23bfe7869326010b514825a141"
+          "source": "a1943c68800ad9cdc43e4664ae12915af765cbaf",
+          "acceptance": "b00a0a4f1786ed0f4e670e35e30acf91c69576174e325cbbd7af452584e76a9a"
         }
       ],
-      "controller_review": "2f811642e748dead65e658676797eb6bffc94cb0",
-      "handoff": "evidence/native-device-20261228/README.md",
-      "legacy_control": "retained for stopped rollback only"
+      "controller_review": "332afc8d7707b418929e9f394450c387ef7bdb3d",
+      "handoff": "evidence/nvfp4-device-20261229/README.md",
+      "legacy_control": "Older packages and state preserved. The retired SSD-Stream weights are absent.",
+      "model_content": {
+        "files": 23,
+        "format": "q4t-model-content-v1",
+        "sha256": "f8d37fc012c01aeab524aa36ac0e728b926ec6a6213f3253002cc52c7659f1f6"
+      },
+      "location_sha256": "9b1c15553473d6c36be17167ad256594ae6ab509dfcf37026ab601648349bd0c"
     },
     "responses_turn_receipts": {
       "level": 2,
@@ -46781,6 +46864,40 @@
       ],
       "next_stage_requires_user_direction": true,
       "master_complete": false
+    },
+    "retained_soak_operator_rev798": {
+      "publication_revision": 798,
+      "receipt": "evidence/native-device-20261228/issued.json",
+      "state": "prepared_checked",
+      "owned_by": "user",
+      "hours_run": 0,
+      "supplement": "evidence/native-soak-20261228/day.json",
+      "supplement_sha256": "f2549a390f8d23a21c3760b7ccf2377c5d7db5f75e41c29eecf5618bb72544e2",
+      "plan_sha256": "e9348f60b27605b5cf0f04b07496c0d1a9c5fd39b2b57535a0a45dd7e84a0301"
+    },
+    "retained_native_pair_rev798": {
+      "revision": 798,
+      "roles": [
+        {
+          "acceptance": "26b2cca83e019fe1b334abaf4ddfd7e54dff4e6f0e65e09decb3f61fa402aa1b",
+          "engine": "996d220e07ec2e9ad1a8c51c5408be65f952437f37d20021a8a655dca0ff6fe4",
+          "manifest": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+          "release": "d9ac1119788cef15b7edde227d20d72b2f52ebbcac94e69427551ed1f1b4ae81",
+          "role": "primary",
+          "source": "f09a55ad7a1d81d142dda46dd93e27476b859235"
+        },
+        {
+          "acceptance": "f0ea682494e54d1d219e424acd070bd9e3c420c7da3c6fc9ea1db682f1b9d295",
+          "engine": "5f22dfff17ab80ee1be73f19554ed0686e36da74f12466195cb1480423d5b4b7",
+          "manifest": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea",
+          "release": "f7ce4ad9e0fc4ba57726716926aabf71b1a5cf96e4a06a5b5d3a468948504750",
+          "role": "fallback",
+          "source": "b006a0f3ab6fbf23bfe7869326010b514825a141"
+        }
+      ],
+      "controller_review": "2f811642e748dead65e658676797eb6bffc94cb0",
+      "handoff": "evidence/native-device-20261228/README.md",
+      "legacy_control": "retained for stopped rollback only"
     }
   }
 }

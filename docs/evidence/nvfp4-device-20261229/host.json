@@ -1,0 +1,184 @@
+{
+  "admin": {
+    "approvals": 2,
+    "locations": 1,
+    "mode": "0444",
+    "prior_preserved": true,
+    "service_writable": false,
+    "uid": 0
+  },
+  "arch": "aarch64",
+  "bindings": [
+    {
+      "decision": "6f962b806df713dfb948b1d0652d2ed1dbf181a37e72209d92e3c5f1b7fba66e",
+      "engine": "89874d321e49076e552ef8e1b53291365b983418eaf7fab52ab34ff19c1bf19c",
+      "manifest": "125b5fa6fcca2a21431ab872d397e8fb27696a1643fc94303e4953a10ddacb1d",
+      "release": "befefacb79e2d52030579b8063dc56b30f9628348758c7fec133ab4e248206cf",
+      "role": "primary",
+      "source": "85c8c800fbc1da99967b793cc7db5721e234a0b9"
+    },
+    {
+      "decision": "b00a0a4f1786ed0f4e670e35e30acf91c69576174e325cbbd7af452584e76a9a",
+      "engine": "80643107da8b42adf68bcf79f2acc4149367c2c00c4be38f05f15ff862d6c096",
+      "manifest": "71481a5b1d0abbcbed9e8b6542ca31d15579aa48486ee5c404d0d0227ca1b87b",
+      "release": "62dc36fca54efdf92ee94bdb3395277545dcb99f9bc4f9873856e09a4a03898c",
+      "role": "fallback",
+      "source": "a1943c68800ad9cdc43e4664ae12915af765cbaf"
+    }
+  ],
+  "health": {
+    "answer": "42",
+    "authenticated_chat": 200,
+    "business_ready": true,
+    "cleanup_confirmed": true,
+    "engine": "89874d321e49076e552ef8e1b53291365b983418eaf7fab52ab34ff19c1bf19c",
+    "fallback_consumed": false,
+    "manifest": "125b5fa6fcca2a21431ab872d397e8fb27696a1643fc94303e4953a10ddacb1d",
+    "model_generation": 1,
+    "no_active_roles": true,
+    "ports_free": true,
+    "profile_revision": 202,
+    "selected": "primary",
+    "stop_durable": true,
+    "unauthenticated": 401,
+    "usage_sealed": true,
+    "version_revision": 331
+  },
+  "leases": {
+    "health": {
+      "child_returncode": 0,
+      "compute_backend": "nvml",
+      "lease_inherited_by_child": true,
+      "nvml_session": {
+        "completed_queries": 67,
+        "queries": 67,
+        "status": "OK",
+        "worker_reaped": true,
+        "worker_returncode": 0
+      },
+      "performance_acceptance": false,
+      "released": true,
+      "sha256": {
+        "events.jsonl": "de4e92bcb2d73d6ebe9c4f536d0457bcda67bc2b230050f59035b8b4d580763e",
+        "exit.json": "b31360011ce5c2b71a2c92a5fcff7364a3de63aa1d16ac296028c9f04785697c",
+        "nvml-queries.jsonl": "46960d1343984d4a3f84a0a9810cf6b3c3f5e693a30d32519b2c82b103a9b952"
+      },
+      "status": "COMPLETED"
+    },
+    "registration": {
+      "child_returncode": 0,
+      "compute_backend": "nvml",
+      "lease_inherited_by_child": true,
+      "nvml_session": {
+        "completed_queries": 20,
+        "queries": 20,
+        "status": "OK",
+        "worker_reaped": true,
+        "worker_returncode": 0
+      },
+      "performance_acceptance": false,
+      "released": true,
+      "sha256": {
+        "events.jsonl": "7573511dd5785c000d6002117c4a078a67129aa4b7b933782c8670dd8fe90d2d",
+        "exit.json": "58982c3d8570d556fbdb0a8436b49a9b45871bc58a4126303b21997c475c7054",
+        "nvml-queries.jsonl": "0ec1095060114f76fe16dca464f006b14a97474f61ad3ffdfcb9815a55dc99da"
+      },
+      "status": "COMPLETED"
+    },
+    "rehearsal": {
+      "child_returncode": 0,
+      "compute_backend": "nvml",
+      "lease_inherited_by_child": true,
+      "nvml_session": {
+        "completed_queries": 24,
+        "queries": 24,
+        "status": "OK",
+        "worker_reaped": true,
+        "worker_returncode": 0
+      },
+      "performance_acceptance": false,
+      "released": true,
+      "sha256": {
+        "events.jsonl": "eb1b2fd65201fe0f2f0e3b6b4239330a6dfc7d118b66cb725d2dfd06cde791bc",
+        "exit.json": "372b14ad6835c783e429402b945b7d713e8b72438068c9bed6bdf3de51280166",
+        "nvml-queries.jsonl": "46c743a024f0f0e2fa6114378d8579a69b13cdaf3f722a7b690cf53fd517d75b"
+      },
+      "status": "COMPLETED"
+    }
+  },
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "proof": {
+    "actual_old_intent_sha256": "5d670666ba0a727314111801afced38bc59ff1150d70172e99ac5df781f8781e",
+    "archive_items": 3,
+    "archived_paths": 10,
+    "candidate_sha256": "d0150aaf7cc1e390ed5c9c235d8c59183cbb42f71b1e1ae68f673c744eb92ed6",
+    "current_sha256": "d0150aaf7cc1e390ed5c9c235d8c59183cbb42f71b1e1ae68f673c744eb92ed6",
+    "dispatcher": "50d5e31d16165af83a6298f1a5b6558ea5ec5f487f050225e74d11853adf8bc7",
+    "fallback": "71481a5b1d0abbcbed9e8b6542ca31d15579aa48486ee5c404d0d0227ca1b87b",
+    "fixture_directory_ids_rebound": false,
+    "frozen_sha256": "1a8879015fc544c37483f4915b476e6552515ce1c5b39618521d0808bad1ee0f",
+    "host_approval": "d273a5c67568afe714de80bace7e4340497fb97e2136377f66c6206113b35a0a",
+    "location": "9b1c15553473d6c36be17167ad256594ae6ab509dfcf37026ab601648349bd0c",
+    "manifest": "125b5fa6fcca2a21431ab872d397e8fb27696a1643fc94303e4953a10ddacb1d",
+    "model_actions": false,
+    "new_intent_sha256": "1f7661042d616e52e0b923cf1a2a1d082cb8049c8160bd819f754d9039a07587",
+    "old_bundles_unchanged": true,
+    "old_intent_sha256": "5d670666ba0a727314111801afced38bc59ff1150d70172e99ac5df781f8781e",
+    "previous_checkpoint": "version-registration.previous",
+    "previous_sha256": "1a8879015fc544c37483f4915b476e6552515ce1c5b39618521d0808bad1ee0f",
+    "prior_two_generations": true,
+    "rehearsal": false
+  },
+  "records": {
+    "after.json": "2cc293af2d0cfcd666e5fc8af964972767911fa93e031f7084bf2576e36cfd76",
+    "archive.json": "952317da29131cab77fe1d69916f260db38939c619aa155537566a73c94c4001",
+    "chat.json": "219d388acddccd305042ab965324dc0ce4c275f32b3f7b50cb90357a3ab103da",
+    "deploy.json": "093bdab25840be8a0fce44016fda3ac4f6f6f9bc7b7ae6f9d302c5f7eff8c782",
+    "plan-before.json": "1b2171bc5c8f21ebe6dbef692a0f5c971faddbfa2e8b4f5e1e637221bf0ae8c3",
+    "plan-next.json": "a69b060c4f35546b9cab491a1d43f1eaf1bdd725b100016b1e38cb61b2dfa5e3",
+    "ready.json": "df62c5971124c17bad1b1cb1e671ce396a1ec24ee5da62fa090fdf6fcca596ec",
+    "selection.json": "ff68a69c45df7e94b66ad24a570a88370e81a85f5ce066659411e9b1bc874084",
+    "service.log": "e6393144c127ef3941fcf4d55802a18c4534e5bfc7a3978aabbc730e63f31cee",
+    "stop.json": "1cbad56c75bcc308c839c7107d80bb521044ac58694a936d2339db571714b137",
+    "stopped.json": "45378dfc40d48aee22963b872d3e0f63edd1f5bf4b61f6167b9b896b73061168"
+  },
+  "registration": {
+    "desired": "STOPPED",
+    "engine": "89874d321e49076e552ef8e1b53291365b983418eaf7fab52ab34ff19c1bf19c",
+    "fallback": "71481a5b1d0abbcbed9e8b6542ca31d15579aa48486ee5c404d0d0227ca1b87b",
+    "model_starts": 0,
+    "previous_profile_revision": 199,
+    "primary": "125b5fa6fcca2a21431ab872d397e8fb27696a1643fc94303e4953a10ddacb1d",
+    "profile_budget_preserved": true,
+    "profile_revision": 200,
+    "protected_files": 13,
+    "publication_revision": 800,
+    "status": "PASS",
+    "version_revision": 329
+  },
+  "registration_replayed": false,
+  "rehearsal": {
+    "actual_old_intent_sha256": "d4704dceb805589127be53e8c63b3403121126763e9ef1c1fa340f0344f0ce7e",
+    "archive_items": 3,
+    "archived_paths": 10,
+    "candidate_sha256": "d0150aaf7cc1e390ed5c9c235d8c59183cbb42f71b1e1ae68f673c744eb92ed6",
+    "current_sha256": "d0150aaf7cc1e390ed5c9c235d8c59183cbb42f71b1e1ae68f673c744eb92ed6",
+    "dispatcher": "50d5e31d16165af83a6298f1a5b6558ea5ec5f487f050225e74d11853adf8bc7",
+    "fallback": "71481a5b1d0abbcbed9e8b6542ca31d15579aa48486ee5c404d0d0227ca1b87b",
+    "fixture_directory_ids_rebound": true,
+    "frozen_sha256": "1a8879015fc544c37483f4915b476e6552515ce1c5b39618521d0808bad1ee0f",
+    "host_approval": "d273a5c67568afe714de80bace7e4340497fb97e2136377f66c6206113b35a0a",
+    "location": "9b1c15553473d6c36be17167ad256594ae6ab509dfcf37026ab601648349bd0c",
+    "manifest": "125b5fa6fcca2a21431ab872d397e8fb27696a1643fc94303e4953a10ddacb1d",
+    "model_actions": false,
+    "new_intent_sha256": "b58a7324bbad899d7d681c2737485abde38ee43972cca7cfc1ba9b88444c83a6",
+    "old_bundles_unchanged": true,
+    "old_intent_sha256": "5d670666ba0a727314111801afced38bc59ff1150d70172e99ac5df781f8781e",
+    "previous_checkpoint": "version-registration.previous",
+    "previous_sha256": "1a8879015fc544c37483f4915b476e6552515ce1c5b39618521d0808bad1ee0f",
+    "prior_two_generations": true,
+    "rehearsal": true
+  },
+  "reviewed_commit": "332afc8d7707b418929e9f394450c387ef7bdb3d",
+  "verified_on_disk": true
+}

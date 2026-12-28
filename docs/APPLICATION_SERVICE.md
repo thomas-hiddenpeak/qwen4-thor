@@ -3,7 +3,7 @@
 > 本页研发与验收脚本从[配套工作区](DEVELOPMENT_WORKSPACE.md)按原路径运行。
 > 独立客户端使用所注明的工具仓版本，设备操作沿用原登记目录。
 
-> **本机 rev798** 的[设备交接](evidence/native-device-20261228/README.md)包含两种容量的验收依据、实测工具业务、故障恢复和媒体边界。
+> **本机 rev800** 的[设备交接](evidence/nvfp4-device-20261229/README.md)包含两种容量的验收依据、实测工具业务、故障恢复和媒体边界。
 > Python 和 Node 客户端从独立渠道取得。方法统计引用上次声明核对，未对本批重新执行完整方法矩阵。
 >
 > **保留的 rev796** 的[两份登记包](evidence/serve-tool-registration-20261224/registration/packages.json)均包含文件创建查回、已存 Chat 条件读写、ChatKit 会话状态、媒体与工具历史修复。下文的 rev794 限制供旧环境对照。线上先核对服务声明和客户身份，查不到结果时保留未决操作。
@@ -126,11 +126,11 @@ rev794 主备包没有此入口。按[客户端指引](SDK_METHOD_COMPATIBILITY.
 
 Python 和 Node 在交付工具、返回后台轮询状态和确认事件之前检查回包中的用量。
 [托管工具用量](SDK_METHOD_COMPATIBILITY.md#恢复时核对工具用量)仅用于响应，与模型、审核用量分别核对。
-rev798 没有托管计费报告，缺省仍能读取。项目不根据可见搜索动作生成账单。
+rev798 没有托管计费报告，rev800 也未验收供应商计费结果，缺省仍能读取。项目不根据可见搜索动作生成账单。
 
 ### Responses 省略的推理输入
 
-[`input_transformations`](SDK_METHOD_COMPATIBILITY.md#核对跨轮省略的推理条目)已完成源码短验，rev798 尚未包含。
+[`input_transformations`](SDK_METHOD_COMPATIBILITY.md#核对跨轮省略的推理条目)已完成源码短验。rev798 尚未包含，rev800 未完成相关主备恢复组合验收。
 服务仅在 `current_turn` 确实移除历史推理时列出客户可见的原始条目 ID。
 来源按归并后的消息位置判定。内部补回的私有前缀、未贡献内容的空条目和其他原因的裁剪不计入。
 排队恢复核对已存事件、快照与解析后的历史。续流会核对游标之前的事件。
@@ -140,7 +140,7 @@ rev798 没有托管计费报告，缺省仍能读取。项目不根据可见搜�
 
 ### Responses 后台窗口的执行边界
 
-[HTTP 后台选项](SDK_METHOD_COMPATIBILITY.md#responses-后台窗口与原键查回)已通过 L2 源码短验，rev798 尚未包含。
+[HTTP 后台选项](SDK_METHOD_COMPATIBILITY.md#responses-后台窗口与原键查回)已通过 L2 源码短验。rev798 尚未包含，rev800 未完成相关主备恢复组合验收。
 同一客户内，已可执行的作业按 `soonest`、`2h`、`8h` 排序。同档优先接续上一次调度的关联标识。
 先轮转客户，再应用偏好。当前合格队首最多让行一次。重启后不保留临时偏好和让行记录。
 
@@ -1040,7 +1040,7 @@ Chat 工具流的 `received`、Responses 回答流的 `answer-events` 记录最�
 旧目录按原版本接续，无法补证过去有没有丢失完整事件。请另行保护目录和备份，
 本地摘要无法识别整份事件文件连同摘要一起回退到自洽的旧副本。
 
-以下项目查询示例固定读取 rev794 的历史发行回执，答案为 `794`。记录身份和处理请求的服务版本可以不同。新任务查询当前登记时，应将路径和 SHA-256 一起改为[当前发行回执](evidence/native-device-20261228/issued.json)的实际值，既有操作继续使用原记录。
+以下项目查询示例固定读取 rev794 的历史发行回执，答案为 `794`。记录身份和处理请求的服务版本可以不同。新任务查询当前登记时，应将路径和 SHA-256 一起改为[当前发行回执](evidence/nvfp4-device-20261229/issued.json)的实际值，既有操作继续使用原记录。
 
 使用同步 Python 的 [`ChatReleaseLookup`](evidence/serve-chat-answer-proof-20261220/README.md) 时，给 `ChatClient` 配置直接可达的原生 TLS 地址、CA 和密钥。
 使用查询包或原检出中配套的 `tools/examples/chat_client.py`。
