@@ -46,7 +46,8 @@
 ## 接续与本轮选择
 
 * [#1674](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1674) Python 和 Node 源码已在 Responses 交付和恢复前检查提交的函数及自定义工具结果。
-  六版 SDK 回放与独立客户端取包待核对。原签发包和操作记录保持不变。
+  [六版 SDK 回放](evidence/serve-result-media-20261228/README.md)通过。新操作用本仓三套独立包，工具仓对应版本待核对。
+  旧任务保持原签发包与操作记录，恢复前另查工具结果的媒体来源。
 
 * [工具仓 `d80bb6ffd`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d80bb6ffda73ddfd45906fdeb95eb425a16e02c1/README.zh-CN.md#缓存分组与视觉查询) 独立提供缓存分组与视觉查询。
   [L1 回执](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/15#issuecomment-8133773197)核对真实分词器、五请求模拟流程及 CPU 视频采样。引擎旧缓存演示已移出，历史操作保留原检出。

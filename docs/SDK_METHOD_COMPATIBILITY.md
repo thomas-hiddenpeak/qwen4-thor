@@ -1,5 +1,21 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## 核对 Responses 工具结果中的媒体
+
+使用[本版读取器](evidence/serve-result-media-20261228/README.md)时，保留提交的完整请求。
+`function_call_output` 与 `custom_tool_call_output` 的 `output` 可为原始字符串或部件列表。
+工具文本即使恰好是 JSON 也不会被当作媒体指令。普通与 beta 请求遵守相同的原件核对。
+
+| 输入部件 | 原件要求 |
+|---|---|
+| `input_image` | `image_url` 与 `file_id` 恰有一个有效值。函数结果允许省略 `detail`。显式 `detail: null` 无效。自定义工具结果须给出有效 `detail` |
+| `input_file` | `file_id`、`file_url`、`file_data` 恰有一项有效。函数结果允许未选的来源和 `filename` 为 `null`，自定义工具结果按较严格的输入联合检查 |
+| `input_text` | 保留原文。函数结果可显式给出 `prompt_cache_breakpoint: null`，自定义工具结果需省略或提供有效标记 |
+
+历史消息的公共视图可能隐藏图片 URL。不能以这种视图替换工具结果原件。
+发现冲突时停止交付和派发，不用新键重试。保留原 ID、已读位置、原键和调用方，找回匹配原件再处理。
+此规则不改变直接向会话追加条目的格式。来源校验不证明文件可访问或远程内容正确。
+
 ## 核对 Responses 用户标识与风格
 
 将当时提交的完整创建体交给 Python 和 Node 读取器。对已保存的操作，同时保留原项目、选择器、
@@ -47,8 +63,8 @@
 变更版本先核对原操作的完整归档摘要，不能拼装或用较旧的包恢复另一版任务。
 需要缓存分组、视觉查询、通用项目查询、工具日志、Files 或旧函数转换时取[工具仓源码客户端](#工具仓源码客户端)。
 
-[单轮包](evidence/serve-response-cache-20261228/README.md)、[续答包](evidence/serve-response-cache-followup-20261228/README.md)和[项目标题包](evidence/serve-response-cache-title-20261228/README.md)
-都包含缓存字段、用户标识与风格核对。请从同一交付中取得完整文件。这三套包的 Python 读取器也已包含
+[单轮包](evidence/serve-result-media-20261228/README.md)、[续答包](evidence/serve-result-media-followup-20261228/README.md)和[项目标题包](evidence/serve-result-media-title-20261228/README.md)
+都包含工具结果媒体、缓存字段、用户标识与风格核对。请从同一交付中取得完整文件。这三套包的 Python 读取器也已包含
 [国际化域名和邮箱修正](evidence/native-idna-20261224/README.md)。含 Unicode 15.1 扩展 I 汉字的合法标签，
 旧 Python 读取器可能误拒。
 
@@ -76,6 +92,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [单轮 `6577bd903d69`](evidence/serve-response-cache-20261228/README.md)、[续答 `a3163eb3eec0`](evidence/serve-response-cache-followup-20261228/README.md)、[项目标题 `9cda3453edf6`](evidence/serve-response-cache-title-20261228/README.md) | 交付答案、派发工具和查回前，自行[检查提交的工具结果](#核对-responses-工具结果中的媒体)，尤其是来源被置空的图片。 |
 | [单轮 `cdaab999ef03`](evidence/serve-response-echo-20261228/README.md)、[续答 `f09aa99d7a18`](evidence/serve-response-echo-followup-20261228/README.md)、[项目标题 `16040a13be30`](evidence/serve-response-echo-title-20261228/README.md) | 逐项比对[缓存字段](#核对-responses-缓存字段)。有输出的精简终态也要另核对原始标识和风格，再确认 ID、游标、工具或回答。 |
 | [单轮 `55214cec603d`](evidence/native-idna-20261224/README.md)、[续答 `d5beaabde59a`](evidence/serve-response-local-target-package-20261223/README.md)、[项目标题 `276e1c1e3023`](evidence/serve-response-local-target-title-20261223/README.md) | 交付结果、记下 ID、推进游标或调用工具前自行[核实原请求标识和风格](#核对-responses-用户标识与风格)。 |
 | [`767cdb69646c`](evidence/serve-followup-program-reader-20261223/README.md) | [查回前核对本地原件](#查回前核对本地原件)，旧版可能在发送后才发现已有的 ID 或派发冲突。 |
@@ -3168,9 +3185,9 @@ Node 入口也通过本机 Python 子进程核对收据。应用按需提供 SDK
 
 | 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
 |---|---|---|---|
-| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-response-cache-20261228/README.md) | [八文件摘要](evidence/serve-response-cache-20261228/readback.json) |
-| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-response-cache-followup-20261228/README.md) | [十文件摘要和源码](evidence/serve-response-cache-followup-20261228/readback.json) |
-| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-response-cache-title-20261228/README.md) | [十六文件摘要和源码](evidence/serve-response-cache-title-20261228/readback.json) |
+| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-result-media-20261228/README.md) | [八文件摘要](evidence/serve-result-media-20261228/readback.json) |
+| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-result-media-followup-20261228/README.md) | [十文件摘要和源码](evidence/serve-result-media-followup-20261228/readback.json) |
+| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-result-media-title-20261228/README.md) | [十六文件摘要和源码](evidence/serve-result-media-title-20261228/readback.json) |
 | `q4t-release-lookup.tar.gz` | 两轮发行记录查询，工具仓 `--release-lookup` | [十四文件包](#两轮发行记录查询包) | [工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/clients.json) |
 
 查询包使用上节的工具仓命令。以下命令用于前三套包。
