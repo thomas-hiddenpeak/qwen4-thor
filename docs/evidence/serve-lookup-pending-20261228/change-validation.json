@@ -1,0 +1,47 @@
+{
+  "level": 2,
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/native-device-20261228/issued.json": "2e2bb27ee6e8e1767879f99d907e9097ab174c18b106a1c463a5ab9654f5665a",
+    "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
+    "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
+    "docs/evidence/serve-project-terminal-loss-20261221/matrix.py": "7b7e99cc800b934a77e6d8b7d4caa32e5d35897d7e7577c09246ef0c18110b6c",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "tools/examples/chat_client.py": "4502e66b2eef669c684c38b66254a90da390098f957010900161cbc3e18ff9ed",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "36aa4f78355f78bb712c1bebfd8193141671250817d398be98d5aefb2c1106f9",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/examples/js/response_project_receipt.mjs": "737327869fced1ca31cb9ca1dcfc550f09f18fed1e474036e26a2a263d6a5d39",
+    "tools/examples/js/response_project_store.py": "1596dd28ee271303ece7fe42595277ff45e988c5a28669479309bc1d166b79cb",
+    "tools/examples/js/test_response_project_receipt.mjs": "b3e76d516ab7ff7ac5b17db54d07e71162a8c7e7fbeedbc6fbb9124323ebfe67",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/response_project_receipt.py": "397710a6d774d103c1d246476ce783ea28b38b8c26fd0e788b7be890946258f9",
+    "tools/examples/test_response_project_receipt.py": "12e27ccd4a36664c38e5b7be59a8c7f56cf5a5ffe43807e783c649a07724b7c8",
+    "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.d.mts": "a8c629db76561fef88d433a9aad66523009037b9090796c2676def46af2c08b0",
+    "tools/serve_responses/stream_client.mjs": "1e382c2b334a883620db27f2101b6f28d10f9304d76d5e1cc5b815cd1722b7fe",
+    "tools/serve_responses/stream_client.py": "1e1f724da0cb355817182305c05ba8dfe99dda6ba5b20f6495781e9e418412a8"
+  },
+  "artifacts": {
+    "docs/evidence/serve-lookup-pending-20261228/README.md": "a82e23acdd5cfb3d83579f7577139b2cd2db926e668af9702444fd4fe50eb74c",
+    "docs/evidence/serve-lookup-pending-20261228/host.json": "64f4a39d92c84f70793bd0ef51218cd34d097ee3646eac2ba8d08268741a3424",
+    "docs/evidence/serve-lookup-pending-20261228/interrupt.py": "5673fd669c54c15934d983dfd5b34c24f1facd2f0be22eb2308faed776e45af2",
+    "docs/evidence/serve-lookup-pending-20261228/isolated-host.json": "64f4a39d92c84f70793bd0ef51218cd34d097ee3646eac2ba8d08268741a3424",
+    "docs/evidence/serve-lookup-pending-20261228/isolated-sdk.json": "ce682c6ecbcee885e3ae65e8f16a514ec70d0ff835b45ba57e0499e142e3be24",
+    "docs/evidence/serve-lookup-pending-20261228/matrix.py": "7b7cd53875f1c6393707331e204c4864e60ce5d8fee4e00c1d4bca11ce0d4219",
+    "docs/evidence/serve-lookup-pending-20261228/packages.json": "67279327a2bc57b8caea68f8b3322a81c8c02ed757ff1d5838fd5a69001c9cdc",
+    "docs/evidence/serve-lookup-pending-20261228/peer.mjs": "14f8d052c73898a8dacf72e5be6c1e753a41caf5f7f8fc36216b8cb7fa419a67",
+    "docs/evidence/serve-lookup-pending-20261228/probe-fixed.log": "0104d13990ceda06db965b5311af3ead6708e8e53c048dae05268b115cf2049d",
+    "docs/evidence/serve-lookup-pending-20261228/probe.log": "b31e6c479c49a738a3d5a36d26fad854c3093840e1943c22593293e72ac7a506",
+    "docs/evidence/serve-lookup-pending-20261228/probe.py": "c048ab0cd1fa873156cc7e4b40a6f006ee64cd8bd7e4744fdbdeee5b12d12980",
+    "docs/evidence/serve-lookup-pending-20261228/sdk.json": "4091edd77328fb3d0476e302882f9dc6364d3b203826ec9b47b59b82bc9688f4",
+    "docs/evidence/serve-lookup-pending-20261228/verify.py": "8f9d7f21014959ed203bdfdb78ec7d9f02ea88821dd878cf09867881b4094992"
+  },
+  "verify": "docs/evidence/serve-lookup-pending-20261228/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-lookup-pending-20261228/host.json"
+  }
+}

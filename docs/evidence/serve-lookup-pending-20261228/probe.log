@@ -1,0 +1,6 @@
+call stable 1797444806 delivered rev792 reads 1 requests ['call-create', 'call-get', 'answer-create']
+call timestamp 1797444806 delivered rev792 reads 1 requests ['call-create', 'call-get', 'answer-create']
+call regress 1797444806 ResponsePending Stored response is queued reads 0 requests ['call-create', 'call-get']
+answer stable 1797444813 delivered rev792 reads 1 requests ['call-create', 'answer-create', 'answer-get', 'answer-get']
+answer timestamp 1797444813 ResponseStreamProtocolError Replay changed response identity reads 1 requests ['call-create', 'answer-create', 'answer-get', 'answer-get']
+answer regress 1797444813 ResponsePending Stored response is queued reads 1 requests ['call-create', 'answer-create', 'answer-get', 'answer-get']
