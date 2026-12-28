@@ -1,0 +1,3744 @@
+{
+  "cases": {
+    "original": {
+      "route": "/v1/responses",
+      "beta": false,
+      "request": {
+        "input": [
+          {
+            "role": "user",
+            "content": "What is two plus one?"
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_originalz",
+            "summary": [],
+            "content": [
+              {
+                "type": "reasoning_text",
+                "text": "private synthetic calculation"
+              }
+            ]
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_originalempty",
+            "summary": []
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_originala",
+            "summary": [
+              {
+                "type": "summary_text",
+                "text": "private synthetic summary"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": "3"
+          },
+          {
+            "role": "user",
+            "content": "Compute 19 + 23. Reply only with the decimal number."
+          }
+        ],
+        "model": "qwen3.8-flash-next",
+        "temperature": 0,
+        "max_output_tokens": 48,
+        "reasoning": {
+          "effort": "none",
+          "context": "current_turn"
+        },
+        "store": true,
+        "stream": false
+      },
+      "expected": [
+        {
+          "id": "rs_originalz",
+          "action": "removed",
+          "type": "reasoning",
+          "reason": "turn_boundary"
+        },
+        {
+          "id": "rs_originala",
+          "action": "removed",
+          "type": "reasoning",
+          "reason": "turn_boundary"
+        }
+      ],
+      "json": {
+        "id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+        "object": "response",
+        "created_at": 1798436648,
+        "completed_at": 1798436649,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_475fc8f8184a0425fb758b18571b9433",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "42",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 115,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 118
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {},
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "current_turn",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null,
+        "input_transformations": [
+          {
+            "id": "rs_originalz",
+            "type": "reasoning",
+            "action": "removed",
+            "reason": "turn_boundary"
+          },
+          {
+            "id": "rs_originala",
+            "type": "reasoning",
+            "action": "removed",
+            "reason": "turn_boundary"
+          }
+        ]
+      },
+      "stored": {
+        "id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+        "object": "response",
+        "created_at": 1798436648,
+        "completed_at": 1798436649,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_475fc8f8184a0425fb758b18571b9433",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "42",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 115,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 118
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {},
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "current_turn",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null,
+        "input_transformations": [
+          {
+            "id": "rs_originalz",
+            "type": "reasoning",
+            "action": "removed",
+            "reason": "turn_boundary"
+          },
+          {
+            "id": "rs_originala",
+            "type": "reasoning",
+            "action": "removed",
+            "reason": "turn_boundary"
+          }
+        ]
+      },
+      "inputs": {
+        "object": "list",
+        "data": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Compute 19 + 23. Reply only with the decimal number."
+              }
+            ],
+            "type": "message",
+            "status": "completed",
+            "id": "item_665ccc8d0d0270b6d44ab6b0b7a9f20d"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "3"
+              }
+            ],
+            "type": "message",
+            "status": "completed",
+            "id": "item_8fa70d891739de7f0df3ec104b333b9b"
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_originala",
+            "summary": [
+              {
+                "type": "summary_text",
+                "text": "private synthetic summary"
+              }
+            ]
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_originalempty",
+            "summary": []
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_originalz",
+            "summary": [],
+            "content": [
+              {
+                "type": "reasoning_text",
+                "text": "private synthetic calculation"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is two plus one?"
+              }
+            ],
+            "type": "message",
+            "status": "completed",
+            "id": "item_9194da1bd7a629be5b774ce366540bad"
+          }
+        ],
+        "first_id": "item_665ccc8d0d0270b6d44ab6b0b7a9f20d",
+        "last_id": "item_9194da1bd7a629be5b774ce366540bad",
+        "has_more": false
+      },
+      "replay": [
+        {
+          "response": {
+            "id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+            "object": "response",
+            "created_at": 1798436648,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": null,
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_originalz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_originala",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.created",
+          "sequence_number": 0
+        },
+        {
+          "response": {
+            "id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+            "object": "response",
+            "created_at": 1798436648,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": null,
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_originalz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_originala",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.in_progress",
+          "sequence_number": 1
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_475fc8f8184a0425fb758b18571b9433",
+            "type": "message",
+            "content": [],
+            "role": "assistant",
+            "status": "in_progress"
+          },
+          "type": "response.output_item.added",
+          "sequence_number": 2
+        },
+        {
+          "item_id": "msg_475fc8f8184a0425fb758b18571b9433",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.added",
+          "sequence_number": 3
+        },
+        {
+          "item_id": "msg_475fc8f8184a0425fb758b18571b9433",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "4",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 4,
+          "obfuscation": "0db4df2cdeb31e4903ab2cd220ab65c866bf9c2a7a692fb931649895bb5587d839f7620"
+        },
+        {
+          "item_id": "msg_475fc8f8184a0425fb758b18571b9433",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "2",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 5,
+          "obfuscation": "a051523326bdd6f976a9a87c8d6bc6fa191c557e8e0f14f73098030faa12590fbfe53ee"
+        },
+        {
+          "item_id": "msg_475fc8f8184a0425fb758b18571b9433",
+          "output_index": 0,
+          "content_index": 0,
+          "text": "42",
+          "logprobs": [],
+          "type": "response.output_text.done",
+          "sequence_number": 6
+        },
+        {
+          "item_id": "msg_475fc8f8184a0425fb758b18571b9433",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "42",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.done",
+          "sequence_number": 7
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_475fc8f8184a0425fb758b18571b9433",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "42",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          },
+          "type": "response.output_item.done",
+          "sequence_number": 8
+        },
+        {
+          "response": {
+            "id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+            "object": "response",
+            "created_at": 1798436648,
+            "completed_at": 1798436649,
+            "status": "completed",
+            "error": null,
+            "incomplete_details": null,
+            "output": [
+              {
+                "id": "msg_475fc8f8184a0425fb758b18571b9433",
+                "type": "message",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "42",
+                    "annotations": [],
+                    "logprobs": []
+                  }
+                ],
+                "role": "assistant",
+                "status": "completed"
+              }
+            ],
+            "usage": {
+              "input_tokens": 115,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 3,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 118
+            },
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": null,
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_originalz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_originala",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.completed",
+          "sequence_number": 9
+        }
+      ],
+      "lookup": {
+        "id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+        "object": "response",
+        "created_at": 1798436648,
+        "completed_at": 1798436649,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_475fc8f8184a0425fb758b18571b9433",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "42",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 115,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 118
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {},
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "current_turn",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null,
+        "input_transformations": [
+          {
+            "id": "rs_originalz",
+            "type": "reasoning",
+            "action": "removed",
+            "reason": "turn_boundary"
+          },
+          {
+            "id": "rs_originala",
+            "type": "reasoning",
+            "action": "removed",
+            "reason": "turn_boundary"
+          }
+        ]
+      }
+    },
+    "beta": {
+      "route": "/v1/responses?beta=true",
+      "beta": true,
+      "request": {
+        "input": [
+          {
+            "role": "user",
+            "content": "What is two plus one?"
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_betaz",
+            "summary": [],
+            "content": [
+              {
+                "type": "reasoning_text",
+                "text": "private synthetic calculation"
+              }
+            ]
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_betaempty",
+            "summary": []
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_betaa",
+            "summary": [
+              {
+                "type": "summary_text",
+                "text": "private synthetic summary"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": "3"
+          },
+          {
+            "role": "user",
+            "content": "Compute 12 + 6. Reply only with the decimal number."
+          }
+        ],
+        "model": "qwen3.8-flash-next",
+        "temperature": 0,
+        "max_output_tokens": 48,
+        "reasoning": {
+          "effort": "none",
+          "context": "current_turn"
+        },
+        "store": true,
+        "stream": true
+      },
+      "expected": [
+        {
+          "id": "rs_betaz",
+          "action": "removed",
+          "type": "reasoning",
+          "reason": "turn_boundary"
+        },
+        {
+          "id": "rs_betaa",
+          "action": "removed",
+          "type": "reasoning",
+          "reason": "turn_boundary"
+        }
+      ],
+      "events": [
+        {
+          "response": {
+            "id": "resp_54b96990633209980f041910bb5a220f",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": null,
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_betaz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_betaa",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.created",
+          "sequence_number": 0
+        },
+        {
+          "response": {
+            "id": "resp_54b96990633209980f041910bb5a220f",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": null,
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_betaz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_betaa",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.in_progress",
+          "sequence_number": 1
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_124b15d3f18a8e399538186588537955",
+            "type": "message",
+            "content": [],
+            "role": "assistant",
+            "status": "in_progress"
+          },
+          "type": "response.output_item.added",
+          "sequence_number": 2
+        },
+        {
+          "item_id": "msg_124b15d3f18a8e399538186588537955",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.added",
+          "sequence_number": 3
+        },
+        {
+          "item_id": "msg_124b15d3f18a8e399538186588537955",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "1",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 4,
+          "obfuscation": "f2264f86f2bf62678ba0194ad8a76bedac9023651de5b7373d716c7165d3902941379d09ccaeb23deeb758b46ac0188aad07531ae79d6f3ee944c3ff955d71fe93f9e49af9615bab74b3eaf80fec39fc4f3f39b4b48439b1887e0747643615e14957325"
+        },
+        {
+          "item_id": "msg_124b15d3f18a8e399538186588537955",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "8",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 5,
+          "obfuscation": "4294e1ccffedcc7119a49be632a24d8202a279fc92d0a65a1fbacc7f8c26cca7a2c5c05e70f321e7db827b393b21605ee61833c4e1fd8fc24c66f3462a72c928c005b9ab1bf49fc8380313138fcb5ba1ed1d1fb765c46047109caa2840e0015a7518b98"
+        },
+        {
+          "item_id": "msg_124b15d3f18a8e399538186588537955",
+          "output_index": 0,
+          "content_index": 0,
+          "text": "18",
+          "logprobs": [],
+          "type": "response.output_text.done",
+          "sequence_number": 6
+        },
+        {
+          "item_id": "msg_124b15d3f18a8e399538186588537955",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "18",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.done",
+          "sequence_number": 7
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_124b15d3f18a8e399538186588537955",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "18",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          },
+          "type": "response.output_item.done",
+          "sequence_number": 8
+        },
+        {
+          "response": {
+            "id": "resp_54b96990633209980f041910bb5a220f",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": 1798436649,
+            "status": "completed",
+            "error": null,
+            "incomplete_details": null,
+            "output": [
+              {
+                "id": "msg_124b15d3f18a8e399538186588537955",
+                "type": "message",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "18",
+                    "annotations": [],
+                    "logprobs": []
+                  }
+                ],
+                "role": "assistant",
+                "status": "completed"
+              }
+            ],
+            "usage": {
+              "input_tokens": 114,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 3,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 117
+            },
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": null,
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_betaz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_betaa",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.completed",
+          "sequence_number": 9
+        }
+      ],
+      "stored": {
+        "id": "resp_54b96990633209980f041910bb5a220f",
+        "object": "response",
+        "created_at": 1798436649,
+        "completed_at": 1798436649,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_124b15d3f18a8e399538186588537955",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "18",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 114,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 117
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {},
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "current_turn",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null,
+        "input_transformations": [
+          {
+            "id": "rs_betaz",
+            "type": "reasoning",
+            "action": "removed",
+            "reason": "turn_boundary"
+          },
+          {
+            "id": "rs_betaa",
+            "type": "reasoning",
+            "action": "removed",
+            "reason": "turn_boundary"
+          }
+        ]
+      },
+      "inputs": {
+        "object": "list",
+        "data": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Compute 12 + 6. Reply only with the decimal number."
+              }
+            ],
+            "type": "message",
+            "status": "completed",
+            "id": "item_484f6ed9da1c0129098c45fdcc61eb0b"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "3"
+              }
+            ],
+            "type": "message",
+            "status": "completed",
+            "id": "item_17d6cc6e05c949089a9892552ce2d5be"
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_betaa",
+            "summary": [
+              {
+                "type": "summary_text",
+                "text": "private synthetic summary"
+              }
+            ]
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_betaempty",
+            "summary": []
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_betaz",
+            "summary": [],
+            "content": [
+              {
+                "type": "reasoning_text",
+                "text": "private synthetic calculation"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is two plus one?"
+              }
+            ],
+            "type": "message",
+            "status": "completed",
+            "id": "item_26cf23ace0cb1e0ce1e9914a18019fbe"
+          }
+        ],
+        "first_id": "item_484f6ed9da1c0129098c45fdcc61eb0b",
+        "last_id": "item_26cf23ace0cb1e0ce1e9914a18019fbe",
+        "has_more": false
+      },
+      "replay": [
+        {
+          "response": {
+            "id": "resp_54b96990633209980f041910bb5a220f",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": null,
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_betaz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_betaa",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.created",
+          "sequence_number": 0
+        },
+        {
+          "response": {
+            "id": "resp_54b96990633209980f041910bb5a220f",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": null,
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_betaz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_betaa",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.in_progress",
+          "sequence_number": 1
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_124b15d3f18a8e399538186588537955",
+            "type": "message",
+            "content": [],
+            "role": "assistant",
+            "status": "in_progress"
+          },
+          "type": "response.output_item.added",
+          "sequence_number": 2
+        },
+        {
+          "item_id": "msg_124b15d3f18a8e399538186588537955",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.added",
+          "sequence_number": 3
+        },
+        {
+          "item_id": "msg_124b15d3f18a8e399538186588537955",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "1",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 4,
+          "obfuscation": "a3295d2484bb4d3a7289bc6172c2961b23c73a96559725b3bf1a047208aa193d5ee41a2c9d42fc838d96665141542ebab2cbe8e52c9cb6d6bac2d0ba4182908023b3590528d443b11c77874571c3cdd760b06ed1fd1a4d9f54ab0bc0c86e0165664e976"
+        },
+        {
+          "item_id": "msg_124b15d3f18a8e399538186588537955",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "8",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 5,
+          "obfuscation": "5ffd14a82a11b87d20e7fa5526cc6abbf87293735eb2de9aa99517379f65a2ff96c58b1"
+        },
+        {
+          "item_id": "msg_124b15d3f18a8e399538186588537955",
+          "output_index": 0,
+          "content_index": 0,
+          "text": "18",
+          "logprobs": [],
+          "type": "response.output_text.done",
+          "sequence_number": 6
+        },
+        {
+          "item_id": "msg_124b15d3f18a8e399538186588537955",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "18",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.done",
+          "sequence_number": 7
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_124b15d3f18a8e399538186588537955",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "18",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          },
+          "type": "response.output_item.done",
+          "sequence_number": 8
+        },
+        {
+          "response": {
+            "id": "resp_54b96990633209980f041910bb5a220f",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": 1798436649,
+            "status": "completed",
+            "error": null,
+            "incomplete_details": null,
+            "output": [
+              {
+                "id": "msg_124b15d3f18a8e399538186588537955",
+                "type": "message",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "18",
+                    "annotations": [],
+                    "logprobs": []
+                  }
+                ],
+                "role": "assistant",
+                "status": "completed"
+              }
+            ],
+            "usage": {
+              "input_tokens": 114,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 3,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 117
+            },
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": null,
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_betaz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_betaa",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.completed",
+          "sequence_number": 9
+        }
+      ],
+      "lookup": [
+        {
+          "response": {
+            "id": "resp_54b96990633209980f041910bb5a220f",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": null,
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_betaz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_betaa",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.created",
+          "sequence_number": 0
+        },
+        {
+          "response": {
+            "id": "resp_54b96990633209980f041910bb5a220f",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": null,
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_betaz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_betaa",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.in_progress",
+          "sequence_number": 1
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_124b15d3f18a8e399538186588537955",
+            "type": "message",
+            "content": [],
+            "role": "assistant",
+            "status": "in_progress"
+          },
+          "type": "response.output_item.added",
+          "sequence_number": 2
+        },
+        {
+          "item_id": "msg_124b15d3f18a8e399538186588537955",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.added",
+          "sequence_number": 3
+        },
+        {
+          "item_id": "msg_124b15d3f18a8e399538186588537955",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "1",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 4,
+          "obfuscation": "ae4e756610a63ffa81a8de5ebbbad2558e9c1b29e4216d8412e4ca7c4398eac33285d86aea2ad6f195a3dabfb7d20b048313407871d2d27bc6f307506265b89ef268e4f3014dcbf819471624262246224cb5d47f7a0d58e29b97f52a493df77f43a17ed"
+        },
+        {
+          "item_id": "msg_124b15d3f18a8e399538186588537955",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "8",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 5,
+          "obfuscation": "2e2cfe86cd63a19ccd20d27b7d69f37c4384824d080a5f6be8ebb1f4d20d9764a9e8b9b"
+        },
+        {
+          "item_id": "msg_124b15d3f18a8e399538186588537955",
+          "output_index": 0,
+          "content_index": 0,
+          "text": "18",
+          "logprobs": [],
+          "type": "response.output_text.done",
+          "sequence_number": 6
+        },
+        {
+          "item_id": "msg_124b15d3f18a8e399538186588537955",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "18",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.done",
+          "sequence_number": 7
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_124b15d3f18a8e399538186588537955",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "18",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          },
+          "type": "response.output_item.done",
+          "sequence_number": 8
+        },
+        {
+          "response": {
+            "id": "resp_54b96990633209980f041910bb5a220f",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": 1798436649,
+            "status": "completed",
+            "error": null,
+            "incomplete_details": null,
+            "output": [
+              {
+                "id": "msg_124b15d3f18a8e399538186588537955",
+                "type": "message",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "18",
+                    "annotations": [],
+                    "logprobs": []
+                  }
+                ],
+                "role": "assistant",
+                "status": "completed"
+              }
+            ],
+            "usage": {
+              "input_tokens": 114,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 3,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 117
+            },
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": null,
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_betaz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_betaa",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.completed",
+          "sequence_number": 9
+        }
+      ]
+    },
+    "follow": {
+      "route": "/v1/responses",
+      "beta": false,
+      "request": {
+        "input": "Compute 13 + 16. Reply only with the decimal number.",
+        "model": "qwen3.8-flash-next",
+        "temperature": 0,
+        "max_output_tokens": 48,
+        "reasoning": {
+          "effort": "none",
+          "context": "current_turn"
+        },
+        "store": true,
+        "stream": true,
+        "previous_response_id": "resp_a69c569a9ab70722a3288f354e6cc08c"
+      },
+      "expected": [
+        {
+          "id": "rs_originalz",
+          "action": "removed",
+          "type": "reasoning",
+          "reason": "turn_boundary"
+        },
+        {
+          "id": "rs_originala",
+          "action": "removed",
+          "type": "reasoning",
+          "reason": "turn_boundary"
+        }
+      ],
+      "events": [
+        {
+          "response": {
+            "id": "resp_7be7bdbf87f1e86622a5e85729f5c15d",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_originalz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_originala",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.created",
+          "sequence_number": 0
+        },
+        {
+          "response": {
+            "id": "resp_7be7bdbf87f1e86622a5e85729f5c15d",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_originalz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_originala",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.in_progress",
+          "sequence_number": 1
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+            "type": "message",
+            "content": [],
+            "role": "assistant",
+            "status": "in_progress"
+          },
+          "type": "response.output_item.added",
+          "sequence_number": 2
+        },
+        {
+          "item_id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.added",
+          "sequence_number": 3
+        },
+        {
+          "item_id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "2",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 4,
+          "obfuscation": "c58e6b4d40f25162b8e2a6f97321abd01e4737c801c996546b43b6692cf63e33f3998cd"
+        },
+        {
+          "item_id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "9",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 5,
+          "obfuscation": "06882b4bf7b8318dcf192e193a4269583c9f377098e7ee991eccb7868d3cc23603541c4"
+        },
+        {
+          "item_id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+          "output_index": 0,
+          "content_index": 0,
+          "text": "29",
+          "logprobs": [],
+          "type": "response.output_text.done",
+          "sequence_number": 6
+        },
+        {
+          "item_id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "29",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.done",
+          "sequence_number": 7
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "29",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          },
+          "type": "response.output_item.done",
+          "sequence_number": 8
+        },
+        {
+          "response": {
+            "id": "resp_7be7bdbf87f1e86622a5e85729f5c15d",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": 1798436650,
+            "status": "completed",
+            "error": null,
+            "incomplete_details": null,
+            "output": [
+              {
+                "id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+                "type": "message",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "29",
+                    "annotations": [],
+                    "logprobs": []
+                  }
+                ],
+                "role": "assistant",
+                "status": "completed"
+              }
+            ],
+            "usage": {
+              "input_tokens": 147,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 3,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 150
+            },
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_originalz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_originala",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.completed",
+          "sequence_number": 9
+        }
+      ],
+      "stored": {
+        "id": "resp_7be7bdbf87f1e86622a5e85729f5c15d",
+        "object": "response",
+        "created_at": 1798436649,
+        "completed_at": 1798436650,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "29",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 147,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 150
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {},
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "current_turn",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null,
+        "input_transformations": [
+          {
+            "id": "rs_originalz",
+            "type": "reasoning",
+            "action": "removed",
+            "reason": "turn_boundary"
+          },
+          {
+            "id": "rs_originala",
+            "type": "reasoning",
+            "action": "removed",
+            "reason": "turn_boundary"
+          }
+        ]
+      },
+      "inputs": {
+        "object": "list",
+        "data": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Compute 13 + 16. Reply only with the decimal number."
+              }
+            ],
+            "status": "completed",
+            "id": "item_10efb3bf2438c7d809f7c88974953936"
+          },
+          {
+            "id": "msg_475fc8f8184a0425fb758b18571b9433",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "42",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Compute 19 + 23. Reply only with the decimal number."
+              }
+            ],
+            "type": "message",
+            "status": "completed",
+            "id": "item_665ccc8d0d0270b6d44ab6b0b7a9f20d"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "3"
+              }
+            ],
+            "type": "message",
+            "status": "completed",
+            "id": "item_8fa70d891739de7f0df3ec104b333b9b"
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_originala",
+            "summary": [
+              {
+                "type": "summary_text",
+                "text": "private synthetic summary"
+              }
+            ]
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_originalempty",
+            "summary": []
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_originalz",
+            "summary": [],
+            "content": [
+              {
+                "type": "reasoning_text",
+                "text": "private synthetic calculation"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is two plus one?"
+              }
+            ],
+            "type": "message",
+            "status": "completed",
+            "id": "item_9194da1bd7a629be5b774ce366540bad"
+          }
+        ],
+        "first_id": "item_10efb3bf2438c7d809f7c88974953936",
+        "last_id": "item_9194da1bd7a629be5b774ce366540bad",
+        "has_more": false
+      },
+      "replay": [
+        {
+          "response": {
+            "id": "resp_7be7bdbf87f1e86622a5e85729f5c15d",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_originalz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_originala",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.created",
+          "sequence_number": 0
+        },
+        {
+          "response": {
+            "id": "resp_7be7bdbf87f1e86622a5e85729f5c15d",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_originalz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_originala",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.in_progress",
+          "sequence_number": 1
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+            "type": "message",
+            "content": [],
+            "role": "assistant",
+            "status": "in_progress"
+          },
+          "type": "response.output_item.added",
+          "sequence_number": 2
+        },
+        {
+          "item_id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.added",
+          "sequence_number": 3
+        },
+        {
+          "item_id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "2",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 4,
+          "obfuscation": "534a8aa670a2ce292c46042a80a1b61744bccf8dd73408ebe7ec2d80eaf07f02c7945a1"
+        },
+        {
+          "item_id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "9",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 5,
+          "obfuscation": "fcb7c086335a632633765c7dd2f0b6991c33bdd8bac76f7c3911744035c2de12b22cdae43a39f70c4bab0bd51e2588b6b59289f3fa2b1dccfc236e99b651a7bcd6dd9aa148a023f963e7009899d633826668e1a0b0696ee24ca3e29132b66b136a97f96"
+        },
+        {
+          "item_id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+          "output_index": 0,
+          "content_index": 0,
+          "text": "29",
+          "logprobs": [],
+          "type": "response.output_text.done",
+          "sequence_number": 6
+        },
+        {
+          "item_id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "29",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.done",
+          "sequence_number": 7
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "29",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          },
+          "type": "response.output_item.done",
+          "sequence_number": 8
+        },
+        {
+          "response": {
+            "id": "resp_7be7bdbf87f1e86622a5e85729f5c15d",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": 1798436650,
+            "status": "completed",
+            "error": null,
+            "incomplete_details": null,
+            "output": [
+              {
+                "id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+                "type": "message",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "29",
+                    "annotations": [],
+                    "logprobs": []
+                  }
+                ],
+                "role": "assistant",
+                "status": "completed"
+              }
+            ],
+            "usage": {
+              "input_tokens": 147,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 3,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 150
+            },
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_originalz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_originala",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.completed",
+          "sequence_number": 9
+        }
+      ],
+      "lookup": [
+        {
+          "response": {
+            "id": "resp_7be7bdbf87f1e86622a5e85729f5c15d",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_originalz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_originala",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.created",
+          "sequence_number": 0
+        },
+        {
+          "response": {
+            "id": "resp_7be7bdbf87f1e86622a5e85729f5c15d",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_originalz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_originala",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.in_progress",
+          "sequence_number": 1
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+            "type": "message",
+            "content": [],
+            "role": "assistant",
+            "status": "in_progress"
+          },
+          "type": "response.output_item.added",
+          "sequence_number": 2
+        },
+        {
+          "item_id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.added",
+          "sequence_number": 3
+        },
+        {
+          "item_id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "2",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 4,
+          "obfuscation": "4cfd080206c7bd3d0ca4a1cbf961c0a4ee62f2f0c1c10c9b5fc8d998a05749cb2d51d43bae22d0fa6c47f940a0ad41da6073146c25a7e7709e3194314a1b0da8cd6b41f4df2885f1fc582d1bd7f1c0d9a7447762571c19339b113cf449d7f6dd86aab96"
+        },
+        {
+          "item_id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "9",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 5,
+          "obfuscation": "c755fb90a5f65cf477e0c691b82901285f3d74728e042801d410912fc8803ecd63778e0eeb001846ffeeda95677e468a69533e9c6edc17e571414e4f7779292fa116b0dff08e87e57fc28067f56e82b7c2d2fee5c005762075cc20a48e1268a38de1e8f"
+        },
+        {
+          "item_id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+          "output_index": 0,
+          "content_index": 0,
+          "text": "29",
+          "logprobs": [],
+          "type": "response.output_text.done",
+          "sequence_number": 6
+        },
+        {
+          "item_id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "29",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.done",
+          "sequence_number": 7
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "29",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          },
+          "type": "response.output_item.done",
+          "sequence_number": 8
+        },
+        {
+          "response": {
+            "id": "resp_7be7bdbf87f1e86622a5e85729f5c15d",
+            "object": "response",
+            "created_at": 1798436649,
+            "completed_at": 1798436650,
+            "status": "completed",
+            "error": null,
+            "incomplete_details": null,
+            "output": [
+              {
+                "id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+                "type": "message",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "29",
+                    "annotations": [],
+                    "logprobs": []
+                  }
+                ],
+                "role": "assistant",
+                "status": "completed"
+              }
+            ],
+            "usage": {
+              "input_tokens": 147,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 3,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 150
+            },
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "current_turn",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null,
+            "input_transformations": [
+              {
+                "id": "rs_originalz",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              },
+              {
+                "id": "rs_originala",
+                "type": "reasoning",
+                "action": "removed",
+                "reason": "turn_boundary"
+              }
+            ]
+          },
+          "type": "response.completed",
+          "sequence_number": 9
+        }
+      ]
+    },
+    "retain": {
+      "route": "/v1/responses?beta=true",
+      "beta": true,
+      "request": {
+        "input": [
+          {
+            "role": "user",
+            "content": "What is two plus one?"
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_retainz",
+            "summary": [],
+            "content": [
+              {
+                "type": "reasoning_text",
+                "text": "private synthetic calculation"
+              }
+            ]
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_retainempty",
+            "summary": []
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_retaina",
+            "summary": [
+              {
+                "type": "summary_text",
+                "text": "private synthetic summary"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": "3"
+          },
+          {
+            "role": "user",
+            "content": "Compute 27 + 7. Reply only with the decimal number."
+          }
+        ],
+        "model": "qwen3.8-flash-next",
+        "temperature": 0,
+        "max_output_tokens": 48,
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns"
+        },
+        "store": true,
+        "stream": false
+      },
+      "expected": [],
+      "json": {
+        "id": "resp_6aa5ec7043598253b0a8b5355281650b",
+        "object": "response",
+        "created_at": 1798436735,
+        "completed_at": 1798436736,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_ce31fd7d55d4660bfd4df0c83804c195",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "34",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 128,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 131
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {},
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "stored": {
+        "id": "resp_6aa5ec7043598253b0a8b5355281650b",
+        "object": "response",
+        "created_at": 1798436735,
+        "completed_at": 1798436736,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_ce31fd7d55d4660bfd4df0c83804c195",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "34",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 128,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 131
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {},
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "inputs": {
+        "object": "list",
+        "data": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Compute 27 + 7. Reply only with the decimal number."
+              }
+            ],
+            "type": "message",
+            "status": "completed",
+            "id": "item_5e4f791fcc99125831cd9cdab0bde30d"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "3"
+              }
+            ],
+            "type": "message",
+            "status": "completed",
+            "id": "item_e5fbdd511aa936d6f41ccaaa43663a1f"
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_retaina",
+            "summary": [
+              {
+                "type": "summary_text",
+                "text": "private synthetic summary"
+              }
+            ]
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_retainempty",
+            "summary": []
+          },
+          {
+            "type": "reasoning",
+            "id": "rs_retainz",
+            "summary": [],
+            "content": [
+              {
+                "type": "reasoning_text",
+                "text": "private synthetic calculation"
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is two plus one?"
+              }
+            ],
+            "type": "message",
+            "status": "completed",
+            "id": "item_edd5b4f3e1040f9e78cf65c719999eb7"
+          }
+        ],
+        "first_id": "item_5e4f791fcc99125831cd9cdab0bde30d",
+        "last_id": "item_edd5b4f3e1040f9e78cf65c719999eb7",
+        "has_more": false
+      },
+      "replay": [
+        {
+          "response": {
+            "id": "resp_6aa5ec7043598253b0a8b5355281650b",
+            "object": "response",
+            "created_at": 1798436735,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "all_turns",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": null,
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null
+          },
+          "type": "response.created",
+          "sequence_number": 0
+        },
+        {
+          "response": {
+            "id": "resp_6aa5ec7043598253b0a8b5355281650b",
+            "object": "response",
+            "created_at": 1798436735,
+            "completed_at": null,
+            "status": "in_progress",
+            "error": null,
+            "incomplete_details": null,
+            "output": [],
+            "usage": null,
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "all_turns",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": null,
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null
+          },
+          "type": "response.in_progress",
+          "sequence_number": 1
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_ce31fd7d55d4660bfd4df0c83804c195",
+            "type": "message",
+            "content": [],
+            "role": "assistant",
+            "status": "in_progress"
+          },
+          "type": "response.output_item.added",
+          "sequence_number": 2
+        },
+        {
+          "item_id": "msg_ce31fd7d55d4660bfd4df0c83804c195",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.added",
+          "sequence_number": 3
+        },
+        {
+          "item_id": "msg_ce31fd7d55d4660bfd4df0c83804c195",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "3",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 4,
+          "obfuscation": "70aad5f320be611a37f2b595afadcecdb74c35e59dbd7c86848c7714fba69a0e429489743222d0879dd8c412f989d9012e4495a2540bdfeb7d4814175a4a389a54b149d82a1ee540fb105df0d5469757119ca81b0e9ef599c3f76c6723e6e015029812e"
+        },
+        {
+          "item_id": "msg_ce31fd7d55d4660bfd4df0c83804c195",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "4",
+          "logprobs": [],
+          "type": "response.output_text.delta",
+          "sequence_number": 5,
+          "obfuscation": "a712ae6d47dd21773e096a7710e9791d86ed9475fa10afeb884aa6c5225e1bf951beb0d99ae9f696bd4de948c8330dc34fd4f21ff4f48dafdd644b3e96a904fbde3ee433d416d3700f08500774920f5438f87fb496341fba136b34dd1da8f9507cd0ea4"
+        },
+        {
+          "item_id": "msg_ce31fd7d55d4660bfd4df0c83804c195",
+          "output_index": 0,
+          "content_index": 0,
+          "text": "34",
+          "logprobs": [],
+          "type": "response.output_text.done",
+          "sequence_number": 6
+        },
+        {
+          "item_id": "msg_ce31fd7d55d4660bfd4df0c83804c195",
+          "output_index": 0,
+          "content_index": 0,
+          "part": {
+            "type": "output_text",
+            "text": "34",
+            "annotations": [],
+            "logprobs": []
+          },
+          "type": "response.content_part.done",
+          "sequence_number": 7
+        },
+        {
+          "output_index": 0,
+          "item": {
+            "id": "msg_ce31fd7d55d4660bfd4df0c83804c195",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "34",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          },
+          "type": "response.output_item.done",
+          "sequence_number": 8
+        },
+        {
+          "response": {
+            "id": "resp_6aa5ec7043598253b0a8b5355281650b",
+            "object": "response",
+            "created_at": 1798436735,
+            "completed_at": 1798436736,
+            "status": "completed",
+            "error": null,
+            "incomplete_details": null,
+            "output": [
+              {
+                "id": "msg_ce31fd7d55d4660bfd4df0c83804c195",
+                "type": "message",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "34",
+                    "annotations": [],
+                    "logprobs": []
+                  }
+                ],
+                "role": "assistant",
+                "status": "completed"
+              }
+            ],
+            "usage": {
+              "input_tokens": 128,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 3,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 131
+            },
+            "model": "qwen3.8-flash-next",
+            "instructions": null,
+            "metadata": {},
+            "temperature": 0,
+            "top_p": 1,
+            "parallel_tool_calls": true,
+            "tools": [],
+            "tool_choice": "auto",
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "reasoning": {
+              "effort": "none",
+              "context": "all_turns",
+              "mode": "standard",
+              "summary": null
+            },
+            "store": true,
+            "background": false,
+            "max_output_tokens": 48,
+            "max_tool_calls": null,
+            "previous_response_id": null,
+            "prompt_cache_options": {
+              "mode": "implicit",
+              "ttl": "30m"
+            },
+            "prompt_cache_retention": "in_memory",
+            "service_tier": "default",
+            "truncation": "disabled",
+            "top_logprobs": 0,
+            "access_programs": null
+          },
+          "type": "response.completed",
+          "sequence_number": 9
+        }
+      ],
+      "lookup": {
+        "id": "resp_6aa5ec7043598253b0a8b5355281650b",
+        "object": "response",
+        "created_at": 1798436735,
+        "completed_at": 1798436736,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_ce31fd7d55d4660bfd4df0c83804c195",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "34",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 128,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 131
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {},
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      }
+    }
+  },
+  "invalid": {
+    "error": {
+      "message": "unsupported field: input_transformations",
+      "type": "invalid_request_error",
+      "code": "invalid_request",
+      "param": "input_transformations"
+    }
+  },
+  "first_follow": {
+    "id": "resp_7be7bdbf87f1e86622a5e85729f5c15d",
+    "object": "response",
+    "created_at": 1798436649,
+    "completed_at": 1798436650,
+    "status": "completed",
+    "error": null,
+    "incomplete_details": null,
+    "output": [
+      {
+        "id": "msg_e91894e37e11b55a111bf76cc239e9f2",
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "29",
+            "annotations": [],
+            "logprobs": []
+          }
+        ],
+        "role": "assistant",
+        "status": "completed"
+      }
+    ],
+    "usage": {
+      "input_tokens": 147,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 3,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 150
+    },
+    "model": "qwen3.8-flash-next",
+    "instructions": null,
+    "metadata": {},
+    "temperature": 0,
+    "top_p": 1,
+    "parallel_tool_calls": true,
+    "tools": [],
+    "tool_choice": "auto",
+    "text": {
+      "format": {
+        "type": "text"
+      },
+      "verbosity": "medium"
+    },
+    "reasoning": {
+      "effort": "none",
+      "context": "current_turn",
+      "mode": "standard",
+      "summary": null
+    },
+    "store": true,
+    "background": false,
+    "max_output_tokens": 48,
+    "max_tool_calls": null,
+    "previous_response_id": "resp_a69c569a9ab70722a3288f354e6cc08c",
+    "prompt_cache_options": {
+      "mode": "implicit",
+      "ttl": "30m"
+    },
+    "prompt_cache_retention": "in_memory",
+    "service_tier": "default",
+    "truncation": "disabled",
+    "top_logprobs": 0,
+    "access_programs": null,
+    "input_transformations": [
+      {
+        "id": "rs_originalz",
+        "type": "reasoning",
+        "action": "removed",
+        "reason": "turn_boundary"
+      },
+      {
+        "id": "rs_originala",
+        "type": "reasoning",
+        "action": "removed",
+        "reason": "turn_boundary"
+      }
+    ]
+  },
+  "first_items": {
+    "object": "list",
+    "data": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Compute 13 + 16. Reply only with the decimal number."
+          }
+        ],
+        "status": "completed",
+        "id": "item_10efb3bf2438c7d809f7c88974953936"
+      },
+      {
+        "id": "msg_475fc8f8184a0425fb758b18571b9433",
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "42",
+            "annotations": [],
+            "logprobs": []
+          }
+        ],
+        "role": "assistant",
+        "status": "completed"
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Compute 19 + 23. Reply only with the decimal number."
+          }
+        ],
+        "type": "message",
+        "status": "completed",
+        "id": "item_665ccc8d0d0270b6d44ab6b0b7a9f20d"
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "3"
+          }
+        ],
+        "type": "message",
+        "status": "completed",
+        "id": "item_8fa70d891739de7f0df3ec104b333b9b"
+      },
+      {
+        "type": "reasoning",
+        "id": "rs_originala",
+        "summary": [
+          {
+            "type": "summary_text",
+            "text": "private synthetic summary"
+          }
+        ]
+      },
+      {
+        "type": "reasoning",
+        "id": "rs_originalempty",
+        "summary": []
+      },
+      {
+        "type": "reasoning",
+        "id": "rs_originalz",
+        "summary": [],
+        "content": [
+          {
+            "type": "reasoning_text",
+            "text": "private synthetic calculation"
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "What is two plus one?"
+          }
+        ],
+        "type": "message",
+        "status": "completed",
+        "id": "item_9194da1bd7a629be5b774ce366540bad"
+      }
+    ],
+    "first_id": "item_10efb3bf2438c7d809f7c88974953936",
+    "last_id": "item_9194da1bd7a629be5b774ce366540bad",
+    "has_more": false
+  }
+}

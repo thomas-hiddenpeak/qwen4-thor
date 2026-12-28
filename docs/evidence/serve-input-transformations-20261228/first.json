@@ -1,0 +1,139 @@
+{
+  "status": "COMMAND_FAILED",
+  "child_returncode": 1,
+  "compute_backend": "nvml",
+  "poll_interval_seconds": 1.0,
+  "finished": "2026-12-28T05:44:12.162727+00:00",
+  "nvml_session": {
+    "worker_reaped": true,
+    "status": "OK",
+    "queries": 44,
+    "completed_queries": 44,
+    "worker_returncode": 0
+  },
+  "inherited": true,
+  "raw_sha256": "5af3375e8af4d9b7cac66d8da578bc82a82b1a58644c64941f2faedcf1e866f0",
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "prefix": "q4t serve",
+  "max_seq": 1,
+  "max_len": 8192,
+  "max_prefill": 2048,
+  "max_tokens": 128,
+  "mtp": true,
+  "source": "16ffc56345adcfc58c2cd374424f5272f8ed0c89",
+  "base": "7915e6f7785f9481ffe5d49daaaccf0b89df61dc",
+  "server_sha256": "966477b5fd4fc5b8e222e6ad3d5732fdfded64c64bce7b8c1284ae76d2c9323c",
+  "summary": {
+    "sdk": "3.55.1",
+    "binary_sha256": "2bfb17c0fa6fa42f9651234f4b63ada6a088eb0e93b7e17389b739ebc203c9ad",
+    "starts": 1,
+    "invalid": [
+      [
+        400,
+        "input_transformations"
+      ]
+    ],
+    "cases": [
+      {
+        "label": "original",
+        "beta": false,
+        "stream": false,
+        "output": "42",
+        "expected": "42",
+        "events": 10,
+        "ids": [
+          "rs_originalz",
+          "rs_originala"
+        ],
+        "usage": {
+          "input_tokens": 115,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 118
+        }
+      },
+      {
+        "label": "beta",
+        "beta": true,
+        "stream": true,
+        "output": "18",
+        "expected": "18",
+        "events": 10,
+        "ids": [
+          "rs_betaz",
+          "rs_betaa"
+        ],
+        "usage": {
+          "input_tokens": 114,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 117
+        }
+      }
+    ],
+    "protocol": "cf93e1a3b84129da52ba78ab0196edd15e2e3dc463661234344661d31d1d2908",
+    "exit": 0,
+    "seconds": 34.509,
+    "ports_released": true
+  },
+  "limits": {
+    "starts": 1,
+    "creates": 4,
+    "invalid": 1,
+    "lookups": 4,
+    "retrieval": 4,
+    "streams": 4,
+    "input_items": 4,
+    "seconds": 600
+  },
+  "admission": {
+    "checkpoint": "before_allocations",
+    "admission": {
+      "state": "admitted",
+      "estimate_bytes": 97137396808,
+      "headroom_bytes": 2147483648,
+      "required_bytes": 99284880456,
+      "observed_total_bytes": 131920637952,
+      "observed_available_bytes": 119325691904
+    }
+  },
+  "cleanup": {
+    "event": "server_destroyed",
+    "enabled": true,
+    "limit_bytes": 118728574156,
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "peak_bytes": 85748988232,
+    "entries": 0,
+    "poisoned": false,
+    "byte_rejections": 0,
+    "entry_rejections": 0,
+    "stream_rejections": 0,
+    "contract_failures": 0,
+    "backend_failures": 0,
+    "scope": "process_requested_cuda_bytes",
+    "physical_ram_limit": false
+  },
+  "admitted": [
+    "[q4t][request] instance=1 id=resp_a69c569a9ab70722a3288f354e6cc08c event=admitted stage=slot_admission seq=0 elapsed_ms=6.001 trace_id=req-099b83685d8c9eeeb3ea22f0e61cb285",
+    "[q4t][request] instance=2 id=resp_54b96990633209980f041910bb5a220f event=admitted stage=slot_admission seq=0 elapsed_ms=4.714 trace_id=req-3a4ab9c4554a753a9426550373e892f2",
+    "[q4t][request] instance=3 id=resp_7be7bdbf87f1e86622a5e85729f5c15d event=admitted stage=slot_admission seq=0 elapsed_ms=4.947 trace_id=req-aaca1036e2597a7f4ad54e7ac76b9ebb"
+  ],
+  "failure": "Driver expected only one new item. The list also retained the previous input and output.",
+  "raw_sha256_log": "5a5deea8c7799ceaa274591005f3b5358b687cf16e88d6077e7a784818e81584"
+}

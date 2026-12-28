@@ -19,6 +19,10 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 [长稳计划](#当前设备的长稳入口)由用户选择时间执行，实跑 0 小时。客户端工作可并行，
 不要求换包。
 
+[跨轮省略回执 #1694](evidence/serve-input-transformations-20261228/README.md) 完成 L2 源码短验。
+依赖该回执的业务等下一批 L3，预计增量 15 分钟，可和 #1690 共用主备切换。
+核对两包的普通、beta、旧队列与原键续流。回退前先排空依赖该字段的请求，保留原库和兼容程序。
+
 [原请求校验 #1692](evidence/serve-background-client-20261228/README.md) 完成 L1。
 适用于[四种客户端包](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4d9eabf22ce7c6a3a3cc7acc1ec5cc61a8b55551/clients.json)。只有启用新字段才要求升级服务。
 [旧版](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b37c6143d770b8d35dcbf13a80922596dcfb15c2/clients.json)留给原任务，先核对原件中的窗口与关联标识再交付工具。

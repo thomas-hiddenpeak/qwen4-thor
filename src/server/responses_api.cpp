@@ -808,6 +808,12 @@ bool ValidJournal(Json& response, std::vector<Json>& events) {
       response = ResponsesWireValue(std::move(response));
       return SameValue(response, final);
     }
+    // Check the fixed input receipt even on frames before starting_after.
+    const auto* changes = response.Find("input_transformations");
+    const auto* recorded = resource->Find("input_transformations");
+    if (changes ? !recorded || !SameValue(*changes, *recorded)
+                : recorded != nullptr)
+      return false;
     // Start and StartRunning publish before any output, including resumed
     // queued work. A progress snapshot cannot itself deliver a tool call.
     if (!resource->GetArray("output")->array.empty() || resource->Has("q4t_audio") ||

@@ -644,7 +644,10 @@ Status NormalizeResponsesInput(const io::Json& request,
                                bool allow_empty, bool preparing_files,
                                bool preparing_mcp, const Json* mcp_content,
                                bool prepared_file_media,
-                               const Json* web_content, bool multi_agent) {
+                               const Json* web_content, bool multi_agent,
+                               std::vector<ResponsesReasoningOrigin>*
+                                   reasoning_origins) {
+  if (reasoning_origins) reasoning_origins->clear();
   *result = {};
   *error = {};
   ResponsesInputPlan plan;
@@ -758,6 +761,7 @@ Status NormalizeResponsesInput(const io::Json& request,
   std::unordered_map<std::string, ProgramChild> program_children;
   std::unordered_set<std::string> program_child_results;
   std::string reasoning, assistant_path;
+  std::vector<size_t> reasoning_sources;
   size_t automatic_returns = 0;
   // Reasoning and parallel calls share one assistant message. A missing
   // result belongs to the first unanswered synchronous invocation, which
@@ -779,7 +783,15 @@ Status NormalizeResponsesInput(const io::Json& request,
     if (const auto pending = pending_source()) return missing_output(*pending);
     if (!reasoning.empty() || !calls.array.empty() ||
         !assistant.GetString("content").empty()) {
-      if (!reasoning.empty()) Set(&assistant, "reasoning", String(reasoning));
+      if (!reasoning.empty()) {
+        Set(&assistant, "reasoning", String(reasoning));
+        // Defer assigning the message until calls and steering are ordered.
+        if (reasoning_origins) {
+          for (const auto source : reasoning_sources)
+            reasoning_origins->push_back({source, plan.messages.array.size()});
+          reasoning_sources.clear();
+        }
+      }
       if (!calls.array.empty()) Set(&assistant, "tool_calls", calls);
       append(assistant, assistant_path);
     }
@@ -1174,6 +1186,7 @@ Status NormalizeResponsesInput(const io::Json& request,
       if (Nonnull(item, "encrypted_content"))
         return Unresolved(error, path + ".encrypted_content");
       if (assistant_path.empty()) assistant_path = path;
+      const auto before = reasoning.size();
       for (const char* key : {"content", "summary"}) {
         const auto* values = item.Find(key);
         if (!values) continue;
@@ -1195,6 +1208,8 @@ Status NormalizeResponsesInput(const io::Json& request,
           reasoning += part.GetString("text");
         }
       }
+      if (reasoning_origins && reasoning.size() != before)
+        reasoning_sources.push_back(i);
     } else if (type == "tool_search_call") {
       if (!results.empty()) {
         status = flush();

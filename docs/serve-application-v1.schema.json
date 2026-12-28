@@ -11153,6 +11153,37 @@
         "user": {
           "$ref": "#/$defs/27"
         },
+        "input_transformations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4096,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "action": {
+                "const": "removed"
+              },
+              "reason": {
+                "const": "turn_boundary"
+              },
+              "type": {
+                "const": "reasoning"
+              }
+            },
+            "required": [
+              "id",
+              "action",
+              "reason",
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        },
         "image": {
           "$ref": "#/$defs/resolved_image_options"
         },
@@ -80566,6 +80597,37 @@
         },
         "user": {
           "$ref": "#/$defs/27"
+        },
+        "input_transformations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4096,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "action": {
+                "const": "removed"
+              },
+              "reason": {
+                "const": "turn_boundary"
+              },
+              "type": {
+                "const": "reasoning"
+              }
+            },
+            "required": [
+              "id",
+              "action",
+              "reason",
+              "type"
+            ],
+            "additionalProperties": false
+          }
         },
         "image": {
           "$ref": "#/$defs/resolved_image_options"

@@ -1,0 +1,128 @@
+{
+  "status": "COMPLETED",
+  "child_returncode": 0,
+  "compute_backend": "nvml",
+  "poll_interval_seconds": 1.0,
+  "finished": "2026-12-28T05:45:37.410458+00:00",
+  "nvml_session": {
+    "worker_reaped": true,
+    "status": "OK",
+    "queries": 37,
+    "completed_queries": 37,
+    "worker_returncode": 0
+  },
+  "inherited": true,
+  "raw_sha256": "016bf9c559df867d606d49efa64482b61d7755d33aa30aa2a0d12b717ec74e8b",
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "prefix": "q4t serve",
+  "max_seq": 1,
+  "max_len": 8192,
+  "max_prefill": 2048,
+  "max_tokens": 128,
+  "mtp": true,
+  "source": "16ffc56345adcfc58c2cd374424f5272f8ed0c89",
+  "base": "7915e6f7785f9481ffe5d49daaaccf0b89df61dc",
+  "server_sha256": "12143fa1fd4dd4fdb02fe702ea436141a35a6e5788a8a83f49f6f1178ab92f98",
+  "summary": {
+    "sdk": "3.55.1",
+    "binary_sha256": "2bfb17c0fa6fa42f9651234f4b63ada6a088eb0e93b7e17389b739ebc203c9ad",
+    "starts": 1,
+    "invalid": [],
+    "cases": [
+      {
+        "label": "follow",
+        "beta": false,
+        "stream": true,
+        "output": "29",
+        "expected": "29",
+        "events": 10,
+        "ids": [
+          "rs_originalz",
+          "rs_originala"
+        ],
+        "usage": {
+          "input_tokens": 147,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 150
+        }
+      },
+      {
+        "label": "retain",
+        "beta": true,
+        "stream": false,
+        "output": "34",
+        "expected": "34",
+        "events": 10,
+        "ids": [],
+        "usage": {
+          "input_tokens": 128,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 3,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 131
+        }
+      }
+    ],
+    "protocol": "cf93e1a3b84129da52ba78ab0196edd15e2e3dc463661234344661d31d1d2908",
+    "ready": true,
+    "exit": 0,
+    "seconds": 34.655,
+    "ports_released": true
+  },
+  "limits": {
+    "starts": 1,
+    "creates": 1,
+    "invalid": 0,
+    "lookups": 2,
+    "retrieval": 2,
+    "streams": 2,
+    "input_items": 2,
+    "seconds": 600
+  },
+  "admission": {
+    "checkpoint": "before_allocations",
+    "admission": {
+      "state": "admitted",
+      "estimate_bytes": 97137396808,
+      "headroom_bytes": 2147483648,
+      "required_bytes": 99284880456,
+      "observed_total_bytes": 131920637952,
+      "observed_available_bytes": 119048351744
+    }
+  },
+  "cleanup": {
+    "event": "server_destroyed",
+    "enabled": true,
+    "limit_bytes": 118728574156,
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "peak_bytes": 85737955736,
+    "entries": 0,
+    "poisoned": false,
+    "byte_rejections": 0,
+    "entry_rejections": 0,
+    "stream_rejections": 0,
+    "contract_failures": 0,
+    "backend_failures": 0,
+    "scope": "process_requested_cuda_bytes",
+    "physical_ram_limit": false
+  },
+  "admitted": [
+    "[q4t][request] instance=0 id=resp_6aa5ec7043598253b0a8b5355281650b event=admitted stage=slot_admission seq=0 elapsed_ms=5.943 trace_id=req-b0dcccc4ad31ee006f9829ec3b40cb37"
+  ]
+}

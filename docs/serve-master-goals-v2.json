@@ -32500,6 +32500,19 @@
           "1690": "evidence/serve-background-options-20261228/change-validation.json"
         },
         "remaining": "Before enabling this field, qualify both packages, queued recovery, ordinary and beta lookup and rollback in both directions. Drain incompatible work before downgrading."
+      },
+      {
+        "condition": "Clients relying on input_transformations for current_turn reasoning, including beta and resumed streams.",
+        "package_status": "source_qualified_not_in_registered_pair",
+        "observed_on_revision": 798,
+        "observed_packages": {
+          "primary": "a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f",
+          "fallback": "eb33e86b81abd4e207155189ce074e8dc0abb4dca692fb090a55f68d22b977ea"
+        },
+        "source_cases": {
+          "1694": "evidence/serve-input-transformations-20261228/change-validation.json"
+        },
+        "remaining": "Verify receipt projection and original queued shape on both packages, including keyed lookup, event replay and bidirectional rollback. Drain dependent work before downgrade."
       }
     ],
     "delegated_probabilities_20261215": {
@@ -46559,6 +46572,21 @@
       "controller_review": "2f811642e748dead65e658676797eb6bffc94cb0",
       "handoff": "evidence/native-device-20261228/README.md",
       "legacy_control": "retained for stopped rollback only"
+    },
+    "responses_turn_receipts": {
+      "level": 2,
+      "issue": 1694,
+      "state": "source_verified_pending_integrated_release",
+      "evidence": "evidence/serve-input-transformations-20261228/change-validation.json",
+      "goals": [
+        "A01",
+        "A07",
+        "A12",
+        "R09",
+        "Q01"
+      ],
+      "installed": false,
+      "whole_task_complete": false
     }
   }
 }

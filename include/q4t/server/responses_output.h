@@ -59,7 +59,8 @@ class ResponsesOutput {
   static constexpr size_t kMaxItems = 512;
   // options is the validated effective public request, not a Chat request.
   Status Init(const io::Json& options, std::string id, int64_t created,
-              bool obfuscation = true, size_t limit = kStorageLimit);
+              bool obfuscation = true, size_t limit = kStorageLimit,
+              io::Json input_transformations = {});
   Status Start(std::string* wire);
   Status StartRunning(std::string* wire);
   // Only queued work can resume. Already executed output is never replayed.

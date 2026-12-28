@@ -1,5 +1,27 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## 核对跨轮省略的推理条目
+
+普通及 beta Responses 使用 `reasoning.context="current_turn"` 时，服务会从模型输入中省略
+最后一条用户消息之前的推理内容。支持此回执的版本按输入顺序列出实际省略的可见推理 ID。
+
+```json
+{
+  "input_transformations": [
+    {"id": "rs_old", "type": "reasoning", "action": "removed", "reason": "turn_boundary"}
+  ]
+}
+```
+
+该字段只出现在输出中，不能随原请求重发。它不含正文，不表示历史已删除。
+有权限的客户仍可从 `input_items` 读取原输入。全轮保留、空条目和当前轮不会产生省略记录。
+已签发的旧队列和 rev798 都可能没有该字段，不能据此推断模型已看过全部历史。
+
+Python 3.55.1 可用 `getattr(response, "input_transformations", None)` 读取类型化条目。
+本次核对的较早 Python 版本以字典读取，Node 可用 `response.input_transformations?.map(item => item.id)`。
+普通和多代理响应均核对了 JSON、SSE 和原键恢复，具体组合见[四条实测](evidence/serve-input-transformations-20261228/README.md)。
+使用回执前请确认服务已升级。旧版处理中的请求保留签发版本、原键、参数和游标。
+
 ## Responses 后台窗口与原键查回
 
 **仅已通过源码短验。当前登记的 rev798 不接受 `background_options`。**

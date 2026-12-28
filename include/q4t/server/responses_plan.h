@@ -115,7 +115,8 @@ Status ValidateResponsesPreparation(const ResponsesEnvelope& envelope,
                                     const io::Json& resolved_input,
                                     const ChatPlanConfig& config,
                                     io::Json* effective_tools,
-                                    ChatPlanError* error);
+                                    ChatPlanError* error,
+                                    io::Json* input_transformations = nullptr);
 
 // Sample UTC for one model step. Persist only the decision to add this prompt.
 std::string CurrentAgentUtcReminder();
