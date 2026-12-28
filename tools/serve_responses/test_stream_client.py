@@ -7039,6 +7039,22 @@ class ResponseUsageTests(unittest.IsolatedAsyncioTestCase):
                     retrieve_stored_response(client, dict(input='Q', background=True), response_id='resp_found')
                 self.assertEqual(caught.exception.response_id, 'resp_found')
 
+    def test_hosted_usage_pending_extra_only_cache_writes(self):
+        from unittest.mock import Mock
+
+        client = Mock()
+        request = dict(input='Q', background=True)
+        for extra, expected in (({}, ResponsePending), ({'cache_write_tokens': 3.0}, ResponsePending),
+                                ({'cache_write_tokens': 4}, ResponseStreamProtocolError)):
+            details = SimpleNamespace(cached_tokens=5, model_fields_set={'cached_tokens'}, model_extra=extra)
+            reply = dict(object='response', id='resp_found', status='queued', background=True, store=True,
+                         output=[], metadata={}, usage=dict(self.cost, input_tokens_details=details))
+            client.with_options.return_value.responses.retrieve.return_value = reply
+            with self.subTest(extra=extra):
+                with self.assertRaises(expected) as pending:
+                    retrieve_stored_response(client, request, response_id='resp_found')
+                self.assertEqual(pending.exception.response_id, 'resp_found')
+
     def test_hosted_usage_first_terminal_cannot_bind_invalid_id(self):
         valid = dict(type='response.completed', sequence_number=0, response=self.response)
         for change in (dict(tool_usage=None), dict(usage=dict(self.cost, total_tokens=1))):
@@ -7086,6 +7102,15 @@ class ResponseUsageTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((cursor.sequence_number, cursor.terminal), (1, True))
             get.return_value = nullcontext(frames(original))
             self.assertEqual(replay_stored_response(client, request, cursor=cursor, observed=seen), original)
+
+        cursor = ResponseStreamCursor(base['id'])
+        read_response_terminal(frames(billed), cursor=cursor, request=request)
+        retained = dict(billed, tool_usage=dict(report, web_search=dict(num_requests=Decimal('0.0'))))
+        get.return_value = nullcontext(frames(billed))
+        self.assertEqual(replay_stored_response(client, request, cursor=cursor, observed=retained), billed)
+        retained['tool_usage']['web_search']['num_requests'] = Decimal('0.00000000000000001')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'hosted tool usage'):
+            replay_stored_response(client, request, cursor=cursor, observed=retained)
 
     def test_reasoning_projection_uses_creation_and_lookup_selectors(self):
         selected = ['reasoning.encrypted_content']

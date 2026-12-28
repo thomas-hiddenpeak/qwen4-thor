@@ -2208,7 +2208,7 @@ def _check_usage(resource, response_id):
     """Check business tokens separately from moderation and other auxiliary work."""
     _check_tool_usage(resource, response_id)
     usage = _field(resource, 'usage')
-    cache_options = any(_progress_has(resource, key)
+    cache_options = any(_speech_has(resource, key)
                         for key in ('prompt_cache_options', 'prompt_cache_retention'))
     if usage is None:
         # ID/item projections can omit the whole envelope. Native resources
@@ -2229,15 +2229,17 @@ def _check_usage(resource, response_id):
             or total != inputs + outputs or cached > inputs or reasoning > outputs):
         raise ResponseStreamProtocolError('Inconsistent response usage', response_id)
     # Older SDK wire without cache controls reports only cached_tokens.
-    if cache_options or _progress_has(details, 'cache_write_tokens'):
-        written = _field(details, 'cache_write_tokens')
+    if cache_options or _speech_has(details, 'cache_write_tokens'):
         # Python SDK 2.x leaves this extension untyped. A wire integer
         # such as 0.0 remains a float in model_extra. Never cast strings,
         # booleans or fractions, or change the caller's resource.
         extra = None if isinstance(details, Mapping) else getattr(details, 'model_extra', None)
-        if (type(written) is float and written.is_integer()
-                and isinstance(extra, Mapping) and 'cache_write_tokens' in extra):
-            written = int(written)
+        if isinstance(extra, Mapping) and 'cache_write_tokens' in extra:
+            written = extra['cache_write_tokens']
+            if type(written) is float and written.is_integer():
+                written = int(written)
+        else:
+            written = _field(details, 'cache_write_tokens')
         if not _valid_sequence(written) or written > inputs - cached:
             raise ResponseStreamProtocolError('Invalid response cache writes', response_id)
 
@@ -13772,6 +13774,10 @@ def _replay_signature(resource, rid):
     def accounting(value):
         # Integer seconds, counts and sampling settings may surface as 1
         # or 1.0 in SDK objects. Keep booleans and fractional values distinct.
+        # A retained JSON report may have used parse_float=Decimal.
+        if (type(value) is Decimal and value.is_finite() and -2**53 < value < 2**53
+                and int(value) == value):
+            return int(value)
         if type(value) is float and value.is_integer() and abs(value) <= 2**53 - 1:
             return int(value)
         if isinstance(value, Mapping):
