@@ -56,6 +56,10 @@ n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主�
 
 ## 离线核对客户端
 
+写入失联后，在工具仓 `a3deb78f2` 使用[离线恢复指南](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/a3deb78f2f8267d0f9c20cf7c2f3610ecd827062/README.zh-CN.md#写入失联后先核对)。
+按方法、含 beta 选择器的路径模板和完整 SDK 版本查询。后续 GET 只说明现状，结果未知时保留未决操作。
+同版工具源码提供 20 个方法的首次发送入口。查表无需引擎或模型。
+
 只需要客户端的应用可以直接使用[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/4bffe1b9a2fa1a4a8113206c40ceaa6c0ad3ee41/README.zh-CN.md#chat-和-responses-客户端)的 `4bffe1b9a`。
 用 `tools/client_handoff.py` 即可从浅克隆复现下文三套归档。
 新建 Chat 与 Responses 发行记录查询还可选工具仓的 [`--release-lookup`](docs/SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包)。

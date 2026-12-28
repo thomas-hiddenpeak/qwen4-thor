@@ -45,6 +45,10 @@
 
 ## 接续与本轮选择
 
+* [#1686](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1686) 已在[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/a3deb78f2f8267d0f9c20cf7c2f3610ecd827062/README.zh-CN.md#写入失联后先核对)交付离线恢复查询及 20 种首次发送方法。
+  [逐项复核](evidence/serve-client-guide-20261228/README.md)覆盖六版 SDK、普通和 beta 目标。四个独立包和设备登记不变。
+  历史验收与发行脚本引用继续按 #1491 核对。
+
 * [#1684](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1684) 读取器源码已检查原语音选项、音频事件和预算中止。
   已修复完整流首段音频过早与 Python SDK 扩展字段漏检。
   [六版 SDK 1,360 组离线对照](evidence/serve-speech-contract-20261228/README.md)和三包回放通过。

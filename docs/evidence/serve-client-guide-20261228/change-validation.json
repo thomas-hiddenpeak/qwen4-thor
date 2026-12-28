@@ -1,0 +1,36 @@
+{
+  "level": 1,
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/serve_audio/client.d.mts": "5d294fb94d93acd3ffb0368c19d5ff344ec807bb9b4599b1ccbe51cb007dd35c",
+    "tools/serve_audio/client.mjs": "1fedbb2929e78d678e86ead2dc9799ff1a87adb380db5e0ec685d982fc147bbb",
+    "tools/serve_audio/client.py": "d3162c545e28844a74f265a8a7a58a68480ff985562253d6e2d19ea8247a4535",
+    "tools/serve_completions/client.d.mts": "2950dbe099e634937abdbbb1f22db4915aeec1a1fb67f2232bf9ecf8cda49070",
+    "tools/serve_completions/client.mjs": "1b530e9527b5c662e66aaadfff4f10b6e192c8091063416e73a1d74e00fe7129",
+    "tools/serve_completions/client.py": "bbf11ab69748995ecb1ebc1737b60b9a031723f390f866986ba15926e8511f29",
+    "tools/serve_responses/compact_client.d.mts": "24848cc00c4f77cac2f38e3f7630aa3abab9577b8f2031f1652eddd356a705e6",
+    "tools/serve_responses/compact_client.mjs": "9df6a591f0637a9f9ee1a8576d9154df39afa251ae01aded0c5a5791613996cb",
+    "tools/serve_responses/compact_client.py": "a6fb78f7f65b16e1f038d9f6e25b0bae83f9355d3958959c15efdbfee335efc4",
+    "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+    "tools/serve_responses/stream_client.d.mts": "0bc82e15898dd6a3bad91b75a946b831cf76b5d8bda4c90411900d70a42d3747",
+    "tools/serve_responses/stream_client.mjs": "95cd00d15551a577a415d0f6d32db533d6fb6fa6243f44c6a88988731d75509e",
+    "tools/serve_responses/stream_client.py": "ba4ef4d345f042b8bd1b2e5ada81b1adb6d5afac39268588fda625e0fe134f9b",
+    "tools/serve_responses/vector_search.d.mts": "ba59c3c5b9a682a24b17363750a3fbdc3c6477ae887b37158eb4f3e5006dbc90",
+    "tools/serve_responses/vector_search.mjs": "96fee7331766f04a4e10226dab5b07e3175fa65aea5d95bbd192e93110df2cdd",
+    "tools/serve_responses/vector_search.py": "81acfd5dadd1fe0e31afbc868aa4195ca1a027fd811faf226faeb6c2dd57dd6d",
+    "tools/serve_responses/write_client.d.mts": "e0edada63130e4203252a371636318b57456bc99418c5f30e13faa8f9349bb8c",
+    "tools/serve_responses/write_client.mjs": "65c88e6f9345efffc1a3854c9d47f2df17b4a42c9bdeac0d8a99719248f70e18",
+    "tools/serve_responses/write_client.py": "6b40e085a03e9064d15c393f3bfc085a7214d8d8e4d1cad9e33eb3992c0ba2b9",
+    "docs/evidence/serve-loss-read-index-20261222/errors.csv": "25ff3e9ad73c0e7d707dc3e8eb3900cd51e33751ec9cde2f3d30ab52ec3aa5e0",
+    "docs/evidence/serve-compute-selectors-20261221/guide.csv": "6673159c67bacc5742b0c7f7c5295ced87d9d4a91cef24d53bf59e457418b80f",
+    "docs/evidence/serve-loss-read-index-20261222/matrix.csv": "c8e691cdb8356f52f6057258f7c277414b6d9ccf3905ab888a52e2c578bdddbf",
+    "docs/evidence/serve-loss-read-index-20261222/sdk.csv": "fc091ef500f5acff73656853732f5a94312ce1ccda75ce92cb1261ed1e8185ba"
+  },
+  "artifacts": {
+    "docs/evidence/serve-client-guide-20261228/README.md": "9fa261d0c3f40b00c36c08ad75aec4622f8af020fd596e5880640b9828df6970",
+    "docs/evidence/serve-client-guide-20261228/verify.py": "5e2278a7d9caea2a5a5d2e26b72a7277bf5502b34700c3506fee497992bbfc6b",
+    "docs/evidence/serve-client-guide-20261228/dump.json.gz": "b7b47766a4da7f8539fd1ea85fe8daed59d3f2517c57e11486791367f036ad8b",
+    "docs/evidence/serve-client-guide-20261228/identity.json": "484eb5f6ca1f1a89598851f84d40870043aded1a32126f39c5a5b0b8002fcf66"
+  },
+  "verify": "docs/evidence/serve-client-guide-20261228/verify.py"
+}

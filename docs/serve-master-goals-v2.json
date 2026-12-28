@@ -41710,6 +41710,23 @@
           "project_title": "evidence/serve-speech-contract-title-20261228/README.md",
           "installed": false,
           "whole_task_complete": false
+        },
+        "standalone_recovery_guide": {
+          "level": 1,
+          "issue": 1686,
+          "receipt": "evidence/serve-client-guide-20261228/change-validation.json",
+          "evidence": "evidence/serve-client-guide-20261228/README.md",
+          "tools_commit": "a3deb78f2f8267d0f9c20cf7c2f3610ecd827062",
+          "publication_reference": 794,
+          "sdk_rows": 1434,
+          "observations": 9150,
+          "beta_observations": 2114,
+          "first_send_combinations": 120,
+          "paired_reads": 1420,
+          "in_memory_records": 17280,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
         }
       }
     },

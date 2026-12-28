@@ -19,6 +19,10 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 [长稳计划](#当前设备的长稳入口)由用户选择时间执行，实跑 0 小时。客户端工作可并行，
 不要求换包。
 
+[独立查询 #1686](evidence/serve-client-guide-20261228/README.md) 已按 L1 交付到[工具仓 `a3deb78f2`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/a3deb78f2f8267d0f9c20cf7c2f3610ecd827062/README.zh-CN.md#写入失联后先核对)。
+新任务可直接从该源码取 20 种首发入口。已发出但未确认的请求保留原包和断点，按原选择器核对。
+历史证据、引擎入口和四套客户端包未变。
+
 [恢复查询 #1682](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1682) 已按 L1 复核。
 登记升级后继续按原方法回执读取 SDK 和写入索引。旧检出可[直接查表](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)，
 无需切回旧设备包。下列估时从各自前提满足后计。

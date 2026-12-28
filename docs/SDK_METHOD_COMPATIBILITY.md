@@ -1695,6 +1695,23 @@ const box = await singleWriteClient(client).containers.create({name: 'records'})
 
 **先停自动重试和跳转。** 保留原客户端身份、父对象、目标、选择器、请求和已知 ID。用原客户端读取，同一资源的当前状态不能证明哪次写入生效。看不到结果时保留未决操作，避免自动补写。
 
+应用方可直接使用[工具仓 `a3deb78f2`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/a3deb78f2f8267d0f9c20cf7c2f3610ecd827062/README.zh-CN.md#写入失联后先核对)。
+从工具仓根目录运行以下示例，仅需 Python 3.11 或更高版本。SDK 版本从 `--summary` 选择。
+
+```bash
+python3 -ISB tools/recovery.py --summary
+python3 -ISB tools/recovery.py --method DELETE --path '/responses/{response_id}?beta=true' --sdk node-6.34.0
+python3 -ISB tools/recovery.py --method GET --path '/v1/responses/{response_id}?beta=true' --sdk node-6.34.0
+```
+
+第二条命令给出 `read_after_loss`。本例的 110 条 GET 观测中有 15 条配对核对删除后的可见性，
+即使 404 也无法确认删除成功。第三条命令查询本地 GET 索引。`sdk_access` 表示 SDK 的业务入口，
+实际访问方式见 `contract.observed_access`。如需核对当前状态，使用原客户端显式读取一次。
+`first_send` 为空时本指南未给出首发建议，`read_after_loss` 为空时不要自行补出读取路径。
+[核对依据与回退](evidence/serve-client-guide-20261228/README.md)保留 rev794 声明、之后的证据与设备登记各自的适用范围。
+
+以下命令从引擎仓根目录运行。
+
 从完整源码运行[离线查询](../tools/serve_audit/single_attempt_guide.py)，无需服务、凭据或模型。使用路径模板，勿传真实 ID。
 省略筛选会列出 120 个组合。找不到精确匹配时命令报错。
 
@@ -1721,7 +1738,7 @@ python3 -IB tools/serve_audit/stored_write_matrix.py --method GET --path '/v1/ev
 Node 新请求可用 [`compactWindow`](SERVE_ACCESS.md#按原选择器计数和压缩) 完成发送与检查。
 如果已发起压缩请求，将尚未等待的请求交给 [`readCompactWindow`](SERVE_ACCESS.md#node-读取压缩窗口)，不要再次发送。
 
-表中 20 个方法均有首次发送时的校验，覆盖六版 SDK。`direct_delivery=source_checkout` 表示需要完整源码。
+表中 20 个方法均有首次发送时的校验，覆盖六版 SDK。`direct_delivery=source_checkout` 表示从完整工具仓或引擎仓源码取同版入口。
 `direct_source` 指向 `docs/evidence/` 下的依据，`direct_checks` 是抽核正常、异常和断线的历史记录数。
 全部 120 个组合的事后处理仍按原限制执行。
 
