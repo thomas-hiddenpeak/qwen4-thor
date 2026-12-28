@@ -47,7 +47,7 @@
 
 * [#1674](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1674) Python 和 Node 源码已在 Responses 交付和恢复前检查提交的函数及自定义工具结果。
   [六版 SDK 回放](evidence/serve-result-media-20261228/README.md)通过。[工具仓 `d6e418130`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d6e4181305e93e80b32112ef10394db74461c69f/clients.json)核对四套客户端。
-  普通和 beta 续读反例均核对具体的媒体错误与原断点。
+  普通和 beta 续读反例均核对具体的媒体错误与原断点。相关 Python 651 项、Node 619 项通过。
   新操作使用[修正后的版本](SDK_METHOD_COMPATIBILITY.md#核对-responses-工具结果中的媒体)。
   旧任务保持原签发包与操作记录，恢复前另查工具结果的媒体来源。
 
