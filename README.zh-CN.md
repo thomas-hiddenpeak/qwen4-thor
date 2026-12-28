@@ -94,7 +94,7 @@ n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主�
 客户端用 Python 核对响应原文并记录每次工具调用。如果续答断线，先核对原日志再决定如何处置。
 服务可以独立于这些客户端运行。
 
-新建[缓存分组与视觉查询](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.zh-CN.md#缓存分组与视觉查询)时，请使用工具仓 `b62cc3141` 的源码。准备缓存分组需本地分词器，视频采样使用 CPU 子进程。
+新建[缓存分组与视觉查询](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/bb755f7b58b92277df1440cf44b8e7088de54957/README.zh-CN.md#缓存分组与视觉查询)时，请使用工具仓 `bb755f7b5` 的源码。准备缓存分组需本地分词器，视频采样使用 CPU 子进程。
 这些示例随源码提供，四套客户端归档均不包含它们。请在应用端运行这些客户端，妥善保管核准的资料与私有日志。
 
 在可信的**工具仓** `b62cc3141` 检出中，用 Python 3.11 或更新版、支持 `archive --mtime` 的 Git

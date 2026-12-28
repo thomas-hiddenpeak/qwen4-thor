@@ -3401,7 +3401,7 @@ Batch 只交付通过输入、结果行与下载核对的完整索引。Evals �
 遇到结果未知则保留现场。应用不能用一次创建探测上次写入结果。
 使用 Python 包装器时，读取器会固定首次可见的默认头。仍须保持客户端、项目和传输不变。
 
-新建缓存分组或视觉查询请取[工具仓 `b62cc3141`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.zh-CN.md#缓存分组与视觉查询)完整源码。
+新建缓存分组或视觉查询请取[工具仓 `bb755f7b5`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/bb755f7b58b92277df1440cf44b8e7088de54957/README.zh-CN.md#缓存分组与视觉查询)完整源码。
 这两个入口均在应用端运行。旧任务保留原检出与私有数据，不能跨版本重发。
 [主线核对](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/15#issuecomment-8133773197)覆盖真实分词器、模拟请求和 CPU 媒体读取。
 

@@ -117,7 +117,7 @@ Python on the client checks the captured response and records each tool call.
 If the follow-up disconnects, inspect the original journal before deciding how to proceed.
 The service runs independently of these clients.
 
-For new [cache groups and visual queries](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b62cc314117eea355708b3d7081ea4029766c48e/README.md#cache-groups-and-visual-queries), use tools source `b62cc3141`.
+For new [cache groups and visual queries](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/bb755f7b58b92277df1440cf44b8e7088de54957/README.md#cache-groups-and-visual-queries), use tools source `bb755f7b5`.
 Preparing a group needs a local tokenizer. Video sampling runs in a CPU worker.
 These examples require a source checkout and ship separately from the four
 client archives. Run them on the application machine. Keep approved records
