@@ -21,7 +21,8 @@
 返回的函数与自定义工具结果按公开输出格式取值。即使没有原调用可供比对，
 结果事件和终态也会独立检查图片与文件。函数、自定义工具和计算机截图的结果事件
 在 `response.output_item.done` 或标记为 `completed` 时必须带有 `output`。
-已完成的结果缺少该字段或流中已出现冲突时，不再发 GET。进行中的通知仍允许恢复。
+已完成的结果缺少该字段或流中已出现冲突时，不再发 GET。标记为 `in_progress` 的 `added` 通知仍允许补查。
+查回时仍要对照已见事件核实结果。若结果内容发生变化，客户端会拒绝交付。
 只遇到断流且未发现冲突时，仍可用原 ID 查回。[新旧 SDK 观察](evidence/serve-history-contract-20261228/README.md#验证范围)
 发现冲突时停止交付和派发，不用新键重试。保留原 ID、已读位置、原键和调用方，找回匹配原件再处理。
 此规则不改变直接向会话追加条目的格式。来源校验不证明文件可访问或远程内容正确。
@@ -65,11 +66,11 @@
 
 ## 选择和核验客户端
 
-[独立工具仓 `b5bf1a059`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b5bf1a05983e1c2e248c13ce2ce2608469beb819/README.zh-CN.md#chat-和-responses-客户端)使用
+[独立工具仓 `8e785e658`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/8e785e6589664e01c27ebe3902966d0866deb2f7/README.zh-CN.md#chat-和-responses-客户端)使用
 `python3 -IB tools/client_handoff.py`。其中[两轮发行记录查询包](#两轮发行记录查询包)仅在工具仓提供，
 用于新建 Chat 和普通或 beta Responses 查询。另三包与引擎仓的 `python3 -IB tools/ci/client_handoff.py`
 逐件相同。两处都支持 `--build`、`--check` 和 `--check-files`，选项见[应用目录](#核对应用目录)。
-[完整摘要](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b5bf1a05983e1c2e248c13ce2ce2608469beb819/clients.json)按包区分。工具续答包不含 Chat 辅助模块。
+[完整摘要](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/8e785e6589664e01c27ebe3902966d0866deb2f7/clients.json)按包区分。工具续答包不含 Chat 辅助模块。
 变更版本先核对原操作的完整归档摘要，不能拼装或用较旧的包恢复另一版任务。
 需要缓存分组、视觉查询、通用项目查询、工具日志、Files 或旧函数转换时取[工具仓源码客户端](#工具仓源码客户端)。
 
@@ -3135,7 +3136,7 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 
 ### 工具仓源码客户端
 
-新建缓存分组或视觉查询请取[工具仓 `b5bf1a059`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b5bf1a05983e1c2e248c13ce2ce2608469beb819/README.zh-CN.md#缓存分组与视觉查询)完整源码。
+新建缓存分组或视觉查询请取[工具仓 `8e785e658`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/8e785e6589664e01c27ebe3902966d0866deb2f7/README.zh-CN.md#缓存分组与视觉查询)完整源码。
 这两个入口均在应用端运行。旧任务保留原检出与私有数据，不能跨版本重发。
 [主线核对](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/15#issuecomment-8133773197)覆盖真实分词器、模拟请求和 CPU 媒体读取。
 
@@ -3144,7 +3145,7 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 | [主会话和三个子会话](AGENT_CACHE_INTEGRATION.md#可直接执行的完整python示例) | `agent_cache_demo.py prepare` 只读本地分词器。显式指定服务的 `run` 实发五条请求。保留一次性标记，终态后有额外数据时不能认领结果 |
 | [视觉查询](VISION_SERVICE_V1.md) | `vision_query.py` 直接检查私有密钥文件。图像只需标准库，视频另需带 FFmpeg 的 OpenCV，默认在 CPU 子进程中采样。Jetson 硬解码仍为单独实验入口 |
 
-下列项目操作使用[固定工具仓提交 `b5bf1a059`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b5bf1a05983e1c2e248c13ce2ce2608469beb819/README.zh-CN.md#项目查询日志对账与文件分页)的完整源码。下表中的工具独立于四个归档。
+下列项目操作使用[固定工具仓提交 `8e785e658`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/8e785e6589664e01c27ebe3902966d0866deb2f7/README.zh-CN.md#项目查询日志对账与文件分页)的完整源码。下表中的工具独立于四个归档。
 在 Linux 上使用 Python 3.11 或更新版本。Node 的时间戳和精确数字核对需要 Node.js 22 或更新版本。
 
 | 应用需要 | 入口及限制 |
@@ -3162,7 +3163,7 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 
 ### 两轮发行记录查询包
 
-从[工具仓的固定版本](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b5bf1a05983e1c2e248c13ce2ce2608469beb819/README.zh-CN.md#恢复两轮发行记录查询)为新任务取包。
+从[工具仓的固定版本](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/8e785e6589664e01c27ebe3902966d0866deb2f7/README.zh-CN.md#恢复两轮发行记录查询)为新任务取包。
 在该仓根目录设置 `archive` 为待验文件，`app` 为新建的空私有目录。若自行构建，使用第一条命令输出的 `archive` 路径。
 
 ```sh
@@ -3203,7 +3204,7 @@ Node 入口也通过本机 Python 子进程核对收据。应用按需提供 SDK
 | `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-history-contract-20261228/README.md) | [八文件摘要](evidence/serve-history-contract-20261228/readback.json) |
 | `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-history-contract-followup-20261228/README.md) | [十文件摘要和源码](evidence/serve-history-contract-followup-20261228/readback.json) |
 | `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-history-contract-title-20261228/README.md) | [十六文件摘要和源码](evidence/serve-history-contract-title-20261228/readback.json) |
-| `q4t-release-lookup.tar.gz` | 两轮发行记录查询，工具仓 `--release-lookup` | [十四文件包](#两轮发行记录查询包) | [工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b5bf1a05983e1c2e248c13ce2ce2608469beb819/clients.json) |
+| `q4t-release-lookup.tar.gz` | 两轮发行记录查询，工具仓 `--release-lookup` | [十四文件包](#两轮发行记录查询包) | [工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/8e785e6589664e01c27ebe3902966d0866deb2f7/clients.json) |
 
 查询包使用上节的工具仓命令。以下命令用于前三套包。
 收到归档时先用对应的 `--check` 验包。解压到新目录或改用完整源码后，在执行示例或续读前再核对实际文件。

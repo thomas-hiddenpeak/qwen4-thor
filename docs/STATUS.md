@@ -48,7 +48,7 @@
 * [#1676](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1676) Python 和 Node 读取器核对本地历史与返回结果中的媒体。
   保留合法的历史截图隐藏。流中已见错误结果时停止补查。[六版 SDK 回放](evidence/serve-history-contract-20261228/README.md)通过。
   评审复现了结果事件已完成但未带 `output` 时仍会补查的问题。两端已补上检查，三套引擎归档已复核。
-  [工具仓 `b5bf1a059`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/b5bf1a05983e1c2e248c13ce2ce2608469beb819/clients.json)的四套客户端已用干净检出核对。
+  [工具仓 `8e785e658`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/8e785e6589664e01c27ebe3902966d0866deb2f7/clients.json)的四套客户端已用干净检出核对。
   新任务见[当前客户端](DELIVERY_QUEUE_2026-12-12.md#已核验的源码与独立客户端)。原操作保留对应版本和断点，设备登记保持不变。
 
 * 前版 [#1674](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1674) Python 和 Node 源码已在 Responses 交付和恢复前检查提交的函数及自定义工具结果。
