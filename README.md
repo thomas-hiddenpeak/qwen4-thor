@@ -64,8 +64,8 @@ and the pending 24-hour stability run.
 <a id="离线核对客户端"></a>
 ## Verify client packages offline
 
-Client-only applications can use the [independent tools repository](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/ba59d8781eeae06ebf65d0f6b98b9b29365ead8e/README.md#chat-and-responses-clients)
-at `ba59d8781`. Its `tools/client_handoff.py` reproduces the three archives
+Client-only applications can use the [independent tools repository](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/43a7022566f59f030be2fb8fefbc8cc12b5a9e17/README.md#chat-and-responses-clients)
+at `43a702256`. Its `tools/client_handoff.py` reproduces the three archives
 below from a shallow checkout. The tools repository also offers
 [`--release-lookup`](docs/SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包) for new Chat and Responses
 lookups. Supply an approved record separately. The Node lookup client needs
@@ -84,8 +84,8 @@ omit `q4t_audio` for text alone. Stop on an invalid audio event and preserve the
 Review the [input rules](docs/SDK_METHOD_COMPATIBILITY.md#核对-responses-工具结果中的媒体) before using an earlier package.
 
 For new work involving
-[project queries, journal inspection, Files pagination and legacy function conversion](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/ba59d8781eeae06ebf65d0f6b98b9b29365ead8e/README.md#project-queries-journal-inspection-and-files), use the tools source checkout at `ba59d8781`.
-For new [cache groups and visual queries](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/ba59d8781eeae06ebf65d0f6b98b9b29365ead8e/README.md#cache-groups-and-visual-queries), use tools source `ba59d8781`.
+[project queries, journal inspection, Files pagination and legacy function conversion](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/43a7022566f59f030be2fb8fefbc8cc12b5a9e17/README.md#project-queries-journal-inspection-and-files), use the tools source checkout at `43a702256`.
+For new [cache groups and visual queries](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/43a7022566f59f030be2fb8fefbc8cc12b5a9e17/README.md#cache-groups-and-visual-queries), use tools source `43a702256`.
 Preparing a group needs a local tokenizer. Video sampling runs in a CPU worker.
 These examples require a source checkout and ship separately from the four
 client archives. Run them on the application machine. Keep approved records
