@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-cpu-contract-20261228/change-validation.json",
         "evidence/serve-audio-shell-release-20261212/issued.json",
         "evidence/serve-responses-audio-20261212/execution.json",
         "evidence/serve-chat-uploads-release-20261212/issued.json",
@@ -383,6 +384,11 @@
         "Normal-playback listening/similarity remains pending; 4x normalized content positives and counterexamples already accepted",
         "Remaining conditional default/null combinations, nested messages and response projections, including tool and media histories. Standard top-level omission/null in a plain user turn has native admission and effective-plan evidence. Typed Chat tool outputs, legacy null results and opt-in malformed-argument feedback now have client and native prompt replay; retain the other conditional, media and projection cases."
       ],
+      "chat_tool_planning_20261228": {
+        "issue": 1710,
+        "scope": "CPU request preparation and reply plan only. 320 control combinations, 80 assistant histories and 18 result positions. 417 distinct requests, 253 accepted positions, 165 rejected positions. All agreed with the project validator.",
+        "remaining": "Keep other conditional fields, actual output projections and media histories open. No model, execution or HTTP coverage added."
+      },
       "chat_style_parity_20261116": {
         "state": "delivered_main_merged",
         "plan": "SERVE_CHAT_CONTRACT_PARITY_2026-11-16.md",
@@ -2971,6 +2977,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-cpu-contract-20261228/change-validation.json",
         "evidence/serve-assistant-message-terminals-20261213/after.jsonl.gz",
         "evidence/serve-audio-shell-release-20261212/issued.json",
         "evidence/serve-responses-audio-20261212/execution.json",

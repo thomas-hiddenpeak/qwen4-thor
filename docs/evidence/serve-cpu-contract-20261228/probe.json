@@ -1,0 +1,5 @@
+{
+  "passed": true,
+  "binary_sha256": "5a6d0c473bc2224255d985b85bcf74d34a8e15cc3e659b5d61c1a16c9494e1cf",
+  "scope": "CPU-only shared production semantics; no tokenizer, model or CUDA"
+}

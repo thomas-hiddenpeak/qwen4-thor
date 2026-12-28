@@ -1,11 +1,11 @@
 # 原生引擎与独立研发工具
 
-[English setup](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fdc8961328daaf6fe8f2bff6d3bbea4b15e2919/README.md#prepare-an-isolated-checkout) · [使用手册](../README.zh-CN.md) · [变更流程](../CONTRIBUTING.md) · [设备状态](STATUS.md)
+[English setup](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ab1bbb6b32937f6650bbf9e52857e194510ab84/README.md#prepare-an-isolated-checkout) · [使用手册](../README.zh-CN.md) · [变更流程](../CONTRIBUTING.md) · [设备状态](STATUS.md)
 
 | 要做的事 | 工作位置 |
 |---|---|
 | 构建和运行默认 C/C++ 引擎、托管、恢复 | 引擎仓。使用[原生构建](../README.zh-CN.md#构建)或原登记包。无需检出工具仓。 |
-| 使用独立客户端、回放和转换工具 | [工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fdc8961328daaf6fe8f2bff6d3bbea4b15e2919/README.zh-CN.md)。从根目录运行 `tools/client_handoff.py`。在途任务沿用签发时的版本。 |
+| 使用独立客户端、回放和转换工具 | [工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ab1bbb6b32937f6650bbf9e52857e194510ab84/README.zh-CN.md)。从根目录运行 `tools/client_handoff.py`。在途任务沿用签发时的版本。 |
 | 执行研发脚本、旧客户端合同、评测、主机测试、历史验收和旧版构建 | 下面的独立工作区。按原路径运行 `tools/ci/`、`tools/evalscope/`、`tests/` 和 `docs/evidence/` 下的程序。 |
 | 改代码、提交、出包和登记 | 对应的真实仓库与经核准的发行输入。临时工作区的提交仅用于读取和测试，禁止推送、签发或登记。 |
 
@@ -120,9 +120,21 @@ python3 -IB .q4t-work/pinned-tools/tools/engine_evidence.py --engine . \
 后续工具提交 `3fdc8961328daaf6fe8f2bff6d3bbea4b15e2919` 的
 [清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fdc8961328daaf6fe8f2bff6d3bbea4b15e2919/engine/sources.tsv)
 中有两份文件与首批不同，即 `tools/ci/release_evidence.py` 及其单测。
-当前清单 SHA-256 为 `8ef57f1f11c2d300c57ce86ad5324db827ad21c4bae4eb5ffb90b03386b3a11b`。
+该版清单 SHA-256 为 `8ef57f1f11c2d300c57ce86ad5324db827ad21c4bae4eb5ffb90b03386b3a11b`。
 初次迁移的逐件原样校验与后续修复分开保留。回退旧工具时同步还原两个固定版本。
 签发检查仍需使用能核对跨仓来源的读取器，旧版只用于重现当时的检查。
+
+## 独立 CPU 合同检查
+
+[工具仓 `1ab1bbb6b`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ab1bbb6b32937f6650bbf9e52857e194510ab84/engine/sources.tsv)
+核对 7,273 个路径，清单 SHA-256 为 `027018084a719f59c6f6d791b8acc0512460a1717e156a7bc10627bb2b9a24e6`。
+本版新增一份验收程序，更新两份选择器相关程序和一份构建回归。引擎目录内的输出必须
+放在该目录下的 `.q4t-work/` 内，外置临时盘可用自己的 `.q4t-work/`。禁止复用已有目标目录。
+
+改动 `cmake/ChatProtocolIdentity.cmake` 会触发脚本和工程模式检查，保留原 L2 要求。
+[Chat 与 Responses 的核对步骤](evidence/serve-cpu-contract-20261228/README.md#回放)
+包括原记录复核、用新头文件构建和重放。早于本次修复的脚本模式可能在设置
+METEOR 编译选项时报错，不能据此跳过校验或使用别版生成头。
 
 ## 维护工具版本
 
