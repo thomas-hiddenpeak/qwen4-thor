@@ -4,6 +4,10 @@
 
 本机已登记 **默认 rev798**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev798 发行回执](evidence/native-device-20261228/issued.json)
 
+**当前无法启动或回退。** 2026-12-29 已移除本机 SSD-Stream 权重，主备包和登记保留。
+`managed-status` 确认 `STOPPED`，`verify-versions` 因旧模型目录缺失而失败。
+[新源码](MODEL.md)以 NVIDIA 标准 NVFP4 为主。恢复托管需按实际权重和程序重新核验、核准并登记。
+
 | 已登记产物 | SHA-256 |
 |---|---|
 | 主服务包清单 | `a6c06de16cf07c8f95be17a6237f53796f0dcbc95042aa8700e975dfa782280f` |
@@ -15,7 +19,7 @@
 原 rev796 主备、原管理器和客户状态均保留。
 [公开独立发行 v0.1.0](releases/v0.1.0.md)提供直接推理与本机监护。其标签指向独立源码快照，
 程序、状态目录与 rev798 分开使用。[实机核验与阶段检查](releases/v0.1.0-verification.md) · [旧版预览](releases/serve-rev796-preview.1.md)仍可查。
-[长稳操作](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)已核对 rev798 的原生管理器。
+[原长稳计划](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)保留，当前不可执行。
 [实机短验](evidence/native-soak-20261228/README.md)通过，24 小时实跑为 **0 小时**。
 交接检查要求三处时长与[未执行的计划回执](evidence/native-soak-20261228/day.json)一致。实际运行另留回执。
 [冷启动维护](SERVE_COLD_START_2026-11-12.md#当前设备与维护入口)仍为旧包计划，R07 继续暂缓。
@@ -49,7 +53,7 @@
 
 * [#1719 标准 NVFP4 权重](evidence/flash-nvfp4-20261229/README.md)已通过 L2 定向验证。
   新源码直接读取标准版权重，旧版 SSD-Stream 用 `--model-dir` 选择。Thor 验证覆盖标准版
-  普通解码、默认 MTP、子集 head、工具回填和旧版 MTP。v0.1.0、rev798 和模型目录保持原状。
+  普通解码、默认 MTP、子集 head、工具回填和旧版 MTP。v0.1.0 和 rev798 的程序保持原状，旧权重随后移除。
   本次交付源码，未替换设备主备包，未开始 35B-A3B 适配。
 
 * [本阶段冻结范围](DELIVERY_QUEUE_2026-12-12.md#serve-阶段冻结)以 rev798 和已核验的独立客户端为界。

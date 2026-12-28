@@ -35,14 +35,19 @@ engine, its service manager and its rollback package have separate identities.
 Only isolated user code may use CPython or QuickJS. Reviewed native libraries
 including OpenSSL and GStreamer are still required for the relevant features.
 
-**Checkpoint selection for new builds.** Direct commands look for
+**Checkpoint selection for new builds.** NVIDIA's standard NVFP4 checkpoint
+is the primary target. Direct commands look for
 `$HOME/models/dev/llm/nv-community/Qwen3.8-Flash-Next-NVFP4` first and use
 `/opt/q4t/models/Qwen3.8-Flash-Next-NVFP4` if that directory is absent.
 Pass `--model-dir` to select a different read-only directory, including the
 [SSD-Stream checkpoint](https://modelscope.cn/models/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream).
 The standard checkpoint includes PLE and MTP in its root index. No conversion or
-second copy of the embedding table is needed. Keep v0.1.0 and rev798 on their
-original SSD-Stream weights. For a new supervised instance, supply the model
+second copy of the embedding table is needed. The v0.1.0 binary and rev798
+still require SSD-Stream. The reference device retains the rev798 registration
+and both packages. With the old weights removed, the device cannot start
+rev798 or switch to its fallback. To restore managed service, qualify,
+approve and register a package pair for the selected weights.
+For a new supervised instance built from source, supply the model
 directory explicitly and use a fresh state directory. See the
 [Thor checks](docs/evidence/flash-nvfp4-20261229/README.md).
 
