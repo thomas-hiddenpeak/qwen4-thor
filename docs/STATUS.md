@@ -45,6 +45,9 @@
 
 ## 接续与本轮选择
 
+* [#1678](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1678) 已补充 Python、Node 的图像上下文检查。
+  使用本轮用户直接提交及提示展开的图像，核对自动选项和显式开关，保留已见策略。六版 SDK 及归档待验。设备登记不变。
+
 * [#1676](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1676) Python 和 Node 读取器核对本地历史与返回结果中的媒体。
   保留合法的历史截图隐藏。流中已见错误结果时停止补查。[六版 SDK 回放](evidence/serve-history-contract-20261228/README.md)通过。
   评审复现了结果事件已完成但未带 `output` 时仍会补查的问题。两端已补上检查，三套引擎归档已复核。

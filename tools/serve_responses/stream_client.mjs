@@ -466,10 +466,50 @@ function operationText(request, id, complete) {
   return expected;
 }
 
-function operationSettings(request, id, stored = false) {
+function imageSelection(request, id, complete, prefix) {
+  // Prompt expansion precedes ImageOptions. History and reference resolution follow it.
+  const explicit = Object.hasOwn(request,'image') && request.image !== undefined;
+  if (explicit) {
+    const fields = request.image;
+    if (!metadataRecord(fields) || Object.keys(fields).some(key => key !== 'context_compression'))
+      throw new ResponseStreamProtocolError('Invalid request image policy', id);
+    const policy = fields.context_compression === undefined ? 'auto' : fields.context_compression;
+    if (!['auto','enabled','disabled'].includes(policy))
+      throw new ResponseStreamProtocolError('Invalid request image policy', id);
+    if (policy !== 'auto') return [policy];
+  } else if (!complete) return [null,'enabled','disabled'];
+
+  let count = 0;
+  for (const rows of [prefix,request.input]) {
+    if (!Array.isArray(rows)) continue;
+    for (const row of rows) {
+      if (row?.role !== 'user' || !Array.isArray(row.content)) continue;
+      for (const part of row.content) {
+        if (part?.type === 'input_image' && ++count >= 2) return ['enabled'];
+      }
+    }
+  }
+  // Omitted auto publishes a field only when it is enabled.
+  const single = explicit ? 'disabled' : null;
+  if ((request.prompt != null && prefix == null) || request.agent != null || request.session != null ||
+      (!complete && request.input === undefined)) return [single,'enabled'];
+  return [single];
+}
+
+function resolvedImage(resource, id) {
+  if (!Object.hasOwn(resource, 'image')) return null;
+  const image = resource.image;
+  if (!metadataRecord(image) || Object.keys(image).length !== 1 || !Object.hasOwn(image,'context_compression') ||
+      !['enabled','disabled'].includes(image.context_compression))
+    throw new ResponseStreamProtocolError('Invalid resolved image policy', id);
+  return image.context_compression;
+}
+
+function operationSettings(request, id, stored = false, prefix) {
   // Generic readers may receive only some options. Stored lookups bind the
   // complete request, including defaults for fields omitted on the wire.
   const expected = operationText(request, id, stored);
+  expected.image = imageSelection(request, id, stored, prefix);
   for (const [key, fallback] of [['background', false], ['store', true]]) {
     if (!stored && (!Object.hasOwn(request, key) || request[key] === undefined)) continue;
     const value = request[key] ?? fallback;
@@ -504,6 +544,16 @@ function checkOperation(resource, expected, id, stored = false) {
   const full = stored || Object.hasOwn(resource, 'created_at');
   checkQueue(resource?.status, expected.background, id);
   for (const [key, value] of Object.entries(expected)) {
+    if (key === 'image') {
+      const actual = resolvedImage(resource, id);
+      const terminal = resource.object === 'response' && terminals.has('response.' + resource.status);
+      if (actual === null && !full && !terminal && !carriesOutput(resource)) continue;
+      if (!value.includes(actual))
+        throw new ResponseStreamProtocolError('Response image policy differs from request', id);
+      // A resolved prompt may be the first proof of the effective mode.
+      expected.image = [actual];
+      continue;
+    }
     if (operationTextFields.includes(key)) {
       if (Object.hasOwn(resource, key)) {
         if (typeof resource[key] !== 'string' || resource[key] !== value) {
@@ -716,8 +766,8 @@ function checkSelection(resource, id, policy, native) {
 
 
 function registeredOptions(request, version, id) {
-  if (version == null) return {};
-  const [,source] = renderRegisteredTemplate(request,version.definition,id,true);
+  if (version == null) return [{},null];
+  const [prefix,source] = renderRegisteredTemplate(request,version.definition,id,true);
   const settings = {};
   for (const key of registeredKeys) if (source[key] !== undefined) settings[key] = source[key];
   // Registration validates the template before any explicit replacement.
@@ -731,7 +781,7 @@ function registeredOptions(request, version, id) {
     }
   }
   for (const key of registeredKeys) if (request[key] !== undefined) delete settings[key];
-  return settings;
+  return [settings, Object.hasOwn(version.definition,'variables') ? prefix : null];
 }
 
 function checkInputMessage(row, id, {rendered = false, projected = false} = {}) {
@@ -1010,13 +1060,19 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
     checkPromptText(promptVersion.definition.request.text,id,effective !== request);
   }
   // Keep explicit and inherited options distinct, including at the first event.
-  const inherited = registeredOptions(request,promptVersion,id);
+  const [inherited,prefix] = registeredOptions(request,promptVersion,id);
   if (effective !== request && Object.keys(effective.text).length) inherited.text = effective.text;
   const pinProfile = Object.keys(inherited).length ? [...profile,inherited] : profile;
   if (pinProfile !== profile) effective = {...effective,...inherited};
   const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete, pinProfile, catalog),
-    operation: operationSettings(request, id, complete),
+    operation: operationSettings(request, id, complete, prefix),
     ...inferenceSettings(effective, id) };
+  const seen = cursor?._progressIdentity?.image;
+  if (seen != null) {
+    if (!expected.operation.image.includes(seen))
+      throw new ResponseStreamProtocolError('Changed image policy on resume', id);
+    expected.operation.image = [seen];
+  }
   submittedParts(request,id,history);
   request = effective;
   const registered = promptVersion?.definition.variables !== undefined;
@@ -8856,14 +8912,19 @@ const responseIdentityKeys = ['created_at', 'model', 'previous_response_id', 'co
 function compactCheckpoint(fields, identity) {
   if (!Object.keys(identity).length) return fields.join('.');
   // Retain every digest, including explicit nulls, in the existing 512-character limit.
-  fields[0] = 'q4t_rc3';
+  fields[0] = identity.image ? 'q4t_rc4' : 'q4t_rc3';
+  if (identity.image) fields.push(identity.image === 'enabled' ? 'e' : 'd');
   fields.push(...responseIdentityKeys.map(key => identity[key] ?? '-'));
   return fields.map(value => value.length === 64
     ? Buffer.from(value, 'hex').toString('base64url') : value).join('.');
 }
 
 function expandCheckpoint(fields, invalid) {
-  if (fields[0] !== 'q4t_rc3') return {};
+  let image;
+  if (fields[0] === 'q4t_rc4') {
+    if (![14,18].includes(fields.length) || !['e','d'].includes(fields.at(-5))) throw invalid;
+    image = fields.splice(-5,1)[0] === 'e' ? 'enabled' : 'disabled';
+  } else if (fields[0] !== 'q4t_rc3') return {};
   if (![13, 17].includes(fields.length)) throw invalid;
   for (const [i, value] of fields.entries()) {
     if (value.length < 43) continue;
@@ -8872,9 +8933,11 @@ function expandCheckpoint(fields, invalid) {
     fields[i] = raw.toString('hex');
   }
   const parts = fields.splice(-4);
-  if (parts.every(v => v === '-') || parts.some(v => v !== '-' && !hexDigest(v))) throw invalid;
+  if ((!image && parts.every(v => v === '-')) || parts.some(v => v !== '-' && !hexDigest(v))) throw invalid;
   fields[0] = fields.length === 13 ? 'q4t_rc2' : 'q4t_rc1';
-  return Object.fromEntries(responseIdentityKeys.map((key, i) => [key, parts[i]]).filter(([, v]) => v !== '-'));
+  const entries = responseIdentityKeys.map((key, i) => [key, parts[i]]).filter(([, v]) => v !== '-');
+  if (image) entries.push(['image',image]);
+  return Object.fromEntries(entries);
 }
 
 /** The last contiguous position that can be skipped when retrieving this response. */
@@ -9074,10 +9137,8 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId, context.promptScores);
   let lookup;
   if (complete) {
-    // Snapshot only the binding fields before advancing a mutable SDK iterator.
-    const { background, store, metadata } = request;
-    lookup = { background, store, metadata: metadataRecord(metadata) ? { ...metadata } : metadata };
-    for (const key of operationTextFields) if (Object.hasOwn(request, key)) lookup[key] = request[key];
+    // requestContext already froze the operation and tool settings.
+    lookup = {};
     for (const name of generationSettings) lookup[name] = request[name];
   }
   const messages = request?.stream === true
@@ -9194,7 +9255,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     }
     const resource = await checkedRecoveryReply(retrieveStored(responseId), responseId);
     bindResponseIdentity(identity, resource, responseId);
-    if (lookup) checkRecoveryBinding(resource, lookup, responseId, context.toolPolicy);
+    if (lookup) checkRecoveryBinding(resource, lookup, responseId, context);
     return verifyTerminal(resource, responseId, { ...checks, stored: true });
   }
   // A broken connection or rejected receipt must leave the terminal replayable.
@@ -9216,12 +9277,12 @@ export class ResponsePending extends Error {
   }
 }
 
-function checkRecoveryBinding(resource, original, responseId, tools, legacyQueue) {
+function checkRecoveryBinding(resource, original, responseId, context, legacyQueue) {
   // The application may have no ID until this lookup. Check even the snapshots
   // that yield a pending ID, without relying on object member order.
-  checkOperation(resource, operationSettings(original, responseId, true), responseId, true);
-  if (!tools) checkNativeDefaults(resource, nativeDefaults(original, responseId, legacyQueue), responseId);
-  checkToolSettings(resource, responseId, tools ?? toolSettings(original, responseId, true));
+  checkOperation(resource, context?.operation ?? operationSettings(original, responseId, true), responseId, true);
+  if (!context) checkNativeDefaults(resource, nativeDefaults(original, responseId, legacyQueue), responseId);
+  checkToolSettings(resource, responseId, context?.toolPolicy ?? toolSettings(original, responseId, true));
   checkGenerationSettings(resource, original, responseId);
 }
 
@@ -9249,6 +9310,7 @@ function storedRequest(request, responseId) {
     throw new ResponseStreamProtocolError('Expected the original stored JSON body', responseId);
   }
   operationText(request, responseId, true);
+  imageSelection(request, responseId, true, null);
   inferenceSettings(request, responseId);
   toolSettings(request, responseId, true);
   return structuredClone(request);
@@ -11592,6 +11654,12 @@ export async function resumeStoredResponse(client, request, params = {}) {
 
 function bindResponseIdentity(identity, resource, id, partial = false, observed = false) {
   // Only a prior terminal supplied for replay establishes a complete projection.
+  const image = resolvedImage(resource, id);
+  if (image != null || (!partial && identity.image != null)) {
+    if (identity.image != null && identity.image !== image)
+      throw new ResponseStreamProtocolError('Replay changed response image policy', id);
+    identity.image = image;
+  }
   for (const key of responseIdentityKeys) {
     if ((partial || (!observed && !Object.hasOwn(identity, key))) &&
         (resource == null || !Object.hasOwn(resource, key) || resource[key] === undefined)) continue;

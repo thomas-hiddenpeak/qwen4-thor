@@ -8,6 +8,106 @@ import { AssistantStreamError, readAssistantMessages, readResponseTerminal, Resp
   recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, replayStoredResponse,
   cancellationInclude, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
 
+test('image policy before dispatch and recovery', async () => {
+  const image = {type:'input_image',file_id:'file_a',detail:'auto'};
+  const message = {role:'user',content:[image]};
+  const call = {type:'function_call',id:'fc_a',call_id:'new',name:'read',arguments:'{}',status:'completed'};
+  const reply = {object:'response',id:'resp_a',status:'completed',output:[call]};
+  const base = {input:[message],tools:[{type:'function', name:'read'}]};
+  const enabled = {context_compression:'enabled'}, disabled = {context_compression:'disabled'};
+  const auto = {context_compression:'auto'};
+  const old = {type:'function_call_output',call_id:'old',output:[image,image]};
+  for (const [change,expected] of [
+    [{},undefined],[{image:{}},disabled],[{image:auto},disabled],[{image:enabled},enabled],
+    [{input:[message,message]},enabled],[{input:[{...message,content:[image,image]}],image:auto},enabled],
+    [{input:[message,message],image:disabled},disabled],[{input:[old,message],image:auto},disabled],
+  ]) {
+    const request = {...base,...change};
+    for (const echo of [undefined,enabled,disabled,auto,{},null,{...enabled,extra:false}]) {
+      const item = echo === undefined ? reply : {...reply,image:echo};
+      if (echo === expected) assert.deepEqual(responseClientCalls(item,{request}),[call]);
+      else assert.throws(() => responseClientCalls(item,{request}),/image/);
+    }
+  }
+  const client = new Proxy({},{get(){throw Error('unexpected SDK access');}});
+  for (const bad of [null,false,[],{context_compression:null},{context_compression:'low'},{...enabled,other:0}]) {
+    const body = {...base,image:bad,background:true,stream:true};
+    for (const beta of [false,true]) {
+      const cursor = new ResponseStreamCursor('resp_a',1);
+      const options = {responseId:'resp_a',beta};
+      await assert.rejects(retrieveStoredResponse(client,body,options),/image/);
+      await assert.rejects(cancelBackgroundResponse(client,body,options),/image/);
+      await assert.rejects(resumeStoredResponse(client,body,{cursor,beta}),/image/);
+      assert.deepEqual([cursor.sequence_number,cursor.terminal],[1,false]);
+    }
+  }
+});
+
+test('image policy checks expanded user inputs', () => {
+  const user = {role:'user',content:[{type:'input_image',detail:'auto',file_id:'file_a'}]};
+  const prompt = {id:'pmpt_a',version:'1'};
+  const promptVersion = {...prompt,object:'prompt.version',definition:{variables:{},request:{input:[user]}}};
+  const request = {input:[user],prompt,image:{}};
+  const enabled = {context_compression:'enabled'}, disabled = {context_compression:'disabled'};
+  const reply = {object:'response',id:'resp_a',status:'completed',output:[],prompt,image:enabled};
+  assert.equal(readResponseResource(reply,{request,promptVersion}),reply);
+  assert.throws(() => readResponseResource({...reply,image:disabled},{request,promptVersion}),/image/);
+  for (const image of [enabled,disabled]) {
+    const item = {...reply,image};
+    assert.equal(readResponseResource(item,{request}),item);
+  }
+  promptVersion.definition.request.image = enabled;
+  assert.throws(() => readResponseResource(reply,{request,promptVersion}),/Invalid registered prompt definition fields/);
+});
+
+test('image policy excludes historical and referenced pictures', async () => {
+  const part = {type:'input_image',detail:'auto',file_id:'file_a'};
+  const prior = {id:'msg_a',role:'user',type:'message',status:'completed',content:[part]};
+  const user = {role:'user',content:[part]};
+  const enabled = {context_compression:'enabled'}, disabled = {context_compression:'disabled'};
+  for (const [fields,toolHistory,echo] of [
+    [{input:[{type:'item_reference',id:'msg_a'},user]}, {referenced_items:[prior]}, {}],
+    [{input:[user],previous_response_id:'resp_prior'},
+      {inherited:{previous_response_id:'resp_prior',items:[prior]}},{previous_response_id:'resp_prior'}],
+  ]) {
+    const options = {request:{...fields,image:{}},toolHistory};
+    const reply = {...echo,object:'response',id:'resp_a',status:'completed',output:[],image:disabled};
+    assert.equal(readResponseResource(reply,options),reply);
+    assert.throws(() => readResponseResource({...reply,image:enabled},options),/image/);
+  }
+  const first = {type:'response.created',response:{id:'resp_a',object:'response',status:'in_progress'}};
+  const last = {type:'response.completed',response:{id:'resp_a',object:'response',status:'completed',output:[],image:disabled}};
+  assert.equal(await readResponseTerminal([first,last],{request:{image:disabled}}),last.response);
+  first.response.image = enabled;
+  await assert.rejects(readResponseTerminal([first,last],{retrieveStored:()=>assert.fail('unexpected GET')}),/image/);
+});
+
+test('image policy survives sparse progress and a checkpoint', async () => {
+  const auth = {scope:'image-scope',key:Buffer.alloc(32,'q')};
+  const enabled = {context_compression:'enabled'}, disabled = {context_compression:'disabled'};
+  const cursor = new ResponseStreamCursor();
+  const entry = {id:'resp_a',image:enabled};
+  const first = {type:'response.created',response:entry,sequence_number:0};
+  const second = {type:'response.in_progress',response:{id:'resp_a'},sequence_number:1};
+  const last = {type:'response.completed',response:{...entry,object:'response',status:'completed',output:[]},sequence_number:2};
+  await assert.rejects(readResponseTerminal([first,second],{cursor}),/before a terminal/);
+  const token = cursor.checkpoint(auth);
+  assert.ok(token.startsWith('q4t_rc4.') && token.length <= 512);
+  for (const saved of [cursor,ResponseStreamCursor.fromCheckpoint(token,{responseId:'resp_a',...auth})]) {
+    for (const echo of [disabled,undefined]) {
+      const response = {...last.response,image:echo};
+      if (!echo) delete response.image;
+      await assert.rejects(readResponseTerminal([{...last,response}],{cursor:saved}),/image/);
+      assert.equal(saved.checkpoint(auth),token);
+    }
+    assert.equal(await readResponseTerminal([last],{cursor:saved}),last.response);
+  }
+  const fresh = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal([{...first,response:{...entry,image:disabled}}],
+    {cursor:fresh,request:{image:enabled},retrieveStored(){assert.fail('unexpected GET');}}),/image/);
+  assert.equal(fresh.response_id,null);
+});
+
 test('retained tool media before delivery and recovery', async () => {
   const image = {type:'input_image',detail:'auto',file_id:'file_a'};
   const file = {type:'input_file',file_data:'YQ=='};
