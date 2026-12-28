@@ -77,6 +77,18 @@ class ImpactTests(unittest.TestCase):
                 self.assertEqual(activated, entry in ('current', 'previous', 'followup', 'title'))
         self.assertNotIn(gate.HANDOFF_CHECK, gate.select(['docs/evidence/old/trace.json'])[0])
 
+    def test_issuance_preserves_access_to_the_sdk_recovery_index(self):
+        issued = 'docs/evidence/some-release/issued.json'
+        for paths in ([issued], [gate.SDK_INDEX], [issued, gate.SDK_INDEX]):
+            jobs, _, needs = gate.select(paths, self.root)
+            self.assertEqual(jobs.count(gate.SDK_INDEX_CHECK), 1)
+            if issued in paths:
+                self.assertIn(gate.HANDOFF_CHECK, jobs)
+                self.assertIn(issued, needs)
+        for other in ('docs/STATUS.md', 'docs/serve-master-goals-v2.json',
+                      'docs/evidence/previous/readback.json', 'docs/issued.json'):
+            self.assertNotIn(gate.SDK_INDEX_CHECK, gate.select([other], self.root)[0])
+
     def test_link_review_selects_candidate_and_keeps_original_failure(self):
         folder = 'docs/evidence/case/'
         paths = [folder + 'native.json', folder + 'first-native.json', 'docs/native.json']
