@@ -771,9 +771,21 @@ function messageIds(rows, id, history) {
   }
 }
 
-function submittedMessages(request, id, history) {
-  // Check only the posted messages. Public response pages may mask images
-  // and add fields, and tool-defined objects are not input messages.
+function checkResultContent(output, type, id, {append = false, program = false} = {}) {
+  // A Responses follow-up with a conversation still uses the input union.
+  const functionInput = type === 'function_call_output' && !append;
+  const shape = functionInput ? functionResultShape : conversationNodes[conversationShapes[type]].properties.output;
+  if (!conversationShape(output, shape) || !storedToolJson(output) ||
+      (Array.isArray(output) && output.some(part =>
+        ['input_image','input_file'].includes(part.type) && !referenceMedia(part, false, functionInput)))) {
+    const reason = program ? 'Invalid program child result' : 'Invalid tool result content';
+    throw new ResponseStreamProtocolError(reason, id);
+  }
+}
+
+function submittedParts(request, id, history) {
+  // Only check submitted parts. Retain arbitrary tool text and keep
+  // projected message URLs separate from tool result sources.
   // Only PromptRegistry converts a null tail to no additional items.
   const rows = request.input;
   if (rows === undefined || typeof rows === 'string' || (rows === null && request.prompt != null)) return;
@@ -788,6 +800,8 @@ function submittedMessages(request, id, history) {
       (row.type == null && Object.hasOwn(row,'content'));
     if (!message) {
       if (row.type == null && !Object.hasOwn(row,'id')) invalid();
+      if (['function_call_output','custom_tool_call_output'].includes(row.type))
+        checkResultContent(row.output, row.type, id, {program: row.caller?.type === 'program'});
       continue;
     }
     checkInputMessage(row,id);
@@ -988,7 +1002,7 @@ function requestContext(request, id, cursor, history, proposals, stored = false,
   const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, complete, pinProfile, catalog),
     operation: operationSettings(request, id, complete),
     ...inferenceSettings(effective, id) };
-  submittedMessages(request,id,history);
+  submittedParts(request,id,history);
   request = effective;
   const registered = promptVersion?.definition.variables !== undefined;
   expected.toolPolicy.review = reviewPolicy(request,id,registered);
@@ -8473,14 +8487,7 @@ function boundResults(resource, results, confirmedCallIds, bindings, id,
     if (!results.has(key)) throw new ResponseStreamProtocolError('Missing synchronous tool result', id);
     const type = kind + '_output';
     const output = results.get(key);
-    // A Responses follow-up with a conversation still uses the input union.
-    const functionInput = type === 'function_call_output' && !append;
-    const shape = functionInput ? functionResultShape : conversationNodes[conversationShapes[type]].properties.output;
-    if (!conversationShape(output, shape) || !storedToolJson(output) ||
-        (Array.isArray(output) && output.some(part =>
-          ['input_image','input_file'].includes(part.type) && !referenceMedia(part, false, functionInput)))) {
-      throw new ResponseStreamProtocolError('Invalid tool result content', id);
-    }
+    checkResultContent(output, type, id, {append});
     checkFunctionResult(output, schema, id);
     const item = { type, call_id: key, output: structuredClone(output) };
     if (parent != null) item.caller = { type: 'program', caller_id: parent };
@@ -9962,7 +9969,7 @@ function storedChecks(request, responseId, toolHistory, mcpApprovalRequests, leg
     // Preserve checkpoint mismatch errors before validating the new message body.
     requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests, true, legacyQueue, promptVersion);
   } else {
-    submittedMessages(request,responseId,toolHistory);
+    submittedParts(request,responseId,toolHistory);
   }
   // The named selector is independent of beta=true and of prompt use.
   const catalog = promptCatalog(promptVersion,responseId);

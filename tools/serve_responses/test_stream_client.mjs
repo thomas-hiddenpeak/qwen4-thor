@@ -8,6 +8,46 @@ import { AssistantStreamError, readAssistantMessages, readResponseTerminal, Resp
   recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, replayStoredResponse,
   cancellationInclude, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
 
+test('submitted tool media must have one real source before delivery or SDK access', async () => {
+  const reply = {id:'resp_a', object:'response', status:'completed', output:[],
+    previous_response_id:'resp_prev', background:true, tools:[]};
+  const image = {type:'input_image',detail:'low',file_id:'file_a'};
+  const file = {type:'input_file',file_data:'YQ=='};
+  for (const type of ['function_call_output','custom_tool_call_output']) {
+    const result = {type, call_id:'c'};
+    const request = {previous_response_id:'resp_prev',tools:[],background:true,input:[result]};
+    for (const output of ['{"type":"input_image","image_url":null}', [image,file], []]) {
+      result.output = output;
+      assert.equal(readResponseResource(reply,{request}),reply);
+    }
+    const optional = [{type:'input_image',file_id:'file_a'},
+      {...file,filename:null,file_url:null},{type:'input_text',text:'ok',prompt_cache_breakpoint:null}];
+    const invalid = [[{...image,detail:null}],[{...image,file_id:null}],[{...image,image_url:'AQ=='}],
+      [{...file,file_id:'f'}],[{...file,file_data:null}],[{...file,detail:null}],
+      [image,{...image,file_id:null,image_url:'AB=='}], null];
+    if (type === 'function_call_output') {
+      result.output = optional;
+      assert.equal(readResponseResource(reply,{request}),reply);
+    } else invalid.push(...optional.map(part => [part]));
+    for (const output of invalid) {
+      result.output = output;
+      const before = structuredClone(request);
+      for (const read of [readResponseResource,responseClientCalls])
+        assert.throws(() => read(reply,{request}),ResponseStreamProtocolError);
+      const client = new Proxy({}, {get(){throw Error('unexpected SDK access');}});
+      for (const beta of [false,true]) {
+        const opts = {responseId:reply.id,beta};
+        await assert.rejects(retrieveStoredResponse(client,request,opts),ResponseStreamProtocolError);
+        await assert.rejects(cancelBackgroundResponse(client,request,opts),ResponseStreamProtocolError);
+        const cursor = new ResponseStreamCursor(reply.id,2);
+        await assert.rejects(resumeStoredResponse(client,request,{cursor,beta}),ResponseStreamProtocolError);
+        assert.deepEqual([cursor.sequence_number,cursor.terminal],[2,false]);
+      }
+      assert.deepEqual(request,before);
+    }
+  }
+});
+
 test('function result parts follow the submission route and retain nulls', () => {
   const conversation = {id:'conv_x'};
   const request = {conversation,input:'go',tools:[{type:'function',name:'read'},{type:'custom',name:'show',async:true}]};
