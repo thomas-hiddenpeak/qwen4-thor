@@ -14,6 +14,8 @@ Python 在 `extra_body` 内传 `q4t_audio`，Node 直接放入请求体。只需
 * 取消或预算中止允许保留片段。等待 `completed` 并核对终态回执后再把录音视为完整。
   续读只能核验本次可见的片段。要复核全部内容，保留断点并另行从头读取原事件。
 
+[六版 SDK 语音对照及前版恢复](evidence/serve-speech-contract-20261228/README.md#恢复前检查)
+
 ## 核对 Responses 原请求和续流参数
 
 使用普通或 beta 的读取助手时，保留创建时的 JSON、签发包、键和最近可信断点。
@@ -129,8 +131,8 @@ Python 在 `extra_body` 内传 `q4t_audio`，Node 直接放入请求体。只需
 变更版本先核对原操作的完整归档摘要，不能拼装或用较旧的包恢复另一版任务。
 需要缓存分组、视觉查询、通用项目查询、工具日志、Files 或旧函数转换时取[工具仓源码客户端](#工具仓源码客户端)。
 
-[单轮包](evidence/serve-stream-options-20261228/README.md)、[续答包](evidence/serve-stream-options-followup-20261228/README.md)和[项目标题包](evidence/serve-stream-options-title-20261228/README.md)
-都包含续流参数、图像策略、工具结果媒体、缓存字段、用户标识与风格核对。请从同一交付中取得完整文件。这三套包的 Python 读取器也已包含
+[单轮包](evidence/serve-speech-contract-20261228/README.md)、[续答包](evidence/serve-speech-contract-followup-20261228/README.md)和[项目标题包](evidence/serve-speech-contract-title-20261228/README.md)
+都包含语音选项和事件核对、续流参数、图像策略、工具结果媒体、缓存字段、用户标识与风格核对。请从同一交付中取得完整文件。这三套包的 Python 读取器也已包含
 [国际化域名和邮箱修正](evidence/native-idna-20261224/README.md)。含 Unicode 15.1 扩展 I 汉字的合法标签，
 旧 Python 读取器可能误拒。
 
@@ -158,6 +160,7 @@ Python 在 `extra_body` 内传 `q4t_audio`，Node 直接放入请求体。只需
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [单轮 `bad72e2916b2`](evidence/serve-stream-options-20261228/README.md)、[续答 `894b30676add`](evidence/serve-stream-options-followup-20261228/README.md)、[项目标题 `fbbdcba54bae`](evidence/serve-stream-options-title-20261228/README.md) | 应用另查语音选项、事件归属、音频和转录边界。详见[恢复前检查](evidence/serve-speech-contract-20261228/README.md#恢复前检查)。 |
 | [单轮 `8dcad6892616`](evidence/serve-image-policy-20261228/README.md)、[续答 `4be715a0007c`](evidence/serve-image-policy-followup-20261228/README.md)、[项目标题 `50e798963b5c`](evidence/serve-image-policy-title-20261228/README.md) | 应用核对原创建参数。旧包续流 GET 未带显式填充开关，沿用服务默认。详见[恢复前检查](evidence/serve-stream-options-20261228/README.md#恢复前检查)。 |
 | [单轮 `6cf2ee93ce32`](evidence/serve-history-contract-20261228/README.md)、[续答 `d03d28a299b7`](evidence/serve-history-contract-followup-20261228/README.md)、[项目标题 `df148b1f3414`](evidence/serve-history-contract-title-20261228/README.md) | 自行核对图像策略及最后可信快照。旧版无法读取 `q4t_rc4`，保留原签发包。[恢复前检查](evidence/serve-image-policy-20261228/README.md#恢复前检查) |
 | [单轮 `cb9503a5be9b`](evidence/serve-result-media-20261228/README.md)、[续答 `692b47c0f65d`](evidence/serve-result-media-followup-20261228/README.md)、[项目标题 `945d76b27e14`](evidence/serve-result-media-title-20261228/README.md) | 自行核对继承、引用、封存前文和返回的工具结果。遇到流中已见的冲突停止补查。详见[恢复前检查](evidence/serve-history-contract-20261228/README.md#恢复前检查)。 |
@@ -3274,9 +3277,9 @@ Node 入口也通过本机 Python 子进程核对收据。应用按需提供 SDK
 
 | 归档文件 | 用途和选项 | 交付说明 | 文件登记 |
 |---|---|---|---|
-| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-stream-options-20261228/README.md) | [八文件摘要](evidence/serve-stream-options-20261228/readback.json) |
-| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-stream-options-followup-20261228/README.md) | [十文件摘要和源码](evidence/serve-stream-options-followup-20261228/readback.json) |
-| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-stream-options-title-20261228/README.md) | [十六文件摘要和源码](evidence/serve-stream-options-title-20261228/readback.json) |
+| `q4t-chat-responses-handoff.tar.gz` | Chat 和 Responses 单轮读取，默认 | [八文件包](evidence/serve-speech-contract-20261228/README.md) | [八文件摘要](evidence/serve-speech-contract-20261228/readback.json) |
+| `q4t-responses-tool-followup.tar.gz` | 工具续答，`--tool-followup` | [十文件包](evidence/serve-speech-contract-followup-20261228/README.md) | [十文件摘要和源码](evidence/serve-speech-contract-followup-20261228/readback.json) |
+| `q4t-responses-project-title.tar.gz` | 项目资料、标题和引用，`--project-title` | [十六文件包](evidence/serve-speech-contract-title-20261228/README.md) | [十六文件摘要和源码](evidence/serve-speech-contract-title-20261228/readback.json) |
 | `q4t-release-lookup.tar.gz` | 两轮发行记录查询，工具仓 `--release-lookup` | [十四文件包](#两轮发行记录查询包) | [工具仓清单](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/f0a38f566d0c9ea1ca40cf814cebad5b540abd76/clients.json) |
 
 查询包使用上节的工具仓命令。以下命令用于前三套包。
