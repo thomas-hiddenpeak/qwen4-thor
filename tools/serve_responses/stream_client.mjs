@@ -510,7 +510,91 @@ function resolvedImage(resource, id) {
   return image.context_compression;
 }
 
+function turnSources(request, complete) {
+  // Only the original visible history is available here. Never expand
+  // private prefixes, sealed data or media in a client reader.
+  const context = request.reasoning?.context;
+  const prompt = request.prompt != null && request.reasoning === undefined;
+  const managed = request.agent != null || request.session != null;
+  if (context !== 'current_turn' && (context != null || (complete && !prompt && !managed))) return false;
+  if (!freshInput(request) && !creationSource(request)) return null;
+  const rows = Array.isArray(request.input) ? request.input : [];
+  const prefix = !freshInput(request), known = new Set(), required = new Set(), eligible = new Map();
+  const anonymous = [];
+  let boundary = false, possible = false, compacted = false;
+  for (let i = rows.length - 1; i >= 0; --i) {
+    const row = rows[i], kind = row?.type, key = row?.id;
+    if (applicationId(key)) known.add(key);
+    if (itemReference(row)) {
+      if (possible && applicationId(key)) eligible.set(key,i);
+      possible = true;
+    } else if (kind === 'compaction') {
+      possible = compacted = true;
+    } else if (kind === 'message' || kind == null) {
+      if (row?.role === 'user') boundary = possible = true;
+      else if (row?.agent != null) possible = true;
+    } else if (possible && kind === 'reasoning') {
+      const active = row.summary?.length || (Array.isArray(row.content) && row.content.some(p => p?.text));
+      if (active || row.encrypted_content != null) {
+        if (key == null) anonymous.push([i, Boolean(active && boundary && !compacted)]);
+        else if (applicationId(key)) {
+          eligible.set(key,i);
+          if (active && boundary && !compacted) required.add(key);
+        }
+      }
+    }
+  }
+  return {prefix,known,required,eligible,anonymous};
+}
+
+function turnIds(resource, id, policy = null) {
+  const rows = resource?.input_transformations;
+  if (rows === undefined) return null;
+  const invalid = new ResponseStreamProtocolError('Invalid response input transformations',id);
+  if (!Array.isArray(rows) || !rows.length || rows.length > 4096 || policy === false ||
+      (resource.reasoning?.context !== undefined && resource.reasoning.context !== 'current_turn')) throw invalid;
+  const seen = new Set();
+  for (const row of rows) {
+    if (!metadataRecord(row) || Object.keys(row).length !== 4 ||
+        !['id','type','action','reason'].every(k => Object.hasOwn(row,k)) ||
+        !applicationId(row.id) || seen.has(row.id) || row.type !== 'reasoning' ||
+        row.action !== 'removed' || row.reason !== 'turn_boundary') throw invalid;
+    seen.add(row.id);
+  }
+  if (policy) {
+    const {prefix,known,required,eligible} = policy;
+    for (const key of required) if (!seen.has(key)) throw invalid;
+    // Generated IDs must fit between the visible anchors in order.
+    const {anonymous} = policy;
+    let last = -1, pending = [], remaining = anonymous.length;
+    for (const key of [...seen, null]) {
+      if (key !== null && !eligible.has(key)) {
+        if (known.has(key)) throw invalid;
+        pending.push(key);
+        continue;
+      }
+      const limit = eligible.get(key) ?? Infinity;
+      if (limit <= last) throw invalid;
+      let need = 0, slots = 0;
+      while (remaining && anonymous[remaining-1][0] < limit) {
+        --remaining;
+        ++slots;
+        if (anonymous[remaining][1]) ++need;
+      }
+      // Only a prefix can come from older history.
+      const visible = prefix && last < 0 ? (need ? pending.slice(-need) : []) : pending;
+      if (visible.length < need || visible.length > slots ||
+          visible.some(k => !/^item_[0-9a-f]{32}$/.test(k))) throw invalid;
+      last = limit;
+      pending = [];
+    }
+  }
+  return [...seen];
+}
+
 function createControls(request, id, complete) {
+  if (request.input_transformations !== undefined)
+    throw new ResponseStreamProtocolError('Output field in original request', id);
   // Public Responses omit these fields. Validate the submitted controls
   // locally and never include caller values in errors.
   const {stream, stream_options:options, seed, request_timeout_ms:timeout} = request;
@@ -571,6 +655,7 @@ function operationSettings(request, id, stored = false, prefix) {
   // complete request, including defaults for fields omitted on the wire.
   const extended = createControls(request, id, stored);
   const expected = operationText(request, id, stored);
+  expected.turns = turnSources(request, stored);
   if (stored || request.q4t_audio !== undefined) expected.q4t_audio = request.q4t_audio !== undefined;
   expected.image = imageSelection(request, id, stored, prefix);
   for (const [key, fallback] of [['background', false], ['store', true]]) {
@@ -608,6 +693,10 @@ function checkOperation(resource, expected, id, stored = false) {
   const full = stored || Object.hasOwn(resource, 'created_at');
   checkQueue(resource?.status, expected.background, id);
   for (const [key, value] of Object.entries(expected)) {
+    if (key === 'turns') {
+      turnIds(resource,id,value);
+      continue;
+    }
     if (key === 'service_tier') {
       // Minimal tool projections can omit generation settings.
       if (Object.hasOwn(resource, key) && resource[key] !== undefined && resource[key] !== value)
@@ -9080,17 +9169,55 @@ function restorePromptOptions(parts, invalid) {
 
 const responseIdentityKeys = ['created_at', 'model', 'previous_response_id', 'conversation'];
 
+const turnVerbosity = ['-', 'low', 'medium', 'high'];
+const turnFormat = ['-', 'text', 'json_object', 'json_schema'];
+
+function packTurnCheckpoint(fields, identity) {
+  // Preserve all nine complete digests and the existing authenticator
+  // within 511 characters. Keep rc1 through rc4 byte-for-byte unchanged.
+  const [,seq,output,phase,prompt,version,fmt,verbosity,pin,choice='-',parallel='-',limit='-',kind='-'] = fields;
+  const image = identity.image == null ? '-' : identity.image === 'enabled' ? 'e' : 'd';
+  const flags = [cursorPhases.indexOf(phase),output,turnVerbosity.indexOf(verbosity),
+    image,parallel,turnFormat.indexOf(kind)].join('');
+  return ['q4t_rc5',seq.toString(16),flags,prompt,version,fmt,pin,choice,limit,
+    ...responseIdentityKeys.map(k => identity[k] ?? '-'), identity.turns];
+}
+
+function unpackTurnCheckpoint(fields, invalid) {
+  if (fields.length !== 14 || !/^(?:0|[1-9a-f][0-9a-f]{0,13})$/.test(fields[1]) ||
+      !/^[0-5][01][0-3][ed-][01-][0-3]$/.test(fields[2])) throw invalid;
+  const [,seq,flags,prompt,version,fmt,pin,choice,limit,...digests] = fields;
+  const [phase,output,verbosity,image,parallel,kind] = flags;
+  const options = [choice,parallel,limit,turnFormat[kind]];
+  fields.splice(0,fields.length,'q4t_rc3',String(parseInt(seq,16)),output,cursorPhases[phase],
+    prompt,version,fmt,turnVerbosity[verbosity],pin);
+  if (options.some(v => v !== '-')) fields.push(...options);
+  if (image !== '-') {
+    fields[0] = 'q4t_rc4';
+    fields.push(image);
+  }
+  const receipt = digests.pop();
+  fields.push(...digests);
+  const raw = Buffer.from(receipt,'base64url');
+  if (raw.length !== 32 || raw.toString('base64url') !== receipt) throw invalid;
+  return raw.toString('hex');
+}
+
 function compactCheckpoint(fields, identity) {
   if (!Object.keys(identity).length) return fields.join('.');
   // Retain every digest, including explicit nulls, in the existing 512-character limit.
-  fields[0] = identity.image ? 'q4t_rc4' : 'q4t_rc3';
-  if (identity.image) fields.push(identity.image === 'enabled' ? 'e' : 'd');
-  fields.push(...responseIdentityKeys.map(key => identity[key] ?? '-'));
+  if (identity.turns) fields = packTurnCheckpoint(fields,identity);
+  else {
+    fields[0] = identity.image ? 'q4t_rc4' : 'q4t_rc3';
+    if (identity.image) fields.push(identity.image === 'enabled' ? 'e' : 'd');
+    fields.push(...responseIdentityKeys.map(key => identity[key] ?? '-'));
+  }
   return fields.map(value => value.length === 64
     ? Buffer.from(value, 'hex').toString('base64url') : value).join('.');
 }
 
 function expandCheckpoint(fields, invalid) {
+  const turns = fields[0] === 'q4t_rc5' ? unpackTurnCheckpoint(fields,invalid) : null;
   let image;
   if (fields[0] === 'q4t_rc4') {
     if (![14,18].includes(fields.length) || !['e','d'].includes(fields.at(-5))) throw invalid;
@@ -9104,9 +9231,10 @@ function expandCheckpoint(fields, invalid) {
     fields[i] = raw.toString('hex');
   }
   const parts = fields.splice(-4);
-  if ((!image && parts.every(v => v === '-')) || parts.some(v => v !== '-' && !hexDigest(v))) throw invalid;
+  if ((!image && !turns && parts.every(v => v === '-')) || parts.some(v => v !== '-' && !hexDigest(v))) throw invalid;
   fields[0] = fields.length === 13 ? 'q4t_rc2' : 'q4t_rc1';
   const entries = responseIdentityKeys.map((key, i) => [key, parts[i]]).filter(([, v]) => v !== '-');
+  if (turns) entries.push(['turns',turns]);
   if (image) entries.push(['image',image]);
   return Object.fromEntries(entries);
 }
@@ -9148,6 +9276,7 @@ export class ResponseStreamCursor {
   get saw_output() { return this.#sawOutput; }
   get terminal() { return this.#progress === 'terminal'; }
   get _progress() { return this.#progress; }
+  get _canCheckpoint() { return this.#canCheckpoint; }
   get _prompt() { return this.#prompt; }
   get _text() { return this.#text; }
   get _toolPin() { return this.#toolPin; }
@@ -9285,8 +9414,12 @@ function checkProgress(kind, resource, rid, previous, sawOutput, sequence) {
 }
 
 /** Consume the SDK iterator to EOF, preserving its terminal resource and errors. */
-export async function readResponseTerminal(events, { responseId, cursor, retrieveStored, request,
-  retrievalInclude, mcpApprovalRequests, toolHistory, legacyQueue, promptVersion } = {}) {
+export async function readResponseTerminal(events, options = {}) {
+  return readTerminal(events, options, false);
+}
+
+async function readTerminal(events, { responseId, cursor, retrieveStored, request,
+  retrievalInclude, mcpApprovalRequests, toolHistory, legacyQueue, promptVersion }, storedStream) {
   if (cursor && responseId != null) cursor._checkId(responseId);
   responseId = cursor?.response_id ?? responseId;
   if (cursor?.terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
@@ -9312,9 +9445,11 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     lookup = {};
     for (const name of generationSettings) lookup[name] = request[name];
   }
-  const messages = request?.stream === true
+  // A foreground GET can stream the journal of a JSON creation.
+  const streaming = storedStream || request?.stream === true;
+  const messages = streaming
     ? new Messages(suffix, probabilities, probabilities.include, retrievalInclude) : new ProjectedAnnotations(suffix);
-  const speech = new Speech(suffix, context.operation.q4t_audio ?? null, request?.stream === true);
+  const speech = new Speech(suffix, context.operation.q4t_audio ?? null, streaming);
   const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory,
     retrievalInclude ?? probabilities?.include, promptVersion);
   checkResponseOrigin(responseId, context, responseId, {identity});
@@ -11809,7 +11944,9 @@ export async function resumeStoredResponse(client, request, params = {}) {
   }
   const responseId = cursor.response_id;
   const { checks, api, query, options } = retrieval(client, request, { ...params, responseId }, cursor);
-  if (cursor.terminal || checks.request.stream !== true) {
+  // JSON creation needs a fresh cursor or a checked prefix, not a bare offset.
+  if (cursor.terminal || (checks.request.stream !== true && (checks.request.background === true ||
+      !creationSource(checks.request) || !cursor._canCheckpoint))) {
     throw new ResponseStreamProtocolError('Expected an unfinished streaming Response', responseId);
   }
   // Reject a changed request before GET as well as on stream entry.
@@ -11823,11 +11960,19 @@ export async function resumeStoredResponse(client, request, params = {}) {
   if (padding !== undefined) query.include_obfuscation = padding;
   if (cursor.sequence_number !== null) query.starting_after = cursor.sequence_number;
   return checkedRecoveryReply(api.retrieve(responseId, query, options), responseId,
-    events => readResponseTerminal(recoveryEvents(events, checks.request, responseId, checks.legacyQueue), { ...checks, cursor }),
+    events => readTerminal(recoveryEvents(events, checks.request, responseId, checks.legacyQueue), { ...checks, cursor }, true),
     {signal:options.signal, after:query.starting_after});
 }
 
 function bindResponseIdentity(identity, resource, id, partial = false, observed = false) {
+  const ids = turnIds(resource,id);
+  const current = resource?.reasoning?.context === 'current_turn';
+  if (ids !== null || ((!partial || resource?.created_at !== undefined) && (identity.turns || current))) {
+    const digest = toolDigest(ids,id);
+    if (identity.turns && identity.turns !== digest)
+      throw new ResponseStreamProtocolError('Replay changed response input transformations',id);
+    identity.turns = digest;
+  }
   // Only a prior terminal supplied for replay establishes a complete projection.
   const image = resolvedImage(resource, id);
   if (image != null || (!partial && identity.image != null)) {

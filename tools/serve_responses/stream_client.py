@@ -950,7 +950,111 @@ def _resolved_image(resource, rid):
     return fields['context_compression']
 
 
+def _turn_sources(request, complete):
+    # Previous turns can supply a prefix. A reference can stand for one
+    # unknown item, but cannot turn an unrelated ID into a removal.
+    context = _field(request.get('reasoning'), 'context')
+    prompt = request.get('prompt') is not None and 'reasoning' not in request
+    managed = request.get('agent') is not None or request.get('session') is not None
+    if context != 'current_turn' and (context is not None or complete and not prompt and not managed):
+        return False
+    if not _fresh_input(request) and not _creation_source(request):
+        return None
+    rows = request.get('input')
+    if not isinstance(rows, (list, tuple)):
+        rows = ()
+    prefix = not _fresh_input(request)
+    known, required, eligible = set(), set(), {}
+    # Only the visible part of an encrypted item, prompt or compacted
+    # history is available to a reader. Do not expand media or sealed data.
+    boundary = possible = compacted = False
+    anonymous = []
+    for i in reversed(range(len(rows))):
+        row = rows[i]
+        kind, key = _field(row, 'type'), _field(row, 'id')
+        if _application_id(key):
+            known.add(key)
+        if _item_reference(row):
+            if possible and _application_id(key):
+                eligible[key] = i
+            possible = True
+        elif kind == 'compaction':
+            possible = compacted = True
+        elif kind in ('message', None):
+            if _field(row, 'role') == 'user':
+                boundary = possible = True
+            elif _field(row, 'agent') is not None:
+                possible = True
+        elif possible and kind == 'reasoning':
+            content = _field(row, 'content')
+            active = bool(_field(row, 'summary')) or (
+                isinstance(content, (list, tuple)) and any(_field(p, 'text') for p in content))
+            if active or _field(row, 'encrypted_content') is not None:
+                if key is None:
+                    anonymous.append((i, active and boundary and not compacted))
+                elif _application_id(key):
+                    eligible[key] = i
+                    if active and boundary and not compacted:
+                        required.add(key)
+    return prefix, known, required, eligible, anonymous
+
+
+def _turn_ids(resource, rid, policy=None):
+    if not _speech_has(resource, 'input_transformations'):
+        return None
+    invalid = ResponseStreamProtocolError('Invalid response input transformations', rid)
+    extra = None if isinstance(resource, Mapping) else getattr(resource, 'model_extra', None)
+    rows = (extra['input_transformations'] if isinstance(extra, Mapping) and 'input_transformations' in extra
+            else _field(resource, 'input_transformations'))
+    reasoning = _field(resource, 'reasoning')
+    if (not isinstance(rows, list) or not 1 <= len(rows) <= 4096 or policy is False
+            or _progress_has(reasoning, 'context') and _field(reasoning, 'context') != 'current_turn'):
+        raise invalid
+    ids, seen = [], set()
+    for row in rows:
+        fields = _wire_fields(row, rid, 'input transformation')
+        key = fields.get('id')
+        if (not _application_id(key) or key in seen or set(fields) != {'id', 'action', 'type', 'reason'}
+                or fields['type'] != 'reasoning' or fields['action'] != 'removed'
+                or fields['reason'] != 'turn_boundary'):
+            raise invalid
+        ids.append(key)
+        seen.add(key)
+    if policy is not None:
+        prefix, known, required, eligible, anonymous = policy
+        if not required <= seen:
+            raise invalid
+        # Only the server can name an anonymous item. Match the number
+        # of generated IDs between each pair of visible anchors in order.
+        last, pending, remaining = -1, [], len(anonymous)
+        for key in [*ids, None]:
+            if key is not None and key not in eligible:
+                if key in known:
+                    raise invalid
+                pending.append(key)
+                continue
+            limit = eligible.get(key, math.inf)
+            if limit <= last:
+                raise invalid
+            need = slots = 0
+            while remaining and anonymous[remaining - 1][0] < limit:
+                remaining -= 1
+                slots += 1
+                need += int(anonymous[remaining][1])
+            visible = pending
+            if prefix and last < 0:
+                # Older history can account for a prefix only.
+                visible = pending[-need:] if need else []
+            if not need <= len(visible) <= slots or any(
+                    not re.fullmatch(r'item_[0-9a-f]{32}', k) for k in visible):
+                raise invalid
+            last, pending = limit, []
+    return ids
+
+
 def _create_controls(request, rid, complete):
+    if 'input_transformations' in request:
+        raise ResponseStreamProtocolError('Output field in original request', rid)
     # These options are not part of a public Response. Validate the stored
     # original before a lookup, and never include caller values in errors.
     stream = request.get('stream')
@@ -1023,6 +1127,7 @@ def _operation_settings(request, rid, *, stored=False, prefix=None):
     # lookup has the entire operation and must also enforce omitted defaults.
     extended = _create_controls(request, rid, stored)
     expected = _operation_text(request, rid, stored)
+    expected['turns'] = _turn_sources(request, stored)
     if stored or 'q4t_audio' in request:
         expected['q4t_audio'] = 'q4t_audio' in request
     expected['image'] = _image_selection(request, rid, stored, prefix)
@@ -1067,6 +1172,9 @@ def _check_operation(resource, expected, rid, *, stored=False):
     full = stored or 'created_at' in extra or _progress_has(resource, 'created_at')
     _check_queue(_field(resource, 'status'), expected.get('background'), rid)
     for key, value in expected.items():
+        if key == 'turns':
+            _turn_ids(resource, rid, value)
+            continue
         if key == 'service_tier':
             # Minimal tool projections can omit generation settings.
             if key in extra or _progress_has(resource, key):
@@ -10731,13 +10839,56 @@ def _restore_prompt_options(parts, invalid):
 _RESPONSE_IDENTITY = ('created_at', 'model', 'previous_response_id', 'conversation')
 
 
+_TURN_VERBOSITY = ('-', 'low', 'medium', 'high')
+_TURN_FORMAT = ('-', 'text', 'json_object', 'json_schema')
+
+
+def _pack_turn_checkpoint(fields, identity):
+    # Six scalar flags and a hexadecimal sequence leave room for all nine
+    # full digests and the original authenticator (at most 511 characters).
+    _, seq, output, phase, prompt, version, fmt, verbosity, pin, *options = fields
+    choice, parallel, limit, kind = options or ('-',) * 4
+    image = {None: '-', 'enabled': 'e', 'disabled': 'd'}[identity.get('image')]
+    flags = (str(_CURSOR_PHASES.index(phase)) + output + str(_TURN_VERBOSITY.index(verbosity))
+             + image + parallel + str(_TURN_FORMAT.index(kind)))
+    return ['q4t_rc5', format(int(seq), 'x'), flags, prompt, version, fmt, pin, choice, limit,
+            *(identity[k].hex() if k in identity else '-' for k in _RESPONSE_IDENTITY), identity['turns'].hex()]
+
+
+def _unpack_turn_checkpoint(fields, invalid):
+    if (len(fields) != 14 or not re.fullmatch('0|[1-9a-f][0-9a-f]{0,13}', fields[1])
+            or not re.fullmatch('[0-5][01][0-3][ed-][01-][0-3]', fields[2])):
+        raise invalid
+    _, seq, flags, prompt, version, fmt, pin, choice, limit, *digests = fields
+    phase, output, verbosity, image, parallel, kind = flags
+    options = [choice, parallel, limit, _TURN_FORMAT[int(kind)]]
+    fields[:] = ['q4t_rc3', str(int(seq, 16)), output, _CURSOR_PHASES[int(phase)],
+                 prompt, version, fmt, _TURN_VERBOSITY[int(verbosity)], pin]
+    if options != ['-'] * 4:
+        fields.extend(options)
+    if image != '-':
+        fields[0] = 'q4t_rc4'
+        fields.append(image)
+    fields.extend(digests[:-1])
+    raw = digests[-1]
+    if not re.fullmatch('[A-Za-z0-9_-]{43}', raw):
+        raise invalid
+    receipt = base64.urlsafe_b64decode(raw + '=')
+    if base64.urlsafe_b64encode(receipt).decode() != raw + '=':
+        raise invalid
+    return receipt
+
+
 def _compact_checkpoint(fields, identity):
     # Keep every digest intact within the original 512-character token limit.
     if identity:
-        fields[0] = 'q4t_rc4' if 'image' in identity else 'q4t_rc3'
-        if 'image' in identity:
-            fields.append({'enabled': 'e', 'disabled': 'd'}[identity['image']])
-        fields.extend(identity[k].hex() if k in identity else '-' for k in _RESPONSE_IDENTITY)
+        if 'turns' in identity:
+            fields = _pack_turn_checkpoint(fields, identity)
+        else:
+            fields[0] = 'q4t_rc4' if 'image' in identity else 'q4t_rc3'
+            if 'image' in identity:
+                fields.append({'enabled': 'e', 'disabled': 'd'}[identity['image']])
+            fields.extend(identity[k].hex() if k in identity else '-' for k in _RESPONSE_IDENTITY)
         for i, value in enumerate(fields):
             if len(value) == 64:
                 fields[i] = base64.urlsafe_b64encode(bytes.fromhex(value)).decode().rstrip('=')
@@ -10745,6 +10896,7 @@ def _compact_checkpoint(fields, identity):
 
 
 def _expand_checkpoint(fields, invalid):
+    turns = _unpack_turn_checkpoint(fields, invalid) if fields[0] == 'q4t_rc5' else None
     image = None
     if fields[0] == 'q4t_rc4':
         if len(fields) not in (14, 18) or fields[-5] not in ('e', 'd'):
@@ -10765,10 +10917,12 @@ def _expand_checkpoint(fields, invalid):
         fields[i] = raw.hex()
     parts = fields[-4:]
     del fields[-4:]
-    if (image is None and all(v == '-' for v in parts)) or any(v != '-' and len(v) != 64 for v in parts):
+    if (image is None and turns is None and all(v == '-' for v in parts)) or any(v != '-' and len(v) != 64 for v in parts):
         raise invalid
     fields[0] = 'q4t_rc2' if len(fields) == 13 else 'q4t_rc1'
     identity = {k: bytes.fromhex(v) for k, v in zip(_RESPONSE_IDENTITY, parts) if v != '-'}
+    if turns is not None:
+        identity['turns'] = turns
     if image is not None:
         identity['image'] = image
     return identity
@@ -10920,7 +11074,7 @@ def _check_progress(kind, resource, rid, previous, saw_output, sequence):
 
 class _Terminal:
     def __init__(self, response_id, cursor, can_retrieve, request, retrieval_include, mcp_approval_requests,
-                 tool_history, legacy_queue=None, prompt_version=None):
+                 tool_history, legacy_queue=None, prompt_version=None, *, stored_stream=False):
         self.cursor = cursor
         self.can_retrieve = can_retrieve
         if cursor is not None and response_id is not None:
@@ -10956,10 +11110,12 @@ class _Terminal:
         # A verified progress-only prefix skipped no output. A numeric-only
         # position has no event history and can start inside an output item.
         suffix = self.saw_output or self.progress == 'resumed'
+        # A foreground GET can stream a journal even if the POST returned JSON.
+        streaming = stored_stream or request.get('stream') is True
         self.messages = (_Messages(suffix, self.probabilities, self.probabilities.include, retrieval_include)
-                         if request.get('stream') is True else _ProjectedAnnotations(suffix))
+                         if streaming else _ProjectedAnnotations(suffix))
         self.speech = _Speech(suffix, requested=self.context['operation'].get('q4t_audio'),
-                               streaming=request.get('stream') is True)
+                               streaming=streaming)
         self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests, tool_history,
                                 _tool_projection(retrieval_include, self.probabilities), prompt_version)
         _check_response_origin(self.response_id, self.context, self.response_id, identity=self.identity)
@@ -13396,7 +13552,12 @@ def _resume(request, cursor, multi_agent, include, tool_history, approvals, lega
     rid = cursor.response_id
     options, checks = _retrieval(request, rid, multi_agent, include, tool_history, approvals, legacy_queue, prompt_version,
                                  cursor=cursor)
-    if cursor.terminal or checks['request'].get('stream') is not True:
+    original = checks['request']
+    # For JSON creation, start at the beginning or continue a checked GET.
+    # A bare sequence number supplies no evidence of that prefix.
+    if cursor.terminal or (original.get('stream') is not True and (
+            original.get('background') is True or not _creation_source(original)
+            or not cursor._can_checkpoint)):
         raise ResponseStreamProtocolError('Expected an unfinished streaming Response', rid)
     # Check local bindings before GET, then recheck on stream entry.
     _check_queue(cursor._progress, checks['request'].get('background') is True, rid)
@@ -13424,8 +13585,10 @@ def resume_stored_response(client, request, *, cursor, multi_agent=False, beta=F
     reply = _response_api(client, rid, beta, options, checks['request']).retrieve(rid, **options)
     with reply as events:
         records = _check_recovery_stream(events, rid, checks['request'], options.get('starting_after'))
-        checked = (_recovery_event(event, checks['request'], rid, records, checks['legacy_queue']) for event in events)
-        return read_response_terminal(checked, **checks)
+        terminal = _Terminal(can_retrieve=False, stored_stream=True, **checks)
+        for event in events:
+            terminal.accept(_recovery_event(event, checks['request'], rid, records, checks['legacy_queue']))
+        return terminal.finish()
 
 
 async def resume_stored_response_async(client, request, *, cursor, multi_agent=False, beta=False,
@@ -13437,11 +13600,20 @@ async def resume_stored_response_async(client, request, *, cursor, multi_agent=F
     reply = await _response_api(client, rid, beta, options, checks['request']).retrieve(rid, **options)
     async with reply as events:
         records = _check_recovery_stream(events, rid, checks['request'], options.get('starting_after'))
-        checked = (_recovery_event(event, checks['request'], rid, records, checks['legacy_queue']) async for event in events)
-        return await read_response_terminal_async(checked, **checks)
+        terminal = _Terminal(can_retrieve=False, stored_stream=True, **checks)
+        async for event in events:
+            terminal.accept(_recovery_event(event, checks['request'], rid, records, checks['legacy_queue']))
+        return terminal.finish()
 
 
 def _bind_response_identity(identity, resource, rid, *, partial=False, observed=False):
+    ids = _turn_ids(resource, rid)
+    current = _field(_field(resource, 'reasoning'), 'context') == 'current_turn'
+    if ids is not None or ((not partial or _progress_has(resource, 'created_at'))
+                           and ('turns' in identity or current)):
+        digest = _tool_digest(ids, rid)
+        if identity.setdefault('turns', digest) != digest:
+            raise ResponseStreamProtocolError('Replay changed response input transformations', rid)
     # Omitted progress fields cannot establish identity. An omitted field
     # on a full terminal must not erase a previously observed value.
     image = _resolved_image(resource, rid)

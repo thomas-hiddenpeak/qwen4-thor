@@ -8,6 +8,90 @@ import { AssistantStreamError, readAssistantMessages, readResponseTerminal, Resp
   recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, replayStoredResponse,
   cancellationInclude, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
 
+test('turn receipts precede tool handoff and lookup', async () => {
+  const change = id => ({id,type:'reasoning',action:'removed',reason:'turn_boundary'});
+  const item = id => ({type:'reasoning',id,summary:[{type:'summary_text',text:'prior'}]});
+  const call = {type:'function_call',id:'fc_a',call_id:'new',name:'read',arguments:'{}',status:'completed'};
+  const reasoning = {context:'current_turn'};
+  const reply = {object:'response',id:'resp_a',status:'completed',output:[call],reasoning};
+  const request = {input:[{role:'user',content:'old'},item('rs_z'),{...item('rs_empty'),summary:[]},item('rs_a'),
+    {role:'user',content:'new'},item('rs_active')],tools:[{type:'function',name:'read'}],reasoning};
+  const valid = [change('rs_z'),change('rs_a')], [first,second] = valid;
+  const full = {...reply,input_transformations:valid};
+  for (const r of [reply,full]) assert.deepEqual(responseClientCalls(r,{request}), [call]);
+  for (const bad of [null, [], 'x', [null], Array(2), [first], [second,first], [first,first],
+    [...valid,change('rs_active')], [first,change('rs_empty'),second], [first,change('rs_unknown')],
+    [{...first,type:'message'}], [{...first,action:'kept'}], [{...first,reason:'prefix_mismatch'}],
+    [{...first,id:''}], [{...first,text:'private'}], [{...first,id:'bad/ID'}], [{...first,id:'x'.repeat(129)}]]) {
+    assert.throws(() => responseClientCalls({...reply,input_transformations:bad},{request}),
+      e => e instanceof ResponseStreamProtocolError && !e.message.includes('private'));
+  }
+  for (const context of ['all_turns','auto']) {
+    assert.throws(() => responseClientCalls({...full,reasoning:{context}},
+      {request:{...request,reasoning:{context}}}),ResponseStreamProtocolError);
+  }
+  assert.throws(() => responseClientCalls(full,{request:{...request,input:'query'}}),ResponseStreamProtocolError);
+  let sent = 0;
+  const client = {responses:{retrieve(){++sent;}}};
+  await assert.rejects(async () => retrieveStoredResponse(client,
+    {...request,input_transformations:valid},{responseId:'resp_a'}),ResponseStreamProtocolError);
+  assert.equal(sent,0);
+  const ref = {...request,input:[{type:'item_reference',id:'rs_z'},{role:'user',content:'new'}]};
+  assert.deepEqual(responseClientCalls({...reply,input_transformations:[first]},{request:ref}),[call]);
+  assert.throws(() => responseClientCalls(full,{request:ref}),ResponseStreamProtocolError);
+  const generated = change('item_'+'a'.repeat(32));
+  const anon = {...request,input:[item('rs_z'),item(),item('rs_a'),{role:'user',content:'new'}]};
+  delete anon.input[1].id;
+  const correct = {...reply,input_transformations:[first,generated,second]};
+  assert.deepEqual(responseClientCalls(correct,{request:anon}),[call]);
+  for (const bad of [valid,[first,change('rs_other'),second],[generated,...valid],[...valid,generated]]) {
+    assert.throws(() => responseClientCalls({...reply,input_transformations:bad},{request:anon}),
+      ResponseStreamProtocolError);
+  }
+});
+
+test('turn receipts survive a cursor and partial progress', async () => {
+  const auth = {scope:'turns',key:Buffer.alloc(32,'q')};
+  const first = {id:'rs_private',type:'reasoning',action:'removed',reason:'turn_boundary'};
+  const change = {...first,id:'rs_other'};
+  const item = {id:'resp_a',input_transformations:[first]};
+  const created = {type:'response.created',sequence_number:0,response:item};
+  const progress = {type:'response.in_progress',sequence_number:1,response:{id:'resp_a'}};
+  const final = {type:'response.completed',sequence_number:2,
+    response:{...item,object:'response',status:'completed',output:[]}};
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal([created,progress],{cursor}),/before a terminal/);
+  const token = cursor.checkpoint(auth);
+  assert.ok(token.startsWith('q4t_rc5.') && token.length <= 512 && !token.includes('rs_private'));
+  for (const saved of [cursor, ResponseStreamCursor.fromCheckpoint(token,{...auth,responseId:'resp_a'})]) {
+    for (const edits of [{},{input_transformations:[change]}]) {
+      const bad = {id:'resp_a',object:'response',status:'completed',output:[],...edits};
+      await assert.rejects(readResponseTerminal([{...final,response:bad}],{cursor:saved}),ResponseStreamProtocolError);
+      assert.equal(saved.checkpoint(auth),token);
+    }
+    assert.equal(await readResponseTerminal([final],{cursor:saved}),final.response);
+  }
+  const early = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal([created,{...progress,response:{...item,input_transformations:[change]}},
+    final],{cursor:early}),ResponseStreamProtocolError);
+  assert.equal(early.sequence_number,0);
+});
+
+test('turn receipts cross-language checkpoint vectors', () => {
+  const path = new URL('../../tests/fixtures/responses_fields/turn_checkpoints.json',import.meta.url);
+  const auth = {scope:'turns',key:Buffer.alloc(32,'q')};
+  const tokens = JSON.parse(readFileSync(path));
+  assert.equal(tokens.length,2);
+  assert.equal(tokens[1].length,511);
+  for (const [i,token] of tokens.entries()) {
+    const restored = ResponseStreamCursor.fromCheckpoint(token,{...auth,responseId:'resp_a'});
+    assert.equal(restored.sequence_number,i === 0 ? 1 : Number.MAX_SAFE_INTEGER);
+    assert.equal(restored.checkpoint(auth),token);
+    assert.throws(() => ResponseStreamCursor.fromCheckpoint(token,{...auth,responseId:'resp_b'}),
+      ResponseStreamProtocolError);
+  }
+});
+
 test('background options precede tool dispatch and recovery', async () => {
   const call = {type:'function_call',id:'fc_a',call_id:'new',name:'read',arguments:'{}',status:'completed'};
   const reply = {object:'response', id:'resp_a', status:'completed', output:[call]};
@@ -1949,6 +2033,26 @@ test('Chat metadata receipt preserves raw history selection and never falls back
     assert.deepEqual(await recoverStoredWrite(client, path + '?' + q, body, options), reply);
     assert.deepEqual(calls, [[path + '?' + q, { ...body, q4t_replay_only: true }, 0]]);
     assert.equal(client.buildURL, undefined);
+  }
+});
+
+test('foreground JSON GET preserves the original and checked prefix', async () => {
+  const auth = {scope:'turns',key:Buffer.alloc(32,'q')};
+  for (const body of [{input:'Q'},{input:'Q',stream:false},{input:'Q',stream:null}]) {
+    const original = {...body}, cursor = new ResponseStreamCursor('resp_a'), gets = [];
+    const client = {responses:{retrieve(id,query){ gets.push([id,query]); throw Error('lost'); }}};
+    for (const bad of [{...body,background:true},{...body,store:false},{...body,stream_options:{}}]) {
+      await assert.rejects(resumeStoredResponse(client,bad,{cursor}),ResponseStreamProtocolError);
+    }
+    assert.equal(gets.length,0);
+    await assert.rejects(resumeStoredResponse(client,body,{cursor}),/lost/);
+    const start = {type:'response.created',sequence_number:0,response:{id:'resp_a'}};
+    await assert.rejects(readResponseTerminal([start],{cursor,request:body}),/before a terminal/);
+    const saved = ResponseStreamCursor.fromCheckpoint(cursor.checkpoint(auth),{...auth,responseId:'resp_a'});
+    await assert.rejects(resumeStoredResponse(client,body,{cursor:saved}),/lost/);
+    assert.deepEqual(gets,[['resp_a',{stream:true}],['resp_a',{stream:true,starting_after:0}]]);
+    assert.deepEqual(body,original);
+    assert.equal(saved.sequence_number,0);
   }
 });
 
