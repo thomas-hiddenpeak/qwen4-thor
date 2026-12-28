@@ -46,7 +46,7 @@
 ## 接续与本轮选择
 
 * [#1702](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1702) Python 和 Node 在流式恢复时核对服务选定的输出上限。
-  新断点 `q4t_rc6` 同时保留工具次数和输出上限。[六版 SDK 对照](evidence/serve-output-limit-20261228/README.md)通过，待独立工具仓复建。原任务继续使用签发版本。
+  新断点 `q4t_rc6` 同时保留工具次数和输出上限。[六版 SDK 对照](evidence/serve-output-limit-20261228/README.md)通过，[工具仓 `346c1eaf9`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/346c1eaf909b4d173474472c49d09be1aed54bd6/clients.json)四包均已从浅克隆复建。原任务继续使用签发版本。
 
 * [#1700](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1700) 多轮 Node SDK 项目查询已交付到[工具仓 `06b20eca9`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/06b20eca9ed826381940ba6a60586ec62da07a20/README.zh-CN.md#用-node-sdk-查询项目资料)。
   [两版 SDK 回放](evidence/serve-project-node-20261228/README.md)确认续答中断时仅有一次工具读取，能力文档原文校验挡住了两类错误。引擎保留验收桥接，设备登记与四个客户端包不变。

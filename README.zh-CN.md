@@ -56,34 +56,35 @@ n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主�
 
 ## 离线核对客户端
 
-写入失联后，在工具仓 `6dcc3c09d` 使用[离线恢复指南](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6dcc3c09d0a2298c9730008049db7a0b1cf50a1d/README.zh-CN.md#写入失联后先核对)。
+写入失联后，在工具仓 `346c1eaf9` 使用[离线恢复指南](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/346c1eaf909b4d173474472c49d09be1aed54bd6/README.zh-CN.md#写入失联后先核对)。
 按方法、含 beta 选择器的路径模板和完整 SDK 版本查询。后续 GET 只说明现状，结果未知时保留未决操作。
 同版工具源码提供 20 个方法的首次发送入口。查表无需引擎或模型。
 
-同版源码提供 [Batch 结果与 Evals](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6dcc3c09d0a2298c9730008049db7a0b1cf50a1d/README.zh-CN.md#batch-结果与-evals)。
+同版源码提供 [Batch 结果与 Evals](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/346c1eaf909b4d173474472c49d09be1aed54bd6/README.zh-CN.md#batch-结果与-evals)。
 在工具仓根目录运行 `sha256sum -c batch-evals.sha256` 核对 18 项。
 在途任务保留签发客户端、原请求、原键和断点，保持共享项目和租户配置不变。
 
-只需要客户端的应用可以直接使用[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6dcc3c09d0a2298c9730008049db7a0b1cf50a1d/README.zh-CN.md#chat-和-responses-客户端)的 `6dcc3c09d`。
+只需要客户端的应用可以直接使用[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/346c1eaf909b4d173474472c49d09be1aed54bd6/README.zh-CN.md#chat-和-responses-客户端)的 `346c1eaf9`。
 用 `tools/client_handoff.py` 即可从浅克隆复现下文三套归档。
 新建 Chat 与 Responses 发行记录查询还可选工具仓的 [`--release-lookup`](docs/SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包)。
 核准的记录需另行提供。Node 查询客户端需在客户机上使用 Python 3。已有操作保留原签发包、目录和断点。
 四套客户端在派发或恢复前均核对提交、留存和返回的 Responses 工具结果中的图片和文件来源。
 流中出现来源冲突，或已完成的工具结果缺少 `output` 时，客户端保留最后确认的断点，停止补查。
 客户端也核对[实际生效的图像压缩策略](docs/SDK_METHOD_COMPATIBILITY.md#核对-responses-图像上下文)。
-使用原签发客户端恢复 `q4t_rc4` 断点。
+服务报告[实际输出上限](docs/SDK_METHOD_COMPATIBILITY.md#恢复时核对实际输出上限)后，读取器用 `q4t_rc6` 断点记录该上限。
+旧版无法打开这种格式。已有操作继续使用原先签发断点的客户端。
 续流和完整重放的 GET 保留显式[填充设置](docs/SDK_METHOD_COMPATIBILITY.md#核对-responses-原请求和续流参数)。保留原始请求，派发前核对控制字段。
 使用 [Responses 回复朗读](docs/SDK_METHOD_COMPATIBILITY.md#核对-responses-语音请求与中断)时，纯文本请求省略 `q4t_audio`。
 遇到非法音频事件就停止，保留最近可信断点。
 使用旧包请先核对[原件要求](docs/SDK_METHOD_COMPATIBILITY.md#核对-responses-工具结果中的媒体)。
 
-新任务需要[项目查询、日志对账、Files 分页与旧函数转换](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6dcc3c09d0a2298c9730008049db7a0b1cf50a1d/README.zh-CN.md#项目查询日志对账与文件分页)时，请使用工具仓 `6dcc3c09d` 的源码检出。
+新任务需要[项目查询、日志对账、Files 分页与旧函数转换](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/346c1eaf909b4d173474472c49d09be1aed54bd6/README.zh-CN.md#项目查询日志对账与文件分页)时，请使用工具仓 `346c1eaf9` 的源码检出。
 
 使用 [Node SDK 多轮 Chat 查询](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/06b20eca9ed826381940ba6a60586ec62da07a20/README.zh-CN.md#用-node-sdk-查询项目资料)时，请取工具仓 `06b20eca9` 的源码。
 客户端用 Python 核对响应原文并记录每次工具调用。如果续答断线，先核对原日志再决定如何处置。
 服务可以独立于这些客户端运行。
 
-新建[缓存分组与视觉查询](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/6dcc3c09d0a2298c9730008049db7a0b1cf50a1d/README.zh-CN.md#缓存分组与视觉查询)时，请使用工具仓 `6dcc3c09d` 的源码。准备缓存分组需本地分词器，视频采样使用 CPU 子进程。
+新建[缓存分组与视觉查询](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/346c1eaf909b4d173474472c49d09be1aed54bd6/README.zh-CN.md#缓存分组与视觉查询)时，请使用工具仓 `346c1eaf9` 的源码。准备缓存分组需本地分词器，视频采样使用 CPU 子进程。
 这些示例随源码提供，四套客户端归档均不包含它们。请在应用端运行这些客户端，妥善保管核准的资料与私有日志。
 
 在可信的**引擎仓**检出中，用 Python 3.11 或更新版、支持 `archive --mtime` 的 Git
