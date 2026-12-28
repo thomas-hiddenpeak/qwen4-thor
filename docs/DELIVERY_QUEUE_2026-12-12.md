@@ -19,6 +19,10 @@ L3 只做一次阶段发行。旧版 [rev796 登记](evidence/serve-tool-registr
 [长稳计划](#当前设备的长稳入口)由用户选择时间执行，实跑 0 小时。客户端工作可并行，
 不要求换包。
 
+[#1706 发行记录查询](APPLICATION_SERVICE.md#responses-任务记录与手动接续)按 L2 在 Thor 验证两轮中断恢复，预计 60～100 分钟。
+依赖签发记录、留存响应、六版 SDK 与[独立工具仓](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/43)。
+冲突不得触发项目读取或答案交付，恢复只读一次。保留旧包和各版本目录，不换设备包。
+
 [#1704 后台 JSON 轮询接续](SDK_METHOD_COMPATIBILITY.md#从后台轮询恢复同一条响应) 已按 L1 完成[六版 SDK 对照](evidence/serve-poll-recovery-20261228/README.md)和[工具仓四包复建](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/184709354d0907396f05fb2d217c57cc14a2f9b0/clients.json)。
 普通和 beta 的新任务可把 `q4t_rp1` 回执用于按键查回、按 ID 读取、显式取消、续流或重放。
 仅有 ID 无法还原历史。旧任务保留原签发客户端和日志，无需设备换包。

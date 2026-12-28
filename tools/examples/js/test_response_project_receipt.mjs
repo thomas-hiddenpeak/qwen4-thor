@@ -85,7 +85,7 @@ function setup(t, { beta = false, defaults } = {}) {
       const resource = [call, answer].find(item => url.pathname === '/v1/responses/' + item.id);
       assert.ok(resource);
       requests.push(resource === call ? 'call-get' : 'answer-get');
-      return Response.json(resource);
+      return fixture.onGet?.(resource) ?? Response.json(resource);
     }
     assert.equal(url.pathname, '/v1/responses');
     const body = JSON.parse(init.body);
@@ -321,6 +321,33 @@ for (const beta of [false, true]) {
     Object.defineProperty(f.client, 'project', { value: project, writable: true });
     assert.equal((await f.job().resume(f)).publication_revision, 792);
     assert.deepEqual(f.requests, ['call-create', 'call-get', 'answer-create']);
+  });
+
+  test('verified polling protects both turns across peer restarts, beta=' + beta, async t => {
+    const f = setup(t, { beta });
+    const pending = (row, status) => Response.json({...row, status, completed_at:null, usage:null, output:[]});
+    f.onCall = row => pending(row, 'in_progress');
+    await assert.rejects(f.job().start(f), e => e.name === 'ResponsePending');
+    const history = () => readFileSync(join(f.directory, 'call-poll-history'));
+    const initial = history();
+    f.call.created_at++;
+    await assert.rejects(f.job().resume(f), hasCode('lookup_invalid'));
+    assert.deepEqual(history(), initial);
+    assert.ok(!existsSync(join(f.directory, 'claim')));
+    f.call.created_at--;
+    f.onAnswer = data => data.slice(0, 2).join('');
+    await assert.rejects(f.job().resume(f), hasCode('lookup_invalid'));
+    f.onGet = row => pending(row, 'in_progress');
+    await assert.rejects(f.job().resume(f), e => e.name === 'ResponsePending');
+    f.onGet = row => pending(row, 'queued');
+    await assert.rejects(f.job().resume(f), hasCode('lookup_invalid'));
+    assert.ok(!existsSync(join(f.directory, 'final')));
+    f.onGet = null;
+    const proof = await f.job().resume(f);
+    assert.equal(proof.publication_revision, 792);
+    assert.deepEqual(await f.job().resume(), proof);
+    assert.deepEqual(f.requests, ['call-create','call-get','call-get','answer-create',
+      'answer-get','answer-get','answer-get']);
   });
 
   test('pending ID, typed answer, offline reopen, beta=' + beta, async t => {

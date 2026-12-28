@@ -1300,7 +1300,20 @@ v4 缺少所需流记录时返回 `lookup_unresolved`。此时请核对原件和
 空数组和合法的未完成工具调用都不能授权读取。
 旧程序没保存的拒答无法自动补证，升级前先对照在途任务的首次响应。
 
-自动查询新建 [`responses-release-v6`](evidence/serve-project-structured-20261222/README.md) 目录。
+自动查询新建 `responses-release-v7` 目录。Python 同步、异步和 Node 的 `ResponsesReleaseLookup`
+会在返回 `ResponsePending` 前保存该轮已核实的身份和进度。重开时只调用原操作的 `resume`。
+普通和 beta 选择、租户、服务、目录、原始凭据和答案格式必须相同。只有 ID 时无法推断曾经看到的值。
+
+* 首轮核对完成才读取项目资料。答案轮将已保存的流事件与后续查询合并核对。
+  已经执行的请求退回排队、创建时间变化，或终态缺少已确认的信息时，停止交付。没有自动重试。
+* 保护完整私有目录，按操作保存独立的 `poll-key`。它用于两轮断点校验，不能单独复制或公开。
+  保留 `call-poll-history`、`answer-poll-history` 及相应 `-tip` 和 `-tip.next` 文件。
+  重复进度不追加记录。应用信任目录所有者保留最新状态，无法检测整个目录被替换为旧快照。
+* 显式恢复可以完成一项已准备好的进度写入。完整记录已落盘而 ID 文件尚未写入时，可从已核验记录找回 ID。
+  无能力参数的本地核对不补写文件。记录损坏、缺少必要文件或写入撕裂时保留现场，先对账。
+  Node 入口抛出的通知只传递 ID 和状态，恢复记录由同一私有目录中的 Python 端管理。
+
+[`responses-release-v6` 的回答设置](evidence/serve-project-structured-20261222/README.md)在新目录中继续核对。
 收到通过校验的终态后，应用先同步私有的 `answer-history`。历史摘要保留回答 ID、状态、有序输出和
 [v5 的时间、用量、审核与诊断](evidence/serve-project-restore-ledger-20261222/README.md)，另核对归属标识、
 工具声明、回答格式、采样、服务档位和缓存设置。即使发行号和总用量一致，只要原记录与查回的设置冲突，
@@ -1310,12 +1323,13 @@ v4 缺少所需流记录时返回 `lookup_unresolved`。此时请核对原件和
 保留 `answer-tip` 和可能出现的 `answer-tip.next`。同步已完成时重开可以接续提交。
 出现冲突、缺件或不完整写入错误时，保留整个操作目录，核实原服务记录，不删除文件重试。
 旧目录按原版本接续。v5 尚未绑定上述额外设置，v4 及更早也没有保存账目摘要。升级不能补证。
-回退时为 v6 任务保留原查询客户端和 SDK。v4 和 v5 读端遇到新目录会在发送请求前停止。
+v6 及更早的目录不含轮询历史，不能追溯先前的 JSON 观察。旧任务保留签发版本和全部原始记录。
+回退前为 v7 任务保留新版客户端、SDK 和完整目录。v6 读端遇到 v7 目录会在发送请求前停止。
 
 手动管理两轮请求时按以下步骤操作。
 
 1. 每项业务只调用一次 `prepare`，在发送前落盘。首发携带返回的 `body` 和 `Idempotency-Key`，两轮都关闭自动重试与自动跳转。
-2. 如未收到回答 ID，以相同 `scope` 从 `original` 读取首轮，交给 `recover_stored_response`。未完成时只轮询原 ID。确认已完成后把原资源的 JSON 对象交给 `answer_request`。它核对本次工具调用，记录认领并读取一次资料。
+2. 如未收到回答 ID，以相同 `scope` 从 `original` 读取首轮，交给 `recover_stored_response`。未完成时按[轮询断点](SDK_METHOD_COMPATIBILITY.md#从后台轮询恢复同一条响应)保存已验证的通知，后续按原 ID 与 `pending` 读取。确认已完成后把原资源的 JSON 对象交给 `answer_request`。它核对本次工具调用，记录认领并读取一次资料。
 3. 仅当返回的 `executed_now` 为真时首次发送回填。再进入时复用已保存的第二轮正文和键，只查询原结果。遇到 `UnresolvedRead`、缺失回执、身份冲突或目录损坏，保留现场核对。不得换新键重发。[实机记录与边界](evidence/serve-project-receipt-recovery-20261217/README.md)。
 
 独立包 `dfef7aca686c` 的 Python 和 Node 客户端在[只查询原回答](evidence/serve-recovery-request-binding-20261217/README.md)时核对后台模式、业务元数据和显式设置。缺少可信 ID 时，建议在首发前写入非敏感的唯一任务标识。错配后停止接续和工具派发。

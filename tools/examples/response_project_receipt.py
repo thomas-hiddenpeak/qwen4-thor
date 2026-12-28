@@ -126,7 +126,7 @@ def _require_response_reader():
     required = ("_response_api", "_message_phase", "_check_recovery_stream", "_dispatch_answer",
                 "_RecoveryDecoder", "_RecoveryRecords", "_stream_diagnostic",
                 "_refusal_marker", "_refused", "_Messages", "_call_item", "_Terminal", "_retrieval", "_retrieved",
-                "_check_client_tool_echo", "_guard_operation_headers", "_short_text")
+                "_check_client_tool_echo", "_guard_operation_headers", "_short_text", "_poll_binding")
     if not all(callable(getattr(responses, name, None)) for name in required):
         raise ValueError("use the Responses reader from the same source checkout")
 
@@ -157,6 +157,11 @@ def _begin(directory, intent):
     root.mkdir(mode=0o700)
     store.private(root, True)
     store.sync(root.parent)
+    if intent["version"] == _RESPONSES_FORMAT:
+        # Generate a separate local checkpoint key. The SDK credential never
+        # signs a receipt and never enters the operation directory.
+        store.write_new(root / "poll-key", secrets.token_bytes(32))
+        _PollHistory(root, intent, intent["call"]).create()
     _save(root / "intent", intent)
 
 
@@ -209,9 +214,15 @@ def _check_call_pin(root, intent, rid):
         raise UnresolvedRead("unrelated first-turn response ID")
 
 
-def _checked_claim(root, intent):
+def _checked_claim(root, intent, poll=None):
     """Reconcile the first decision under the intent lock, before any I/O to the service."""
     end, result, claim = (root / name for name in ("call-end", "result", "claim"))
+    def check_poll(row, rid):
+        if poll is not None:
+            poll.restore(expected_id=rid, repair=False)
+            if row.get("poll") != poll.digest.hex():
+                raise UnresolvedRead("unrelated first-turn polling history")
+
     if os.path.lexists(root / "result-proof") and (
             intent["version"] != 1 or not os.path.lexists(claim) or not os.path.lexists(result)):
         raise UnresolvedRead("incomplete manual result publication")
@@ -219,13 +230,17 @@ def _checked_claim(root, intent):
         if os.path.lexists(claim):
             binding = _load(claim)
             rid = binding.get("response_id")
-            if (binding.keys() != {"intent", "response_id", "call_id", "arguments"}
+            keys = {"intent", "response_id", "call_id", "arguments"}
+            if poll is not None:
+                keys.add("poll")
+            if (binding.keys() != keys
                     or binding["intent"] != store.digest(intent) or not _valid_response_id(rid)
                     or not isinstance(binding["call_id"], str) or not binding["call_id"]
                     or not isinstance(binding["arguments"], str)
                     or not re.fullmatch("[0-9a-f]{64}", binding["arguments"])):
                 raise _invalid("unrelated Responses tool claim")
             _check_call_pin(root, intent, rid)
+            check_poll(binding, rid)
             return binding
         if os.path.lexists(result):
             raise UnresolvedRead("result without a claim or terminal")
@@ -242,6 +257,7 @@ def _checked_claim(root, intent):
             or _load(end) != dict(result=store.digest(row))):
         raise UnresolvedRead("unrelated first-turn terminal")
     _check_call_pin(root, intent, rid)
+    check_poll(row, rid)
     raise ReleaseLookupError(code)
 
 
@@ -285,7 +301,7 @@ def _call_end_code(resource):
     return "lookup_no_call"
 
 
-def _binding(root, intent, resource):
+def _binding(root, intent, resource, poll=None):
     _require_response_reader()
     body = intent["call"]["body"]
     # Both automatic and manual handoffs require a confirmed catalog.
@@ -297,12 +313,14 @@ def _binding(root, intent, resource):
             or not _valid_response_id(resource.get("id"))):
         raise _invalid("unrelated stored operation")
     _check_call_pin(root, intent, resource["id"])
+    proof = poll.proof() if poll is not None else {}
     calls = responses.response_client_calls(resource, request=body)
     if not calls and not os.path.lexists(root / "claim"):
         # Only a validated, bound terminal reaches here. Pending states,
         # broken replies and unverified projections remain recoverable.
         code = _call_end_code(resource)
-        row = dict(intent=store.digest(intent), response_id=resource["id"], status=resource["status"], code=code)
+        row = dict(intent=store.digest(intent), response_id=resource["id"], status=resource["status"],
+                   code=code, **proof)
         # Older readers already stop on a result without a claim. Publish
         # that guard first. Losing either file leaves an unresolved operation.
         _save(root / "result", row)
@@ -324,7 +342,7 @@ def _binding(root, intent, resource):
             or not isinstance(call["call_id"], str) or not call["call_id"]):
         raise _invalid("unexpected release tool or arguments")
     return dict(intent=store.digest(intent), response_id=resource["id"],
-                call_id=call["call_id"], arguments=store.digest(call["arguments"]))
+                call_id=call["call_id"], arguments=store.digest(call["arguments"]), **proof)
 
 
 def _read_revision(intent):
@@ -360,11 +378,12 @@ def answer_request(directory, *, scope, resource):
         return saved["answer"], saved["source"], True
 
 
-_RESPONSES_FORMAT = "responses-release-v6"
+_RESPONSES_FORMAT = "responses-release-v7"
 _CHAT_FORMAT = "chat-release-v5"
 # Both stored creations in this example request server-generated IDs.
 _CHAT_GENERATED_ID = re.compile(r"chatcmpl-auto-[0-9a-f]{32}")
-_RESPONSES_LEDGER = ("responses-release-v5", _RESPONSES_FORMAT)
+_RESPONSES_SETTINGS = ("responses-release-v6", _RESPONSES_FORMAT)
+_RESPONSES_LEDGER = ("responses-release-v5", *_RESPONSES_SETTINGS)
 _RESPONSES_PINNED_TAIL = ("responses-release-v4", *_RESPONSES_LEDGER)
 _RESPONSES_HISTORY = ("responses-release-v3", *_RESPONSES_PINNED_TAIL)
 _CHAT_PINNED_TAIL = ("chat-release-v4", _CHAT_FORMAT)
@@ -416,6 +435,8 @@ def _commit_read(root, intent, binding):
         _AnswerEvents(root, saved["answer"], version).create()
     if version in _RESPONSES_HISTORY:
         _AnswerHistory(root, saved["answer"], version).create()
+    if version == _RESPONSES_FORMAT:
+        _PollHistory(root, intent, saved["answer"]).create()
     _save(root / "result", saved)
     return saved
 
@@ -499,6 +520,7 @@ class ResponsesReleaseLookup:
     retry an ambiguous send or dispatch an event delta on the caller's behalf.
     Keep beta and structured unchanged on every opening of the operation
     directory. Structured mode checks the same schema on both turns.
+    Preserve the entire private directory, including the local polling key.
     Omit capabilities on resume to verify an existing local proof only.
     """
 
@@ -662,7 +684,9 @@ class ResponsesReleaseLookup:
             job = _operation_job(intent)
             if store.encode(intent) != store.encode(self._expected(job, version)):
                 raise _invalid("unrelated Responses operation")
-            binding = _checked_claim(root, intent)
+            tracked = version == _RESPONSES_FORMAT
+            poll = _PollHistory(root, intent, intent["call"]) if tracked else None
+            binding = _checked_claim(root, intent, poll)
             result, final = root / "result", root / "final"
             if binding is not None:
                 saved = _checked_result(root, intent, binding)
@@ -683,7 +707,13 @@ class ResponsesReleaseLookup:
                         if pin != dict(operation=store.digest(saved["answer"]), id=rid):
                             raise _invalid("unrelated Responses answer ID")
                     if version in _RESPONSES_PINNED_TAIL:
-                        _AnswerEvents(root, saved["answer"], version).replay(saved["answer"]["body"], rid)
+                        terminal = _AnswerEvents(root, saved["answer"], version).replay(saved["answer"]["body"], rid)
+                        if tracked:
+                            answer_poll = _PollHistory(root, intent, saved["answer"])
+                            answer_poll.restore(expected_id=rid, repair=False)
+                            answer_poll.for_read(terminal)
+                            if receipt.get("poll") != answer_poll.digest.hex():
+                                raise UnresolvedRead("unrelated final polling history")
                     if version in _RESPONSES_HISTORY or "history" in receipt:
                         history = _AnswerHistory(root, saved["answer"], version)
                         history.restore(expected_id=rid, repair=capabilities is not None)
@@ -698,19 +728,22 @@ class ResponsesReleaseLookup:
             else:
                 if any(os.path.lexists(p) for p in (result, final, root / "answer-id",
                                                    root / "answer-events", root / "answer-history",
-                                                   root / "answer-tip", root / "answer-tip.next")):
+                                                   root / "answer-tip", root / "answer-tip.next",
+                                                   root / "answer-poll-history", root / "answer-poll-tip",
+                                                   root / "answer-poll-tip.next")):
                     raise UnresolvedRead("Responses result missing its claim")
                 if capabilities is None:
                     raise ReleaseLookupError("lookup_no_proof")
                 self._check(intent, capabilities)
-                first = yield from self._turn(intent["call"], capabilities, create=start)
-                binding = _binding(root, intent, first)
+                first = yield from self._turn(intent["call"], capabilities, create=start, poll=poll)
+                binding = _binding(root, intent, first, poll)
                 saved = _commit_read(root, intent, binding)
                 create_answer = True
             log = None if version == "responses-release-v1" else _AnswerEvents(root, saved["answer"], version)
             history = _AnswerHistory(root, saved["answer"], version)
+            answer_poll = _PollHistory(root, intent, saved["answer"]) if tracked else None
             reply = yield from self._turn(saved["answer"], capabilities, create=create_answer,
-                                          log=log, history=history)
+                                          log=log, history=history, poll=answer_poll)
             history.observe(reply)
             source = saved["source"]
             output = reply["output"]
@@ -727,7 +760,8 @@ class ResponsesReleaseLookup:
             if not _matches_revision(reply, saved["answer"]["body"], source["publication_revision"]):
                 raise ReleaseLookupError("lookup_mismatch")
             proof = self._proof(reply["id"], binding, source)
-            _save(final, dict(result=store.digest(saved), answer=proof, history=history.digest.hex()))
+            polling = answer_poll.proof() if tracked else {}
+            _save(final, dict(result=store.digest(saved), answer=proof, history=history.digest.hex(), **polling))
             return proof
 
     @staticmethod
@@ -735,7 +769,7 @@ class ResponsesReleaseLookup:
         return dict(response_id=rid, previous_response_id=binding["response_id"],
                     call_id=binding["call_id"], **source)
 
-    def _turn(self, operation, capabilities, *, create, log=None, history=None):
+    def _turn(self, operation, capabilities, *, create, log=None, history=None, poll=None):
         body, key = operation["body"], operation["key"]
         path = self.root / ("answer-id" if body["stream"] else "call-id")
         digest = store.digest(operation)
@@ -753,12 +787,29 @@ class ResponsesReleaseLookup:
         terminal = log.replay(body, rid, create=create) if log is not None else None
         if terminal is not None:
             rid = terminal.response_id
+        binding = None
+        if poll is not None:
+            # The first-turn receipt may be durable before call-id is saved.
+            # For the answer a verified SSE creation must still exist.
+            expected = ... if rid is None and not body["stream"] and not create else rid
+            poll.restore(expected_id=expected)
+            if pin is not None and not body["stream"] and poll.rid is None:
+                raise UnresolvedRead("missing first-turn polling history")
+            rid = rid or poll.rid
+            binding = poll.for_read(terminal)
         if history is not None:
             history.prepare(rid)
         if rid is not None:
             if pin is None:
                 _save(path, dict(operation=digest, id=rid))
-            reply = yield from _retrieve(body, rid)
+            try:
+                reply = yield from _retrieve(body, rid, binding)
+            except responses.ResponsePending as pending:
+                if poll is not None and history is not None and history.rid is not None:
+                    raise responses.ResponseStreamProtocolError("Terminal answer returned to pending", rid) from None
+                if poll is not None:
+                    poll.observe(pending)
+                raise
             return _wire(terminal.verify(reply, stored=True) if terminal is not None else reply)
 
         original, options = responses._recovery_options(body, key, capabilities, False, None)
@@ -767,8 +818,10 @@ class ResponsesReleaseLookup:
         reply = yield {"options": options}
         if not body["stream"]:
             try:
-                resource = responses._recovered(reply, original, None)
+                resource = responses._recovered(reply, original, None, poll=binding)
             except responses.ResponsePending as pending:
+                if poll is not None:
+                    poll.observe(pending)
                 _save(path, dict(operation=digest, id=pending.response_id))
                 raise
             return _wire(responses.read_response_resource(resource, request=original))
@@ -827,10 +880,10 @@ def _terminal(body, rid, *, retrieve):
                                body, None, None, None)
 
 
-def _retrieve(body, rid):
+def _retrieve(body, rid, poll=None):
     options, checks = responses._retrieval(body, rid, False, (), None, None)
     reply = yield {"id": rid, "options": options}
-    return responses._retrieved(reply, checks)
+    return responses._retrieved(reply, checks, poll)
 
 
 async def _finish_local(work):
@@ -968,19 +1021,22 @@ def _answer_settings_v6(reply):
 class _AnswerJournal(_EventLog):
     """Publish and restore answer history with the caller's own chain seed."""
 
-    def __init__(self, root, seed):
-        super().__init__(root / "answer-history", seed)
-        self.tip, self.pending = root / "answer-tip", root / "answer-tip.next"
+    def __init__(self, root, seed, *, name="answer"):
+        super().__init__(root / (name + "-history"), seed)
+        self.tip, self.pending = root / (name + "-tip"), root / (name + "-tip.next")
         self.rid = self.prefix = None
         self.count = -1
 
     def exists(self):
         return any(os.path.lexists(p) for p in (self.path, self.tip, self.pending))
 
+    def _tip_value(self, size, digest):
+        return dict(size=size, digest=digest.hex())
+
     def _commit(self, record):
         # A clean cut at an earlier frame also passes the chain check. Reserve
         # the new tip before appending, then publish it after the log sync.
-        _save(self.pending, dict(size=self.size + len(record), digest=record[4:36].hex()))
+        _save(self.pending, self._tip_value(self.size + len(record), record[4:36]))
         self._append(record)
         self._publish()
 
@@ -995,14 +1051,111 @@ class _AnswerJournal(_EventLog):
         # means neither a polling file nor a creation event was present.
         if expected_id is not ... and self.rid not in (None, expected_id):
             raise UnresolvedRead("unrelated answer history ID")
-        expected = dict(size=self.size, digest=self.digest.hex())
+        expected = self._tip_value(self.size, self.digest)
         if os.path.lexists(self.pending):
-            if not repair or self.rid is None or _load(self.pending) != expected:
+            if not repair:
                 raise UnresolvedRead("interrupted answer history commit")
+            staged = _load(self.pending)
+            if self.rid is None or staged != expected:
+                self._recover_append(staged, expected, expected_id)
             self._publish()
         elif self.rid is not None or os.path.lexists(self.tip):
             if not os.path.lexists(self.tip) or _load(self.tip) != expected:
                 raise UnresolvedRead("missing or mismatched answer history tip")
+
+    def _recover_append(self, staged, expected, expected_id):
+        raise UnresolvedRead("interrupted answer history commit")
+
+
+class _PollHistory(_AnswerJournal):
+    """Keep only newly established observations, under the operation lock."""
+
+    def __init__(self, root, intent, operation):
+        key = root / "poll-key"
+        if not os.path.lexists(key) or store.private(key).st_size != 32:
+            raise UnresolvedRead("missing or invalid polling key")
+        self.key = key.read_bytes()
+        self.beta = "selector" in intent
+        self.body = operation["body"]
+        turn = "answer" if self.body["stream"] else "call"
+        self.scope = store.digest([intent, operation, turn])
+        super().__init__(root, [self.scope, hashlib.sha256(self.key).hexdigest()],
+                         name=turn + "-poll")
+        self.token = None
+        self.binding = responses._poll_binding({"response_id": None}, self.beta, False, None)
+
+    def _restore_frame(self, row):
+        if (not isinstance(row, dict) or row.keys() != {"id", "receipt"}
+                or not _valid_response_id(row["id"]) or self.rid not in (None, row["id"])):
+            raise UnresolvedRead("invalid polling history")
+        rid = row["id"]
+        try:
+            notice = responses.ResponsePending.from_checkpoint(
+                row["receipt"], response_id=rid, key=self.key, scope=self.scope)
+            _, checks = responses._retrieval(self.body, rid, False, (), None, None)
+            binding = responses._poll_binding(checks, self.beta, False, notice)
+        except ValueError:
+            raise UnresolvedRead("unrelated polling receipt") from None
+        _, previous, status = self.binding
+        if (self.token == row["receipt"] or (status == "in_progress" and notice.status == "queued")
+                or not previous.items() <= binding[1].items()):
+            raise UnresolvedRead("inconsistent polling receipts")
+        self.rid, self.token, self.binding = rid, row["receipt"], binding
+
+    def restore(self, *, expected_id=..., repair=True):
+        # Seven identity fields can each appear once. There is one initial
+        # status and at most one change from queued to in_progress.
+        if os.path.lexists(self.path) and store.private(self.path).st_size > 16384:
+            raise UnresolvedRead("oversized polling history")
+        super().restore(expected_id=expected_id, repair=repair)
+
+    def _tip_value(self, size, digest):
+        # The checkpoint is bounded and authenticated. Save it with the
+        # proposed tip so a crash before append can be repaired locally.
+        return dict(size=size, digest=digest.hex(), id=self.rid, receipt=self.token)
+
+    def _recover_append(self, staged, expected, expected_id):
+        if self.rid is not None or os.path.lexists(self.tip):
+            if not os.path.lexists(self.tip) or _load(self.tip) != expected:
+                raise UnresolvedRead("unrelated prior polling tip")
+        row = dict(id=staged.get("id"), receipt=staged.get("receipt"))
+        self._restore_frame(row)
+        if expected_id is not ... and self.rid != expected_id:
+            raise UnresolvedRead("unrelated staged polling ID")
+        frame = store.encode(row)
+        digest = hashlib.sha256(self.digest + frame).digest()
+        size = self.size + len(frame) + 36
+        if staged != self._tip_value(size, digest):
+            raise UnresolvedRead("invalid staged polling history")
+        self._append(len(frame).to_bytes(4, "big") + digest + frame)
+        self.size, self.digest = size, digest
+
+    def for_read(self, terminal):
+        selectors, previous, status = self.binding
+        identity = dict(previous)
+        if terminal is not None:
+            # A GET can be pending and bypass terminal.verify. Compare the
+            # accepted SSE prefix before returning or persisting a notice.
+            for key, value in terminal.identity.items():
+                if identity.setdefault(key, value) != value:
+                    raise UnresolvedRead("polling history disagrees with answer events")
+            if terminal.saw_output or terminal.progress in ("starting", "in_progress"):
+                if status == "queued":
+                    raise UnresolvedRead("polling history regressed after the answer started")
+                status = "in_progress"
+            elif status is None:
+                status = "queued"
+        return selectors, identity, status
+
+    def observe(self, notice):
+        token = notice.checkpoint(key=self.key, scope=self.scope)
+        if self.token != token:
+            row = dict(id=notice.response_id, receipt=token)
+            self._restore_frame(row)
+            self.record(store.encode(row))
+
+    def proof(self):
+        return {"poll": self.digest.hex()}
 
 
 class _AnswerHistory(_AnswerJournal):
@@ -1010,7 +1163,7 @@ class _AnswerHistory(_AnswerJournal):
 
     def __init__(self, root, operation, version=_RESPONSES_FORMAT):
         self.bind_terminal = version in _RESPONSES_LEDGER
-        self.bind_settings = version == "responses-release-v6"
+        self.bind_settings = version in _RESPONSES_SETTINGS
         self.legacy = version not in _RESPONSES_HISTORY
         seed = ["answer-history", operation]
         if self.bind_terminal:
