@@ -46,7 +46,8 @@
 ## 接续与本轮选择
 
 * [#1674](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1674) Python 和 Node 源码已在 Responses 交付和恢复前检查提交的函数及自定义工具结果。
-  [六版 SDK 回放](evidence/serve-result-media-20261228/README.md)通过。新操作用本仓三套独立包，工具仓对应版本待核对。
+  [六版 SDK 回放](evidence/serve-result-media-20261228/README.md)通过。[工具仓 `3fbe67695`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/3fbe676958ab8f1e37fccbbb654d60189d99f1ca/clients.json)核对四套客户端。
+  新操作使用[修正后的版本](SDK_METHOD_COMPATIBILITY.md#核对-responses-工具结果中的媒体)。
   旧任务保持原签发包与操作记录，恢复前另查工具结果的媒体来源。
 
 * [工具仓 `d80bb6ffd`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/d80bb6ffda73ddfd45906fdeb95eb425a16e02c1/README.zh-CN.md#缓存分组与视觉查询) 独立提供缓存分组与视觉查询。
@@ -54,7 +55,7 @@
   首页和缓存指南变更会触发交接检查。[历史视觉回退](VISION_SERVICE_V1.md#交接与回退)仅适用于原环境。
   视觉硬解码与实际缓存命中另验，设备登记不变。
 
-* [工具仓 `84f4e842c`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/README.zh-CN.md#恢复两轮发行记录查询) 在原有三包外新增[两轮发行记录查询包](SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包)。
+* [首个查询包 `84f4e842c`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/84f4e842c45a0e96ef591f0dd794da47ae2a5b58/README.zh-CN.md#恢复两轮发行记录查询) 在原有三包外新增[两轮发行记录查询包](SDK_METHOD_COMPATIBILITY.md#两轮发行记录查询包)。
   新操作可脱离引擎检出，客户机另备资料与 Python。旧任务留在原目录。
 
 * [工具仓 `1ba8a6413`](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/blob/1ba8a6413d74970d86edc789d1c48a12a6d23be0/README.zh-CN.md#项目查询日志对账与文件分页) 已独立提供[项目查询、通用工具对账、Files 分页和旧函数转换](SDK_METHOD_COMPATIBILITY.md#工具仓源码客户端)。
