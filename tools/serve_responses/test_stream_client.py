@@ -5122,6 +5122,11 @@ class PromptBindingTests(unittest.TestCase):
             self.assertEqual(response_client_calls(reply, request=partial), [call])
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(dict(reply, background=False), request=partial)
+            standard = dict(reply, background=True, service_tier='default')
+            self.assertEqual(response_client_calls(standard, request=partial), [call])
+            for tier in ('priority', 'auto', None):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    response_client_calls(dict(standard, service_tier=tier), request=partial)
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(reply, request=dict(partial, stream_options={}))
             for tier in (None, 'auto', 'default'):

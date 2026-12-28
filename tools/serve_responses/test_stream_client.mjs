@@ -17,6 +17,10 @@ test('background options precede tool dispatch and recovery', async () => {
     const partial = {background_options:{completion_window, continuation_id:hint}};
     assert.deepEqual(responseClientCalls(reply,{request:partial}),[call]);
     assert.throws(() => responseClientCalls({...reply,background:false},{request:partial}), ResponseStreamProtocolError);
+    const standard = {...reply,background:true,service_tier:'default'};
+    assert.deepEqual(responseClientCalls(standard,{request:partial}),[call]);
+    for (const service_tier of ['priority','auto',null])
+      assert.throws(() => responseClientCalls({...standard,service_tier},{request:partial}),ResponseStreamProtocolError);
     assert.throws(() => responseClientCalls(reply,{request:{...partial,stream_options:{}}}), ResponseStreamProtocolError);
     for (const service_tier of [undefined,null,'auto','default']) {
       const request = {...base,...partial,background:true,service_tier,stream:null};

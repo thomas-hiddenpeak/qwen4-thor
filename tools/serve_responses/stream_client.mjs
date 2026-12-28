@@ -579,7 +579,7 @@ function operationSettings(request, id, stored = false, prefix) {
     if (typeof value !== 'boolean') throw new ResponseStreamProtocolError('Invalid operation flag', id);
     expected[key] = value;
   }
-  if (extended) expected.background = true;
+  if (extended) Object.assign(expected, {background:true, service_tier:'default'});
   if (stored || (Object.hasOwn(request, 'metadata') && request.metadata !== undefined)) {
     const tags = request.metadata ?? {};
     if (!metadataRecord(tags) || Object.keys(tags).length > 16 ||
@@ -608,6 +608,12 @@ function checkOperation(resource, expected, id, stored = false) {
   const full = stored || Object.hasOwn(resource, 'created_at');
   checkQueue(resource?.status, expected.background, id);
   for (const [key, value] of Object.entries(expected)) {
+    if (key === 'service_tier') {
+      // Minimal tool projections can omit generation settings.
+      if (Object.hasOwn(resource, key) && resource[key] !== undefined && resource[key] !== value)
+        throw new ResponseStreamProtocolError('Response tier conflicts with background window', id);
+      continue;
+    }
     if (key === 'q4t_audio') {
       if (!value && Object.hasOwn(resource, key))
         throw new ResponseStreamProtocolError('Unexpected speech receipt', id);

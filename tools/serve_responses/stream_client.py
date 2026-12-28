@@ -1033,7 +1033,7 @@ def _operation_settings(request, rid, *, stored=False, prefix=None):
                 raise ResponseStreamProtocolError('Invalid operation flag', rid)
             expected[key] = default if value is None else value
     if extended:
-        expected['background'] = True
+        expected.update(background=True, service_tier='default')
     if stored or 'metadata' in request:
         tags = request.get('metadata')
         if tags is None:
@@ -1067,6 +1067,13 @@ def _check_operation(resource, expected, rid, *, stored=False):
     full = stored or 'created_at' in extra or _progress_has(resource, 'created_at')
     _check_queue(_field(resource, 'status'), expected.get('background'), rid)
     for key, value in expected.items():
+        if key == 'service_tier':
+            # Minimal tool projections can omit generation settings.
+            if key in extra or _progress_has(resource, key):
+                actual = extra[key] if key in extra else _field(resource, key)
+                if actual != value:
+                    raise ResponseStreamProtocolError('Response tier conflicts with background window', rid)
+            continue
         if key == 'q4t_audio':
             if not value and (key in extra or _progress_has(resource, key)):
                 raise ResponseStreamProtocolError('Unexpected speech receipt', rid)
