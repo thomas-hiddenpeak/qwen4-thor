@@ -1,0 +1,46 @@
+# Build artifacts
+build/
+build-*/
+.q4t-work/
+
+# Model weights (never in repo)
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+
+# Reference projects (cloned externally, read-only, not part of this repo)
+reference/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python (tools only)
+__pycache__/
+*.pyc
+.venv/
+tools/evalscope/outputs/
+
+# Regenerable vision reference/debug dumps (tools/vision_processor_ref.py,
+# tools/vision_reference.py, tools/video_processor_ref.py; tens of MB, not
+# needed by the test suite — tests skip when absent)
+tools/vision_proc_gt_*.txt
+tools/vision_processor_ref.json
+tools/video_processor_ref.json
+tools/vision_debug.json
+tools/vision_debug.py
+
+# CTest temp output
+Testing/
+.q4t-work-c1-build*.log
+
+# Runtime server artifacts
+server.log
+server.pid

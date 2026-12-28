@@ -1,0 +1,7 @@
+get_filename_component(name "${PROGRAM}" NAME)
+if(NOT name MATCHES "^q4t(-[a-z-]+)?$")
+  message(FATAL_ERROR "Unexpected control program name")
+endif()
+file(SHA256 "${PROGRAM}" digest)
+file(WRITE "${OUTPUT}.tmp" "{\"${name}\", \"${digest}\"},\n")
+file(RENAME "${OUTPUT}.tmp" "${OUTPUT}")

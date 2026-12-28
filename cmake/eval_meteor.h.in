@@ -1,0 +1,5 @@
+#pragma once
+
+namespace q4t::server::meteor {
+inline constexpr char kWordNetHex[] = "@Q4T_METEOR_LEXICON@";
+}  // namespace q4t::server::meteor
