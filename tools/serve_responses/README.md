@@ -1669,6 +1669,11 @@ The name or ID has 1–256 Unicode scalar values and cannot contain NUL. The
 service checks voice availability and permission. Keep the full original
 request. Partial options cannot establish whether speech was enabled.
 
+A progress event or a pending GET must omit `q4t_audio`. Once speech starts,
+the answer cannot grow. On interruption, match the visible PCM on Base64
+quartet boundaries. A received transcript must agree with the retained
+answer even after cancellation or failure.
+
 A native audio event belongs to the final answer. Reject item and agent
 selectors, deltas on done markers and data after base64 padding. The native
 writer sends the complete transcript in a single delta. A cancelled or

@@ -1188,8 +1188,11 @@ function progressMarker(item) {
 }
 
 function checkContext(resource, id, context, snapshot = false, history) {
+  if ((snapshot || resource.status !== 'completed') && Object.hasOwn(resource, 'q4t_audio')) {
+    throw new ResponseStreamProtocolError('Unexpected speech receipt before completion', id);
+  }
   // A pending GET can expose partial work. SSE lifecycle events precede it.
-  if (snapshot && (resource.q4t_audio != null || resource.output_text ||
+  if (snapshot && (resource.output_text ||
       (Array.isArray(resource.output) && resource.output.length &&
        (Object.hasOwn(resource, 'created_at') || resource.object === 'response' ||
         !resource.output.every(progressMarker))))) {
@@ -1498,6 +1501,19 @@ function matchesSegment(observed, expected, begins, ends) {
   return expected.includes(observed);
 }
 
+function pcmWindow(observed, expected) {
+  // Mark Base64 quartet starts only if the first match is unaligned.
+  // A second linear search also handles highly repetitive audio.
+  const pos = expected.indexOf(observed);
+  if (pos < 0 || pos % 4 === 0) return pos >= 0;
+  function marked(value) {
+    const data = Buffer.from(value, 'ascii');
+    for (let i = 0; i < data.length; i += 4) data[i] |= 128;
+    return data;
+  }
+  return marked(expected).includes(marked(observed));
+}
+
 // Native events are ordered as samples, audio.done, transcript, transcript.done.
 // A saved cursor can start partway through any of these groups.
 class Speech {
@@ -1508,14 +1524,57 @@ class Speech {
     this.data = [];
     this.transcript = null;
     this.pcmBytes = 0;
+    this.outsideText = false;
+    this.answerStart = false;
+    this.answerHash = null;
+    this.answerSize = 0;
     this.size = 0;
+  }
+  checkAnswer(text, id) {
+    // A GET after the first audio chunk cannot extend the parent answer.
+    if (!this.answerHash) return;
+    if (this.answerSize && shortText(text, audioLimit)) {
+      const raw = Buffer.from(text);
+      if (this.answerSize <= raw.length && (!this.answerStart || this.answerSize === raw.length) &&
+          createHash('sha256').update(raw.subarray(-this.answerSize)).digest('hex') ===
+            this.answerHash.copy().digest('hex')) return;
+    }
+    throw new ResponseStreamProtocolError('Speech started before the answer was complete', id);
   }
   accept(kind, event, id) {
     if (!kind.startsWith('response.audio.')) {
+      // Check visible parent boundaries without assuming a complete prefix.
+      if (event.agent == null) {
+        const delta = kind === 'response.output_text.delta' || kind === 'response.refusal.delta';
+        const start = kind === 'response.content_part.added' &&
+          ['output_text', 'refusal'].includes(event.part?.type);
+        if (this.phase && (start || delta))
+          throw new ResponseStreamProtocolError('Answer changed after speech began', id);
+        if (delta) {
+          this.outsideText = false;
+          if (this.requested !== false) {
+            this.answerHash ??= createHash('sha256');
+            if (!shortText(event.delta, audioLimit)) this.answerSize = audioLimit + 1;
+            else {
+              this.answerHash.update(event.delta);
+              this.answerSize += Buffer.byteLength(event.delta);
+            }
+          }
+        } else if (start || kind === 'response.output_text.done' || kind === 'response.refusal.done') {
+          this.outsideText = true;
+          if (!this.phase) {
+            this.answerStart = start;
+            this.answerHash = null;
+            this.answerSize = 0;
+          }
+        }
+      }
       if (!this.phase && ['response.created', 'response.in_progress',
         'response.output_text.delta', 'response.refusal.delta'].includes(kind)) this.suffix = false;
       return;
     }
+    if (this.outsideText)
+      throw new ResponseStreamProtocolError('Speech outside the open answer', id);
     const field = kind.slice('response.audio.'.length);
     // AudioProgress binds speech to the final answer, never an item.
     if (this.requested === false ||
@@ -1558,8 +1617,10 @@ class Speech {
     if (!this.phase) return stored || this.suffix;
     if (!stored && this.phase !== 4) return false;
     // A native transcript delta contains the whole utterance.
-    return (this.transcript === null || this.transcript === audio.transcript) &&
-      matchesSegment(this.data.join(''), audio.data, !this.suffix, this.phase >= 2);
+    if (this.transcript !== null && this.transcript !== audio.transcript) return false;
+    const observed = this.data.join('');
+    if (this.suffix && this.phase === 1) return pcmWindow(observed, audio.data);
+    return matchesSegment(observed, audio.data, !this.suffix, this.phase >= 2);
   }
 }
 
@@ -1576,8 +1637,13 @@ function verifyAudio(resource, id, speech, stored) {
     const prefix = speech.phase === 1 && !speech.data.at(-1).endsWith('=');
     if (!prefix && (resource.status === 'incomplete' || (!stored && speech.phase !== 4)))
       throw new ResponseStreamProtocolError('Invalid interrupted speech ending', id);
+    const answer = speech.answerHash || speech.transcript ? speechText(resource, id) : '';
+    speech.checkAnswer(answer, id);
+    if (speech.transcript !== null && speech.transcript !== answer)
+      throw new ResponseStreamProtocolError('Interrupted speech transcript differs from answer', id);
   }
   const text = completed ? speechText(resource, id) : '';
+  if (completed && speech?.phase) speech.checkAnswer(text, id);
   if (!text) {
     if (audio != null || (completed && speech?.phase)) {
       throw new ResponseStreamProtocolError('Unexpected speech without an answer', id);

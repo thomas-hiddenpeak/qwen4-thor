@@ -1795,17 +1795,22 @@ def _progress_marker(item):
 
 
 def _check_context(resource, response_id, expected, *, snapshot=False, history=None):
+    # Some SDKs retain unknown wire fields only in model_extra.
+    extra = None if isinstance(resource, Mapping) else getattr(resource, 'model_extra', None)
+    if ((snapshot or _field(resource, 'status') != 'completed')
+            and (_progress_has(resource, 'q4t_audio')
+                 or isinstance(extra, Mapping) and 'q4t_audio' in extra)):
+        raise ResponseStreamProtocolError('Unexpected speech receipt before completion', response_id)
     # Pending GETs may expose partial work. SSE lifecycle events precede it.
     if snapshot:
         items = _field(resource, 'output')
-        if (_field(resource, 'q4t_audio') is not None or _wire_text(resource)
+        if (_wire_text(resource)
                 or (isinstance(items, list) and items and (
                     _progress_has(resource, 'created_at') or _field(resource, 'object') == 'response' or
                     not all(_progress_marker(i) for i in items)))):
             raise ResponseStreamProtocolError('Output in response progress event', response_id)
     # Older SDKs expose completed_at through model_extra but omit it from
     # model_fields_set. A raw dictionary's "model_extra" is ordinary data.
-    extra = None if isinstance(resource, Mapping) else getattr(resource, 'model_extra', None)
     for name in ('created_at', 'completed_at'):
         if isinstance(extra, Mapping) and name in extra:
             value = extra[name]
@@ -2159,6 +2164,21 @@ def _matches_segment(observed, expected, *, begins, ends):
     return observed in expected
 
 
+def _pcm_window(observed, expected):
+    # Native PCM chunks start at Base64 quartet boundaries. If the first
+    # match is unaligned, mark group starts and search once more, even for
+    # highly repetitive recordings. Both strings are canonical ASCII.
+    pos = expected.find(observed)
+    if pos < 0 or pos % 4 == 0:
+        return pos >= 0
+
+    def marked(value):
+        data = bytearray(value, 'ascii')
+        data[::4] = data[::4].translate(bytes(i | 128 for i in range(256)))
+        return data
+    return marked(observed) in marked(expected)
+
+
 class _Speech:
     """Check only the native opt-in. A saved cursor can start inside the audio."""
 
@@ -2169,14 +2189,58 @@ class _Speech:
         self.data = []
         self.transcript = None
         self.pcm_bytes = 0
+        self.outside_text = False
+        self.answer_start = False
+        self.answer_hash = None
+        self.answer_size = 0
         self.size = 0
+
+    def check_answer(self, text, identifier):
+        # Synthesis starts after the last text byte. Even if the stream
+        # stops during PCM, a GET cannot add text to the visible part.
+        if self.answer_hash is None:
+            return
+        if self.answer_size and _short_text(text, _AUDIO_LIMIT):
+            raw = text.encode()
+            if (self.answer_size <= len(raw) and (not self.answer_start or self.answer_size == len(raw))
+                    and hashlib.sha256(raw[-self.answer_size:]).digest() == self.answer_hash.digest()):
+                return
+        raise ResponseStreamProtocolError('Speech started before the answer was complete', identifier)
 
     def accept(self, kind, event, identifier):
         if not kind.startswith('response.audio.'):
+            # A projected stream may omit the beginning of the answer.
+            # Enforce every boundary we actually see on the parent message.
+            if _field(event, 'agent') is None:
+                delta = kind in ('response.output_text.delta', 'response.refusal.delta')
+                start = (kind == 'response.content_part.added' and
+                         _field(_field(event, 'part'), 'type') in ('output_text', 'refusal'))
+                if self.phase and (start or delta):
+                    raise ResponseStreamProtocolError('Answer changed after speech began', identifier)
+                if delta:
+                    self.outside_text = False
+                    if self.requested is not False:
+                        value = _field(event, 'delta')
+                        if self.answer_hash is None:
+                            self.answer_hash = hashlib.sha256()
+                        if not _short_text(value, _AUDIO_LIMIT):
+                            self.answer_size = _AUDIO_LIMIT + 1
+                        else:
+                            raw = value.encode()
+                            self.answer_hash.update(raw)
+                            self.answer_size += len(raw)
+                elif start or kind in ('response.output_text.done', 'response.refusal.done'):
+                    self.outside_text = True
+                    if not self.phase:
+                        self.answer_start = start
+                        self.answer_hash = None
+                        self.answer_size = 0
             if not self.phase and kind in ('response.created', 'response.in_progress',
                                             'response.output_text.delta', 'response.refusal.delta'):
                 self.suffix = False
             return
+        if self.outside_text:
+            raise ResponseStreamProtocolError('Speech outside the open answer', identifier)
         field = kind[len('response.audio.'):]
         # AudioProgress binds speech to the final answer, never an item.
         if self.requested is False or any(_progress_has(event, k) for k in (
@@ -2220,9 +2284,12 @@ class _Speech:
             return False
         # The native writer emits one complete transcript, even on a
         # suffix read or a disconnect before transcript.done.
-        return ((self.transcript is None or self.transcript == audio['transcript']) and
-                _matches_segment(''.join(self.data), audio['data'],
-                                 begins=not self.suffix, ends=self.phase >= 2))
+        if self.transcript is not None and self.transcript != audio['transcript']:
+            return False
+        observed = ''.join(self.data)
+        if self.suffix and self.phase == 1:
+            return _pcm_window(observed, audio['data'])
+        return _matches_segment(observed, audio['data'], begins=not self.suffix, ends=self.phase >= 2)
 
 
 def _audio(resource, identifier, speech, *, stored):
@@ -2241,7 +2308,13 @@ def _audio(resource, identifier, speech, *, stored):
         prefix = speech.phase == 1 and not speech.data[-1].endswith('=')
         if not prefix and (status == 'incomplete' or (not stored and speech.phase != 4)):
             raise ResponseStreamProtocolError('Invalid interrupted speech ending', identifier)
+        answer = _speech_text(resource, identifier) if speech.answer_hash or speech.transcript else ''
+        speech.check_answer(answer, identifier)
+        if speech.transcript is not None and speech.transcript != answer:
+            raise ResponseStreamProtocolError('Interrupted speech transcript differs from answer', identifier)
     text = _speech_text(resource, identifier) if completed else ''
+    if completed and speech is not None and speech.phase:
+        speech.check_answer(text, identifier)
     if not text:
         if audio is not None or (completed and speech is not None and speech.phase):
             raise ResponseStreamProtocolError('Unexpected speech without an answer', identifier)
