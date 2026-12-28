@@ -2,14 +2,14 @@
 
 [引擎 #1696](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1696) · [核对省略回执](../../SDK_METHOD_COMPATIBILITY.md#核对跨轮省略的推理条目)
 
-从引擎 `412882fb0b3aaa0d43da4c8a00fd4b23215f97e3` 生成，只更新 Python 和 Node Responses 读取器。
+从引擎 `d62481986ce32705bb8c59574bc9d3893bf1d7a7` 生成，只更新 Python 和 Node Responses 读取器。
 [逐文件记录](readback.json)保留前后摘要和交叉拒绝。每包在六版 SDK 上的
 [1,440 组项目查询](project.json.gz)与[前版](../serve-background-client-followup-20261228/README.md)一致。
 rev798 尚不产生省略回执。仅客户端升级不会改变服务能力。
 
 ```bash
 python3 -IB tools/ci/client_handoff.py --tool-followup --build
-python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/5fcd3f32ca7f25d57b05237a9db63314b4744ba7a02dfcf10446e4217fabecec/q4t-responses-tool-followup.tar.gz
+python3 -IB tools/ci/client_handoff.py --tool-followup --check build/clients/38fd5f7e808c1c936ff45439c0dff5bcae431a35ba700aef4a9d3c7f8de06e10/q4t-responses-tool-followup.tar.gz
 python3 -IB docs/evidence/serve-turn-client-followup-20261228/verify.py
 ```
 
