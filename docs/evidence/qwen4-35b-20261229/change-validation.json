@@ -79,6 +79,8 @@
     "docs/evidence/qwen4-35b-20261229/propagation.json": "e89b2ff1627b9f6119ca759a1c361110b2405f0321129e54f696d303c653d0d8",
     "docs/evidence/qwen4-35b-20261229/protocol-cpu.txt": "4e21bc1f771119645fa07950514d6126373529bf0c1c459cce5337cf06be640e",
     "docs/evidence/qwen4-35b-20261229/protocol-red.txt": "b193e3965ae60c5a52988230f41b8045c062f109dcaaf5b304d03dd3bdd21583",
+    "docs/evidence/qwen4-35b-20261229/protocol.json": "4d4ce2714a5e2ada0a5211d97ebcc6b0608409a962a4a93c10baf264c9c8f8dd",
+    "docs/evidence/qwen4-35b-20261229/protocol1-lease.json": "e5549f75dba5c09d59a074e41b4790f3c1ccd2ba24d1fbfca7a4c9ba46746d25",
     "docs/evidence/qwen4-35b-20261229/replay1-lease.json": "2ff0d5370d4d5dd39ad0f11839166df3226d0c29a48421ffd29bb6684d74672a",
     "docs/evidence/qwen4-35b-20261229/rounded.json": "585741f1da10d9feeaea4ea8182b6b877d3609da3816468ca3c3ca0bd2c36837",
     "docs/evidence/qwen4-35b-20261229/verify.py": "204e008d850ea4ff01d2f8f7652e96132b05edb2b7037bf6e50d37ae60804e3d"
@@ -86,6 +88,6 @@
   "verify": "docs/evidence/qwen4-35b-20261229/verify.py",
   "device": {
     "kind": "gpu-lease",
-    "record": "docs/evidence/qwen4-35b-20261229/replay1-lease.json"
+    "record": "docs/evidence/qwen4-35b-20261229/protocol1-lease.json"
   }
 }

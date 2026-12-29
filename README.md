@@ -60,6 +60,8 @@ Keep media disabled and experts resident. The NVIDIA export has only been
 checked for metadata compatibility. The existing release and managed Flash
 installation do not include this source change.
 The [short greedy checks](docs/evidence/qwen4-35b-20261229/README.md) passed.
+The [Chat follow-up](docs/evidence/qwen4-35b-20261229/protocol.json) also
+checked reasoning budgets, streamed output and a tool result from this README.
 The independent full-chain logits comparison exceeded 15% on both steps.
 Treat the path as experimental. Sampling equivalence remains unverified.
 

@@ -60,7 +60,9 @@ FP32 递归状态占 60 MiB，另有卷积状态。以下为主机计算的设�
 
 本次[原始结果与复核范围](evidence/qwen4-35b-20261229/README.md)包括
 Thor 短验和 CPU 对照。整链 logits 的 15% 门槛未通过。
-直接生成和 Chat 仅证明记录中的贪心请求，不推广到采样一致性。
+首批贪心请求之后，[5 条 Chat 补验](evidence/qwen4-35b-20261229/protocol.json)
+核对了思考预算、一次带种子的低温采样流和一次真实版本查询回填。
+采样流验证协议和答案，不证明采样分布一致。
 
 按[构建与使用](../README.zh-CN.md)配置 Thor 开发目录。
 在同一源码下构建 q4t、q4t_text_plan、q4t_text_contracts 和 q4t_text_capture。

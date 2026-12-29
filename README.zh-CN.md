@@ -47,7 +47,9 @@ rev798 和 rev796 在本机均无法启动。恢复使用已核准的 rev800 主
 `q4t serve --model-dir "$MODEL" --no-mtp --max-seq 1 --max-len 4096 --max-prefill 512`。
 该模型默认服务名为 `qwen4-35b-a3b`。请保持媒体关闭、专家驻留。
 NVIDIA 导出仅核对元数据兼容。已有发行版和 Flash 托管安装不包含这项源码改动。
-[贪心短验](docs/evidence/qwen4-35b-20261229/README.md)通过，
+[贪心短验](docs/evidence/qwen4-35b-20261229/README.md)通过。
+[Chat 补验](docs/evidence/qwen4-35b-20261229/protocol.json)还核对了思考预算、
+流式响应和读取英文 README 版本号的工具回填。
 独立整链 logits 比较两步均超出 15%。该路径仍属实验性质，采样等价性未确认。
 
 **PLE SSD Stream** 在主干第 2 层（从 0 计为 1）使用 51.2 GB FP8
