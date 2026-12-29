@@ -576,6 +576,7 @@ Status RunLayers(
   // before any layer mutates recurrent state, including failed forwards.
   InvalidateVerifyCheckpoints(m);
   const ModelConfig& cfg = m.cfg;
+  const OrderedProjectionScope projection_scope(cfg.IsQwen4Moe35B());
   // Every model entry point already owns the logical positions copied to
   // m.d_positions. Reduce once on host, not once per full-attention layer.
   // Packed/ragged batches need the maximum over all rows, not the last row.

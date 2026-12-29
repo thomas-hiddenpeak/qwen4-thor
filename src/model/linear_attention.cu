@@ -6,6 +6,7 @@
 // (output_gate_type), and the output projection.
 #include "q4t/model/layer_subtiming.h"
 #include "q4t/model/linear_attention.h"
+#include "ordered_norm.cuh"
 
 #include <cuda_bf16.h>
 #include <cuda_runtime.h>
@@ -63,11 +64,11 @@ __device__ __forceinline__ uint16_t FloatToBf16(float f) {
   const __nv_bfloat16 b = __float2bfloat16_rn(f);
   return *reinterpret_cast<const uint16_t*>(&b);
 }
-__device__ __forceinline__ float Silu(float v) {
-  return v / (1.0f + __expf(-v));
+__device__ __forceinline__ float Silu(float v, bool ordered) {
+  return v / (1.0f + (ordered ? expf(-v) : __expf(-v)));
 }
-__device__ __forceinline__ float Sigmoid(float v) {
-  return 1.0f / (1.0f + __expf(-v));
+__device__ __forceinline__ float Sigmoid(float v, bool ordered) {
+  return 1.0f / (1.0f + (ordered ? expf(-v) : __expf(-v)));
 }
 
 // Block-wide sum reduction over blockDim.x threads (result in shared slot 0).
@@ -282,7 +283,7 @@ __global__ void CausalConv1dWithCkptKernel(
     const uint16_t* __restrict__ input, uint16_t* __restrict__ output,
     const uint16_t* __restrict__ old_state, uint16_t* __restrict__ ckpt,
     const uint16_t* __restrict__ w, int T, int channels, int conv_k,
-    int num_ckpt, uint16_t* __restrict__ capture) {
+    int num_ckpt, uint16_t* __restrict__ capture, bool ordered) {
   const int ch = blockIdx.x * blockDim.x + threadIdx.x;
   if (ch >= channels) return;
   const int z = blockIdx.y;
@@ -304,7 +305,8 @@ __global__ void CausalConv1dWithCkptKernel(
         val = Bf16ToFloat(input[static_cast<size_t>(src_t) * channels + ch]);
       acc += val * wv[k];
     }
-    output[static_cast<size_t>(z) * channels + ch] = FloatToBf16(Silu(acc));
+    output[static_cast<size_t>(z) * channels + ch] =
+        FloatToBf16(Silu(acc, ordered));
   } else {
     const int t = z - T;
     uint16_t* dst = ckpt + (static_cast<size_t>(t) * channels + ch) * hist;
@@ -373,7 +375,7 @@ __global__ void Conv1dUpdateStateKernel(uint16_t* __restrict__ state,
 __global__ void CausalConv1dMultiSeqKernel(
     const uint16_t* __restrict__ input, uint16_t* __restrict__ output,
     const uint16_t* __restrict__ old_state, const uint16_t* __restrict__ w,
-    const int* __restrict__ d_seq_id, int channels, int conv_k) {
+    const int* __restrict__ d_seq_id, int channels, int conv_k, bool ordered) {
   const int ch = blockIdx.x * blockDim.x + threadIdx.x;
   if (ch >= channels) return;
   const int t = blockIdx.y;
@@ -398,7 +400,8 @@ __global__ void CausalConv1dMultiSeqKernel(
       val = Bf16ToFloat(input[static_cast<size_t>(t) * channels + ch]);
     acc += val * wv[k];
   }
-  output[static_cast<size_t>(t) * channels + ch] = FloatToBf16(Silu(acc));
+  output[static_cast<size_t>(t) * channels + ch] =
+      FloatToBf16(Silu(acc, ordered));
 }
 
 // Update conv_state for B2 multi-sequence decode. Grid: dim3(ch_blocks, B).
@@ -433,7 +436,7 @@ __global__ void CausalConv1dMultiSeqCausalKernel(
     const uint16_t* __restrict__ input, uint16_t* __restrict__ output,
     const uint16_t* __restrict__ old_state, const uint16_t* __restrict__ w,
     const int* __restrict__ d_seq_id, int channels, int conv_k, int T,
-    const int* __restrict__ token_local) {
+    const int* __restrict__ token_local, bool ordered) {
   const int ch = blockIdx.x * blockDim.x + threadIdx.x;
   if (ch >= channels) return;
   const int t = blockIdx.y;  // packed token index = b*tps + tt
@@ -461,7 +464,8 @@ __global__ void CausalConv1dMultiSeqCausalKernel(
           input[static_cast<size_t>(t - (tt - src_t)) * channels + ch]);
     acc += val * wv[k];
   }
-  output[static_cast<size_t>(t) * channels + ch] = FloatToBf16(Silu(acc));
+  output[static_cast<size_t>(t) * channels + ch] =
+      FloatToBf16(Silu(acc, ordered));
 }
 
 // Update conv_state for MTP multi-sequence VERIFY. Sequence-major: packed
@@ -636,7 +640,7 @@ __global__ void __launch_bounds__(128, 2) GatedDeltaNetKernel(
 // slots of qkv (v untouched); the extra BF16 round on the normalized value is
 // within tolerance (the source q/k were already BF16).
 __global__ void GdnRegPrepNormKernel(uint16_t* __restrict__ qkv, int T, int nkh,
-                                     int kd, int token_stride) {
+                                     int kd, int token_stride, bool ordered) {
   constexpr int NPT = 4;  // kd / 32 (kd == 128)
   const int gwarp = (blockIdx.x * blockDim.x + threadIdx.x) >> 5;
   const int lane = threadIdx.x & 31;
@@ -644,6 +648,20 @@ __global__ void GdnRegPrepNormKernel(uint16_t* __restrict__ qkv, int T, int nkh,
   const int t = gwarp / nkh, h_k = gwarp % nkh;
   const int q_base = t * token_stride + h_k * kd + lane * NPT;
   const int k_base = t * token_stride + nkh * kd + h_k * kd + lane * NPT;
+  if (ordered) {
+    const float q_sq = OrderedSquareSum<128>(qkv + q_base - lane * NPT);
+    const float k_sq = OrderedSquareSum<128>(qkv + k_base - lane * NPT);
+    const float q_inv = OrderedRsqrt(q_sq + 1.e-6f);
+    const float k_inv = OrderedRsqrt(k_sq + 1.e-6f);
+    constexpr float kQueryScale = 0.08838834764831845f;  // 1 / sqrt(128)
+#pragma unroll
+    for (int p = 0; p < NPT; ++p) {
+      const float q = Bf16ToFloat(qkv[q_base + p]) * q_inv;
+      qkv[q_base + p] = FloatToBf16(q * kQueryScale);
+      qkv[k_base + p] = FloatToBf16(Bf16ToFloat(qkv[k_base + p]) * k_inv);
+    }
+    return;
+  }
   float qq[NPT], kk[NPT], qs = 0.0f, ks = 0.0f;
 #pragma unroll
   for (int p = 0; p < NPT; ++p) {
@@ -1203,7 +1221,7 @@ __global__ void __launch_bounds__(128, 2) GatedDeltaNetMultiSeqCausalKernel(
 __global__ void NormGateKernel(uint16_t* __restrict__ y_ssm,
                                const uint16_t* __restrict__ z,
                                const uint16_t* __restrict__ weight,
-                               float eps, int nv, int vd) {
+                               float eps, int nv, int vd, bool ordered) {
   const int token = blockIdx.x;
   const int head = blockIdx.y;
   const int tid = threadIdx.x;
@@ -1211,13 +1229,20 @@ __global__ void NormGateKernel(uint16_t* __restrict__ y_ssm,
   __shared__ float s_inv_rms;
   __shared__ float s_part[128];
 
-  float sum_sq = 0.0f;
-  for (int i = tid; i < vd; i += blockDim.x) {
-    const float v = Bf16ToFloat(y_ssm[off + i]);
-    sum_sq += v * v;
+  if (ordered && vd == 128) {
+    if (tid < 32) {
+      const float sum = OrderedSquareSum<128>(y_ssm + off);
+      if (tid == 0) s_inv_rms = OrderedRsqrt(sum / 128 + eps);
+    }
+  } else {
+    float sum_sq = 0.0f;
+    for (int i = tid; i < vd; i += blockDim.x) {
+      const float v = Bf16ToFloat(y_ssm[off + i]);
+      sum_sq += v * v;
+    }
+    sum_sq = BlockReduceSum(sum_sq, s_part);
+    if (tid == 0) s_inv_rms = rsqrtf(sum_sq / vd + eps);
   }
-  sum_sq = BlockReduceSum(sum_sq, s_part);
-  if (tid == 0) s_inv_rms = rsqrtf(sum_sq / vd + eps);
   __syncthreads();
   const float inv_rms = s_inv_rms;
   for (int i = tid; i < vd; i += blockDim.x) {
@@ -1225,7 +1250,7 @@ __global__ void NormGateKernel(uint16_t* __restrict__ y_ssm,
     const float w = Bf16ToFloat(weight[i]);
     const float normalized = y_val * inv_rms * w;
     const float z_val = Bf16ToFloat(z[off + i]);
-    y_ssm[off + i] = FloatToBf16(normalized * Sigmoid(z_val));
+    y_ssm[off + i] = FloatToBf16(normalized * Sigmoid(z_val, ordered));
   }
 }
 
@@ -1440,8 +1465,9 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   // elements vs the T=8 cuBLASLt row (14x1-ULP + 1x5-ULP). Scoped to
   // in_proj_qkv only; the FP8 shadow path and all other GEMMs are
   // untouched. Default runtime behavior is unchanged (env var unset).
+  const bool ordered = OrderedProjectionScope::Enabled();
   const bool rowwise_inproj =
-      !runtime::UsePrefillKernels() &&
+      !ordered && !runtime::UsePrefillKernels() &&
       std::getenv("Q4T_INPROJ_ROWWISE_GEMV") != nullptr && T >= 2 && T <= 8 &&
       w.in_proj_qkv_fp8.w == nullptr && (hs % 8) == 0;
   if (rowwise_inproj) {
@@ -1525,7 +1551,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
       // major packed rows), conv_state is the pooled [max_seq, ...] base.
       CausalConv1dMultiSeqCausalKernel<<<dim3(ch_blocks, T), kBlock, 0, stream>>>(
           d_qkv_raw, d_qkv, conv_state, w.conv1d, d_seq_id, in_qkv, conv_k,
-          tokens_per_seq, rag_local);
+          tokens_per_seq, rag_local, ordered);
       if (cudaGetLastError() != cudaSuccess) {
         return Status::Fail("conv1d multi-seq causal launch");
       }
@@ -1551,7 +1577,8 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
       // B2 multi-sequence decode: each token t uses its own sequence's conv
       // slice (d_seq_id[t]); conv_state is the pooled [max_seq, ...] base.
       CausalConv1dMultiSeqKernel<<<dim3(ch_blocks, T), kBlock, 0, stream>>>(
-          d_qkv_raw, d_qkv, conv_state, w.conv1d, d_seq_id, in_qkv, conv_k);
+          d_qkv_raw, d_qkv, conv_state, w.conv1d, d_seq_id, in_qkv, conv_k,
+          ordered);
       if (cudaGetLastError() != cudaSuccess) {
         return Status::Fail("conv1d multi-seq launch");
       }
@@ -1564,7 +1591,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
       const int z_blocks = T + (conv_ckpt ? num_ckpt : 0);
       CausalConv1dWithCkptKernel<<<dim3(ch_blocks, z_blocks), kBlock, 0, stream>>>(
           d_qkv_raw, d_qkv, conv_state, conv_ckpt, w.conv1d, T, in_qkv, conv_k,
-          conv_ckpt ? num_ckpt : 0, conv_capture);
+          conv_ckpt ? num_ckpt : 0, conv_capture, ordered);
       if (cudaGetLastError() != cudaSuccess) {
         return Status::Fail("conv1d launch");
       }
@@ -1650,8 +1677,8 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
         {
           const int pblk = 128;                 // 4 warps/block
           const int pgrid = (T * nkh + 3) / 4;  // ceil(T*nkh warps / 4)
-          GdnRegPrepNormKernel<<<pgrid, pblk, 0, stream>>>(d_qkv, T, nkh, kd,
-                                                           in_qkv);
+          GdnRegPrepNormKernel<<<pgrid, pblk, 0, stream>>>(
+              d_qkv, T, nkh, kd, in_qkv, ordered);
           if (cudaGetLastError() != cudaSuccess) {
             return Status::Fail("gdn reg prep launch");
           }
@@ -1723,7 +1750,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   {
     dim3 grid(T, nv);
     NormGateKernel<<<grid, 128, 0, stream>>>(d_y_ssm, d_z, w.norm, w.eps, nv,
-                                             vd);
+                                             vd, ordered);
     if (cudaGetLastError() != cudaSuccess) {
       return Status::Fail("norm gate launch");
     }

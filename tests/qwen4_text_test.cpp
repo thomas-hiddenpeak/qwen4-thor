@@ -1,3 +1,4 @@
+#include "q4t/model/ordered_projection.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/chat_response_parser.h"
 #include "q4t/server/thinking_budget.h"
@@ -6,7 +7,32 @@
 #include <cstdlib>
 #include <memory>
 #include <string>
+#include <thread>
 #include <vector>
+
+Q4T_TEST(qwen4_ordered_projections_are_forward_local) {
+  using Scope = q4t::model::OrderedProjectionScope;
+  Q4T_CHECK(!Scope::Enabled());
+  {
+    const Scope qwen4(true);
+    Q4T_CHECK(Scope::Applies(256, 8192));
+    Q4T_CHECK(Scope::Applies(8192, 256));
+    Q4T_CHECK(Scope::Applies(4, 8192));
+    Q4T_CHECK(!Scope::Applies(248320, 2048));
+    Q4T_CHECK(!Scope::Applies(2048, 128));
+    bool inherited = true;
+    std::thread other([&] { inherited = Scope::Enabled(); });
+    other.join();
+    Q4T_CHECK(!inherited);
+    {
+      const Scope flash(false);
+      Q4T_CHECK(!Scope::Applies(256, 8192));
+    }
+    Q4T_CHECK(Scope::Enabled());
+  }
+  Q4T_CHECK(!Scope::Enabled());
+  return true;
+}
 
 Q4T_TEST(chat_qwen4_async_result_references) {
   std::string previous;

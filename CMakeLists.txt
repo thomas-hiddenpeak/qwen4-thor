@@ -207,6 +207,7 @@ add_library(q4t_model STATIC
   src/model/decode_metadata_upload.cpp
   src/model/metadata_upload_batch.cpp
   src/model/gemv.cu
+  src/model/ordered_projection.cu
   src/model/gemv_hc_inject.cu
   src/model/small_m_gemm.cu
   src/mtp/moe_bf16.cu

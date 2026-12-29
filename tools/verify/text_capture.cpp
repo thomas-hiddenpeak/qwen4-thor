@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "q4t/model/model_owner.h"
+#include "q4t/model/ordered_projection.h"
 #include "q4t/runtime/startup_plan.h"
 #include "q4t/server/server_options.h"
 #include "q4t/text/tokenizer.h"
@@ -61,6 +62,47 @@ int Best(const std::vector<uint16_t>& logits) {
          logits.begin();
 }
 
+// Check independent inputs, row/column tails and the single-row path. The
+// leading cancellation distinguishes an ordered FP32 dot from a split sum.
+void CheckProjection(int m, int n, int k) {
+  std::vector<uint16_t> x(m * k), w(n * k), result(m * n);
+  uint32_t state = 20261229;
+  const auto sample = [&] {
+    state = state * 1664525u + 1013904223u;
+    return static_cast<uint16_t>((state & 0x8000) | (0x3a00 + (state >> 21)));
+  };
+  std::generate(x.begin(), x.end(), sample);
+  std::generate(w.begin(), w.end(), sample);
+  std::fill_n(x.begin(), k, 0x3f80);  // 1
+  std::fill_n(w.begin(), k, 0);
+  w[0] = 0x4b80;  // 2^24
+  w[1] = 0x3f80;
+  w[2] = 0xcb80;  // -2^24
+  DeviceBuffer a(x.size()), b(w.size()), out(result.size());
+  Check(cudaMemcpy(a.data, x.data(), x.size() * 2, cudaMemcpyHostToDevice));
+  Check(cudaMemcpy(b.data, w.data(), w.size() * 2, cudaMemcpyHostToDevice));
+  if (OrderedProjection(a.data + 1, b.data, out.data, m, n, k, nullptr) ||
+      OrderedProjection(a.data, b.data, out.data, m, n, k - 1, nullptr) ||
+      !OrderedProjection(a.data, b.data, out.data, m, n, k, nullptr))
+    throw std::runtime_error("ordered projection validation failed");
+  Check(cudaMemcpy(result.data(), out.data, result.size() * 2,
+                   cudaMemcpyDeviceToHost));
+  const auto fp = [](uint16_t v) {
+    return std::bit_cast<float>(uint32_t{v} << 16);
+  };
+  for (int i = 0; i < m; ++i) {
+    for (int j = 0; j < n; ++j) {
+      float acc = 0;
+      for (int p = 0; p < k; ++p)
+        acc = std::fma(fp(x[i * k + p]), fp(w[j * k + p]), acc);
+      const uint32_t bits = std::bit_cast<uint32_t>(acc);
+      const uint16_t expected = (bits + 0x7fff + ((bits >> 16) & 1)) >> 16;
+      if (expected != result[i * n + j])
+        throw std::runtime_error("ordered projection rounding changed");
+    }
+  }
+}
+
 void Capture(const std::string& root, const Path& output) {
   ModelConfig cfg;
   Check(runtime::ConfigureTextModel(root, &cfg));
@@ -87,6 +129,10 @@ void Capture(const std::string& root, const Path& output) {
   tokens.exceptions(std::ios::badbit | std::ios::failbit);
   for (auto i : ids) tokens << i << '\n';
   tokens.close();
+  CheckProjection(1, 37, 8192);
+  CheckProjection(7, 65, 256);
+  CheckProjection(16, 32, 2048);
+  std::puts("ordered_projection=pass cases=3");
   ModelOwner owner;
   Check(owner.Load(cfg, nullptr));
   auto& model = owner.Get();
