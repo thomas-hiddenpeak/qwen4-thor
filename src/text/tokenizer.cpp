@@ -1069,6 +1069,17 @@ Status Tokenizer::Encode(std::string_view text,
 
 Status Tokenizer::Decode(const std::vector<std::uint32_t>& ids,
                          bool skip_special_tokens, std::string* out) const {
+  return DecodeImpl(
+      ids, skip_special_tokens ? DecodeMode::kText : DecodeMode::kRaw, out);
+}
+
+Status Tokenizer::DecodeChat(const std::vector<std::uint32_t>& ids,
+                             std::string* out) const {
+  return DecodeImpl(ids, DecodeMode::kChat, out);
+}
+
+Status Tokenizer::DecodeImpl(const std::vector<std::uint32_t>& ids,
+                             DecodeMode mode, std::string* out) const {
   const TokenizerData& data = impl_->data;
   if (ids.size() > data.limits.max_tokens) {
     return Status::Fail("decode input exceeds max_tokens");
@@ -1114,7 +1125,12 @@ Status Tokenizer::Decode(const std::vector<std::uint32_t>& ids,
       return Status::Fail("decoded output exceeds max_input_bytes");
     }
     const AddedToken& token = data.added_tokens[added->second];
-    if (!skip_special_tokens || !token.special) {
+    const bool delimiter =
+        mode == DecodeMode::kChat &&
+        data.profile == TokenizerProfile::kQwen4Moe &&
+        (token.content == "<think>" || token.content == "</think>" ||
+         token.content == "<tool_call>" || token.content == "</tool_call>");
+    if (mode == DecodeMode::kRaw || !token.special || delimiter) {
       if (out->size() > data.limits.max_input_bytes ||
           token.content.size() >
               data.limits.max_input_bytes - out->size()) {

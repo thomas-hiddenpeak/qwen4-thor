@@ -936,6 +936,11 @@ Status RenderChatPrompt(
   const auto end_message = [&](size_t index) {
     if (spans) (*spans)[index].prompt_end = prompt->size();
   };
+  const auto result_reference = [&](size_t index) {
+    const auto id = ms[index].GetString("tool_call_id");
+    return "[Tool result reference: call_" +
+           std::to_string(call_references.at(id)) + "]\n";
+  };
   std::vector<std::string> text;
   size_t last_query = ms.size();
   for (size_t i = 0; i < ms.size(); ++i) {
@@ -957,8 +962,10 @@ Status RenderChatPrompt(
       if (!annotations) return annotations;
     }
     if (role == "user") {
-      if (!(text.back().starts_with("<tool_response>") &&
-            text.back().ends_with("</tool_response>")))
+      // Qwen4 identifies the last user by role alone. Only Flash wraps
+      // prior tool results in user turns.
+      if (segments || !(text.back().starts_with("<tool_response>") &&
+                        text.back().ends_with("</tool_response>")))
         last_query = i;
     }
   }
@@ -1011,7 +1018,7 @@ Status RenderChatPrompt(
       append(Header(ms[j], role), true);
       if (role == "assistant") {
         append("<think>", true);
-        if (preserve || i > last_query) {
+        if (preserve || last_query == ms.size() || i > last_query) {
           std::string_view reasoning;
           s = ResolveMessageReasoning(ms[i], i, &reasoning);
           if (!s) return s;
@@ -1031,6 +1038,8 @@ Status RenderChatPrompt(
           (*spans)[j].source_begin = 0;
           (*spans)[j].source_size = contents[j].size();
         }
+        if (role == "tool" && !async_call_ids.empty())
+          append(result_reference(j), false);
         begin_content(j);
         append(contents[j], false);
       }
@@ -1102,11 +1111,7 @@ Status RenderChatPrompt(
       const auto result = tool_result_order[i];
       const auto participant = Participant(ms[result]);
       *prompt += "\n<tool_response>\n";
-      if (!async_call_ids.empty())
-        *prompt += "[Tool result reference: call_" +
-                   std::to_string(call_references.at(
-                       ms[result].GetString("tool_call_id"))) +
-                   "]\n";
+      if (!async_call_ids.empty()) *prompt += result_reference(result);
       if (!participant.empty()) *prompt += participant.substr(1) + "\n";
       begin_content(result);
       *prompt += text[result] + "\n</tool_response>";
