@@ -159,6 +159,18 @@ BatchTokenCodec ChatServer::BatchCodec(const BinaryAccess& access,
            (access.cancelled && access.cancelled());
   };
   BatchTokenCodec codec;
+  if (!native_embedding && tok_ &&
+      tok_->profile() == text::TokenizerProfile::kQwen4Moe) {
+    codec.encode_segments =
+        [this, cancelled](std::string_view input, std::vector<uint32_t>* tokens,
+                          std::span<const text::TokenSegment> parts) {
+          auto lock = LockUnlessCancelled(tok_mu_, cancelled);
+          if (!lock.owns_lock())
+            return Status::Fail("Batch tokenizer wait cancelled");
+          return tok_->Encode(input, tokens,
+                              {.cancelled = cancelled, .segments = parts});
+        };
+  }
   codec.encode = [this, cancelled, native_embedding](std::string_view text,
                                    std::vector<uint32_t>* tokens) {
     auto& mutex = native_embedding ? embedding_tok_mu_ : tok_mu_;

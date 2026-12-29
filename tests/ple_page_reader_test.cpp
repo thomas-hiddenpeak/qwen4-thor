@@ -43,6 +43,41 @@ uint8_t PatternByte(uint64_t offset) {
 
 }  // namespace
 
+Q4T_TEST(ple_page_reader_qwen4_moe_files_and_partial_pages) {
+  char first[] = "/tmp/q4t_first_XXXXXX";
+  char second[] = "/tmp/q4t_second_XXXXXX";
+  for (char* name : {first, second}) {
+    int fd = mkstemp(name);
+    Q4T_CHECK(fd >= 0);
+    std::string bytes(4095 + 256 + (name == first ? 7 : 0),
+                      name == first ? 'A' : 'B');
+    Q4T_CHECK(write(fd, bytes.data(), bytes.size()) == ssize_t(bytes.size()));
+    Q4T_CHECK(close(fd) == 0);
+  }
+  PlePageReader* reader = nullptr;
+  const uint64_t parts[] = {4095, 4095};
+  const std::string paths[] = {first, second};
+  const uint64_t invalid[] = {4095, 4096};
+  Q4T_CHECK(!PlePageReader::Create(first, 128, 0, 0, 4, &reader, invalid, paths)
+                 .ok());
+  Q4T_CHECK(
+      !PlePageReader::Create(first, 128, 0, 0, 4, &reader, parts, {paths, 1})
+           .ok());
+  Q4T_CHECK(
+      PlePageReader::Create(first, 128, 0, 0, 4, &reader, parts, paths).ok());
+  unlink(first);
+  unlink(second);
+  const int64_t rows[] = {2, 0, 3, 2, 1};
+  std::vector<uint8_t> out(5 * 128);
+  ReadStats stats{};
+  Q4T_CHECK(reader->Gather(rows, 5, out.data(), &stats).ok());
+  delete reader;
+  Q4T_CHECK(stats.valid_rows == 5 && stats.unique_pages == 4);
+  for (size_t i = 0; i < out.size(); ++i)
+    Q4T_CHECK(out[i] == (rows[i / 128] < 2 ? 'A' : 'B'));
+  return true;
+}
+
 Q4T_TEST(ple_page_reader_basic_rows) {
   // 4 MiB file, row_bytes = 160 (like the real PLE).
   const size_t kRowBytes = 160;

@@ -912,6 +912,12 @@ target_include_directories(q4t_startup_plan PUBLIC include)
 target_link_libraries(q4t_startup_plan PUBLIC q4t_model q4t_runtime)
 target_link_libraries(q4t_server PUBLIC q4t_startup_plan)
 
+# Host metadata verification only. No CUDA allocation or weight payload reads.
+add_executable(q4t_text_plan EXCLUDE_FROM_ALL tools/verify/text_plan.cpp)
+target_link_libraries(q4t_text_plan PRIVATE q4t_startup_plan q4t_text)
+add_executable(q4t_text_capture EXCLUDE_FROM_ALL tools/verify/text_capture.cpp)
+target_link_libraries(q4t_text_capture PRIVATE q4t_startup_plan q4t_text)
+
 if(Q4T_STARTUP_RESOURCE_PLAN)
   target_compile_definitions(q4t_server PRIVATE Q4T_STARTUP_RESOURCE_PLAN=1)
   target_sources(q4t PRIVATE tools/verify/startup_plan/reservation.cpp)
@@ -1367,6 +1373,13 @@ if(Q4T_BUILD_TESTS)
   target_link_libraries(q4t_agent_capacity PRIVATE ${Q4T_TEST_LIBS})
 
   add_executable(q4t_tests ${Q4T_TEST_SOURCES})
+  add_executable(q4t_text_contracts EXCLUDE_FROM_ALL
+    tests/test_main.cpp tests/io_model_config_test.cpp
+    tests/flash_checkpoint_test.cpp tests/ple_page_reader_test.cpp
+    tests/server_chat_message_profile_test.cpp
+    tests/server_thinking_budget_test.cpp tests/qwen4_text_test.cpp)
+  target_link_libraries(q4t_text_contracts PRIVATE q4t_server)
+  target_compile_options(q4t_text_contracts PRIVATE -Wall -Wextra -Werror)
   add_executable(q4t_vision_tower_contract EXCLUDE_FROM_ALL
     tools/vision_service/tower_probe.cpp)
   target_include_directories(q4t_vision_tower_contract PRIVATE include)

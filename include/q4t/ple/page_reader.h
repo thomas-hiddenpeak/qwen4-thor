@@ -56,11 +56,13 @@ class PlePageReader {
   // `row_range_begin` / `row_range_end` delimit the valid global row-id range
   // [begin, end); ids outside are skipped (output left zeroed). For TP=1 this
   // is [0, total_rows). Optional byte offsets locate equally sized parts
-  // in logical row order. Page alignment stays relative to the file.
+  // in logical row order. Multi-file tables supply a path per logical part.
+  // Page alignment and page deduplication stay relative to each file.
   static Status Create(const std::string& path, size_t row_bytes,
-                        int64_t file_row_start, int64_t row_range_begin,
-                        int64_t row_range_end, PlePageReader** out,
-                       std::span<const uint64_t> parts = {});
+                       int64_t file_row_start, int64_t row_range_begin,
+                       int64_t row_range_end, PlePageReader** out,
+                       std::span<const uint64_t> parts = {},
+                       std::span<const std::string> part_files = {});
 
   ~PlePageReader();
   PlePageReader(const PlePageReader&) = delete;

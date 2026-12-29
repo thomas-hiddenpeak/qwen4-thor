@@ -79,9 +79,13 @@ Status ThinkingBudget::Init(int64_t limit, std::string_view prompt,
   if (!Tracking()) return Status();
   state_.json_output = json_output;
   state_.tool_regions = tool_regions;
-  if (prompt.ends_with("<think>\n"))
+  compact_thinking_ =
+      prompt.ends_with("<|im_start|>assistant\n<think>") ||
+      prompt.ends_with("<|im_start|>assistant\n<think></think>");
+  if (prompt.ends_with("<think>\n") ||
+      (compact_thinking_ && prompt.ends_with("<think>")))
     state_.region = Region::kReasoning;
-  else if (!prompt.ends_with("<think>\n\n</think>\n\n"))
+  else if (!compact_thinking_ && !prompt.ends_with("<think>\n\n</think>\n\n"))
     return Status::Fail("unsupported thinking budget generation prefix");
   return Status();
 }
@@ -96,8 +100,9 @@ Status ThinkingBudget::PrepareTokens(const Encode& encode, const Decode& decode,
     // Match the native template's reasoning -> answer boundary. A lone
     // closing tag after a truncated word is not the trained answer prefix.
     // If a closing tag already started, complete it without breaking it.
-    const std::string boundary = (offset ? "" : "\n") +
-                                 std::string(kClose.substr(offset)) + "\n\n";
+    const std::string boundary = (offset || compact_thinking_ ? "" : "\n") +
+                                 std::string(kClose.substr(offset)) +
+                                 (compact_thinking_ ? "" : "\n\n");
     auto status = encode(boundary, &ids);
     if (!status) return status;
     if (ids.empty() || ids.size() > boundary.size())

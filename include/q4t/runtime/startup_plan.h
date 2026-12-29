@@ -46,6 +46,10 @@ class StartupPlan {
   size_t device_bytes_ = 0;
 };
 
+// Read the checkpoint before tokenizer selection or allocation. Keep model
+// dimensions separate from operator-selected capacity and sampling options.
+Status ConfigureTextModel(const std::string& directory,
+                          model::ModelConfig* cfg);
 Status PlanMainResources(const model::ModelConfig& cfg,
                          const ResidencyConfig& residency, StartupPlan* plan,
                          std::string* mtp_dir = nullptr);

@@ -2,9 +2,11 @@
 #include "q4t/io/model_config.h"
 
 #include <fstream>
+#include <set>
 #include <sstream>
 
 #include "q4t/io/json.h"
+#include "q4t/io/text_profile.h"
 
 namespace q4t {
 namespace io {
@@ -70,6 +72,119 @@ Status ParseLayerTypes(const Json* value, int num_layers,
   return Status();
 }
 
+bool QuantGroup(const Json* group, int bits, std::set<std::string> targets) {
+  if (!group) return false;
+  const Json* names = group->GetArray("targets");
+  if (!names) return false;
+  for (const auto& name : names->array) {
+    if (!name.IsString() || targets.erase(name.str) != 1) return false;
+  }
+  for (const char* key : {"weights", "input_activations"}) {
+    const auto* q = group->Find(key);
+    if (!q || q->GetBool("dynamic", true) || q->GetString("type") != "float" ||
+        q->GetInt("num_bits") != bits ||
+        (bits == 4 && q->GetInt("group_size") != 16))
+      return false;
+  }
+  return targets.empty();
+}
+
+// Validate the raw numbers before narrowing them to kernel parameters.
+Status CheckMoe35(const Json& root, const Json& text) {
+  const auto& p = kQwen4Moe35BText;
+  const auto* arch = root.GetArray("architectures");
+  if (!arch || arch->array.size() != 1 ||
+      arch->array[0].str != "Qwen4MoeForConditionalGeneration" ||
+      text.GetString("model_type") != "qwen4_moe_text" ||
+      text.GetString("dtype") != "bfloat16" ||
+      text.GetString("mamba_ssm_dtype") != "float32" ||
+      text.GetString("hidden_act") != "silu" ||
+      text.GetString("output_gate_type") != "sigmoid" ||
+      text.GetBool("attention_bias", true) ||
+      text.GetBool("tie_word_embeddings", true) ||
+      root.GetBool("tie_word_embeddings", true) ||
+      text.GetNumber("rms_norm_eps") != 1e-6) {
+    return Status::Fail("unsupported Qwen4 MoE text architecture");
+  }
+  const std::pair<const char*, int> fields[] = {
+      {"num_hidden_layers", p.layers},
+      {"hidden_size", p.hidden},
+      {"hc_count", 4},
+      {"hc_lowrank", p.lowrank},
+      {"num_experts", p.experts},
+      {"num_experts_per_tok", p.topk},
+      {"moe_intermediate_size", p.intermediate},
+      {"shared_expert_intermediate_size", p.intermediate},
+      {"full_attention_interval", 4},
+      {"num_attention_heads", p.query_heads},
+      {"num_key_value_heads", 2},
+      {"head_dim", 256},
+      {"indexer_n_heads", 4},
+      {"indexer_kv_heads", 1},
+      {"indexer_compress_ratio", 4},
+      {"indexer_budget", 2048},
+      {"indexer_head_dim", 128},
+      {"linear_num_value_heads", p.value_heads},
+      {"linear_num_key_heads", 16},
+      {"linear_key_head_dim", 128},
+      {"linear_value_head_dim", 128},
+      {"linear_conv_kernel_dim", 4},
+      {"ngram_size", 3},
+      {"heads_per_ngram", 8},
+      {"split_ngram_parts", 128},
+      {"make_ngram_vocab_size_divisible_by", 512},
+      {"ngram_vocab_size_base", 10000000},
+      {"ple_embed_dim", p.hidden},
+      {"ple_conv_kernel_size", 4},
+      {"max_position_embeddings", 1048576},
+      {"vocab_size", 248320},
+      {"bos_token_id", 248044},
+      {"eos_token_id", 248044}};
+  for (const auto& [name, value] : fields) {
+    if (text.GetInt(name) != value)
+      return Status::Fail(std::string("Qwen4 MoE mismatch: ") + name);
+  }
+  const auto* ids = text.GetArray("ple_layer_ids");
+  const auto* rope = text.Find("rope_parameters");
+  const auto* sections = rope ? rope->GetArray("mrope_section") : nullptr;
+  if (!ids || ids->array.size() != 1 || ids->array[0].AsInt() != 2 ||
+      !sections || sections->array.size() != 3 ||
+      sections->array[0].AsInt() != 11 || sections->array[1].AsInt() != 11 ||
+      sections->array[2].AsInt() != 10 || !rope->GetBool("mrope_interleaved") ||
+      rope->GetInt("rope_theta") != 10000000 ||
+      rope->GetString("rope_type") != "default" ||
+      rope->GetNumber("partial_rotary_factor") != 0.25 ||
+      text.GetNumber("partial_rotary_factor") != 0.25) {
+    return Status::Fail("Qwen4 MoE PLE or RoPE mismatch");
+  }
+  const auto* quant = root.Find("quantization_config");
+  const auto* groups = quant ? quant->Find("config_groups") : nullptr;
+  const auto* layers = quant ? quant->Find("quantized_layers") : nullptr;
+  const std::string prefix = "model.language_model.layers.";
+  const auto table = prefix + "1.ple.ple_embedding.ngram_embedding";
+  const auto* ple = layers ? layers->Find(table) : nullptr;
+  if (!groups || groups->object.size() != 2 || !ple ||
+      quant->GetString("quant_algo") != "MIXED_PRECISION" ||
+      quant->GetString("quant_method") != "modelopt" ||
+      layers->object.size() != static_cast<size_t>(p.layers + 1) ||
+      ple->GetString("quant_algo") != "FP8" ||
+      !QuantGroup(groups->Find("group_1"), 8, {table})) {
+    return Status::Fail("expected Qwen4 MoE ModelOpt NVFP4/FP8 layout");
+  }
+  std::set<std::string> experts;
+  for (int i = 0; i < p.layers; ++i) {
+    auto key = prefix + std::to_string(i) + ".mlp.experts";
+    const auto* layer = layers->Find(key);
+    if (!layer || layer->GetString("quant_algo") != "NVFP4" ||
+        layer->GetInt("group_size") != 16)
+      return Status::Fail("Qwen4 MoE quantization mismatch: " + key);
+    experts.insert(key);
+  }
+  if (!QuantGroup(groups->Find("group_0"), 4, std::move(experts)))
+    return Status::Fail("Qwen4 MoE experts require static W4A4, group 16");
+  return {};
+}
+
 }  // namespace
 
 Status ParseModelConfig(const std::string& path, ModelConfig* out) {
@@ -78,7 +193,7 @@ Status ParseModelConfig(const std::string& path, ModelConfig* out) {
   if (!s.ok()) return s;
 
   Json root;
-  s = ParseJson(text, &root);
+  s = ParseJson(text, &root, false, {.reject_duplicate_keys = true});
   if (!s.ok()) return s;
   if (!root.IsObject()) return Status::Fail("config.json is not an object");
 
@@ -89,9 +204,12 @@ Status ParseModelConfig(const std::string& path, ModelConfig* out) {
 
   ModelConfig cfg;
   cfg.model_type = root.GetString("model_type");
-  if (cfg.model_type != "qwen4_exp") {
+  if (cfg.model_type == "qwen4_moe") {
+    s = CheckMoe35(root, *text_cfg);
+    if (!s.ok()) return s;
+  } else if (cfg.model_type != "qwen4_exp") {
     return Status::Fail("unsupported model_type '" + cfg.model_type +
-                        "' (expected qwen4_exp)");
+                        "' (expected qwen4_exp or qwen4_moe)");
   }
 
   cfg.num_hidden_layers = static_cast<int>(text_cfg->GetInt("num_hidden_layers"));
@@ -104,6 +222,12 @@ Status ParseModelConfig(const std::string& path, ModelConfig* out) {
   s = ParseLayerTypes(text_cfg->Find("layer_types"), cfg.num_hidden_layers,
                       &cfg.layer_types);
   if (!s.ok()) return s;
+  if (cfg.model_type == "qwen4_moe") {
+    for (int i = 0; i < cfg.num_hidden_layers; ++i) {
+      if (cfg.IsFullAttention(i) != (i % 4 == 3))
+        return Status::Fail("Qwen4 MoE attention layout mismatch");
+    }
+  }
 
   // Full attention.
   cfg.num_attention_heads =

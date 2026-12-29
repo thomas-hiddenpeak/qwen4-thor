@@ -294,6 +294,7 @@ void ChatServer::HandlePreflight(int fd, const std::string& body) {
     return;
   }
   std::string prompt;
+  ChatSegments chat_segments(tok_.get());
   std::vector<VisionItem> items;
   if (HasChatAudioHistory(plan.Request(original_request))) {
     io::Json rendered;
@@ -312,7 +313,7 @@ void ChatServer::HandlePreflight(int fd, const std::string& body) {
       req, plan.constraints, &prompt, &items, &error.param, &error.code,
       nullptr, false, plan.async_tool_call_ids, plan.responses_tool_media,
       plan.HeaderTools(), plan.tool_call_formats, plan.prepared_source_data,
-      plan.compress_images);
+      plan.compress_images, chat_segments.Render(prompt));
   if (status) {
     ChatResponseParser parser;
     status = parser.Init(req, prompt, "preflight", true, plan.legacy_output);
@@ -348,7 +349,9 @@ void ChatServer::HandlePreflight(int fd, const std::string& body) {
     status = EncodeChatPrompt(
         req, config, prompt,
         [&](std::string_view text, std::vector<uint32_t>* out) {
-          return tok_->Encode(text, out, {.cancelled = cancelled});
+          return tok_->Encode(
+              text, out,
+              {.cancelled = cancelled, .segments = chat_segments.For(text)});
         },
         &tokens, &budget, &error);
   }

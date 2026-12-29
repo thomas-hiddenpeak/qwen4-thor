@@ -1,0 +1,138 @@
+// Bounded L2 diagnostic. Use only under the engine GPU lease. The companion
+// CPU reference checks the input IDs, every BF16 residual and the last logits.
+#include <algorithm>
+#include <bit>
+#include <cmath>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+#include "q4t/model/model_owner.h"
+#include "q4t/runtime/startup_plan.h"
+#include "q4t/server/server_options.h"
+#include "q4t/text/tokenizer.h"
+
+namespace {
+using namespace q4t;
+using namespace q4t::model;
+using Path = std::filesystem::path;
+
+void Check(Status s) {
+  if (!s.ok()) throw std::runtime_error(s.message());
+}
+
+void Check(cudaError_t e) {
+  if (e != cudaSuccess) throw std::runtime_error(cudaGetErrorString(e));
+}
+
+struct DeviceBuffer {
+  uint16_t* data = nullptr;
+  explicit DeviceBuffer(size_t elements) {
+    Check(cudaMalloc(&data, elements * sizeof(*data)));
+  }
+  ~DeviceBuffer() { cudaFree(data); }
+};
+
+std::vector<uint16_t> Download(const DeviceBuffer& buffer, size_t count,
+                               const Path& file) {
+  std::vector<uint16_t> values(count);
+  Check(cudaMemcpy(values.data(), buffer.data, count * 2,
+                   cudaMemcpyDeviceToHost));
+  for (auto v : values) {
+    if ((v & 0x7f80) == 0x7f80) throw std::runtime_error("nonfinite BF16");
+  }
+  std::ofstream out(file, std::ios::binary);
+  out.exceptions(std::ios::badbit | std::ios::failbit);
+  out.write(reinterpret_cast<const char*>(values.data()), count * 2);
+  out.close();
+  return values;
+}
+
+int Best(const std::vector<uint16_t>& logits) {
+  auto value = [](uint16_t v) {
+    return std::bit_cast<float>(uint32_t(v) << 16);
+  };
+  return std::max_element(logits.begin(), logits.end(),
+                          [&](auto a, auto b) { return value(a) < value(b); }) -
+         logits.begin();
+}
+
+void Capture(const std::string& root, const Path& output) {
+  ModelConfig cfg;
+  Check(runtime::ConfigureTextModel(root, &cfg));
+  if (!cfg.IsQwen4Moe35B()) throw std::runtime_error("expected Qwen4-35B");
+  cfg.max_len = 4096;
+  cfg.max_prefill = 512;
+  cfg.max_seq = 2;
+  server::ServerOptions options;
+  options.no_mtp = true;
+  runtime::StartupPlan plan;
+  Check(runtime::BuildStartupPlan(cfg, options, &plan));
+  std::unique_ptr<text::Tokenizer> tok;
+  Check(text::Tokenizer::Load(cfg.TokenizerPath(), {}, &tok,
+                              text::TokenizerProfile::kQwen4Moe));
+  std::vector<uint32_t> encoded;
+  Check(tok->Encode("The capital of France is", &encoded,
+                    {.recognize_special_tokens = false}));
+  const std::vector<int32_t> ids(encoded.begin(), encoded.end());
+  if (ids != std::vector<int32_t>{760, 6511, 314, 9338, 369})
+    throw std::runtime_error("prompt IDs differ from tiktoken");
+  if (!std::filesystem::create_directory(output))
+    throw std::runtime_error("capture directory must be new");
+  std::ofstream tokens(output / "ids.txt");
+  tokens.exceptions(std::ios::badbit | std::ios::failbit);
+  for (auto i : ids) tokens << i << '\n';
+  tokens.close();
+  ModelOwner owner;
+  Check(owner.Load(cfg, nullptr));
+  auto& model = owner.Get();
+  const size_t count = ids.size() * model.hc_dim();
+  DeviceBuffer trunk(count), logits(cfg.vocab);
+  ModelSequence first;
+  Check(ModelBeginSequence(model, &first, nullptr, 0));
+  Check(ModelPrefill(model, &first, ids.data(), ids.size(), logits.data,
+                     nullptr, trunk.data, nullptr, 0, LogitsRows::kLastRow));
+  const auto full = Download(trunk, count, output / "full.bf16");
+  const auto scores = Download(logits, cfg.vocab, output / "logits.bf16");
+  const int best = Best(scores);
+
+  // Limit only the forward loop of the loaded model. Replay each prefix in
+  // slot 1, then continue the original untouched sequence in slot 0.
+  for (int n = 1; n <= cfg.num_layers; ++n) {
+    model.cfg.num_layers = n;
+    ModelSequence seq;
+    Check(ModelBeginSequence(model, &seq, nullptr, 1));
+    Check(ModelPrefill(model, &seq, ids.data(), ids.size(), nullptr, nullptr,
+                       trunk.data, nullptr, 1));
+    const auto layer = Download(
+        trunk, count, output / ("layer-" + std::to_string(n - 1) + ".bf16"));
+    if (n == cfg.num_layers && layer != full)
+      throw std::runtime_error("slot replay changed the trunk");
+    Check(ModelEndSequence(&seq));
+  }
+  Check(ModelDecodeStepSeq(model, &first, best, logits.data, nullptr));
+  const int second = Best(Download(logits, cfg.vocab, output / "decode.bf16"));
+  Check(ModelEndSequence(&first));
+  Check(cudaDeviceSynchronize());
+  std::printf("layers=%d slots=2 first=%d second=%d\n", cfg.num_layers, best,
+              second);
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+  if (argc != 3) {
+    std::fprintf(stderr, "usage: q4t_text_capture MODEL_DIR NEW_OUTPUT_DIR\n");
+    return 2;
+  }
+  try {
+    Capture(argv[1], argv[2]);
+    return 0;
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "text capture: %s\n", e.what());
+    return 1;
+  }
+}

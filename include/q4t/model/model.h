@@ -27,6 +27,7 @@
 
 #include "q4t/io/weight_loader.h"
 #include "q4t/model/decoder_layer.h"
+#include "q4t/io/text_profile.h"
 #include "q4t/model/decode_metadata_upload.h"
 #include "q4t/model/metadata_upload_batch.h"
 #include "q4t/model/model_head.h"
@@ -51,6 +52,13 @@ enum class PrefillBatchLogitsRows { kAllRows, kSequenceLastRows };
 struct ModelConfig {
   std::string model_dir;
   std::string index_path;
+  io::TextFamily family = io::TextFamily::kFlash;
+  const io::TextProfile& Profile() const { return io::Profile(family); }
+  bool IsQwen4Moe35B() const { return family == io::TextFamily::kQwen4Moe35B; }
+  std::string TokenizerPath() const {
+    return model_dir + (IsQwen4Moe35B() ? "/tokenizer-compat/tokenizer.json"
+                                        : "/tokenizer.json");
+  }
   int num_layers = 48;  // load layers [0, num_layers)
   int hs = 2560;
   int hc = 4;
@@ -176,7 +184,7 @@ struct Model {
 //   {ple_prefix}.ple_embedding.layer_multipliers           I64 [ngram_size]
 //   {ple_prefix}.ple_embedding.ngram_heads_vocab_sizes     I64 [ngram_heads]
 //   {ple_prefix}.ple_embedding.ngram_heads_offsets         I64 [ngram_heads]
-//   {ple_prefix}.ple_embedding.ngram_embedding.weight_scale BF16 [1]
+//   {ple_prefix}.ple_embedding.ngram_embedding.weight_scale BF16 or F32 [1]
 Status LoadPleHashParams(const io::WeightLoader& loader,
                          const std::string& ple_prefix,
                          ple::NgramHashParams* out, float* weight_scale,

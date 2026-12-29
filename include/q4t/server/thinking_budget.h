@@ -63,6 +63,7 @@ class ThinkingBudget {
   State state_;
   bool initialized_ = false;
   bool observe_unbounded_ = false;
+  bool compact_thinking_ = false;
   bool prepared_ = false;
   std::array<std::vector<int32_t>, 8> close_suffixes_;
   // Minimal valid UTF-8 completions only need these three byte values.

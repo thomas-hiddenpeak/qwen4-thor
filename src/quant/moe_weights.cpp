@@ -3,6 +3,7 @@
 #include "q4t/io/pending_host_storage.h"
 #include "q4t/quant/moe_tensor_contract.h"
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 
@@ -256,6 +257,21 @@ Status LoadMoEWeights(const io::WeightLoader& loader, int layer_id, int E,
         if (!(es = loader.ReadTensor(n, &scal[3], sizeof(float)))) {
           first_err.store(-1, std::memory_order_relaxed);
           return;
+        }
+        // The packed gate/up GEMM has one pair of scales. Reject a different
+        // up projection calibration instead of silently using gate's scales.
+        if (hs == 2048 && moe_is == 512) {
+          for (int i = 0; i < 2; ++i) {
+            float up = 0;
+            n = ExpertName(layer_id, e, "up_proj",
+                           i == 0 ? "weight_scale_2" : "input_scale");
+            if (!loader.ReadTensor(n, &up, sizeof(up)).ok() || up != scal[i] ||
+                !std::isfinite(up) || up <= 0 || !std::isfinite(scal[i + 2]) ||
+                scal[i + 2] <= 0) {
+              first_err.store(-1, std::memory_order_relaxed);
+              return;
+            }
+          }
         }
         if (lt) phase_acc[t][0] += nowms() - t5;
         out->gu_w_scale2_h[e] = scal[0];

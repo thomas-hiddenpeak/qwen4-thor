@@ -58,8 +58,8 @@ Status PleEmbedding::Create(const Config& config, PleEmbedding** out) {
   impl->config = config;
 
   Status s = PlePageReader::Create(config.sidecar_path, config.row_bytes, 0, 0,
-                                    config.total_rows, &impl->reader,
-                                    config.part_offsets);
+                                   config.total_rows, &impl->reader,
+                                   config.part_offsets, config.part_files);
   if (!s.ok()) {
     delete impl;
     return s;

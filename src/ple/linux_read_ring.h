@@ -25,6 +25,7 @@ struct Read {
   uint32_t size;
   uint32_t page;
   int result;
+  int file = -1;
 };
 
 // Ring positions wrap at 32 bits. Full-width tags distinguish this wave
@@ -190,7 +191,7 @@ class LinuxReadRing {
       io_uring_sqe& sqe = sqes_[(start + i) & sq_mask_];
       sqe = {};
       sqe.opcode = fixed_ ? IORING_OP_READ_FIXED : IORING_OP_READ;
-      sqe.fd = file;
+      sqe.fd = reads[i].file >= 0 ? reads[i].file : file;
       sqe.off = reads[i].offset;
       sqe.addr = reinterpret_cast<uintptr_t>(reads[i].destination);
       sqe.len = reads[i].size;

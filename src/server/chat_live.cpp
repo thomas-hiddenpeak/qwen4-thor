@@ -63,8 +63,10 @@ LiveSessionCallbacks ChatServer::MakeLiveCallbacks(
     planning->client_limits = identity->Limits();
     return ObjectReply{};
   };
-  const auto count = [this, client](std::string_view text, bool literal,
-                                    size_t* tokens, ChatPlanError* error) {
+  const auto count = [this, client](
+                         std::string_view text, bool literal, size_t* tokens,
+                         ChatPlanError* error,
+                         std::span<const text::TokenSegment> parts = {}) {
     if (!tokens || !error)
       return Status::Fail("Invalid bounded token count owner");
     *error = {};
@@ -83,9 +85,10 @@ LiveSessionCallbacks ChatServer::MakeLiveCallbacks(
       return Status::Fail("Native token count could not acquire tokenizer");
     }
     std::vector<uint32_t> ids;
-    const auto status = tok_->Encode(
-        text, &ids,
-        {.cancelled = cancelled, .recognize_special_tokens = !literal});
+    const auto status = tok_->Encode(text, &ids,
+                                     {.cancelled = cancelled,
+                                      .recognize_special_tokens = !literal,
+                                      .segments = parts});
     if (!status || cancelled()) {
       *error = {"live_tokenizer_unavailable", "content", 503};
       return Status::Fail("Native token count did not complete");
@@ -103,7 +106,7 @@ LiveSessionCallbacks ChatServer::MakeLiveCallbacks(
                                                auto* error) {
     return count(text, true, tokens, error);
   };
-  callbacks.configuration.count_history = [current_planning, count](
+  callbacks.configuration.count_history = [this, current_planning, count](
                                               const Json& initial_items,
                                               size_t* tokens,
                                               ChatPlanError* error) {
@@ -127,19 +130,20 @@ LiveSessionCallbacks ChatServer::MakeLiveCallbacks(
     const auto& candidate = plan.generation;
     const auto& request = candidate.chat.Request(candidate.generation_request);
     std::string prompt;
+    ChatSegments chat_segments(tok_.get());
     std::vector<VisionItem> media;
     status = PrepareChatPrompt(
         request, candidate.chat.constraints, &prompt, &media, &error->param,
         &error->code, nullptr, true, candidate.chat.async_tool_call_ids,
         candidate.chat.responses_tool_media, candidate.chat.HeaderTools(),
         candidate.chat.tool_call_formats, candidate.chat.prepared_source_data,
-        candidate.chat.compress_images);
+        candidate.chat.compress_images, chat_segments.Render(prompt));
     if (!status) return status;
     if (!media.empty()) {
       *error = {"invalid_request", "session.input", 400};
       return Status::Fail("Live startup history must be text");
     }
-    return count(prompt, false, tokens, error);
+    return count(prompt, false, tokens, error, chat_segments.For(prompt));
   };
   callbacks.configuration.validate = [this, current_planning, transport](
                                          const Json& configuration,

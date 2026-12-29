@@ -153,13 +153,14 @@ void ChatServer::HandleResponsesTokenCount(int fd, const std::string& body) {
     }
     const auto& req = candidate.chat.Request(candidate.generation_request);
     std::string prompt;
+    ChatSegments chat_segments(tok_.get());
     std::vector<VisionItem> items;
     auto measured = PrepareChatPrompt(
         req, candidate.chat.constraints, &prompt, &items, &error->param,
         &error->code, nullptr, true, candidate.chat.async_tool_call_ids,
         candidate.chat.responses_tool_media, candidate.chat.HeaderTools(),
         candidate.chat.tool_call_formats, candidate.chat.prepared_source_data,
-        candidate.chat.compress_images);
+        candidate.chat.compress_images, chat_segments.Render(prompt));
     if (!measured) return measured;
     std::vector<uint32_t> tokens;
     ChatPromptBudget budget;
@@ -173,7 +174,9 @@ void ChatServer::HandleResponsesTokenCount(int fd, const std::string& body) {
       measured = EncodeChatPrompt(
           req, config, prompt,
           [&](std::string_view text, std::vector<uint32_t>* out) {
-            return tok_->Encode(text, out, {.cancelled = cancelled});
+            return tok_->Encode(
+                text, out,
+                {.cancelled = cancelled, .segments = chat_segments.For(text)});
           },
           &tokens, &budget, error);
     }

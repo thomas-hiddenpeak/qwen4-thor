@@ -29,6 +29,7 @@
 #include <string>
 #include <vector>
 
+#include "q4t/io/text_profile.h"
 #include "q4t/io/weight_loader.h"
 #include "q4t/model/full_attention.h"
 #include "q4t/model/hyperconnection.h"
@@ -93,6 +94,16 @@ struct DecoderLayer {
   int max_seq = 1;
   std::vector<int> seq_capacities;
 
+  size_t SsmElements() const {
+    return size_t(linear.nv) * linear.kd * linear.vd;
+  }
+  size_t ConvElements() const {
+    return size_t(linear.in_qkv()) * (linear.conv_k - 1);
+  }
+  size_t PleConvElements() const {
+    return size_t(hc_dim) * (ple.conv_kernel - 1) * ple.conv_dilation;
+  }
+
   void Free();
   // Reset ONE sequence's per-layer state (linear SSM/conv slice, or the full
   // KV/indexer) to zero — prepare to process a fresh sequence from the start.
@@ -137,7 +148,8 @@ Status LoadDecoderLayer(const io::WeightLoader& loader, int layer_id, int hs,
                         int moe_resident_slots = 0,
                         const std::vector<int>* hot_experts = nullptr,
                         bool hot_protected = false,
-                        std::span<const int> seq_capacities = {});
+                        std::span<const int> seq_capacities = {},
+                        io::TextFamily family = io::TextFamily::kFlash);
 
 // Run one decoder layer forward for a single sequence (prefill).
 //

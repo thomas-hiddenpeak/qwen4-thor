@@ -116,6 +116,17 @@ Q4T_TEST(thinking_budget_input_exact_integer_and_modes) {
   return true;
 }
 
+Q4T_TEST(thinking_budget_qwen4_moe_compact_close) {
+  ThinkingBudget budget;
+  const int32_t stops[] = {0};
+  Q4T_CHECK(
+      budget.Init(0, "<|im_start|>assistant\n<think>", false, false).ok());
+  Q4T_CHECK(budget.PrepareTokens(Encode, Decode, 257, stops).ok());
+  std::string close;
+  Q4T_CHECK(Close(&budget, &close) && close == "</think>");
+  return true;
+}
+
 Q4T_TEST(thinking_budget_zero_and_forced_accounting) {
   ThinkingBudget budget;
   Q4T_CHECK(Prepare(&budget, 0));

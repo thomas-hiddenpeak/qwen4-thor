@@ -42,6 +42,12 @@ rev798 和 rev796 在本机均无法启动。恢复使用已核准的 rev800 主
 用新源码构建并新建托管实例时需显式传入模型目录，
 并使用新的状态目录。详见 [Thor 验证记录](docs/evidence/flash-nvfp4-20261229/README.md)。
 
+**从源码使用 Qwen4-35B-A3B NVFP4。** [直接文本路径](docs/QWEN4_35B_NVFP4.md)
+使用单独的只读 RadixArk 权重。开发时持有 GPU 租约后运行
+`q4t serve --model-dir "$MODEL" --no-mtp --max-seq 1 --max-len 4096 --max-prefill 512`。
+该模型默认服务名为 `qwen4-35b-a3b`。请保持媒体关闭、专家驻留。
+NVIDIA 导出仅核对元数据兼容。已有发行版和 Flash 托管安装不包含这项源码改动。
+
 **PLE SSD Stream** 在主干第 2 层（从 0 计为 1）使用 51.2 GB FP8
 n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主动常驻
 约 47.68 GiB 的整表。主机等待读取和行重排完成后，再异步上传到 GPU。

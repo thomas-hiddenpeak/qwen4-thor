@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <limits>
 
+#include "q4t/io/flash_ple.h"
 #include "q4t/io/model_config.h"
 #include "q4t/model/gemv.h"
 #include "q4t/model/model.h"
@@ -29,24 +30,25 @@ Status Product(std::initializer_list<int64_t> shape, size_t element_bytes,
   return Status();
 }
 
-Status CheckArchitecture(const model::ModelConfig& cfg) {
-  io::ModelConfig disk;
-  Status status = io::ParseModelConfig(cfg.model_dir + "/config.json", &disk);
-  if (!status.ok()) return status;
-  if (disk.num_hidden_layers != cfg.num_layers || disk.hidden_size != cfg.hs ||
+Status CheckArchitecture(const model::ModelConfig& cfg,
+                         const io::ModelConfig& disk) {
+  if ((disk.model_type == "qwen4_moe") != cfg.IsQwen4Moe35B() ||
+      disk.num_hidden_layers != cfg.num_layers || disk.hidden_size != cfg.hs ||
       disk.hc_count != cfg.hc || disk.hc_lowrank != cfg.lowrank ||
       disk.vocab_size != cfg.vocab || disk.num_experts != cfg.E ||
       disk.num_experts_per_tok != cfg.topk ||
       disk.moe_intermediate_size != cfg.moe_is ||
       disk.shared_expert_intermediate_size != cfg.shared_is ||
-      disk.num_attention_heads != 24 || disk.num_key_value_heads != 2 ||
-      disk.head_dim != 256 || disk.linear_num_key_heads != 16 ||
-      disk.linear_num_value_heads != 48 || disk.linear_key_head_dim != 128 ||
-      disk.linear_value_head_dim != 128 || disk.linear_conv_kernel_dim != 4 ||
-      disk.indexer_head_dim != 128 || disk.indexer_kv_heads != 1 ||
-      disk.indexer_n_heads != 4 || disk.indexer_budget != 2048 ||
-      disk.indexer_compress_ratio != 4 || disk.ple_embed_dim != cfg.hs ||
-      disk.ple_conv_kernel_size != 4 || disk.ngram_size != cfg.ple_ngram_size ||
+      disk.num_attention_heads != cfg.Profile().query_heads ||
+      disk.num_key_value_heads != 2 || disk.head_dim != 256 ||
+      disk.linear_num_key_heads != 16 ||
+      disk.linear_num_value_heads != cfg.Profile().value_heads ||
+      disk.linear_key_head_dim != 128 || disk.linear_value_head_dim != 128 ||
+      disk.linear_conv_kernel_dim != 4 || disk.indexer_head_dim != 128 ||
+      disk.indexer_kv_heads != 1 || disk.indexer_n_heads != 4 ||
+      disk.indexer_budget != 2048 || disk.indexer_compress_ratio != 4 ||
+      disk.ple_embed_dim != cfg.hs || disk.ple_conv_kernel_size != 4 ||
+      disk.ngram_size != cfg.ple_ngram_size ||
       disk.heads_per_ngram != cfg.ple_heads_per_ngram ||
       // The exported config uses one-based PLE ids; ParseModelConfig retains
       // them verbatim, while LoadDecoderLayer selects zero-based layer 1.
@@ -62,6 +64,35 @@ Status CheckArchitecture(const model::ModelConfig& cfg) {
   return Status();
 }
 }  // namespace
+
+Status ConfigureTextModel(const std::string& directory,
+                          model::ModelConfig* cfg) {
+  if (!cfg || directory.empty()) return Status::Fail("missing model directory");
+  io::ModelConfig disk;
+  Status status = io::ParseModelConfig(directory + "/config.json", &disk);
+  if (!status.ok()) return status;
+  model::ModelConfig model = *cfg;
+  model.model_dir = directory;
+  model.index_path = directory + "/model.safetensors.index.json";
+  model.family = disk.model_type == "qwen4_moe" ? io::TextFamily::kQwen4Moe35B
+                                                : io::TextFamily::kFlash;
+  const auto& p = model.Profile();
+  model.num_layers = p.layers;
+  model.hs = p.hidden;
+  model.lowrank = p.lowrank;
+  model.E = p.experts;
+  model.topk = p.topk;
+  model.moe_is = model.shared_is = p.intermediate;
+  model.ple_total_rows = io::flash_ple::kParts * p.ple_part_rows;
+  model.ple_row_bytes = p.ple_width;
+  model.ple_sidecar = model.IsQwen4Moe35B()
+                          ? ""
+                          : directory + "/ple/qwen3.8-flash-next-ple-fp8.bin";
+  status = CheckArchitecture(model, disk);
+  if (!status.ok()) return status;
+  *cfg = std::move(model);
+  return {};
+}
 
 Status StartupPlan::AddBytes(const std::string& name, size_t bytes) {
   if (name.empty() || bytes == 0 ||
@@ -114,17 +145,21 @@ Status CheckStartupPlanSupport(const model::ModelConfig& cfg,
                                const server::ServerOptions& opts) {
   // Bound dimensions before invoking existing workspace formulas, some of
   // which use int intermediates. A new architecture requires its own contract.
-  if (cfg.num_layers != 48 || cfg.hs != 2560 || cfg.hc != 4 ||
-      cfg.lowrank != 320 || cfg.E != 512 || cfg.moe_is != 640 ||
-      cfg.shared_is != 640 || cfg.topk != 10 || cfg.vocab != 248320 ||
-      cfg.max_len < 1 || cfg.max_len > 262144 || cfg.max_seq < 1 ||
-      cfg.max_seq > 64 || cfg.max_prefill < 1 || cfg.max_prefill > 8192 ||
+  const auto& p = cfg.Profile();
+  if (cfg.num_layers != p.layers || cfg.hs != p.hidden || cfg.hc != 4 ||
+      cfg.lowrank != p.lowrank || cfg.E != p.experts ||
+      cfg.moe_is != p.intermediate || cfg.shared_is != p.intermediate ||
+      cfg.topk != p.topk || cfg.vocab != 248320 || cfg.max_len < 1 ||
+      cfg.max_len > 262144 || cfg.max_seq < 1 || cfg.max_seq > 64 ||
+      cfg.max_prefill < 1 || cfg.max_prefill > 8192 ||
       cfg.max_seq > cfg.max_prefill || cfg.ple_ngram_size != 3 ||
-      cfg.ple_heads_per_ngram != 8 ||
-      cfg.ple_capacity_tokens != 8192 || cfg.ple_row_bytes != 160 ||
-      cfg.ple_total_rows != 320001536) {
+      cfg.ple_heads_per_ngram != 8 || cfg.ple_capacity_tokens != 8192 ||
+      cfg.ple_row_bytes != static_cast<size_t>(p.ple_width) ||
+      cfg.ple_total_rows != io::flash_ple::kParts * p.ple_part_rows) {
     return Status::Fail("startup plan: unsupported dimensions or capacity");
   }
+  if (cfg.IsQwen4Moe35B() && (!opts.no_mtp || cfg.moe_resident_slots != 0))
+    return Status::Fail("Qwen4-35B requires --no-mtp and resident experts");
   if (opts.allow_media || !opts.moe_trace_dir.empty()) {
     return Status::Fail("startup plan: media and router capture unsupported");
   }
@@ -160,7 +195,10 @@ Status BuildStartupPlan(const model::ModelConfig& cfg,
   if (!output) return Status::Fail("startup plan: null output");
   Status status = CheckStartupPlanSupport(cfg, opts);
   if (!status.ok()) return status;
-  status = CheckArchitecture(cfg);
+  io::ModelConfig disk;
+  status = io::ParseModelConfig(cfg.model_dir + "/config.json", &disk);
+  if (!status.ok()) return status;
+  status = CheckArchitecture(cfg, disk);
   if (!status.ok()) return status;
   ResidencyConfig residency;
   status = LoadResidencyConfig(cfg.moe_hot_list, cfg.num_layers, cfg.E,

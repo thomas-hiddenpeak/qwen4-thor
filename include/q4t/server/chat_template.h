@@ -10,6 +10,7 @@
 
 #include "q4t/io/json.h"
 #include "q4t/status.h"
+#include "q4t/text/tokenizer.h"
 
 namespace q4t::server {
 
@@ -63,6 +64,7 @@ Status RenderChatPrompt(
     std::span<const io::Json> historical_tools = {},
     const io::Json* header_tools = nullptr,
     std::span<const ChatToolCallFormat> call_formats = {},
-    bool prepared_source_data = false, bool responses_media = false);
+    bool prepared_source_data = false, bool responses_media = false,
+    std::vector<text::TokenSegment>* segments = nullptr);
 
 }  // namespace q4t::server

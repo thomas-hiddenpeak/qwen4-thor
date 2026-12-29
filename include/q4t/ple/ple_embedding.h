@@ -45,6 +45,7 @@ class PleEmbedding {
     // Max tokens per Gather call; sizes the pinned staging + GPU scratch.
     size_t capacity_tokens = 8192;
     std::vector<uint64_t> part_offsets;  // Empty for a raw sidecar.
+    std::vector<std::string> part_files = {};
   };
 
   static Status Create(const Config& config, PleEmbedding** out);
