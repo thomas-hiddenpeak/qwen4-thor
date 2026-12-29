@@ -1,0 +1,16 @@
+{
+  "route": "engineering",
+  "validity": "valid",
+  "contracts": "pass",
+  "measurement": "complete",
+  "regression": "not_established",
+  "statistics": "inconclusive",
+  "engineering_decision": "accepted",
+  "candidate_sha256": "507c5096b03ef13c041c05edfbc641cd689daad17264dc0a1599949e93e30a9d",
+  "plan_reference": "https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1730#issuecomment-8185849482",
+  "route_reference": "../../PERFORMANCE_DECISION_PROTOCOL.md",
+  "evidence_reference": "change-validation.json",
+  "decision_reference": "README.md#工程结论与回退",
+  "request_budget": 59,
+  "requests_used": 59
+}

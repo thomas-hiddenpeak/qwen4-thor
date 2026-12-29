@@ -130,9 +130,11 @@ void Capture(const std::string& root, const Path& output) {
   for (auto i : ids) tokens << i << '\n';
   tokens.close();
   CheckProjection(1, 37, 8192);
+  CheckProjection(1, 4, 8192);
+  CheckProjection(1, 256, 8192);
   CheckProjection(7, 65, 256);
   CheckProjection(16, 32, 2048);
-  std::puts("ordered_projection=pass cases=3");
+  std::puts("ordered_projection=pass cases=5");
   ModelOwner owner;
   Check(owner.Load(cfg, nullptr));
   auto& model = owner.Get();
