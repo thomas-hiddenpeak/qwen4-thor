@@ -4699,7 +4699,7 @@
     "src/server/chat_speech_prompt.cpp": "b6847dec97f91aa6815b347a882fbbaf537352ccd01c0b3c26d5d695039ad34a",
     "src/server/chat_storage.cpp": "0f51dcaebe824542a9f68de9b2f399e1d477195b2ba352914892b40e48835569",
     "src/server/chat_storage_options.cpp": "44a9da20f7f72b2fc448a02d09fdfb112c38b7cb0a9c8eca3296e43d5c32d99c",
-    "src/server/chat_template.cpp": "7214a6171a83a2bba8aa081ceb20191f71bbcd92cc6d29ad95683e3baa031ecb",
+    "src/server/chat_template.cpp": "2b58154f1f4c31e47d733e31c4a3927bbd19cb6c23b8e8d863027552de7b769b",
     "src/server/chat_tool_history.cpp": "9359ee234cc4d8fe382bcfef3fd6a59d733bfb3eea2470d153bad99fa979d189",
     "src/server/chat_tts_backend.cpp": "f0cf775e522fb6c93d9a4cf55cc9bac8be323446bebe8d7368b30536491de3f9",
     "src/server/chat_tts_execution.cpp": "1420b79e99fdc2c4d0245a8c892b4d8ddc156296ded38ca1be53e1fee661da57",
