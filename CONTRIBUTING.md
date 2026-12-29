@@ -26,7 +26,8 @@ git diff --check origin/main...HEAD &&
   revisions=$(python3 -IB .q4t-work/pinned-tools/tools/engine_workspace.py --engine . --base origin/main --output .q4t-work/qa-pr) &&
   read -r qa_head qa_base <<< "$revisions" &&
   test "$(git -C .q4t-work/qa-pr rev-parse HEAD)" = "$qa_head" &&
-  (cd .q4t-work/qa-pr && python3 -IB tools/ci/check_change.py --base "$qa_base" --head HEAD)
+  (cd .q4t-work/qa-pr && mkdir -p .q4t-work &&
+    python3 -IB tools/ci/check_change.py --base "$qa_base" --head HEAD)
 ```
 
 ## 提交 PR 和独立审查
