@@ -350,15 +350,15 @@ void DecoderLayer::ResetState(int seq_id, cudaStream_t stream) const {
                       idx_bytes, stream);
   } else {
     if (ssm_state)
-      cudaMemsetAsync(ssm_state + seq * 48 * 128 * 128, 0,
-                      static_cast<size_t>(48) * 128 * 128 * 4, stream);
+      cudaMemsetAsync(ssm_state + seq * SsmElements(), 0,
+                      SsmElements() * sizeof(*ssm_state), stream);
     if (conv_state)
-      cudaMemsetAsync(conv_state + seq * 10240 * 3, 0,
-                      static_cast<size_t>(10240) * 3 * 2, stream);
+      cudaMemsetAsync(conv_state + seq * ConvElements(), 0,
+                      ConvElements() * sizeof(*conv_state), stream);
   }
   if (ple_conv_state)
-    cudaMemsetAsync(ple_conv_state + seq * 10240 * 9, 0,
-                    static_cast<size_t>(10240) * 9 * 2, stream);
+    cudaMemsetAsync(ple_conv_state + seq * PleConvElements(), 0,
+                    PleConvElements() * sizeof(*ple_conv_state), stream);
 }
 
 Status LoadDecoderLayer(const io::WeightLoader& loader, int layer_id, int hs,
@@ -367,7 +367,9 @@ Status LoadDecoderLayer(const io::WeightLoader& loader, int layer_id, int hs,
                         DecoderLayer* out, cudaStream_t stream,
                         int moe_resident_slots,
                         const std::vector<int>* hot_experts, bool hot_protected,
-                        std::span<const int> seq_capacities) {
+                        std::span<const int> seq_capacities,
+                        io::TextFamily family) {
+  const auto& profile = io::Profile(family);
   out->layer_id = layer_id;
   out->hs = hs;
   out->hc = hc;
@@ -396,8 +398,9 @@ Status LoadDecoderLayer(const io::WeightLoader& loader, int layer_id, int hs,
 
   // 2. Attention block (linear or full).
   if (out->is_full_attention) {
-    s = LoadFullAttention(loader, base + ".self_attn", hs, 24, 2, 256, 64, 1e7f,
-                          eps, 4, 1, 128, 2048, 4, &out->full, stream);
+    s = LoadFullAttention(loader, base + ".self_attn", hs, profile.query_heads,
+                          2, 256, 64, 1e7f, eps, 4, 1, 128, 2048, 4, &out->full,
+                          stream);
     if (!s.ok()) return s;
     out->full.max_len = max_len;  // for the persistent 3D MRoPE table.
     if (!(s = ConfigureAttentionSlots(&out->full, seq_capacities))) return s;
@@ -452,46 +455,42 @@ Status LoadDecoderLayer(const io::WeightLoader& loader, int layer_id, int hs,
         cudaSuccess)
       return Status::Fail("cudaMemcpy page_table failed");
   } else {
-    s = LoadLinearAttention(loader, base + ".linear_attn", hs, 16, 48, 128, 128,
-                            4, eps, &out->linear, stream);
+    s = LoadLinearAttention(loader, base + ".linear_attn", hs, 16,
+                            profile.value_heads, 128, 128, 4, eps, &out->linear,
+                            stream);
     if (!s.ok()) return s;
     // Linear caches, POOLED over max_seq concurrent sequences (Phase 2
     // continuous batching): ssm_state [max_seq, nv, kd, vd], conv_state
     // [max_seq, in_qkv, conv_k-1]. Sequence s uses slice s (seq_id offset);
     // max_seq == 1 is the legacy single-sequence layout (bit-identical).
-    const int nv = 48, kd = 128, vd = 128, in_qkv = 10240, conv_k = 4;
     const size_t seq = static_cast<size_t>(max_seq);
+    const size_t ssm_bytes = seq * out->SsmElements() * sizeof(float);
+    const size_t conv_bytes = seq * out->ConvElements() * sizeof(uint16_t);
     auto alloc = [](void** p, size_t bytes) -> Status {
       if (cudaMalloc(p, bytes) != cudaSuccess) return Status::Fail("cudaMalloc");
       return Status();
     };
-    if (!(s = alloc(reinterpret_cast<void**>(&out->ssm_state),
-                    seq * static_cast<size_t>(nv) * kd * vd * 4)))
+    if (!(s = alloc(reinterpret_cast<void**>(&out->ssm_state), ssm_bytes)))
       return s;
-    if (!(s = alloc(reinterpret_cast<void**>(&out->conv_state),
-                    seq * static_cast<size_t>(in_qkv) * (conv_k - 1) * 2)))
+    if (!(s = alloc(reinterpret_cast<void**>(&out->conv_state), conv_bytes)))
       return s;
-    cudaMemset(out->ssm_state, 0, seq * static_cast<size_t>(nv) * kd * vd * 4);
-    cudaMemset(out->conv_state, 0,
-               seq * static_cast<size_t>(in_qkv) * (conv_k - 1) * 2);
+    cudaMemset(out->ssm_state, 0, ssm_bytes);
+    cudaMemset(out->conv_state, 0, conv_bytes);
   }
 
   // 3b. PLE short-conv state, POOLED over max_seq sequences: [max_seq, hc*hs,
   //     (K-1)*dilation] = [max_seq, 10240, 9] BF16. Allocated for the PLE
   //     layer only (has_ple); zeroed (fresh sequence).
   if (out->has_ple) {
-    const int hc_dim = hc * hs;
-    const int state_len = (out->ple.conv_kernel - 1) * out->ple.conv_dilation;
-    const size_t seq = static_cast<size_t>(max_seq);
+    const size_t bytes =
+        size_t(max_seq) * out->PleConvElements() * sizeof(uint16_t);
     auto alloc = [](void** p, size_t bytes) -> Status {
       if (cudaMalloc(p, bytes) != cudaSuccess) return Status::Fail("cudaMalloc");
       return Status();
     };
-    if (!(s = alloc(reinterpret_cast<void**>(&out->ple_conv_state),
-                    seq * static_cast<size_t>(hc_dim) * state_len * 2)))
+    if (!(s = alloc(reinterpret_cast<void**>(&out->ple_conv_state), bytes)))
       return s;
-    cudaMemset(out->ple_conv_state, 0,
-               seq * static_cast<size_t>(hc_dim) * state_len * 2);
+    cudaMemset(out->ple_conv_state, 0, bytes);
   }
 
   // 3. MoE (routed NVFP4 + BF16 router/shared).
@@ -550,16 +549,18 @@ Status DecoderLayerForward(const DecoderLayer& layer,
   const size_t seq = static_cast<size_t>(seq_id);
   float* ssm_state =
       layer.ssm_state ? (d_seq_id ? layer.ssm_state
-                                  : layer.ssm_state + seq * 48 * 128 * 128)
+                                  : layer.ssm_state + seq * layer.SsmElements())
                       : nullptr;
   uint16_t* conv_state =
-      layer.conv_state ? (d_seq_id ? layer.conv_state
-                                   : layer.conv_state + seq * 10240 * 3)
-                       : nullptr;
-  uint16_t* ple_conv_state = layer.ple_conv_state
-                                 ? (d_seq_id ? layer.ple_conv_state
-                                            : layer.ple_conv_state + seq * 10240 * 9)
-                                 : nullptr;
+      layer.conv_state
+          ? (d_seq_id ? layer.conv_state
+                      : layer.conv_state + seq * layer.ConvElements())
+          : nullptr;
+  uint16_t* ple_conv_state =
+      layer.ple_conv_state
+          ? (d_seq_id ? layer.ple_conv_state
+                      : layer.ple_conv_state + seq * layer.PleConvElements())
+          : nullptr;
   const size_t kv_seq_bytes = static_cast<size_t>(
       (layer.max_len + kKvPageSize - 1) / kKvPageSize) * kKvPageSize * 2 * 2 *
       256 * 2;  // one sequence's paged KV (nkv=2, 2 for K+V, hd=256, bf16)

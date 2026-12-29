@@ -1,0 +1,334 @@
+{
+  "engine": "05336caa4d4fb16695f6a63bc2dce22e567c45c0",
+  "tools": "99ef3c296bd7eaa4c0bf9dca8fe403ccb7a818d2",
+  "model_revision": "b5e5f103d0413640b83981af5b9cb932fd0e6d53",
+  "q4t_sha256": "8d32f48679f75ffa87318dd24be5d68f60e51fbea9d6e1141f7be56e7bfd76ad",
+  "driver_sha256": "9b852a453bb27bf813d5326ea87ec2e00dbdd49c967fd24d67ec58f02fe4ff21",
+  "server_exit": 0,
+  "reservation": [
+    {
+      "schema": 1,
+      "event": "prepared",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 24215902480,
+      "allocated": 1289,
+      "consumed": 0,
+      "freed": 0,
+      "unhanded_remaining": 1289,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": false,
+      "finalized": false,
+      "active": true,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "96fca7960e37a84b8ae6f5009c30e2ffa38ae1adcaab1892c68f7ef79fdb4a11"
+    },
+    {
+      "schema": 1,
+      "event": "startup_complete",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 24215902480,
+      "allocated": 1289,
+      "consumed": 1289,
+      "freed": 0,
+      "unhanded_remaining": 0,
+      "handed_live": 1289,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": false,
+      "active": true,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "96fca7960e37a84b8ae6f5009c30e2ffa38ae1adcaab1892c68f7ef79fdb4a11"
+    },
+    {
+      "schema": 1,
+      "event": "finalized",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 24215902480,
+      "allocated": 1289,
+      "consumed": 1289,
+      "freed": 1289,
+      "unhanded_remaining": 0,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": true,
+      "active": false,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "96fca7960e37a84b8ae6f5009c30e2ffa38ae1adcaab1892c68f7ef79fdb4a11"
+    }
+  ],
+  "quota": {
+    "event": "server_destroyed",
+    "enabled": true,
+    "limit_bytes": 118728574156,
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "peak_bytes": 24357817120,
+    "entries": 0,
+    "poisoned": false,
+    "byte_rejections": 0,
+    "entry_rejections": 0,
+    "stream_rejections": 0,
+    "contract_failures": 0,
+    "backend_failures": 0,
+    "scope": "process_requested_cuda_bytes",
+    "physical_ram_limit": false
+  },
+  "calls": [
+    {
+      "request": {
+        "model": "qwen4-35b-a3b",
+        "messages": [
+          {
+            "role": "user",
+            "content": "What is 21 + 21? Reply with just the number."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 256,
+        "stream": false,
+        "thinking_token_budget": 0
+      },
+      "response_sha256": "0c57ebbf94da8bff6fffa5db49a02ed4f4f854b49f8b160bdc2474e1e384c6e6",
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 91,
+        "completion_tokens": 4,
+        "total_tokens": 95,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1
+        },
+        "q4t_thinking_budget": {
+          "limit": 0,
+          "consumed": 0,
+          "forced_closure_tokens": 1
+        }
+      },
+      "finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "42"
+      },
+      "reasoning_chars": 0,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "request": {
+        "model": "qwen4-35b-a3b",
+        "messages": [
+          {
+            "role": "user",
+            "content": "What is 21 + 21? Reply with just the number."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 256,
+        "stream": false
+      },
+      "response_sha256": "ce986f026917d75a76ece34f3790c33f672f789671b310249b3f4df48a7a69d3",
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 91,
+        "completion_tokens": 25,
+        "total_tokens": 116
+      },
+      "finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "42"
+      },
+      "reasoning_chars": 55,
+      "reasoning_sha256": "4b65c1881d9f0d8e931f845343df779aa1f586013883cd9eaf53fae18b53eed0"
+    },
+    {
+      "request": {
+        "model": "qwen4-35b-a3b",
+        "messages": [
+          {
+            "role": "user",
+            "content": "What is 21 + 21? Reply with just the number."
+          }
+        ],
+        "temperature": 0.2,
+        "max_tokens": 256,
+        "stream": true,
+        "seed": 2026,
+        "thinking_token_budget": 32
+      },
+      "response_sha256": "d6ba96b109ffc801928c646b63a940d8b053fae8726bb90a9c225713ec8ee43f",
+      "http_status": 200,
+      "events": 36,
+      "done": 1,
+      "finish_reason": "stop",
+      "message": {
+        "content": "42"
+      },
+      "reasoning_chars": 101,
+      "reasoning_sha256": "4e276bdcbdc0021e1ddcbad6cfd12ef80a7c0142a61f5298988ada5895f918bd"
+    },
+    {
+      "request": {
+        "model": "qwen4-35b-a3b",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use read_release for project q4t. Return only the exact version string from the tool, including the leading v."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 256,
+        "stream": false,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "read_release",
+              "description": "Read the release version documented in README.md.",
+              "strict": true,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "project": {
+                    "type": "string",
+                    "enum": [
+                      "q4t"
+                    ]
+                  }
+                },
+                "required": [
+                  "project"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "function",
+          "function": {
+            "name": "read_release"
+          }
+        },
+        "parallel_tool_calls": false,
+        "enable_thinking": false
+      },
+      "response_sha256": "07faa55c3b12d3bc8e8706e5f68ae28589236d7be9dea902dc2613d161043e17",
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 384,
+        "completion_tokens": 28,
+        "total_tokens": 412
+      },
+      "finish_reason": "tool_calls",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_chatcmpl-auto-dbf15d56e3f1ab09f03cc4ce8a41ebe2_0",
+            "type": "function",
+            "function": {
+              "name": "read_release",
+              "arguments": "{\"project\":\"q4t\"}"
+            }
+          }
+        ]
+      },
+      "reasoning_chars": 0,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "request": {
+        "model": "qwen4-35b-a3b",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use read_release for project q4t. Return only the exact version string from the tool, including the leading v."
+          },
+          {
+            "role": "assistant",
+            "content": null,
+            "tool_calls": [
+              {
+                "id": "call_chatcmpl-auto-dbf15d56e3f1ab09f03cc4ce8a41ebe2_0",
+                "type": "function",
+                "function": {
+                  "name": "read_release",
+                  "arguments": "{\"project\":\"q4t\"}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "call_chatcmpl-auto-dbf15d56e3f1ab09f03cc4ce8a41ebe2_0",
+            "content": "{\"version\": \"v0.1.0\"}"
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 256,
+        "stream": true,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "read_release",
+              "description": "Read the release version documented in README.md.",
+              "strict": true,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "project": {
+                    "type": "string",
+                    "enum": [
+                      "q4t"
+                    ]
+                  }
+                },
+                "required": [
+                  "project"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": "none",
+        "parallel_tool_calls": false,
+        "enable_thinking": false
+      },
+      "response_sha256": "212ee90e4abdb1a9e1c78350217ee6a3e81e400090803225bf6e8c2c8e336130",
+      "http_status": 200,
+      "events": 8,
+      "done": 1,
+      "finish_reason": "stop",
+      "message": {
+        "content": "v0.1.0"
+      },
+      "reasoning_chars": 0,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "version_file": {
+    "name": "README.md",
+    "sha256": "8b32d49fdcef1020f900ab464eea79c36c5ea725b049cfebc9a0be1180f9f34b"
+  }
+}

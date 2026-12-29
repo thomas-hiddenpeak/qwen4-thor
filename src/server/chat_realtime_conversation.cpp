@@ -432,6 +432,7 @@ RealtimeGenerationResult ChatServer::RunRealtimeConversation(
             const auto& request =
                 candidate.chat.Request(candidate.generation_request);
             std::string prompt;
+            ChatSegments chat_segments(tok_.get());
             std::vector<VisionItem> media;
             auto measured = PrepareChatPrompt(
                 request, candidate.chat.constraints, &prompt, &media,
@@ -440,7 +441,7 @@ RealtimeGenerationResult ChatServer::RunRealtimeConversation(
                 candidate.chat.responses_tool_media,
                 candidate.chat.HeaderTools(), candidate.chat.tool_call_formats,
                 candidate.chat.prepared_source_data,
-                candidate.chat.compress_images);
+                candidate.chat.compress_images, chat_segments.Render(prompt));
             if (!measured) return measured;
             std::vector<uint32_t> tokens;
             {
@@ -450,8 +451,9 @@ RealtimeGenerationResult ChatServer::RunRealtimeConversation(
                 *failure = {control->Reason(), "input", 409};
                 return Status::Fail("Context measurement cancelled");
               }
-              measured =
-                  tok_->Encode(prompt, &tokens, {.cancelled = cancelled});
+              measured = tok_->Encode(prompt, &tokens,
+                                      {.cancelled = cancelled,
+                                       .segments = chat_segments.For(prompt)});
             }
             if (measured && !media.empty()) {
               vision::MediaPlan expanded;

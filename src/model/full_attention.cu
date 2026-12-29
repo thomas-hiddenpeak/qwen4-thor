@@ -1007,23 +1007,17 @@ __device__ __forceinline__ void CpAsyncWait() {
   asm volatile("cp.async.wait_group %0;\n" ::"n"(N));
 }
 
-template <bool ParallelSoftmax = false>
-__global__ void SparseAttentionKernel(const u16* __restrict__ q,
-                                      const u16* __restrict__ kv_cache,
-                                      const int* __restrict__ page_table,
-                                      const int* __restrict__ topk,
-                                      const int* __restrict__ topk_len,
-                                      u16* __restrict__ out,
-                                      const u16* __restrict__ gate, int nq,
-                                      int nkv, int hd, int max_topk,
-                                      const int* __restrict__ d_seq_id,
-                                      size_t kv_seq_stride, int pt_seq_stride) {
+template <bool ParallelSoftmax = false, int kG = 12>
+__global__ void SparseAttentionKernel(
+    const u16* __restrict__ q, const u16* __restrict__ kv_cache,
+    const int* __restrict__ page_table, const int* __restrict__ topk,
+    const int* __restrict__ topk_len, u16* __restrict__ out,
+    const u16* __restrict__ gate, int nq, int nkv, int hd, int max_topk,
+    const int* __restrict__ d_seq_id, size_t kv_seq_stride, int pt_seq_stride) {
   // Tensor-core GQA-packed QSA attention. grid = (T, nkv); each block reads
-  // its kv-head's K/V ONCE and drives all 12 q-heads through mma.sync
-  // (12x KV-read reduction vs the old per-q-head kernel). Tile shape is fixed
-  // to the model constants (hd=256, nq=24, nkv=2 -> G=12); a runtime guard
-  // rejects any other geometry.
-  constexpr int kG = 12;      // q-heads per kv-head
+  // its kv-head's K/V once for either 8 or 12 query heads. Unused rows of
+  // the 16-row MMA tile remain zero, including rows 8..11 on Qwen4-35B.
+  static_assert(kG == 8 || kG == 12);
   constexpr int kHd = 256;
   // Shift consecutive shared rows by four 32-bit banks. The 8-BF16 pad
   // preserves 16-byte cp.async alignment while separating row accesses
@@ -1619,9 +1613,17 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
   // 3. partial RoPE on q (nq heads) and k (nkv heads), first rot_d dims
   //    (3D MRoPE: rope_pos [3, max_len], row chosen by i % 3).
   const int half = w.rot_d / 2;
-  PartialRopeKernel<24><<<(T * nq * half + 255) / 256, 256, 0, stream>>>(
-      d_q, nq, hd, w.rot_d, d_positions, rope_pos, w.max_len, w.rope_theta, T,
-      d_seq_id, rope_seq_stride);
+  if (nkv != 2 || hd != 256 || (nq != 16 && nq != 24))
+    return Status::Fail("unsupported QSA head geometry");
+  if (nq == 16) {
+    PartialRopeKernel<16><<<(T * nq * half + 255) / 256, 256, 0, stream>>>(
+        d_q, nq, hd, w.rot_d, d_positions, rope_pos, w.max_len, w.rope_theta, T,
+        d_seq_id, rope_seq_stride);
+  } else {
+    PartialRopeKernel<24><<<(T * nq * half + 255) / 256, 256, 0, stream>>>(
+        d_q, nq, hd, w.rot_d, d_positions, rope_pos, w.max_len, w.rope_theta, T,
+        d_seq_id, rope_seq_stride);
+  }
   PartialRopeKernel<2><<<(T * nkv * half + 255) / 256, 256, 0, stream>>>(
       d_k, nkv, hd, w.rot_d, d_positions, rope_pos, w.max_len, w.rope_theta, T,
       d_seq_id, rope_seq_stride);
@@ -1905,6 +1907,10 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
                        d_gate, max_topk, T, d_seq_id, kv_seq_stride,
                        pt_seq_stride, stream);
     if (!s) return s;
+  } else if (nq == 16) {
+    SparseAttentionKernel<false, 8><<<dim3(T, nkv), 256, 0, stream>>>(
+        d_q, kv_cache, page_table, d_topk, d_topk_len, d_attn, d_gate, nq, nkv,
+        hd, max_topk, d_seq_id, kv_seq_stride, pt_seq_stride);
   } else if (prefill || T > kSplitMaxT) {
     SparseAttentionKernel<true><<<dim3(T, nkv), 256, 0, stream>>>(
         d_q, kv_cache, page_table, d_topk, d_topk_len, d_attn, d_gate, nq, nkv,

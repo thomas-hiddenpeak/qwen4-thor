@@ -16,6 +16,7 @@
 #include <cstdlib>
 
 #include "q4t/model/gemv.h"
+#include "q4t/model/ordered_projection.h"
 #include "q4t/quant/lt_cache.h"
 #include "q4t/runtime/prefill_kernels.h"
 
@@ -105,6 +106,11 @@ inline Bf16GemmResult Bf16Gemm(const uint16_t* x, const uint16_t* w,
                                float beta, void* workspace,
                                size_t workspace_bytes, cudaStream_t stream) {
   Bf16GemmResult res;
+  if (OrderedProjectionScope::Applies(N, K) && alpha == 1.f && beta == 0.f) {
+    res.has_algo = OrderedProjection(x, w, y, M, N, K, stream);
+    if (!res.has_algo) res.status = CUBLAS_STATUS_EXECUTION_FAILED;
+    return res;
+  }
   const bool prefill = runtime::UsePrefillKernels();
   // ABLATION (test-only, off by default): force the M=1 path to use the
   // cuBLASLt GEMM (the same kernel family as M>1), so the GEMM is no longer
@@ -190,6 +196,9 @@ inline Bf16GemmResult ProjGemm(const uint16_t* x, const uint16_t* w,
                                int N, int K, float alpha, float beta,
                                void* workspace, size_t workspace_bytes,
                                cudaStream_t stream) {
+  if (OrderedProjectionScope::Enabled())
+    return Bf16Gemm(x, w, y, M, N, K, alpha, beta, workspace, workspace_bytes,
+                    stream);
   const bool ablate_gemv_t1 = std::getenv("Q4T_ABLATE_GEMV_T1") != nullptr;
   if (!runtime::UsePrefillKernels() && M == 1 && beta == 0.0f &&
       shadow != nullptr && shadow->w != nullptr &&

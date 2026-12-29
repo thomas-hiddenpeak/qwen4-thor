@@ -28,6 +28,32 @@ struct ChatPromptLayout {
   std::vector<std::vector<size_t>> part_ends;
 };
 
+// Bind only the rendered prompt, never prediction.content or a second string
+// that happens to have the same length, to the trusted control boundaries.
+class ChatSegments {
+ public:
+  explicit ChatSegments(bool enabled) : enabled_(enabled) {}
+  explicit ChatSegments(const text::Tokenizer* tokenizer)
+      : enabled_(tokenizer &&
+                 tokenizer->profile() == text::TokenizerProfile::kQwen4Moe) {}
+  std::vector<text::TokenSegment>* Render(const std::string& target) {
+    target_ = &target;
+    segments_.clear();
+    return enabled_ ? &segments_ : nullptr;
+  }
+  std::span<const text::TokenSegment> For(std::string_view input) const {
+    if (target_ && input.data() == target_->data() &&
+        input.size() == target_->size())
+      return segments_;
+    return {};
+  }
+
+ private:
+  bool enabled_;
+  const std::string* target_ = nullptr;
+  std::vector<text::TokenSegment> segments_;
+};
+
 // Shared by generation and preflight after ValidateChatContract. The same
 // constraint adapter and renderer determine the actual generation prefix.
 Status PrepareChatPrompt(
@@ -38,6 +64,7 @@ Status PrepareChatPrompt(
     std::span<const std::string> async_call_ids = {},
     bool responses_tool_media = false, const io::Json* header_tools = nullptr,
     std::span<const ChatToolCallFormat> call_formats = {},
-    bool prepared_source_data = false, bool compress_images = false);
+    bool prepared_source_data = false, bool compress_images = false,
+    std::vector<text::TokenSegment>* segments = nullptr);
 
 }  // namespace q4t::server

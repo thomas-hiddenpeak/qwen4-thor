@@ -11,6 +11,7 @@
 //   2. 2*sigmoid(inject_raw/hc)           [T, hc]            (kernel)
 //   3. out = R + block_output * inject     [T, hc*hs]        (kernel)
 #include "q4t/model/hyperconnection.h"
+#include "ordered_norm.cuh"
 
 #include <cuda_bf16.h>
 #include <cuda_runtime.h>
@@ -55,7 +56,7 @@ __device__ __forceinline__ uint16_t FloatToBf16(float f) {
 __global__ void GroupedRmsNormKernel(const uint16_t* __restrict__ x,
                                      const uint16_t* __restrict__ weight,
                                      uint16_t* __restrict__ out, int T, int hc,
-                                     int hs, float eps) {
+                                     int hs, float eps, bool ordered) {
   const int t = blockIdx.x;
   if (t >= T) return;
   const int b = threadIdx.x >> 5;  // branch = warp id
@@ -64,6 +65,14 @@ __global__ void GroupedRmsNormKernel(const uint16_t* __restrict__ x,
   const uint16_t* g = x + (static_cast<size_t>(t) * hc + b) * hs;
   uint16_t* orow = out + (static_cast<size_t>(t) * hc + b) * hs;
   const uint16_t* wg = weight + static_cast<size_t>(b) * hs;
+  if (ordered && hs == 2048) {
+    const float sum = OrderedSquareSum<2048>(g);
+    const float inv = OrderedRsqrt(sum / 2048 + eps);
+    for (int j = lane; j < 2048; j += 32)
+      orow[j] = FloatToBf16((Bf16ToFloat(g[j]) * inv) *
+                            (1.f + Bf16ToFloat(wg[j])));
+    return;
+  }
   const float4* gv = reinterpret_cast<const float4*>(g);
   const float4* wv = reinterpret_cast<const float4*>(wg);
   float4* ov = reinterpret_cast<float4*>(orow);
@@ -214,11 +223,12 @@ __global__ void CombineAndGroupedNormKernel(
 // silu(x / hc) in place on a [T, lowrank] BF16 buffer.
 // Matches SGLang _mix_compute: F.silu(F.linear(...) / hc) — divide FIRST,
 // then silu (NOT silu(x)/hc; the two differ because silu is nonlinear).
-__global__ void SiluDivKernel(uint16_t* __restrict__ x, int total, float inv_hc) {
+__global__ void SiluDivKernel(uint16_t* __restrict__ x, int total, float inv_hc,
+                              bool ordered) {
   const int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= total) return;
   const float v = Bf16ToFloat(x[i]) * inv_hc;
-  x[i] = FloatToBf16(v / (1.0f + __expf(-v)));
+  x[i] = FloatToBf16(v / (1.0f + (ordered ? expf(-v) : __expf(-v))));
 }
 
 // gate = sigmoid(up); mixed[t, c] = (1/hc) * sum_b gate[t, b*hs+c] *
@@ -226,7 +236,7 @@ __global__ void SiluDivKernel(uint16_t* __restrict__ x, int total, float inv_hc)
 __global__ void MixGateKernel(const uint16_t* __restrict__ up,
                               const uint16_t* __restrict__ normed,
                               uint16_t* __restrict__ mixed, int T, int hc,
-                              int hs) {
+                              int hs, bool ordered) {
   const int idx = blockIdx.x * blockDim.x + threadIdx.x;
   if (idx >= T * hs) return;
   const int t = idx / hs;
@@ -235,8 +245,13 @@ __global__ void MixGateKernel(const uint16_t* __restrict__ up,
   const uint16_t* nrow = normed + static_cast<size_t>(t) * hc * hs;
   float acc = 0.0f;
   for (int b = 0; b < hc; ++b) {
-    const float g = 1.0f / (1.0f + __expf(-Bf16ToFloat(uprow[b * hs + c])));
-    acc += g * Bf16ToFloat(nrow[b * hs + c]);
+    const float v = Bf16ToFloat(uprow[b * hs + c]);
+    const float g = 1.f / (1.f + (ordered ? expf(-v) : __expf(-v)));
+    const float h = Bf16ToFloat(nrow[b * hs + c]);
+    if (ordered)
+      acc += __fmul_rn(g, h);
+    else
+      acc += g * h;
   }
   mixed[idx] = FloatToBf16(acc / hc);
 }
@@ -276,11 +291,11 @@ __global__ void MixGatePairKernel(const uint16_t* __restrict__ up,
 // identical access pattern; the per-c gate recompute was the gap). Bit-
 // identical: the BF16 round-trip is the same one the fused kernel did in-reg.
 __global__ void ApplyInjectGateKernel(uint16_t* __restrict__ inject, int total,
-                                      float inv_hc) {
+                                      float inv_hc, bool ordered) {
   const int i = blockIdx.x * blockDim.x + threadIdx.x;
   if (i >= total) return;
   const float v = Bf16ToFloat(inject[i]) * inv_hc;
-  inject[i] = FloatToBf16(2.0f / (1.0f + __expf(-v)));
+  inject[i] = FloatToBf16(2.f / (1.f + (ordered ? expf(-v) : __expf(-v))));
 }
 
 // Fused inject-gate + combine: out[t, b*hs+c] = R[t, b*hs+c] +
@@ -327,7 +342,7 @@ Status HcInjectGateGenericImpl(const uint16_t* normed,
   if (!s) return s;
   const int total = T * hc;
   ApplyInjectGateKernel<<<(total + kBlock - 1) / kBlock, kBlock, 0, stream>>>(
-      inject, total, 1.0f / hc);
+      inject, total, 1.0f / hc, OrderedProjectionScope::Enabled());
   const cudaError_t error = cudaGetLastError();
   if (error != cudaSuccess) return Status::Fail(cudaGetErrorString(error));
   return {};
@@ -594,7 +609,7 @@ Status MixDownStep(const HyperConnectionWeights& w, const uint16_t* normed,
   // fixed inputs); the FP8 shadow path and all other GEMMs are untouched.
   // Default runtime behavior is unchanged (env var unset).
   const bool rowwise_mix =
-      !runtime::UsePrefillKernels() &&
+      !OrderedProjectionScope::Enabled() && !runtime::UsePrefillKernels() &&
       std::getenv("Q4T_HC_MIX_ROWWISE_GEMV") != nullptr && T >= 2 && T <= 8 &&
       w.mix_down_fp8.w == nullptr && (hc_dim % 8) == 0;
   Status s;
@@ -635,8 +650,9 @@ static Status HyperConnectionMixImpl(
   if (!normed_ready) {
     // 1. Grouped RMSNorm (warp-per-branch: blockDim = 32*hc).
     HcT(0, stream, true);
-    GroupedRmsNormKernel<<<T, 32 * hc, 0, stream>>>(hyper_input, w.hc_norm,
-                                                    normed, T, hc, hs, w.eps);
+    GroupedRmsNormKernel<<<T, 32 * hc, 0, stream>>>(
+        hyper_input, w.hc_norm, normed, T, hc, hs, w.eps,
+        OrderedProjectionScope::Enabled());
     HcT(0, stream, false);
     const cudaError_t norm_error = cudaGetLastError();
     if (norm_error != cudaSuccess)
@@ -675,7 +691,7 @@ static Status HyperConnectionMixImpl(
     const int total = T * lr;
     HcT(2, stream, true);
     SiluDivKernel<<<(total + kBlock - 1) / kBlock, kBlock, 0, stream>>>(
-        d_down, total, inv_hc);
+        d_down, total, inv_hc, OrderedProjectionScope::Enabled());
     HcT(2, stream, false);
   }
   // 4. up = silu_down @ W_up^T  ([T, lr] x [hc_dim, lr]^T -> [T, hc_dim]).
@@ -701,7 +717,7 @@ static Status HyperConnectionMixImpl(
                           stream>>>(d_up, normed, mixed, T, hc, hs);
     } else {
       MixGateKernel<<<(total + kBlock - 1) / kBlock, kBlock, 0, stream>>>(
-          d_up, normed, mixed, T, hc, hs);
+          d_up, normed, mixed, T, hc, hs, OrderedProjectionScope::Enabled());
     }
     HcT(4, stream, false);
   }

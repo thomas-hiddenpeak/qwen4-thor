@@ -31,6 +31,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -184,43 +185,41 @@ Status LoadPleHashParams(const io::WeightLoader& loader,
                          cudaStream_t stream) {
   (void)stream;
   const std::string base = ple_prefix + ".ple_embedding.";
-  // layer_multipliers: I64 [ngram_size]
-  {
-    const io::TensorInfo* info = loader.FindTensor(base + "layer_multipliers");
-    if (!info) return Status::Fail("missing layer_multipliers");
-    out->multipliers.assign(info->numel(), 0);
-    Status s = loader.ReadTensor(base + "layer_multipliers",
-                                 out->multipliers.data());
+  const auto read_i64 = [&](const char* suffix, int count,
+                            std::vector<int64_t>* dst) -> Status {
+    const std::string key = base + suffix;
+    const auto* info = loader.FindTensor(key);
+    if (!info || info->dtype != io::Dtype::kI64 ||
+        info->shape != std::vector<int64_t>{count})
+      return Status::Fail("invalid PLE vector: " + key);
+    dst->resize(count);
+    return loader.ReadTensor(key, dst->data(), count * sizeof(int64_t));
+  };
+  Status s = read_i64("layer_multipliers", out->ngram_size, &out->multipliers);
+  if (!s.ok()) return s;
+  s = read_i64("ngram_heads_vocab_sizes", out->ngram_heads(),
+               &out->head_vocab_sizes);
+  if (!s.ok()) return s;
+  s = read_i64("ngram_heads_offsets", out->ngram_heads(), &out->head_offsets);
+  if (!s.ok()) return s;
+  const auto key = base + "ngram_embedding.weight_scale";
+  const auto* info = loader.FindTensor(key);
+  if (!info || info->shape != std::vector<int64_t>{1})
+    return Status::Fail("invalid PLE scale shape");
+  if (info->dtype == io::Dtype::kF32) {
+    s = loader.ReadTensor(key, weight_scale, sizeof(float));
     if (!s.ok()) return s;
-  }
-  // ngram_heads_vocab_sizes: I64 [ngram_heads]
-  {
-    const io::TensorInfo* info =
-        loader.FindTensor(base + "ngram_heads_vocab_sizes");
-    if (!info) return Status::Fail("missing ngram_heads_vocab_sizes");
-    out->head_vocab_sizes.assign(info->numel(), 0);
-    Status s = loader.ReadTensor(base + "ngram_heads_vocab_sizes",
-                                 out->head_vocab_sizes.data());
-    if (!s.ok()) return s;
-  }
-  // ngram_heads_offsets: I64 [ngram_heads]
-  {
-    const io::TensorInfo* info =
-        loader.FindTensor(base + "ngram_heads_offsets");
-    if (!info) return Status::Fail("missing ngram_heads_offsets");
-    out->head_offsets.assign(info->numel(), 0);
-    Status s = loader.ReadTensor(base + "ngram_heads_offsets",
-                                 out->head_offsets.data());
-    if (!s.ok()) return s;
-  }
-  // ngram_embedding.weight_scale: BF16 [1]
-  {
+  } else if (info->dtype == io::Dtype::kBF16) {
     uint16_t raw = 0;
-    Status s = loader.ReadTensor(base + "ngram_embedding.weight_scale", &raw);
+    s = loader.ReadTensor(key, &raw, sizeof(raw));
     if (!s.ok()) return s;
     uint32_t bits = static_cast<uint32_t>(raw) << 16;
     std::memcpy(weight_scale, &bits, sizeof(float));
+  } else {
+    return Status::Fail("invalid PLE scale type");
   }
+  if (!std::isfinite(*weight_scale) || *weight_scale <= 0)
+    return Status::Fail("invalid PLE scale value");
   return Status();
 }
 
@@ -278,10 +277,11 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
   io::WeightLoader& loader = *m->weight_loader;
   io::FlashLayout layout;
   Status s = io::ResolveFlashLayout(*m->weight_index, cfg.model_dir,
-                                    cfg.ple_sidecar, &layout);
+                                    cfg.ple_sidecar, &layout, cfg.family);
   if (!s.ok()) return s;
   if (layout.embedded() &&
-      (cfg.ple_total_rows != 320001536 || cfg.ple_row_bytes != 160))
+      (cfg.ple_total_rows != 128 * cfg.Profile().ple_part_rows ||
+       cfg.ple_row_bytes != static_cast<size_t>(cfg.Profile().ple_width)))
     return Status::Fail("unsupported embedded PLE dimensions");
   m->mtp_dir = layout.mtp_dir;
 
@@ -356,7 +356,7 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
     s = LoadDecoderLayer(loader, l, cfg.hs, cfg.hc, cfg.lowrank, cfg.eps, cfg.E,
                          cfg.moe_is, cfg.shared_is, cfg.topk, cfg.max_len,
                          cfg.max_seq, &m->layers[l], stream, c_layer[l], hot,
-                         cfg.moe_hot_protect, cfg.seq_capacities);
+                         cfg.moe_hot_protect, cfg.seq_capacities, cfg.family);
     if (!s.ok()) return s;
   }
   if (lt) t_layers = NowMs() - t0;
@@ -382,9 +382,18 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
                           &m->ple_weight_scale, stream);
     if (!s.ok()) return s;
 
+    int64_t next = 0;
+    for (int h = 0; h < m->ple_hash.ngram_heads(); ++h) {
+      const auto rows = m->ple_hash.head_vocab_sizes[h];
+      if (rows <= 0 || m->ple_hash.head_offsets[h] != next ||
+          rows > cfg.ple_total_rows - next)
+        return Status::Fail("invalid PLE head extent");
+      next += rows;
+    }
     ple::PleEmbedding::Config pcfg;
     pcfg.sidecar_path = layout.ple_path;
     pcfg.part_offsets = layout.ple_offsets;
+    pcfg.part_files = layout.ple_files;
     pcfg.row_bytes = cfg.ple_row_bytes;
     pcfg.total_rows = cfg.ple_total_rows;
     pcfg.hash_params = m->ple_hash;
@@ -567,6 +576,7 @@ Status RunLayers(
   // before any layer mutates recurrent state, including failed forwards.
   InvalidateVerifyCheckpoints(m);
   const ModelConfig& cfg = m.cfg;
+  const OrderedProjectionScope projection_scope(cfg.IsQwen4Moe35B());
   // Every model entry point already owns the logical positions copied to
   // m.d_positions. Reduce once on host, not once per full-attention layer.
   // Packed/ragged batches need the maximum over all rows, not the last row.

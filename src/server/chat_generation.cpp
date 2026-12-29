@@ -555,6 +555,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
             const auto& request =
                 candidate.chat.Request(candidate.generation_request);
             std::string text;
+            ChatSegments check_segments(tok_.get());
             std::vector<VisionItem> media;
             auto measured = PrepareChatPrompt(
                 request, candidate.chat.constraints, &text, &media,
@@ -563,7 +564,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                 candidate.chat.responses_tool_media,
                 candidate.chat.HeaderTools(), candidate.chat.tool_call_formats,
                 candidate.chat.prepared_source_data,
-                candidate.chat.compress_images);
+                candidate.chat.compress_images, check_segments.Render(text));
             if (!measured) return measured;
             std::vector<uint32_t> tokens;
             ChatPromptBudget budget;
@@ -585,8 +586,10 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
               measured = EncodeChatPrompt(
                   request, context_config, text,
                   [&](std::string_view value, std::vector<uint32_t>* out) {
-                    return tok_->Encode(value, out,
-                                        {.cancelled = context_cancelled});
+                    return tok_->Encode(
+                        value, out,
+                        {.cancelled = context_cancelled,
+                         .segments = check_segments.For(value)});
                   },
                   &tokens, &budget, error);
             }
@@ -999,6 +1002,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
   }
 
   std::string prompt;
+  ChatSegments chat_segments(tok_.get());
   std::vector<VisionItem> items;
   ChatPromptLayout prompt_layout;
   if (!completion)
@@ -1007,7 +1011,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         &planning_error.code, api_cache ? &prompt_layout : nullptr, false,
         request_plan.async_tool_call_ids, request_plan.responses_tool_media,
         request_plan.HeaderTools(), request_plan.tool_call_formats,
-        request_plan.prepared_source_data, request_plan.compress_images);
+        request_plan.prepared_source_data, request_plan.compress_images,
+        chat_segments.Render(prompt));
   if (!s) {
     if (responses)
       ResponsesInputErrorParam(responses->Generation().input,
@@ -1031,7 +1036,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       encoded = EncodeChatPrompt(
           req, planning_config, prompt,
           [&](std::string_view text, std::vector<uint32_t>* out) {
-            return tok_->Encode(text, out, {.cancelled = cancelled});
+            return tok_->Encode(
+                text, out,
+                {.cancelled = cancelled, .segments = chat_segments.For(text)});
           },
           &prompt_u32, &prompt_budget, &planning_error);
     }
@@ -1118,13 +1125,14 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     const auto& candidate_req =
         candidate.chat.Request(candidate.generation_request);
     std::string text;
+    ChatSegments check_segments(tok_.get());
     std::vector<VisionItem> media;
     auto status = PrepareChatPrompt(
         candidate_req, candidate.chat.constraints, &text, &media, &error->param,
         &error->code, nullptr, false, candidate.chat.async_tool_call_ids,
         candidate.chat.responses_tool_media, candidate.chat.HeaderTools(),
         candidate.chat.tool_call_formats, candidate.chat.prepared_source_data,
-        candidate.chat.compress_images);
+        candidate.chat.compress_images, check_segments.Render(text));
     std::vector<uint32_t> tokens;
     ChatPromptBudget budget;
     auto config = planning_config;
@@ -1138,7 +1146,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       status = EncodeChatPrompt(
           candidate_req, config, text,
           [&](std::string_view value, std::vector<uint32_t>* out) {
-            return tok_->Encode(value, out, {.cancelled = cancelled});
+            return tok_->Encode(value, out,
+                                {.cancelled = cancelled,
+                                 .segments = check_segments.For(value)});
           },
           &tokens, &budget, error);
     }
@@ -1168,8 +1178,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         step_request, step.constraints, &prompt, &items, &planning_error.param,
         &planning_error.code, api_cache ? &prompt_layout : nullptr, false,
         step.async_tool_call_ids, step.responses_tool_media, step.HeaderTools(),
-        step.tool_call_formats, step.prepared_source_data,
-        step.compress_images);
+        step.tool_call_formats, step.prepared_source_data, step.compress_images,
+        chat_segments.Render(prompt));
     if (status) {
       auto lock = diagnostic.Lock(tok_mu_, Wait::kTokenizer, cancelled);
       if (!lock.owns_lock())
@@ -1177,7 +1187,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       status = EncodeChatPrompt(
           step_request, step_config, prompt,
           [&](std::string_view text, std::vector<uint32_t>* out) {
-            return tok_->Encode(text, out, {.cancelled = cancelled});
+            return tok_->Encode(
+                text, out,
+                {.cancelled = cancelled, .segments = chat_segments.For(text)});
           },
           &prompt_u32, &prompt_budget, &planning_error);
     }
@@ -2256,7 +2268,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       const auto decode = [&](int32_t token, std::string* out) {
         if (cancelled())
           return Status::Fail("thinking budget preparation cancelled");
-        return tok_->Decode({static_cast<uint32_t>(token)}, true, out);
+        return tok_->DecodeChat({static_cast<uint32_t>(token)}, out);
       };
       s = thinking_budget.PrepareTokens(encode, decode, tok_->VocabSize(),
                                         stop_token_ids_);
@@ -2280,6 +2292,11 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         return;
       }
     }
+    const auto decode_output = [&](int32_t token, std::string* out) {
+      const auto id = static_cast<uint32_t>(token);
+      return completion ? tok_->Decode({id}, false, out)
+                        : tok_->DecodeChat({id}, out);
+    };
     std::vector<uint8_t> sampling_allowed;
     if (!plain_greedy) {
       sampling_allowed.assign(model_.Get().cfg.vocab, 0);
@@ -2289,7 +2306,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       for (int token = static_cast<int>(tok_->BaseVocabSize());
            token < planning_config.token_vocab; ++token) {
         std::string piece;
-        s = tok_->Decode({static_cast<uint32_t>(token)}, !completion, &piece);
+        s = decode_output(token, &piece);
         if (!s) {
           SendError(fd, 500, s.message(), {}, "sampling_vocabulary_failed");
           return;
@@ -2460,7 +2477,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
           return;
         }
         one[0] = token;
-        s = tok_->Decode(one, true, &vocabulary[token]);
+        s = completion ? tok_->Decode(one, true, &vocabulary[token])
+                       : tok_->DecodeChat(one, &vocabulary[token]);
         if (!s) break;
         if (!storage.Charge(vocabulary[token].capacity() + 1)) {
           s = Status::Fail("structured vocabulary storage exceeds 32 MiB");
@@ -3897,8 +3915,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       std::string piece;
       {
         auto lock = diagnostic.Lock(tok_mu_, Wait::kTokenizer);
-        response_status =
-            tok_->Decode({static_cast<uint32_t>(token)}, !completion, &piece);
+        response_status = decode_output(token, &piece);
         if (response_status && visible_logprobs)
           response_status = token_logprobs.Push(
               selected_sample, piece, [&](int32_t id, std::string* bytes) {
@@ -3962,7 +3979,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
             }
             std::string piece;
             response_status =
-                tok_->Decode({static_cast<uint32_t>(token)}, true, &piece);
+                tok_->DecodeChat({static_cast<uint32_t>(token)}, &piece);
             if (!response_status) return -1;
             allowed[token] = thinking_budget.Allows(piece);
           }
@@ -4000,7 +4017,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
             {
               auto lock = diagnostic.Lock(tok_mu_, Wait::kTokenizer);
               response_status =
-                  tok_->Decode({static_cast<uint32_t>(token)}, true, &piece);
+                  tok_->DecodeChat({static_cast<uint32_t>(token)}, &piece);
             }
             if (!response_status) return -1;
             if (!thinking_budget.Allows(piece)) continue;
@@ -4916,7 +4933,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         std::string text;
         {
           auto lock = diagnostic.Lock(tok_mu_, Wait::kTokenizer);
-          response_status = tok_->Decode(gen_u32, true, &text);
+          response_status = tok_->DecodeChat(gen_u32, &text);
         }
         if (!prewarm && response_status.ok()) {
           std::vector<ResponseDelta> ignored;

@@ -28,6 +28,7 @@
 
 #include "q4t/model/model.h"
 #include "q4t/mtp/mtp.h"
+#include "q4t/runtime/startup_plan.h"
 #include "q4t/server/chat_server.h"
 #include "q4t/server/serve_diagnostics.h"
 #include "q4t/server/embedding_assets.h"
@@ -99,7 +100,8 @@ void PrintUsage(const char* prog) {
       "  probe     Probe the target device\n"
       "  models    List catalogued model descriptors\n"
       "  generate  Single greedy generation\n"
-      "            (q4t generate \"prompt\" [--max-tokens N])\n"
+      "            (q4t generate \"prompt\" [--max-tokens N] "
+      "[--model-dir DIR] [--no-mtp])\n"
       "  service   Manage native service lifecycle and deployment\n"
       "            (q4t service --help)\n"
       "  safety    Publish a reviewed project safety record (q4t safety "
@@ -144,7 +146,8 @@ void PrintUsage(const char* prog) {
       "[--startup-memory-headroom-mib N] "
       "[--cuda-allocation-limit-mib auto|0|N] "
       "[--cuda-async-pool-limit-mib 0|N] [--require-cuda-mps] "
-      "[--owned-cuda-mps-limit-mib N] [--owned-cuda-mps-next-client-limit-mib N] "
+      "[--owned-cuda-mps-limit-mib N] [--owned-cuda-mps-next-client-limit-mib "
+      "N] "
       "[--client-policy-file FILE [--client-policy-sha256 SHA]] "
       "[--access-program-policy-file FILE] "
       "[--file-input-policy-file FILE] [--webhook-policy-file FILE] "
@@ -226,7 +229,8 @@ int RunGenerate(int argc, char** argv) {
   std::string model_dir = DefaultModelDir();
   int max_tokens = 64;
   std::string subset_head;
-  bool use_mtp = true;  // generate defaults to MTP; no --no-mtp parser here.
+  bool use_mtp = true;
+  bool mtp_requested = false;
   int mtp_k = 3;        // 实测最优 (k=3 1.46x; 见 docs/LOG.md 2026-09-10)
   int max_prefill = 0;  // 0 = use ModelConfig default (2048)
   std::string prompt;
@@ -239,9 +243,14 @@ int RunGenerate(int argc, char** argv) {
       max_tokens = std::atoi(argv[++i]);
     } else if (a == "--mtp") {
       use_mtp = true;
+      mtp_requested = true;
+    } else if (a == "--no-mtp") {
+      use_mtp = false;
     } else if (a == "--mtp-subset-head" && i + 1 < argc) {
+      mtp_requested = true;
       subset_head = argv[++i];
     } else if (a == "--mtp-k" && i + 1 < argc) {
+      mtp_requested = true;
       mtp_k = std::atoi(argv[++i]);
     } else if (a == "--max-prefill" && i + 1 < argc) {
       max_prefill = std::atoi(argv[++i]);
@@ -264,22 +273,41 @@ int RunGenerate(int argc, char** argv) {
     return 2;
   }
 
+  q4t::model::ModelConfig cfg;
+  auto s = q4t::runtime::ConfigureTextModel(model_dir, &cfg);
+  if (!s.ok()) {
+    std::fprintf(stderr, "model configuration: %s\n", s.message().c_str());
+    return 1;
+  }
+  if (mtp_requested && (!use_mtp || cfg.IsQwen4Moe35B())) {
+    std::fprintf(stderr, "MTP options conflict with non-speculative mode\n");
+    return 2;
+  }
+  if (max_prefill > 0) cfg.max_prefill = max_prefill;
+  if (cfg.IsQwen4Moe35B()) {
+    use_mtp = false;
+    q4t::server::ServerOptions options;
+    options.no_mtp = true;
+    q4t::runtime::StartupPlan plan;
+    s = q4t::runtime::BuildStartupPlan(cfg, options, &plan);
+    if (!s.ok()) {
+      std::fprintf(stderr, "text plan: %s\n", s.message().c_str());
+      return 1;
+    }
+  }
   // 1. Tokenizer.
   q4t::text::TokenizerLimits limits;
   std::unique_ptr<q4t::text::Tokenizer> tok;
-  q4t::Status s =
-      q4t::text::Tokenizer::Load(model_dir + "/tokenizer.json", limits, &tok);
+  s = q4t::text::Tokenizer::Load(cfg.TokenizerPath(), limits, &tok,
+                                 cfg.IsQwen4Moe35B()
+                                     ? q4t::text::TokenizerProfile::kQwen4Moe
+                                     : q4t::text::TokenizerProfile::kQwen4Exp);
   if (!s.ok()) {
     std::fprintf(stderr, "tokenizer load failed: %s\n", s.message().c_str());
     return 1;
   }
 
   // 2. Model.
-  q4t::model::ModelConfig cfg;
-  cfg.model_dir = model_dir;
-  cfg.index_path = model_dir + "/model.safetensors.index.json";
-  cfg.ple_sidecar = model_dir + "/ple/qwen3.8-flash-next-ple-fp8.bin";
-  if (max_prefill > 0) cfg.max_prefill = max_prefill;
   q4t::model::Model model;
   s = q4t::model::LoadModel(cfg, &model, nullptr);
   if (!s.ok()) {
@@ -322,7 +350,8 @@ int RunGenerate(int argc, char** argv) {
 
   // 3. Encode prompt.
   std::vector<std::uint32_t> prompt_ids_u32;
-  s = tok->Encode(prompt, &prompt_ids_u32);
+  s = tok->Encode(prompt, &prompt_ids_u32,
+                  {.recognize_special_tokens = !cfg.IsQwen4Moe35B()});
   if (!s.ok()) {
     std::fprintf(stderr, "encode failed: %s\n", s.message().c_str());
     model.Free();
@@ -553,7 +582,9 @@ int RunGenerate(int argc, char** argv) {
     next_token = argmax(h_logits.data());
     for (int step = 0; step < max_tokens; ++step) {
       generated.push_back(next_token);
-      if (next_token == cfg.eos_token_id) break;
+      if (next_token == cfg.eos_token_id ||
+          (cfg.IsQwen4Moe35B() && next_token == 248046))
+        break;
       const int32_t tok_id = next_token;
       s = q4t::model::ModelDecodeStepSeq(model, &seq, tok_id, d_logits,
                                          nullptr);

@@ -57,20 +57,30 @@ struct NativeMeter {
   Status Chat(const Json& request, const ChatRequestPlan& plan,
               const ChatPlanConfig& config, ChatPlanError* error) {
     std::string prompt;
+    ChatSegments segments(static_cast<bool>(codec.encode_segments));
     std::vector<VisionItem> images;
     const auto& normalized = plan.Request(request);
     auto status = PrepareChatPrompt(
         normalized, plan.constraints, &prompt, &images, &error->param,
         &error->code, nullptr, false, plan.async_tool_call_ids,
         plan.responses_tool_media, plan.HeaderTools(), plan.tool_call_formats,
-        plan.prepared_source_data, plan.compress_images);
+        plan.prepared_source_data, plan.compress_images,
+        segments.Render(prompt));
     std::vector<uint32_t> tokens;
     ChatPromptBudget budget;
     if (status)
       status = EncodeChatPrompt(
           normalized, config, prompt,
-          [&](auto text, auto* ids) { return Encode(text, ids); }, &tokens,
-          &budget, error);
+          [&](auto text, auto* ids) {
+            const auto parts = segments.For(text);
+            if (parts.empty()) return Encode(text, ids);
+            auto check = Active(access);
+            if (!check.ok()) return Status::Fail(check.message);
+            auto result = codec.encode_segments(text, ids, parts);
+            check = Active(access);
+            return check.ok() ? result : Status::Fail(check.message);
+          },
+          &tokens, &budget, error);
     if (status && !images.empty()) {
       if (!codec.expand_media) {
         *error = {"batch_media_count_unavailable", "input", 503};

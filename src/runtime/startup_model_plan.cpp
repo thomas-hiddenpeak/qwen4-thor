@@ -31,11 +31,13 @@ Status ValidateMainConfig(const model::ModelConfig& cfg,
                           const ResidencyConfig& residency) {
   // LoadDecoderLayer fixes these attention/PLE dimensions in its callsites.
   // Reject another architecture instead of inferring it from matching bytes.
-  if (cfg.hs != 2560 || cfg.hc != 4 || cfg.lowrank != 320 || cfg.E != 512 ||
-      cfg.moe_is != 640 || cfg.shared_is != 640 || cfg.topk != 10 ||
-      cfg.vocab != 248320 || cfg.num_layers < 1 || cfg.num_layers > 48 ||
+  const auto& p = cfg.Profile();
+  if (cfg.hs != p.hidden || cfg.hc != 4 || cfg.lowrank != p.lowrank ||
+      cfg.E != p.experts || cfg.moe_is != p.intermediate ||
+      cfg.shared_is != p.intermediate || cfg.topk != p.topk ||
+      cfg.vocab != 248320 || cfg.num_layers < 1 || cfg.num_layers > p.layers ||
       cfg.ple_ngram_size != 3 || cfg.ple_heads_per_ngram != 8 ||
-      cfg.ple_row_bytes != 160) {
+      cfg.ple_row_bytes != static_cast<size_t>(p.ple_width)) {
     return Status::Fail("startup plan: unsupported main model architecture");
   }
   if (!ValidSequenceCapacities(cfg.seq_capacities, cfg.max_len, cfg.max_seq) ||
@@ -65,22 +67,24 @@ Status ValidateMainConfig(const model::ModelConfig& cfg,
 }
 
 Status PlanLinear(const io::WeightLoader& loader, const std::string& prefix,
-                  int hs, StartupPlan* plan) {
+                  const io::TextProfile& p, StartupPlan* plan) {
+  const int hs = p.hidden, qkv = p.LinearQkvWidth();
+  const int nv = p.value_heads, z = p.LinearValueWidth();
   Q4T_PLAN_TRY(plan->AddTensor(loader, prefix + ".in_proj_qkv.weight", kBF16,
-                               {10240, hs}));
+                               {qkv, hs}));
   Q4T_PLAN_TRY(
-      plan->AddTensor(loader, prefix + ".in_proj_z.weight", kBF16, {6144, hs}));
+      plan->AddTensor(loader, prefix + ".in_proj_z.weight", kBF16, {z, hs}));
   Q4T_PLAN_TRY(
-      plan->AddTensor(loader, prefix + ".in_proj_a.weight", kBF16, {48, hs}));
+      plan->AddTensor(loader, prefix + ".in_proj_a.weight", kBF16, {nv, hs}));
   Q4T_PLAN_TRY(
-      plan->AddTensor(loader, prefix + ".in_proj_b.weight", kBF16, {48, hs}));
+      plan->AddTensor(loader, prefix + ".in_proj_b.weight", kBF16, {nv, hs}));
   Q4T_PLAN_TRY(
-      plan->AddTensor(loader, prefix + ".conv1d.weight", kBF16, {10240, 1, 4}));
+      plan->AddTensor(loader, prefix + ".conv1d.weight", kBF16, {qkv, 1, 4}));
   Q4T_PLAN_TRY(
-      plan->AddTensor(loader, prefix + ".out_proj.weight", kBF16, {hs, 6144}));
+      plan->AddTensor(loader, prefix + ".out_proj.weight", kBF16, {hs, z}));
   Q4T_PLAN_TRY(plan->AddTensor(loader, prefix + ".norm.weight", kBF16, {128}));
-  Q4T_PLAN_TRY(plan->AddTensor(loader, prefix + ".A_log", kBF16, {48}));
-  return plan->AddTensor(loader, prefix + ".dt_bias", kBF16, {48});
+  Q4T_PLAN_TRY(plan->AddTensor(loader, prefix + ".A_log", kBF16, {nv}));
+  return plan->AddTensor(loader, prefix + ".dt_bias", kBF16, {nv});
 }
 
 Status CheckExperts(const io::WeightLoader& loader, const std::string& prefix,
@@ -163,7 +167,8 @@ Status PlanPleEmbedding(const io::WeightLoader& loader,
   Q4T_PLAN_TRY(plan->CheckTensor(loader, base + "ngram_heads_offsets",
                                  io::Dtype::kI64, {heads}));
   Q4T_PLAN_TRY(plan->CheckTensor(loader, base + "ngram_embedding.weight_scale",
-                                 kBF16, {1}));
+                                 cfg.IsQwen4Moe35B() ? io::Dtype::kF32 : kBF16,
+                                 {1}));
   return plan->Add(
       "ple_embedding.gpu_fp8",
       {cfg.ple_capacity_tokens, heads, static_cast<int64_t>(cfg.ple_row_bytes)},
@@ -241,7 +246,7 @@ Status PlanMainResources(const model::ModelConfig& cfg,
   std::unique_ptr<io::WeightIndex> index(raw_index);
   io::FlashLayout layout;
   Q4T_PLAN_TRY(io::ResolveFlashLayout(*index, cfg.model_dir, cfg.ple_sidecar,
-                                      &layout));
+                                      &layout, cfg.family));
   if (mtp_dir) *mtp_dir = layout.mtp_dir;
   io::WeightLoader* raw_loader = nullptr;
   Q4T_PLAN_TRY(io::WeightLoader::Create(cfg.model_dir, *index,
@@ -259,6 +264,7 @@ Status PlanMainResources(const model::ModelConfig& cfg,
                              cfg.hc, cfg.hs, cfg.lowrank, false, plan));
 
   model::FullAttentionWeights full;
+  full.nq = cfg.Profile().query_heads;
   full.hidden_size = cfg.hs;
   full.max_len = cfg.max_len;
   size_t workspace = model::ModelHeadWorkspaceBytes(cfg.max_prefill, cfg.hs);
@@ -301,10 +307,13 @@ Status PlanMainResources(const model::ModelConfig& cfg,
                       2));
       }
     } else {
-      Q4T_PLAN_TRY(PlanLinear(*loader, base + ".linear_attn", cfg.hs, plan));
-      Q4T_PLAN_TRY(plan->Add(base + ".state.ssm", {cfg.max_seq, 48, 128, 128},
+      const auto& p = cfg.Profile();
+      Q4T_PLAN_TRY(PlanLinear(*loader, base + ".linear_attn", p, plan));
+      Q4T_PLAN_TRY(plan->Add(base + ".state.ssm",
+                             {cfg.max_seq, p.value_heads, 128, 128},
                              sizeof(float)));
-      Q4T_PLAN_TRY(plan->Add(base + ".state.conv", {cfg.max_seq, 10240, 3}, 2));
+      Q4T_PLAN_TRY(plan->Add(base + ".state.conv",
+                             {cfg.max_seq, p.LinearQkvWidth(), 3}, 2));
     }
     if (has_ple) {
       Q4T_PLAN_TRY(

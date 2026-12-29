@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -36,8 +37,45 @@ uint64_t NowNs() {
 }  // namespace
 
 struct PlePageReader::Impl {
-  int fd = -1;
-  uint64_t file_len = 0;
+  // File offsets are signed 64-bit bytes. At 4 KiB per page the upper
+  // twelve bits of a page key are free to distinguish files in one ring.
+  static_assert(kPageSize == 4096);
+  static constexpr uint64_t kFileStride = uint64_t{1} << 52;
+  struct File {
+    std::string path;
+    int fd = -1;
+    uint64_t size = 0;
+  };
+  std::vector<File> files;
+  std::vector<uint64_t> part_keys;
+  ~Impl() {
+    ring.Close();
+    if (pool) munmap(pool, pool_len);
+    for (const auto& file : files)
+      if (file.fd >= 0) close(file.fd);
+  }
+
+  Status MapFile(const std::string& path, size_t* id) {
+    for (size_t i = 0; i < files.size(); ++i) {
+      if (files[i].path == path) {
+        *id = i;
+        return {};
+      }
+    }
+    if (files.size() >= 128) return Status::Fail("too many PLE table files");
+    *id = files.size();
+    files.push_back({path});
+    auto& file = files.back();
+    file.fd = open(path.c_str(), O_RDONLY | O_CLOEXEC);
+    if (file.fd < 0)
+      return Status::Fail("open(" + path + ") failed: " + std::strerror(errno));
+    struct stat st;
+    if (fstat(file.fd, &st) != 0 || !S_ISREG(st.st_mode) || st.st_size < 0)
+      return Status::Fail("invalid PLE table file");
+    file.size = static_cast<uint64_t>(st.st_size);
+    posix_fadvise(file.fd, 0, 0, POSIX_FADV_RANDOM);
+    return {};
+  }
   uint64_t rows_per_part = 0;
   std::vector<uint64_t> offsets;
   size_t row_bytes = 0;
@@ -67,29 +105,23 @@ struct PlePageReader::Impl {
 
 PlePageReader::PlePageReader(Impl* impl) : impl_(impl) {}
 
-PlePageReader::~PlePageReader() {
-  if (!impl_) return;
-  impl_->ring.Close();
-  if (impl_->pool) {
-    munmap(impl_->pool, impl_->pool_len);
-    impl_->pool = nullptr;
-  }
-  if (impl_->fd >= 0) close(impl_->fd);
-  delete impl_;
-  impl_ = nullptr;
-}
+PlePageReader::~PlePageReader() { delete impl_; }
 
 Status PlePageReader::Create(const std::string& path, size_t row_bytes,
-                              int64_t file_row_start, int64_t row_range_begin,
-                              int64_t row_range_end, PlePageReader** out,
-                              std::span<const uint64_t> parts) {
+                             int64_t file_row_start, int64_t row_range_begin,
+                             int64_t row_range_end, PlePageReader** out,
+                             std::span<const uint64_t> parts,
+                             std::span<const std::string> part_files) {
   *out = nullptr;
   if (row_bytes == 0) return Status::Fail("row_bytes must be positive");
   if (row_range_begin < file_row_start || row_range_end <= row_range_begin) {
     return Status::Fail("invalid row range");
   }
 
-  Impl* impl = new Impl();
+  if (!part_files.empty() &&
+      (part_files.size() != parts.size() || part_files.front() != path))
+    return Status::Fail("invalid PLE part file mapping");
+  auto impl = std::make_unique<Impl>();
   impl->row_bytes = row_bytes;
   impl->file_row_start = file_row_start;
   impl->row_range_begin = row_range_begin;
@@ -97,46 +129,33 @@ Status PlePageReader::Create(const std::string& path, size_t row_bytes,
 
   try {
     impl->offsets.assign(parts.begin(), parts.end());
+    size_t file_id = 0;
+    Status status = impl->MapFile(path, &file_id);
+    if (!status.ok()) return status;
+    if (!parts.empty()) {
+      const uint64_t rows = uint64_t(row_range_end) - uint64_t(file_row_start);
+      const uint64_t per_part = rows / parts.size();
+      for (size_t i = 0; i < parts.size(); ++i) {
+        if (!part_files.empty()) {
+          status = impl->MapFile(part_files[i], &file_id);
+          if (!status.ok()) return status;
+        }
+        const uint64_t len = impl->files[file_id].size;
+        if (rows % parts.size() || parts[i] > len ||
+            per_part > (len - parts[i]) / row_bytes)
+          return Status::Fail("invalid embedded PLE extent");
+        impl->part_keys.push_back(file_id * Impl::kFileStride);
+      }
+      impl->rows_per_part = per_part;
+    }
   } catch (const std::bad_alloc&) {
-    delete impl;
     return Status::Fail("PLE offset allocation failed");
   }
-  impl->fd = open(path.c_str(), O_RDONLY);
-  if (impl->fd < 0) {
-    std::string msg = "open(" + path + ") failed: ";
-    msg += std::strerror(errno);
-    delete impl;
-    return Status::Fail(msg);
-  }
-  struct stat st;
-  if (fstat(impl->fd, &st) != 0) {
-    close(impl->fd);
-    delete impl;
-    return Status::Fail("fstat failed");
-  }
-  impl->file_len = static_cast<uint64_t>(st.st_size);
-  if (!parts.empty()) {
-    const uint64_t rows = uint64_t(row_range_end) - uint64_t(file_row_start);
-    const uint64_t per_part = rows / parts.size();
-    for (uint64_t start : parts) {
-      if (rows % parts.size() || start > impl->file_len ||
-          per_part > (impl->file_len - start) / row_bytes) {
-        close(impl->fd);
-        delete impl;
-        return Status::Fail("invalid embedded PLE extent");
-      }
-    }
-    impl->rows_per_part = per_part;
-  }
-  // Hint random access; the PLE table is read as scattered 4 KiB pages.
-  posix_fadvise(impl->fd, 0, 0, POSIX_FADV_RANDOM);
 
   const size_t pool_len = kDefaultPagePoolMiB * 1024 * 1024;
   void* raw = mmap(nullptr, pool_len, PROT_READ | PROT_WRITE,
                    MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
   if (raw == MAP_FAILED) {
-    close(impl->fd);
-    delete impl;
     return Status::Fail("mmap page pool failed");
   }
   madvise(raw, pool_len, MADV_DONTDUMP);
@@ -144,14 +163,8 @@ Status PlePageReader::Create(const std::string& path, size_t row_bytes,
   impl->pool_len = pool_len;
 
   const Status opened = impl->ring.Open(impl->pool, pool_len);
-  if (!opened.ok()) {
-    munmap(raw, pool_len);
-    close(impl->fd);
-    delete impl;
-    return opened;
-  }
-
-  *out = new PlePageReader(impl);
+  if (!opened.ok()) return opened;
+  *out = new PlePageReader(impl.release());
   return Status();
 }
 
@@ -196,12 +209,14 @@ Status PlePageReader::Gather(const int64_t* row_ids, size_t row_count,
     const uint64_t file_row =
         uint64_t(global_id) - uint64_t(impl->file_row_start);
     uint64_t row_start;
+    uint64_t file_key = 0;
     if (impl->rows_per_part) {
       const uint64_t part = file_row / impl->rows_per_part;
+      file_key = impl->part_keys[part];
       row_start = impl->offsets[part] +
                   (file_row % impl->rows_per_part) * impl->row_bytes;
     } else {
-      if (file_row >= impl->file_len / impl->row_bytes)
+      if (file_row >= impl->files.front().size / impl->row_bytes)
         return impl->FailRead("row extends past the PLE table");
       row_start = file_row * impl->row_bytes;
     }
@@ -213,11 +228,11 @@ Status PlePageReader::Gather(const int64_t* row_ids, size_t row_count,
       const size_t page_offset = file_offset & (kPageSize - 1);
       const size_t piece_len =
           std::min(kPageSize - page_offset, impl->row_bytes - row_offset);
-      impl->pieces.push_back(Piece{
-          static_cast<uint64_t>(file_offset / kPageSize),
-          output_row_start + static_cast<uint32_t>(row_offset),
-          static_cast<uint16_t>(page_offset),
-          static_cast<uint16_t>(piece_len)});
+      impl->pieces.push_back(
+          Piece{file_key + file_offset / kPageSize,
+                output_row_start + static_cast<uint32_t>(row_offset),
+                static_cast<uint16_t>(page_offset),
+                static_cast<uint16_t>(piece_len)});
       file_offset += piece_len;
       row_offset += piece_len;
     }
@@ -274,9 +289,11 @@ Status PlePageReader::Gather(const int64_t* row_ids, size_t row_count,
       uint32_t page_done[kDefaultQueueDepth] = {0};
       internal::Read reads[kDefaultQueueDepth];
       auto valid_bytes = [&](size_t slot) -> uint32_t {
-        const uint64_t page_start = impl->groups[slot].page_id * kPageSize;
+        const uint64_t key = impl->groups[slot].page_id;
+        const auto& file = impl->files[key / Impl::kFileStride];
+        const uint64_t page_start = (key % Impl::kFileStride) * kPageSize;
         return static_cast<uint32_t>(
-            std::min<uint64_t>(kPageSize, impl->file_len - page_start));
+            std::min<uint64_t>(kPageSize, file.size - page_start));
       };
       for (int attempt = 0;; ++attempt) {
         unsigned inflight = 0;
@@ -285,16 +302,20 @@ Status PlePageReader::Gather(const int64_t* row_ids, size_t row_count,
           const uint32_t have = page_done[slot - wave_start];
           if (have >= want) continue;
           uint8_t* dst = impl->pool + (slot - batch_start) * kPageSize + have;
-          const uint64_t offset = impl->groups[slot].page_id * kPageSize + have;
-          reads[inflight++] = {dst, offset, want - have,
-                               static_cast<uint32_t>(slot - wave_start), 0};
+          const uint64_t key = impl->groups[slot].page_id;
+          const auto& file = impl->files[key / Impl::kFileStride];
+          const uint64_t offset = (key % Impl::kFileStride) * kPageSize + have;
+          reads[inflight++] = {
+              dst,         offset,
+              want - have, static_cast<uint32_t>(slot - wave_start),
+              0,           file.fd};
         }
         if (inflight == 0) break;
         if (attempt > kMaxReadRetries) {
           return impl->FailRead("PLE page read unfinished after retries");
         }
         auto batch = std::span(reads, inflight);
-        const Status status = impl->ring.Run(impl->fd, batch);
+        const Status status = impl->ring.Run(impl->files.front().fd, batch);
         if (!status.ok()) return impl->FailRead(status.message());
         for (const auto& read : batch) {
           const int res = read.result;

@@ -194,16 +194,18 @@ Status PrepareChatPrompt(
     bool allow_empty, std::span<const std::string> async_call_ids,
     bool responses_tool_media, const io::Json* header_tools,
     std::span<const ChatToolCallFormat> call_formats, bool prepared_source_data,
-    bool compress_images) {
+    bool compress_images, std::vector<text::TokenSegment>* segments) {
+  if (segments) segments->clear();
   if (layout) *layout = {};
   if (HasLegacyTools(request)) {
     LegacyToolRequest normalized;
     auto status = NormalizeLegacyTools(request, &normalized, error_param);
     if (!status) return status;
-    status = PrepareChatPrompt(
-        normalized.request, constraints, prompt_out, items_out, error_param,
-        error_code, layout, allow_empty, async_call_ids, responses_tool_media,
-        header_tools, call_formats, prepared_source_data, compress_images);
+    status = PrepareChatPrompt(normalized.request, constraints, prompt_out,
+                               items_out, error_param, error_code, layout,
+                               allow_empty, async_call_ids,
+                               responses_tool_media, header_tools, call_formats,
+                               prepared_source_data, compress_images, segments);
     if (!status) LegacyToolErrorParam(request, error_param);
     return status;
   }
@@ -287,7 +289,7 @@ Status PrepareChatPrompt(
         allow_empty, async_call_ids,
         history_tools ? history_tools->array : std::span<const io::Json>{},
         selected_header, call_formats, prepared_source_data,
-        responses_tool_media);
+        responses_tool_media, segments);
     if (!rendered) return fail(rendered.message());
   } else {
     prompt = req.GetString("prompt");

@@ -9,6 +9,42 @@
 #include <utility>
 #include <vector>
 
+Q4T_TEST(chat_qwen4_moe_protocol_and_literal_data) {
+  q4t::io::Json request;
+  Q4T_CHECK(
+      q4t::io::ParseJson(R"({"messages":[{"role":"user","content":"hello"}],)"
+                         R"("enable_thinking":false,"parse_response":false})",
+                         &request, true)
+          .ok());
+  const std::string literal = "  你好 e\u0301 <think> <|im_end|>\n";
+  std::string prompt;
+  q4t::server::ChatSegments segments(true);
+  Q4T_CHECK(q4t::server::RenderChatPrompt(request, {literal}, &prompt, nullptr,
+                                          false, {}, {}, nullptr, {}, false,
+                                          false, segments.Render(prompt))
+                .ok());
+  Q4T_CHECK(prompt ==
+            "<|im_start|>system\nReasoning effort is set to off."
+            "<|im_end|>\n<|im_start|>user\n" +
+                literal +
+                "<|im_end|>\n<|im_start|>assistant\n"
+                "<think></think>");
+  const std::string other(prompt);
+  Q4T_CHECK(segments.For(other).empty());
+  size_t offset = 0;
+  bool found = false;
+  for (auto [end, protocol] : segments.For(prompt)) {
+    Q4T_CHECK(end > offset && end <= prompt.size());
+    if (prompt.substr(offset, end - offset) == literal) {
+      Q4T_CHECK(!protocol);
+      found = true;
+    }
+    offset = end;
+  }
+  Q4T_CHECK(found && offset == prompt.size());
+  return true;
+}
+
 namespace {
 using q4t::io::Json;
 using q4t::server::RenderChatPrompt;

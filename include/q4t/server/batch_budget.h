@@ -6,6 +6,7 @@
 #include "q4t/server/binary_store.h"
 #include "q4t/server/completion_plan.h"
 #include "q4t/server/media_admission.h"
+#include "q4t/text/tokenizer.h"
 
 namespace q4t::server {
 struct BatchInputBudget {
@@ -37,6 +38,9 @@ struct BatchTokenCodec {
                        const ChatPlanConfig&, std::vector<uint32_t>*,
                        ChatPromptBudget*, ChatPlanError*)>
       expand_media;
+  std::function<Status(std::string_view, std::vector<uint32_t>*,
+                       std::span<const text::TokenSegment>)>
+      encode_segments = {};
 };
 using BatchInputMeter = std::function<ObjectReply(
     std::string_view, const BatchInputRow&, const io::Json&,

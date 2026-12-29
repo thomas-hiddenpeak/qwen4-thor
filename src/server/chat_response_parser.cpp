@@ -225,9 +225,11 @@ Status ChatResponseParser::Init(const io::Json& request,
   parsed_ = request.Has("messages") && request.GetBool("parse_response", true);
   id_prefix_ = "call_" + request_id + '_';
   if (!parsed_) return Status();
-  if (prompt.ends_with("<think>\n"))
+  if (prompt.ends_with("<think>\n") ||
+      prompt.ends_with("<|im_start|>assistant\n<think>"))
     region_ = Region::kReasoning;
-  else if (!prompt.ends_with("<think>\n\n</think>\n\n"))
+  else if (!prompt.ends_with("<think>\n\n</think>\n\n") &&
+           !prompt.ends_with("<|im_start|>assistant\n<think></think>"))
     return Fail("unsupported assistant generation prefix");
   const auto* definitions = request.GetArray("tools");
   if (!definitions) return Status();

@@ -211,10 +211,24 @@ struct PhaseTimer {
 };
 }  // namespace
 
-Status ChatServer::Start(const ServerOptions& opts) {
+Status ChatServer::Start(const ServerOptions& request) {
   if (start_attempted_) return Status::Fail("server startup already attempted");
   start_attempted_ = true;
   // Validate before loading the tokenizer or allocating model resources.
+  ServerOptions opts = request;
+  model::ModelConfig cfg;
+  const auto configured = runtime::ConfigureTextModel(opts.model_dir, &cfg);
+  if (!configured.ok()) return configured;
+  if (cfg.IsQwen4Moe35B()) {
+    if (!opts.no_mtp || opts.allow_media || opts.moe_resident_slots ||
+        !opts.moe_trace_dir.empty() || opts.no_budget ||
+        opts.startup_plan == StartupPlanMode::kOff)
+      return Status::Fail(
+          "Qwen4-35B requires --no-mtp, text only, resident "
+          "experts and enabled memory and startup plans");
+    if (opts.served_model_name == "qwen3.8-flash-next")
+      opts.served_model_name = "qwen4-35b-a3b";
+  }
   const Status validated = ValidateServerOptions(opts);
   if (!validated.ok()) return validated;
   if (opts.require_cuda_mps) {
@@ -419,16 +433,14 @@ Status ChatServer::Start(const ServerOptions& opts) {
   {
     PhaseTimer pt("tokenizer");
     text::TokenizerLimits limits;
-    Status s = text::Tokenizer::Load(opts.model_dir + "/tokenizer.json", limits,
-                                     &tok_);
+    Status s = text::Tokenizer::Load(cfg.TokenizerPath(), limits, &tok_,
+                                     cfg.IsQwen4Moe35B()
+                                         ? text::TokenizerProfile::kQwen4Moe
+                                         : text::TokenizerProfile::kQwen4Exp);
     if (!s.ok()) {
       return Status::Fail("tokenizer load failed: " + s.message());
     }
   }
-  model::ModelConfig cfg;
-  cfg.model_dir = opts.model_dir;
-  cfg.index_path = opts.model_dir + "/model.safetensors.index.json";
-  cfg.ple_sidecar = opts.model_dir + "/ple/qwen3.8-flash-next-ple-fp8.bin";
   if (opts.max_prefill > 0) cfg.max_prefill = opts.max_prefill;
   cfg.moe_resident_slots = opts.moe_resident_slots;
   cfg.moe_hot_list = opts.moe_hot_list;
@@ -456,7 +468,7 @@ Status ChatServer::Start(const ServerOptions& opts) {
         if (!s.ok()) return s;
         std::unique_ptr<io::WeightIndex> idx(raw);
         s = io::ResolveFlashLayout(*idx, cfg.model_dir, cfg.ple_sidecar,
-                                   &layout);
+                                   &layout, cfg.family);
         if (!s.ok()) return s;
         s = io::FlashMainBytes(*idx, cfg.model_dir, layout, &weights);
         if (!s.ok()) return s;
@@ -643,6 +655,8 @@ Status ChatServer::Start(const ServerOptions& opts) {
       // Reuse allocation sizing functions. For auto/capped length, use the
       // requested upper bound; small-T attention scratch can depend on it.
       model::FullAttentionWeights full;
+      full.nq = cfg.Profile().query_heads;
+      full.hidden_size = cfg.hs;
       full.max_len = opts.max_len > 0 ? std::min(opts.max_len, 262144) : 262144;
       breq.main_workspace_bytes =
           model::ModelHeadWorkspaceBytes(cfg.max_prefill, cfg.hs);
@@ -706,6 +720,8 @@ Status ChatServer::Start(const ServerOptions& opts) {
       params.hs = cfg.hs;
       params.hc = cfg.hc;
       params.vocab = cfg.vocab;
+      params.nv = cfg.Profile().value_heads;
+      params.in_qkv = cfg.Profile().LinearQkvWidth();
       params.has_mtp = capabilities.mtp;
       params.mtp_experts = cfg.E;
       params.mtp_moe_is = cfg.moe_is;
@@ -823,7 +839,9 @@ Status ChatServer::Start(const ServerOptions& opts) {
   } else {
     const Status supported = runtime::CheckStartupPlanSupport(cfg, opts);
     if (!supported.ok()) {
-      if (opts.startup_plan == StartupPlanMode::kRequired) return supported;
+      if (cfg.IsQwen4Moe35B() ||
+          opts.startup_plan == StartupPlanMode::kRequired)
+        return supported;
       std::fprintf(stderr, "[q4t][startup-plan] mode=auto active=0 reason=%s\n",
                    supported.message().c_str());
     } else {

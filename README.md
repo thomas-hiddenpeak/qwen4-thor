@@ -52,6 +52,21 @@ For a new supervised instance built from source, supply the model
 directory explicitly and use a fresh state directory. See the
 [Thor checks](docs/evidence/flash-nvfp4-20261229/README.md).
 
+**Qwen4-35B-A3B NVFP4 from source.** The [direct text path](docs/QWEN4_35B_NVFP4.md)
+uses a separate read-only RadixArk checkpoint. For development, run
+`q4t serve --model-dir "$MODEL" --no-mtp --max-seq 1 --max-len 4096 --max-prefill 512`
+under the GPU lease. The default served ID for this model is `qwen4-35b-a3b`.
+Keep media disabled and experts resident. The NVIDIA export has only been
+checked for metadata compatibility. The existing release and managed Flash
+installation do not include this source change.
+The [Thor text checks](docs/evidence/qwen4-35b-20261229/README.md) cover
+greedy decoding, reasoning budgets, streamed output and a [tool round
+trip](docs/evidence/qwen4-35b-20261229/tool-return.json). On one five-token
+prompt, full-vocabulary logit errors against an independent CPU trajectory
+were 14.42% and 14.75% relative L2. Both met the 15% limit after correcting
+the FP32 accumulation order. Earlier failures remain in the record.
+This experimental path has no long-context or sampling equivalence claim.
+
 **PLE SSD Stream** reads pages of a 51.2 GB FP8 n-gram embedding table from local NVMe
 using Linux `io_uring`. The second backbone layer (index 1) uses this table. Reading on
 demand avoids pinning the entire 47.68 GiB table in memory. The host waits for reads and

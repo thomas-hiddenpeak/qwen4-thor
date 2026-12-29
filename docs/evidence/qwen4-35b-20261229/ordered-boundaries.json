@@ -1,0 +1,1143 @@
+{
+  "layers": [
+    {
+      "layer": 0,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 0.0,
+        "decode": 3.9077487220841287e-07
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 1,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "ple": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 9.709390547922042e-06
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 2,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 1.1425237964771923e-07,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 3,
+      "trunk": {
+        "prefill": 2.5057962187100866e-05,
+        "decode": 0.006456175553248744
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 4.1528399388384086e-05,
+        "decode": 0.00038207083920267196
+      },
+      "mix_moe": {
+        "prefill": 8.473240244864469e-06,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 6.283817418376276e-05,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 4,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 1.0027685641335781e-08,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 5,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 7.044218461295382e-07,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 6,
+      "trunk": {
+        "prefill": 7.814824419850077e-05,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0002466057839428597,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 1.706669167665093e-05,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 7,
+      "trunk": {
+        "prefill": 0.0007767951394699148,
+        "decode": 0.00021644950506282822
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.00022524501124755034,
+        "decode": 0.00036169477236597296
+      },
+      "mix_moe": {
+        "prefill": 6.158206779125479e-08,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 8,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 3.847673681320499e-08,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 1.8155257903834568e-05
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 9,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 1.827782896010359e-06,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 10,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 4.685526407169857e-06,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 11,
+      "trunk": {
+        "prefill": 0.0015211181111773051,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0001443750888507468,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 9.632251799757363e-07,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 12,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 1.0922546502795843e-08,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 13,
+      "trunk": {
+        "prefill": 9.190429474716765e-05,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 6.029490290188951e-05,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 14,
+      "trunk": {
+        "prefill": 0.002174530748075893,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 3.7278613227230196e-05,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 1.6032081167937615e-06,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 15,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.003453001912927066
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 0.0007770493574212316
+      },
+      "mix_moe": {
+        "prefill": 7.632607994935753e-10,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 5.997057631829394e-10,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 16,
+      "trunk": {
+        "prefill": 3.9714742050861464e-07,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 2.4402614383744127e-05,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 17,
+      "trunk": {
+        "prefill": 0.003912364212203946,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.00021426381085224883,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 0.0,
+        "decode": 7.160051889880288e-06
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 18,
+      "trunk": {
+        "prefill": 0.0032848877822130775,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0002121800997628596,
+        "decode": 0.00010558169938938437
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 0.00010433817168219624,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 19,
+      "trunk": {
+        "prefill": 1.5814187130095583e-05,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 9.65271335075079e-05,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 2.032332766223792e-05,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 20,
+      "trunk": {
+        "prefill": 5.9831958407216494e-05,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 5.436504704551194e-10,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0002229835983498172,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 21,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 4.72234906694381e-07,
+        "decode": 3.989994568020627e-07
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 22,
+      "trunk": {
+        "prefill": 0.003813925435924019,
+        "decode": 0.00012493856354988466
+      },
+      "mix": {
+        "prefill": 1.0719455335431145e-06,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 1.3658884675269196e-05,
+        "decode": 9.58088536528068e-05
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 23,
+      "trunk": {
+        "prefill": 0.0039295593257750085,
+        "decode": 0.015172133592789818
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0002523001388355442,
+        "decode": 0.0017422975083786164
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 24,
+      "trunk": {
+        "prefill": 0.0013492878232653804,
+        "decode": 0.009115819906028081
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 6.016054348456368e-05,
+        "decode": 0.0008679641866098838
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 6.498045797679566e-07,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 25,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 26,
+      "trunk": {
+        "prefill": 6.2009852402896355e-06,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 4.5225901278215305e-07,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 5.714079100261341e-05,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 27,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 1.4373355328193524e-10,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 28,
+      "trunk": {
+        "prefill": 0.0010944883457351302,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0002094092778809397,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 5.180665043586606e-10,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 7.590960189481797e-08,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 29,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 1.233006953204076e-06,
+        "decode": 1.4306415865304534e-05
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 30,
+      "trunk": {
+        "prefill": 4.880558777616881e-05,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 1.6739784956044002e-05,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 1.0414885022747246e-07,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 31,
+      "trunk": {
+        "prefill": 0.0016800030584361253,
+        "decode": 0.0003076874083532363
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0005077856010623204,
+        "decode": 0.00010539064223437812
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 4.9196137781782155e-08,
+        "decode": 3.0628686872721026e-05
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 32,
+      "trunk": {
+        "prefill": 0.00017967732720637497,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.00014219011106617337,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 2.3485661888327508e-08,
+        "decode": 3.893407726829638e-06
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 33,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 4.080531433349941e-08,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 8.794142497288095e-07,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 34,
+      "trunk": {
+        "prefill": 4.932646003123817e-06,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 3.341273343367434e-05,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 5.650525769726461e-09,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 35,
+      "trunk": {
+        "prefill": 5.441463733651316e-05,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.00014939047555372723,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 5.550560145767463e-08,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 36,
+      "trunk": {
+        "prefill": 2.719832822308704e-05,
+        "decode": 0.00036518167723631804
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 0.00012850969938747546
+      },
+      "mix_moe": {
+        "prefill": 2.6285934933383563e-05,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 2.4748843332935618e-05,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 37,
+      "trunk": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 38,
+      "trunk": {
+        "prefill": 0.004086712664173252,
+        "decode": 0.0024187591663263216
+      },
+      "mix": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0006123992139395586,
+        "decode": 0.0008681756234830824
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 1.1212613608020357e-05,
+        "decode": 3.885611429368502e-08
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    },
+    {
+      "layer": 39,
+      "trunk": {
+        "prefill": 0.0022114965803688197,
+        "decode": 0.0
+      },
+      "mix": {
+        "prefill": 4.7194369455633985e-08,
+        "decode": 0.0
+      },
+      "attention": {
+        "prefill": 0.0001430044646280571,
+        "decode": 0.0
+      },
+      "mix_moe": {
+        "prefill": 0.0,
+        "decode": 0.0
+      },
+      "rounding": [],
+      "moe": {
+        "prefill": 2.2498586202824123e-08,
+        "decode": 1.8150358479896292e-10
+      },
+      "combine": {
+        "prefill": 0.0,
+        "decode": 0.0
+      }
+    }
+  ],
+  "head_l2": [
+    2.8582127652949465e-05,
+    3.633608153481195e-05
+  ],
+  "ids": [
+    760,
+    6511,
+    314,
+    9338,
+    369
+  ],
+  "greedy": [
+    11751,
+    13
+  ]
+}

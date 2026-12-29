@@ -1,0 +1,8 @@
+[PASS] chat_qwen4_moe_protocol_and_literal_data
+  CHECK failed: prompt.contains(ref(first) + second_result) (line 43)
+[FAIL] chat_qwen4_async_result_references
+  CHECK failed: prompt.contains(has_user ? "<think></think>A" : "<think>R</think>A") (line 85)
+[FAIL] chat_qwen4_preserve_thinking_uses_user_role
+  CHECK failed: budget.PrepareTokens(encode, decode, tok->VocabSize(), stops) (line 112)
+[FAIL] chat_qwen4_moe_protocol_decode
+4 tests, 1 passed, 3 failed, 0 skipped

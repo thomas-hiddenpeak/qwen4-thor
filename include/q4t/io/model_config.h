@@ -78,7 +78,7 @@ struct ModelConfig {
   int heads_per_ngram = 8;
   int ple_embed_dim = 0;
   int ple_conv_kernel_size = 4;
-  std::vector<int64_t> ple_layer_ids;  // 0-indexed layer ids
+  std::vector<int64_t> ple_layer_ids;  // One-based ids as stored on disk.
   int64_t ngram_vocab_size_base = 0;
   int make_ngram_vocab_size_divisible_by = 128;
   int split_ngram_parts = 128;

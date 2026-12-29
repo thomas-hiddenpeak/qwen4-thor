@@ -6,6 +6,7 @@
 #include <cmath>
 #include <limits>
 #include <memory>
+#include <unordered_map>
 #include <vector>
 
 #include "q4t/io/flash_ple.h"
@@ -14,9 +15,7 @@
 namespace q4t::io {
 namespace {
 using flash_ple::kParts;
-using flash_ple::kRows;
 using flash_ple::kTable;
-using flash_ple::kWidth;
 constexpr int kBlock = 128;
 constexpr char kExperts[] = "mtp.layers.0.mlp.experts.";
 constexpr std::array<const char*, 3> kProjections = {"gate_proj", "up_proj",
@@ -58,42 +57,60 @@ bool Add(size_t bytes, size_t* total) {
 }  // namespace
 
 Status ResolveFlashLayout(const WeightIndex& index, const std::string& root,
-                          const std::string& sidecar, FlashLayout* out) {
+                          const std::string& sidecar, FlashLayout* out,
+                          TextFamily family) {
+  const bool moe35 = family == TextFamily::kQwen4Moe35B;
+  const auto& profile = Profile(family);
   const std::string prefix = std::string(kTable) + "shard_";
   const size_t parts = index.CountPrefix(prefix);
-  if (parts == 0 && !index.Has(Projection("mtp.layers.0.mlp", 0, 0))) {
+  if (!moe35 && parts == 0 &&
+      !index.Has(Projection("mtp.layers.0.mlp", 0, 0))) {
     *out = {sidecar, {}, root + "/mtp"};
     return Status();
   }
   const auto* shard = index.ShardOf(prefix + "0.weight");
   if (!shard || parts != kParts ||
-      index.Has(std::string(kExperts) + "gate_up_proj") ||
-      index.Has(std::string(kExperts) + "down_proj")) {
+      index.Has(std::string(kExperts) + "gate_up_proj") != moe35 ||
+      index.Has(std::string(kExperts) + "down_proj") != moe35 ||
+      (moe35 && index.CountPrefix(kExperts) != 2)) {
     return Status::Fail("missing or mixed Flash PLE/MTP layout");
   }
-  std::unique_ptr<SafetensorsFile> file;
-  Status s = Header(root, *shard, &file);
-  if (!s.ok()) return s;
   const std::string scale = std::string(kTable) + "weight_scale";
   const auto* scale_shard = index.ShardOf(scale);
-  if (!scale_shard || *scale_shard != *shard ||
-      !Matches(file->Find(scale), Dtype::kBF16, {1})) {
+  if (!scale_shard || (!moe35 && *scale_shard != *shard))
+    return Status::Fail("invalid PLE scale shard");
+  std::unordered_map<std::string, std::unique_ptr<SafetensorsFile>> files;
+  Status s = Header(root, *scale_shard, &files[*scale_shard]);
+  if (!s.ok()) return s;
+  if (!Matches(files.at(*scale_shard)->Find(scale),
+               moe35 ? Dtype::kF32 : Dtype::kBF16, {1})) {
     return Status::Fail("invalid Flash PLE scale");
   }
   std::vector<uint64_t> offsets(kParts);
+  std::vector<std::string> paths;
   for (int i = 0; i < kParts; ++i) {
     const std::string name = prefix + std::to_string(i) + ".weight";
     const auto* mapped = index.ShardOf(name);
+    if (!mapped || (!moe35 && *mapped != *shard))
+      return Status::Fail("invalid PLE shard: " + name);
+    auto& file = files[*mapped];
+    if (!file) {
+      s = Header(root, *mapped, &file);
+      if (!s.ok()) return s;
+    }
     const auto* t = file->Find(name);
-    if (!mapped || *mapped != *shard ||
-        !Matches(t, Dtype::kF8E4M3, {kRows, kWidth})) {
+    if (!Matches(t, Dtype::kF8E4M3,
+                 {profile.ple_part_rows, profile.ple_width})) {
       return Status::Fail("invalid PLE tensor: " + name);
     }
     // Shard numbers define logical order. Physical extents are disjoint
     // (checked at Open) but e.g. 100 and 101 can precede 98 and 99.
     offsets[i] = file->data_offset() + t->data_start;
+    if (*mapped != *shard && paths.empty())
+      paths.resize(i, root + "/" + *shard);
+    if (!paths.empty()) paths.push_back(root + "/" + *mapped);
   }
-  *out = {root + "/" + *shard, std::move(offsets), root};
+  *out = {root + "/" + *shard, std::move(offsets), root, std::move(paths)};
   return Status();
 }
 

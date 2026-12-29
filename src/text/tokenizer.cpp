@@ -44,9 +44,13 @@ constexpr std::string_view kEmbeddingRegex =
     "[\\r\\n]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+";
 constexpr uint32_t kEmbeddingEos = 151643;
 
+bool UsesQwen4Vocabulary(TokenizerProfile profile) {
+  return profile == TokenizerProfile::kQwen4Exp ||
+         profile == TokenizerProfile::kQwen4Moe;
+}
+
 std::string_view ProfileRegex(TokenizerProfile profile) {
-  return profile == TokenizerProfile::kQwen4Exp ? kPretokenizeRegex
-                                               : kEmbeddingRegex;
+  return UsesQwen4Vocabulary(profile) ? kPretokenizeRegex : kEmbeddingRegex;
 }
 
 // Fixed official ASR added-token metadata (Apache-2.0 attribution in
@@ -208,7 +212,7 @@ bool EmbeddingPostprocessor(const io::Json& root) {
 
 bool ValidateSchema(const io::Json& root, TokenizerProfile profile,
                     std::string* err) {
-  if (profile != TokenizerProfile::kQwen4Exp &&
+  if (!UsesQwen4Vocabulary(profile) &&
       profile != TokenizerProfile::kQwen3Embedding &&
       profile != TokenizerProfile::kQwen3Asr &&
       profile != TokenizerProfile::kQwen3Aligner &&
@@ -229,15 +233,16 @@ bool ValidateSchema(const io::Json& root, TokenizerProfile profile,
     *err = "model.type is not BPE";
     return false;
   }
-  if (model->GetBool("byte_fallback") || model->GetBool("ignore_merges") ||
-      model->GetBool("fuse_unk")) {
+  const bool ranked = profile == TokenizerProfile::kQwen4Moe;
+  if (model->GetBool("byte_fallback") ||
+      model->GetBool("ignore_merges") != ranked || model->GetBool("fuse_unk")) {
     *err = "unsupported BPE flags (byte_fallback/ignore_merges/fuse_unk)";
     return false;
   }
   const io::Json* normalizer = root.Find("normalizer");
-  if (normalizer == nullptr || !normalizer->IsObject() ||
-      normalizer->GetString("type") != "NFC") {
-    *err = "normalizer must be NFC";
+  if (!normalizer || (ranked ? !normalizer->IsNull()
+                             : normalizer->GetString("type") != "NFC")) {
+    *err = ranked ? "Qwen4 MoE requires raw text" : "normalizer must be NFC";
     return false;
   }
   const io::Json* pre = root.Find("pre_tokenizer");
@@ -308,7 +313,7 @@ bool ParseModel(const io::Json& root, TokenizerData& data, std::string* err) {
     *err = "vocabulary exceeds max_vocab_size";
     return false;
   }
-  const size_t expected_vocab = data.profile == TokenizerProfile::kQwen4Exp
+  const size_t expected_vocab = UsesQwen4Vocabulary(data.profile)
                                     ? Tokenizer::kPinnedBaseVocabSize
                                     : kEmbeddingEos;
   if (vocab->object.size() != expected_vocab) {
@@ -362,9 +367,7 @@ bool ParseModel(const io::Json& root, TokenizerData& data, std::string* err) {
     return false;
   }
   const size_t expected_merges =
-      data.profile == TokenizerProfile::kQwen4Exp
-          ? Tokenizer::kPinnedMergeCount
-          : 151387;
+      UsesQwen4Vocabulary(data.profile) ? Tokenizer::kPinnedMergeCount : 151387;
   if (merges->array.size() != expected_merges) {
     *err = "merge count does not match the pinned tokenizer";
     return false;
@@ -429,6 +432,11 @@ bool ParseAddedTokens(const io::Json& root, TokenizerData& data,
     *err = "added tokens exceed max_added_tokens";
     return false;
   }
+  if (data.profile == TokenizerProfile::kQwen4Moe &&
+      tokens->array.size() != 33) {
+    *err = "Qwen4 MoE added-token count differs";
+    return false;
+  }
   if (data.profile == TokenizerProfile::kQwen3Embedding &&
       tokens->array.size() != 26) {
     *err = "embedding added-token count differs";
@@ -460,6 +468,19 @@ bool ParseAddedTokens(const io::Json& root, TokenizerData& data,
       return false;
     }
     const auto token_id = static_cast<uint32_t>(integer);
+    if (data.profile == TokenizerProfile::kQwen4Moe) {
+      // Same marker spellings as the first 32 speech markers, then audio
+      // pad. Qwen4 gives think and tool boundaries dedicated special IDs.
+      const uint32_t i = token_id - Tokenizer::kPinnedBaseVocabSize;
+      if (i >= 33 ||
+          content->str != AsrAddedToken(151643 + (i == 32 ? 33 : i)) ||
+          token.GetBool("normalized") || token.GetBool("single_word") ||
+          token.GetBool("lstrip") || token.GetBool("rstrip") ||
+          token.GetBool("special") != (i < 16 || i >= 22)) {
+        *err = "Qwen4 MoE added-token contract differs";
+        return false;
+      }
+    }
     if ((data.profile == TokenizerProfile::kQwen3Asr || alignment || tts) &&
         !SpeechTokenMetadata(token, token_id, data.profile)) {
       *err = "ASR added-token contract differs";
@@ -528,6 +549,22 @@ bool EncodeBpePiece(const TokenizerData& data, std::string_view piece,
                     const EncodeOptions& options) {
   if (EncodingCancelled(options, err)) return false;
   if (piece.empty()) return true;
+  const bool ranked = data.profile == TokenizerProfile::kQwen4Moe;
+  // The checkpoint's compat vocabulary has the byte ranks of tiktoken.model.
+  // A whole piece may be present without an explicit merges.txt rule.
+  if (ranked && piece.size() <= 256) {
+    std::string token;
+    for (unsigned char byte : piece) token += data.byte_encoder[byte];
+    auto it = data.vocabulary.find(token);
+    if (it != data.vocabulary.end()) {
+      if (output->size() >= data.limits.max_tokens) {
+        *err = "encoded output exceeds max_tokens";
+        return false;
+      }
+      output->push_back(it->second);
+      return true;
+    }
+  }
   std::vector<BpeNode> nodes(piece.size());
   for (std::size_t i = 0; i < piece.size(); ++i) {
     if ((i & 1023) == 0 && EncodingCancelled(options, err)) return false;
@@ -540,6 +577,17 @@ bool EncodeBpePiece(const TokenizerData& data, std::string_view piece,
   }
   std::priority_queue<BpeCandidate, std::vector<BpeCandidate>, CandidateLater>
       candidates;
+  auto lookup = [&](uint32_t left, uint32_t right) -> MergeRule {
+    if (ranked) {
+      const auto found = data.vocabulary.find(data.id_to_token[left] +
+                                              data.id_to_token[right]);
+      if (found != data.vocabulary.end()) return {found->second, found->second};
+    } else {
+      const auto found = data.merges.find(PairKey(left, right));
+      if (found != data.merges.end()) return found->second;
+    }
+    return {UINT32_MAX, 0};
+  };
   auto add_candidate = [&](std::size_t left) {
     if (left == std::numeric_limits<std::size_t>::max() ||
         !nodes[left].alive ||
@@ -547,10 +595,9 @@ bool EncodeBpePiece(const TokenizerData& data, std::string_view piece,
       return;
     }
     const std::size_t right = nodes[left].next;
-    const auto rule =
-        data.merges.find(PairKey(nodes[left].token_id, nodes[right].token_id));
-    if (rule != data.merges.end()) {
-      candidates.push(BpeCandidate{rule->second.rank, left, right,
+    const auto rule = lookup(nodes[left].token_id, nodes[right].token_id);
+    if (rule.rank != UINT32_MAX) {
+      candidates.push(BpeCandidate{rule.rank, left, right,
                                    nodes[left].generation,
                                    nodes[right].generation});
     }
@@ -571,10 +618,9 @@ bool EncodeBpePiece(const TokenizerData& data, std::string_view piece,
         right.generation != c.right_generation) {
       continue;
     }
-    const auto rule =
-        data.merges.find(PairKey(left.token_id, right.token_id));
-    if (rule == data.merges.end() || rule->second.rank != c.rank) continue;
-    left.token_id = rule->second.result_id;
+    const auto rule = lookup(left.token_id, right.token_id);
+    if (rule.rank != c.rank) continue;
+    left.token_id = rule.result_id;
     ++left.generation;
     right.alive = false;
     ++right.generation;
@@ -611,11 +657,24 @@ bool EncodeNormalSegment(const TokenizerData& data, std::string_view segment,
     return false;
   }
   std::string normalized;
-  const auto status =
-      unicode::Normalize(segment, &normalized, nullptr, options.cancelled);
-  if (!status) {
-    *err = status.message();
-    return false;
+  if (data.profile == TokenizerProfile::kQwen4Moe) {
+    size_t at = 0;
+    while (at < segment.size()) {
+      uint32_t cp = 0;
+      if ((at & 1023) == 0 && EncodingCancelled(options, err)) return false;
+      if (!unicode::Read(segment, &at, &cp)) {
+        *err = "invalid UTF-8";
+        return false;
+      }
+    }
+    normalized.assign(segment);
+  } else {
+    const auto status =
+        unicode::Normalize(segment, &normalized, nullptr, options.cancelled);
+    if (!status) {
+      *err = status.message();
+      return false;
+    }
   }
   if (EncodingCancelled(options, err)) return false;
   auto encode_span = [&](size_t start, size_t end) -> bool {
@@ -627,7 +686,7 @@ bool EncodeNormalSegment(const TokenizerData& data, std::string_view segment,
     return EncodeBpePiece(data, piece, output, err, options);
   };
   return detail::SplitNormalized(
-      normalized, data.profile == TokenizerProfile::kQwen4Exp, encode_span,
+      normalized, UsesQwen4Vocabulary(data.profile), encode_span,
       [&] { return EncodingCancelled(options, err); });
 }
 
@@ -707,6 +766,7 @@ struct Tokenizer::Impl {
 Tokenizer::Tokenizer(std::unique_ptr<Impl> impl) noexcept
     : impl_(std::move(impl)) {}
 Tokenizer::~Tokenizer() = default;
+TokenizerProfile Tokenizer::profile() const { return impl_->data.profile; }
 Tokenizer::Tokenizer(Tokenizer&&) noexcept = default;
 Tokenizer& Tokenizer::operator=(Tokenizer&&) noexcept = default;
 
@@ -962,6 +1022,34 @@ Status Tokenizer::Encode(std::string_view text,
                          const EncodeOptions& options) const {
   if (options.stats) *options.stats = {};
   std::string err;
+  if (!options.segments.empty()) {
+    out->clear();
+    const auto& data = impl_->data;
+    if (data.profile != TokenizerProfile::kQwen4Moe ||
+        text.size() > data.limits.max_input_bytes ||
+        options.segments.back().end != text.size())
+      return Status::Fail("invalid segmented prompt");
+    std::vector<uint32_t> result, piece;
+    size_t start = 0;
+    auto part = options;
+    part.segments = {};
+    for (const auto& [end, protocol] : options.segments) {
+      if (end <= start || end > text.size())
+        return Status::Fail("invalid prompt segment boundary");
+      part.recognize_special_tokens =
+          protocol && options.recognize_special_tokens;
+      if (!EncodeImpl(data, text.substr(start, end - start), &piece, &err,
+                      part) ||
+          EncodingCancelled(options, &err))
+        return Status::Fail(err);
+      if (piece.size() > data.limits.max_tokens - result.size())
+        return Status::Fail("encoded prompt exceeds max_tokens");
+      result.insert(result.end(), piece.begin(), piece.end());
+      start = end;
+    }
+    *out = std::move(result);
+    return {};
+  }
   if (!EncodeImpl(impl_->data, text, out, &err, options) ||
       EncodingCancelled(options, &err)) {
     if (err == "encoding cancelled" || !options.recognize_special_tokens)
@@ -981,6 +1069,17 @@ Status Tokenizer::Encode(std::string_view text,
 
 Status Tokenizer::Decode(const std::vector<std::uint32_t>& ids,
                          bool skip_special_tokens, std::string* out) const {
+  return DecodeImpl(
+      ids, skip_special_tokens ? DecodeMode::kText : DecodeMode::kRaw, out);
+}
+
+Status Tokenizer::DecodeChat(const std::vector<std::uint32_t>& ids,
+                             std::string* out) const {
+  return DecodeImpl(ids, DecodeMode::kChat, out);
+}
+
+Status Tokenizer::DecodeImpl(const std::vector<std::uint32_t>& ids,
+                             DecodeMode mode, std::string* out) const {
   const TokenizerData& data = impl_->data;
   if (ids.size() > data.limits.max_tokens) {
     return Status::Fail("decode input exceeds max_tokens");
@@ -1026,7 +1125,12 @@ Status Tokenizer::Decode(const std::vector<std::uint32_t>& ids,
       return Status::Fail("decoded output exceeds max_input_bytes");
     }
     const AddedToken& token = data.added_tokens[added->second];
-    if (!skip_special_tokens || !token.special) {
+    const bool delimiter =
+        mode == DecodeMode::kChat &&
+        data.profile == TokenizerProfile::kQwen4Moe &&
+        (token.content == "<think>" || token.content == "</think>" ||
+         token.content == "<tool_call>" || token.content == "</tool_call>");
+    if (mode == DecodeMode::kRaw || !token.special || delimiter) {
       if (out->size() > data.limits.max_input_bytes ||
           token.content.size() >
               data.limits.max_input_bytes - out->size()) {
@@ -1054,6 +1158,7 @@ Status Tokenizer::EchoByteOffsets(std::string_view source,
   if (!result) return result;
   std::vector<unicode::Edit> edits;
   std::string normal;
+  if (impl_->data.profile == TokenizerProfile::kQwen4Moe) normalized = false;
   if (normalized) {
     result = unicode::Normalize(source, &normal, &edits, options.cancelled);
     if (!result) return result;
