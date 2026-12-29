@@ -1,4 +1,9 @@
 {
+  "artifacts_sha256": {
+    "q4t_text_capture": "00032ec295cc593c2f3e769f14494d00f794592f049f0cbb88c8d37a06014f73",
+    "verify-numeric.py": "87c28b531df63a239d7a6ea950d7a1a975b8a14f5c1f10139632a98b5eb58fb6",
+    "qwen4_text_reference.py": "708a4b5a1d9269455c537914c4f3b5eb99ceb86e4990b6838f9969b31348181f"
+  },
   "capture": [
     "ordered_projection=pass cases=5",
     "layers=40 slots=2 first=11751 second=13 decode_equal=1"
