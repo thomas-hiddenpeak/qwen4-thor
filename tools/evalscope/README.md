@@ -25,6 +25,11 @@ python3 tools/evalscope/run_acceptance.py --mode performance \
   --reference tools/evalscope/fixtures/performance_reference.json
 ```
 
+Qwen4-35B 的直接文本路径在上述入口加 `--qwen4-35b`，保持无投机和专家驻留。
+服务读取模型根目录，评测客户端与输入生成使用其 `tokenizer-compat` 目录。
+请求和响应的模型标识为 `qwen4-35b-a3b`。首次采集不传 `--reference`，
+后续对照传入本模型同配置的 results.json。不要使用上面的 Flash 参考。
+
 先把 Q4T_MODEL_DIR 设置为本机只读模型目录。输出目录必须尚不存在且位于
 build/ 或 .q4t-work/。没有 --fixtures 时按固定算法生成语料；使用 --fixtures
 可重放已有 quality-inputs/ 或含 context-N/requests.jsonl 的性能结果目录。
