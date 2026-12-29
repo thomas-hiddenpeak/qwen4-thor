@@ -59,6 +59,9 @@ under the GPU lease. The default served ID for this model is `qwen4-35b-a3b`.
 Keep media disabled and experts resident. The NVIDIA export has only been
 checked for metadata compatibility. The existing release and managed Flash
 installation do not include this source change.
+The [short greedy checks](docs/evidence/qwen4-35b-20261229/README.md) passed.
+The independent full-chain logits comparison exceeded 15% on both steps.
+Treat the path as experimental. Sampling equivalence remains unverified.
 
 **PLE SSD Stream** reads pages of a 51.2 GB FP8 n-gram embedding table from local NVMe
 using Linux `io_uring`. The second backbone layer (index 1) uses this table. Reading on
