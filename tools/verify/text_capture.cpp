@@ -102,6 +102,7 @@ void Capture(const std::string& root, const Path& output) {
 
   // Limit only the forward loop of the loaded model. Replay each prefix in
   // slot 1, then continue the original untouched sequence in slot 0.
+  std::vector<uint16_t> continuation;
   for (int n = 1; n <= cfg.num_layers; ++n) {
     model.cfg.num_layers = n;
     ModelSequence seq;
@@ -110,16 +111,23 @@ void Capture(const std::string& root, const Path& output) {
                        trunk.data, nullptr, 1));
     const auto layer = Download(
         trunk, count, output / ("layer-" + std::to_string(n - 1) + ".bf16"));
-    if (n == cfg.num_layers && layer != full)
-      throw std::runtime_error("slot replay changed the trunk");
+    if (n == cfg.num_layers) {
+      if (layer != full)
+        throw std::runtime_error("slot replay changed the trunk");
+      Check(ModelDecodeStepSeq(model, &seq, best, logits.data, nullptr));
+      continuation = Download(logits, cfg.vocab, output / "replay.bf16");
+    }
     Check(ModelEndSequence(&seq));
   }
   Check(ModelDecodeStepSeq(model, &first, best, logits.data, nullptr));
-  const int second = Best(Download(logits, cfg.vocab, output / "decode.bf16"));
+  const auto decoded = Download(logits, cfg.vocab, output / "decode.bf16");
+  if (decoded != continuation)
+    throw std::runtime_error("slot replay changed the decode logits");
+  const int second = Best(decoded);
   Check(ModelEndSequence(&first));
   Check(cudaDeviceSynchronize());
-  std::printf("layers=%d slots=2 first=%d second=%d\n", cfg.num_layers, best,
-              second);
+  std::printf("layers=%d slots=2 first=%d second=%d decode_equal=1\n",
+              cfg.num_layers, best, second);
 }
 }  // namespace
 

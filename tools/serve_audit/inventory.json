@@ -4012,7 +4012,7 @@
     ]
   },
   "sources_sha256": {
-    "CMakeLists.txt": "89993aa6291e53ce8aead9ade4b1ccd81a6a7b2330a0f669cc81cb53a6adae29",
+    "CMakeLists.txt": "2a60b3c421c4cd6640a700a252f73948f45a9cef4555727f8e0a344023800d31",
     "cmake/ChatProtocolIdentity.cmake": "e2c685f9f0e6bf3900190949c5ed92f644b6295a1926c95e870fcb20a1d997ae",
     "cmake/CudaCleanupBoundary.cmake": "585ceb009c8c1eeb47964ddf89b11c4a0aadbc394a43bf7cf6f218efccd53aec",
     "cmake/GuardianProcess.cmake": "d946f3e12b30db4fae3d7849466a550b1fc28b146442cafd577a10b7fe0ea19a",
