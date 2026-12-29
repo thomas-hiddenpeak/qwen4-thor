@@ -65,10 +65,19 @@ FP32 递归状态占 60 MiB，另有卷积状态。以下为主机计算的设�
 ## 复核路径与后续优化
 
 本次[原始结果与复核范围](evidence/qwen4-35b-20261229/README.md)包括
-Thor 短验和 CPU 对照。整链 logits 的 15% 门槛未通过。
-首批贪心请求之后，[5 条 Chat 补验](evidence/qwen4-35b-20261229/protocol.json)
-核对了思考预算、一次带种子的低温采样流和一次真实版本查询回填。
-采样流验证协议和答案，不证明采样分布一致。
+Thor 短验和 CPU 对照。固定 FP32 累加顺序后，RadixArk 版对同一短提示的
+全词表 logits 两步相对 L2 为 14.42% 和 14.75%，均满足 15% 上限。
+[同输入复算](evidence/qwen4-35b-20261229/ordered-boundaries.json)覆盖 40 层预填和
+单步解码，最大主干误差分别为 0.409% 和 1.517%。240 组路由均相符。
+在独立递推中各层输入可不同，不据此推断两条轨迹每层选取相同的专家。
+
+[4K 单槽实测](evidence/qwen4-35b-20261229/ordered.json)采用 512 预填和强制启动计划。
+计划申请 22.55 GiB。CUDA 申请峰值 22.68 GiB。200 ms 采样中服务阶段
+整机可用内存从 114.59 GiB 到最低 89.84 GiB，包含别的进程和文件缓存影响。
+启动准入、CUDA 分配和整机可用量是三个不同口径。
+思考预算、低温采样流和工具调用已在回环 HTTP 入口短验。
+[工具回填复验](evidence/qwen4-35b-20261229/tool-return.json)分别返回实际文档版本与
+合成对照值。自然语言指令没有强格式保证。采样流验证协议和答案，未证明分布一致。
 
 按[构建与使用](../README.zh-CN.md)配置 Thor 开发目录。
 在同一源码下构建 q4t、q4t_text_plan、q4t_text_contracts 和 q4t_text_capture。
@@ -76,7 +85,8 @@ Thor 短验和 CPU 对照。整链 logits 的 15% 门槛未通过。
 设置 `Q4T_QWEN4_MOE_MODEL="$MODEL"` 可运行含真实词表的定向合同。
 涉及模型加载的命令须在[独立工作区](DEVELOPMENT_WORKSPACE.md)同一阶段持有 GPU 租约。
 用 `q4t_text_capture "$MODEL" "$NEW_CAPTURE"` 检查双槽与贪心解码，
-配合[工具仓任务 #58](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/58)
+配合[独立数值命令](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/58)
+与[回执复核](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/60)
 独立计算相同输入及每层给定前一层原生输出时的结果。保留链路累积误差。
 短序列全选因果键，无法覆盖长上下文索引筛选。专项性能收益须另按
 [HTTP 评估规则](EVALUATION.md)验收。

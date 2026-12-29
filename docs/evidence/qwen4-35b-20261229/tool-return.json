@@ -1,0 +1,391 @@
+{
+  "model": "RadixArk/Qwen4-35B-A3B-NVFP4",
+  "revision": "b5e5f103d0413640b83981af5b9cb932fd0e6d53",
+  "nvidia_metadata_only": "00b1f612ea8c24739c2fc38d010d92ce54349e22",
+  "shards": {
+    "model-00001-of-00011.safetensors": "566336d97ebfd9aeb83093cf024d40a73240790201dc6c4010e3aa442f189f63",
+    "model-00002-of-00011.safetensors": "8cb0444328c504137fca8ade50c3b4a9f6220cdd94c4a41e25a0bd77d30d5ab5",
+    "model-00003-of-00011.safetensors": "af172e98b6e71431dcaf0ce3c54c418af3b5771703d15d6bb11c19e52de9d35a",
+    "model-00004-of-00011.safetensors": "082608a9178ef1ef898637e4efcdf538db94a22257f704cc9d359254e13950f3",
+    "model-00005-of-00011.safetensors": "8fbb9547980711d6650a4711561d72df9495c657912726d5c567cf24070a970b",
+    "model-00006-of-00011.safetensors": "ffb28872f4e6b7ded5d607543b3efe7a2e4227997cd6688b8d3a22da18c4899f",
+    "model-00007-of-00011.safetensors": "a9c6ee89bdf9226257a667c6dde66d8a9ae981f1ae8282a8c8937439642b5bd3",
+    "model-00008-of-00011.safetensors": "44312db528b88f06f84f33a2b18a5c8635ecbfa9d56fbfb10ab4474d2564239d",
+    "model-00009-of-00011.safetensors": "268bd47f06b70c160ecd70a151e2ed5cc18c30af3c3b3f939b7841445fc8a307",
+    "model-00010-of-00011.safetensors": "090252248c2837f16c172572f091256ec74f6af20f6911c111b66f9273f3168e",
+    "model-00011-of-00011.safetensors": "367f88bb517355a26207ba4414cec3eca215340f5c0816bf7f2e21a9f29dade5"
+  },
+  "source": "00dba9eac327baa02d36509fd2cdfc00857c3bc0",
+  "pinned_tools": "99ef3c296bd7eaa4c0bf9dca8fe403ccb7a818d2",
+  "assets": {
+    "q4t": "f15cfd03d6de2aa2416a711daa06ae34e90e1628568fc861706c754ee712b589",
+    "q4t_text_capture": "d30fd3af7bd204b18ec962ac02cc9b220e362ee616fb4d79ac0650dd368c6426",
+    "tool-return.py": "7c1344501c5f54befd89e7d218d04483929a9cadf07ca03b6c7921d159f8bfbb",
+    "qwen4_text_reference.py": "708a4b5a1d9269455c537914c4f3b5eb99ceb86e4990b6838f9969b31348181f"
+  },
+  "reservation": [
+    {
+      "schema": 1,
+      "event": "prepared",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 24215902480,
+      "allocated": 1289,
+      "consumed": 0,
+      "freed": 0,
+      "unhanded_remaining": 1289,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": false,
+      "finalized": false,
+      "active": true,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "96fca7960e37a84b8ae6f5009c30e2ffa38ae1adcaab1892c68f7ef79fdb4a11"
+    },
+    {
+      "schema": 1,
+      "event": "startup_complete",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 24215902480,
+      "allocated": 1289,
+      "consumed": 1289,
+      "freed": 0,
+      "unhanded_remaining": 0,
+      "handed_live": 1289,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": false,
+      "active": true,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "96fca7960e37a84b8ae6f5009c30e2ffa38ae1adcaab1892c68f7ef79fdb4a11"
+    },
+    {
+      "schema": 1,
+      "event": "finalized",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 24215902480,
+      "allocated": 1289,
+      "consumed": 1289,
+      "freed": 1289,
+      "unhanded_remaining": 0,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": true,
+      "active": false,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "96fca7960e37a84b8ae6f5009c30e2ffa38ae1adcaab1892c68f7ef79fdb4a11"
+    }
+  ],
+  "quota": {
+    "event": "server_destroyed",
+    "enabled": true,
+    "limit_bytes": 118728574156,
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "peak_bytes": 24350544160,
+    "entries": 0,
+    "poisoned": false,
+    "byte_rejections": 0,
+    "entry_rejections": 0,
+    "stream_rejections": 0,
+    "contract_failures": 0,
+    "backend_failures": 0,
+    "scope": "process_requested_cuda_bytes",
+    "physical_ram_limit": false
+  },
+  "models": {
+    "object": "list",
+    "data": [
+      {
+        "id": "qwen4-35b-a3b",
+        "object": "model",
+        "created": 1798541363,
+        "owned_by": "q4t"
+      }
+    ]
+  },
+  "server_exit": 0,
+  "mem_available_kib": {
+    "serve": {
+      "start": 119797032,
+      "minimum": 94295684,
+      "end": 95650168,
+      "samples": 50
+    },
+    "ready": {
+      "start": 95535776,
+      "minimum": 95516516,
+      "end": 95522592,
+      "samples": 7
+    },
+    "chat3": {
+      "start": 95522592,
+      "minimum": 95046048,
+      "end": 95054648,
+      "samples": 26
+    },
+    "chat4": {
+      "start": 95088272,
+      "minimum": 94915072,
+      "end": 94915316,
+      "samples": 10
+    },
+    "chat5": {
+      "start": 94948828,
+      "minimum": 94785900,
+      "end": 94787040,
+      "samples": 11
+    },
+    "shutdown": {
+      "start": 94820756,
+      "minimum": 94820756,
+      "end": 119306544,
+      "samples": 3
+    },
+    "clean": {
+      "start": 119810904,
+      "minimum": 119810904,
+      "end": 119810904,
+      "samples": 1
+    }
+  },
+  "version_file": {
+    "name": "README.md",
+    "sha256": "e9de921b0fca2685944542d68f82d61e61086a5379c516f8e3cafe8892fcd881"
+  },
+  "calls": [
+    {
+      "request": {
+        "model": "qwen4-35b-a3b",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use read_release for project q4t. Return only the exact version string from the tool, including the leading v."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 256,
+        "stream": false,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "read_release",
+              "description": "Read the release version documented in README.md.",
+              "strict": true,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "project": {
+                    "type": "string",
+                    "enum": [
+                      "q4t"
+                    ]
+                  }
+                },
+                "required": [
+                  "project"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "function",
+          "function": {
+            "name": "read_release"
+          }
+        },
+        "parallel_tool_calls": false,
+        "enable_thinking": false
+      },
+      "response_sha256": "8d4fc8f84aade317f1634ab87be923583320e2e25d8045088ea13b7fa5930ed1",
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 264,
+        "completion_tokens": 28,
+        "total_tokens": 292
+      },
+      "finish_reason": "tool_calls",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_chatcmpl-auto-a472047e0bb039464846937387b37f9a_0",
+            "type": "function",
+            "function": {
+              "name": "read_release",
+              "arguments": "{\"project\":\"q4t\"}"
+            }
+          }
+        ]
+      },
+      "reasoning_chars": 0,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "response": "{\"id\":\"chatcmpl-auto-a472047e0bb039464846937387b37f9a\",\"object\":\"chat.completion\",\"created\":1798541365,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_chatcmpl-auto-a472047e0bb039464846937387b37f9a_0\",\"type\":\"function\",\"function\":{\"name\":\"read_release\",\"arguments\":\"{\\\"project\\\":\\\"q4t\\\"}\"}}]},\"finish_reason\":\"tool_calls\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":264,\"completion_tokens\":28,\"total_tokens\":292}}"
+    },
+    {
+      "request": {
+        "model": "qwen4-35b-a3b",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use read_release for project q4t. Return only the exact version string from the tool, including the leading v."
+          },
+          {
+            "role": "assistant",
+            "content": null,
+            "tool_calls": [
+              {
+                "id": "call_chatcmpl-auto-a472047e0bb039464846937387b37f9a_0",
+                "type": "function",
+                "function": {
+                  "name": "read_release",
+                  "arguments": "{\"project\":\"q4t\"}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "call_chatcmpl-auto-a472047e0bb039464846937387b37f9a_0",
+            "content": "{\"version\": \"v0.1.0\"}"
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 256,
+        "stream": true,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "read_release",
+              "description": "Read the release version documented in README.md.",
+              "strict": true,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "project": {
+                    "type": "string",
+                    "enum": [
+                      "q4t"
+                    ]
+                  }
+                },
+                "required": [
+                  "project"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": "none",
+        "parallel_tool_calls": false,
+        "enable_thinking": false
+      },
+      "response_sha256": "cd8d90e0bf0076752d9a731f4e82b4dd5aef47ea9dd92396a6219e3f7d9e3ef9",
+      "http_status": 200,
+      "events": 8,
+      "done": 1,
+      "finish_reason": "stop",
+      "message": {
+        "content": "v0.1.0"
+      },
+      "reasoning_chars": 0,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "response": "data: {\"id\":\"chatcmpl-auto-6ba4169e8e2fe38063494cec4462b445\",\"object\":\"chat.completion.chunk\",\"created\":1798541370,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"19c75bfbe124653fbf8a83f2951a426f925fadd91f77ec1f31418480bfd9451cad8c7747b1707b3891799a44ce97baccdd42c647c0\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-6ba4169e8e2fe38063494cec4462b445\",\"object\":\"chat.completion.chunk\",\"created\":1798541370,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"v\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"69950ea4ffbc4326daf45c1d989b9dd5a564c17f8ed1d2c20b7b62ebbb037749bf21d4c472c647d6be827ed7327eef7e80c137e2939b92ca3aa42df5b688\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-6ba4169e8e2fe38063494cec4462b445\",\"object\":\"chat.completion.chunk\",\"created\":1798541370,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"0\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"3f10efe32d898469b9fde59aad5b5dbb58983e15be3a68cf92488baf4cbacb1532189c4599adf6b283b91832c508ed964fa0ff7ec2bbde52d3a27b1212ef308da966e015e135651e7adba2753cabacddb33264df6fcbe9973e2efeacea4b72e5ab913ea48d3f559b0523474fc482ff51f6a1becc3a3396cc44d2500d657a\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-6ba4169e8e2fe38063494cec4462b445\",\"object\":\"chat.completion.chunk\",\"created\":1798541370,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\".\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"a5d6528091af19764a281ae4fb5fbe99eaeca15e12a5635fd64155175973b3e17dac7f3da19a0f785d443c4c2d9a6cc24ad2a555a0d42b91cf21ff9aa9ad\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-6ba4169e8e2fe38063494cec4462b445\",\"object\":\"chat.completion.chunk\",\"created\":1798541370,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"1\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"c58a3829af69669d808a8d4c54d3b90c6d367f7667f98c65f0fc037fc48be72c723e760b3bfec3edd668f656a3debc808a393a0a67466f8b72a6d1a92c49fd64e5de4b76bbd0f34a4a5e6fb3ff18797e5d54ffbedc054f1f5aa9596acc3ded7156c86ecb7f208885c3aabdee85b7635d2152d54c558d08fd502289f32231\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-6ba4169e8e2fe38063494cec4462b445\",\"object\":\"chat.completion.chunk\",\"created\":1798541370,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\".\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"12233c46efbcea3518b5e25571d97dc176732f1d169a5ee3836303eb09f941c0f34910232d8cada10b856fe62520357e690184bf06ce0259281cecbecb72fbc70c07e291aaf1847936a0c80a6166328994b57856063e510fa71967a833dfde8622e6c2e99c97f98ddb09ae8284fec4112c1fba572d93bd3d6fd2241e379f\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-6ba4169e8e2fe38063494cec4462b445\",\"object\":\"chat.completion.chunk\",\"created\":1798541370,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"0\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"71ce54cbd51731123c466f692b3a4f3ccde534af9cfcc66d1d8c74096cfe901249d38c93fc9034975080dacf33e4328ab897c2b79e7675e87dc0b3a9ce55f18ebe5d05ccb7747f439fbbe616c61ebfb76e34c21ee074fe837f6c23a4f10e7b7d2cdcd5cb233567be0bc74541edc27b1c2847489a3b4ac337b6d9539869d0\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-6ba4169e8e2fe38063494cec4462b445\",\"object\":\"chat.completion.chunk\",\"created\":1798541370,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"81c437376396ca6ff8495b14c8f3243bf50564a26d4c8d26dfdd0ecdcdaf03fe2c25f13054da0809dce99e85742d262433975e1f72aca2c33a8038981c1c83eb99de48d\"}\r\n\r\ndata: [DONE]\r\n\r\n"
+    },
+    {
+      "request": {
+        "model": "qwen4-35b-a3b",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use read_release for project q4t. Return only the exact version string from the tool, including the leading v."
+          },
+          {
+            "role": "assistant",
+            "content": null,
+            "tool_calls": [
+              {
+                "id": "call_chatcmpl-auto-a472047e0bb039464846937387b37f9a_0",
+                "type": "function",
+                "function": {
+                  "name": "read_release",
+                  "arguments": "{\"project\":\"q4t\"}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "call_chatcmpl-auto-a472047e0bb039464846937387b37f9a_0",
+            "content": "{\"version\": \"v7.8.9\"}"
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 256,
+        "stream": true,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "read_release",
+              "description": "Read the release version documented in README.md.",
+              "strict": true,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "project": {
+                    "type": "string",
+                    "enum": [
+                      "q4t"
+                    ]
+                  }
+                },
+                "required": [
+                  "project"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": "none",
+        "parallel_tool_calls": false,
+        "enable_thinking": false
+      },
+      "response_sha256": "8b9d1c40dae50a5ac903dd886a2882e6e914f6553d2555dc044eb511b45369bf",
+      "http_status": 200,
+      "events": 8,
+      "done": 1,
+      "finish_reason": "stop",
+      "message": {
+        "content": "v7.8.9"
+      },
+      "reasoning_chars": 0,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "response": "data: {\"id\":\"chatcmpl-auto-481c2fa5eebb80a2f72b12cb88f76a45\",\"object\":\"chat.completion.chunk\",\"created\":1798541372,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"f60268b66bedba28935d8367ff1447d4f9b286afbc78e2fbc30ec5e332c7181b473b1f9c89b20661f9d2124d16eee6653002b10425a41aa515453b151a5d89cd74ef49500b5848e58d8db5d4e63f259eece240c2530e9344e9bf16efc91ff9cd44803b193ee6eaafc7698cb6f3a36ba904639cbf84\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-481c2fa5eebb80a2f72b12cb88f76a45\",\"object\":\"chat.completion.chunk\",\"created\":1798541372,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"v\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"098da85ec230cb4700a6b3914236efe8885b9051e34da212d767fc24a8cfea0c98eff6b6ee2c597bf52040eb17323ee9b4add88a310e867be3d854c89f6a\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-481c2fa5eebb80a2f72b12cb88f76a45\",\"object\":\"chat.completion.chunk\",\"created\":1798541372,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"7\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"00e02ec281d315178d8b6d955c7c1e593eb6a313316ff42fd37baae7df713256182aada424cefa19e1f5f1d281b48dbdcaf46011af2aa6ccdc4b9a1009b2\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-481c2fa5eebb80a2f72b12cb88f76a45\",\"object\":\"chat.completion.chunk\",\"created\":1798541372,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\".\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"db0da465a6cb27d350f106eeb3f7ef8bcdc57036aa773a82eb836eff694c1c131129c40a4b017d6a6aeef5b9c80befd96a534074a79f49f79ef408647337\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-481c2fa5eebb80a2f72b12cb88f76a45\",\"object\":\"chat.completion.chunk\",\"created\":1798541372,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"8\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"d113109d8fdcbc3e8493bd9846f0dad95ef3af2d1a0dbc82b83db04e0d7b089ab37e12e15d73b65dd171066cf26be2df1140f5f3b4be0c47dc1e282f7766\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-481c2fa5eebb80a2f72b12cb88f76a45\",\"object\":\"chat.completion.chunk\",\"created\":1798541372,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\".\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"3c68d79f96529a2bd220eebed7da5981ca9d3b89a7d00d351cdd313f7961c0a1b538efd8f715f8c84282f985fdef925a15f28316dd13b3366d6f436cd031\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-481c2fa5eebb80a2f72b12cb88f76a45\",\"object\":\"chat.completion.chunk\",\"created\":1798541372,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"9\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"23afecb1303234eae4ecc94a518b51da1c0fd66ab004734ef38af23bc3a00a7bce3aa8c0401dd8cd8eddef770bd57da31102d0460a1061fed3a99de096ae\"}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-481c2fa5eebb80a2f72b12cb88f76a45\",\"object\":\"chat.completion.chunk\",\"created\":1798541372,\"model\":\"qwen4-35b-a3b\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"obfuscation\":\"3acb087\"}\r\n\r\ndata: [DONE]\r\n\r\n"
+    }
+  ]
+}
