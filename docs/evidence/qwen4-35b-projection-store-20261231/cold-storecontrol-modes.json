@@ -1,0 +1,46 @@
+{
+  "source": "1ddaf662532e0336f1773425aaea1e67c1534979",
+  "workspace": "13d7b7b9a880977d57739f8c1f87a2dc9c9af506",
+  "server_log_sha256": "4ea66090790ca250009c00c900a8cfc8d9b8421d3362d8bc5cd1a0dd44bc75c5",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "projections": [
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+  ],
+  "server_pid": 4169218,
+  "begin": 6861102.995579166,
+  "end": 6861212.721391418,
+  "command": [
+    "python3",
+    "-B",
+    "tools/evalscope/run_acceptance.py",
+    "--mode",
+    "performance",
+    "--perf-lengths",
+    "45056",
+    "--request-deadline-ms",
+    "5400000",
+    "--perf-repeats",
+    "3",
+    "--binary",
+    "$ENGINE/.q4t-work/short-35-20261230/balance-program/q4t",
+    "--model-dir",
+    "$MODEL",
+    "--qwen4-35b",
+    "--output",
+    ".q4t-work/cold-storecontrol/http",
+    "--fixtures",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/fixtures/performance",
+    "--reference",
+    "$ENGINE/.q4t-work/short-35-20261230/gdnhost/.q4t-work/cold-gdnhost/http/results.json",
+    "--port",
+    "40915"
+  ],
+  "storage": [],
+  "preallocated": []
+}
