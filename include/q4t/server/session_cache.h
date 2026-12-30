@@ -57,7 +57,7 @@ class SessionCache {
   SessionCache& operator=(const SessionCache&) = delete;
   Status Open(const std::string& directory, int min_prefix = kMinPrefix,
               size_t disk_budget = kDiskBudget, bool incremental = false,
-              bool create_directory = false);
+              bool create_directory = false, bool overlap_hash = false);
   // Configuration is distinct from availability: a failed optional worker
   // must not reject ordinary generation, including requests with session IDs.
   bool Enabled() const { return staging_ && io_; }
@@ -140,6 +140,7 @@ class SessionCache {
   int min_prefix_ = kMinPrefix;
   size_t disk_budget_ = kDiskBudget;
   bool incremental_ = false;
+  bool overlap_hash_ = false;
   Entries entries_;
   std::set<std::string> busy_;
 };

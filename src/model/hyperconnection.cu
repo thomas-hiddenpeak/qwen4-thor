@@ -257,6 +257,25 @@ __global__ void MixGateKernel(const uint16_t* __restrict__ up,
   mixed[idx] = FloatToBf16(acc / hc);
 }
 
+// Ordered 35B prefill. Evaluate independent channels together, retaining
+// the FP32 sigmoid and the separate rounded product before each branch add.
+__global__ void MixGate35(const __nv_bfloat162* up,
+                          const __nv_bfloat162* normed,
+                          __nv_bfloat162* mixed) {
+  const int pair = blockIdx.x * blockDim.x + threadIdx.x;
+  const int base = (pair / 1024) * 4096 + pair % 1024;
+  float2 sum = make_float2(0.0f, 0.0f);
+#pragma unroll
+  for (int b = 0; b < 4; ++b) {
+    const float2 u = __bfloat1622float2(up[base + b * 1024]);
+    const float2 h = __bfloat1622float2(normed[base + b * 1024]);
+    const float2 g = make_float2(1.f / (1.f + expf(-u.x)),
+                                 1.f / (1.f + expf(-u.y)));
+    sum = __fadd2_rn(sum, __fmul2_rn(g, h));
+  }
+  mixed[pair] = __floats2bfloat162_rn(sum.x / 4, sum.y / 4);
+}
+
 // Two adjacent BF16 channels per thread. Each channel keeps the original
 // branch order, FP32 gate arithmetic and final BF16 rounding.
 __global__ void MixGatePairKernel(const uint16_t* __restrict__ up,
@@ -318,6 +337,32 @@ __global__ void CombineWithGateKernel(
   const float r = Bf16ToFloat(R[idx]);
   const float bo = Bf16ToFloat(block_output[static_cast<size_t>(t) * hs + c]);
   out[idx] = FloatToBf16(r + bo * inj);
+}
+
+// One CTA per token. Reuse each block output across all four branches.
+struct alignas(16) HcVector35 {
+  __nv_bfloat162 pair[4];
+};
+
+__global__ void Combine35(const HcVector35* block, const HcVector35* residual,
+                          const uint16_t* gate, HcVector35* output) {
+  const int t = blockIdx.x;
+  const HcVector35 values = block[t * 256 + threadIdx.x];
+#pragma unroll
+  for (int b = 0; b < 4; ++b) {
+    const int offset = (t * 4 + b) * 256 + threadIdx.x;
+    const HcVector35 row = residual[offset];
+    const float scale = Bf16ToFloat(gate[t * 4 + b]);
+    HcVector35 result;
+#pragma unroll
+    for (int p = 0; p < 4; ++p) {
+      const float2 r = __bfloat1622float2(row.pair[p]);
+      const float2 x = __bfloat1622float2(values.pair[p]);
+      const float2 v = __ffma2_rn(x, make_float2(scale, scale), r);
+      result.pair[p] = __floats2bfloat162_rn(v.x, v.y);
+    }
+    output[offset] = result;
+  }
 }
 
 Status CheckGemm(const Bf16GemmResult& r) {
@@ -726,7 +771,16 @@ static Status HyperConnectionMixImpl(
         ((reinterpret_cast<uintptr_t>(d_up) |
           reinterpret_cast<uintptr_t>(normed) |
           reinterpret_cast<uintptr_t>(mixed)) & 3u) == 0;
-    if (paired) {
+    if (hc == 4 && hs == 2048 && T >= 128 &&
+        OrderedProjectionScope::Enabled() &&
+        ((reinterpret_cast<uintptr_t>(d_up) |
+          reinterpret_cast<uintptr_t>(normed) |
+          reinterpret_cast<uintptr_t>(mixed)) & 3u) == 0) {
+      MixGate35<<<T * 4, 256, 0, stream>>>(
+          reinterpret_cast<const __nv_bfloat162*>(d_up),
+          reinterpret_cast<const __nv_bfloat162*>(normed),
+          reinterpret_cast<__nv_bfloat162*>(mixed));
+    } else if (paired) {
       // Keep the same number of output channels per CTA as the scalar path.
       MixGatePairKernel<<<(total + kBlock - 1) / kBlock, kBlock / 2, 0,
                           stream>>>(d_up, normed, mixed, T, hc, hs);
@@ -852,9 +906,21 @@ Status GatedResidualFrame::Write(const uint16_t* block_output,
     if (inject_gate_) {
       const int total = tokens_ * hc_ * hs_;
       HcT(6, stream_, true);
-      CombineWithGateKernel<<<(total + kBlock - 1) / kBlock, kBlock, 0,
-                              stream_>>>(block_output, residual_, inject_gate_,
-                                         output, tokens_, hc_, hs_);
+      if (hc_ == 4 && hs_ == 2048 && tokens_ >= 128 &&
+          OrderedProjectionScope::Enabled() &&
+          ((reinterpret_cast<uintptr_t>(block_output) |
+            reinterpret_cast<uintptr_t>(residual_) |
+            reinterpret_cast<uintptr_t>(output)) & 15u) == 0) {
+        Combine35<<<tokens_, 256, 0, stream_>>>(
+            reinterpret_cast<const HcVector35*>(block_output),
+            reinterpret_cast<const HcVector35*>(residual_), inject_gate_,
+            reinterpret_cast<HcVector35*>(output));
+      } else {
+        CombineWithGateKernel<<<(total + kBlock - 1) / kBlock, kBlock, 0,
+                                stream_>>>(block_output, residual_,
+                                           inject_gate_, output, tokens_, hc_,
+                                           hs_);
+      }
       HcT(6, stream_, false);
       error = cudaGetLastError();
     } else {

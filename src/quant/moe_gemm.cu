@@ -367,6 +367,23 @@ Status MoERoutedForward(const uint16_t* x, const int32_t* expert_ids,
   ws.dn_out_bytes = static_cast<size_t>(R) * hs * sizeof(uint16_t);
   ws.Init(static_cast<uint8_t*>(workspace));
 
+  // Group resident 35B experts on device. Keep the host chain for small
+  // tails, explicit stream experiments and layouts with remapped slots.
+  if (M >= 256 && M <= 8192 && k == 8 && E == 256 && hs == 2048 &&
+      moe_is == 512 && !weights.slot_mode &&
+      std::getenv("Q4T_MOE_STREAMS") == nullptr) {
+    const int32_t* rows = nullptr;
+    Status status = MoEGroupedPrefill35(x, expert_ids, weights, ws, gemm_ws,
+                                        gemm_ws_bytes, M, stream, &rows);
+    if (!status.ok()) return status;
+    CombineGroupedKernel<<<(M * hs + kBlock - 1) / kBlock, kBlock, 0, stream>>>(
+        ws.dn_out, rows, router_w, k, hs, M, y);
+    if (cudaGetLastError() != cudaSuccess) {
+      return Status::Fail("35B grouped prefill combine");
+    }
+    return {};
+  }
+
   // ABLATION (test-only, off by default): skip the dedicated M=1 device
   // decode path so the single-token MoE forward uses the same per-expert
   // Fp4Gemm chain as T>1, removing the MoEDeviceDecode implementation

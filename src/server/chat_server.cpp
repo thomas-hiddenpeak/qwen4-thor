@@ -418,7 +418,8 @@ Status ChatServer::Start(const ServerOptions& request) {
                                ? object_options.directory + "-prompt-cache"
                                : opts.prefix_cache_dir;
     const Status cache_status = prefix_cache_.Open(
-        directory, 1024, size_t{8} << 30, false, opts.prefix_cache_dir.empty());
+        directory, 1024, size_t{8} << 30, false, opts.prefix_cache_dir.empty(),
+        /*overlap_hash=*/cfg.IsQwen4Moe35B());
     if (!cache_status.ok()) {
       std::fprintf(stderr,
                    "[prefix-cache] unavailable; generation continues\n");

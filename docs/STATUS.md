@@ -26,6 +26,12 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[#1732 普通推理组合](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732)
+在独立候选中同时处理多行预填、单词元专家输入和共享前缀保存。
+只评估禁用 MTP 的基础速度，仍保留逐词真实 Top-K 和有序累加。
+配套[工具仓 #94](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/94)。
+上一轮各自的停止结论保留。该组合未验收，设备不变。
+
 [#1732 普通预填五档](evidence/qwen4-35b-arena-20261231/README.md)
 层内复用候选的前四档首词缩短 5.73%～11.36%，200K 缩短 4.71%，
 未达逐档 5% 的预定条件。11 条检索通过，五档首条整段均缩短，

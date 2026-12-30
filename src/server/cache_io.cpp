@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "cache_protocol.h"
+#include "q4t/server/session_save_timing.h"
 
 namespace q4t::server {
 namespace {
@@ -348,7 +349,8 @@ CacheIo::~CacheIo() {
 Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
                          std::span<const uint8_t> input,
                          std::span<uint8_t> output, CacheFile* created,
-                         CacheFileStat* stat, const Cancel& cancel) {
+                         CacheFileStat* stat, const Cancel& cancel,
+                         trace::Digest* digest, SessionSaveTiming* timing) {
   // A request already cancelled before dispatch has no unknown file mutation.
   try {
     if (cancel && cancel()) return Status::Fail("cache storage cancelled");
@@ -376,10 +378,49 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
   job->request.file = file.id;
   job->request.offset = offset;
   job->request.bytes = bytes;
-  job->payload.resize(bytes);
-  if (!input.empty()) std::memcpy(job->payload.data(), input.data(), bytes);
+  if (digest) {
+    // Keep the controller's private snapshot, without first zeroing a full
+    // staging block that the prefix write will immediately overwrite.
+    job->payload.assign(input.begin(), input.end());
+  } else {
+    job->payload.resize(bytes);
+    if (!input.empty()) std::memcpy(job->payload.data(), input.data(), bytes);
+  }
   state_->pending = job;
   state_->changed.notify_all();
+  const auto abandon = [&] {
+    job->abandoned.store(true);
+    state_->invalidated.store(true);
+    state_->available = false;
+    state_->health = "unavailable";
+    state_->changed.notify_all();
+  };
+  trace::Digest computed;
+  if (digest) {
+    // The controller can start as soon as we release the lock. Only this
+    // caller accesses input, cancel, timing and the digest. The controller
+    // owns the independent payload even if this call is cancelled.
+    lock.unlock();
+    bool verified = false;
+    try {
+      SessionSaveTiming::Scope span(timing,
+                                    SessionSaveTiming::kHashDuringWrite);
+      verified = trace::HashBytes(input, &computed, [&] {
+        return state_->stop.load() || Clock::now() >= job->deadline ||
+               (cancel && cancel());
+      }).ok();
+    } catch (...) {
+      // A throwing checkpoint must take the same cleanup path as cancellation.
+    }
+    lock.lock();
+    if (!verified || state_->stop || Clock::now() >= job->deadline) {
+      // A finished job may have already given up the single pending slot.
+      if (!job->complete) abandon();
+      return Status::Fail(Clock::now() >= job->deadline
+                              ? "cache storage time limit exceeded"
+                              : "cache storage cancelled");
+    }
+  }
   while (!job->complete) {
     // Cancellation belongs to this waiting caller, never the controller.
     bool cancelled = false;
@@ -389,11 +430,7 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
       cancelled = true;
     }
     if (cancelled || state_->stop || Clock::now() >= job->deadline) {
-      job->abandoned.store(true);
-      state_->invalidated.store(true);
-      state_->available = false;
-      state_->health = "unavailable";
-      state_->changed.notify_all();
+      abandon();
       return Status::Fail(cancelled ? "cache storage cancelled"
                                     : "cache storage time limit exceeded");
     }
@@ -401,6 +438,12 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
                                std::min(job->deadline, Clock::now() + 5ms));
   }
   if (!job->ok) return Unavailable();
+  if (digest) {
+    if (state_->stop || state_->invalidated || !state_->available ||
+        state_->generation != file.generation || Clock::now() >= job->deadline)
+      return Unavailable();
+    *digest = computed;
+  }
   if (created) *created = {job->reply.generation, job->reply.file};
   if (stat) *stat = {job->reply.allocated, job->reply.span};
   if (!output.empty()) std::memcpy(output.data(), job->payload.data(), bytes);
@@ -422,6 +465,14 @@ Status CacheIo::Read(CacheFile file, uint64_t offset, std::span<uint8_t> output,
 Status CacheIo::Write(CacheFile file, uint64_t offset,
                       std::span<const uint8_t> input, const Cancel& cancel) {
   return Dispatch(kWrite, file, offset, input, {}, nullptr, nullptr, cancel);
+}
+Status CacheIo::WriteAndHash(CacheFile file, uint64_t offset,
+                             std::span<const uint8_t> input,
+                             trace::Digest* digest, const Cancel& cancel,
+                             SessionSaveTiming* timing) {
+  if (!digest) return Status::Fail("cache storage missing digest");
+  return Dispatch(kWrite, file, offset, input, {}, nullptr, nullptr, cancel,
+                  digest, timing);
 }
 Status CacheIo::Stat(CacheFile file, CacheFileStat* stat,
                      const Cancel& cancel) {

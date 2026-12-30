@@ -49,6 +49,12 @@ bool OrderedGdnRow(const uint16_t* x, const uint16_t* qkv_weight,
                    const uint16_t* b_weight, uint16_t* qkv, uint16_t* z,
                    uint16_t* a, uint16_t* b, cudaStream_t stream);
 
+// One 35B MoE input row. Produce all 256 BF16 router logits and the
+// independent 512 + 512 shared expert values before top-k and SwiGLU.
+bool OrderedMoeRow(const uint16_t* x, const uint16_t* router,
+                   const uint16_t* shared_gu, uint16_t* logits,
+                   uint16_t* gate_up, cudaStream_t stream);
+
 // One 35B attention token. The index weights contain 512 query rows
 // followed by 128 key rows. All five outputs are independent BF16 ranges.
 bool OrderedQsaRow(const uint16_t* x, const uint16_t* qg_weight,
