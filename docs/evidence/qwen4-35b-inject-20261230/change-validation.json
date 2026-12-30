@@ -42,6 +42,7 @@
     "tools/evalscope/response_identity.py": "2102fb7a401786a55dba5b8845985b69a36b4279c52a6e4d1610a11ccd1b6e7a",
     "tools/evalscope/run_acceptance.py": "88fbb49d525512033909a893d3541f613da3d1d6f02a832d315e83bdc13d4bba",
     "tools/evalscope/test_run_acceptance.py": "3b09c73d7928fe55f09c5565c7543ebab28d8f289f9081a4bba31fb6a51178bd",
+    "tools/serve_audit/inventory.json": "56962247a633ca73109105e723f6d5605750c92f1e39cc9344ab09d8be07933f",
     "tools/verify/qsa_35b_exact.cu": "6a05d09b983360bc1fb85a89ca2d29b361a605809efc80c889c9e595fdd4e691",
     "tools/verify/text_capture.cpp": "e2abe910db6d571a30d140b2751e8e92b3711bb3daae106bd267b4a46ea0a635"
   },
