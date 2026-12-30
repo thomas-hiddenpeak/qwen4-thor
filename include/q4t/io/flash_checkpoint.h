@@ -40,7 +40,8 @@ Status InspectDraftExperts(const WeightLoader& loader,
                            const std::string& prefix, int experts, int hidden,
                            int intermediate, DraftExpertLayout* layout);
 Status DraftWeightBytes(const WeightIndex& index, const WeightLoader& loader,
-                        size_t* device_bytes, size_t* staging_bytes);
+                        size_t* device_bytes, size_t* staging_bytes,
+                        TextFamily family = TextFamily::kFlash);
 
 // Convert one row-major projection. Scale coordinates index 128x128 blocks.
 Status ExpandDraftProjection(std::span<const uint8_t> weights,

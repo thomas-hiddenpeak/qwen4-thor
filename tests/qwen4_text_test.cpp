@@ -1,4 +1,7 @@
 #include "q4t/model/ordered_projection.h"
+#include "q4t/mtp/mtp.h"
+#include "q4t/runtime/startup_plan.h"
+#include "q4t/server/server_options.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/chat_response_parser.h"
 #include "q4t/server/thinking_budget.h"
@@ -9,6 +12,48 @@
 #include <string>
 #include <thread>
 #include <vector>
+
+Q4T_TEST(qwen4_explicit_draft_shape_and_rollback) {
+  using q4t::io::TextFamily;
+  using q4t::mtp::MtpConfig;
+  q4t::server::ServerOptions opts;
+  Q4T_CHECK(!opts.Supports35BDecode());
+  opts.no_mtp = true;
+  Q4T_CHECK(opts.Supports35BDecode());
+  opts.no_mtp = false;
+  opts.supplied_options = {"--mtp"};
+  Q4T_CHECK(opts.Supports35BDecode());
+  opts.mtp_k = 2;
+  Q4T_CHECK(!opts.Supports35BDecode());
+  opts.mtp_k = 3;
+  opts.max_seq = 2;
+  Q4T_CHECK(!opts.Supports35BDecode());
+  opts.max_seq = 1;
+  opts.mtp_suffix = true;
+  Q4T_CHECK(!opts.Supports35BDecode());
+  opts.mtp_suffix = false;
+  opts.mtp_subset_head = "subset";
+  Q4T_CHECK(!opts.Supports35BDecode());
+
+  const auto draft = MtpConfig::ForFamily(TextFamily::kQwen4Moe35B);
+  Q4T_CHECK(draft.hs == 2048 && draft.E == 256 && draft.topk == 8);
+  Q4T_CHECK(draft.nq == 16 && draft.lowrank == 256 && draft.moe_is == 512);
+  const auto flash = MtpConfig::ForFamily(TextFamily::kFlash);
+  Q4T_CHECK(flash.hs == 2560 && flash.E == 512 && flash.topk == 10);
+  Q4T_CHECK(flash.nq == 24 && flash.lowrank == 320 && flash.moe_is == 640);
+  q4t::model::ModelConfig model;
+  model.family = draft.family;
+  model.num_layers = 40;
+  q4t::runtime::StartupPlan plan;
+  Q4T_CHECK(!q4t::runtime::PlanVerifyResources(model, 3, &plan).ok());
+  model.hs = draft.hs;
+  Q4T_CHECK(q4t::runtime::PlanVerifyResources(model, 3, &plan).ok());
+  Q4T_CHECK(plan.entries().size() == 3);
+  Q4T_CHECK(plan.entries()[0].bytes == 30 * 3 * 32 * 128 * 128 * 4);
+  Q4T_CHECK(plan.entries()[1].bytes == 30 * 3 * 8192 * 3 * 2);
+  Q4T_CHECK(plan.entries()[2].bytes == 3 * 4 * 2048 * 3 * 3 * 2);
+  return true;
+}
 
 Q4T_TEST(qwen4_ordered_projections_are_forward_local) {
   using Scope = q4t::model::OrderedProjectionScope;

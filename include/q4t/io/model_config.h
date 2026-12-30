@@ -25,6 +25,7 @@ struct RopeParams {
 };
 
 struct MtpConfig {
+  bool supports_35b_draft = false;
   int num_hidden_layers = 1;
   std::vector<std::string> layer_types;
   double rope_theta = 10000000.0;

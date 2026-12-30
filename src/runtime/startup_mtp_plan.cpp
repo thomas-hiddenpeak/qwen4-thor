@@ -20,7 +20,7 @@ Status CheckMtpCapacity(const mtp::MtpConfig& cfg) {
     return Status::Fail("startup MTP plan: invalid slot capacities");
   // The current kernels and LoadMtp implement this architecture. Capacities
   // vary, but a new architecture needs a matching allocation contract.
-  const mtp::MtpConfig supported;
+  const auto supported = mtp::MtpConfig::ForFamily(cfg.family);
   if (cfg.hs != supported.hs || cfg.hc != supported.hc ||
       cfg.lowrank != supported.lowrank || cfg.E != supported.E ||
       cfg.moe_is != supported.moe_is || cfg.shared_is != supported.shared_is ||
@@ -218,13 +218,15 @@ Status PlanMtpResources(const mtp::MtpConfig& cfg, StartupPlan* plan) {
 Status PlanVerifyResources(const model::ModelConfig& cfg, int k,
                            StartupPlan* plan) {
   if (!plan || cfg.num_layers < 0 || cfg.num_layers > 48 || cfg.max_seq < 1 ||
-      cfg.max_seq > 64 || cfg.hs != 2560 || cfg.hc != 4 || k < 0 || k > 16) {
+      cfg.max_seq > 64 || cfg.hs != cfg.Profile().hidden || cfg.hc != 4 ||
+      k < 0 || k > 16) {
     return Status::Fail("startup verify plan: unsupported dimensions");
   }
   if (k == 0 || cfg.num_layers == 0) return Status();
   // LoadDecoderLayer uses these fixed linear/PLE dimensions and marks every
   // fourth layer full-attention; CollectLinCkptDims visits linear layers only.
-  const model::LinearAttentionWeights linear;
+  model::LinearAttentionWeights linear;
+  linear.nv = cfg.Profile().value_heads;
   const model::PleLayerWeights ple;
   const int linear_layers = cfg.num_layers - cfg.num_layers / 4;
   Status status = plan->Add(

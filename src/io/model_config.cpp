@@ -317,6 +317,14 @@ Status ParseModelConfig(const std::string& path, ModelConfig* out) {
     cfg.mtp.rope_theta = mtp->GetNumber("rope_theta", 10000000.0);
     cfg.mtp.hybrid = mtp->GetBool("hybrid", true);
     const Json* mtp_lt = mtp->GetArray("layer_types");
+    const Json* hidden = mtp->Find("mtp_use_hidden_state_from_layer");
+    cfg.mtp.supports_35b_draft =
+        cfg.model_type == "qwen4_moe" && mtp_lt && mtp_lt->array.size() == 1 &&
+        mtp_lt->array[0].str == "full_attention" &&
+        mtp->GetNumber("num_hidden_layers") == 1 &&
+        mtp->GetNumber("rope_theta") == 1e7 && mtp->GetBool("hybrid") &&
+        !text_cfg->GetBool("mtp_use_dedicated_embeddings", true) &&
+        (!hidden || hidden->IsNull());
     if (mtp_lt) {
       for (const Json& v : mtp_lt->array) {
         if (v.IsString()) cfg.mtp.layer_types.push_back(v.str);

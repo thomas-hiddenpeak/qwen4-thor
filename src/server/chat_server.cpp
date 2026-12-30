@@ -220,11 +220,12 @@ Status ChatServer::Start(const ServerOptions& request) {
   const auto configured = runtime::ConfigureTextModel(opts.model_dir, &cfg);
   if (!configured.ok()) return configured;
   if (cfg.IsQwen4Moe35B()) {
-    if (!opts.no_mtp || opts.allow_media || opts.moe_resident_slots ||
+    if (!opts.Supports35BDecode() || opts.allow_media || opts.moe_resident_slots ||
         !opts.moe_trace_dir.empty() || opts.no_budget ||
         opts.startup_plan == StartupPlanMode::kOff)
       return Status::Fail(
-          "Qwen4-35B requires --no-mtp, text only, resident "
+          "Qwen4-35B requires --no-mtp or explicit single-slot full-head "
+          "--mtp (k=3), text only, resident "
           "experts and enabled memory and startup plans");
     if (opts.served_model_name == "qwen3.8-flash-next")
       opts.served_model_name = "qwen4-35b-a3b";
@@ -676,7 +677,7 @@ Status ChatServer::Start(const ServerOptions& request) {
           breq.extra_fixed_bytes +=
               size_t(opts.max_seq) * mtp::SuffixDrafter::kMaxMemoryBytes +
               SuffixTokenCache::kMaxBytes;
-        mtp::MtpConfig mcfg;
+        auto mcfg = mtp::MtpConfig::ForFamily(cfg.family);
         mcfg.mtp_dir = layout.mtp_dir;
         mcfg.max_prefill = cfg.max_prefill;
         mcfg.max_len = full.max_len;
@@ -709,10 +710,10 @@ Status ChatServer::Start(const ServerOptions& request) {
           mtp_loader->SetKeepPageCache(true, "");
         }
 #endif
-        breq.mtp_block_fp8 = layout.embedded();
+        breq.mtp_block_fp8 = layout.embedded() && !cfg.IsQwen4Moe35B();
         s = io::DraftWeightBytes(*mtp_index, *mtp_loader,
                                  &breq.mtp_weights_bytes,
-                                 &breq.mtp_load_host_bytes);
+                                 &breq.mtp_load_host_bytes, cfg.family);
         if (!s.ok()) return s;
       }
       runtime::BudgetModelParams params;
@@ -922,7 +923,7 @@ Status ChatServer::Start(const ServerOptions& request) {
     std::fprintf(stderr, "[q4t] MTP disabled; plain decode\n");
   } else {
     PhaseTimer pt("mtp_load");
-    mtp::MtpConfig mcfg;
+    auto mcfg = mtp::MtpConfig::ForFamily(cfg.family);
     mcfg.mtp_dir = model_.Get().mtp_dir;
     mcfg.subset_head_dir = opts.mtp_subset_head;
     mcfg.max_prefill = cfg.max_prefill;  // MTP draft-extend runs over the whole

@@ -180,11 +180,15 @@ Status InspectDraftExperts(const WeightLoader& loader,
 }
 
 Status DraftWeightBytes(const WeightIndex& index, const WeightLoader& loader,
-                        size_t* device_bytes, size_t* staging_bytes) {
+                        size_t* device_bytes, size_t* staging_bytes,
+                        TextFamily family) {
   DraftExpertLayout experts;
-  Status s =
-      InspectDraftExperts(loader, "mtp.layers.0.mlp", 512, 2560, 640, &experts);
+  const auto& p = Profile(family);
+  Status s = InspectDraftExperts(loader, "mtp.layers.0.mlp", p.experts,
+                                 p.hidden, p.intermediate, &experts);
   if (!s.ok()) return s;
+  if (experts.block_fp8 && family == TextFamily::kQwen4Moe35B)
+    return Status::Fail("expected packed BF16 Qwen4-35B draft experts");
   if (index.CountPrefix(kExperts) != (experts.block_fp8 ? 3072 : 2))
     return Status::Fail("mixed or incomplete MTP expert index");
   size_t device = experts.device_bytes;

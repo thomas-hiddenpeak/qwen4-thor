@@ -158,8 +158,10 @@ Status CheckStartupPlanSupport(const model::ModelConfig& cfg,
       cfg.ple_total_rows != io::flash_ple::kParts * p.ple_part_rows) {
     return Status::Fail("startup plan: unsupported dimensions or capacity");
   }
-  if (cfg.IsQwen4Moe35B() && (!opts.no_mtp || cfg.moe_resident_slots != 0))
-    return Status::Fail("Qwen4-35B requires --no-mtp and resident experts");
+  if (cfg.IsQwen4Moe35B() &&
+      (cfg.moe_resident_slots != 0 || !opts.Supports35BDecode() ||
+       (!opts.no_mtp && cfg.max_seq != 1)))
+    return Status::Fail("unsupported Qwen4-35B decode or expert placement");
   if (opts.allow_media || !opts.moe_trace_dir.empty()) {
     return Status::Fail("startup plan: media and router capture unsupported");
   }
@@ -209,7 +211,9 @@ Status BuildStartupPlan(const model::ModelConfig& cfg,
   status = PlanMainResources(cfg, residency, &plan, &mtp_dir);
   if (!status.ok()) return status;
   if (!opts.no_mtp) {
-    mtp::MtpConfig mtp;
+    if (cfg.IsQwen4Moe35B() && !disk.mtp.supports_35b_draft)
+      return Status::Fail("unsupported Qwen4-35B MTP architecture");
+    auto mtp = mtp::MtpConfig::ForFamily(cfg.family);
     mtp.mtp_dir = mtp_dir;
     mtp.subset_head_dir = opts.mtp_subset_head;
     mtp.max_len = cfg.max_len;

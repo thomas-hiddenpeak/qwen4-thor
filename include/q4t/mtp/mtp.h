@@ -41,6 +41,7 @@
 #include <string>
 
 #include "q4t/io/weight_loader.h"
+#include "q4t/io/text_profile.h"
 #include "q4t/model/full_attention.h"
 #include "q4t/model/hyperconnection.h"
 #include "q4t/model/model.h"
@@ -54,6 +55,19 @@ namespace mtp {
 
 // Static configuration of the MTP draft model.
 struct MtpConfig {
+  static MtpConfig ForFamily(io::TextFamily family) {
+    const auto& p = io::Profile(family);
+    MtpConfig cfg;
+    cfg.family = family;
+    cfg.hs = p.hidden;
+    cfg.lowrank = p.lowrank;
+    cfg.E = p.experts;
+    cfg.moe_is = cfg.shared_is = p.intermediate;
+    cfg.topk = p.topk;
+    cfg.nq = p.query_heads;
+    return cfg;
+  }
+  io::TextFamily family = io::TextFamily::kFlash;
   std::string subset_head_dir;  // Empty: borrowed full head.
   std::string mtp_dir;  // dir with model.safetensors.index.json + shards
   int hs = 2560;

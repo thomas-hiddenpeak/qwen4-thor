@@ -109,6 +109,14 @@ struct ServerOptions {
   // MTP speculative steps k (draft tokens per step); only meaningful when
   // MTP is enabled. Serve default 3 (measured optimum, see docs/LOG.md).
   int mtp_k = 3;
+  bool Supports35BDecode() const {
+    if (no_mtp) return true;
+    if (mtp_k != 3 || max_seq != 1 || !mtp_subset_head.empty() || mtp_suffix)
+      return false;
+    for (const auto& key : supplied_options)
+      if (key == "--mtp") return true;
+    return false;
+  }
   // Experimental media path; default service contract is text-only.
   bool allow_media = false;
   // Startup allocation estimate: caps max_len/max_seq to fit the modeled

@@ -49,6 +49,7 @@
 #include "q4t/model/linear.h"
 #include "q4t/model/model_head.h"
 #include "q4t/model/moe.h"
+#include "q4t/model/ordered_projection.h"
 #include "q4t/runtime/cleanup_policy.h"
 
 namespace q4t {
@@ -1974,6 +1975,8 @@ Status MtpForward(const MtpModel& m, const int32_t* input_ids,
                   const int* d_seq_id, bool compute_logits, int max_position,
                   int prefill_seq_id) {
   diagnostic::Scope forward_scope("mtp.forward", max_position, T);
+  const model::OrderedProjectionScope ordered(
+      m.cfg.family == io::TextFamily::kQwen4Moe35B);
   const int hs = m.cfg.hs, hc = m.cfg.hc, hc_dim = hc * hs;
   if (T <= 0) return Status();
   const auto& cfg = m.cfg;
