@@ -1070,6 +1070,17 @@ __global__ void __launch_bounds__(128, 2) GatedDeltaNetDecodeKernel(
   for (int i = 0; i < kd; ++i) ssm[ss_base + i * vd + j] = S_smem[i * vd_pad + j];
 }
 
+// Keep the pooled slot on device. The previous decode kernel on this stream
+// has committed exactly one FP32 state, which the next row will overwrite.
+__global__ void SaveDecodeState(const float* __restrict__ state,
+                                const int* __restrict__ slot, int count,
+                                int stride, int row, float* __restrict__ out) {
+  const int i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= count) return;
+  const size_t seq = *slot;
+  out[(seq * stride + row) * count + i] = state[seq * count + i];
+}
+
 // Conv checkpoint for MTP multi-sequence VERIFY. Sequence-major: packed token
 // t = b*T + tt. Grid dim3(ch_blocks, B * num_ckpt): each block (ch, z) where
 // z = b*num_ckpt + tt writes the conv state after sequence b's local token tt
@@ -1609,7 +1620,30 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
     const int vd_pad = vd + 1;
     const size_t smem_bytes =
         static_cast<size_t>(kd * vd_pad + 2 * kd + 128 + 2) * sizeof(float);
-    if (multi_seq_causal) {
+    if (ordered && multi_seq_causal && !ragged && T == tokens_per_seq) {
+      // The generic causal scan uses a different norm reduction and four
+      // partial sums. Keep exactly the same recurrence as serving T=1.
+      const auto err = cudaFuncSetAttribute(
+          GatedDeltaNetDecodeKernel,
+          cudaFuncAttributeMaxDynamicSharedMemorySize,
+          static_cast<int>(smem_bytes));
+      if (err != cudaSuccess) return Status::Fail("verify GDN smem attr");
+      const int count = nv * kd * vd;
+      for (int t = 0; t < T; ++t) {
+        GatedDeltaNetDecodeKernel<<<dim3(nv, 1), threads, smem_bytes, stream>>>(
+            d_qkv + t * in_qkv, d_a + t * nv, w.dt_bias, w.A_log,
+            d_beta + t * nv, ssm_state, d_y_ssm + t * nv * vd, nkh, kd,
+            nv / nkh, vd, in_qkv, nv, d_seq_id + t);
+        if (cudaGetLastError() != cudaSuccess)
+          return Status::Fail("verify GDN decode launch");
+        if (ssm_ckpt && t < num_ckpt) {
+          SaveDecodeState<<<(count + 255) / 256, 256, 0, stream>>>(
+              ssm_state, d_seq_id + t, count, ckpt_stride, t, ssm_ckpt);
+          if (cudaGetLastError() != cudaSuccess)
+            return Status::Fail("verify GDN checkpoint launch");
+        }
+      }
+    } else if (multi_seq_causal) {
       // MTP multi-sequence verify: grid (nv, B), each block one value head for
       // one sequence, serializing the sequence's tokens_per_seq tokens with
       // the in-place S recurrence; ssm_state is the pooled [max_seq, ...] base.
