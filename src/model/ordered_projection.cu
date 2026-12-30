@@ -133,10 +133,26 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
       }
 #pragma unroll
       for (int i = 0; i < kPerThread; ++i) {
+        const float input = a[i / 4].value[i % 4];
+        if constexpr (Interleaved) {
+          // Pair independent output columns, never adjacent K terms.
+          // Both channels retain the scalar dot product's rounding order.
+          const float2 left = make_float2(input, input);
 #pragma unroll
-        for (int j = 0; j < kPerThread; ++j)
-          accum[i][j] = __fmaf_rn(a[i / 4].value[i % 4],
-                                  b[j / 4].value[j % 4], accum[i][j]);
+          for (int j = 0; j < kPerThread; j += 2) {
+            const auto& w = b[j / 4].value;
+            const float2 right = make_float2(w[j % 4], w[j % 4 + 1]);
+            const float2 sum = __ffma2_rn(
+                left, right, make_float2(accum[i][j], accum[i][j + 1]));
+            accum[i][j] = sum.x;
+            accum[i][j + 1] = sum.y;
+          }
+        } else {
+#pragma unroll
+          for (int j = 0; j < kPerThread; ++j)
+            accum[i][j] =
+                __fmaf_rn(input, b[j / 4].value[j % 4], accum[i][j]);
+        }
       }
     }
     __syncthreads();
