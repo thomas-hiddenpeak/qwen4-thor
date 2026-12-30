@@ -1,4 +1,4 @@
-// Load-time layout and full-vocabulary decode for the independent 35B study.
+// Load-time layout and full-vocabulary decode for 35B.
 // Included by gemv.cu to share the original FP32 lane operations.
 #pragma once
 
@@ -42,10 +42,8 @@ __global__ void Layout(uint32_t* table) {
   table[kRows] = offset;
 }
 
-__device__ __forceinline__ const char* Address(const void* data,
-                                               unsigned entry, int g) {
-  const unsigned offset = (entry & ~3u) + g * (entry & 1 ? kShort : kFull);
-  return static_cast<const char*>(data) + offset;
+__device__ __forceinline__ unsigned Offset(unsigned entry, int g) {
+  return (entry & ~3u) + g * (entry & 1 ? kShort : kFull);
 }
 
 __global__ void Store(const uint4* dense, uint32_t* table) {
@@ -54,7 +52,7 @@ __global__ void Store(const uint4* dense, uint32_t* table) {
   const int lane = threadIdx.x % kGroup;
   const uint4 bits = dense[row * kPacks + threadIdx.x];
   const unsigned entry = table[row];
-  auto* p = const_cast<char*>(Address(table, entry, g));
+  auto* p = reinterpret_cast<char*>(table) + Offset(entry, g);
   if (entry & (1u << g)) {
     const uint3 a = Encode(bits);
     reinterpret_cast<uint2*>(p)[lane] = {a.x, a.y};
@@ -76,8 +74,9 @@ __global__ void Restore(const uint32_t* table, uint4* dense) {
   const int row = blockIdx.x;
   const int g = threadIdx.x / kGroup;
   const unsigned entry = table[row];
+  const auto* p = reinterpret_cast<const char*>(table) + Offset(entry, g);
   dense[row * kPacks + threadIdx.x] =
-      Read(Address(table, entry, g), entry & (1u << g), threadIdx.x % kGroup);
+      Read(p, entry & (1u << g), threadIdx.x % kGroup);
 }
 
 __device__ __forceinline__ float2 Pair(uint32_t bits) {
@@ -99,7 +98,7 @@ __global__ void ProjectStored(const uint32_t* __restrict__ table,
   const int lane = tid % 32;
 #pragma unroll
   for (int g = 0; g < 2; ++g) {
-    const char* p = Address(table, entry, g);
+    const auto* p = reinterpret_cast<const char*>(table) + Offset(entry, g);
     const bool small = entry & (1u << g);
 #pragma unroll
     for (int i = lane; i < kGroup; i += 32) {
@@ -120,13 +119,18 @@ __global__ void ProjectStored(const uint32_t* __restrict__ table,
 
 }  // namespace
 
-Status Prepare(ModelHeadWeights& head, int max_rows, void* workspace,
-               size_t bytes, cudaStream_t stream) {
+Status Prepare(ModelHeadWeights& head, int max_rows, void*& workspace,
+               size_t bytes, std::span<char>& head_scratch,
+               cudaStream_t stream) {
   if (head.vocab != kRows || head.hs != kWidth || head.hc != 4 ||
       !head.lm_head || head.lm_head_fp8.w || !workspace || max_rows <= 0 ||
-      bytes < kDenseBytes + ModelHeadWorkspaceBytes(max_rows, kWidth) ||
       std::getenv("Q4T_ABLATE_GEMV_T1") ||
       std::getenv("Q4T_ABLATE_GEMM_TILE"))
+    return {};
+  constexpr size_t kMinimum = kHeader + 2 * kRows * kShort;
+  const size_t scratch = ModelHeadWorkspaceBytes(max_rows, kWidth);
+  const bool split = bytes < kDenseBytes + scratch;
+  if (split && (bytes > kDenseBytes || bytes < kMinimum + scratch))
     return {};
   const auto* dense = reinterpret_cast<const uint4*>(head.lm_head);
   auto* table = static_cast<uint32_t*>(workspace);
@@ -141,18 +145,29 @@ Status Prepare(ModelHeadWeights& head, int max_rows, void* workspace,
                       cudaMemcpyDeviceToHost, stream) != cudaSuccess ||
       cudaStreamSynchronize(stream) != cudaSuccess)
     return Status::Fail("vocabulary layout size");
-  if (used < kHeader + 2 * kRows * kShort || used > kHeader + kDenseBytes)
+  if (used < kMinimum || used > kHeader + kDenseBytes)
     return Status::Fail("vocabulary layout bounds");
-  if (used >= kDenseBytes) return {};
+  if (used >= kDenseBytes || used > bytes - scratch) return {};
   Store<<<kRows, kPacks, 0, stream>>>(dense, table);
-  if (cudaGetLastError() != cudaSuccess ||
-      cudaMemcpyAsync(head.lm_head, table, used, cudaMemcpyDeviceToDevice,
-                      stream) != cudaSuccess)
+  if (cudaGetLastError() != cudaSuccess)
     return Status::Fail("vocabulary storage");
-  head.stored_lm_head = head.lm_head;
+  if (split) {
+    // The original workspace holds the packed matrix and head scratch.
+    // Its former owner now receives the entire dense allocation, large
+    // enough for the same decoder budget and for later dense expansion.
+    head.stored_lm_head = static_cast<uint16_t*>(workspace);
+    head_scratch = {static_cast<char*>(workspace) + used, bytes - used};
+    workspace = head.lm_head;
+  } else {
+    if (cudaMemcpyAsync(head.lm_head, table, used, cudaMemcpyDeviceToDevice,
+                        stream) != cudaSuccess)
+      return Status::Fail("vocabulary copy");
+    head.stored_lm_head = head.lm_head;
+  }
   head.lm_head = nullptr;
-  std::fprintf(stderr, "[35b] stored_vocab rows=%d bytes=%u dense=%zu\n",
-               kRows, used, kDenseBytes);
+  std::fprintf(stderr,
+               "[35b] stored_vocab rows=%d bytes=%u dense=%zu split=%d\n",
+               kRows, used, kDenseBytes, int(split));
   return {};
 }
 

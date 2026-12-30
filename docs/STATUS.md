@@ -29,7 +29,9 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 [#1732 完整词表头存储试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8233828148)
 双行候选在无 MTP 的 1K、4K 分别慢 0.19%、0.51%，停止。
 另一项独立研究在原程序基础上只改变词表头物理存储，保留完整词表。
-等待 HTTP 先导。
+首个存储版已过 1K、4K 和独立 44K 普通解码先导。44K 首词增加 86 毫秒。
+[两种暂存规格](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8234038858)
+将原矩阵与暂存区按实测编码长度分配用途。新身份待 HTTP 和数值验收。
 
 [#1732 多行投影的独立试验](evidence/qwen4-35b-projection-band-20261231/README.md)
 在 MTP 请求与实际均关闭时，1K、4K 首词缩短 8.03%、5.37%，普通解码
