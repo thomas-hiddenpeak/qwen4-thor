@@ -26,9 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
-[#1732 普通解码的词表头候选](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8233686471)
-让一组线程处理相邻两行，共用输入转换，保留完整 248320 行和原归约顺序。
-待无 MTP 的 HTTP 先导，尚无可采用的性能结论。
+[#1732 完整词表头存储试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8233828148)
+双行候选在无 MTP 的 1K、4K 分别慢 0.19%、0.51%，停止。
+另一项独立研究在原程序基础上只改变词表头物理存储，保留完整词表。
+等待 HTTP 先导。
 
 [#1732 多行投影的独立试验](evidence/qwen4-35b-projection-band-20261231/README.md)
 在 MTP 请求与实际均关闭时，1K、4K 首词缩短 8.03%、5.37%，普通解码

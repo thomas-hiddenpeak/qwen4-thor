@@ -27,7 +27,8 @@
 namespace q4t {
 namespace model {
 
-// Device weights of the model head/tail. All BF16 (uint16), row-major.
+// Device weights of the model head/tail. Only one vocabulary layout owns
+// the allocation. The independent 35B study may store reversible groups.
 struct ModelHeadWeights {
   int vocab = 248320;
   int hs = 2560;
@@ -36,6 +37,7 @@ struct ModelHeadWeights {
 
   uint16_t* embed_tokens = nullptr;  // [vocab, hs]
   uint16_t* lm_head = nullptr;  // [vocab, hs]
+  uint16_t* stored_lm_head = nullptr;  // 35B vocabulary storage study
   Fp8Shadow lm_head_fp8;  // decode FP8 shadow (embed_tokens is a gather, no GEMV)
   HyperConnectionWeights mixer;  // use_combine=false (no block_inject)
 

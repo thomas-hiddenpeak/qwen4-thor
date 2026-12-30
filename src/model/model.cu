@@ -25,6 +25,7 @@
 #include "q4t/runtime/residency_config.h"
 #include "q4t/runtime/cleanup_policy.h"
 #include "q4t/runtime/prefill_kernels.h"
+#include "vocab_storage.cuh"
 
 #include <cuda_bf16.h>
 #include <cuda_runtime.h>
@@ -482,6 +483,10 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
   }
   m->ws_bytes = ws;
   if (!(s = alloc(&m->d_ws, ws))) return s;
+  if (cfg.IsQwen4Moe35B()) {
+    s = vocab::Prepare(m->head, cfg.max_prefill, m->d_ws, ws, stream);
+    if (!s.ok()) return s;
+  }
 
   // Establish completion before releasing the model-owned loader/index.
   // Failure cannot unwind storage whose device lifetime remains unknown.
