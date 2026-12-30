@@ -26,9 +26,9 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
-[#1732 GDN 输入布局](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/100)
-独立候选在设备上按 32 个输出通道交错存放 QKV 和 Z，单词元沿用通道
-原序 FP32 乘加。普通解码先导待验，不修改权重文件或设备登记。
+[#1732 GDN 权重布局](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/100)
+只重排输入的先导解码中位提高 2.33%、1.77%，4K 未通过。第二候选
+将设备内重排扩到输出投影，仍按原序 FP32 乘加。不修改权重文件或设备登记。
 
 [#1732 普通单词元超连接](evidence/qwen4-35b-hc-row-20261231/README.md)
 未采用。6 条无投机输出均一致。1K、4K 普通解码中位提高 0.58%、0.43%，

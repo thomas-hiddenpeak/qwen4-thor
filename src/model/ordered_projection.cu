@@ -445,19 +445,41 @@ __global__ void InterleaveGdn(Pack* matrix) {
     group[threadIdx.x + i * kLoadThreads] = local[i];
 }
 
+// For K=4096 the first pass has paired two half rows as adjacent lanes.
+// Each warp joins two 16-row slabs for one K pack. All old packs are read
+// before a lane writes either half. The two passes share no scratch space.
+__global__ void JoinGdnHalves(Pack* matrix) {
+  const int lane = threadIdx.x;
+  constexpr int slab = 32 * kGdnPacks;
+  Pack* group = matrix + blockIdx.y * 2 * slab + blockIdx.x * 32;
+  const int offset = (lane / 16) * slab + (lane % 16) * 2;
+  const Pack first = group[offset];
+  const Pack second = group[offset + 1];
+  __syncwarp();
+  group[lane] = first;
+  group[slab + lane] = second;
+}
+
+bool GdnShape(int n, int k) {
+  return (k == 2048 && (n == 8192 || n == 4096)) ||
+         (k == 4096 && n == 2048);
+}
+
+template <int Packs = kGdnPacks, int Burst = kBurst>
 __device__ __forceinline__ __nv_bfloat16 GdnDot(const Pack* x, const Pack* w,
                                                int stride) {
+  static_assert(Packs % Burst == 0);
   float acc = 0;
 #pragma unroll 1
-  for (int i = 0; i < kGdnPacks; i += kBurst) {
-    Pack a[kBurst], b[kBurst];
+  for (int i = 0; i < Packs; i += Burst) {
+    Pack a[Burst], b[Burst];
 #pragma unroll
-    for (int p = 0; p < kBurst; ++p) {
+    for (int p = 0; p < Burst; ++p) {
       b[p] = w[(i + p) * stride];
       a[p] = x[i + p];
     }
 #pragma unroll
-    for (int p = 0; p < kBurst; ++p) {
+    for (int p = 0; p < Burst; ++p) {
 #pragma unroll
       for (int j = 0; j < 8; ++j)
         acc = __fmaf_rn(__bfloat162float(a[p].value[j]),
@@ -465,6 +487,16 @@ __device__ __forceinline__ __nv_bfloat16 GdnDot(const Pack* x, const Pack* w,
     }
   }
   return __float2bfloat16_rn(acc);
+}
+
+// The output matrix has only 64 warps. Issue a larger burst per warp
+// while keeping a single, strictly ordered accumulator in each lane.
+__global__ void ProjectGdnOutput(const Pack* x, const Pack* w,
+                                 __nv_bfloat16* out) {
+  constexpr int packs = 4096 / 8;
+  const int first = blockIdx.x * 32;
+  out[first + threadIdx.x] =
+      GdnDot<packs, 16>(x, w + first * packs + threadIdx.x, 32);
 }
 
 // Dispatch the two one-warp projections alongside the wide grids. Keep
@@ -596,28 +628,34 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
   return cudaGetLastError() == cudaSuccess;
 }
 
-bool InterleaveGdnInputs(uint16_t* weight, int n, cudaStream_t stream) {
-  if (!ValidInput(weight) || (n != 8192 && n != 4096)) return false;
-  InterleaveGdn<<<n / 32, kLoadThreads, 0, stream>>>(
-      reinterpret_cast<Pack*>(weight));
+bool InterleaveGdnWeight(uint16_t* weight, int n, int k, cudaStream_t stream) {
+  if (!ValidInput(weight) || !GdnShape(n, k)) return false;
+  auto* matrix = reinterpret_cast<Pack*>(weight);
+  InterleaveGdn<<<n / 32 * (k / 2048), kLoadThreads, 0, stream>>>(matrix);
+  if (k == 4096) {
+    if (cudaGetLastError() != cudaSuccess) return false;
+    JoinGdnHalves<<<dim3(kGdnPacks, n / 32), 32, 0, stream>>>(matrix);
+  }
   return cudaGetLastError() == cudaSuccess;
 }
 
 bool OrderedGdnInterleaved(const uint16_t* x, const uint16_t* weight,
-                           uint16_t* output, int m, int n,
+                           uint16_t* output, int m, int n, int k,
                            cudaStream_t stream) {
-  if (!ValidInput(x) || !ValidInput(weight) || !output || m < 2 ||
-      (n != 8192 && n != 4096))
+  if (!ValidInput(x) || !ValidInput(weight) || !output || m < 1 ||
+      !GdnShape(n, k) || (m == 1 && k != 4096))
     return false;
   const auto* a = reinterpret_cast<const Pack*>(x);
   const auto* b = reinterpret_cast<const Pack*>(weight);
   auto* y = reinterpret_cast<__nv_bfloat16*>(output);
-  if (m >= kSide) {
+  if (m == 1) {
+    ProjectGdnOutput<<<n / 32, 32, 0, stream>>>(a, b, y);
+  } else if (m >= kSide) {
     const dim3 grid((m - 1) / kSide + 1, n / kSide);
-    ProjectTile<true><<<grid, kThreads, 0, stream>>>(a, b, y, m, n, kGdnPacks);
+    ProjectTile<true><<<grid, kThreads, 0, stream>>>(a, b, y, m, n, k / 8);
   } else {
     const int blocks = (m + 3) / 4 * (n / 32);
-    Project<4, true><<<blocks, 32, 0, stream>>>(a, b, y, m, n, kGdnPacks);
+    Project<4, true><<<blocks, 32, 0, stream>>>(a, b, y, m, n, k / 8);
   }
   return cudaGetLastError() == cudaSuccess;
 }

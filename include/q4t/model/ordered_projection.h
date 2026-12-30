@@ -42,11 +42,12 @@ bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
                    const uint16_t* inject_weight, uint16_t* down,
                    uint16_t* inject, cudaStream_t stream);
 
-// Reorder one 35B [8192 or 4096, 2048] BF16 device matrix in place at
+// Reorder one 35B GDN QKV, Z, or output BF16 device matrix in place at
 // load time. Each warp reads one eight-channel pack across 32 output rows.
-bool InterleaveGdnInputs(uint16_t* weight, int n, cudaStream_t stream);
+bool InterleaveGdnWeight(uint16_t* weight, int n, int k, cudaStream_t stream);
 bool OrderedGdnInterleaved(const uint16_t* x, const uint16_t* weight,
-                           uint16_t* output, int m, int n, cudaStream_t stream);
+                           uint16_t* output, int m, int n, int k,
+                           cudaStream_t stream);
 
 // One 35B GDN token. All four projections share a BF16 [2048] input.
 // Only QKV and Z may be interleaved. A and B always remain row-major.
