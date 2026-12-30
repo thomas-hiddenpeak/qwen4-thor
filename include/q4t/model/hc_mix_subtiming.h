@@ -15,7 +15,7 @@ class HcMixSubTiming {
  public:
   // 0=norm, 1=down_gemm, 2=silu, 3=up_gemm, 4=gate, 5=inject, 6=combine
   // For the paired 35B single step, down_gemm includes both raw projections.
-  // The inject interval then measures only the injection gate.
+  // Then silu covers both activations and combine can include the next norm.
   static constexpr int kOps = 7;
   static HcMixSubTiming& Instance() {
     static HcMixSubTiming inst;

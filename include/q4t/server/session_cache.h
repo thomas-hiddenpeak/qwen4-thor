@@ -21,6 +21,16 @@ namespace q4t::server {
 struct SessionRange {
   void* data;
   size_t bytes;
+  // Only append-only KV ranges have this stride. Other states (including
+  // recurrent state and index buffers) are read at the final boundary.
+  size_t kv_row_bytes = 0;
+};
+
+// Under the same model/slot lease, append whole blocks below the previously
+// synchronized row cursor. A zero ready cursor finishes the snapshot.
+struct KvPreparation {
+  int previous = 0;
+  int ready = 0;
 };
 
 // One private lease covers both layouts; switching layouts is a cache miss.
@@ -86,7 +96,7 @@ class SessionCache {
               SessionLayout layout = SessionLayout::kMtp,
               SessionCacheLifetime lifetime = {},
               std::span<const SessionMediaBlock> media = {},
-              int rope_delta = 0);
+              int rope_delta = 0, KvPreparation kv = {});
   size_t Bytes() const;
 
  private:
@@ -102,6 +112,10 @@ class SessionCache {
     // extents consume disk space; slots never alias or move between ranges.
     size_t next_offset = 0;
     std::vector<size_t> offsets;
+    // Unpublished shared snapshots append in transfer order. Keep sources
+    // only while the original caller owns the slot and the cache key.
+    int prepared_rows = 0;
+    std::vector<SessionRange> sources;
     int32_t d0 = -1;
     SessionLayout layout = SessionLayout::kMtp;
     std::vector<SessionMediaBlock> media;
@@ -130,7 +144,7 @@ class SessionCache {
                          SessionSaveTiming* timing);
   Status Transfer(Entry* entry, std::span<const SessionRange> ranges,
                   const Copy& copy, const Cancel& cancel, bool restore,
-                  SessionSaveTiming* timing = nullptr);
+                  SessionSaveTiming* timing = nullptr, int ready = 0);
   mutable std::mutex mutex_;
   IsolatedWorkerDomain domain_;
   std::unique_ptr<CacheIo> io_;

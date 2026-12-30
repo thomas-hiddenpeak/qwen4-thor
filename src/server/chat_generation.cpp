@@ -3258,12 +3258,20 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                    selected_cache == &prefix_cache_ ? "shared" : "session",
                    target_cache ? "target" : "mtp");
     };
+    struct PreparedPrefix {
+      std::string key;
+      int rows = 0;
+      size_t blocks = 0;
+      double ms = 0;
+      bool disabled = false;
+    } prepared;
     const auto save_target = [&](SessionCache* cache, const std::string& key,
                                  const char* kind,
                                  SessionCacheLifetime lifetime = {}) {
       RequestDiagnostics::Scope waiting(diagnostic, Wait::kCache);
       const auto begin = std::chrono::steady_clock::now();
       SessionSaveTiming timing(request_id.c_str(), kind);
+      const bool finish = cache == &prefix_cache_ && prepared.rows > 0;
       std::vector<SessionRange> ranges;
       Status saved;
       {
@@ -3279,19 +3287,27 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         saved =
             cache->Save(key, prefix, ranges, session_copy, cancelled, -1,
                         &timing, SessionLayout::kTarget, lifetime,
-                        media_cache.blocks, model_.Get().rope_delta[seq_id]);
+                        media_cache.blocks, model_.Get().rope_delta[seq_id],
+                        {finish ? prepared.rows : 0, 0});
         if (saved.ok()) detail::ServeSnapshotTokens(request_id.c_str(), prefix);
       } else if (saved.ok()) {
         saved = Status::Fail("incomplete target session boundary");
       }
       timing.Report(saved.ok());
+      const double tail_ms = std::chrono::duration<double, std::milli>(
+                                 std::chrono::steady_clock::now() - begin)
+                                 .count();
+      if (finish)
+        std::fprintf(stderr,
+                     "[prefix-kv] request=%s prefix=%d ready=%d blocks=%zu "
+                     "early_ms=%.3f tail_ms=%.3f saved=%d\n",
+                     request_id.c_str(), seq.position, prepared.rows,
+                     prepared.blocks, prepared.ms, tail_ms, saved.ok());
       std::fprintf(stderr,
                    "[session-cache] request=%s event=save prefix=%d "
                    "ms=%.3f disk_bytes=%zu error=%s layout=target source=%s\n",
                    request_id.c_str(), seq.position,
-                   std::chrono::duration<double, std::milli>(
-                       std::chrono::steady_clock::now() - begin)
-                       .count(),
+                   tail_ms + (finish ? prepared.ms : 0),
                    cache->Bytes(),
                    saved.ok() ? "none" : saved.message().c_str(), kind);
       return saved;
@@ -3337,23 +3353,30 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                    saved.ok() ? "none" : saved.message().c_str(), kind);
       return saved;
     };
-    const auto save_shared = [&](int boundary) {
-      const auto* point = cache_boundary(boundary);
-      if (!point || prefix_scope.empty() || boundary >= T) return;
+    const auto acquire_shared = [&](const PromptCacheWrite& point) {
+      const int boundary = point.tokens;
       const auto digest =
           trace::Sha256({reinterpret_cast<const uint8_t*>(ids.data()),
                          static_cast<size_t>(boundary) * sizeof(int32_t)});
-      const std::string snapshot_key =
+      auto lease = std::make_unique<SessionLease>();
+      lease->key =
           prefix_scope + (target_cache ? ":target-v1:" : ":") +
           trace::HexDigest(digest) +
           MediaCacheKeySuffix(media_cache.blocks, boundary);
-      if (!prefix_cache_.AcquireNew(snapshot_key,
-                                    api_cache ? point->ttl_seconds : 0))
-        return;
-      auto lease = std::make_unique<SessionLease>();
+      if (!prefix_cache_.AcquireNew(lease->key,
+                                    api_cache ? point.ttl_seconds : 0))
+        return std::string{};
       lease->cache = &prefix_cache_;
-      lease->key = snapshot_key;
       shared_writes.push_back(std::move(lease));
+      return shared_writes.back()->key;
+    };
+    const auto save_shared = [&](int boundary) {
+      const auto* point = cache_boundary(boundary);
+      if (!point || prefix_scope.empty() || boundary >= T || prepared.disabled)
+        return;
+      const auto snapshot_key =
+          prepared.rows ? prepared.key : acquire_shared(*point);
+      if (snapshot_key.empty()) return;
       const SessionCacheLifetime lifetime =
           api_cache
               ? PromptCacheLifetime(cache_options, point->ttl_seconds,
@@ -3584,6 +3607,76 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         s = model::ModelBeginSequence(model_.Get(), &seq, nullptr, seq_id);
       if (s.ok()) restore_cache();
       if (s.ok() && restored_prefix > 0) save_shared(restored_prefix);
+      // Only a single-slot, text-only cold miss can prepare one snapshot.
+      // The next submitted chunk writes [base, boundary). The model lock
+      // protects every source below base, committed by the last readback.
+      const auto& cfg = model_.Get().cfg;
+      const int target = cfg.IsQwen4Moe35B() && cfg.max_seq == 1 && !vptr &&
+                                 !session.cache && !restored_prefix &&
+                                 !prefix_scope.empty() &&
+                                 cache_plan.writes.size() == 1
+                             ? cache_plan.writes.front().tokens
+                             : 0;
+      const auto prepare_prefix = [&](int base) {
+        const auto begin = std::chrono::steady_clock::now();
+        if (!prepared.rows)
+          prepared.key = acquire_shared(cache_plan.writes.front());
+        if (prepared.key.empty()) {
+          prepared.disabled = true;
+          return;
+        }
+        std::vector<SessionRange> ranges;
+        auto saved = TargetSessionStateRanges(model_.Get(), seq_id, target,
+                                               &ranges);
+        std::vector<int32_t> prefix(ids.begin(), ids.begin() + target);
+        prefix.push_back(-1);
+        cudaStream_t stream = nullptr;
+        cudaError_t error = cudaSuccess;
+        ScopeExit destroy([&] {
+          if (stream) {
+            const auto rc = cudaStreamDestroy(stream);
+            if (error == cudaSuccess) error = rc;
+          }
+        });
+        const auto copy = [&](void* host, void* state, size_t size, bool) {
+          if (!stream)
+            error = cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking);
+          if (error == cudaSuccess)
+            error = cudaMemcpyAsync(host, state, size, cudaMemcpyDeviceToHost,
+                                    stream);
+          if (error == cudaSuccess) error = cudaStreamSynchronize(stream);
+          if (error != cudaSuccess)
+            return Status::Fail("prefix KV readback failed");
+          ++prepared.blocks;
+          return Status();
+        };
+        if (saved)
+          saved = prefix_cache_.Save(
+              prepared.key, prefix, ranges, copy, cancelled, -1, nullptr,
+              SessionLayout::kTarget, {}, {}, 0, {prepared.rows, base});
+        destroy.Run();
+        if (error != cudaSuccess) {
+          session_gpu_error = true;
+          gpu_healthy_.store(false, std::memory_order_relaxed);
+          s = Status::Fail(std::string("prefix KV CUDA: ") +
+                           cudaGetErrorString(error));
+        }
+        prepared.ms += std::chrono::duration<double, std::milli>(
+                           std::chrono::steady_clock::now() - begin)
+                           .count();
+        if (!saved || session_gpu_error) {
+          prepared.disabled = true;
+          cache_available = false;
+          std::fprintf(stderr,
+                       "[prefix-kv] request=%s prefix=%d ready=%d "
+                       "saved=0 error=%s\n",
+                       request_id.c_str(), target, base,
+                       session_gpu_error ? s.message().c_str()
+                                         : saved.message().c_str());
+        } else {
+          prepared.rows = base;
+        }
+      };
       while (s.ok() && seq.position < T) {
         if (cancelled()) {
           prefill_cancelled = true;
@@ -3604,6 +3697,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                        last ? d_prefill_logits_ : nullptr, nullptr, nullptr,
                        model::LogitsRows::kLastRow,
                        model::SequenceCompletion::kDeferred);
+        if (s && !last && target >= 32768 && target < T && base < target &&
+            base - prepared.rows >= 4096 && !prepared.disabled)
+          prepare_prefix(base);
         cudaError_t copy_error = cudaSuccess;
         if (s.ok() && last)
           copy_error = cudaMemcpyAsync(h_logits.data(), d_prefill_logits_,

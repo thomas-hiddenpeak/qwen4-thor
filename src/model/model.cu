@@ -25,6 +25,7 @@
 #include "q4t/runtime/residency_config.h"
 #include "q4t/runtime/cleanup_policy.h"
 #include "q4t/runtime/prefill_kernels.h"
+#include "vocab_storage.cuh"
 
 #include <cuda_bf16.h>
 #include <cuda_runtime.h>
@@ -132,6 +133,7 @@ void Model::Free() {
   const runtime::CleanupPhase phase("model.release");
   metadata_upload.reset();
   decode_metadata_upload.reset();
+  head_scratch = {};
   head.Free();
   for (auto& l : layers) l.Free();
   layers.clear();
@@ -482,6 +484,11 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
   }
   m->ws_bytes = ws;
   if (!(s = alloc(&m->d_ws, ws))) return s;
+  if (cfg.IsQwen4Moe35B()) {
+    s = vocab::Prepare(m->head, cfg.max_prefill, m->d_ws, ws, m->head_scratch,
+                       stream);
+    if (!s.ok()) return s;
+  }
 
   // Establish completion before releasing the model-owned loader/index.
   // Failure cannot unwind storage whose device lifetime remains unknown.
@@ -762,6 +769,15 @@ Status RunLayers(
       cudaEventRecord(lt_ev[2 * (cfg.num_layers + 1) + 1], stream);
     return FinishLayerTiming(m, layer_timing, lt_ev, T);
   }
+  const auto forward_head = [&](const uint16_t* input, int rows) {
+    if (m.head_scratch.empty())
+      return HeadForward(m.head, input, logits, rows, m.d_ws, m.ws_bytes,
+                         stream);
+    return HeadForward(m.head, input, logits, rows, m.head_scratch.data(),
+                       m.head_scratch.size(), stream,
+                       {static_cast<uint16_t*>(m.d_ws),
+                        vocab::kDenseBytes / sizeof(uint16_t)});
+  };
   Status hs;
   if (sequence_last_rows) {
     const int width = m.hc_dim();
@@ -770,13 +786,11 @@ Status RunLayers(
         trunk, next, ragged->seq_offset, width);
     if (cudaGetLastError() != cudaSuccess)
       return Status::Fail("RunLayers: gather sequence last rows");
-    hs = HeadForward(m.head, next, logits, ragged->B, m.d_ws, m.ws_bytes,
-                     stream);
+    hs = forward_head(next, ragged->B);
   } else if (logits_rows == LogitsRows::kLastRow) {
-    hs = HeadForward(m.head, trunk + static_cast<size_t>(T - 1) * m.hc_dim(),
-                     logits, 1, m.d_ws, m.ws_bytes, stream);
+    hs = forward_head(trunk + static_cast<size_t>(T - 1) * m.hc_dim(), 1);
   } else {
-    hs = HeadForward(m.head, trunk, logits, T, m.d_ws, m.ws_bytes, stream);
+    hs = forward_head(trunk, T);
   }
   if (layer_timing)
     cudaEventRecord(lt_ev[2 * (cfg.num_layers + 1) + 1], stream);

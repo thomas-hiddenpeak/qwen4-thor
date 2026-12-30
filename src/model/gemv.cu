@@ -391,3 +391,5 @@ bool Fp8SmallMGemm(const uint16_t* x, const Fp8Shadow& w, uint16_t* y, int M,
 
 }  // namespace model
 }  // namespace q4t
+
+#include "vocab_storage_impl.cuh"

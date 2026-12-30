@@ -12,7 +12,9 @@ void AttentionRanges(uint16_t* kv, uint16_t* raw, uint16_t* comp,
   const auto add = [&](void* data, size_t bytes) {
     if (bytes) ranges->push_back({data, bytes});
   };
-  add(kv ? kv + offset * kv_row : nullptr, prefix * kv_row * 2);
+  if (kv_row)
+    ranges->push_back({kv ? kv + offset * kv_row : nullptr,
+                       prefix * kv_row * 2, kv_row * 2});
   add(raw ? raw + offset * weights.idx_head_dim : nullptr,
       static_cast<size_t>(prefix) * weights.idx_head_dim * 2);
   add(comp ? comp + offset * weights.idx_head_dim : nullptr,
