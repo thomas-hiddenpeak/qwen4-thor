@@ -13,6 +13,8 @@
 
 #include "q4t/model/model_owner.h"
 #include "q4t/model/ordered_projection.h"
+#include "q4t/quant/moe_gemm.h"
+#include "q4t/runtime/prefill_kernels.h"
 #include "q4t/runtime/startup_plan.h"
 #include "q4t/server/server_options.h"
 #include "q4t/text/tokenizer.h"
@@ -103,6 +105,50 @@ void CheckProjection(int m, int n, int k) {
   }
 }
 
+// Compare all FP32 lanes against the generic per-expert GEMMs. Include both
+// ends of the expert array, a nonmonotonic route and unequal slot weights.
+void CheckExperts(const Model& model) {
+  constexpr int kWidth = 2048;
+  constexpr int kSlots = 8;
+  const int32_t ids[kSlots] = {255, 0, 129, 33, 254, 14, 1, 128};
+  const float probs[kSlots] = {.32f, .18f, .16f, .12f, .1f, .06f, .04f, .02f};
+  std::vector<uint16_t> x(kWidth);
+  for (int i = 0; i < kWidth; ++i)
+    x[i] = ((i * 17 % 5) < 2 ? 0x8000 : 0) | (0x3c00 + i * 13 % 1024);
+  DeviceBuffer in(kWidth), route(sizeof(ids) / 2), weights(sizeof(probs) / 2),
+      out(kWidth * 2);
+  Check(cudaMemcpy(in.data, x.data(), kWidth * 2, cudaMemcpyHostToDevice));
+  Check(cudaMemcpy(route.data, ids, sizeof(ids), cudaMemcpyHostToDevice));
+  Check(cudaMemcpy(weights.data, probs, sizeof(probs), cudaMemcpyHostToDevice));
+  DeviceBuffer ws(quant::MoEWorkspace::RequiredBytes(1, kSlots, kWidth, 512) /
+                  2);
+  auto project = [&](const DecoderLayer& layer, bool generic) {
+    runtime::PrefillKernelScope scope(generic);
+    Check(cudaMemset(out.data, 0, kWidth * sizeof(float)));
+    Check(quant::MoERoutedForward(
+        in.data, reinterpret_cast<int32_t*>(route.data),
+        reinterpret_cast<float*>(weights.data),
+        reinterpret_cast<float*>(out.data), layer.routed, ws.data, model.d_ws,
+        model.ws_bytes, 1, kSlots, nullptr));
+    std::vector<uint32_t> bits(kWidth);
+    Check(cudaMemcpy(bits.data(), out.data, kWidth * sizeof(float),
+                     cudaMemcpyDeviceToHost));
+    for (auto v : bits)
+      if (!std::isfinite(std::bit_cast<float>(v)))
+        throw std::runtime_error("nonfinite expert output");
+    return bits;
+  };
+  for (int i : {0, 19, 39}) {
+    const auto& layer = model.layers.at(i);
+    const auto reference = project(layer, true);
+    if (reference != project(layer, false) ||
+        std::all_of(reference.begin(), reference.end(),
+                    [](auto v) { return (v & 0x7fffffff) == 0; }))
+      throw std::runtime_error("per-row expert output mismatch");
+  }
+  std::puts("expert_decode=pass layers=3 lanes=6144");
+}
+
 void Capture(const std::string& root, const Path& output) {
   ModelConfig cfg;
   Check(runtime::ConfigureTextModel(root, &cfg));
@@ -144,6 +190,7 @@ void Capture(const std::string& root, const Path& output) {
   ModelOwner owner;
   Check(owner.Load(cfg, nullptr));
   auto& model = owner.Get();
+  CheckExperts(model);
   const size_t count = ids.size() * model.hc_dim();
   DeviceBuffer trunk(count), logits(cfg.vocab);
   ModelSequence first;

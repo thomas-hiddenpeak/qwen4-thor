@@ -94,14 +94,17 @@ __device__ __forceinline__ size_t SfOffsetDev(int row, int group,
 // Expressions and BF16 boundary match GatherQuantKernel/SwiGLUQuantKernel.
 // Only the placement of each independent row changes. Row r = token t = r/k,
 // slot r%k; its expert is expert_ids[r].
-template <bool Down>
+template <bool Down, int Hidden, int Mid>
 __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
                                        const int32_t* expert_ids,
                                        StageWeights weights, DeviceBatch* batch,
                                        uint8_t* packed, uint8_t* scales,
                                        uint16_t* output, int R, int k) {
-  constexpr int kdim = Down ? kIntermediate : kHidden;
-  constexpr int n = Down ? kHidden : 2 * kIntermediate;
+  static_assert(Hidden % 64 == 0 && Mid % 64 == 0 && Mid <= Hidden);
+  constexpr int packed_stride = Hidden / 2;
+  constexpr int scale_stride = Hidden / 64 * 512;
+  constexpr int kdim = Down ? Mid : Hidden;
+  constexpr int n = Down ? Hidden : 2 * Mid;
   constexpr int groups = kdim / 16;
   constexpr int g_tiles = (groups + 3) / 4;
   const int idx = blockIdx.x * blockDim.x + threadIdx.x;
@@ -109,8 +112,8 @@ __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
     const int e = expert_ids[idx];
     batch->weights[idx] = weights.packed + e * weights.packed_stride;
     batch->weight_scales[idx] = weights.scales + e * weights.scale_stride;
-    batch->activations[idx] = packed + idx * kPackedStride;
-    batch->activation_scales[idx] = scales + idx * kScaleStride;
+    batch->activations[idx] = packed + idx * packed_stride;
+    batch->activation_scales[idx] = scales + idx * scale_stride;
     batch->outputs[idx] = output + idx * n;
     batch->alpha[idx] = weights.global_scale[e] * weights.input_scale[e];
     batch->beta[idx] = 0.0f;
@@ -127,18 +130,18 @@ __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
   const int t = r / k;
   const float inv_scale = weights.input_scale[e];
   // Down reads the gate/up GEMM output, laid out row-major over the R
-  // independent rows (row r at r * 2 * kIntermediate); Up reads the hidden
-  // state, laid out per token (token t at t * kHidden).
+  // independent rows (row r at r * 2 * Mid); Up reads the hidden
+  // state, laid out per token (token t at t * Hidden).
   const uint16_t* row = Down
-                            ? input + static_cast<size_t>(r) * 2 * kIntermediate
-                            : input + static_cast<size_t>(t) * kHidden;
+                            ? input + static_cast<size_t>(r) * 2 * Mid
+                            : input + static_cast<size_t>(t) * Hidden;
   float a[16];
   float gmax = 0.0f;
 #pragma unroll
   for (int j = 0; j < 16; ++j) {
     if constexpr (Down) {
       const float gv = Bf16ToFloat(row[g * 16 + j]);
-      const float uv = Bf16ToFloat(row[kIntermediate + g * 16 + j]);
+      const float uv = Bf16ToFloat(row[Mid + g * 16 + j]);
       const float s = 1.0f / (1.0f + __expf(-gv));
       a[j] = gv * s * uv;
     } else {
@@ -150,7 +153,7 @@ __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
   const uint8_t sf_code = FloatToE4m3(block_scale / inv_scale);
   const float eff = E4m3ToFloat(sf_code) * inv_scale;
   const float inv = eff > 0.0f ? 1.0f / eff : 0.0f;
-  uint8_t* dst = packed + r * kPackedStride + g * 8;
+  uint8_t* dst = packed + r * packed_stride + g * 8;
 #pragma unroll
   for (int j = 0; j < 8; ++j) {
     const int c0 = FloatToE2m1Code(a[2 * j] * inv);
@@ -158,22 +161,23 @@ __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
     dst[j] = static_cast<uint8_t>((c1 << 4) | (c0 & 0xF));
   }
   // Row zero of a separate full swizzle atom for each row.
-  static_assert(g_tiles * 512 <= kScaleStride);
-  scales[r * kScaleStride + (g / 4) * 512 + g % 4] = sf_code;
+  static_assert(g_tiles * 512 <= scale_stride);
+  scales[r * scale_stride + (g / 4) * 512 + g % 4] = sf_code;
 }
 
+template <int Hidden>
 __global__ void CombineMoEDecodeKernel(const uint16_t* down,
                                        const float* router_w, float* y,
                                        int T, int k) {
   const int t = blockIdx.y;
   const int c = blockIdx.x * blockDim.x + threadIdx.x;
-  if (c >= kHidden) return;
+  if (c >= Hidden) return;
   float acc = 0.0f;
   for (int slot = 0; slot < k; ++slot) {
     const int r = t * k + slot;
-    acc += router_w[r] * Bf16ToFloat(down[r * kHidden + c]);
+    acc += router_w[r] * Bf16ToFloat(down[r * Hidden + c]);
   }
-  y[static_cast<size_t>(t) * kHidden + c] += acc;
+  y[static_cast<size_t>(t) * Hidden + c] += acc;
 }
 
 // Observation-only expert-sharing diagnostic (gated by Q4T_MOE_SHARE_DIAG).
@@ -534,23 +538,28 @@ Status GroupedProjection(DeviceBatch* batch, int R, int n, int k,
 }  // namespace
 
 // Per-row path: R = T*k independent M=1 grouped GEMM rows. T=1 reference
-// arithmetic; default for T>1 as well (see MoEDeviceDecodeMulti dispatch).
+// arithmetic for both families. Only Flash has a grouped multi-token path.
+template <int Hidden, int Mid>
 Status MoEDecodePerRow(const uint16_t* x, const int32_t* expert_ids,
                        const float* router_w, float* y,
                        const MoEWeightLayout& weights, const MoEWorkspace& ws,
                        void* gemm_ws, size_t gemm_ws_bytes, int T, int k,
                        cudaStream_t stream) {
+  // Each independent M=1 group needs a full 128-row scale atom.
+  constexpr size_t scale_stride = Hidden / 64 * 512;
   const int R = T * k;
   uint8_t* scratch = nullptr;
   if (cudaMallocAsync(
-          &scratch, kBatchBytes + static_cast<size_t>(R) * kScaleStride,
+          &scratch, kBatchBytes + static_cast<size_t>(R) * scale_stride,
           stream) != cudaSuccess) {
     return Status::Fail("MoE device decode scratch allocation");
   }
   struct Release {
     void* ptr;
     cudaStream_t stream;
-    ~Release() { cudaFreeAsync(ptr, stream); }
+    ~Release() {
+      if (ptr) cudaFreeAsync(ptr, stream);
+    }
   } release{scratch, stream};
   auto* batch = reinterpret_cast<DeviceBatch*>(scratch);
   uint8_t* scales = scratch + kBatchBytes;
@@ -559,48 +568,52 @@ Status MoEDecodePerRow(const uint16_t* x, const int32_t* expert_ids,
                         weights.gu_sf,
                         weights.gu_w_scale2,
                         weights.gu_input_scale,
-                        static_cast<size_t>(kIntermediate) * kHidden,
+                        static_cast<size_t>(Mid) * Hidden,
                         weights.gu_sf_block()};
   const StageWeights dn{weights.dn_packed,
                         weights.dn_sf,
                         weights.dn_w_scale2,
                         weights.dn_input_scale,
-                        static_cast<size_t>(kHidden) * (kIntermediate / 2),
+                        static_cast<size_t>(Hidden) * (Mid / 2),
                         weights.dn_sf_block()};
   const bool st = MoESubTiming::Instance().active();
   if (st) MoESubTiming::Instance().Start(0, stream);
-  PrepareMoEDecodeKernel<false>
-      <<<(R * (kHidden / 16) + 255) / 256, 256, 0, stream>>>(
+  PrepareMoEDecodeKernel<false, Hidden, Mid>
+      <<<(R * (Hidden / 16) + 255) / 256, 256, 0, stream>>>(
           x, expert_ids, gu, batch, packed, scales, ws.gu_out, R, k);
   if (cudaGetLastError() != cudaSuccess) {
     return Status::Fail("MoE device decode GU preparation");
   }
   if (st) MoESubTiming::Instance().Stop(0, stream);
   if (st) MoESubTiming::Instance().Start(1, stream);
-  Status s = GroupedProjection(batch, R, 2 * kIntermediate, kHidden, gemm_ws,
+  Status s = GroupedProjection(batch, R, 2 * Mid, Hidden, gemm_ws,
                                gemm_ws_bytes, stream, /*grouped=*/false);
   if (!s) return s;
   if (st) MoESubTiming::Instance().Stop(1, stream);
   if (st) MoESubTiming::Instance().Start(2, stream);
-  PrepareMoEDecodeKernel<true>
-      <<<(R * (kIntermediate / 16) + 255) / 256, 256, 0, stream>>>(
+  PrepareMoEDecodeKernel<true, Hidden, Mid>
+      <<<(R * (Mid / 16) + 255) / 256, 256, 0, stream>>>(
           ws.gu_out, expert_ids, dn, batch, packed, scales, ws.dn_out, R, k);
   if (cudaGetLastError() != cudaSuccess) {
     return Status::Fail("MoE device decode DN preparation");
   }
   if (st) MoESubTiming::Instance().Stop(2, stream);
   if (st) MoESubTiming::Instance().Start(3, stream);
-  s = GroupedProjection(batch, R, kHidden, kIntermediate, gemm_ws,
+  s = GroupedProjection(batch, R, Hidden, Mid, gemm_ws,
                         gemm_ws_bytes, stream, /*grouped=*/false);
   if (!s) return s;
   if (st) MoESubTiming::Instance().Stop(3, stream);
   if (st) MoESubTiming::Instance().Start(4, stream);
-  CombineMoEDecodeKernel<<<dim3((kHidden + 255) / 256, T), 256, 0, stream>>>(
+  CombineMoEDecodeKernel<Hidden>
+      <<<dim3((Hidden + 255) / 256, T), 256, 0, stream>>>(
       ws.dn_out, router_w, y, T, k);
   if (cudaGetLastError() != cudaSuccess) {
     return Status::Fail("MoE device decode combine");
   }
   if (st) MoESubTiming::Instance().Stop(4, stream);
+  release.ptr = nullptr;
+  if (cudaFreeAsync(scratch, stream) != cudaSuccess)
+    return Status::Fail("MoE device decode scratch release");
   return {};
 }
 
@@ -765,7 +778,12 @@ Status MoEDeviceDecodeMulti(const uint16_t* x, const int32_t* expert_ids,
                             const MoEWorkspace& ws, void* gemm_ws,
                             size_t gemm_ws_bytes, int T, int k,
                             cudaStream_t stream) {
-  // The kernels are generic in E (per-expert strides are the fixed
+  if (T == 1 && k == 8 && weights.E == 256 && weights.hs == 2048 &&
+      weights.moe_is == 512) {
+    return MoEDecodePerRow<2048, 512>(x, expert_ids, router_w, y, weights, ws,
+                                      gemm_ws, gemm_ws_bytes, T, k, stream);
+  }
+  // The Flash kernels are generic in E (per-expert strides are the fixed
   // kHidden/kIntermediate constants, not derived from weights.E), so the
   // residency C-slot layout (E == C) can use this path too.
   if (T < 1 || T > kMaxT || k != kSlots || weights.hs != kHidden ||
@@ -806,8 +824,9 @@ Status MoEDeviceDecodeMulti(const uint16_t* x, const int32_t* expert_ids,
   // saves ~1.7-2 ms per verify forward in production (moe-ab2-1013).
   // Q4T_MOE_DECODE_PERROW opts back to the per-row path (reference/debug).
   if (T == 1 || std::getenv("Q4T_MOE_DECODE_PERROW") != nullptr) {
-    return MoEDecodePerRow(x, expert_ids, router_w, y, weights, ws, gemm_ws,
-                           gemm_ws_bytes, T, k, stream);
+    return MoEDecodePerRow<kHidden, kIntermediate>(
+        x, expert_ids, router_w, y, weights, ws, gemm_ws, gemm_ws_bytes, T, k,
+        stream);
   }
   return MoEDecodeGrouped(x, expert_ids, router_w, y, weights, ws, gemm_ws,
                           gemm_ws_bytes, T, k, stream);
