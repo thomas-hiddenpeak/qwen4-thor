@@ -1521,8 +1521,18 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
       return Status::Fail("qkv_raw_capture D2D");
     }
   }
-  s = CheckGemm(ProjGemm(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, T, v_dim, hs,
-                         1.0f, 0.0f, workspace, workspace_bytes, stream));
+  // #1732 isolated research build. Only the Z gate after the state read
+  // may use the BF16 Lt plan. QKV, recurrent updates and decode projections
+  // still use the baseline arithmetic. Never select an FP8 decode shadow.
+  if (ordered && runtime::UsePrefillKernels() && T > 1 && hs == 2048 &&
+      v_dim == 4096) {
+    const OrderedProjectionScope gate_scope(false);
+    s = CheckGemm(Bf16Gemm(x, w.in_proj_z, d_z, T, v_dim, hs, 1.0f, 0.0f,
+                           workspace, workspace_bytes, stream));
+  } else {
+    s = CheckGemm(ProjGemm(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, T, v_dim,
+                           hs, 1.0f, 0.0f, workspace, workspace_bytes, stream));
+  }
   if (!s.ok()) {
     return s;
   }
