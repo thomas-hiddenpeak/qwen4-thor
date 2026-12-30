@@ -1,0 +1,26 @@
+{
+  "pilot-writecheck": {
+    "source": "647d7242068640175bce602cfd79c71703d76c5d",
+    "server_log_sha256": "2ea7a344224581d4928143752a3da90c5e00174f51f5d3ec507448be646438e7",
+    "lines": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ]
+  },
+  "pilot-hcstream": {
+    "source": "c35eb1723237827de7f7a0f23a21b97812ff604b",
+    "server_log_sha256": "74cc5ee73794b3e5e832d944b77fb037591f988b94ac8f07135248ebbf747afc",
+    "lines": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ]
+  },
+  "pilot-headpair": {
+    "source": "47b285404b25a2fb584c6afe979bfd510cad6d34",
+    "server_log_sha256": "87adf24eca0fb722d6cd387fd787ceaf0c62a91df64e01aa59ef784659170b24",
+    "lines": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ]
+  }
+}
