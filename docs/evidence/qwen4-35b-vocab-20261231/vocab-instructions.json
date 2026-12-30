@@ -1,0 +1,14 @@
+{
+  "binary": "9da471ed7e4a0c5eb3ba20eb2b86d5548b31c1e561e16de89decada97b172219",
+  "kernel": "VocabPair",
+  "reg": 45,
+  "shared": 5120,
+  "stack": 0,
+  "local": 0,
+  "digest": "ed95b462107ffaa558481a5231c7cf5cc8cecc35993182f8b4449801f7986ef7",
+  "ffma": 32,
+  "ldg_128": 6,
+  "shared_read_128": 2,
+  "stores": 2,
+  "shuffle": 10
+}

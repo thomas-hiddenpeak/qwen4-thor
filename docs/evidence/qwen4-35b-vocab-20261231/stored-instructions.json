@@ -1,0 +1,102 @@
+{
+  "vocabdual": {
+    "binary": "45e44cc4b93a7f3b17bdb2786a8e447693509f50eeb8ff7b171f68641a72c41c",
+    "kernels": {
+      "Classify": {
+        "digest": "95d04db2c0f79da072f15622d181278ca3b10f04a90d2dcf3bfb5b5f3f245c32",
+        "ffma": 0,
+        "local": 0,
+        "reg": 12,
+        "shared": 1024,
+        "shuffle": 0,
+        "stack": 0
+      },
+      "Layout": {
+        "digest": "c8c4a8ec7373ba04b719a829e64d81afca89f142dc49fc647d11ec1a5241ee67",
+        "ffma": 0,
+        "local": 0,
+        "reg": 36,
+        "shared": 1024,
+        "shuffle": 0,
+        "stack": 0
+      },
+      "ProjectStored": {
+        "digest": "54139696a7b223e99e9317b88acfdf544bb20a86c485f95f4b7629e1e41d660f",
+        "ffma": 64,
+        "local": 0,
+        "reg": 39,
+        "shared": 5120,
+        "shuffle": 5,
+        "stack": 0
+      },
+      "Restore": {
+        "digest": "9b34d35170869439e9727d4cf9951563fde6a0947d67ba3d30a379932a0d514c",
+        "ffma": 0,
+        "local": 0,
+        "reg": 16,
+        "shared": 1024,
+        "shuffle": 0,
+        "stack": 0
+      },
+      "Store": {
+        "digest": "b738974153873e78597648f99004abb860a943980c5da72d10de7d681d79763d",
+        "ffma": 0,
+        "local": 0,
+        "reg": 14,
+        "shared": 1024,
+        "shuffle": 0,
+        "stack": 0
+      }
+    }
+  },
+  "vocabpack": {
+    "binary": "d02ec81fbfd4569a36f3854e055617c316e9be7f0a7e4c3b2d754bb90f39e34d",
+    "kernels": {
+      "Classify": {
+        "digest": "95d04db2c0f79da072f15622d181278ca3b10f04a90d2dcf3bfb5b5f3f245c32",
+        "ffma": 0,
+        "local": 0,
+        "reg": 12,
+        "shared": 1024,
+        "shuffle": 0,
+        "stack": 0
+      },
+      "Layout": {
+        "digest": "c8c4a8ec7373ba04b719a829e64d81afca89f142dc49fc647d11ec1a5241ee67",
+        "ffma": 0,
+        "local": 0,
+        "reg": 36,
+        "shared": 1024,
+        "shuffle": 0,
+        "stack": 0
+      },
+      "ProjectStored": {
+        "digest": "54139696a7b223e99e9317b88acfdf544bb20a86c485f95f4b7629e1e41d660f",
+        "ffma": 64,
+        "local": 0,
+        "reg": 39,
+        "shared": 5120,
+        "shuffle": 5,
+        "stack": 0
+      },
+      "Restore": {
+        "digest": "9b34d35170869439e9727d4cf9951563fde6a0947d67ba3d30a379932a0d514c",
+        "ffma": 0,
+        "local": 0,
+        "reg": 16,
+        "shared": 1024,
+        "shuffle": 0,
+        "stack": 0
+      },
+      "Store": {
+        "digest": "b738974153873e78597648f99004abb860a943980c5da72d10de7d681d79763d",
+        "ffma": 0,
+        "local": 0,
+        "reg": 14,
+        "shared": 1024,
+        "shuffle": 0,
+        "stack": 0
+      }
+    }
+  }
+}

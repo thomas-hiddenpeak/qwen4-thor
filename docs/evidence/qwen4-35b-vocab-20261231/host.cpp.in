@@ -1,0 +1,47 @@
+// Host-only checks of the reversible eight-value storage primitive.
+#include <array>
+#include <bit>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+#include "src/model/vocab_bits.cuh"
+
+using namespace q4t::model::vocab;
+using Raw = std::array<uint16_t, 8>;
+
+void Check(const Raw& row, bool expect) {
+  const auto u = std::bit_cast<uint4>(row);
+  const bool small = Fits(u.x) && Fits(u.y) && Fits(u.z) && Fits(u.w);
+  if (small != expect) std::abort();
+  if (small && std::bit_cast<Raw>(Decode(Encode(u))) != row) std::abort();
+}
+
+int main() {
+  static_assert(std::endian::native == std::endian::little);
+  int fits = 0;
+  for (int lane = 0; lane < 8; ++lane) {
+    for (unsigned v = 0; v < 65536; ++v) {
+      Raw row = {0x3600, 0xbdff, 0xb724, 0x3917,
+                 0xba06, 0x3a45, 0xbabd, 0x3cbc};
+      row[lane] = v;
+      const unsigned biased = (v >> 7) & 255;
+      const bool small = biased >= 108 && biased <= 123;
+      fits += small;
+      Check(row, small);
+    }
+  }
+  uint32_t state = 0xa147f359u;
+  for (int i = 0; i < 131072; ++i) {
+    Raw row;
+    for (auto& v : row) {
+      state ^= state << 13;
+      state ^= state >> 17;
+      state ^= state << 5;
+      v = (state & 0x8000u) | (0x3600u + (state & 2047));
+    }
+    Check(row, true);
+  }
+  std::printf("{\"substitutions\":524288,\"fits\":%d,\"mixed\":131072}\n",
+              fits);
+}
