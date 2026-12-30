@@ -168,6 +168,11 @@ void CheckExperts(const Model& model) {
 // Compare the serving scheduler's T=1 and T=4 target paths. A committed
 // prefix always includes the pending bonus token in addition to the drafts.
 void VerifyRows(const std::string& root) {
+  if (std::getenv("Q4T_ABLATE_MOE_DECODE_T1"))
+    throw std::runtime_error("unset expert ablation for row verification");
+  CheckProjection(4, 256, 8192);
+  CheckProjection(4, 2048, 2048);
+  CheckProjection(4, 2048, 4096);
   ModelConfig cfg;
   Check(runtime::ConfigureTextModel(root, &cfg));
   if (!cfg.IsQwen4Moe35B()) throw std::runtime_error("expected Qwen4-35B");

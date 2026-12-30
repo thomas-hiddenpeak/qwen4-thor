@@ -214,6 +214,58 @@ __global__ void ProjectWide(const Pack* __restrict__ x,
   out[blockIdx.x * 32 + threadIdx.x] = __float2bfloat16_rn(acc);
 }
 
+// Four independent FP32 chains per output lane. Fetch the 4x64 input tile
+// with the weight tile, one 16-byte vector per lane. The warp broadcasts
+// each input row and reuses each weight across all four rows.
+struct VerifyTile {
+  RowTile w;
+  Pack x[4][kBurst];
+};
+
+__device__ __forceinline__ void FetchVerify(VerifyTile& tile, const Pack* x,
+                                           const Pack* w, int packs) {
+  const int row = threadIdx.x / kBurst;
+  const int col = threadIdx.x % kBurst;
+  __pipeline_memcpy_async(&tile.x[row][col], x + row * packs + col, 16);
+  FetchRows(tile.w, w, packs);
+}
+
+__global__ void ProjectFour(const Pack* __restrict__ x,
+                            const Pack* __restrict__ w,
+                            __nv_bfloat16* __restrict__ out, int n, int packs) {
+  __shared__ VerifyTile buffers[2];
+  w += static_cast<size_t>(blockIdx.x) * 32 * packs;
+  FetchVerify(buffers[0], x, w, packs);
+  float acc[4] = {};
+  for (int i = 0; i < packs; i += kBurst) {
+    const int slot = (i / kBurst) & 1;
+    const int next = i + kBurst;
+    if (next < packs) {
+      FetchVerify(buffers[slot ^ 1], x + next, w + next, packs);
+    } else {
+      __pipeline_commit();
+    }
+    __pipeline_wait_prior(1);
+    __syncwarp();
+#pragma unroll 2
+    for (int p = 0; p < kBurst; ++p) {
+      const Pack b = buffers[slot].w[threadIdx.x][p];
+#pragma unroll
+      for (int r = 0; r < 4; ++r) {
+        const Pack a = buffers[slot].x[r][p];
+#pragma unroll
+        for (int j = 0; j < 8; ++j)
+          acc[r] = __fmaf_rn(__bfloat162float(a.value[j]),
+                             __bfloat162float(b.value[j]), acc[r]);
+      }
+    }
+    __syncwarp();
+  }
+#pragma unroll
+  for (int r = 0; r < 4; ++r)
+    out[r * n + blockIdx.x * 32 + threadIdx.x] = __float2bfloat16_rn(acc[r]);
+}
+
 // Share each weight load across rows. Splitting K across lanes would
 // introduce another rounding order before the NVFP4 activation quantizer.
 template <int Rows>
@@ -264,9 +316,12 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
   } else if (k == 8192 && n == 4 && m <= 65535) {
     ProjectHcRow<4><<<dim3(1, m), kTile, 0, stream>>>(input, weight, output,
                                                        nullptr, nullptr);
-  } else if (m == 1 && k == 8192 && n == 256) {
-    ProjectHcRow<256><<<n / kColumns, kTile, 0, stream>>>(
+  } else if ((m == 1 || m == 4) && k == 8192 && n == 256) {
+    ProjectHcRow<256><<<dim3(n / kColumns, m), kTile, 0, stream>>>(
         input, weight, output, nullptr, nullptr);
+  } else if (m == 4 && n >= 1024 && n % 32 == 0 &&
+             (k == 2048 || k == 4096)) {
+    ProjectFour<<<tiles, 32, 0, stream>>>(input, weight, output, n, k / 8);
   } else if (m == 1 && n >= 2048 && n % 32 == 0 &&
              (k == 2048 || k == 4096)) {
     ProjectWide<<<tiles, 32, 0, stream>>>(input, weight, output, k / 8);

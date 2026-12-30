@@ -377,8 +377,8 @@ Status MoERoutedForward(const uint16_t* x, const int32_t* expert_ids,
   const bool ablate_moe_decode_t1 =
       runtime::UsePrefillKernels() ||
       std::getenv("Q4T_ABLATE_MOE_DECODE_T1") != nullptr;
-  if (!ablate_moe_decode_t1 && M == 1 && k == 8 && E == 256 && hs == 2048 &&
-      moe_is == 512) {
+  if (!ablate_moe_decode_t1 && (M == 1 || M == 4) && k == 8 && E == 256 &&
+      hs == 2048 && moe_is == 512) {
     return MoEDeviceDecodeMulti(x, expert_ids, router_w, y, weights, ws,
                                 gemm_ws, gemm_ws_bytes, M, k, stream);
   }

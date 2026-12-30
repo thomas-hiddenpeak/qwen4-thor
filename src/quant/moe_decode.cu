@@ -778,8 +778,8 @@ Status MoEDeviceDecodeMulti(const uint16_t* x, const int32_t* expert_ids,
                             const MoEWorkspace& ws, void* gemm_ws,
                             size_t gemm_ws_bytes, int T, int k,
                             cudaStream_t stream) {
-  if (T == 1 && k == 8 && weights.E == 256 && weights.hs == 2048 &&
-      weights.moe_is == 512) {
+  if ((T == 1 || T == 4) && k == 8 && weights.E == 256 &&
+      weights.hs == 2048 && weights.moe_is == 512) {
     return MoEDecodePerRow<2048, 512>(x, expert_ids, router_w, y, weights, ws,
                                       gemm_ws, gemm_ws_bytes, T, k, stream);
   }
