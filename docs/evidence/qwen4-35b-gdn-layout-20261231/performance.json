@@ -1,0 +1,894 @@
+{
+  "binary": "8aaf9063df99fea47ba0db203f1bac17515e5241006f4fbad1e3d844225cf2ac",
+  "build_cache": "d756a846ea7894fab09689404b7b49cbd23d4a2d0b13b5fb2a0e2d92802c9c9e",
+  "workspace": "800f7b8a8c166211b68fd6512fc795413fbcc613",
+  "runner": "88fbb49d525512033909a893d3541f613da3d1d6f02a832d315e83bdc13d4bba",
+  "evalscope": "1.12.0",
+  "server": {
+    "argv": [
+      "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t",
+      "serve",
+      "--model-dir",
+      "$MODEL",
+      "--port",
+      "49097",
+      "--max-seq",
+      "1",
+      "--max-prefill",
+      "8192",
+      "--max-len",
+      "208896",
+      "--max-tokens",
+      "256",
+      "--no-mtp",
+      "--request-deadline-ms",
+      "5400000"
+    ],
+    "removed_environment": {},
+    "effective_q4t_environment": {},
+    "hot_list": null,
+    "isolation": {
+      "systemd_unit": null,
+      "host_cache_max_bytes": null,
+      "swap_max_bytes": null,
+      "is_total_physical_ram_limit": false
+    },
+    "startup_timeout_seconds": 180
+  },
+  "capacity": {
+    "requested": {
+      "max_len": 208896,
+      "max_seq": 1,
+      "max_prefill": 8192
+    },
+    "effective": {
+      "max_len": 208896,
+      "max_seq": 1,
+      "max_prefill": 8192
+    },
+    "reported_requested": {
+      "max_len": 208896,
+      "max_seq": 1,
+      "max_prefill": 8192
+    },
+    "source": "server effective capacity report",
+    "matches_requested": true,
+    "budget_enabled": "1",
+    "budget_feasible": "true",
+    "raw_lines": [
+      "requested_max_len=208896 requested_max_seq=1 requested_max_prefill=8192 effective_max_len=208896 effective_max_seq=1 effective_max_prefill=8192 budget_enabled=1 budget_feasible=true"
+    ]
+  },
+  "exit": {
+    "server": 0,
+    "completed": 5,
+    "http_output_checks_passed": true,
+    "performance_scope": "five_tier",
+    "partial_performance_matrix": false,
+    "full_five_tier_completed": true,
+    "full_offload_matrix_completed": false,
+    "performance_acceptance": false,
+    "failure": null,
+    "cleanup_failure": null
+  },
+  "results_sha256": "e061ba78d9cf987541755b9d29f121b15ec2dff3f3c9b691354fbf5b4a4ee032",
+  "server_log_sha256": "65ac7bfd19a9d9ac19c1f4e7ea138434ce5151da73a94d31ca269e84c1064dfa",
+  "reservation": [
+    {
+      "schema": 1,
+      "event": "prepared",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 31330111760,
+      "allocated": 1289,
+      "consumed": 0,
+      "freed": 0,
+      "unhanded_remaining": 1289,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": false,
+      "finalized": false,
+      "active": true,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "4ebd6ca2c1da53036f953cae71396e9ef6de0c8f9f40cccaef629364451e9237"
+    },
+    {
+      "schema": 1,
+      "event": "startup_complete",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 31330111760,
+      "allocated": 1289,
+      "consumed": 1289,
+      "freed": 0,
+      "unhanded_remaining": 0,
+      "handed_live": 1289,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": false,
+      "active": true,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "4ebd6ca2c1da53036f953cae71396e9ef6de0c8f9f40cccaef629364451e9237"
+    },
+    {
+      "schema": 1,
+      "event": "finalized",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 31330111760,
+      "allocated": 1289,
+      "consumed": 1289,
+      "freed": 1289,
+      "unhanded_remaining": 0,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": true,
+      "active": false,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "4ebd6ca2c1da53036f953cae71396e9ef6de0c8f9f40cccaef629364451e9237"
+    }
+  ],
+  "quota": {
+    "event": "server_destroyed",
+    "enabled": true,
+    "limit_bytes": 118728574156,
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "peak_bytes": 31455653408,
+    "entries": 0,
+    "poisoned": false,
+    "byte_rejections": 0,
+    "entry_rejections": 0,
+    "stream_rejections": 0,
+    "contract_failures": 0,
+    "backend_failures": 0,
+    "scope": "process_requested_cuda_bytes",
+    "physical_ram_limit": false
+  },
+  "budget": [
+    "mem_total=131.92 GB fraction=0.90 budget=118.73 GB",
+    "allocation estimate only; excludes file cache, driver overlap and other processes; not a physical RAM limit",
+    "requested max_len=208896 max_seq=1 max_prefill=8192 feasible=1 reason=estimate_fits",
+    "weights=24.66 GB  fixed=28.85 GB (estimated allocations+margin)",
+    "main_workspace=1783234560 mtp_workspace=0 forward_buffers=335708164 ple_working=68183040 mtp=0",
+    "auxiliary_sequence=0",
+    "per_request=0.00 GB (peak admitted primary/auxiliary allocations)  state_pool=5.42 GB",
+    "=> max_len=208896 max_seq=1"
+  ],
+  "plan": {
+    "mode": "performance",
+    "lengths": [
+      1024,
+      4096,
+      8192,
+      45056,
+      204800
+    ],
+    "repeats": 3,
+    "requests": [
+      {
+        "input_tokens": 1024,
+        "max_tokens": 256,
+        "total_tokens": 1280,
+        "repeats": 3
+      },
+      {
+        "input_tokens": 4096,
+        "max_tokens": 256,
+        "total_tokens": 4352,
+        "repeats": 3
+      },
+      {
+        "input_tokens": 8192,
+        "max_tokens": 256,
+        "total_tokens": 8448,
+        "repeats": 3
+      },
+      {
+        "input_tokens": 45056,
+        "max_tokens": 256,
+        "total_tokens": 45312,
+        "repeats": 3
+      },
+      {
+        "input_tokens": 204800,
+        "max_tokens": 256,
+        "total_tokens": 205056,
+        "repeats": 3
+      }
+    ],
+    "partial": false,
+    "scope": "five_tier",
+    "full_five_tier_requested": true,
+    "full_offload_matrix_requested": false,
+    "performance_acceptance": false,
+    "client_protocol": "one_evalscope_process_per_tier",
+    "client_protocol_note": "Default batched scheduling is unchanged."
+  },
+  "rows": [
+    {
+      "success": 1,
+      "actual_input": 1006,
+      "actual_output": 256,
+      "finish": [
+        "length"
+      ],
+      "prompt_sha256": "42ad717896e530896e51cf9f6d477f1af8e3ff9089e7a62e603c4ff4c14eca34",
+      "ttft": 1.0765963466838002,
+      "latency": 9.460737701505423,
+      "request_stream": true,
+      "requested_max_tokens": 256,
+      "response_id": "chatcmpl-auto-3855d0a81acb3cfd91de71496a97c1cf",
+      "response_id_valid": true,
+      "model": "qwen4-35b-a3b",
+      "cache": [],
+      "output_sha256": "5339040b64e0a3436e289ea36c523efe8869cf3af59800b9d74e55a616ab844f",
+      "timing": {
+        "start_monotonic_seconds": 6846954.238573087,
+        "end_monotonic_seconds": 6846963.699310789,
+        "start_utc_estimate": "2026-12-30T18:54:31.721699+00:00",
+        "end_utc_estimate": "2026-12-30T18:54:41.182436+00:00",
+        "source": "evalscope result.start_time/completed_time (perf_counter)",
+        "utc_method": "monotonic HTTP timestamps mapped using pre-client wall/monotonic anchor; not independent wall-clock samples",
+        "clock_offset_change_seconds": 4.76837158203125e-07,
+        "within_client_boundaries": true
+      },
+      "mem_available_gb": 88.322,
+      "outcome": "success",
+      "released": 1,
+      "scheduler_ms": 9451.29,
+      "elapsed_ms": 9458.567,
+      "length": 1024,
+      "decode_tps": 30.41456354422656
+    },
+    {
+      "success": 1,
+      "actual_input": 1006,
+      "actual_output": 256,
+      "finish": [
+        "length"
+      ],
+      "prompt_sha256": "42ad717896e530896e51cf9f6d477f1af8e3ff9089e7a62e603c4ff4c14eca34",
+      "ttft": 0.9997336650267243,
+      "latency": 9.405630437657237,
+      "request_stream": true,
+      "requested_max_tokens": 256,
+      "response_id": "chatcmpl-auto-e278460fdb051bb04afc78f4f1e6bda3",
+      "response_id_valid": true,
+      "model": "qwen4-35b-a3b",
+      "cache": [],
+      "output_sha256": "5339040b64e0a3436e289ea36c523efe8869cf3af59800b9d74e55a616ab844f",
+      "timing": {
+        "start_monotonic_seconds": 6846963.699603704,
+        "end_monotonic_seconds": 6846973.105234141,
+        "start_utc_estimate": "2026-12-30T18:54:41.182729+00:00",
+        "end_utc_estimate": "2026-12-30T18:54:50.588360+00:00",
+        "source": "evalscope result.start_time/completed_time (perf_counter)",
+        "utc_method": "monotonic HTTP timestamps mapped using pre-client wall/monotonic anchor; not independent wall-clock samples",
+        "clock_offset_change_seconds": 4.76837158203125e-07,
+        "within_client_boundaries": true
+      },
+      "mem_available_gb": 88.425,
+      "outcome": "success",
+      "released": 1,
+      "scheduler_ms": 9395.735,
+      "elapsed_ms": 9403.192,
+      "length": 1024,
+      "decode_tps": 30.335847191257045
+    },
+    {
+      "success": 1,
+      "actual_input": 1006,
+      "actual_output": 256,
+      "finish": [
+        "length"
+      ],
+      "prompt_sha256": "42ad717896e530896e51cf9f6d477f1af8e3ff9089e7a62e603c4ff4c14eca34",
+      "ttft": 1.0005974881350994,
+      "latency": 9.409674501977861,
+      "request_stream": true,
+      "requested_max_tokens": 256,
+      "response_id": "chatcmpl-auto-507224b83f74ea67ea74ad70d451f9df",
+      "response_id_valid": true,
+      "model": "qwen4-35b-a3b",
+      "cache": [],
+      "output_sha256": "5339040b64e0a3436e289ea36c523efe8869cf3af59800b9d74e55a616ab844f",
+      "timing": {
+        "start_monotonic_seconds": 6846973.105524464,
+        "end_monotonic_seconds": 6846982.515198966,
+        "start_utc_estimate": "2026-12-30T18:54:50.588650+00:00",
+        "end_utc_estimate": "2026-12-30T18:54:59.998325+00:00",
+        "source": "evalscope result.start_time/completed_time (perf_counter)",
+        "utc_method": "monotonic HTTP timestamps mapped using pre-client wall/monotonic anchor; not independent wall-clock samples",
+        "clock_offset_change_seconds": 4.76837158203125e-07,
+        "within_client_boundaries": true
+      },
+      "mem_available_gb": 88.521,
+      "outcome": "success",
+      "released": 1,
+      "scheduler_ms": 9398.858,
+      "elapsed_ms": 9407.172,
+      "length": 1024,
+      "decode_tps": 30.32437443255983
+    },
+    {
+      "success": 1,
+      "actual_input": 4075,
+      "actual_output": 256,
+      "finish": [
+        "length"
+      ],
+      "prompt_sha256": "a8b475725319c8d3074fd28d4aaa2ff49ed342110b6b56c08bb77a51d5d5cae8",
+      "ttft": 4.064789654687047,
+      "latency": 12.734367254190147,
+      "request_stream": true,
+      "requested_max_tokens": 256,
+      "response_id": "chatcmpl-auto-74129d41e009c2fc720950108dc722d3",
+      "response_id_valid": true,
+      "model": "qwen4-35b-a3b",
+      "cache": [
+        {
+          "event": "restore",
+          "prefix": 0,
+          "ms": 0.002,
+          "error": "none",
+          "source": "session",
+          "layout": "target"
+        },
+        {
+          "event": "save",
+          "prefix": 4074,
+          "ms": 163.824,
+          "disk_bytes": 161091584,
+          "error": "none",
+          "layout": "target",
+          "source": "shared"
+        }
+      ],
+      "output_sha256": "3450c51289c62ed484b6287f498fe8437f2aed8337855e14c14aa37e785700eb",
+      "timing": {
+        "start_monotonic_seconds": 6846989.720841942,
+        "end_monotonic_seconds": 6847002.455209197,
+        "start_utc_estimate": "2026-12-30T18:55:07.203968+00:00",
+        "end_utc_estimate": "2026-12-30T18:55:19.938335+00:00",
+        "source": "evalscope result.start_time/completed_time (perf_counter)",
+        "utc_method": "monotonic HTTP timestamps mapped using pre-client wall/monotonic anchor; not independent wall-clock samples",
+        "clock_offset_change_seconds": 7.152557373046875e-07,
+        "within_client_boundaries": true
+      },
+      "mem_available_gb": 88.462,
+      "outcome": "success",
+      "released": 1,
+      "scheduler_ms": 8664.403,
+      "elapsed_ms": 12732.182,
+      "length": 4096,
+      "decode_tps": 29.41319771041849
+    },
+    {
+      "success": 1,
+      "actual_input": 4075,
+      "actual_output": 256,
+      "finish": [
+        "length"
+      ],
+      "prompt_sha256": "a8b475725319c8d3074fd28d4aaa2ff49ed342110b6b56c08bb77a51d5d5cae8",
+      "ttft": 0.3010385036468506,
+      "latency": 9.002635250799358,
+      "request_stream": true,
+      "requested_max_tokens": 256,
+      "response_id": "chatcmpl-auto-31243b58901381205f089451ffe0faa5",
+      "response_id_valid": true,
+      "model": "qwen4-35b-a3b",
+      "cache": [
+        {
+          "event": "restore",
+          "prefix": 4074,
+          "ms": 227.249,
+          "error": "none",
+          "source": "shared",
+          "layout": "target"
+        }
+      ],
+      "output_sha256": "3450c51289c62ed484b6287f498fe8437f2aed8337855e14c14aa37e785700eb",
+      "timing": {
+        "start_monotonic_seconds": 6847002.455539511,
+        "end_monotonic_seconds": 6847011.458174761,
+        "start_utc_estimate": "2026-12-30T18:55:19.938665+00:00",
+        "end_utc_estimate": "2026-12-30T18:55:28.941300+00:00",
+        "source": "evalscope result.start_time/completed_time (perf_counter)",
+        "utc_method": "monotonic HTTP timestamps mapped using pre-client wall/monotonic anchor; not independent wall-clock samples",
+        "clock_offset_change_seconds": 7.152557373046875e-07,
+        "within_client_boundaries": true
+      },
+      "mem_available_gb": 88.598,
+      "outcome": "success",
+      "released": 1,
+      "scheduler_ms": 8694.014,
+      "elapsed_ms": 8999.889,
+      "length": 4096,
+      "decode_tps": 29.304966365333545
+    },
+    {
+      "success": 1,
+      "actual_input": 4075,
+      "actual_output": 256,
+      "finish": [
+        "length"
+      ],
+      "prompt_sha256": "a8b475725319c8d3074fd28d4aaa2ff49ed342110b6b56c08bb77a51d5d5cae8",
+      "ttft": 0.28699506632983685,
+      "latency": 8.983342598192394,
+      "request_stream": true,
+      "requested_max_tokens": 256,
+      "response_id": "chatcmpl-auto-de6c2ee280e5671b1ddece8f1fce8d73",
+      "response_id_valid": true,
+      "model": "qwen4-35b-a3b",
+      "cache": [
+        {
+          "event": "restore",
+          "prefix": 4074,
+          "ms": 214.272,
+          "error": "none",
+          "source": "shared",
+          "layout": "target"
+        }
+      ],
+      "output_sha256": "3450c51289c62ed484b6287f498fe8437f2aed8337855e14c14aa37e785700eb",
+      "timing": {
+        "start_monotonic_seconds": 6847011.458388844,
+        "end_monotonic_seconds": 6847020.441731442,
+        "start_utc_estimate": "2026-12-30T18:55:28.941514+00:00",
+        "end_utc_estimate": "2026-12-30T18:55:37.924857+00:00",
+        "source": "evalscope result.start_time/completed_time (perf_counter)",
+        "utc_method": "monotonic HTTP timestamps mapped using pre-client wall/monotonic anchor; not independent wall-clock samples",
+        "clock_offset_change_seconds": 7.152557373046875e-07,
+        "within_client_boundaries": true
+      },
+      "mem_available_gb": 88.681,
+      "outcome": "success",
+      "released": 1,
+      "scheduler_ms": 8688.467,
+      "elapsed_ms": 8981.11,
+      "length": 4096,
+      "decode_tps": 29.322655179741293
+    },
+    {
+      "success": 1,
+      "actual_input": 8159,
+      "actual_output": 256,
+      "finish": [
+        "length"
+      ],
+      "prompt_sha256": "53e3d52b73506f6b1a4f707bd842087d1cb5dcef5f2d771aad95d30c7ec12bff",
+      "ttft": 7.850333699956536,
+      "latency": 16.364501965232193,
+      "request_stream": true,
+      "requested_max_tokens": 256,
+      "response_id": "chatcmpl-auto-0c391eef24924e3a79ffe94180c6ddf2",
+      "response_id_valid": true,
+      "model": "qwen4-35b-a3b",
+      "cache": [
+        {
+          "event": "restore",
+          "prefix": 0,
+          "ms": 0.003,
+          "error": "none",
+          "source": "session",
+          "layout": "target"
+        },
+        {
+          "event": "save",
+          "prefix": 8158,
+          "ms": 224.657,
+          "disk_bytes": 418934784,
+          "error": "none",
+          "layout": "target",
+          "source": "shared"
+        }
+      ],
+      "output_sha256": "ac36b55aaa7306589cc49d8f8e244ae7de9e3dc627827eee0e5cae93cb37ac86",
+      "timing": {
+        "start_monotonic_seconds": 6847027.535370541,
+        "end_monotonic_seconds": 6847043.899872506,
+        "start_utc_estimate": "2026-12-30T18:55:45.018496+00:00",
+        "end_utc_estimate": "2026-12-30T18:56:01.382998+00:00",
+        "source": "evalscope result.start_time/completed_time (perf_counter)",
+        "utc_method": "monotonic HTTP timestamps mapped using pre-client wall/monotonic anchor; not independent wall-clock samples",
+        "clock_offset_change_seconds": 2.384185791015625e-07,
+        "within_client_boundaries": true
+      },
+      "mem_available_gb": 88.795,
+      "outcome": "success",
+      "released": 1,
+      "scheduler_ms": 8509.333,
+      "elapsed_ms": 16362.303,
+      "length": 8192,
+      "decode_tps": 29.95007757128747
+    },
+    {
+      "success": 1,
+      "actual_input": 8159,
+      "actual_output": 256,
+      "finish": [
+        "length"
+      ],
+      "prompt_sha256": "53e3d52b73506f6b1a4f707bd842087d1cb5dcef5f2d771aad95d30c7ec12bff",
+      "ttft": 0.412962356582284,
+      "latency": 8.96252304315567,
+      "request_stream": true,
+      "requested_max_tokens": 256,
+      "response_id": "chatcmpl-auto-e981da58921eab0e6cd45d2fe4a89049",
+      "response_id_valid": true,
+      "model": "qwen4-35b-a3b",
+      "cache": [
+        {
+          "event": "restore",
+          "prefix": 8158,
+          "ms": 335.428,
+          "error": "none",
+          "source": "shared",
+          "layout": "target"
+        }
+      ],
+      "output_sha256": "ac36b55aaa7306589cc49d8f8e244ae7de9e3dc627827eee0e5cae93cb37ac86",
+      "timing": {
+        "start_monotonic_seconds": 6847043.900293811,
+        "end_monotonic_seconds": 6847052.862816854,
+        "start_utc_estimate": "2026-12-30T18:56:01.383420+00:00",
+        "end_utc_estimate": "2026-12-30T18:56:10.345942+00:00",
+        "source": "evalscope result.start_time/completed_time (perf_counter)",
+        "utc_method": "monotonic HTTP timestamps mapped using pre-client wall/monotonic anchor; not independent wall-clock samples",
+        "clock_offset_change_seconds": 2.384185791015625e-07,
+        "within_client_boundaries": true
+      },
+      "mem_available_gb": 88.875,
+      "outcome": "success",
+      "released": 1,
+      "scheduler_ms": 8544.688,
+      "elapsed_ms": 8960.043,
+      "length": 8192,
+      "decode_tps": 29.82609391854057
+    },
+    {
+      "success": 1,
+      "actual_input": 8159,
+      "actual_output": 256,
+      "finish": [
+        "length"
+      ],
+      "prompt_sha256": "53e3d52b73506f6b1a4f707bd842087d1cb5dcef5f2d771aad95d30c7ec12bff",
+      "ttft": 0.4232597090303898,
+      "latency": 8.996658470481634,
+      "request_stream": true,
+      "requested_max_tokens": 256,
+      "response_id": "chatcmpl-auto-76ed93f4ca655e41c9415f4ba4ef320f",
+      "response_id_valid": true,
+      "model": "qwen4-35b-a3b",
+      "cache": [
+        {
+          "event": "restore",
+          "prefix": 8158,
+          "ms": 345.901,
+          "error": "none",
+          "source": "shared",
+          "layout": "target"
+        }
+      ],
+      "output_sha256": "ac36b55aaa7306589cc49d8f8e244ae7de9e3dc627827eee0e5cae93cb37ac86",
+      "timing": {
+        "start_monotonic_seconds": 6847052.863173816,
+        "end_monotonic_seconds": 6847061.859832287,
+        "start_utc_estimate": "2026-12-30T18:56:10.346299+00:00",
+        "end_utc_estimate": "2026-12-30T18:56:19.342958+00:00",
+        "source": "evalscope result.start_time/completed_time (perf_counter)",
+        "utc_method": "monotonic HTTP timestamps mapped using pre-client wall/monotonic anchor; not independent wall-clock samples",
+        "clock_offset_change_seconds": 2.384185791015625e-07,
+        "within_client_boundaries": true
+      },
+      "mem_available_gb": 88.956,
+      "outcome": "success",
+      "released": 1,
+      "scheduler_ms": 8567.289,
+      "elapsed_ms": 8994.485,
+      "length": 8192,
+      "decode_tps": 29.743163370233276
+    },
+    {
+      "success": 1,
+      "actual_input": 45050,
+      "actual_output": 256,
+      "finish": [
+        "length"
+      ],
+      "prompt_sha256": "e8ba174cef9440c16c640d72d0643d19ac4a7be02733037ec3432484ed01e3f7",
+      "ttft": 45.13093911949545,
+      "latency": 53.80130679067224,
+      "request_stream": true,
+      "requested_max_tokens": 256,
+      "response_id": "chatcmpl-auto-7a8c862c4d217098753855338f4c9b03",
+      "response_id_valid": true,
+      "model": "qwen4-35b-a3b",
+      "cache": [
+        {
+          "event": "restore",
+          "prefix": 0,
+          "ms": 0.003,
+          "error": "none",
+          "source": "session",
+          "layout": "target"
+        },
+        {
+          "event": "save",
+          "prefix": 45049,
+          "ms": 2091.174,
+          "disk_bytes": 1550819328,
+          "error": "none",
+          "layout": "target",
+          "source": "shared"
+        }
+      ],
+      "output_sha256": "9b97c73b8f17385fb7d2b1935ea6ca2aa06800c991f4b071d0423f75f1cf0079",
+      "timing": {
+        "start_monotonic_seconds": 6847068.956398439,
+        "end_monotonic_seconds": 6847122.757705229,
+        "start_utc_estimate": "2026-12-30T18:56:26.439531+00:00",
+        "end_utc_estimate": "2026-12-30T18:57:20.240838+00:00",
+        "source": "evalscope result.start_time/completed_time (perf_counter)",
+        "utc_method": "monotonic HTTP timestamps mapped using pre-client wall/monotonic anchor; not independent wall-clock samples",
+        "clock_offset_change_seconds": -5.9604644775390625e-06,
+        "within_client_boundaries": true
+      },
+      "mem_available_gb": 88.954,
+      "outcome": "success",
+      "released": 1,
+      "scheduler_ms": 8663.12,
+      "elapsed_ms": 53798.513,
+      "length": 45056,
+      "decode_tps": 29.410517485631605
+    },
+    {
+      "success": 1,
+      "actual_input": 45050,
+      "actual_output": 256,
+      "finish": [
+        "length"
+      ],
+      "prompt_sha256": "e8ba174cef9440c16c640d72d0643d19ac4a7be02733037ec3432484ed01e3f7",
+      "ttft": 1.5605082223191857,
+      "latency": 10.273615820333362,
+      "request_stream": true,
+      "requested_max_tokens": 256,
+      "response_id": "chatcmpl-auto-efd086c54c321096a3e8f4b2f2d9f232",
+      "response_id_valid": true,
+      "model": "qwen4-35b-a3b",
+      "cache": [
+        {
+          "event": "restore",
+          "prefix": 45049,
+          "ms": 1446.318,
+          "error": "none",
+          "source": "shared",
+          "layout": "target"
+        }
+      ],
+      "output_sha256": "9b97c73b8f17385fb7d2b1935ea6ca2aa06800c991f4b071d0423f75f1cf0079",
+      "timing": {
+        "start_monotonic_seconds": 6847122.758649495,
+        "end_monotonic_seconds": 6847133.032265316,
+        "start_utc_estimate": "2026-12-30T18:57:20.241782+00:00",
+        "end_utc_estimate": "2026-12-30T18:57:30.515398+00:00",
+        "source": "evalscope result.start_time/completed_time (perf_counter)",
+        "utc_method": "monotonic HTTP timestamps mapped using pre-client wall/monotonic anchor; not independent wall-clock samples",
+        "clock_offset_change_seconds": -5.9604644775390625e-06,
+        "within_client_boundaries": true
+      },
+      "mem_available_gb": 88.947,
+      "outcome": "success",
+      "released": 1,
+      "scheduler_ms": 8699.616,
+      "elapsed_ms": 10270.558,
+      "length": 45056,
+      "decode_tps": 29.266251693955624
+    },
+    {
+      "success": 1,
+      "actual_input": 45050,
+      "actual_output": 256,
+      "finish": [
+        "length"
+      ],
+      "prompt_sha256": "e8ba174cef9440c16c640d72d0643d19ac4a7be02733037ec3432484ed01e3f7",
+      "ttft": 1.5472920965403318,
+      "latency": 10.257607736624777,
+      "request_stream": true,
+      "requested_max_tokens": 256,
+      "response_id": "chatcmpl-auto-06c6f4a082541089c44e2ba4a2686f7f",
+      "response_id_valid": true,
+      "model": "qwen4-35b-a3b",
+      "cache": [
+        {
+          "event": "restore",
+          "prefix": 45049,
+          "ms": 1431.977,
+          "error": "none",
+          "source": "shared",
+          "layout": "target"
+        }
+      ],
+      "output_sha256": "9b97c73b8f17385fb7d2b1935ea6ca2aa06800c991f4b071d0423f75f1cf0079",
+      "timing": {
+        "start_monotonic_seconds": 6847133.033181907,
+        "end_monotonic_seconds": 6847143.290789643,
+        "start_utc_estimate": "2026-12-30T18:57:30.516315+00:00",
+        "end_utc_estimate": "2026-12-30T18:57:40.773922+00:00",
+        "source": "evalscope result.start_time/completed_time (perf_counter)",
+        "utc_method": "monotonic HTTP timestamps mapped using pre-client wall/monotonic anchor; not independent wall-clock samples",
+        "clock_offset_change_seconds": -5.9604644775390625e-06,
+        "within_client_boundaries": true
+      },
+      "mem_available_gb": 88.952,
+      "outcome": "success",
+      "released": 1,
+      "scheduler_ms": 8697.391,
+      "elapsed_ms": 10254.476,
+      "length": 45056,
+      "decode_tps": 29.275632541546774
+    },
+    {
+      "success": 1,
+      "actual_input": 204789,
+      "actual_output": 256,
+      "finish": [
+        "length"
+      ],
+      "prompt_sha256": "f9156ff021e47b8cfeeb2e18e7b307608acec209095a8c8d991c12408153aeb4",
+      "ttft": 233.06968129891902,
+      "latency": 242.25817819405347,
+      "request_stream": true,
+      "requested_max_tokens": 256,
+      "response_id": "chatcmpl-auto-54d86aec052d3e151a7628abeecb813c",
+      "response_id_valid": true,
+      "model": "qwen4-35b-a3b",
+      "cache": [
+        {
+          "event": "restore",
+          "prefix": 0,
+          "ms": 0.003,
+          "error": "none",
+          "source": "session",
+          "layout": "target"
+        },
+        {
+          "event": "save",
+          "prefix": 204788,
+          "ms": 21057.51,
+          "disk_bytes": 6467235840,
+          "error": "none",
+          "layout": "target",
+          "source": "shared"
+        }
+      ],
+      "output_sha256": "78a92a099b5c02b36833557a3cf8303f0aecd5bf378b071e98bac3d67b1dd741",
+      "timing": {
+        "start_monotonic_seconds": 6847150.524639398,
+        "end_monotonic_seconds": 6847392.782817592,
+        "start_utc_estimate": "2026-12-30T18:57:48.007765+00:00",
+        "end_utc_estimate": "2026-12-30T19:01:50.265943+00:00",
+        "source": "evalscope result.start_time/completed_time (perf_counter)",
+        "utc_method": "monotonic HTTP timestamps mapped using pre-client wall/monotonic anchor; not independent wall-clock samples",
+        "clock_offset_change_seconds": 4.76837158203125e-07,
+        "within_client_boundaries": true
+      },
+      "mem_available_gb": 88.911,
+      "outcome": "success",
+      "released": 1,
+      "scheduler_ms": 9175.605,
+      "elapsed_ms": 242254.597,
+      "length": 204800,
+      "decode_tps": 27.752090783752585
+    },
+    {
+      "success": 1,
+      "actual_input": 204789,
+      "actual_output": 256,
+      "finish": [
+        "length"
+      ],
+      "prompt_sha256": "f9156ff021e47b8cfeeb2e18e7b307608acec209095a8c8d991c12408153aeb4",
+      "ttft": 6.470548128709197,
+      "latency": 15.695830833166838,
+      "request_stream": true,
+      "requested_max_tokens": 256,
+      "response_id": "chatcmpl-auto-bb1c853d81c3b7848c72544f83504ad6",
+      "response_id_valid": true,
+      "model": "qwen4-35b-a3b",
+      "cache": [
+        {
+          "event": "restore",
+          "prefix": 204788,
+          "ms": 6198.437,
+          "error": "none",
+          "source": "shared",
+          "layout": "target"
+        }
+      ],
+      "output_sha256": "78a92a099b5c02b36833557a3cf8303f0aecd5bf378b071e98bac3d67b1dd741",
+      "timing": {
+        "start_monotonic_seconds": 6847392.786078851,
+        "end_monotonic_seconds": 6847408.481909684,
+        "start_utc_estimate": "2026-12-30T19:01:50.269205+00:00",
+        "end_utc_estimate": "2026-12-30T19:02:05.965035+00:00",
+        "source": "evalscope result.start_time/completed_time (perf_counter)",
+        "utc_method": "monotonic HTTP timestamps mapped using pre-client wall/monotonic anchor; not independent wall-clock samples",
+        "clock_offset_change_seconds": 4.76837158203125e-07,
+        "within_client_boundaries": true
+      },
+      "mem_available_gb": 88.922,
+      "outcome": "success",
+      "released": 1,
+      "scheduler_ms": 9214.315,
+      "elapsed_ms": 15691.174,
+      "length": 204800,
+      "decode_tps": 27.641429338180004
+    },
+    {
+      "success": 1,
+      "actual_input": 204789,
+      "actual_output": 256,
+      "finish": [
+        "length"
+      ],
+      "prompt_sha256": "f9156ff021e47b8cfeeb2e18e7b307608acec209095a8c8d991c12408153aeb4",
+      "ttft": 6.430636196397245,
+      "latency": 15.645424894988537,
+      "request_stream": true,
+      "requested_max_tokens": 256,
+      "response_id": "chatcmpl-auto-894d21086f051f77d5485cda99574b28",
+      "response_id_valid": true,
+      "model": "qwen4-35b-a3b",
+      "cache": [
+        {
+          "event": "restore",
+          "prefix": 204788,
+          "ms": 6156.961,
+          "error": "none",
+          "source": "shared",
+          "layout": "target"
+        }
+      ],
+      "output_sha256": "78a92a099b5c02b36833557a3cf8303f0aecd5bf378b071e98bac3d67b1dd741",
+      "timing": {
+        "start_monotonic_seconds": 6847408.485101305,
+        "end_monotonic_seconds": 6847424.1305262,
+        "start_utc_estimate": "2026-12-30T19:02:05.968227+00:00",
+        "end_utc_estimate": "2026-12-30T19:02:21.613652+00:00",
+        "source": "evalscope result.start_time/completed_time (perf_counter)",
+        "utc_method": "monotonic HTTP timestamps mapped using pre-client wall/monotonic anchor; not independent wall-clock samples",
+        "clock_offset_change_seconds": 4.76837158203125e-07,
+        "within_client_boundaries": true
+      },
+      "mem_available_gb": 88.931,
+      "outcome": "success",
+      "released": 1,
+      "scheduler_ms": 9200.508,
+      "elapsed_ms": 15639.198,
+      "length": 204800,
+      "decode_tps": 27.67290801133433
+    }
+  ]
+}
