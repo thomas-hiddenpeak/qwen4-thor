@@ -22,6 +22,7 @@
 
 #include <array>
 #include <cstdint>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -157,6 +158,10 @@ struct Model {
   int* d_img_pos = nullptr;  // [max_prefill] image-token positions (device)
   void* d_ws = nullptr;  // forward workspace (reused across layers)
   size_t ws_bytes = 0;
+  // Non-owning tail of the stored vocabulary allocation. When present,
+  // d_ws owns the original dense matrix allocation. Its logical decoder
+  // budget remains ws_bytes even when the physical block is larger.
+  std::span<char> head_scratch;
 
   // MTP speculative-verify checkpoints (lazy-allocated by
   // ModelReserveVerifyCheckpoints): per-linear-layer per-token SSM/conv state,
@@ -304,6 +309,15 @@ Status ModelDecodeStep(const Model& m, int32_t token_id, int position,
                        cudaStream_t stream, uint16_t* trunk_out = nullptr,
                        int seq_id = 0);
 
+// Borrowed one-shot marker for a text chunk. Only state owned exclusively
+// by layers [0, count) may be read after the event. The sequence still needs
+// its normal completion before the remaining state or history can be used.
+struct PrefillLayerEvent {
+  int count;
+  cudaEvent_t event;
+  cudaError_t recorded = cudaErrorNotReady;
+};
+
 // Evaluate the next part of a text prompt on the current sequence state.
 // input_ids starts at base, and history contains the base preceding tokens.
 // This low-level entry point leaves host sequence bookkeeping to the caller.
@@ -311,7 +325,8 @@ Status ModelPrefillContinuation(const Model& m, const int32_t* input_ids,
                                 int count, int base, const int32_t* history,
                                 uint16_t* logits, cudaStream_t stream,
                                 uint16_t* trunk_out, int seq_id,
-                                LogitsRows logits_rows);
+                                LogitsRows logits_rows,
+                                PrefillLayerEvent* marker = nullptr);
 
 // Batched decode over T tokens at absolute positions [base_position ..
 // base_position+T-1] WITHOUT resetting per-layer state (continues from the
@@ -530,7 +545,8 @@ Status ModelPrefillTextChunk(const Model& m, ModelSequence* seq,
                             uint16_t* trunk_out = nullptr,
                             LogitsRows logits_rows = LogitsRows::kAllRows,
                             SequenceCompletion completion =
-                                SequenceCompletion::kWait);
+                                SequenceCompletion::kWait,
+                            PrefillLayerEvent* marker = nullptr);
 
 struct VisionPrefillPlan;
 // Continue a validated full visual prompt with absolute positions and the

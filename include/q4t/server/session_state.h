@@ -6,11 +6,15 @@
 
 namespace q4t::server {
 
-// Completed target prefix only: attention, recurrent/PLE and effective RoPE.
+// Target prefix layout: attention, recurrent/PLE and effective RoPE.
 // Media identity and rope_delta are separately bound by SessionCache. No
 // sampler, grammar, draft, scratch or model-owned page table is transferred.
+// With a fence only the first completed_layers are ready. The caller must
+// supply the same fence to Save, and commit the sequence in fence->finish.
 Status TargetSessionStateRanges(const model::Model& model, int slot, int prefix,
-                                std::vector<SessionRange>* ranges);
+                                std::vector<SessionRange>* ranges,
+                                int completed_layers = 0,
+                                SessionCache::SaveFence* fence = nullptr);
 
 // Effective state at a completed target+shifted-draft prefix. Page tables and
 // all workspace/checkpoint ownership stay with the destination slot. Text

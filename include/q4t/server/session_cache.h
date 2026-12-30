@@ -49,6 +49,15 @@ class SessionCache {
                                     bool restore)>;
   using Cancel = std::function<bool()>;
 
+  // The first ready_ranges are immutable. Complete and validate the pending
+  // prefix under the caller's model lock before reading any later state.
+  // Never re-enter the cache from finish. If Save exits early the caller
+  // remains responsible for draining any pending work.
+  struct SaveFence {
+    size_t ready_ranges = 0;
+    std::function<Status()> finish;
+  };
+
   explicit SessionCache(IsolatedWorkerDomain domain =
                             IsolatedWorkerDomain::kSessionCache)
       : domain_(domain) {}
@@ -86,7 +95,7 @@ class SessionCache {
               SessionLayout layout = SessionLayout::kMtp,
               SessionCacheLifetime lifetime = {},
               std::span<const SessionMediaBlock> media = {},
-              int rope_delta = 0);
+              int rope_delta = 0, const SaveFence* fence = nullptr);
   size_t Bytes() const;
 
  private:
@@ -130,7 +139,8 @@ class SessionCache {
                          SessionSaveTiming* timing);
   Status Transfer(Entry* entry, std::span<const SessionRange> ranges,
                   const Copy& copy, const Cancel& cancel, bool restore,
-                  SessionSaveTiming* timing = nullptr);
+                  SessionSaveTiming* timing = nullptr,
+                  const SaveFence* fence = nullptr);
   mutable std::mutex mutex_;
   IsolatedWorkerDomain domain_;
   std::unique_ptr<CacheIo> io_;

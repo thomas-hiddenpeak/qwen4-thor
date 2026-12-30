@@ -25,6 +25,7 @@
 #include "q4t/runtime/residency_config.h"
 #include "q4t/runtime/cleanup_policy.h"
 #include "q4t/runtime/prefill_kernels.h"
+#include "vocab_storage.cuh"
 
 #include <cuda_bf16.h>
 #include <cuda_runtime.h>
@@ -132,6 +133,7 @@ void Model::Free() {
   const runtime::CleanupPhase phase("model.release");
   metadata_upload.reset();
   decode_metadata_upload.reset();
+  head_scratch = {};
   head.Free();
   for (auto& l : layers) l.Free();
   layers.clear();
@@ -482,6 +484,11 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
   }
   m->ws_bytes = ws;
   if (!(s = alloc(&m->d_ws, ws))) return s;
+  if (cfg.IsQwen4Moe35B()) {
+    s = vocab::Prepare(m->head, cfg.max_prefill, m->d_ws, ws, m->head_scratch,
+                       stream);
+    if (!s.ok()) return s;
+  }
 
   // Establish completion before releasing the model-owned loader/index.
   // Failure cannot unwind storage whose device lifetime remains unknown.
@@ -571,7 +578,8 @@ Status RunLayers(
     LogitsRows logits_rows = LogitsRows::kAllRows,
     bool sequence_last_rows = false, float** ssm_captures = nullptr,
     uint16_t** qkv_raw_captures = nullptr,
-    uint16_t** gated_n_captures = nullptr) {
+    uint16_t** gated_n_captures = nullptr,
+    PrefillLayerEvent* marker = nullptr) {
   // Checkpoints describe the most recent successful verify only. Invalidate
   // before any layer mutates recurrent state, including failed forwards.
   InvalidateVerifyCheckpoints(m);
@@ -722,6 +730,11 @@ Status RunLayers(
                                        ? gated_n_captures[ple_idx]
                                        : nullptr);
     if (!s.ok()) return s;
+    if (marker && marker->count == l + 1) {
+      marker->recorded = cudaEventRecord(marker->event, stream);
+      if (marker->recorded != cudaSuccess)
+        return Status::Fail("RunLayers: prefill event record");
+    }
     if (layer_timing) cudaEventRecord(lt_ev[2 * (l + 2)], stream);
     if (!m.layers[l].is_full_attention) lin_idx++;
     if (m.layers[l].has_ple) ple_idx++;
@@ -762,6 +775,15 @@ Status RunLayers(
       cudaEventRecord(lt_ev[2 * (cfg.num_layers + 1) + 1], stream);
     return FinishLayerTiming(m, layer_timing, lt_ev, T);
   }
+  const auto forward_head = [&](const uint16_t* input, int rows) {
+    if (m.head_scratch.empty())
+      return HeadForward(m.head, input, logits, rows, m.d_ws, m.ws_bytes,
+                         stream);
+    return HeadForward(m.head, input, logits, rows, m.head_scratch.data(),
+                       m.head_scratch.size(), stream,
+                       {static_cast<uint16_t*>(m.d_ws),
+                        vocab::kDenseBytes / sizeof(uint16_t)});
+  };
   Status hs;
   if (sequence_last_rows) {
     const int width = m.hc_dim();
@@ -770,13 +792,11 @@ Status RunLayers(
         trunk, next, ragged->seq_offset, width);
     if (cudaGetLastError() != cudaSuccess)
       return Status::Fail("RunLayers: gather sequence last rows");
-    hs = HeadForward(m.head, next, logits, ragged->B, m.d_ws, m.ws_bytes,
-                     stream);
+    hs = forward_head(next, ragged->B);
   } else if (logits_rows == LogitsRows::kLastRow) {
-    hs = HeadForward(m.head, trunk + static_cast<size_t>(T - 1) * m.hc_dim(),
-                     logits, 1, m.d_ws, m.ws_bytes, stream);
+    hs = forward_head(trunk + static_cast<size_t>(T - 1) * m.hc_dim(), 1);
   } else {
-    hs = HeadForward(m.head, trunk, logits, T, m.d_ws, m.ws_bytes, stream);
+    hs = forward_head(trunk, T);
   }
   if (layer_timing)
     cudaEventRecord(lt_ev[2 * (cfg.num_layers + 1) + 1], stream);
@@ -800,7 +820,8 @@ Status RunPrefill(const Model& m, const int32_t* input_ids, int T,
                   uint16_t* logits, cudaStream_t stream,
                   uint16_t* trunk_out = nullptr,
                   const VisionFeatures* vision = nullptr, int seq_id = 0,
-                  LogitsRows logits_rows = LogitsRows::kAllRows) {
+                  LogitsRows logits_rows = LogitsRows::kAllRows,
+                  PrefillLayerEvent* marker = nullptr) {
   const ModelConfig& cfg = m.cfg;
   if (T <= 0 || T > cfg.max_prefill || T > cfg.Capacity(seq_id))
     return Status::Fail("RunPrefill: invalid token capacity");
@@ -911,7 +932,7 @@ Status RunPrefill(const Model& m, const int32_t* input_ids, int T,
   return RunLayers(m, LayerPass::kPrefill, m.d_trunk, m.d_trunk2, ids64.data(),
                    hist.data(), positions.data(), T, logits, stream, trunk_out,
                    nullptr, nullptr, 0, seq_id, nullptr, 0, nullptr, nullptr,
-                   logits_rows);
+                   logits_rows, false, nullptr, nullptr, nullptr, marker);
 }
 
 Status ModelForward(const Model& m, const int32_t* input_ids, int T,
@@ -1013,7 +1034,8 @@ static Status RunContinuation(
     bool save_checkpoints, int seq_id, LogitsRows logits_rows,
     float** ssm_captures, uint16_t** qkv_raw_captures,
     uint16_t** gated_n_captures, const VisionPrefillPlan* vision_plan = nullptr,
-    const VisionFeatures* vision = nullptr) {
+    const VisionFeatures* vision = nullptr,
+    PrefillLayerEvent* marker = nullptr) {
   InvalidateVerifyCheckpoints(m);
   const ModelConfig& cfg = m.cfg;
   if (T <= 0) return Status::Fail("ModelDecodeBatch: T must be > 0");
@@ -1154,7 +1176,7 @@ static Status RunContinuation(
                 positions.data(), T, logits, stream, trunk_out, ssm_ckpt,
                 conv_ckpt, num_ckpt, seq_id, nullptr, 0, ple_conv_ckpt, nullptr,
                 logits_rows, false, ssm_captures, qkv_raw_captures,
-                gated_n_captures);
+                gated_n_captures, marker);
   if (s.ok() && num_ckpt > 0) {
     m.verify_ckpt_rows = num_ckpt;
     m.verify_ckpt_slots.assign(1, seq_id);
@@ -1166,10 +1188,12 @@ Status ModelPrefillContinuation(const Model& m, const int32_t* input_ids,
                                 int count, int base, const int32_t* history,
                                 uint16_t* logits, cudaStream_t stream,
                                 uint16_t* trunk_out, int seq_id,
-                                LogitsRows logits_rows) {
+                                LogitsRows logits_rows,
+                                PrefillLayerEvent* marker) {
   return RunContinuation(m, LayerPass::kPrefill, input_ids, count, base,
                          history, base, logits, stream, trunk_out, false,
-                         seq_id, logits_rows, nullptr, nullptr, nullptr);
+                         seq_id, logits_rows, nullptr, nullptr, nullptr, nullptr,
+                         nullptr, marker);
 }
 
 Status ModelDecodeBatch(const Model& m, const int32_t* input_ids, int T,
@@ -1868,7 +1892,8 @@ Status ModelPrefillTextChunk(const Model& m, ModelSequence* seq,
                             int chunk_length, uint16_t* logits,
                             cudaStream_t stream, uint16_t* trunk_out,
                             LogitsRows logits_rows,
-                            SequenceCompletion completion) {
+                            SequenceCompletion completion,
+                            PrefillLayerEvent* marker) {
   if (!seq || !prompt)
     return Status::Fail("ModelPrefillTextChunk: null sequence or prompt");
   const int base = seq->position;
@@ -1885,10 +1910,11 @@ Status ModelPrefillTextChunk(const Model& m, ModelSequence* seq,
                          next, m.cfg.Capacity(seq->seq_id));
   if (!s.ok()) return s;
   s = base == 0 ? RunPrefill(m, prompt, chunk_length, logits, stream, trunk_out,
-                             nullptr, seq->seq_id, logits_rows)
+                             nullptr, seq->seq_id, logits_rows, marker)
                 : ModelPrefillContinuation(m, prompt + base, chunk_length, base,
                                            seq->history.data(), logits, stream,
-                                           trunk_out, seq->seq_id, logits_rows);
+                                           trunk_out, seq->seq_id, logits_rows,
+                                           marker);
   if (!s.ok()) seq->Fail();
   return completion == SequenceCompletion::kWait
              ? ModelCompleteSequence(seq, stream, s) : s;

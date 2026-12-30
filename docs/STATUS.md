@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[#1732 普通预填分层保存试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8237905800)
+在单槽 35B 共享前缀冷写中，尝试让最后 8 层计算与前 32 层保存重叠。
+MTP 关闭。仅研究分支，待 HTTP 先导。严格基线和 rev800 停机登记不变。
+
 [#1732 普通推理宽投影写回](evidence/qwen4-35b-projection-store-20261231/README.md)。
 关闭 MTP，候选五档解码提高 5.80%～7.25%，15 条整段时间都缩短，
 11 条检索精确命中。4K 首词变慢 399 毫秒，44K 保存超过上限

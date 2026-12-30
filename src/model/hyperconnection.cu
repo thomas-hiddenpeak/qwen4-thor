@@ -132,6 +132,56 @@ __global__ void GroupedRmsNormKernel(const uint16_t* __restrict__ x,
   }
 }
 
+// One CTA per 35B branch. The eight 256-channel partials in
+// OrderedSquareSum<2048> are independent. Join them in their original order,
+// then repeat its two four-way reductions within each warp.
+template <bool Combine>
+__global__ void NormRow35(const uint16_t* residual, const uint16_t* weight,
+                          uint16_t* normed, float eps, const uint16_t* block,
+                          const uint16_t* gate, uint16_t* combined) {
+  __shared__ float partial[8][16];
+  const int branch = blockIdx.x;
+  const int segment = threadIdx.x / 16;
+  const int lane = threadIdx.x % 16;
+  const int start = segment * 256 + lane;
+  const int base = branch * 2048 + start;
+  float values[16];
+  float sum = 0;
+#pragma unroll
+  for (int j = 0; j < 16; ++j) {
+    const int i = j * 16;
+    uint16_t value = residual[base + i];
+    if constexpr (Combine) {
+      // The next residual and the norm must see the same BF16 value.
+      value = FloatToBf16(Bf16ToFloat(value) +
+                          Bf16ToFloat(block[start + i]) *
+                              Bf16ToFloat(gate[branch]));
+      combined[base + i] = value;
+    }
+    values[j] = Bf16ToFloat(value);
+    sum = __fmaf_rn(values[j], values[j], sum);
+  }
+  partial[segment][lane] = sum;
+  __syncthreads();
+  sum = 0;
+#pragma unroll
+  for (int i = 0; i < 8; ++i) sum = __fadd_rn(sum, partial[i][lane]);
+  float group = 0;
+#pragma unroll
+  for (int i = 0; i < 16; i += 4)
+    group = __fadd_rn(group, __shfl_sync(0xffffffffu, sum, i + (lane & 3)));
+  float total = 0;
+#pragma unroll
+  for (int i = 0; i < 4; ++i)
+    total = __fadd_rn(total, __shfl_sync(0xffffffffu, group, i));
+  const float inv = OrderedRsqrt(total / 2048 + eps);
+#pragma unroll
+  for (int j = 0; j < 16; ++j) {
+    const int i = base + j * 16;
+    normed[i] = FloatToBf16((values[j] * inv) * (1.f + Bf16ToFloat(weight[i])));
+  }
+}
+
 // Exact Combine -> BF16 round-trip -> grouped RMSNorm for hs=2560/hc=4.
 // Combined remains in global memory for the next residual Write. Shared
 // staging avoids reading it twice from global memory during normalization.
@@ -230,6 +280,17 @@ __global__ void SiluDivKernel(uint16_t* __restrict__ x, int total, float inv_hc,
   if (i >= total) return;
   const float v = Bf16ToFloat(x[i]) * inv_hc;
   x[i] = FloatToBf16(v / (1.0f + (ordered ? expf(-v) : __expf(-v))));
+}
+
+// OrderedHcPair writes both raw BF16 projections before either activation.
+__global__ void ActivateRow35(uint16_t* down, uint16_t* inject) {
+  const int i = threadIdx.x;
+  const float x = Bf16ToFloat(down[i]) * 0.25f;
+  down[i] = FloatToBf16(x / (1.f + expf(-x)));
+  if (i < 4) {
+    const float v = Bf16ToFloat(inject[i]) * 0.25f;
+    inject[i] = FloatToBf16(2.f / (1.f + expf(-v)));
+  }
 }
 
 // gate = sigmoid(up); mixed[t, c] = (1/hc) * sum_b gate[t, b*hs+c] *
@@ -699,11 +760,16 @@ static Status HyperConnectionMixImpl(
   }
 
   if (!normed_ready) {
-    // 1. Grouped RMSNorm (warp-per-branch: blockDim = 32*hc).
+    // 1. Grouped RMSNorm. The paired single row uses a CTA per branch.
     HcT(0, stream, true);
-    GroupedRmsNormKernel<<<T, 32 * hc, 0, stream>>>(
-        hyper_input, w.hc_norm, normed, T, hc, hs, w.eps,
-        OrderedProjectionScope::Enabled());
+    if (paired_inject) {
+      NormRow35<false><<<4, 128, 0, stream>>>(
+          hyper_input, w.hc_norm, normed, w.eps, nullptr, nullptr, nullptr);
+    } else {
+      GroupedRmsNormKernel<<<T, 32 * hc, 0, stream>>>(
+          hyper_input, w.hc_norm, normed, T, hc, hs, w.eps,
+          OrderedProjectionScope::Enabled());
+    }
     HcT(0, stream, false);
     const cudaError_t norm_error = cudaGetLastError();
     if (norm_error != cudaSuccess)
@@ -750,9 +816,20 @@ static Status HyperConnectionMixImpl(
   {
     const int total = T * lr;
     HcT(2, stream, true);
-    SiluDivKernel<<<(total + kBlock - 1) / kBlock, kBlock, 0, stream>>>(
-        d_down, total, inv_hc, OrderedProjectionScope::Enabled());
+    if (paired_inject) {
+      ActivateRow35<<<1, 256, 0, stream>>>(d_down, paired_inject);
+    } else {
+      SiluDivKernel<<<(total + kBlock - 1) / kBlock, kBlock, 0, stream>>>(
+          d_down, total, inv_hc, OrderedProjectionScope::Enabled());
+    }
     HcT(2, stream, false);
+    if (paired_inject) {
+      const cudaError_t error = cudaGetLastError();
+      if (error != cudaSuccess) {
+        release_owned();
+        return Status::Fail(cudaGetErrorString(error));
+      }
+    }
   }
   // 4. up = silu_down @ W_up^T  ([T, lr] x [hc_dim, lr]^T -> [T, hc_dim]).
   HcT(3, stream, true);
@@ -878,17 +955,15 @@ Status GatedResidualFrame::ReadImpl(
       }
       owns_gate_ = true;
     }
-    HcT(5, stream_, true);
     if (pair) {
-      s = FinishInjectGate(inject_gate_, tokens, hc_, stream_);
-      if (s)
-        MaybeCaptureHcInject(normed_scratch, w.block_inject, inject_gate_,
-                             tokens, hc_, hs_, false);
+      MaybeCaptureHcInject(normed_scratch, w.block_inject, inject_gate_, tokens,
+                           hc_, hs_, false);
     } else {
+      HcT(5, stream_, true);
       s = PrepareInjectGate(w, normed_scratch, inject_gate_, tokens, workspace,
                             workspace_bytes, stream_);
+      HcT(5, stream_, false);
     }
-    HcT(5, stream_, false);
     if (!s) {
       Release();
       return s;
@@ -952,8 +1027,12 @@ Status GatedResidualFrame::WriteAndRead(
         reinterpret_cast<uintptr_t>(next_weights.hc_norm) |
         reinterpret_cast<uintptr_t>(combined) |
         reinterpret_cast<uintptr_t>(normed)) & 15u) == 0;
-  if (!inject_gate_ || tokens <= 0 || hc_ != 4 || hs_ != 2560 || !aligned ||
-      next_weights.hc_count != 4 || next_weights.hidden_size != 2560) {
+  const bool ordered_row =
+      tokens == 1 && hs_ == 2048 && OrderedProjectionScope::Enabled() &&
+      !runtime::UsePrefillKernels() && !std::getenv("Q4T_ABLATE_HC_T1");
+  if (!inject_gate_ || tokens <= 0 || hc_ != 4 || !aligned ||
+      next_weights.hc_count != 4 || next_weights.hidden_size != hs_ ||
+      (hs_ != 2560 && !ordered_row)) {
     Status s = Write(block_output, combined);
     if (!s) return s;
     return next_frame.Read(next_weights, combined, mixed, normed, tokens,
@@ -961,9 +1040,15 @@ Status GatedResidualFrame::WriteAndRead(
                            gate_storage);
   }
   HcT(6, stream, true);
-  CombineAndGroupedNormKernel<<<tokens, 128, 0, stream>>>(
-      block_output, residual_, inject_gate_, next_weights.hc_norm, combined,
-      normed, tokens, hc_, hs_, next_weights.eps);
+  if (ordered_row) {
+    NormRow35<true><<<4, 128, 0, stream>>>(
+        residual_, next_weights.hc_norm, normed, next_weights.eps, block_output,
+        inject_gate_, combined);
+  } else {
+    CombineAndGroupedNormKernel<<<tokens, 128, 0, stream>>>(
+        block_output, residual_, inject_gate_, next_weights.hc_norm, combined,
+        normed, tokens, hc_, hs_, next_weights.eps);
+  }
   HcT(6, stream, false);
   const cudaError_t launch_error = cudaGetLastError();
   const cudaError_t release_error = Release();

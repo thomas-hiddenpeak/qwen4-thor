@@ -30,6 +30,7 @@
 #include <vector>
 #include <cuda_runtime.h>
 #include "q4t/diagnostic/execution_observer.h"
+#include "q4t/runtime/cleanup_policy.h"
 #include "q4t/mtp/suffix_drafter.h"
 #include "q4t/server/chat_contract.h"
 #include "q4t/server/chat_choices.h"
@@ -65,6 +66,43 @@
 
 namespace q4t::server {
 namespace {
+
+// One producer event and one independent D2H stream. No second staging
+// buffer: every copy completes before the isolated writer sees the bytes.
+struct LayerSave {
+  model::PrefillLayerEvent marker{32, nullptr};
+  cudaStream_t stream = nullptr;
+  SessionCache::SaveFence fence;
+  size_t copied = 0;
+
+  LayerSave() = default;
+  LayerSave(const LayerSave&) = delete;
+  LayerSave& operator=(const LayerSave&) = delete;
+  ~LayerSave() {
+    if (stream)
+      runtime::RequireCleanupSuccess(cudaStreamDestroy(stream),
+                                     "cudaStreamDestroy");
+    if (marker.event)
+      runtime::RequireCleanupSuccess(cudaEventDestroy(marker.event),
+                                     "cudaEventDestroy");
+  }
+
+  cudaError_t Create() {
+    const auto result =
+        cudaEventCreateWithFlags(&marker.event, cudaEventDisableTiming);
+    if (result != cudaSuccess) return result;
+    return cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking);
+  }
+
+  cudaError_t Copy(void* host, void* state, size_t bytes) {
+    const auto error = cudaMemcpyAsync(host, state, bytes,
+                                       cudaMemcpyDeviceToHost, stream);
+    if (error != cudaSuccess) return error;
+    const auto synced = cudaStreamSynchronize(stream);
+    if (synced == cudaSuccess) copied += bytes;
+    return synced;
+  }
+};
 
 // Diagnostic-only memory snapshot (device + host + page cache) for the
 // acceptance memory ledger. Never touches the compute path.
@@ -3156,12 +3194,17 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     }
     bool session_gpu_error = false;
     const auto session_copy = [&](void* host, void* state, size_t bytes,
-                                  bool restore) -> Status {
+                                  bool restore,
+                                  LayerSave* early = nullptr) -> Status {
       RequestDiagnostics::ExecutionScope running(diagnostic,
                                                  ProgressStage::kCache);
-      const auto error =
-          restore ? cudaMemcpy(state, host, bytes, cudaMemcpyHostToDevice)
-                  : cudaMemcpy(host, state, bytes, cudaMemcpyDeviceToHost);
+      cudaError_t error;
+      if (restore)
+        error = cudaMemcpy(state, host, bytes, cudaMemcpyHostToDevice);
+      else if (early && seq.HasPending())
+        error = early->Copy(host, state, bytes);
+      else
+        error = cudaMemcpy(host, state, bytes, cudaMemcpyDeviceToHost);
       if (error == cudaSuccess) {
         // Pageable H2D may return before DMA completes. Only D2H is an
         // existing completion boundary; restore completes at later readback.
@@ -3260,26 +3303,34 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     };
     const auto save_target = [&](SessionCache* cache, const std::string& key,
                                  const char* kind,
-                                 SessionCacheLifetime lifetime = {}) {
+                                 SessionCacheLifetime lifetime = {},
+                                 LayerSave* early = nullptr) {
       RequestDiagnostics::Scope waiting(diagnostic, Wait::kCache);
       const auto begin = std::chrono::steady_clock::now();
       SessionSaveTiming timing(request_id.c_str(), kind);
       std::vector<SessionRange> ranges;
       Status saved;
+      const int end = early ? seq.SubmittedPosition() : seq.position;
       {
         SessionSaveTiming::Scope span(&timing, SessionSaveTiming::kRanges);
-        saved = TargetSessionStateRanges(model_.Get(), seq_id, seq.position,
-                                         &ranges);
+        saved = TargetSessionStateRanges(model_.Get(), seq_id, end, &ranges,
+                                         early ? early->marker.count : 0,
+                                         early ? &early->fence : nullptr);
       }
-      if (saved.ok() && !seq.HasPending() &&
+      if (saved.ok() && seq.HasPending() == (early != nullptr) &&
           seq.history.size() == static_cast<size_t>(seq.position) &&
-          SessionMediaPrefix(media_cache.blocks, seq.position) >= 0) {
-        std::vector<int32_t> prefix(seq.history);
+          SessionMediaPrefix(media_cache.blocks, end) >= 0) {
+        std::vector<int32_t> prefix =
+            early ? std::vector<int32_t>(ids.begin(), ids.begin() + end)
+                  : seq.history;
         prefix.push_back(-1);  // No draft token is part of a target snapshot.
-        saved =
-            cache->Save(key, prefix, ranges, session_copy, cancelled, -1,
-                        &timing, SessionLayout::kTarget, lifetime,
-                        media_cache.blocks, model_.Get().rope_delta[seq_id]);
+        const auto copy = [&](void* host, void* state, size_t n, bool restore) {
+          return session_copy(host, state, n, restore, early);
+        };
+        saved = cache->Save(key, prefix, ranges, copy, cancelled, -1, &timing,
+                            SessionLayout::kTarget, lifetime, media_cache.blocks,
+                            model_.Get().rope_delta[seq_id],
+                            early ? &early->fence : nullptr);
         if (saved.ok()) detail::ServeSnapshotTokens(request_id.c_str(), prefix);
       } else if (saved.ok()) {
         saved = Status::Fail("incomplete target session boundary");
@@ -3288,7 +3339,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       std::fprintf(stderr,
                    "[session-cache] request=%s event=save prefix=%d "
                    "ms=%.3f disk_bytes=%zu error=%s layout=target source=%s\n",
-                   request_id.c_str(), seq.position,
+                   request_id.c_str(), end,
                    std::chrono::duration<double, std::milli>(
                        std::chrono::steady_clock::now() - begin)
                        .count(),
@@ -3337,7 +3388,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                    saved.ok() ? "none" : saved.message().c_str(), kind);
       return saved;
     };
-    const auto save_shared = [&](int boundary) {
+    const auto save_shared = [&](int boundary, LayerSave* early = nullptr) {
       const auto* point = cache_boundary(boundary);
       if (!point || prefix_scope.empty() || boundary >= T) return;
       const auto digest =
@@ -3361,7 +3412,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
               : SessionCacheLifetime{};
       Status saved;
       if (target_cache) {
-        saved = save_target(&prefix_cache_, snapshot_key, "shared", lifetime);
+        saved = save_target(&prefix_cache_, snapshot_key, "shared", lifetime,
+                            early);
       } else {
         RequestDiagnostics::Scope waiting(diagnostic, Wait::kCache);
         SessionSaveTiming timing(request_id.c_str(), "shared");
@@ -3593,6 +3645,30 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         const int count = next_cache_boundary(base, std::min(chunk, T - base));
         const int boundary = base + count;
         const bool last = boundary == T;
+        const auto& cfg = model_.Get().cfg;
+        LayerSave early;
+        bool overlap =
+            !last && !restored_prefix && !session.cache && !vptr &&
+            !router_trace_ && media_cache.blocks.empty() &&
+            !prefix_scope.empty() && cache_plan.writes.size() == 1 &&
+            cache_boundary(boundary) && cfg.IsQwen4Moe35B() &&
+            cfg.max_seq == 1 && cfg.num_layers == 40 && count >= 1024 &&
+            model_.Get().rope_delta[seq_id] == 0;
+        if (overlap) {
+          auto setup = early.Create();
+          if (setup == cudaErrorMemoryAllocation) {
+            // Optional resources were not acquired. Retain the synchronous
+            // path, but never clear an unrelated asynchronous device fault.
+            setup = cudaGetLastError();
+            if (setup == cudaErrorMemoryAllocation) setup = cudaSuccess;
+            overlap = false;
+          }
+          if (setup != cudaSuccess) {
+            gpu_healthy_.store(false, std::memory_order_relaxed);
+            s = Status::Fail("prefill layer copy stream setup");
+            break;
+          }
+        }
         if (router_trace_)
           router_trace_->BeginForward(trace::RouteStage::kPrefill, base, count);
         s = vptr ? model::ModelPrefillVisionChunk(
@@ -3603,17 +3679,54 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                        model_.Get(), &seq, ids.data(), T, count,
                        last ? d_prefill_logits_ : nullptr, nullptr, nullptr,
                        model::LogitsRows::kLastRow,
-                       model::SequenceCompletion::kDeferred);
+                       model::SequenceCompletion::kDeferred,
+                       overlap ? &early.marker : nullptr);
         cudaError_t copy_error = cudaSuccess;
         if (s.ok() && last)
           copy_error = cudaMemcpyAsync(h_logits.data(), d_prefill_logits_,
                                        static_cast<size_t>(vocab) * 2,
                                        cudaMemcpyDeviceToHost, nullptr);
         model::ModelSequence* sequence = &seq;
-        s = FinishHostReadback(copy_error, &gpu_healthy_, {&sequence, 1}, s,
-                               router_trace_.get(),
-                               &metrics_.execution_steps_total);
-        if (s.ok() && !last) save_shared(boundary);
+        bool drained = false;
+        double wait_ms = 0;
+        const auto finish = [&] {
+          drained = true;
+          const auto start = std::chrono::steady_clock::now();
+          s = FinishHostReadback(copy_error, &gpu_healthy_, {&sequence, 1}, s,
+                                 router_trace_.get(),
+                                 &metrics_.execution_steps_total);
+          wait_ms = std::chrono::duration<double, std::milli>(
+                        std::chrono::steady_clock::now() - start)
+                        .count();
+          if (overlap && s.ok() &&
+              (seq.position != boundary ||
+               seq.history.size() != static_cast<size_t>(boundary) ||
+               !std::equal(seq.history.begin(), seq.history.end(), ids.begin())))
+            s = Status::Fail("prefill snapshot commit mismatch");
+          return s;
+        };
+        if (overlap) {
+          if (s.ok() || early.marker.recorded != cudaErrorNotReady)
+            copy_error = early.marker.recorded;
+          if (s.ok() && copy_error == cudaSuccess)
+            copy_error = cudaEventSynchronize(early.marker.event);
+          // Only the completed layers may be transferred before finish().
+          // The cache checks the fence before copying the tail. Admission,
+          // cancellation or I/O failure can exit before reaching the fence.
+          if (s.ok() && copy_error == cudaSuccess && seq.HasPending() &&
+              seq.SubmittedPosition() == boundary) {
+            early.fence.finish = finish;
+            save_shared(boundary, &early);
+          }
+          std::fprintf(stderr,
+                       "[layer-save] request=%s prefix=%d layers=%d "
+                       "ranges=%zu bytes=%zu committed=%d tail_wait_ms=%.3f\n",
+                       request_id.c_str(), boundary, early.marker.count,
+                       early.fence.ready_ranges, early.copied,
+                       drained && s.ok(), wait_ms);
+        }
+        if (!drained) finish();
+        if (!overlap && s.ok() && !last) save_shared(boundary);
       }
       if (!s.ok()) seq.Fail();
     } else if (scheduled_chunk_prefill) {

@@ -193,10 +193,16 @@ int SessionCache::Match(const std::string& key, std::span<const int32_t> prompt,
 Status SessionCache::Transfer(Entry* entry,
                               std::span<const SessionRange> ranges,
                               const Copy& copy, const Cancel& cancel,
-                              bool restore, SessionSaveTiming* timing) {
+                              bool restore, SessionSaveTiming* timing,
+                              const SaveFence* fence) {
   size_t offset = 0;
   size_t block = 0;
-  for (const auto& range : ranges) {
+  for (size_t i = 0; i < ranges.size(); ++i) {
+    if (fence && i == fence->ready_ranges) {
+      const auto completed = fence->finish();
+      if (!completed) return completed;
+    }
+    const auto& range = ranges[i];
     for (size_t start = 0; start < range.bytes;) {
       if (cancel()) return Status::Fail("session cache cancelled");
       const size_t size = std::min(kStagingBytes, range.bytes - start);
@@ -400,7 +406,11 @@ Status SessionCache::Save(const std::string& key,
                           SessionSaveTiming* timing, SessionLayout layout,
                           SessionCacheLifetime lifetime,
                           std::span<const SessionMediaBlock> media,
-                          int rope_delta) {
+                          int rope_delta, const SaveFence* fence) {
+  if (fence && (incremental_ || layout != SessionLayout::kTarget ||
+                !media.empty() || rope_delta || !fence->finish ||
+                !fence->ready_ranges || fence->ready_ranges >= ranges.size()))
+    return Status::Fail("session cache invalid prefix fence");
   if (prefix.empty() || prefix.size() > kMaxPrefix + 1)
     return Status::Fail("session cache prefix limits");
   const int boundary = static_cast<int>(prefix.size()) - 1;
@@ -513,7 +523,8 @@ Status SessionCache::Save(const std::string& key,
   }
   Status s =
       incremental_ ? SaveIncremental(entry.get(), ranges, copy, cancel, timing)
-                   : Transfer(entry.get(), ranges, copy, cancel, false, timing);
+                   : Transfer(entry.get(), ranges, copy, cancel, false, timing,
+                              fence);
   if (s && !incremental_) {
     CacheFileStat stat;
     s = io_->Stat(entry->file, &stat, cancel);
