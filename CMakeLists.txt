@@ -918,6 +918,8 @@ add_executable(q4t_text_plan EXCLUDE_FROM_ALL tools/verify/text_plan.cpp)
 target_link_libraries(q4t_text_plan PRIVATE q4t_startup_plan q4t_text)
 add_executable(q4t_text_capture EXCLUDE_FROM_ALL tools/verify/text_capture.cpp)
 target_link_libraries(q4t_text_capture PRIVATE q4t_startup_plan q4t_text)
+add_executable(q4t_qsa_35b_exact EXCLUDE_FROM_ALL tools/verify/qsa_35b_exact.cu)
+target_link_libraries(q4t_qsa_35b_exact PRIVATE q4t_model)
 
 if(Q4T_STARTUP_RESOURCE_PLAN)
   target_compile_definitions(q4t_server PRIVATE Q4T_STARTUP_RESOURCE_PLAN=1)

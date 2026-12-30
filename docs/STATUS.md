@@ -27,8 +27,9 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 ## Qwen4-35B-A3B NVFP4 源码适配
 
 [#1732 的主线分段记录](https://github.com/thomas-hiddenpeak/qwen4-thor/blob/34da522700d73a35712656c96b4c9b6e65c3d633/docs/evidence/qwen4-35b-profile-20261230/README.md)
-显示 16K 时三组投影合计占层时间约 57%。研究分支尝试在通道循环外选定
-输入行，按完整的八通道组读取。仅用于无投机 HTTP 先导，尚未验收。
+显示 16K 时三组投影合计占层时间约 57%。[固定行读取先导](evidence/qwen4-35b-staging-20261230/pilot-fixedrow.json)
+首词中位缩短 4.962%，未达 5%。已恢复父版投影，独立评估 35B
+稀疏注意力的页表读取和并行指数计算。未验收，未部署。
 
 [#1732 有序预填验收](evidence/qwen4-35b-quad-20261230/README.md)
 连续读取四个相邻结果的操作数，基于上一版再将五档首次首词缩短

@@ -39,37 +39,21 @@ __device__ __forceinline__ int OutputOffset(int lane, int index) {
   return 4 * lane + (index % 4) + (index / 4) * (kSide / 2);
 }
 
-// Two fixed rows per lane. An unused row in the last tile can read the
-// first valid row instead: no dot product mixes rows and only r < m is
-// stored. Choose the source once, outside the loop over channels.
-struct TileReader {
-  const Pack* rows[2];
-
-  __device__ TileReader(const Pack* matrix, int packs, int count) {
-    static_assert(kSide * 4 == kThreads * 2);
+__device__ __forceinline__ void Stage(const Pack* matrix, int packs,
+                                       int rows, SharedTile& tile) {
+  // Four adjacent lanes read 32 consecutive BF16 values from one row.
 #pragma unroll
-    for (int i = 0; i < 2; ++i) {
-      const int row = threadIdx.x / 4 + i * (kThreads / 4);
-      const size_t src = row < count ? row : 0;
-      rows[i] = matrix + src * packs + threadIdx.x % 4;
-    }
+  for (int index = threadIdx.x; index < kSide * 4; index += kThreads) {
+    const int row = index / 4;
+    const int group = index % 4;
+    const int quad = QuadIndex(row / 4, group);
+    Pack v{};
+    if (row < rows) v = matrix[static_cast<size_t>(row) * packs + group];
+#pragma unroll
+    for (int i = 0; i < 8; ++i)
+      tile[group * 8 + i][quad].value[row % 4] = __bfloat162float(v.value[i]);
   }
-
-  __device__ __forceinline__ void Stage(int base, SharedTile& tile) const {
-    const int group = threadIdx.x % 4;
-    const Pack values[2] = {rows[0][base], rows[1][base]};
-#pragma unroll
-    for (int i = 0; i < 2; ++i) {
-      const int row = threadIdx.x / 4 + i * (kThreads / 4);
-      const int quad = QuadIndex(row / 4, group);
-#pragma unroll
-      for (int j = 0; j < 8; ++j) {
-        tile[group * 8 + j][quad].value[row % 4] =
-            __bfloat162float(values[i].value[j]);
-      }
-    }
-  }
-};
+}
 
 __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
     const Pack* __restrict__ x, const Pack* __restrict__ w,
@@ -81,13 +65,13 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
   const int tx = threadIdx.x % 16;
   const int ty = threadIdx.x / 16;
   float accum[kPerThread][kPerThread] = {};
-  const TileReader inputs(x + static_cast<size_t>(row) * packs, packs, m - row);
-  const TileReader weights(w + static_cast<size_t>(col) * packs, packs, kSide);
+  x += static_cast<size_t>(row) * packs;
+  w += static_cast<size_t>(col) * packs;
   for (int base = 0; base < packs; base += kDepth / 8) {
-    inputs.Stage(base, xs);
-    weights.Stage(base, ws);
+    Stage(x + base, packs, m - row, xs);
+    Stage(w + base, packs, kSide, ws);
     __syncthreads();
-#pragma unroll 8
+#pragma unroll 4
     for (int p = 0; p < kDepth; ++p) {
       Quad a[2], b[2];
 #pragma unroll
