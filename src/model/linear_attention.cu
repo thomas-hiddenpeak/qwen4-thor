@@ -1356,6 +1356,7 @@ __global__ void NormGateKernel(uint16_t* __restrict__ y_ssm,
 }  // namespace
 
 void LinearAttentionWeights::Free() {
+  interleaved_gdn = false;
   if (in_proj_qkv) cudaFree(in_proj_qkv);
   if (in_proj_z) cudaFree(in_proj_z);
   if (in_proj_a) cudaFree(in_proj_a);
@@ -1375,7 +1376,8 @@ void LinearAttentionWeights::Free() {
 Status LoadLinearAttention(const io::WeightLoader& loader,
                            const std::string& prefix, int hidden_size, int nkh,
                            int nv, int kd, int vd, int conv_k, float eps,
-                           LinearAttentionWeights* out, cudaStream_t stream) {
+                           LinearAttentionWeights* out, cudaStream_t stream,
+                           bool interleave_gdn) {
   if (hidden_size <= 0 || nkh <= 0 || nv <= 0 || kd <= 0 || vd <= 0 ||
       conv_k <= 1) {
     return Status::Fail("invalid linear attention dims");
@@ -1390,6 +1392,11 @@ Status LoadLinearAttention(const io::WeightLoader& loader,
   const int qk = nkh * kd;
   const int v_dim = nv * vd;
   const int in_qkv = 2 * qk + v_dim;
+
+  if (interleave_gdn &&
+      (hidden_size != 2048 || in_qkv != 8192 || v_dim != 4096 || nv != 32))
+    return Status::Fail("unexpected 35B GDN input dimensions");
+  out->interleaved_gdn = false;
 
   auto alloc = [](uint16_t** p, size_t bytes) -> Status {
     if (cudaMalloc(reinterpret_cast<void**>(p), bytes) != cudaSuccess) {
@@ -1466,7 +1473,18 @@ Status LoadLinearAttention(const io::WeightLoader& loader,
   if (!BuildFp8Shadow(out->out_proj, hidden_size, v_dim, &out->out_proj_fp8,
                       Fp8Part::kGdn, stream))
     return Status::Fail("out_proj FP8 shadow");
-  if (stream != nullptr && cudaStreamSynchronize(stream) != cudaSuccess) {
+  // The loader and any shadow construction consume the checkpoint layout.
+  // Reorder only device copies. Drain even a partially submitted group.
+  if (interleave_gdn) {
+    const bool submitted =
+        InterleaveGdnWeight(out->in_proj_qkv, in_qkv, hidden_size, stream) &&
+        InterleaveGdnWeight(out->in_proj_z, v_dim, hidden_size, stream) &&
+        InterleaveGdnWeight(out->out_proj, hidden_size, v_dim, stream);
+    if (cudaStreamSynchronize(stream) != cudaSuccess || !submitted)
+      return Status::Fail("35B GDN interleave failed");
+    out->interleaved_gdn = true;
+  } else if (stream != nullptr &&
+             cudaStreamSynchronize(stream) != cudaSuccess) {
     return Status::Fail("stream sync failed");
   }
   return Status();
@@ -1581,6 +1599,9 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   // in_proj_qkv only; the FP8 shadow path and all other GEMMs are
   // untouched. Default runtime behavior is unchanged (env var unset).
   const bool ordered = OrderedProjectionScope::Enabled();
+  if (w.interleaved_gdn &&
+      (!ordered || hs != 2048 || in_qkv != 8192 || v_dim != 4096 || nv != 32))
+    return Status::Fail("35B GDN input layout mismatch");
   const bool rowwise_inproj =
       !ordered && !runtime::UsePrefillKernels() &&
       std::getenv("Q4T_INPROJ_ROWWISE_GEMV") != nullptr && T >= 2 && T <= 8 &&
@@ -1589,8 +1610,13 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
                        v_dim == 4096 && nv == 32;
   if (gdn_row) {
     if (!OrderedGdnRow(x, w.in_proj_qkv, w.in_proj_z, w.in_proj_a, w.in_proj_b,
-                       d_qkv_raw, d_z, d_a, d_beta, stream))
+                       d_qkv_raw, d_z, d_a, d_beta, stream,
+                       w.interleaved_gdn))
       return Status::Fail("ordered GDN input projection launch failed");
+  } else if (w.interleaved_gdn) {
+    if (!OrderedGdnInterleaved(x, w.in_proj_qkv, d_qkv_raw, T, in_qkv, hs,
+                               stream))
+      return Status::Fail("interleaved GDN QKV launch failed");
   } else if (rowwise_inproj) {
     bool ok = true;
     for (int t = 0; t < T && ok; ++t)
@@ -1619,6 +1645,18 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
         std::string fp = base + "." + nm + ".bin";
         std::vector<uint16_t> h(n);
         cudaMemcpy(h.data(), src, n * sizeof(uint16_t), cudaMemcpyDeviceToHost);
+        if (src == w.in_proj_qkv && w.interleaved_gdn) {
+          // Keep debug captures in checkpoint order, one group at a time.
+          std::vector<uint16_t> group(32 * hs);
+          for (size_t first = 0; first < n; first += group.size()) {
+            for (int row = 0; row < 32; ++row)
+              for (int p = 0; p < hs / 8; ++p)
+                std::memcpy(&group[row * hs + p * 8],
+                            &h[first + (p * 32 + row) * 8], 16);
+            std::memcpy(&h[first], group.data(),
+                        group.size() * sizeof(uint16_t));
+          }
+        }
         FILE* f = std::fopen(fp.c_str(), "wb");
         if (f) {
           std::fwrite(h.data(), sizeof(uint16_t), n, f);
@@ -1643,9 +1681,15 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
     }
   }
   if (!gdn_row) {
-    s = CheckGemm(ProjGemm(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, T, v_dim, hs,
-                           1.0f, 0.0f, workspace, workspace_bytes, stream));
-    if (!s.ok()) return s;
+    if (w.interleaved_gdn) {
+      if (!OrderedGdnInterleaved(x, w.in_proj_z, d_z, T, v_dim, hs, stream))
+        return Status::Fail("interleaved GDN Z launch failed");
+    } else {
+      s = CheckGemm(ProjGemm(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, T, v_dim,
+                             hs, 1.0f, 0.0f, workspace, workspace_bytes,
+                             stream));
+      if (!s.ok()) return s;
+    }
     s = CheckGemm(Bf16Gemm(x, w.in_proj_a, d_a, T, nv, hs, 1.0f, 0.0f,
                            workspace, workspace_bytes, stream));
     if (!s.ok()) return s;
@@ -1897,9 +1941,14 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   mt(7, 1);  // lin_state end
   // 5. Output projection.
   mt(8, 0);  // lin_outproj start
-  s = CheckGemm(ProjGemm(d_y_ssm, w.out_proj, &w.out_proj_fp8, out, T, hs,
-                         v_dim, 1.0f, 0.0f, workspace, workspace_bytes,
-                         stream));
+  if (w.interleaved_gdn) {
+    if (!OrderedGdnInterleaved(d_y_ssm, w.out_proj, out, T, hs, v_dim, stream))
+      return Status::Fail("interleaved GDN output launch failed");
+  } else {
+    s = CheckGemm(ProjGemm(d_y_ssm, w.out_proj, &w.out_proj_fp8, out, T, hs,
+                           v_dim, 1.0f, 0.0f, workspace, workspace_bytes,
+                           stream));
+  }
   mt(8, 1);  // lin_outproj end
   if (!s.ok()) return s;
   return Status();

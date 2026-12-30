@@ -463,7 +463,7 @@ Status LoadDecoderLayer(const io::WeightLoader& loader, int layer_id, int hs,
   } else {
     s = LoadLinearAttention(loader, base + ".linear_attn", hs, 16,
                             profile.value_heads, 128, 128, 4, eps, &out->linear,
-                            stream);
+                            stream, family == io::TextFamily::kQwen4Moe35B);
     if (!s.ok()) return s;
     // Linear caches, POOLED over max_seq concurrent sequences (Phase 2
     // continuous batching): ssm_state [max_seq, nv, kd, vd], conv_state

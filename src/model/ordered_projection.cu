@@ -42,6 +42,7 @@ __device__ __forceinline__ int OutputOffset(int lane, int index) {
 // Two fixed rows per lane. An unused row in the last tile can read the
 // first valid row instead: no dot product mixes rows and only r < m is
 // stored. Choose the source once, outside the loop over channels.
+template <bool Interleaved>
 struct TileReader {
   const Pack* rows[2];
 
@@ -50,8 +51,15 @@ struct TileReader {
 #pragma unroll
     for (int i = 0; i < 2; ++i) {
       const int row = threadIdx.x / 4 + i * (kThreads / 4);
-      const size_t src = row < count ? row : 0;
-      rows[i] = matrix + src * packs + threadIdx.x % 4;
+      if constexpr (Interleaved) {
+        // Match the input lanes and shared writes. Each warp spans eight
+        // rows and all four K packs, four aligned 128-byte ranges in all.
+        const int group = threadIdx.x % 4;
+        rows[i] = matrix + (row / 32) * 32 * packs + group * 32 + row % 32;
+      } else {
+        const size_t src = row < count ? row : 0;
+        rows[i] = matrix + src * packs + threadIdx.x % 4;
+      }
     }
   }
 
@@ -60,7 +68,8 @@ struct TileReader {
   __device__ __forceinline__ void Fetch(int base, Slice& slice) const {
 #pragma unroll
     for (int i = 0; i < 2; ++i)
-      __pipeline_memcpy_async(&slice[i][threadIdx.x], rows[i] + base,
+      __pipeline_memcpy_async(&slice[i][threadIdx.x],
+                              rows[i] + base * (Interleaved ? 32 : 1),
                               sizeof(Pack));
   }
 
@@ -81,20 +90,23 @@ struct TileReader {
   }
 };
 
+template <bool Interleaved = false>
 __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
     const Pack* __restrict__ x, const Pack* __restrict__ w,
     __nv_bfloat16* __restrict__ out, int m, int n, int packs) {
   __shared__ SharedTile xs;
   __shared__ SharedTile ws;
-  __shared__ TileReader::Slice next_x, next_w;
+  __shared__ TileReader<false>::Slice next_x, next_w;
   static_assert(2 * (sizeof(xs) + sizeof(next_x)) == 48 * 1024);
   const int row = blockIdx.x * kSide;
   const int col = blockIdx.y * kSide;
   const int tx = threadIdx.x % 16;
   const int ty = threadIdx.x / 16;
   float accum[kPerThread][kPerThread] = {};
-  const TileReader inputs(x + static_cast<size_t>(row) * packs, packs, m - row);
-  const TileReader weights(w + static_cast<size_t>(col) * packs, packs, kSide);
+  const TileReader<false> inputs(x + static_cast<size_t>(row) * packs, packs,
+                                 m - row);
+  const TileReader<Interleaved> weights(w + static_cast<size_t>(col) * packs,
+                                        packs, kSide);
   inputs.Fetch(0, next_x);
   weights.Fetch(0, next_w);
   __pipeline_commit();
@@ -102,8 +114,8 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
     // Each thread expands only its own completed copies. The block barrier
     // publishes both FP32 tiles before anyone reuses the packed storage.
     __pipeline_wait_prior(0);
-    TileReader::Stage(next_x, xs);
-    TileReader::Stage(next_w, ws);
+    TileReader<false>::Stage(next_x, xs);
+    TileReader<Interleaved>::Stage(next_w, ws);
     __syncthreads();
     const int next = base + kDepth / 8;
     if (next < packs) {
@@ -409,8 +421,122 @@ Projection Pair(const uint16_t* w, uint16_t* y) {
           reinterpret_cast<__nv_bfloat16*>(y)};
 }
 
+// One block owns the entire 32 x 2048 group. Each thread holds 16 packs
+// until every original value in the group has been read. No allocator or
+// second weight matrix is needed at load time.
+constexpr int kGdnPacks = 2048 / 8;
+constexpr int kLoadThreads = 512;
+__global__ void InterleaveGdn(Pack* matrix) {
+  Pack* group = matrix + blockIdx.x * 32 * kGdnPacks;
+  constexpr int count = 32 * kGdnPacks / kLoadThreads;
+  Pack local[count];
+#pragma unroll
+  for (int i = 0; i < count; ++i) {
+    const int output = threadIdx.x + i * kLoadThreads;
+    local[i] = group[(output % 32) * kGdnPacks + output / 32];
+  }
+  __syncthreads();
+#pragma unroll
+  for (int i = 0; i < count; ++i)
+    group[threadIdx.x + i * kLoadThreads] = local[i];
+}
+
+// For K=4096 the first pass has paired two half rows as adjacent lanes.
+// Each warp joins two 16-row slabs for one K pack. All old packs are read
+// before a lane writes either half. The two passes share no scratch space.
+__global__ void JoinGdnHalves(Pack* matrix) {
+  const int lane = threadIdx.x;
+  constexpr int slab = 32 * kGdnPacks;
+  Pack* group = matrix + blockIdx.y * 2 * slab + blockIdx.x * 32;
+  const int offset = (lane / 16) * slab + (lane % 16) * 2;
+  const Pack first = group[offset];
+  const Pack second = group[offset + 1];
+  __syncwarp();
+  group[lane] = first;
+  group[slab + lane] = second;
+}
+
+bool GdnShape(int n, int k) {
+  return (k == 2048 && (n == 8192 || n == 4096)) ||
+         (k == 4096 && n == 2048);
+}
+
+__device__ __forceinline__ __nv_bfloat16 GdnDot(const Pack* x, const Pack* w,
+                                               int stride) {
+  float acc = 0;
+#pragma unroll 1
+  for (int i = 0; i < kGdnPacks; i += kBurst) {
+    Pack a[kBurst], b[kBurst];
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) {
+      b[p] = w[(i + p) * stride];
+      a[p] = x[i + p];
+    }
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) {
+#pragma unroll
+      for (int j = 0; j < 8; ++j)
+        acc = __fmaf_rn(__bfloat162float(a[p].value[j]),
+                        __bfloat162float(b[p].value[j]), acc);
+    }
+  }
+  return __float2bfloat16_rn(acc);
+}
+
+// Only 64 warps read the 4096-channel output projection. Keep four
+// groups of consecutive weights in flight. Each thread consumes only
+// its own async copies, so no cross-lane barrier or transpose is needed.
+constexpr int kAhead = 4;
+using GdnGroup = Pack[kBurst][32];
+
+__device__ __forceinline__ void FetchGdnGroup(GdnGroup& tile, const Pack* w) {
+#pragma unroll
+  for (int p = 0; p < kBurst; ++p)
+    __pipeline_memcpy_async(&tile[p][threadIdx.x],
+                            w + p * 32 + threadIdx.x, sizeof(Pack));
+}
+
+__global__ void ProjectGdnOutput(const Pack* x, const Pack* w,
+                                 __nv_bfloat16* out) {
+  constexpr int packs = 4096 / 8;
+  constexpr int steps = packs / kBurst;
+  static_assert(steps >= kAhead && packs % kBurst == 0);
+  __shared__ GdnGroup ring[kAhead];
+  const int first = blockIdx.x * 32;
+  w += first * packs;
+#pragma unroll
+  for (int step = 0; step < kAhead; ++step) {
+    FetchGdnGroup(ring[step], w + step * kBurst * 32);
+    __pipeline_commit();
+  }
+  float acc = 0;
+#pragma unroll 1
+  for (int step = 0; step < steps; ++step) {
+    Pack a[kBurst], b[kBurst];
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) a[p] = x[step * kBurst + p];
+    const int slot = step % kAhead;
+    __pipeline_wait_prior(kAhead - 1);
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) b[p] = ring[slot][p][threadIdx.x];
+    if (step + kAhead < steps)
+      FetchGdnGroup(ring[slot], w + (step + kAhead) * kBurst * 32);
+    // Empty groups at the end keep the wait distance unchanged.
+    __pipeline_commit();
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) {
+#pragma unroll
+      for (int j = 0; j < 8; ++j)
+        acc = __fmaf_rn(__bfloat162float(a[p].value[j]),
+                        __bfloat162float(b[p].value[j]), acc);
+    }
+  }
+  out[first + threadIdx.x] = __float2bfloat16_rn(acc);
+}
+
 // Dispatch the two one-warp projections alongside the wide grids. Keep
 // disjoint output rows and complete each dot in the same lane as before.
+template <bool Interleaved>
 __global__ void ProjectGdn(const Pack* x, Projection qkv, Projection z,
                            Projection a, Projection b) {
   constexpr int kPacks = 2048 / 8;
@@ -422,8 +548,14 @@ __global__ void ProjectGdn(const Pack* x, Projection qkv, Projection z,
     p = block < kZ ? qkv : z;
     first = (block - (block < kZ ? 2 : kZ)) * 32;
   }
-  p.output[first + threadIdx.x] =
-      WideDot(x, p.weights + first * kPacks, kPacks);
+  const Pack* w = p.weights + first * kPacks;
+  if constexpr (Interleaved) {
+    const int lane = threadIdx.x;
+    const int start = block < 2 ? lane * kPacks : lane;
+    p.output[first + lane] = GdnDot(x, w + start, block < 2 ? 1 : 32);
+  } else {
+    p.output[first + threadIdx.x] = WideDot(x, w, kPacks);
+  }
 }
 
 // The shared expert always runs. Its raw gates are independent of the
@@ -455,7 +587,7 @@ __global__ void ProjectQsa(const Pack* x, Projection qg, Projection k,
 
 // Share each weight load across rows. Splitting K across lanes would
 // introduce another rounding order before the NVFP4 activation quantizer.
-template <int Rows>
+template <int Rows, bool Interleaved = false>
 __global__ void Project(const Pack* __restrict__ x, const Pack* __restrict__ w,
                         __nv_bfloat16* __restrict__ out, int m, int n,
                         int packs) {
@@ -465,7 +597,10 @@ __global__ void Project(const Pack* __restrict__ x, const Pack* __restrict__ w,
   const int first = (blockIdx.x / tiles) * Rows;
   float acc[Rows] = {};
   for (int i = 0; i < packs; ++i) {
-    const Pack weights = w[static_cast<size_t>(column) * packs + i];
+    const size_t offset = Interleaved
+                              ? (column / 32 * packs + i) * 32 + column % 32
+                              : static_cast<size_t>(column) * packs + i;
+    const Pack weights = w[offset];
 #pragma unroll
     for (int r = 0; r < Rows; ++r) {
       if (first + r >= m) continue;
@@ -498,8 +633,8 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
   auto* output = reinterpret_cast<__nv_bfloat16*>(y);
   if (m >= kSide && n >= 256 && n % kSide == 0 && k % kDepth == 0) {
     const dim3 grid((m - 1) / kSide + 1, n / kSide);
-    ProjectTile<<<grid, kThreads, 0, stream>>>(input, weight, output, m, n,
-                                              k / 8);
+    ProjectTile<false><<<grid, kThreads, 0, stream>>>(
+        input, weight, output, m, n, k / 8);
   } else if (m >= kSide && k == 2048 && (n == 32 || n == 128)) {
     const dim3 grid((m - 1) / 32 + 1, n / 32);
     ProjectNarrow<<<grid, 64, 0, stream>>>(input, weight, output, m, n);
@@ -528,16 +663,57 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
   return cudaGetLastError() == cudaSuccess;
 }
 
+bool InterleaveGdnWeight(uint16_t* weight, int n, int k, cudaStream_t stream) {
+  if (!ValidInput(weight) || !GdnShape(n, k)) return false;
+  auto* matrix = reinterpret_cast<Pack*>(weight);
+  InterleaveGdn<<<n / 32 * (k / 2048), kLoadThreads, 0, stream>>>(matrix);
+  if (k == 4096) {
+    if (cudaGetLastError() != cudaSuccess) return false;
+    JoinGdnHalves<<<dim3(kGdnPacks, n / 32), 32, 0, stream>>>(matrix);
+  }
+  return cudaGetLastError() == cudaSuccess;
+}
+
+bool OrderedGdnInterleaved(const uint16_t* x, const uint16_t* weight,
+                           uint16_t* output, int m, int n, int k,
+                           cudaStream_t stream) {
+  if (!ValidInput(x) || !ValidInput(weight) || !output || m < 1 ||
+      !GdnShape(n, k) || (m == 1 && k != 4096))
+    return false;
+  const auto* a = reinterpret_cast<const Pack*>(x);
+  const auto* b = reinterpret_cast<const Pack*>(weight);
+  auto* y = reinterpret_cast<__nv_bfloat16*>(output);
+  if (m == 1) {
+    ProjectGdnOutput<<<n / 32, 32, 0, stream>>>(a, b, y);
+  } else if (m >= kSide) {
+    const dim3 grid((m - 1) / kSide + 1, n / kSide);
+    ProjectTile<true><<<grid, kThreads, 0, stream>>>(a, b, y, m, n, k / 8);
+  } else {
+    const int blocks = (m + 3) / 4 * (n / 32);
+    Project<4, true><<<blocks, 32, 0, stream>>>(a, b, y, m, n, k / 8);
+  }
+  return cudaGetLastError() == cudaSuccess;
+}
+
 bool OrderedGdnRow(const uint16_t* x, const uint16_t* qkv_weight,
                    const uint16_t* z_weight, const uint16_t* a_weight,
                    const uint16_t* b_weight, uint16_t* qkv, uint16_t* z,
-                   uint16_t* a, uint16_t* b, cudaStream_t stream) {
+                   uint16_t* a, uint16_t* b, cudaStream_t stream,
+                   bool interleaved) {
   if (!ValidInput(x) || !ValidInput(qkv_weight) || !ValidInput(z_weight) ||
       !ValidInput(a_weight) || !ValidInput(b_weight) || !qkv || !z || !a || !b)
     return false;
-  ProjectGdn<<<2 + (8192 + 4096) / 32, 32, 0, stream>>>(
-      reinterpret_cast<const Pack*>(x), Pair(qkv_weight, qkv),
-      Pair(z_weight, z), Pair(a_weight, a), Pair(b_weight, b));
+  constexpr int blocks = 2 + (8192 + 4096) / 32;
+  const auto* input = reinterpret_cast<const Pack*>(x);
+  if (interleaved) {
+    ProjectGdn<true><<<blocks, 32, 0, stream>>>(
+        input, Pair(qkv_weight, qkv), Pair(z_weight, z), Pair(a_weight, a),
+        Pair(b_weight, b));
+  } else {
+    ProjectGdn<false><<<blocks, 32, 0, stream>>>(
+        input, Pair(qkv_weight, qkv), Pair(z_weight, z), Pair(a_weight, a),
+        Pair(b_weight, b));
+  }
   return cudaGetLastError() == cudaSuccess;
 }
 

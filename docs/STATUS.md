@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[#1732 GDN 多行读取](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/102)
+在独立分支保留单行异步搬运，多行恢复父版的共享内存写入分工。
+先筛查 44K 未命中，保护首条整段。未改变已登记程序，MTP 继续关闭。
+
 [#1732 GDN 权重布局](evidence/qwen4-35b-gdn-layout-20261231/README.md)
 未采用。异步版 45 份捕获一致，11 条检索均命中。关闭 MTP 后五档解码
 中位提高 3.34%～4.21%，但 44K 和 200K 首条整段分别增加 0.36 秒和

@@ -58,6 +58,9 @@ struct LinearAttentionWeights {
   int v_dim() const { return nv * vd; }  // 6144
   int in_qkv() const { return 2 * qk_dim() + v_dim(); }  // 10240
 
+  // The 35B QKV, Z and output matrices can use [N/32, K/8, 32, 8].
+  // The two narrow inputs and all other matrices remain row-major.
+  bool interleaved_gdn = false;
   uint16_t* in_proj_qkv = nullptr;  // [in_qkv, hs]
   uint16_t* in_proj_z = nullptr;  // [v_dim, hs]
   uint16_t* in_proj_a = nullptr;  // [nv, hs]
@@ -92,7 +95,7 @@ struct LinearAttentionWeights {
 Status LoadLinearAttention(const io::WeightLoader& loader, const std::string& prefix,
                            int hidden_size, int nkh, int nv, int kd, int vd,
                            int conv_k, float eps, LinearAttentionWeights* out,
-                           cudaStream_t stream);
+                           cudaStream_t stream, bool interleave_gdn = false);
 
 // QKV (raw and convolved), z, a, beta and y. The extra tail belongs to
 // attention only until the next HC read. Keep the GEMM prefix separate.
