@@ -17,6 +17,10 @@ static_assert(sizeof(Pack) == 16);
 // Reuse both operands across a block of independent dot products. Only the
 // output dimensions are parallel; each accumulator still visits K in order.
 constexpr int kSide = 128;
+// Eight column tiles consume the same 128 input rows before the next
+// group. Each legal GDN width is a multiple of this strip.
+constexpr int kGdnStrip = 8;
+static_assert(2048 % (kSide * kGdnStrip) == 0);
 constexpr int kDepth = 32;
 constexpr int kThreads = 256;
 constexpr int kPerThread = kSide / 16;
@@ -98,8 +102,9 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
   __shared__ SharedTile ws;
   __shared__ TileReader<false>::Slice next_x, next_w;
   static_assert(2 * (sizeof(xs) + sizeof(next_x)) == 48 * 1024);
-  const int row = blockIdx.x * kSide;
-  const int col = blockIdx.y * kSide;
+  constexpr int span = Interleaved ? kGdnStrip : 1;
+  const int row = (blockIdx.x / span) * kSide;
+  const int col = (blockIdx.y * span + blockIdx.x % span) * kSide;
   const int tx = threadIdx.x % 16;
   const int ty = threadIdx.x / 16;
   float accum[kPerThread][kPerThread] = {};
@@ -133,26 +138,10 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
       }
 #pragma unroll
       for (int i = 0; i < kPerThread; ++i) {
-        const float input = a[i / 4].value[i % 4];
-        if constexpr (Interleaved) {
-          // Pair independent output columns, never adjacent K terms.
-          // Both channels retain the scalar dot product's rounding order.
-          const float2 left = make_float2(input, input);
 #pragma unroll
-          for (int j = 0; j < kPerThread; j += 2) {
-            const auto& w = b[j / 4].value;
-            const float2 right = make_float2(w[j % 4], w[j % 4 + 1]);
-            const float2 sum = __ffma2_rn(
-                left, right, make_float2(accum[i][j], accum[i][j + 1]));
-            accum[i][j] = sum.x;
-            accum[i][j + 1] = sum.y;
-          }
-        } else {
-#pragma unroll
-          for (int j = 0; j < kPerThread; ++j)
-            accum[i][j] =
-                __fmaf_rn(input, b[j / 4].value[j % 4], accum[i][j]);
-        }
+        for (int j = 0; j < kPerThread; ++j)
+          accum[i][j] = __fmaf_rn(a[i / 4].value[i % 4],
+                                  b[j / 4].value[j % 4], accum[i][j]);
       }
     }
     __syncthreads();
@@ -702,7 +691,8 @@ bool OrderedGdnInterleaved(const uint16_t* x, const uint16_t* weight,
   if (m == 1) {
     ProjectGdnOutput<<<n / 32, 32, 0, stream>>>(a, b, y);
   } else if (m >= kSide) {
-    const dim3 grid((m - 1) / kSide + 1, n / kSide);
+    const dim3 grid(((m - 1) / kSide + 1) * kGdnStrip,
+                    n / (kSide * kGdnStrip));
     ProjectTile<true><<<grid, kThreads, 0, stream>>>(a, b, y, m, n, k / 8);
   } else {
     const int blocks = (m + 3) / 4 * (n / 32);
