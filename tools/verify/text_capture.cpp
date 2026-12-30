@@ -65,7 +65,7 @@ int Best(const std::vector<uint16_t>& logits) {
          logits.begin();
 }
 
-enum class ProjectionKind { kSingle, kHc, kGdn };
+enum class ProjectionKind { kSingle, kHc, kGdn, kQsa };
 
 // Check independent inputs, row/column tails and the single-row path. The
 // leading cancellation distinguishes an ordered FP32 dot from a split sum.
@@ -106,6 +106,19 @@ void CheckProjection(int m, int n, int k,
     if (project(1, out.data + b_row) || project(0, nullptr) ||
         !project(0, out.data + b_row))
       throw std::runtime_error("ordered GDN projection validation failed");
+  } else if (kind == ProjectionKind::kQsa) {
+    constexpr int key = 8192, value = key + 512;
+    constexpr int iq = value + 512, ik = iq + 512;
+    if (m != 1 || n != ik + 128 || k != 2048)
+      throw std::runtime_error("wrong QSA row test dimensions");
+    auto project = [&](int offset, uint16_t* ik_out) {
+      return OrderedQsaRow(a.data, b.data, b.data + key * k, b.data + value * k,
+                           b.data + iq * k + offset, out.data, out.data + key,
+                           out.data + value, out.data + iq, ik_out, nullptr);
+    };
+    if (project(1, out.data + ik) || project(0, nullptr) ||
+        !project(0, out.data + ik))
+      throw std::runtime_error("ordered QSA projection validation failed");
   } else if (kind == ProjectionKind::kHc) {
     const auto* inject = b.data + 256 * k;
     auto* gate = out.data + 256;
@@ -227,12 +240,17 @@ void Capture(const std::string& root, const Path& output) {
   CheckProjection(1, 64, 264);
   CheckProjection(1, 260, 8192, ProjectionKind::kHc);
   CheckProjection(1, 8192 + 4096 + 32 + 32, 2048, ProjectionKind::kGdn);
+  CheckProjection(1, 8192 + 3 * 512 + 128, 2048, ProjectionKind::kQsa);
+  CheckProjection(127, 32, 2048);
+  CheckProjection(128, 32, 2048);
+  CheckProjection(129, 128, 2048);
+  CheckProjection(1006, 32, 2048);
   CheckProjection(127, 4, 8192);
   CheckProjection(128, 4, 8192);
   CheckProjection(257, 4, 8192);
   CheckProjection(1006, 4, 8192);
   CheckProjection(1, 8192, 2048);
-  std::puts("ordered_projection=pass cases=18");
+  std::puts("ordered_projection=pass cases=23");
   ModelOwner owner;
   Check(owner.Load(cfg, nullptr));
   auto& model = owner.Get();

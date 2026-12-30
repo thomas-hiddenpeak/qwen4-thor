@@ -117,6 +117,66 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
   }
 }
 
+// The two GDN gates have 32 columns and the index key has 128. Share
+// weights across 32 inputs instead of loading them every four rows.
+// Each thread stages eight elements from each matrix and owns 4x4 dots.
+using NarrowTile = Quad[16][8];
+
+__device__ __forceinline__ void StageNarrow(Pack values, NarrowTile& tile) {
+  const int row = threadIdx.x / 2;
+  const int group = threadIdx.x % 2;
+  const int quad = (row / 4) ^ (group * 4);
+#pragma unroll
+  for (int j = 0; j < 8; ++j)
+    tile[group * 8 + j][quad].value[row % 4] =
+        __bfloat162float(values.value[j]);
+}
+
+__global__ void ProjectNarrow(const Pack* __restrict__ x,
+                              const Pack* __restrict__ w,
+                              __nv_bfloat16* __restrict__ out, int m, int n) {
+  constexpr int kPacks = 2048 / 8;
+  __shared__ NarrowTile xs, ws;
+  const int row = blockIdx.x * 32;
+  const int col = blockIdx.y * 32;
+  const int load = threadIdx.x / 2;
+  const int tx = threadIdx.x % 8;
+  const int ty = threadIdx.x / 8;
+  const int src = row + load < m ? row + load : row;
+  x += static_cast<size_t>(src) * kPacks + threadIdx.x % 2;
+  w += (col + load) * kPacks + threadIdx.x % 2;
+  float acc[4][4] = {};
+  for (int base = 0; base < kPacks; base += 2) {
+    const Pack inputs = x[base];
+    const Pack weights = w[base];
+    StageNarrow(inputs, xs);
+    StageNarrow(weights, ws);
+    __syncthreads();
+#pragma unroll 8
+    for (int p = 0; p < 16; ++p) {
+      const int mask = (p / 8) * 4;
+      const Quad a = xs[p][ty ^ mask];
+      const Quad b = ws[p][tx ^ mask];
+#pragma unroll
+      for (int i = 0; i < 4; ++i) {
+#pragma unroll
+        for (int j = 0; j < 4; ++j)
+          acc[i][j] = __fmaf_rn(a.value[i], b.value[j], acc[i][j]);
+      }
+    }
+    __syncthreads();
+  }
+#pragma unroll
+  for (int i = 0; i < 4; ++i) {
+    const int r = row + ty * 4 + i;
+    if (r >= m) continue;
+#pragma unroll
+    for (int j = 0; j < 4; ++j)
+      out[static_cast<size_t>(r) * n + col + tx * 4 + j] =
+          __float2bfloat16_rn(acc[i][j]);
+  }
+}
+
 // Each 35B HC down or injection output spans 8192 channels. Load contiguous
 // intervals cooperatively, without reducing partial sums across lanes.
 constexpr int kHcPacks = 8192 / 8;
@@ -316,6 +376,15 @@ struct Projection {
   __nv_bfloat16* output;
 };
 
+bool ValidInput(const uint16_t* ptr) {
+  return ptr && (reinterpret_cast<uintptr_t>(ptr) & 15u) == 0;
+}
+
+Projection Pair(const uint16_t* w, uint16_t* y) {
+  return {reinterpret_cast<const Pack*>(w),
+          reinterpret_cast<__nv_bfloat16*>(y)};
+}
+
 // Dispatch the two one-warp projections alongside the wide grids. Keep
 // disjoint output rows and complete each dot in the same lane as before.
 __global__ void ProjectGdn(const Pack* x, Projection qkv, Projection z,
@@ -329,6 +398,20 @@ __global__ void ProjectGdn(const Pack* x, Projection qkv, Projection z,
     p = block < kZ ? qkv : z;
     first = (block - (block < kZ ? 2 : kZ)) * 32;
   }
+  p.output[first + threadIdx.x] =
+      WideDot(x, p.weights + first * kPacks, kPacks);
+}
+
+// Keep all five output intervals separate. The early blocks handle the
+// four smaller projections alongside the 256 blocks of the query and gate.
+__global__ void ProjectQsa(const Pack* x, Projection qg, Projection k,
+                           Projection v, Projection iq, Projection ik) {
+  constexpr int kPacks = 2048 / 8;
+  const int block = blockIdx.x;
+  const int slot = block / 16;
+  const Projection p = slot == 0 ? k : slot == 1 ? v : slot == 2 ? iq :
+                       block < 52 ? ik : qg;
+  const int first = (block < 52 ? block % 16 : block - 52) * 32;
   p.output[first + threadIdx.x] =
       WideDot(x, p.weights + first * kPacks, kPacks);
 }
@@ -380,6 +463,9 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
     const dim3 grid((m - 1) / kSide + 1, n / kSide);
     ProjectTile<<<grid, kThreads, 0, stream>>>(input, weight, output, m, n,
                                               k / 8);
+  } else if (m >= kSide && k == 2048 && (n == 32 || n == 128)) {
+    const dim3 grid((m - 1) / 32 + 1, n / 32);
+    ProjectNarrow<<<grid, 64, 0, stream>>>(input, weight, output, m, n);
   } else if (k == 8192 && n == 4 && m >= kSide) {
     ProjectHcInject<<<(m - 1) / kInjectRows + 1, 32, 0, stream>>>(
         input, weight, output, m);
@@ -409,19 +495,27 @@ bool OrderedGdnRow(const uint16_t* x, const uint16_t* qkv_weight,
                    const uint16_t* z_weight, const uint16_t* a_weight,
                    const uint16_t* b_weight, uint16_t* qkv, uint16_t* z,
                    uint16_t* a, uint16_t* b, cudaStream_t stream) {
-  const auto valid = [](const uint16_t* p) {
-    return p && (reinterpret_cast<uintptr_t>(p) & 15u) == 0;
-  };
-  if (!valid(x) || !valid(qkv_weight) || !valid(z_weight) || !valid(a_weight) ||
-      !valid(b_weight) || !qkv || !z || !a || !b)
+  if (!ValidInput(x) || !ValidInput(qkv_weight) || !ValidInput(z_weight) ||
+      !ValidInput(a_weight) || !ValidInput(b_weight) || !qkv || !z || !a || !b)
     return false;
-  const auto pair = [](const uint16_t* w, uint16_t* y) {
-    return Projection{reinterpret_cast<const Pack*>(w),
-                      reinterpret_cast<__nv_bfloat16*>(y)};
-  };
   ProjectGdn<<<2 + (8192 + 4096) / 32, 32, 0, stream>>>(
-      reinterpret_cast<const Pack*>(x), pair(qkv_weight, qkv),
-      pair(z_weight, z), pair(a_weight, a), pair(b_weight, b));
+      reinterpret_cast<const Pack*>(x), Pair(qkv_weight, qkv),
+      Pair(z_weight, z), Pair(a_weight, a), Pair(b_weight, b));
+  return cudaGetLastError() == cudaSuccess;
+}
+
+bool OrderedQsaRow(const uint16_t* x, const uint16_t* qg_weight,
+                   const uint16_t* k_weight, const uint16_t* v_weight,
+                   const uint16_t* index_weight, uint16_t* qg, uint16_t* k,
+                   uint16_t* v, uint16_t* iq, uint16_t* ik, cudaStream_t stream) {
+  if (!ValidInput(x) || !ValidInput(qg_weight) || !ValidInput(k_weight) ||
+      !ValidInput(v_weight) || !ValidInput(index_weight) || !qg || !k || !v ||
+      !iq || !ik)
+    return false;
+  ProjectQsa<<<(8192 + 3 * 512 + 128) / 32, 32, 0, stream>>>(
+      reinterpret_cast<const Pack*>(x), Pair(qg_weight, qg), Pair(k_weight, k),
+      Pair(v_weight, v), Pair(index_weight, iq),
+      Pair(index_weight + 512 * 2048, ik));
   return cudaGetLastError() == cudaSuccess;
 }
 

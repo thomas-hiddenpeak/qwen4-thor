@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[#1732](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732)
+研究分支在 GDN 单行候选上增加窄投影预填分块和单行 QSA 输入联合调度。
+待无投机 HTTP 先导。单行 GDN 的原失败结论保留，主线和设备未切换。
+
 [#1732 单行 GDN 合并调度](evidence/qwen4-35b-gdnrow-20261230/README.md)
 五档普通解码中位提高 5.40%～6.49%，11 条检索通过，200K 首条整段
 增加 343 毫秒，按原门槛停止。未测本版自然文本，代码保留在研究分支。
