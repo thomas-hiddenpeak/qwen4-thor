@@ -65,9 +65,12 @@ int Best(const std::vector<uint16_t>& logits) {
          logits.begin();
 }
 
+enum class ProjectionKind { kSingle, kHc, kGdn, kQsa };
+
 // Check independent inputs, row/column tails and the single-row path. The
 // leading cancellation distinguishes an ordered FP32 dot from a split sum.
-void CheckProjection(int m, int n, int k, bool paired = false) {
+void CheckProjection(int m, int n, int k,
+                     ProjectionKind kind = ProjectionKind::kSingle) {
   constexpr int kGuard = 32;
   std::vector<uint16_t> x(m * k), w(n * k), result(m * n + kGuard);
   uint32_t state = 20261229;
@@ -82,7 +85,7 @@ void CheckProjection(int m, int n, int k, bool paired = false) {
   w[0] = 0x4b80;  // 2^24
   w[1] = 0x3f80;
   w[2] = 0xcb80;  // -2^24
-  if (paired) {
+  if (kind == ProjectionKind::kHc) {
     if (m != 1 || n != 260 || k != 8192)
       throw std::runtime_error("wrong HC pair test dimensions");
     std::copy_n(w.begin(), k, w.begin() + 256 * k);
@@ -91,7 +94,32 @@ void CheckProjection(int m, int n, int k, bool paired = false) {
   Check(cudaMemset(out.data, 0xa5, result.size() * 2));
   Check(cudaMemcpy(a.data, x.data(), x.size() * 2, cudaMemcpyHostToDevice));
   Check(cudaMemcpy(b.data, w.data(), w.size() * 2, cudaMemcpyHostToDevice));
-  if (paired) {
+  if (kind == ProjectionKind::kGdn) {
+    constexpr int z = 8192, a_row = z + 4096, b_row = a_row + 32;
+    if (m != 1 || n != b_row + 32 || k != 2048)
+      throw std::runtime_error("wrong GDN row test dimensions");
+    auto project = [&](int offset, uint16_t* beta) {
+      return OrderedGdnRow(a.data, b.data, b.data + z * k, b.data + a_row * k,
+                           b.data + b_row * k + offset, out.data, out.data + z,
+                           out.data + a_row, beta, nullptr);
+    };
+    if (project(1, out.data + b_row) || project(0, nullptr) ||
+        !project(0, out.data + b_row))
+      throw std::runtime_error("ordered GDN projection validation failed");
+  } else if (kind == ProjectionKind::kQsa) {
+    constexpr int key = 8192, value = key + 512;
+    constexpr int iq = value + 512, ik = iq + 512;
+    if (m != 1 || n != ik + 128 || k != 2048)
+      throw std::runtime_error("wrong QSA row test dimensions");
+    auto project = [&](int offset, uint16_t* ik_out) {
+      return OrderedQsaRow(a.data, b.data, b.data + key * k, b.data + value * k,
+                           b.data + iq * k + offset, out.data, out.data + key,
+                           out.data + value, out.data + iq, ik_out, nullptr);
+    };
+    if (project(1, out.data + ik) || project(0, nullptr) ||
+        !project(0, out.data + ik))
+      throw std::runtime_error("ordered QSA projection validation failed");
+  } else if (kind == ProjectionKind::kHc) {
     const auto* inject = b.data + 256 * k;
     auto* gate = out.data + 256;
     if (OrderedHcPair(a.data, b.data, inject + 1, out.data, gate, nullptr) ||
@@ -210,13 +238,19 @@ void Capture(const std::string& root, const Path& output) {
   CheckProjection(1, 32, 2048);
   CheckProjection(1, 2048, 4096);
   CheckProjection(1, 64, 264);
-  CheckProjection(1, 260, 8192, true);
+  CheckProjection(1, 260, 8192, ProjectionKind::kHc);
+  CheckProjection(1, 8192 + 4096 + 32 + 32, 2048, ProjectionKind::kGdn);
+  CheckProjection(1, 8192 + 3 * 512 + 128, 2048, ProjectionKind::kQsa);
+  CheckProjection(127, 32, 2048);
+  CheckProjection(128, 32, 2048);
+  CheckProjection(129, 128, 2048);
+  CheckProjection(1006, 32, 2048);
   CheckProjection(127, 4, 8192);
   CheckProjection(128, 4, 8192);
   CheckProjection(257, 4, 8192);
   CheckProjection(1006, 4, 8192);
   CheckProjection(1, 8192, 2048);
-  std::puts("ordered_projection=pass cases=17");
+  std::puts("ordered_projection=pass cases=23");
   ModelOwner owner;
   Check(owner.Load(cfg, nullptr));
   auto& model = owner.Get();

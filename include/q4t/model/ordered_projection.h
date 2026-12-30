@@ -42,4 +42,18 @@ bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
                    const uint16_t* inject_weight, uint16_t* down,
                    uint16_t* inject, cudaStream_t stream);
 
+// One 35B GDN token. All four projections share a BF16 [2048] input.
+// Weights are row-major. Outputs hold 8192, 4096, 32 and 32 raw values.
+bool OrderedGdnRow(const uint16_t* x, const uint16_t* qkv_weight,
+                   const uint16_t* z_weight, const uint16_t* a_weight,
+                   const uint16_t* b_weight, uint16_t* qkv, uint16_t* z,
+                   uint16_t* a, uint16_t* b, cudaStream_t stream);
+
+// One 35B attention token. The index weights contain 512 query rows
+// followed by 128 key rows. All five outputs are independent BF16 ranges.
+bool OrderedQsaRow(const uint16_t* x, const uint16_t* qg_weight,
+                   const uint16_t* k_weight, const uint16_t* v_weight,
+                   const uint16_t* index_weight, uint16_t* qg, uint16_t* k,
+                   uint16_t* v, uint16_t* iq, uint16_t* ik, cudaStream_t stream);
+
 }  // namespace q4t::model

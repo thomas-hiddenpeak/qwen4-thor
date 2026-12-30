@@ -1470,7 +1470,13 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
       !ordered && !runtime::UsePrefillKernels() &&
       std::getenv("Q4T_INPROJ_ROWWISE_GEMV") != nullptr && T >= 2 && T <= 8 &&
       w.in_proj_qkv_fp8.w == nullptr && (hs % 8) == 0;
-  if (rowwise_inproj) {
+  const bool gdn_row = ordered && T == 1 && hs == 2048 && in_qkv == 8192 &&
+                       v_dim == 4096 && nv == 32;
+  if (gdn_row) {
+    if (!OrderedGdnRow(x, w.in_proj_qkv, w.in_proj_z, w.in_proj_a, w.in_proj_b,
+                       d_qkv_raw, d_z, d_a, d_beta, stream))
+      return Status::Fail("ordered GDN input projection launch failed");
+  } else if (rowwise_inproj) {
     bool ok = true;
     for (int t = 0; t < T && ok; ++t)
       ok = Bf16Gev(x + static_cast<size_t>(t) * hs, w.in_proj_qkv,
@@ -1521,20 +1527,16 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
       return Status::Fail("qkv_raw_capture D2D");
     }
   }
-  s = CheckGemm(ProjGemm(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, T, v_dim, hs,
-                         1.0f, 0.0f, workspace, workspace_bytes, stream));
-  if (!s.ok()) {
-    return s;
-  }
-  s = CheckGemm(Bf16Gemm(x, w.in_proj_a, d_a, T, nv, hs, 1.0f, 0.0f, workspace,
-                         workspace_bytes, stream));
-  if (!s.ok()) {
-    return s;
-  }
-  s = CheckGemm(Bf16Gemm(x, w.in_proj_b, d_beta, T, nv, hs, 1.0f, 0.0f, workspace,
-                         workspace_bytes, stream));
-  if (!s.ok()) {
-    return s;
+  if (!gdn_row) {
+    s = CheckGemm(ProjGemm(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, T, v_dim, hs,
+                           1.0f, 0.0f, workspace, workspace_bytes, stream));
+    if (!s.ok()) return s;
+    s = CheckGemm(Bf16Gemm(x, w.in_proj_a, d_a, T, nv, hs, 1.0f, 0.0f,
+                           workspace, workspace_bytes, stream));
+    if (!s.ok()) return s;
+    s = CheckGemm(Bf16Gemm(x, w.in_proj_b, d_beta, T, nv, hs, 1.0f, 0.0f,
+                           workspace, workspace_bytes, stream));
+    if (!s.ok()) return s;
   }
 
   mt(6, 1);  // lin_inproj end

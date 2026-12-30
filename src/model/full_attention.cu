@@ -32,6 +32,7 @@
 #include "q4t/model/decode_topk.h"
 #include "q4t/model/indexer_decode.h"
 #include "q4t/model/linear.h"
+#include "q4t/model/ordered_projection.h"
 #include "q4t/model/qsa_decode.h"
 #include "q4t/model/short_topk.h"
 #include "q4t/model/streaming_topk.h"
@@ -1611,16 +1612,27 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
 
   Status s;
   // 1. qg = x @ W_q^T ; k = x @ W_k^T ; v = x @ W_v^T
-  mt(9, 0);  // full_qkv start
-  s = CheckGemm(ProjGemm(x, w.q_proj, &w.q_proj_fp8, d_qg, T, qg_dim, hs, 1.f,
-                         0.f, d_gemm_ws, gemm_ws, stream));
-  if (!s.ok()) return s;
-  s = CheckGemm(ProjGemm(x, w.k_proj, &w.k_proj_fp8, d_k, T, kv_dim, hs, 1.f,
-                         0.f, d_gemm_ws, gemm_ws, stream));
-  if (!s.ok()) return s;
-  s = CheckGemm(ProjGemm(x, w.v_proj, &w.v_proj_fp8, d_v, T, kv_dim, hs, 1.f,
-                         0.f, d_gemm_ws, gemm_ws, stream));
-  if (!s.ok()) return s;
+  const int iq_dim = n_iq * idx_hd;
+  const int ik_dim = n_ik * idx_hd;
+  const bool joint = OrderedProjectionScope::Enabled() && T == 1 &&
+                     hs == 2048 && nq == 16 && hd == 256 && nkv == 2 &&
+                     n_iq == 4 && n_ik == 1 && idx_hd == 128;
+  mt(9, 0);  // full_qkv includes index projections on the joint path.
+  if (joint) {
+    if (!OrderedQsaRow(x, w.q_proj, w.k_proj, w.v_proj, w.index_qk_proj,
+                       d_qg, d_k, d_v, d_iq, d_ik, stream))
+      return Status::Fail("ordered QSA input projection launch failed");
+  } else {
+    s = CheckGemm(ProjGemm(x, w.q_proj, &w.q_proj_fp8, d_qg, T, qg_dim, hs,
+                           1.f, 0.f, d_gemm_ws, gemm_ws, stream));
+    if (!s.ok()) return s;
+    s = CheckGemm(ProjGemm(x, w.k_proj, &w.k_proj_fp8, d_k, T, kv_dim, hs,
+                           1.f, 0.f, d_gemm_ws, gemm_ws, stream));
+    if (!s.ok()) return s;
+    s = CheckGemm(ProjGemm(x, w.v_proj, &w.v_proj_fp8, d_v, T, kv_dim, hs,
+                           1.f, 0.f, d_gemm_ws, gemm_ws, stream));
+    if (!s.ok()) return s;
+  }
 
   mt(9, 1);  // full_qkv end
   mt(10, 0);  // full_core start
@@ -1653,15 +1665,15 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
   mt(12, 1);
   // 6. indexer projections: iq = x @ W_iq^T [T,512], ik = x @ W_ik^T [T,128]
   mt(13, 0);
-  const int iq_dim = n_iq * idx_hd;
-  const int ik_dim = n_ik * idx_hd;
-  s = CheckGemm(Bf16Gemm(x, w.index_qk_proj, d_iq, T, iq_dim, hs, 1.f, 0.f,
-                         d_gemm_ws, gemm_ws, stream));
-  if (!s.ok()) return s;
-  s = CheckGemm(Bf16Gemm(x, w.index_qk_proj + static_cast<size_t>(iq_dim) * hs,
-                         d_ik, T, ik_dim, hs, 1.f, 0.f, d_gemm_ws, gemm_ws,
-                         stream));
-  if (!s.ok()) return s;
+  if (!joint) {
+    s = CheckGemm(Bf16Gemm(x, w.index_qk_proj, d_iq, T, iq_dim, hs, 1.f, 0.f,
+                           d_gemm_ws, gemm_ws, stream));
+    if (!s.ok()) return s;
+    const auto* ik_weight = w.index_qk_proj + static_cast<size_t>(iq_dim) * hs;
+    s = CheckGemm(Bf16Gemm(x, ik_weight, d_ik, T, ik_dim, hs, 1.f, 0.f,
+                           d_gemm_ws, gemm_ws, stream));
+    if (!s.ok()) return s;
+  }
   mt(13, 1);
   // 7. Normalize and rotate queries only. Keys remain the raw projection
   //    until BuildCompressedKKernel pools and transforms each complete group.
