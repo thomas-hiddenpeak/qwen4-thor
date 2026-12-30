@@ -517,3 +517,42 @@ Q4T_TEST(session_cache_health_is_optional_and_contains_no_private_content) {
   Q4T_CHECK(text.find(f.path) == std::string::npos && !value.Has("worker_pid"));
   return true;
 }
+
+Q4T_TEST(session_cache_target_prefix_overlapped_hash_padding_and_cancel) {
+  Fixture f;
+  SessionCache cache(IsolatedWorkerDomain::kPrefixCache);
+  Q4T_CHECK(cache.Open(f.path, 1, 64 << 20, false, false, true));
+  f.prefix.back() = -1;
+  f.data.back() = 63;
+  const auto expected = f.data;
+  Q4T_CHECK(cache.Acquire("published"));
+  Q4T_CHECK(cache.Save("published", f.prefix, f.Ranges(), Copy, Active, -1,
+                       nullptr, SessionLayout::kTarget));
+  cache.Release("published", true);
+  Q4T_CHECK(cache.Acquire("published"));
+  std::fill(f.data.begin(), f.data.end(), 0);
+  int32_t pending = 17;
+  Q4T_CHECK(cache.Restore("published", f.Ranges(), Copy, Active, nullptr,
+                          &pending, SessionLayout::kTarget));
+  Q4T_CHECK(pending == -1 && expected == f.data);
+  cache.Release("published", false);
+
+  Q4T_CHECK(cache.Acquire("cancelled"));
+  int checkpoints = 0;
+  bool copied = false;
+  const auto fill = [&](void* host, void* state, size_t n, bool restore) {
+    copied = true;
+    return Copy(host, state, n, restore);
+  };
+  const auto stop = [&] { return copied && ++checkpoints >= 4; };
+  Q4T_CHECK(!cache.Save("cancelled", f.prefix, f.Ranges(), fill, stop, -1,
+                        nullptr, SessionLayout::kTarget));
+  cache.Release("cancelled", true);
+  Q4T_CHECK(checkpoints >= 4 && cache.Bytes() == 0);
+  Q4T_CHECK(SessionCacheTestPeer::Recover(cache));
+  Q4T_CHECK(cache.Acquire("cancelled"));
+  Q4T_CHECK(!cache.Restore("cancelled", f.Ranges(), Copy, Active, nullptr,
+                           &pending, SessionLayout::kTarget));
+  cache.Release("cancelled", false);
+  return true;
+}
