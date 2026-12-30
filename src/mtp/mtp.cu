@@ -51,6 +51,7 @@
 #include "q4t/model/moe.h"
 #include "q4t/model/ordered_projection.h"
 #include "q4t/runtime/cleanup_policy.h"
+#include "draft_head.cuh"
 
 namespace q4t {
 namespace mtp {
@@ -499,6 +500,14 @@ Status LoadMtp(const MtpConfig& cfg, const uint16_t* main_embed,
   out->ws_bytes = MtpWorkspaceBytes(cfg, cfg.max_prefill, out->full_attn);
   if (cudaMalloc(&out->d_ws, out->ws_bytes) != cudaSuccess)
     return Status::Fail("cudaMalloc d_ws");
+  if (draft_head::Enabled(cfg)) {
+    draft_head::Pack<<<draft_head::kRows / draft_head::kWarps, 256, 0,
+                       stream>>>(
+        reinterpret_cast<const uint4*>(out->lm_head), draft_head::Masks(*out),
+        draft_head::Data(*out));
+    if (cudaGetLastError() != cudaSuccess)
+      return Status::Fail("MTP full vocabulary packing");
+  }
 
   // 6. Speculative-step scratch (one draft step of a single token): the
   //    sample_hidden [hs], the multi_hidden trunk [hc*hs], and the logits
@@ -702,14 +711,20 @@ size_t MtpWorkspaceBytes(const MtpConfig& cfg, int T,
   // workspace, two 32 MiB GEMM regions, then the activation scratch (7 hs
   // buffers + 5 hc_dim buffers, see the carve in MtpForward).
   const int hc_dim = cfg.hc * cfg.hs;
-  size_t b = 0;
-  b += model::FullAttentionWorkspaceBytes(full, T);
-  b += MoeBf16WorkspaceBytes(T, cfg.topk, cfg.hs, cfg.moe_is, cfg.E) +
-       MoeBf16ScratchBytes(T, cfg.topk, cfg.hs, cfg.shared_is, cfg.E);
+  const bool packed = draft_head::Enabled(cfg);
+  const size_t attn = model::FullAttentionWorkspaceBytes(full, T);
+  const size_t moe =
+      MoeBf16WorkspaceBytes(T, cfg.topk, cfg.hs, cfg.moe_is, cfg.E) +
+      MoeBf16ScratchBytes(T, cfg.topk, cfg.hs, cfg.shared_is, cfg.E);
+  // The two sublayers run in stream order. The projected hidden input
+  // expires before attention normalization. Reserve a disjoint immutable tail.
+  size_t b = packed ? std::max(attn, (moe + 255) & ~size_t(255)) +
+                          draft_head::kBytes
+                    : attn + moe;
   b += 2 * kGemmWs;
   b += static_cast<size_t>(T) * sizeof(int);  // d_positions (device positions)
   b += 7 * static_cast<size_t>(T) * cfg.hs * sizeof(uint16_t);
-  b += 5 * static_cast<size_t>(T) * hc_dim * sizeof(uint16_t);
+  b += (packed ? 4 : 5) * static_cast<size_t>(T) * hc_dim * sizeof(uint16_t);
   return (b + 255) & ~size_t(255);
 }
 
@@ -2061,8 +2076,9 @@ Status ForwardRows(const MtpModel& m, const int32_t* input_ids,
     off += (bytes + 255) & ~size_t(255);
     return p;
   };
-  void* d_attn_ws = carve(attn_ws);
-  void* d_moe_ws = carve(moe_carve);
+  const bool packed = draft_head::Enabled(cfg);
+  void* d_attn_ws = carve(packed ? std::max(attn_ws, moe_carve) : attn_ws);
+  void* d_moe_ws = packed ? d_attn_ws : carve(moe_carve);
   void* d_moe_gemm = carve(kGemmWs);
   void* d_hc_gemm = carve(kGemmWs);
   // Positions may originate on host or device; preserve stream ordering.
@@ -2077,12 +2093,17 @@ Status ForwardRows(const MtpModel& m, const int32_t* input_ids,
   uint16_t* d_normed_hs = static_cast<uint16_t*>(carve(static_cast<size_t>(T) * hc_dim * sizeof(uint16_t)));
   uint16_t* d_trunk = static_cast<uint16_t*>(carve(static_cast<size_t>(T) * hc_dim * sizeof(uint16_t)));
   uint16_t* d_mixed_attn = static_cast<uint16_t*>(carve(static_cast<size_t>(T) * hs * sizeof(uint16_t)));
-  uint16_t* d_normed_attn = static_cast<uint16_t*>(carve(static_cast<size_t>(T) * hc_dim * sizeof(uint16_t)));
+  uint16_t* d_normed_attn =
+      packed ? d_normed_hs
+             : static_cast<uint16_t*>(
+                   carve(static_cast<size_t>(T) * hc_dim * sizeof(uint16_t)));
   uint16_t* d_attn_out = static_cast<uint16_t*>(carve(static_cast<size_t>(T) * hs * sizeof(uint16_t)));
   uint16_t* d_trunk_a = static_cast<uint16_t*>(carve(static_cast<size_t>(T) * hc_dim * sizeof(uint16_t)));
   uint16_t* d_mixed_mlp = static_cast<uint16_t*>(carve(static_cast<size_t>(T) * hs * sizeof(uint16_t)));
   uint16_t* d_normed_mlp = static_cast<uint16_t*>(carve(static_cast<size_t>(T) * hc_dim * sizeof(uint16_t)));
   uint16_t* d_mlp_out = static_cast<uint16_t*>(carve(static_cast<size_t>(T) * hs * sizeof(uint16_t)));
+  if (packed && off > m.ws_bytes - draft_head::kBytes)
+    return Status::Fail("MTP activation overlaps packed head");
 
   Status s;
   // 1. emb = embed_tokens(input_ids) [T, hs].
@@ -2182,6 +2203,18 @@ Status ForwardRows(const MtpModel& m, const int32_t* input_ids,
   // a full-prompt logits buffer would be ~130 GB).
   if (compute_logits) {
     diagnostic::Scope head_scope("mtp.head", max_position, T);
+    if (packed && T == 1 && !runtime::UsePrefillKernels() &&
+        !std::getenv("Q4T_ABLATE_GEMV_T1") &&
+        !std::getenv("Q4T_ABLATE_GEMM_TILE")) {
+      draft_head::Project<<<draft_head::kRows / draft_head::kWarps, 256, 0,
+                            stream>>>(
+          reinterpret_cast<const uint4*>(sample_hidden),
+          reinterpret_cast<const uint4*>(m.lm_head), draft_head::Masks(m),
+          draft_head::Data(m), logits);
+      if (cudaGetLastError() != cudaSuccess)
+        return Status::Fail("MTP full vocabulary projection");
+      return {};
+    }
     model::ModelHeadWeights head_view;
     head_view.lm_head = m.subset_head ? m.subset_head
                                     : const_cast<uint16_t*>(m.lm_head);

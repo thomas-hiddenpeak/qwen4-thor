@@ -282,27 +282,20 @@ __global__ void ProjectWide(const Pack* __restrict__ x,
   out[blockIdx.x * 32 + threadIdx.x] = __float2bfloat16_rn(acc);
 }
 
-// Pair rows, never channels. Each FP32 lane preserves its own dot product.
-// While the next weights arrive, convert each input once for 32 outputs.
+// Four independent FP32 chains per output lane. Fetch the 4x64 input tile
+// with the weight tile, one 16-byte vector per lane. The warp broadcasts
+// each input row and reuses each weight across all four rows.
 struct VerifyTile {
   RowTile w;
-  float2 x[2][kBurst][8];
+  Pack x[4][kBurst];
 };
 
 __device__ __forceinline__ void FetchVerify(VerifyTile& tile, const Pack* x,
                                            const Pack* w, int packs) {
+  const int row = threadIdx.x / kBurst;
+  const int col = threadIdx.x % kBurst;
+  __pipeline_memcpy_async(&tile.x[row][col], x + row * packs + col, 16);
   FetchRows(tile.w, w, packs);
-  static_assert(kBurst == 8);
-  const int pair = threadIdx.x / 16;
-  const int lane = threadIdx.x % 16;
-#pragma unroll
-  for (int i = 0; i < 4; ++i) {
-    const int p = i * 2 + lane / 8;
-    const int j = lane % 8;
-    tile.x[pair][p][j] =
-        make_float2(__bfloat162float(x[(2 * pair) * packs + p].value[j]),
-                    __bfloat162float(x[(2 * pair + 1) * packs + p].value[j]));
-  }
 }
 
 __global__ void ProjectFour(const Pack* __restrict__ x,
@@ -311,7 +304,7 @@ __global__ void ProjectFour(const Pack* __restrict__ x,
   __shared__ VerifyTile buffers[2];
   w += static_cast<size_t>(blockIdx.x) * 32 * packs;
   FetchVerify(buffers[0], x, w, packs);
-  float2 acc[2] = {};
+  float acc[4] = {};
   for (int i = 0; i < packs; i += kBurst) {
     const int slot = (i / kBurst) & 1;
     const int next = i + kBurst;
@@ -326,22 +319,19 @@ __global__ void ProjectFour(const Pack* __restrict__ x,
     for (int p = 0; p < kBurst; ++p) {
       const Pack b = buffers[slot].w[threadIdx.x][p];
 #pragma unroll
-      for (int j = 0; j < 8; ++j) {
-        const float v = __bfloat162float(b.value[j]);
-        const float2 weight = make_float2(v, v);
+      for (int r = 0; r < 4; ++r) {
+        const Pack a = buffers[slot].x[r][p];
 #pragma unroll
-        for (int r = 0; r < 2; ++r)
-          acc[r] = __ffma2_rn(buffers[slot].x[r][p][j], weight, acc[r]);
+        for (int j = 0; j < 8; ++j)
+          acc[r] = __fmaf_rn(__bfloat162float(a.value[j]),
+                             __bfloat162float(b.value[j]), acc[r]);
       }
     }
     __syncwarp();
   }
 #pragma unroll
-  for (int r = 0; r < 2; ++r) {
-    const int col = blockIdx.x * 32 + threadIdx.x;
-    out[(r * 2) * n + col] = __float2bfloat16_rn(acc[r].x);
-    out[(r * 2 + 1) * n + col] = __float2bfloat16_rn(acc[r].y);
-  }
+  for (int r = 0; r < 4; ++r)
+    out[r * n + blockIdx.x * 32 + threadIdx.x] = __float2bfloat16_rn(acc[r]);
 }
 
 // Share each weight load across rows. Splitting K across lanes would

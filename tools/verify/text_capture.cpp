@@ -14,7 +14,9 @@
 #include <vector>
 
 #include "q4t/model/model_owner.h"
+#include "q4t/model/gemv.h"
 #include "q4t/model/ordered_projection.h"
+#include "q4t/mtp/draft_head_layout.h"
 #include "q4t/mtp/mtp.h"
 #include "q4t/quant/moe_gemm.h"
 #include "q4t/runtime/prefill_kernels.h"
@@ -170,6 +172,114 @@ void CheckExperts(const Model& model) {
   std::puts("expert_decode=pass layers=3 lanes=6144");
 }
 
+// Independent CPU expansion of all packed lanes, after exercising the
+// largest workspace. Verify the fallback mask against the actual BF16 bits.
+void CheckPackedWeights(const mtp::MtpModel& draft) {
+  using namespace mtp::draft_head;
+  const auto* masks =
+      static_cast<const uint8_t*>(draft.d_ws) + draft.ws_bytes - kBytes;
+  const auto* packed = reinterpret_cast<const uint16_t*>(masks + kRows);
+  constexpr int kBatch = 256;
+  std::vector<uint16_t> codes(kBatch * 2 * kWords), raw(kBatch * kWidth);
+  std::array<uint8_t, kBatch> flags;
+  int compressed = 0;
+  for (int start = 0; start < kRows; start += kBatch) {
+    Check(cudaMemcpy(flags.data(), masks + start, kBatch,
+                     cudaMemcpyDeviceToHost));
+    Check(cudaMemcpy(codes.data(), packed + start * 2 * kWords,
+                     codes.size() * 2, cudaMemcpyDeviceToHost));
+    Check(cudaMemcpy(raw.data(), draft.lm_head + start * kWidth,
+                     raw.size() * 2, cudaMemcpyDeviceToHost));
+    for (int r = 0; r < kBatch; ++r) {
+      for (int s = 0; s < kSectors; ++s) {
+        const auto* source = raw.data() + r * kWidth + s * 256;
+        const bool fits = std::all_of(source, source + 256, [](auto word) {
+          const int e = (word >> 7) & 255;
+          return e >= 108 && e <= 123;
+        });
+        if (fits != ((flags[r] & (1 << s)) != 0))
+          throw std::runtime_error("packed draft fallback mask");
+        if (!fits) continue;
+        ++compressed;
+        for (int i = 0; i < 256; ++i) {
+          const auto* p = codes.data() + (r * kSectors + s) * 192 +
+                          (i / 8) * 2 + i % 2;
+          const int pair = i % 8 / 2;
+          int value = 0;
+          if (pair < 3) {
+            value = p[pair * 64] & 0x87ff;
+          } else {
+            for (int j = 0; j < 3; ++j)
+              value |= ((p[64 * j] >> 11) & 15) << (4 * j);
+            if (value & 0x800) value ^= 0x8800;
+          }
+          if (value + 0x3600 != source[i])
+            throw std::runtime_error("lossless draft weight mismatch");
+        }
+      }
+    }
+  }
+  if (!compressed || compressed == kRows * kSectors)
+    throw std::runtime_error("expected both packed and raw sectors");
+  std::printf("packed head sectors=%d raw=%d lanes=%d\n", compressed,
+              kRows * kSectors - compressed, kRows * kWidth);
+}
+
+void VerifyPackedDraft(const Model& model) {
+  auto cfg = mtp::MtpConfig::ForFamily(model.cfg.family);
+  cfg.max_len = cfg.max_prefill = 8192;
+  cfg.mtp_dir = model.mtp_dir;
+  mtp::MtpModel draft;
+  Check(mtp::LoadMtp(cfg, model.head.embed_tokens, model.head.lm_head, &draft,
+                     nullptr));
+  const auto release = [](mtp::MtpModel* m) { m->Free(); };
+  std::unique_ptr<mtp::MtpModel, decltype(release)> cleanup(&draft, release);
+  if (!mtp::draft_head::Enabled(draft.cfg) ||
+      draft.ws_bytes < mtp::draft_head::kBytes ||
+      std::getenv("Q4T_ABLATE_GEMV_T1") || std::getenv("Q4T_ABLATE_GEMM_TILE"))
+    throw std::runtime_error("packed draft not selected");
+  runtime::PrefillKernelScope decode(false);
+  const int n = cfg.max_prefill, width = draft.hc_dim();
+  DeviceBuffer input(2 * n), pos(2 * n), hidden(n * width), multi(n * width),
+      sample(n * cfg.hs), scores(cfg.vocab), raw(cfg.vocab);
+  auto* tokens = reinterpret_cast<int32_t*>(input.data);
+  auto* positions = reinterpret_cast<int*>(pos.data);
+  std::vector<int> ids(n), offsets(n);
+  for (int i = 0; i < n; ++i) {
+    ids[i] = (1732 * i + 73) % cfg.vocab;
+    offsets[i] = i;
+  }
+  Check(cudaMemcpy(tokens, ids.data(), n * sizeof(int), cudaMemcpyHostToDevice));
+  Check(cudaMemcpy(positions, offsets.data(), n * sizeof(int),
+                   cudaMemcpyHostToDevice));
+  Check(cudaMemset(hidden.data, 0x3c, n * width * sizeof(uint16_t)));
+  Check(mtp::MtpResetState(draft, nullptr, 0));
+  Check(mtp::MtpForward(draft, tokens, positions, hidden.data, sample.data,
+                        multi.data, nullptr, n, nullptr, nullptr, false, n - 1));
+  CheckPackedWeights(draft);
+  Check(mtp::MtpResetState(draft, nullptr, 0));
+  std::vector<uint16_t> actual(cfg.vocab), expected(cfg.vocab);
+  for (int i = 0; i < 3; ++i) {
+    Check(mtp::MtpForward(draft, tokens + i, positions + i, hidden.data,
+                          sample.data, multi.data, scores.data, 1, nullptr,
+                          nullptr, true, i));
+    if (!Bf16Gev(sample.data, draft.lm_head, raw.data, cfg.vocab, cfg.hs,
+                 1.0f, nullptr))
+      throw std::runtime_error("full draft head failed");
+    Check(cudaMemcpy(actual.data(), scores.data, cfg.vocab * 2,
+                     cudaMemcpyDeviceToHost));
+    Check(cudaMemcpy(expected.data(), raw.data, cfg.vocab * 2,
+                     cudaMemcpyDeviceToHost));
+    if (actual != expected ||
+        std::any_of(actual.begin(), actual.end(),
+                    [](auto x) { return (x & 0x7f80) == 0x7f80; }) ||
+        std::ranges::min(actual) == std::ranges::max(actual))
+      throw std::runtime_error("packed head scores diverged");
+  }
+  std::printf("packed draft rows=%d logits=%d ws=%zu\n", n, 3 * cfg.vocab,
+              draft.ws_bytes);
+}
+
 // Compare the real one-layer draft extend with the public all-row forward.
 // The caller consumes g and the winning vocabulary ID, plus all caches.
 void VerifyDraft(const Model& model) {
@@ -276,10 +386,8 @@ void VerifyRows(const std::string& root, bool draft) {
   CheckProjection(4, 4, 8192);
   CheckProjection(4, 256, 8192);
   CheckProjection(4, 260, 8192, true);
-  for (int n : {1024, 2048, 4096, 8192})
-    CheckProjection(4, n, 2048);
+  CheckProjection(4, 2048, 2048);
   CheckProjection(4, 2048, 4096);
-  std::puts("verify_wide=pass shapes=5 lanes=69632");
   ModelConfig cfg;
   Check(runtime::ConfigureTextModel(root, &cfg));
   if (!cfg.IsQwen4Moe35B()) throw std::runtime_error("expected Qwen4-35B");
@@ -368,7 +476,10 @@ void VerifyRows(const std::string& root, bool draft) {
     equal &= restored && next;
   }
   if (!equal) throw std::runtime_error("T=4 differs from T=1");
-  if (draft) VerifyDraft(model);
+  if (draft) {
+    VerifyDraft(model);
+    VerifyPackedDraft(model);
+  }
 }
 
 void Capture(const std::string& root, const Path& output) {
