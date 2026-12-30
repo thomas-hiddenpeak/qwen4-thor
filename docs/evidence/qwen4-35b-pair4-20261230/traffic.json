@@ -1,0 +1,51 @@
+{
+  "revision": "b5e5f103d0413640b83981af5b9cb932fd0e6d53",
+  "model": "RadixArk/Qwen4-35B-A3B-NVFP4",
+  "mode": "MTP3 without suffix, B=1, one nonterminal round",
+  "unit": "bytes",
+  "draft_matrix_bytes": {
+    "mtp.fc_embedding.weight": 8388608,
+    "mtp.fc_hidden.weight": 8388608,
+    "mtp.hyper_connection_mixer.input_mix_weight_down.weight": 4194304,
+    "mtp.hyper_connection_mixer.input_mix_weight_up.weight": 4194304,
+    "mtp.layers.0.attn_hyper_connection.block_inject_weight.weight": 65536,
+    "mtp.layers.0.attn_hyper_connection.input_mix_weight_down.weight": 4194304,
+    "mtp.layers.0.attn_hyper_connection.input_mix_weight_up.weight": 4194304,
+    "mtp.layers.0.mlp.experts.down_proj": 536870912,
+    "mtp.layers.0.mlp.experts.gate_up_proj": 1073741824,
+    "mtp.layers.0.mlp.gate.weight": 1048576,
+    "mtp.layers.0.mlp.shared_expert.down_proj.weight": 2097152,
+    "mtp.layers.0.mlp.shared_expert.gate_proj.weight": 2097152,
+    "mtp.layers.0.mlp.shared_expert.up_proj.weight": 2097152,
+    "mtp.layers.0.mlp.shared_expert_gate.weight": 4096,
+    "mtp.layers.0.mlp_hyper_connection.block_inject_weight.weight": 65536,
+    "mtp.layers.0.mlp_hyper_connection.input_mix_weight_down.weight": 4194304,
+    "mtp.layers.0.mlp_hyper_connection.input_mix_weight_up.weight": 4194304,
+    "mtp.layers.0.self_attn.indexer.index_qk_proj.weight": 2621440,
+    "mtp.layers.0.self_attn.k_proj.weight": 2097152,
+    "mtp.layers.0.self_attn.o_proj.weight": 16777216,
+    "mtp.layers.0.self_attn.q_proj.weight": 33554432,
+    "mtp.layers.0.self_attn.v_proj.weight": 2097152
+  },
+  "draft_dense": 106565632,
+  "draft_eight_experts": 50331648,
+  "bf16_head": 1017118720,
+  "head_uses": 4,
+  "one_target_row_experts": 566231040,
+  "one_target_row_total": 5106565120,
+  "assumptions": "One read per matrix per pass, four target rows reuse all dense projections. Cases vary reuse of active target experts across input rows. No measured DRAM traffic, cache, PLE, KV, checkpoint, activation or timing inference.",
+  "cases": [
+    {
+      "target_expert_sets_read": 1,
+      "target": 5106565120,
+      "total": 8628613120,
+      "head_fraction": 0.47151
+    },
+    {
+      "target_expert_sets_read": 4,
+      "target": 6805258240,
+      "total": 10327306240,
+      "head_fraction": 0.393953
+    }
+  ]
+}
