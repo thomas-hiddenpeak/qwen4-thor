@@ -1,0 +1,137 @@
+[
+  {
+    "driver": "12ed53b2cbe6f8979454a195e4504ce8a0e828d4ee57e6d0083a40c092ad434d",
+    "capabilities": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ],
+    "requests": 0,
+    "reservation": {
+      "schema": 1,
+      "event": "finalized",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 25432266000,
+      "allocated": 1289,
+      "consumed": 1289,
+      "freed": 1289,
+      "unhanded_remaining": 0,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": true,
+      "active": false,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "ddbd8d3242c564c5e747f4c18a616b636e430efb35899062633ce3f9adb7a72f"
+    },
+    "quota": {
+      "event": "server_destroyed",
+      "enabled": true,
+      "limit_bytes": 118728574156,
+      "charged_bytes": 0,
+      "live_bytes": 0,
+      "pending_bytes": 0,
+      "unknown_bytes": 0,
+      "peak_bytes": 25450091808,
+      "entries": 0,
+      "poisoned": false,
+      "byte_rejections": 0,
+      "entry_rejections": 0,
+      "stream_rejections": 0,
+      "contract_failures": 0,
+      "backend_failures": 0,
+      "scope": "process_requested_cuda_bytes",
+      "physical_ram_limit": false
+    },
+    "start": {
+      "utc": "2026-12-30T14:40:32.103367+00:00",
+      "monotonic": 6831714.620244846,
+      "pid": 3917396,
+      "event": "lease_acquired"
+    },
+    "end": {
+      "utc": "2026-12-30T14:40:46.490696+00:00",
+      "monotonic": 6831729.007574376,
+      "pid": 3917396,
+      "event": "lease_released",
+      "status": "COMMAND_FAILED"
+    },
+    "lease_sha256": "4fb9b7d8dedf857817167e0f45bb91e5ad8e04222e9452c88a09aed799f78348",
+    "samples": 16,
+    "sample_sha256": "4a7dc91728d1eca57e62460ea0e56af6e30ca8d5ca85f85b939b553ebb29940c",
+    "server_sha256": "e6ab4c9c77dfd0966593e6aa3d87b7b3fd793fc74fbd439dca360231dfcfe5ec",
+    "child_returncode": 1,
+    "failure": "TypeError: reference() takes 3 positional arguments but 4 were given"
+  },
+  {
+    "driver": "9e187a6dd67ba4c97f0963353eb6bf5d9f6c0eef6dcbbd62a9d15a75c4e857a3",
+    "capabilities": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ],
+    "requests": 2,
+    "reservation": {
+      "schema": 1,
+      "event": "finalized",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 25432266000,
+      "allocated": 1289,
+      "consumed": 1289,
+      "freed": 1289,
+      "unhanded_remaining": 0,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": true,
+      "active": false,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "ddbd8d3242c564c5e747f4c18a616b636e430efb35899062633ce3f9adb7a72f"
+    },
+    "quota": {
+      "event": "server_destroyed",
+      "enabled": true,
+      "limit_bytes": 118728574156,
+      "charged_bytes": 0,
+      "live_bytes": 0,
+      "pending_bytes": 0,
+      "unknown_bytes": 0,
+      "peak_bytes": 25800582944,
+      "entries": 0,
+      "poisoned": false,
+      "byte_rejections": 0,
+      "entry_rejections": 0,
+      "stream_rejections": 0,
+      "contract_failures": 0,
+      "backend_failures": 0,
+      "scope": "process_requested_cuda_bytes",
+      "physical_ram_limit": false
+    },
+    "start": {
+      "utc": "2026-12-30T14:41:52.562072+00:00",
+      "monotonic": 6831795.07895076,
+      "pid": 3918428,
+      "event": "lease_acquired"
+    },
+    "end": {
+      "utc": "2026-12-30T14:42:47.656288+00:00",
+      "monotonic": 6831850.173166704,
+      "pid": 3918428,
+      "event": "lease_released",
+      "status": "COMPLETED"
+    },
+    "lease_sha256": "a774e3dad78eb88bd2fe1a4fe6bd78a96a872fa43a74bec4436f2bc71d5d8782",
+    "samples": 56,
+    "sample_sha256": "83a9dac7ab6e6423ed87e0fde57e99397e7b895045bb14d7bab5513e5181cada",
+    "server_sha256": "1b1cf3f9b52e5d2bd9b1d8673cab1aec25e9a2fed6ca4f5f00de401c872977ad",
+    "child_returncode": 0
+  }
+]

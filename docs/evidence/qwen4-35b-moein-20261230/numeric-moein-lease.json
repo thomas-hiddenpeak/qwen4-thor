@@ -1,0 +1,50 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/short-35-20261230/moein/.q4t-work/numeric-moein/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/short-35-20261230/moein/.q4t-work/numeric-moein/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/short-35-20261230/moein/.q4t-work/numeric-moein/isolated-home/.local/state",
+    "python3",
+    "-IB",
+    "$ENGINE/.q4t-work/short-35-20261230/check-moein.py",
+    "moein",
+    "--port",
+    "42155"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 3923064,
+      "request_id": "edf5e2b66793e72cde0a54955d77de07",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0016085198149085045
+    },
+    "worker_pid": 3923064,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 49,
+    "completed_queries": 49
+  },
+  "finished": {
+    "utc": "2026-12-30T14:50:23.489137+00:00",
+    "monotonic": 6832306.006014605,
+    "pid": 3923062
+  },
+  "retained_samples_sha256": "a18e03961de3e4aee9d6f3e61a9e2927683909f749752679f24067bc924ed359",
+  "retained_samples": 49
+}
