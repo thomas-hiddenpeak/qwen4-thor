@@ -27,8 +27,8 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 ## Qwen4-35B-A3B NVFP4 源码适配
 
 [#1732 两片交替的有序投影研究](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8235282730)。
-研究分支将宽投影的 32 通道拆为两片，单行调度与无损词表另计。
-保持有序 FP32 和原缓存，HTTP 先导关闭 MTP。未采用。
+两片交替版的 1K 和 4K 首词均未达标，已停止。研究分支恢复主线
+多行投影，独立验证单行调度与完整词表组合。MTP 关闭，未采用。
 
 [#1732 长前缀预留与完整词表](evidence/qwen4-35b-prefix-reserve-20261231/README.md)
 未采用。无 MTP，11 条检索精确通过。五档普通解码提高 2.75%～4.18%，
