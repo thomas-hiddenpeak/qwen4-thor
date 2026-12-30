@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "q4t/model/gemv.h"
 #include "q4t/model/model_owner.h"
 #include "q4t/model/ordered_projection.h"
 #include "q4t/quant/moe_gemm.h"
@@ -63,6 +64,43 @@ int Best(const std::vector<uint16_t>& logits) {
   return std::max_element(logits.begin(), logits.end(),
                           [&](auto a, auto b) { return value(a) < value(b); }) -
          logits.begin();
+}
+
+// Exercise both halves of the full 35B head on the actual BF16 weights.
+// Turning off the scope selects the original single-output warp reduction.
+void CheckHeadPair(const ModelHeadWeights& head) {
+  if (head.hs != 2048 || head.vocab != 248320 || !head.lm_head)
+    throw std::runtime_error("unexpected 35B head dimensions");
+  constexpr int kGuard = 32;
+  DeviceBuffer input(head.hs), output(head.vocab + kGuard);
+  std::vector<uint16_t> x(head.hs);
+  uint32_t state = 20261231;
+  for (int seed = 0; seed < 3; ++seed) {
+    for (auto& v : x) {
+      state = state * 1664525u + 1013904223u;
+      v = static_cast<uint16_t>((state & 0x8000) | (0x3a00 + (state >> 21)));
+    }
+    Check(cudaMemcpy(input.data, x.data(), x.size() * 2,
+                     cudaMemcpyHostToDevice));
+    auto score = [&](bool paired) {
+      OrderedProjectionScope scope(paired);
+      std::vector<uint16_t> scores(head.vocab + kGuard);
+      Check(cudaMemset(output.data, paired ? 0xa5 : 0x5a, head.vocab * 2));
+      Check(cudaMemset(output.data + head.vocab, 0xa5, kGuard * 2));
+      if (!Bf16Gev(input.data, head.lm_head, output.data, head.vocab, head.hs,
+                   1.0f, nullptr))
+        throw std::runtime_error("35B head launch failed");
+      Check(cudaMemcpy(scores.data(), output.data, scores.size() * 2,
+                       cudaMemcpyDeviceToHost));
+      if (!std::all_of(scores.end() - kGuard, scores.end(),
+                       [](uint16_t v) { return v == 0xa5a5; }))
+        throw std::runtime_error("35B head wrote past vocabulary");
+      return scores;
+    };
+    if (score(false) != score(true))
+      throw std::runtime_error("35B head changed a BF16 logit");
+  }
+  std::puts("head_pair=pass vectors=3 vocabulary=248320");
 }
 
 enum class ProjectionKind { kSingle, kHc, kGdn, kQsa };
@@ -254,6 +292,7 @@ void Capture(const std::string& root, const Path& output) {
   ModelOwner owner;
   Check(owner.Load(cfg, nullptr));
   auto& model = owner.Get();
+  CheckHeadPair(model.head);
   CheckExperts(model);
   const size_t count = ids.size() * model.hc_dim();
   DeviceBuffer trunk(count), logits(cfg.vocab);

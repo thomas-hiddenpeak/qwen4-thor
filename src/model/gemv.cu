@@ -16,6 +16,7 @@
 #include <cstring>
 
 #include "q4t/model/gemv.h"
+#include "q4t/model/ordered_projection.h"
 
 namespace q4t {
 namespace model {
@@ -115,6 +116,55 @@ __global__ void Bf16GevKernel(const uint16_t* __restrict__ w,
     // FP32 accumulation, so the M=1 vs M=4 difference can be characterized
     // as accumulation-order vs rounding with real evidence.
     if (fp32_out != nullptr) fp32_out[out_idx] = v;
+  }
+}
+
+// The 35B output head uses the existing warp reduction, outside the ordered
+// residual projections. Share one activation load between two independent
+// rows. Each output still uses the same packs, lanes and shuffle tree.
+constexpr int kHeadRows = 248320;
+constexpr int kHeadWidth = 2048;
+constexpr int kHeadWarps = kGevThreads / 32;
+constexpr int kHeadBlocks = kHeadRows / (2 * kHeadWarps);
+static_assert(kHeadRows == kHeadBlocks * kHeadWarps * 2);
+static_assert(kHeadWidth == kGevThreads * 8);
+
+__global__ void HeadPairKernel(const float4* __restrict__ w,
+                               const float4* __restrict__ x,
+                               uint16_t* __restrict__ y) {
+  __shared__ float4 input[kHeadWidth / 8];
+  const int lane = threadIdx.x % 32;
+  const int row = blockIdx.x + threadIdx.x / 32 * kHeadBlocks;
+  input[threadIdx.x] = x[threadIdx.x];
+  __syncthreads();
+  uint64_t a = 0, b = 0;
+  const float4* left = w + row * (kHeadWidth / 8);
+  const float4* right = left + (kHeadRows / 2) * (kHeadWidth / 8);
+#pragma unroll 4
+  for (int i = lane; i < kHeadWidth / 8; i += 32) {
+    const float4 first = __ldcs(left + i);
+    const float4 second = __ldcs(right + i);
+    const float4 in = input[i];
+    const auto* u = reinterpret_cast<const __nv_bfloat162*>(&first);
+    const auto* v = reinterpret_cast<const __nv_bfloat162*>(&second);
+    const auto* h = reinterpret_cast<const __nv_bfloat162*>(&in);
+#pragma unroll
+    for (int j = 0; j < 4; ++j) {
+      const float2 value = __bfloat1622float2(h[j]);
+      F32x2Fma(a, value, __bfloat1622float2(u[j]));
+      F32x2Fma(b, value, __bfloat1622float2(v[j]));
+    }
+  }
+  float l = F32x2Reduce(a);
+  float r = F32x2Reduce(b);
+#pragma unroll
+  for (int off = 16; off > 0; off >>= 1) {
+    l += __shfl_down_sync(0xffffffff, l, off);
+    r += __shfl_down_sync(0xffffffff, r, off);
+  }
+  if (lane == 0) {
+    y[row] = __bfloat16_as_ushort(__float2bfloat16_rn(l));
+    y[row + kHeadRows / 2] = __bfloat16_as_ushort(__float2bfloat16_rn(r));
   }
 }
 
@@ -266,6 +316,15 @@ __global__ void Fp8SmallMKernel(const uint8_t* __restrict__ w,
 bool Bf16Gev(const uint16_t* x, const uint16_t* w, uint16_t* y, int N, int K,
              float alpha, cudaStream_t stream) {
   if (N <= 0 || K <= 0 || (K & 7) != 0) return false;
+  if (N == kHeadRows && K == kHeadWidth && alpha == 1.0f &&
+      OrderedProjectionScope::Enabled() &&
+      ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(w)) &
+       15u) == 0) {
+    HeadPairKernel<<<kHeadBlocks, kGevThreads, 0, stream>>>(
+        reinterpret_cast<const float4*>(w), reinterpret_cast<const float4*>(x),
+        y);
+    return cudaGetLastError() == cudaSuccess;
+  }
   // HC block injection has only four outputs. Use independent one-warp
   // CTAs without shared-x staging, preserving each row's arithmetic order.
   if (N == 4 && K == 10240 &&
