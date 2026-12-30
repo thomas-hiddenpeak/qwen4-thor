@@ -28,8 +28,8 @@ constexpr size_t kPlanBytes = 8u << 20;
 inline bool Enabled() {
   static const bool enabled = [] {
     const char* value = std::getenv("Q4T_STUDY_GDN_ROUNDING");
-    if (!value || std::strcmp(value, "1") != 0) return false;
-    std::fprintf(stderr, "[study] gdn_qkv_z=screened chunk=512 k=2048\n");
+    if (!value || std::strcmp(value, "observe") != 0) return false;
+    std::fprintf(stderr, "[study] gdn_qkv_z=observe chunk=512 k=2048\n");
     return true;
   }();
   return enabled;
@@ -137,8 +137,54 @@ __global__ void Screen(const Pack* x, const Pack* w, const float* guess,
   }
 }
 
+// All counts refer to the same ordered inputs. Never let a different
+// projection enter the next layer, even when the estimate rounds differently.
+struct Counts {
+  unsigned raw;
+  unsigned selected[3];
+  unsigned missed[3];
+  unsigned reversed_index;
+  unsigned unexpected;
+};
+
+__device__ void CountIf(bool condition, unsigned* dst) {
+  const unsigned mask = __ballot_sync(0xffffffffu, condition);
+  if (threadIdx.x % 32 == 0 && mask) atomicAdd(dst, __popc(mask));
+}
+
+__global__ void Compare(const uint16_t* strict, const uint16_t* screened,
+                        const float* guess, const float* x_norm,
+                        const float* w_norm, int n, int start, Counts* counts) {
+  const int i = blockIdx.x * blockDim.x + threadIdx.x;
+  const float scale = w_norm[i % n] * (0.5f / sqrtf(float(kDepth)));
+  const float sigma = x_norm[i / n] * scale;
+  const float v = guess[i];
+  const float radius = 0x1p-15f * fmaxf(fabsf(v), sigma);
+  const auto raw = __bfloat16_as_ushort(__float2bfloat16_rn(v));
+  const bool wrong = raw != strict[i];
+  const bool invalid = !isfinite(v) || !isfinite(sigma);
+  CountIf(wrong, &counts->raw);
+  for (int level = 0; level < 3; ++level) {
+    const float r = radius * (1 << level);
+    const auto lo = __bfloat16_as_ushort(__float2bfloat16_rn(v - r));
+    const auto hi = __bfloat16_as_ushort(__float2bfloat16_rn(v + r));
+    const bool selected = invalid || r == 0 || lo != hi;
+    CountIf(selected, &counts->selected[level]);
+    CountIf(wrong && !selected, &counts->missed[level]);
+    if (level == 0) {
+      CountIf(invalid || screened[i] != (selected ? strict[i] : raw),
+              &counts->unexpected);
+      if (screened[i] != strict[i]) {
+        // Reverse the index to take a minimum using an initially zero word.
+        atomicMax(&counts->reversed_index, ~(unsigned(start * n + i)));
+      }
+    }
+  }
+}
+
 inline Status Project(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
-                      int n, void* scratch, size_t bytes, cudaStream_t stream) {
+                      int n, void* scratch, size_t bytes, cudaStream_t stream,
+                      int layer) {
   // All arrays share the existing stream-local GEMM arena. Do not borrow
   // the attention intermediates or increase the reservation.
   if (!x || !w || !y || !scratch || m <= 0 || m > 8192 ||
@@ -146,13 +192,20 @@ inline Status Project(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
       (reinterpret_cast<uintptr_t>(scratch) & 255u) ||
       ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(w)) &
        15u) ||
-      bytes < kPlanBytes + (kChunk * n + n + kChunk) * sizeof(float)) {
+      bytes < kPlanBytes + (kChunk * n + n + kChunk) * sizeof(float) +
+                  sizeof(Counts)) {
     return Status::Fail("GDN study shape or workspace");
   }
   auto* guess =
       reinterpret_cast<float*>(static_cast<char*>(scratch) + kPlanBytes);
   float* w_norm = guess + kChunk * n;
   float* x_norm = w_norm + n;
+  auto* counts = reinterpret_cast<Counts*>(x_norm + kChunk);
+  static_assert(kChunk * 8192 * sizeof(uint16_t) <= kPlanBytes);
+  if (!OrderedProjection(x, w, y, m, n, kDepth, stream) ||
+      cudaMemsetAsync(counts, 0, sizeof(Counts), stream) != cudaSuccess) {
+    return Status::Fail("GDN study ordered reference");
+  }
   const auto* weights = reinterpret_cast<const Pack*>(w);
   Norm<<<n, kThreads, 0, stream>>>(weights, w_norm);
   if (cudaGetLastError() != cudaSuccess) {
@@ -179,13 +232,35 @@ inline Status Project(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
       return Status::Fail("GDN study input norm");
     }
     const dim3 grid(n / kCols, (rows + kRows - 1) / kRows);
+    // GEMM has finished using its workspace on this stream. The output
+    // of the original screen is diagnostic only, never an alias of y.
     Screen<<<grid, kThreads, 0, stream>>>(
         activations, weights, guess, x_norm, w_norm,
-        reinterpret_cast<__nv_bfloat16*>(y + start * n), rows, n);
+        static_cast<__nv_bfloat16*>(scratch), rows, n);
     if (cudaGetLastError() != cudaSuccess) {
       return Status::Fail("GDN study ordered correction");
     }
+    Compare<<<rows * n / 256, 256, 0, stream>>>(
+        y + start * n, static_cast<uint16_t*>(scratch), guess, x_norm, w_norm,
+        n, start, counts);
+    if (cudaGetLastError() != cudaSuccess) {
+      return Status::Fail("GDN study comparison");
+    }
   }
+  Counts result{};
+  if (cudaMemcpyAsync(&result, counts, sizeof(result), cudaMemcpyDeviceToHost,
+                      stream) != cudaSuccess ||
+      cudaStreamSynchronize(stream) != cudaSuccess) {
+    return Status::Fail("GDN study counters");
+  }
+  std::fprintf(stderr,
+               "[gdn-observe] %d %d %d %u %u %u %u %u %u %u %d %u\n",
+               layer, m, n, result.raw, result.selected[0], result.missed[0],
+               result.selected[1], result.missed[1], result.selected[2],
+               result.missed[2],
+               result.reversed_index ? int(~result.reversed_index) : -1,
+               result.unexpected);
+  if (result.unexpected) return Status::Fail("GDN study inconsistent counts");
   return Status();
 }
 

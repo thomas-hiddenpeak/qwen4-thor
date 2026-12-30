@@ -1596,7 +1596,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
       return Status::Fail("ordered GDN input projection launch failed");
   } else if (study) {
     s = rounding_study::Project(x, w.in_proj_qkv, d_qkv_raw, T, in_qkv,
-                                workspace, workspace_bytes, stream);
+                                workspace, workspace_bytes, stream, layer_id);
     if (!s.ok()) return s;
   } else if (rowwise_inproj) {
     bool ok = true;
@@ -1652,7 +1652,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   if (!gdn_row) {
     if (study) {
       s = rounding_study::Project(x, w.in_proj_z, d_z, T, v_dim, workspace,
-                                  workspace_bytes, stream);
+                                  workspace_bytes, stream, layer_id);
     } else {
       s = CheckGemm(ProjGemm(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, T, v_dim,
                              hs, 1.0f, 0.0f, workspace, workspace_bytes,
