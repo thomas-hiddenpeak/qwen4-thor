@@ -1,0 +1,66 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/q4-speed-20261230/burst/.q4t-work/pilot-burst/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/q4-speed-20261230/burst/.q4t-work/pilot-burst/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/q4-speed-20261230/burst/.q4t-work/pilot-burst/isolated-home/.local/state",
+    "python3",
+    "-B",
+    "tools/evalscope/run_acceptance.py",
+    "--mode",
+    "performance",
+    "--perf-lengths",
+    "1024",
+    "--perf-repeats",
+    "3",
+    "--binary",
+    "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t",
+    "--model-dir",
+    "$MODEL",
+    "--qwen4-35b",
+    "--output",
+    ".q4t-work/pilot-burst/http",
+    "--fixtures",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/hc-qa/.q4t-work/matrix1/candidate",
+    "--reference",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/hc-qa/.q4t-work/matrix1/candidate/results.json",
+    "--port",
+    "52839"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 3697094,
+      "request_id": "7339b6df7751f450500bec4b5ee12942",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0017517106607556343
+    },
+    "worker_pid": 3697094,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 80,
+    "completed_queries": 80
+  },
+  "finished": {
+    "utc": "2026-12-30T07:11:34.418461+00:00",
+    "monotonic": 6804776.935337714,
+    "pid": 3697092
+  },
+  "retained_samples_sha256": "3ea48f32bfd234c0b3d18a59753c97dcdccaf02fee4bca91953960b1c739fd37",
+  "retained_samples": 80
+}
