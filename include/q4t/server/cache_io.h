@@ -12,8 +12,11 @@
 
 #include "q4t/server/grammar_process.h"
 #include "q4t/status.h"
+#include "q4t/trace/sha256.h"
 
 namespace q4t::server {
+
+class SessionSaveTiming;
 
 struct CacheFile {
   uint64_t generation = 0;
@@ -61,6 +64,11 @@ class CacheIo {
               const Cancel& cancel = {});
   Status Write(CacheFile file, uint64_t offset, std::span<const uint8_t> input,
                const Cancel& cancel = {});
+  // Hash the caller's original bytes while the worker writes its own copy.
+  // Both must finish successfully before the digest can be returned.
+  Status WriteAndHash(CacheFile file, uint64_t offset,
+                      std::span<const uint8_t> input, trace::Digest* digest,
+                      const Cancel& cancel, SessionSaveTiming* timing);
   Status Stat(CacheFile file, CacheFileStat* stat, const Cancel& cancel = {});
   // Cancellation must also bound failure cleanup. If the close cannot be
   // confirmed, retire that generation rather than retain an anonymous file.
@@ -78,7 +86,8 @@ class CacheIo {
   Status Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
                   std::span<const uint8_t> input, std::span<uint8_t> output,
                   CacheFile* created, CacheFileStat* stat,
-                  const Cancel& cancel);
+                  const Cancel& cancel, trace::Digest* digest = nullptr,
+                  SessionSaveTiming* timing = nullptr);
 };
 
 int MaybeRunCacheWorker(int argc, char** argv);

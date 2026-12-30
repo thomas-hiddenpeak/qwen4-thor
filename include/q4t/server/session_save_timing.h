@@ -26,6 +26,7 @@ class SessionSaveTiming {
     kWrite,
     kPublish,
     kCleanup,
+    kHashDuringWrite,
     kCount
   };
   static bool Enabled() {
@@ -88,9 +89,10 @@ class SessionSaveTiming {
     if (!Enabled()) return;
     const double wall = Wall() - start_wall_;
     const double cpu = Cpu() - start_cpu_;
-    constexpr const char* names[] = {"model_lock", "ranges", "cache_lock",
-                                     "metadata", "open", "copy_api", "padding",
-                                     "sha256", "pwrite", "publish", "cleanup"};
+    constexpr const char* names[] = {
+        "model_lock", "ranges", "cache_lock", "metadata", "open", "copy_api",
+        "padding", "sha256", "pwrite", "publish", "cleanup", "in_write_sha256"};
+    static_assert(sizeof(names) / sizeof(*names) == kCount);
     double measured_wall = 0, measured_cpu = 0;
     flockfile(stderr);
     std::fprintf(
@@ -104,8 +106,13 @@ class SessionSaveTiming {
         max_write_ms, slow_writes, incremental, reused_bytes,
         reused_blocks, scanned_bytes, file_span, allocated_bytes);
     for (int i = 0; i < kCount; ++i) {
-      measured_wall += wall_[i];
-      measured_cpu += cpu_[i];
+      // A nested hash is already included in the caller's dispatch time.
+      if (i == kHashDuringWrite) {
+        if (!calls_[i]) continue;
+      } else {
+        measured_wall += wall_[i];
+        measured_cpu += cpu_[i];
+      }
       std::fprintf(stderr, " %s_ms=%.3f %s_cpu_ms=%.3f %s_calls=%zu", names[i],
                    wall_[i], names[i], cpu_[i], names[i], calls_[i]);
     }
