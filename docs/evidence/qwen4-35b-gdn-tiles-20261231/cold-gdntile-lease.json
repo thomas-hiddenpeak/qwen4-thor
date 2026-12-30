@@ -1,0 +1,68 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/short-35-20261230/gdntile/.q4t-work/cold-gdntile/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/short-35-20261230/gdntile/.q4t-work/cold-gdntile/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/short-35-20261230/gdntile/.q4t-work/cold-gdntile/isolated-home/.local/state",
+    "python3",
+    "-B",
+    "tools/evalscope/run_acceptance.py",
+    "--mode",
+    "performance",
+    "--perf-lengths",
+    "45056",
+    "--request-deadline-ms",
+    "5400000",
+    "--perf-repeats",
+    "3",
+    "--binary",
+    "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t",
+    "--model-dir",
+    "$MODEL",
+    "--qwen4-35b",
+    "--output",
+    ".q4t-work/cold-gdntile/http",
+    "--fixtures",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/fixtures/performance",
+    "--reference",
+    "$ENGINE/.q4t-work/short-35-20261230/gdnhost/.q4t-work/cold-gdnhost/http/results.json",
+    "--port",
+    "47423"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 4054185,
+      "request_id": "1d2ea43738134393c0d03ce9adf46789",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0018326891586184502
+    },
+    "worker_pid": 4054185,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 110,
+    "completed_queries": 110
+  },
+  "finished": {
+    "utc": "2026-12-30T19:18:17.458691+00:00",
+    "monotonic": 6848379.975568121,
+    "pid": 4054183
+  },
+  "retained_samples_sha256": "24a9fdb235f24a86c907a2e47a873e40f8c101bfea8c3885fa3802da67a4bfc8",
+  "retained_samples": 110
+}
