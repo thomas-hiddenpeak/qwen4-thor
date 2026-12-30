@@ -1,0 +1,228 @@
+{
+  "receipt": {
+    "status": "COMMAND_FAILED",
+    "command": [
+      "env",
+      "HOME=$ENGINE/.q4t-work/short-35-20261230/outpack/.q4t-work/numeric-outpack/isolated-home",
+      "XDG_CACHE_HOME=$ENGINE/.q4t-work/short-35-20261230/outpack/.q4t-work/numeric-outpack/isolated-home/.cache",
+      "XDG_STATE_HOME=$ENGINE/.q4t-work/short-35-20261230/outpack/.q4t-work/numeric-outpack/isolated-home/.local/state",
+      "python3",
+      "-IB",
+      "$ENGINE/.q4t-work/short-35-20261230/check-outpack.py",
+      "4e67f1865c3544fba24545d82b375c6f0d564fccf29bc856dd9c049f72e51c4c",
+      "--port",
+      "33565"
+    ],
+    "compute_backend": "nvml",
+    "lock_path": "gpu-exclusive.lock",
+    "poll_interval_seconds": 1.0,
+    "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+    "performance_acceptance": false,
+    "child_returncode": 1,
+    "external_lease": false,
+    "nvml_worker_lifetime": "lease",
+    "nvml_session": {
+      "status": "OK",
+      "shutdown": {
+        "status": "OK",
+        "pids": null,
+        "worker_lifetime": "lease",
+        "operation": "shutdown",
+        "worker_pid": 4171542,
+        "request_id": "81d016140af6216af4eb5dff05c90698",
+        "api_calls": [
+          "shutdown"
+        ],
+        "seconds": 0.00155638437718153
+      },
+      "worker_pid": 4171542,
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 7,
+      "completed_queries": 7
+    },
+    "finished": {
+      "utc": "2026-12-30T22:55:17.050711+00:00",
+      "monotonic": 6861399.567587704,
+      "pid": 4171540
+    }
+  },
+  "window": [
+    {
+      "utc": "2026-12-30T22:55:11.833760+00:00",
+      "monotonic": 6861394.350638848,
+      "pid": 4171540,
+      "event": "lease_acquired"
+    },
+    {
+      "utc": "2026-12-30T22:55:17.050678+00:00",
+      "monotonic": 6861399.567555806,
+      "pid": 4171540,
+      "event": "lease_released",
+      "status": "COMMAND_FAILED"
+    }
+  ],
+  "samples": [
+    {
+      "status": "OK",
+      "pids": [],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 4171542,
+      "request_id": "6363be3bf23930053cb69a9f177a0778",
+      "api_calls": [
+        "import_pynvml",
+        "init",
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [],
+      "monotonic": 6861394.403370857,
+      "seconds": 0.052428713999688625
+    },
+    {
+      "status": "OK",
+      "pids": [],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 4171542,
+      "request_id": "6aac657fde0e1524267a3dcb60492f68",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [],
+      "monotonic": 6861394.420705219,
+      "seconds": 0.0001241760328412056
+    },
+    {
+      "status": "OK",
+      "pids": [
+        4171545
+      ],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 4171542,
+      "request_id": "db76043ceaafdb8806b7590119c44d38",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [
+        {
+          "device": 0,
+          "pid": 4171545,
+          "used_bytes": 399204352
+        }
+      ],
+      "monotonic": 6861395.436950413,
+      "seconds": 0.0007254984229803085
+    },
+    {
+      "status": "OK",
+      "pids": [
+        4171545
+      ],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 4171542,
+      "request_id": "e0c7a4b94a24ffc41a60ff323c7df70b",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [
+        {
+          "device": 0,
+          "pid": 4171545,
+          "used_bytes": 248209408
+        }
+      ],
+      "monotonic": 6861396.45400041,
+      "seconds": 0.00024643540382385254
+    },
+    {
+      "status": "OK",
+      "pids": [
+        4171545
+      ],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 4171542,
+      "request_id": "220db6c7c4b3bd6b0b82ac9ad86e5234",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [
+        {
+          "device": 0,
+          "pid": 4171545,
+          "used_bytes": 382427136
+        }
+      ],
+      "monotonic": 6861397.471818336,
+      "seconds": 0.00022449064999818802
+    },
+    {
+      "status": "OK",
+      "pids": [
+        4171545
+      ],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 4171542,
+      "request_id": "606fbb5cade87e9d6b473fccaf5e7c5d",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [
+        {
+          "device": 0,
+          "pid": 4171545,
+          "used_bytes": 382427136
+        }
+      ],
+      "monotonic": 6861398.488856905,
+      "seconds": 0.0002786461263895035
+    },
+    {
+      "status": "OK",
+      "pids": [],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 4171542,
+      "request_id": "6d4cbff5af3896cf85dbb8c737e205ac",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [],
+      "monotonic": 6861399.505501739,
+      "seconds": 0.00029412005096673965
+    }
+  ],
+  "probe": {
+    "pid": 4171545,
+    "begin": 6861394.520131637,
+    "end": 6861399.240166555
+  },
+  "raw": "hc_comparison=pass lanes=54876160\n{\"cases\":36,\"output_values\":339345408,\"state_values\":18874368,\"mismatches\":0,\"nonfinite\":0}\n",
+  "driver": "665f19e58f7647040aceb76fe2620989fcd0215676e94ef98a92fddde29e39c6",
+  "error": "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+}
