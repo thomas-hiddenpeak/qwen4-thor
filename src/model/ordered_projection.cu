@@ -272,11 +272,9 @@ __device__ __forceinline__ void FetchRows(RowTile& tile, const Pack* w,
   __pipeline_commit();
 }
 
-__global__ void ProjectWide(const Pack* __restrict__ x,
-                            const Pack* __restrict__ w,
-                            __nv_bfloat16* __restrict__ out, int packs) {
+__device__ __forceinline__ __nv_bfloat16 WideDot(const Pack* x, const Pack* w,
+                                                int packs) {
   __shared__ RowTile buffers[2];
-  w += static_cast<size_t>(blockIdx.x) * 32 * packs;
   FetchRows(buffers[0], w, packs);
   float acc = 0;
   for (int i = 0; i < packs; i += kBurst) {
@@ -302,7 +300,37 @@ __global__ void ProjectWide(const Pack* __restrict__ x,
     }
     __syncwarp();
   }
-  out[blockIdx.x * 32 + threadIdx.x] = __float2bfloat16_rn(acc);
+  return __float2bfloat16_rn(acc);
+}
+
+__global__ void ProjectWide(const Pack* __restrict__ x,
+                            const Pack* __restrict__ w,
+                            __nv_bfloat16* __restrict__ out, int packs) {
+  const int first = blockIdx.x * 32;
+  out[first + threadIdx.x] =
+      WideDot(x, w + static_cast<size_t>(first) * packs, packs);
+}
+
+struct Projection {
+  const Pack* weights;
+  __nv_bfloat16* output;
+};
+
+// Dispatch the two one-warp projections alongside the wide grids. Keep
+// disjoint output rows and complete each dot in the same lane as before.
+__global__ void ProjectGdn(const Pack* x, Projection qkv, Projection z,
+                           Projection a, Projection b) {
+  constexpr int kPacks = 2048 / 8;
+  constexpr int kZ = 2 + 8192 / 32;
+  const int block = blockIdx.x;
+  Projection p = block == 0 ? a : b;
+  int first = 0;
+  if (block >= 2) {
+    p = block < kZ ? qkv : z;
+    first = (block - (block < kZ ? 2 : kZ)) * 32;
+  }
+  p.output[first + threadIdx.x] =
+      WideDot(x, p.weights + first * kPacks, kPacks);
 }
 
 // Share each weight load across rows. Splitting K across lanes would
@@ -374,6 +402,26 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
     Project<4><<<static_cast<int>(blocks), 32, 0, stream>>>(
         input, weight, output, m, n, k / 8);
   }
+  return cudaGetLastError() == cudaSuccess;
+}
+
+bool OrderedGdnRow(const uint16_t* x, const uint16_t* qkv_weight,
+                   const uint16_t* z_weight, const uint16_t* a_weight,
+                   const uint16_t* b_weight, uint16_t* qkv, uint16_t* z,
+                   uint16_t* a, uint16_t* b, cudaStream_t stream) {
+  const auto valid = [](const uint16_t* p) {
+    return p && (reinterpret_cast<uintptr_t>(p) & 15u) == 0;
+  };
+  if (!valid(x) || !valid(qkv_weight) || !valid(z_weight) || !valid(a_weight) ||
+      !valid(b_weight) || !qkv || !z || !a || !b)
+    return false;
+  const auto pair = [](const uint16_t* w, uint16_t* y) {
+    return Projection{reinterpret_cast<const Pack*>(w),
+                      reinterpret_cast<__nv_bfloat16*>(y)};
+  };
+  ProjectGdn<<<2 + (8192 + 4096) / 32, 32, 0, stream>>>(
+      reinterpret_cast<const Pack*>(x), pair(qkv_weight, qkv),
+      pair(z_weight, z), pair(a_weight, a), pair(b_weight, b));
   return cudaGetLastError() == cudaSuccess;
 }
 
