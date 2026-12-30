@@ -1,0 +1,276 @@
+{
+  "programs": {
+    "quad": "97f310e39c3336fad16c748b5aa6440f12977ed99e3fe458b91ac25a001dc3e6",
+    "slots": "5d71d3bd6d415e300477f8618e87aea2a79a665159d2a99a928cd6adac7a37de"
+  },
+  "kernels": [
+    {
+      "head_group": 12,
+      "parallel": false,
+      "instructions": 2280,
+      "original_sass": "8af9d81661f549be3d23f076da1cf97d691f0a2b1c9e2742907b3f2bc515ba37",
+      "candidate_sass": "9c638e9572481e5654260dab55a408570c141c078305a4b7461c6638eef59020",
+      "swaps": [
+        {
+          "first": 731,
+          "last": 733,
+          "before": [
+            "LDS R17, [R8+0x1080]",
+            "IMAD R45, R4, 0x108, R45",
+            "LDS R18, [R8+0x10]"
+          ]
+        },
+        {
+          "first": 737,
+          "last": 739,
+          "before": [
+            "LDS R13, [R8+0x10a0]",
+            "UIMAD UR5, UR4, 0x2100, UR5",
+            "LDS R14, [R8+0x30]"
+          ]
+        },
+        {
+          "first": 751,
+          "last": 752,
+          "before": [
+            "LDS R17, [R8+0x10c0]",
+            "LDS R18, [R8+0x50]"
+          ]
+        },
+        {
+          "first": 758,
+          "last": 759,
+          "before": [
+            "LDS R17, [R8+0x10e0]",
+            "LDS R18, [R8+0x70]"
+          ]
+        },
+        {
+          "first": 765,
+          "last": 766,
+          "before": [
+            "LDS R17, [R8+0x1100]",
+            "LDS R18, [R8+0x90]"
+          ]
+        },
+        {
+          "first": 772,
+          "last": 773,
+          "before": [
+            "LDS R17, [R8+0x1120]",
+            "LDS R18, [R8+0xb0]"
+          ]
+        },
+        {
+          "first": 779,
+          "last": 780,
+          "before": [
+            "LDS R17, [R8+0x1140]",
+            "LDS R18, [R8+0xd0]"
+          ]
+        },
+        {
+          "first": 786,
+          "last": 787,
+          "before": [
+            "LDS R17, [R8+0x1160]",
+            "LDS R18, [R8+0xf0]"
+          ]
+        },
+        {
+          "first": 793,
+          "last": 794,
+          "before": [
+            "LDS R17, [R8+0x1180]",
+            "LDS R18, [R8+0x110]"
+          ]
+        },
+        {
+          "first": 800,
+          "last": 801,
+          "before": [
+            "LDS R17, [R8+0x11a0]",
+            "LDS R18, [R8+0x130]"
+          ]
+        },
+        {
+          "first": 807,
+          "last": 808,
+          "before": [
+            "LDS R17, [R8+0x11c0]",
+            "LDS R18, [R8+0x150]"
+          ]
+        },
+        {
+          "first": 814,
+          "last": 815,
+          "before": [
+            "LDS R17, [R8+0x11e0]",
+            "LDS R18, [R8+0x170]"
+          ]
+        },
+        {
+          "first": 821,
+          "last": 822,
+          "before": [
+            "LDS R17, [R8+0x1200]",
+            "LDS R18, [R8+0x190]"
+          ]
+        },
+        {
+          "first": 828,
+          "last": 829,
+          "before": [
+            "LDS R17, [R8+0x1220]",
+            "LDS R18, [R8+0x1b0]"
+          ]
+        },
+        {
+          "first": 835,
+          "last": 836,
+          "before": [
+            "LDS R17, [R8+0x1240]",
+            "LDS R18, [R8+0x1d0]"
+          ]
+        },
+        {
+          "first": 842,
+          "last": 843,
+          "before": [
+            "LDS R17, [R8+0x1260]",
+            "LDS R18, [R8+0x1f0]"
+          ]
+        }
+      ]
+    },
+    {
+      "head_group": 12,
+      "parallel": true,
+      "instructions": 2112,
+      "original_sass": "225a5b1448b6056662d03c1b3aabe10b12a148f5240de2b8287ea732b28d745a",
+      "candidate_sass": "4857d4c9319ec616f1969a3aa2c963ef14a4c41314f9ee572938ee805ca7b1d4",
+      "swaps": [
+        {
+          "first": 722,
+          "last": 723,
+          "before": [
+            "LDS R17, [R5+0x1080]",
+            "LDS R18, [R5+0x10]"
+          ]
+        },
+        {
+          "first": 741,
+          "last": 742,
+          "before": [
+            "LDS R17, [R5+0x10c0]",
+            "LDS R18, [R5+0x50]"
+          ]
+        },
+        {
+          "first": 748,
+          "last": 749,
+          "before": [
+            "LDS R17, [R5+0x10e0]",
+            "LDS R18, [R5+0x70]"
+          ]
+        },
+        {
+          "first": 755,
+          "last": 756,
+          "before": [
+            "LDS R17, [R5+0x1100]",
+            "LDS R18, [R5+0x90]"
+          ]
+        },
+        {
+          "first": 762,
+          "last": 763,
+          "before": [
+            "LDS R17, [R5+0x1120]",
+            "LDS R18, [R5+0xb0]"
+          ]
+        },
+        {
+          "first": 769,
+          "last": 770,
+          "before": [
+            "LDS R17, [R5+0x1140]",
+            "LDS R18, [R5+0xd0]"
+          ]
+        },
+        {
+          "first": 776,
+          "last": 777,
+          "before": [
+            "LDS R17, [R5+0x1160]",
+            "LDS R18, [R5+0xf0]"
+          ]
+        },
+        {
+          "first": 783,
+          "last": 784,
+          "before": [
+            "LDS R17, [R5+0x1180]",
+            "LDS R18, [R5+0x110]"
+          ]
+        },
+        {
+          "first": 790,
+          "last": 791,
+          "before": [
+            "LDS R17, [R5+0x11a0]",
+            "LDS R18, [R5+0x130]"
+          ]
+        },
+        {
+          "first": 797,
+          "last": 798,
+          "before": [
+            "LDS R17, [R5+0x11c0]",
+            "LDS R18, [R5+0x150]"
+          ]
+        },
+        {
+          "first": 804,
+          "last": 805,
+          "before": [
+            "LDS R17, [R5+0x11e0]",
+            "LDS R18, [R5+0x170]"
+          ]
+        },
+        {
+          "first": 811,
+          "last": 812,
+          "before": [
+            "LDS R17, [R5+0x1200]",
+            "LDS R18, [R5+0x190]"
+          ]
+        },
+        {
+          "first": 818,
+          "last": 819,
+          "before": [
+            "LDS R17, [R5+0x1220]",
+            "LDS R18, [R5+0x1b0]"
+          ]
+        },
+        {
+          "first": 825,
+          "last": 826,
+          "before": [
+            "LDS R17, [R5+0x1240]",
+            "LDS R18, [R5+0x1d0]"
+          ]
+        },
+        {
+          "first": 832,
+          "last": 833,
+          "before": [
+            "LDS R17, [R5+0x1260]",
+            "LDS R18, [R5+0x1f0]"
+          ]
+        }
+      ]
+    }
+  ]
+}
