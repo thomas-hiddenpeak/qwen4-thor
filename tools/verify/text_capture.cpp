@@ -67,7 +67,7 @@ int Best(const std::vector<uint16_t>& logits) {
 
 // Check independent inputs, row/column tails and the single-row path. The
 // leading cancellation distinguishes an ordered FP32 dot from a split sum.
-void CheckProjection(int m, int n, int k) {
+void CheckProjection(int m, int n, int k, bool paired = false) {
   std::vector<uint16_t> x(m * k), w(n * k), result(m * n);
   uint32_t state = 20261229;
   const auto sample = [&] {
@@ -81,13 +81,27 @@ void CheckProjection(int m, int n, int k) {
   w[0] = 0x4b80;  // 2^24
   w[1] = 0x3f80;
   w[2] = 0xcb80;  // -2^24
+  if (paired) {
+    if (m != 1 || n != 260 || k != 8192)
+      throw std::runtime_error("wrong HC pair test dimensions");
+    std::copy_n(w.begin(), k, w.begin() + 256 * k);
+  }
   DeviceBuffer a(x.size()), b(w.size()), out(result.size());
   Check(cudaMemcpy(a.data, x.data(), x.size() * 2, cudaMemcpyHostToDevice));
   Check(cudaMemcpy(b.data, w.data(), w.size() * 2, cudaMemcpyHostToDevice));
-  if (OrderedProjection(a.data + 1, b.data, out.data, m, n, k, nullptr) ||
-      OrderedProjection(a.data, b.data, out.data, m, n, k - 1, nullptr) ||
-      !OrderedProjection(a.data, b.data, out.data, m, n, k, nullptr))
-    throw std::runtime_error("ordered projection validation failed");
+  if (paired) {
+    const auto* inject = b.data + 256 * k;
+    auto* gate = out.data + 256;
+    if (OrderedHcPair(a.data, b.data, inject + 1, out.data, gate, nullptr) ||
+        OrderedHcPair(a.data, b.data, inject, out.data, nullptr, nullptr) ||
+        !OrderedHcPair(a.data, b.data, inject, out.data, gate, nullptr))
+      throw std::runtime_error("ordered HC pair validation failed");
+  } else {
+    if (OrderedProjection(a.data + 1, b.data, out.data, m, n, k, nullptr) ||
+        OrderedProjection(a.data, b.data, out.data, m, n, k - 1, nullptr) ||
+        !OrderedProjection(a.data, b.data, out.data, m, n, k, nullptr))
+      throw std::runtime_error("ordered projection validation failed");
+  }
   Check(cudaMemcpy(result.data(), out.data, result.size() * 2,
                    cudaMemcpyDeviceToHost));
   const auto fp = [](uint16_t v) {
@@ -191,7 +205,9 @@ void Capture(const std::string& root, const Path& output) {
   CheckProjection(1, 32, 2048);
   CheckProjection(1, 2048, 4096);
   CheckProjection(1, 64, 264);
-  std::puts("ordered_projection=pass cases=11");
+  CheckProjection(1, 260, 8192, true);
+  CheckProjection(257, 4, 8192);
+  std::puts("ordered_projection=pass cases=13");
   ModelOwner owner;
   Check(owner.Load(cfg, nullptr));
   auto& model = owner.Get();

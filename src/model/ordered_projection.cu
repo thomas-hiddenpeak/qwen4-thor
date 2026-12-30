@@ -83,21 +83,34 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
   }
 }
 
-// In single-token 35B HC decode, four injection outputs or 256 down
-// outputs each span 8192 channels. Load contiguous intervals of each
-// vector cooperatively, without reducing partial sums across lanes.
+// Each 35B HC down or injection output spans 8192 channels. Load contiguous
+// intervals cooperatively, without reducing partial sums across lanes.
 constexpr int kHcPacks = 8192 / 8;
 constexpr int kTile = 128;
 constexpr int kColumns = 4;
 static_assert(kHcPacks % kTile == 0);
 
+template <int Columns, bool Paired = false>
 __global__ void ProjectHcRow(const Pack* __restrict__ x,
                              const Pack* __restrict__ w,
-                             __nv_bfloat16* __restrict__ out) {
+                             __nv_bfloat16* __restrict__ out,
+                             const Pack* inject_w,
+                             __nv_bfloat16* inject) {
+  static_assert(!Paired || Columns == 256);
+  x += static_cast<size_t>(blockIdx.y) * kHcPacks;
+  out += static_cast<size_t>(blockIdx.y) * Columns;
+  int first = blockIdx.x * kColumns;
+  if constexpr (Paired) {
+    // The extra CTA reads the same row and writes four disjoint results.
+    if (first == Columns) {
+      w = inject_w;
+      out = inject;
+      first = 0;
+    }
+  }
   // Pad each row by one vector so the four readers use distinct banks.
   __shared__ Pack tile[kColumns + 1][kTile + 1];
   const int tid = threadIdx.x;
-  const int first = blockIdx.x * kColumns;
   float acc = 0;
   for (int base = 0; base < kHcPacks; base += kTile) {
     tile[0][tid] = x[base + tid];
@@ -196,8 +209,12 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
     const dim3 grid((m - 1) / kSide + 1, n / kSide);
     ProjectTile<<<grid, kThreads, 0, stream>>>(input, weight, output, m, n,
                                               k / 8);
-  } else if (m == 1 && k == 8192 && (n == 4 || n == 256)) {
-    ProjectHcRow<<<n / kColumns, kTile, 0, stream>>>(input, weight, output);
+  } else if (k == 8192 && n == 4 && m <= 65535) {
+    ProjectHcRow<4><<<dim3(1, m), kTile, 0, stream>>>(input, weight, output,
+                                                       nullptr, nullptr);
+  } else if (m == 1 && k == 8192 && n == 256) {
+    ProjectHcRow<256><<<n / kColumns, kTile, 0, stream>>>(
+        input, weight, output, nullptr, nullptr);
   } else if (m == 1 && n % 32 == 0 && k % (8 * kBurst) == 0) {
     ProjectRow<<<tiles, 32, 0, stream>>>(input, weight, output, k / 8);
   } else if (m == 1) {
@@ -208,6 +225,23 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
     Project<4><<<static_cast<int>(blocks), 32, 0, stream>>>(
         input, weight, output, m, n, k / 8);
   }
+  return cudaGetLastError() == cudaSuccess;
+}
+
+bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
+                   const uint16_t* inject_weight, uint16_t* down,
+                   uint16_t* inject, cudaStream_t stream) {
+  if (!x || !down_weight || !inject_weight || !down || !inject ||
+      ((reinterpret_cast<uintptr_t>(x) |
+        reinterpret_cast<uintptr_t>(down_weight) |
+        reinterpret_cast<uintptr_t>(inject_weight)) & 15u))
+    return false;
+  ProjectHcRow<256, true><<<256 / kColumns + 1, kTile, 0, stream>>>(
+      reinterpret_cast<const Pack*>(x),
+      reinterpret_cast<const Pack*>(down_weight),
+      reinterpret_cast<__nv_bfloat16*>(down),
+      reinterpret_cast<const Pack*>(inject_weight),
+      reinterpret_cast<__nv_bfloat16*>(inject));
   return cudaGetLastError() == cudaSuccess;
 }
 
