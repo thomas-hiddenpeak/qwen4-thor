@@ -1,6 +1,7 @@
 // Device-selected expert matrices, two grouped GEMMs, fixed-slot combine.
 //
-// Supports 1 <= T <= 8 tokens (R = T*k rows).
+// Decode supports 1 <= T <= 8 tokens (R = T*k rows). Resident 35B prefill
+// uses a separate, fixed 256-group plan for 256 <= T <= 8192.
 //
 // T=1: every (token, slot) pair is one independent M=1 NVFP4 GEMM row, so
 // the expert output uses the same per-row arithmetic as the original
@@ -36,8 +37,6 @@ namespace {
 constexpr int kSlots = 10;
 constexpr int kMaxT = 8;
 constexpr int kMaxRows = kMaxT * kSlots;  // 80
-constexpr int kArraySize = kMaxRows;  // Every pointer/shape array is
-                                      // 16-byte aligned (80 * 8 = 640 B).
 constexpr int kHidden = 2560;
 constexpr int kIntermediate = 640;
 constexpr int kPackedStride = kHidden / 2;
@@ -45,11 +44,11 @@ constexpr int kScaleStride = 40 * 512;  // SfBufferSize(1, 2560).
 constexpr int kE = 512;
 constexpr int kGuAtom = 40 * 512;   // SfBufferSize(1, kHidden).
 constexpr int kDnAtom = 10 * 512;   // SfBufferSize(1, kIntermediate).
-constexpr int kGuGTiles = 40;       // SfNumGtiles(kHidden).
-constexpr int kDnGTiles = 10;       // SfNumGtiles(kIntermediate).
 constexpr int kDnPackedStride = kIntermediate / 2;
 
-struct alignas(16) DeviceBatch {
+template <int kArraySize>
+struct alignas(16) DeviceGroups {
+  static_assert(kArraySize % 4 == 0);  // 16-byte aligned pointer/shape arrays.
   const void* weights[kArraySize];
   const void* activations[kArraySize];
   void* outputs[kArraySize];
@@ -64,6 +63,7 @@ struct alignas(16) DeviceBatch {
   int dim_one[kArraySize];
   int dim_m[kArraySize];  // Grouped mode: per-group row count (0 = skip).
 };
+using DeviceBatch = DeviceGroups<kMaxRows>;
 constexpr size_t kBatchBytes = (sizeof(DeviceBatch) + 255) & ~size_t{255};
 
 struct StageWeights {
@@ -250,46 +250,45 @@ __global__ void MoEDecodeGroupPlanKernel(
 // quantization expressions as PrepareMoEDecodeKernel; only the row
 // placement changes (compact row dst = offset[e] + row_pos[r], local row
 // row_pos[r] inside the expert's shared swizzle atom).
-template <bool Down>
+template <bool Down, bool Prefill35 = false>
 __global__ void MoEDecodeGroupGatherKernel(
     const uint16_t* input, const int32_t* __restrict__ expert_ids,
     const int32_t* __restrict__ offset, const int32_t* __restrict__ row_pos,
     const int32_t* row_of_flat, StageWeights weights,
     uint8_t* packed, uint8_t* scales, int32_t* __restrict__ row_of_flat_out,
-    int R, int k) {
-  constexpr int kdim = Down ? kIntermediate : kHidden;
+    int R, int k, const int32_t* scale_base = nullptr) {
+  constexpr int hidden = Prefill35 ? 2048 : kHidden;
+  constexpr int mid = Prefill35 ? 512 : kIntermediate;
+  constexpr int kdim = Down ? mid : hidden;
   constexpr int groups = kdim / 16;
-  constexpr int g_tiles = Down ? kDnGTiles : kGuGTiles;
-  constexpr int atom = Down ? kDnAtom : kGuAtom;
-  constexpr int packed_stride = Down ? kDnPackedStride : kPackedStride;
+  constexpr int g_tiles = kdim / 64;
+  constexpr int atom = g_tiles * 512;
+  constexpr int packed_stride = kdim / 2;
   const int idx = blockIdx.x * blockDim.x + threadIdx.x;
   if (idx < R && !Down) {
     const int e = expert_ids[idx];
-    row_of_flat_out[idx] = offset[e] + row_pos[idx];
+    row_of_flat_out[idx] = Prefill35 && row_pos[idx] < 0
+                               ? 0
+                               : offset[e] + row_pos[idx];
   }
   if (idx >= R * groups) return;
   const int r = idx / groups;
   const int g = idx % groups;
   const int e = expert_ids[r];
+  if (Prefill35 && row_pos[r] < 0) return;
   const int dst = offset[e] + row_pos[r];
   const int local = row_pos[r];
   const float inv_scale = weights.input_scale[e];
-  // Down reads the gate/up GEMM output, compact row row_of_flat[r] at
-  // row_of_flat[r] * 2 * kIntermediate; Up reads the hidden state, laid out
-  // per token (token t at t * kHidden).
-  const uint16_t* row = Down
-                            ? input +
-                                  static_cast<size_t>(row_of_flat[r]) *
-                                      2 * kIntermediate
-                            : input +
-                                  static_cast<size_t>(r / k) * kHidden;
+  const uint16_t* row =
+      Down ? input + static_cast<size_t>(row_of_flat[r]) * 2 * mid
+           : input + static_cast<size_t>(r / k) * hidden;
   float a[16];
   float gmax = 0.0f;
 #pragma unroll
   for (int j = 0; j < 16; ++j) {
     if constexpr (Down) {
       const float gv = Bf16ToFloat(row[g * 16 + j]);
-      const float uv = Bf16ToFloat(row[kIntermediate + g * 16 + j]);
+      const float uv = Bf16ToFloat(row[mid + g * 16 + j]);
       const float s = 1.0f / (1.0f + __expf(-gv));
       a[j] = gv * s * uv;
     } else {
@@ -308,9 +307,10 @@ __global__ void MoEDecodeGroupGatherKernel(
     const int c1 = FloatToE2m1Code(a[2 * j + 1] * inv);
     dst_p[j] = static_cast<uint8_t>((c1 << 4) | (c0 & 0xF));
   }
-  // Shared swizzle atom per expert; local row < 32 keeps the atom single.
-  scales[static_cast<size_t>(offset[e]) * atom +
-         SfOffsetDev(local, g, g_tiles)] = sf_code;
+  // The prefill plan reserves ceil(rows / 128) swizzle atoms per expert.
+  const int first_atom = Prefill35 ? scale_base[e] : offset[e];
+  const size_t base = static_cast<size_t>(first_atom) * atom;
+  scales[base + SfOffsetDev(local, g, g_tiles)] = sf_code;
 }
 
 // Build the fixed-R grouped batch: group i (i < U) is expert expert_list[i]
@@ -402,7 +402,8 @@ Status LtError(cublasStatus_t result, const char* operation) {
 //   grouped  (grouped=true) : M_e rows per group (cols from dim_m, a device
 //   array read at execution time; 0 skips the group), so the active-expert
 //   count never reaches the host.
-Status GroupedProjection(DeviceBatch* batch, int R, int n, int k,
+template <int Capacity>
+Status GroupedProjection(DeviceGroups<Capacity>* batch, int R, int n, int k,
                          void* workspace, size_t workspace_bytes,
                          cudaStream_t stream, bool grouped) {
   std::lock_guard<std::mutex> lock(LtCacheMutex());
@@ -496,7 +497,7 @@ Status GroupedProjection(DeviceBatch* batch, int R, int n, int k,
     LT_TRY(cublasLtMatmulPreferenceSetAttribute(
         &pref, CUBLASLT_MATMUL_PREF_MAX_WORKSPACE_BYTES, &workspace_bytes,
         sizeof(workspace_bytes)));
-    const int64_t avg_n = n, avg_m = 1, avg_k = k;
+    const int64_t avg_n = n, avg_m = Capacity == 256 ? 128 : 1, avg_k = k;
     LT_TRY(cublasLtMatmulPreferenceSetAttribute(
         &pref, CUBLASLT_MATMUL_PREF_GROUPED_DESC_D_AVERAGE_ROWS, &avg_n,
         sizeof(avg_n)));
@@ -520,10 +521,10 @@ Status GroupedProjection(DeviceBatch* batch, int R, int n, int k,
     }
     plan->algo = heur.algo;
     std::fprintf(stderr,
-                 "[q4t] MoE device decode grouped NVFP4 enabled: "
+                 "[q4t] MoE device %s grouped NVFP4 enabled: "
                  "groups=%d N=%d K=%d mode=%s cuBLASLt=%zu\n",
-                 R, n, k, grouped ? "expert-grouped" : "per-row",
-                 cublasLtGetVersion());
+                 Capacity == 256 ? "prefill" : "decode", R, n, k,
+                 grouped ? "expert-grouped" : "per-row", cublasLtGetVersion());
     cache.emplace(key, std::move(created));
   }
   LT_TRY(cublasLtMatmul(GlobalLtHandle(), plan->op, batch->alpha_ptrs,
@@ -535,7 +536,134 @@ Status GroupedProjection(DeviceBatch* batch, int R, int n, int k,
   return {};
 }
 
+struct PrefillPlan35 {
+  DeviceGroups<256> gu;
+  DeviceGroups<256> dn;
+  int32_t offset[256];
+  int32_t scale_base[256];
+};
+
+template <int N, int K>
+__device__ void SetPrefillGroup(DeviceGroups<256>& batch, StageWeights weights,
+                               uint8_t* packed, uint8_t* scales, uint16_t* out,
+                               int rows, int offset, int first_atom) {
+  const int e = threadIdx.x;
+  // Even zero-row groups carry valid, aligned device addresses.
+  const int start = rows ? offset : 0;
+  batch.weights[e] = weights.packed + e * weights.packed_stride;
+  batch.weight_scales[e] = weights.scales + e * weights.scale_stride;
+  batch.activations[e] = packed + start * (K / 2);
+  batch.activation_scales[e] =
+      scales + (rows ? first_atom : 0) * (K / 64 * 512);
+  batch.outputs[e] = out + start * N;
+  batch.alpha[e] = weights.global_scale[e] * weights.input_scale[e];
+  batch.beta[e] = 0.0f;
+  batch.alpha_ptrs[e] = &batch.alpha[e];
+  batch.beta_ptrs[e] = &batch.beta[e];
+  batch.dim_n[e] = N;
+  batch.dim_k[e] = K;
+  batch.dim_m[e] = rows;
+  batch.dim_one[e] = 1;
+}
+
+// One thread per expert. Independent rows can be scheduled in any order
+// within a group. Only the final slot-ordered combine adds different rows.
+__global__ void PlanPrefill35(const int32_t* ids, int tokens, int32_t* pos,
+                              PrefillPlan35* plan, StageWeights gu,
+                              StageWeights dn, MoEWorkspace ws,
+                              uint8_t* gu_scales, uint8_t* dn_scales) {
+  __shared__ int counts[256];
+  __shared__ int2 prefix[256];
+  const int e = threadIdx.x;
+  counts[e] = 0;
+  __syncthreads();
+  for (int i = e; i < tokens * 8; i += 256) {
+    const int id = ids[i];
+    const int local = static_cast<unsigned>(id) < 256
+                          ? atomicAdd(counts + id, 1)
+                          : -1;
+    // Mirror the host fallback's per-expert capacity even on duplicate IDs.
+    pos[i] = local < tokens ? local : -1;
+  }
+  __syncthreads();
+  const int rows = min(counts[e], tokens);
+  const int atoms = (rows + 127) / 128;
+  prefix[e] = make_int2(rows, atoms);
+  for (int d = 1; d < 256; d *= 2) {
+    __syncthreads();
+    const int2 prior = e < d ? make_int2(0, 0) : prefix[e - d];
+    __syncthreads();
+    prefix[e].x += prior.x;
+    prefix[e].y += prior.y;
+  }
+  const int base = prefix[e].x - rows;
+  const int first = prefix[e].y - atoms;
+  plan->offset[e] = base;
+  plan->scale_base[e] = first;
+  SetPrefillGroup<1024, 2048>(plan->gu, gu, ws.a_packed, gu_scales, ws.gu_out,
+                               rows, base, first);
+  SetPrefillGroup<2048, 512>(plan->dn, dn, ws.a_packed, dn_scales, ws.dn_out,
+                              rows, base, first);
+}
+
 }  // namespace
+
+Status MoEGroupedPrefill35(const uint16_t* x, const int32_t* expert_ids,
+                          const MoEWeightLayout& weights,
+                          const MoEWorkspace& ws, void* gemm_ws,
+                          size_t gemm_ws_bytes, int tokens, cudaStream_t stream,
+                          const int32_t** row_of_flat) {
+  if (tokens < 256 || tokens > 8192 || weights.E != 256 || weights.hs != 2048 ||
+      weights.moe_is != 512 || weights.slot_mode || !row_of_flat) {
+    return Status::Fail("35B grouped prefill shape");
+  }
+  const int rows = tokens * 8;
+  // Each expert may leave at most 127 rows of padding. GU scales borrow the
+  // not-yet-written down output. Once GU completes, DN scales fit after the
+  // smaller packed DN matrix. The original scale area now holds the plan.
+  const size_t padded = rows + 256 * 127;
+  const size_t packed_dn = static_cast<size_t>(rows) * 256;
+  if (ws.dn_out_bytes < padded * 128 ||
+      ws.a_packed_bytes < packed_dn + padded * 32 ||
+      ws.a_sf_bytes < sizeof(PrefillPlan35) + 2 * rows * sizeof(int32_t) ||
+      ws.gu_out_bytes < static_cast<size_t>(rows) * 2048) {
+    return Status::Fail("35B grouped prefill workspace");
+  }
+  auto* plan = reinterpret_cast<PrefillPlan35*>(ws.a_sf);
+  auto* pos = reinterpret_cast<int32_t*>(ws.a_sf + sizeof(PrefillPlan35));
+  auto* flat = pos + rows;
+  auto* gu_scales = reinterpret_cast<uint8_t*>(ws.dn_out);
+  auto* dn_scales = ws.a_packed + packed_dn;
+  const StageWeights gu{weights.gu_packed, weights.gu_sf, weights.gu_w_scale2,
+                        weights.gu_input_scale, 512 * 2048,
+                        weights.gu_sf_block()};
+  const StageWeights dn{weights.dn_packed, weights.dn_sf, weights.dn_w_scale2,
+                        weights.dn_input_scale, 2048 * 256,
+                        weights.dn_sf_block()};
+  PlanPrefill35<<<1, 256, 0, stream>>>(expert_ids, tokens, pos, plan, gu, dn,
+                                       ws, gu_scales, dn_scales);
+  if (cudaGetLastError() != cudaSuccess) {
+    return Status::Fail("35B grouped prefill routing");
+  }
+  MoEDecodeGroupGatherKernel<false, true><<<rows / 2, 256, 0, stream>>>(
+      x, expert_ids, plan->offset, pos, nullptr, gu, ws.a_packed, gu_scales,
+      flat, rows, 8, plan->scale_base);
+  if (cudaGetLastError() != cudaSuccess) {
+    return Status::Fail("35B grouped prefill gate/up preparation");
+  }
+  Status status = GroupedProjection(&plan->gu, 256, 1024, 2048, gemm_ws,
+                                    gemm_ws_bytes, stream, true);
+  if (!status.ok()) return status;
+  MoEDecodeGroupGatherKernel<true, true><<<rows / 8, 256, 0, stream>>>(
+      ws.gu_out, expert_ids, plan->offset, pos, flat, dn, ws.a_packed,
+      dn_scales, nullptr, rows, 8, plan->scale_base);
+  if (cudaGetLastError() != cudaSuccess) {
+    return Status::Fail("35B grouped prefill down preparation");
+  }
+  *row_of_flat = flat;
+  return GroupedProjection(&plan->dn, 256, 2048, 512, gemm_ws, gemm_ws_bytes,
+                           stream, true);
+}
 
 // Per-row path: R = T*k independent M=1 grouped GEMM rows. T=1 reference
 // arithmetic for both families. Only Flash has a grouped multi-token path.
