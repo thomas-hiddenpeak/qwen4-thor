@@ -1,0 +1,93 @@
+// Add to the standard short 35B capture, with max_prefill set to 4096.
+void CheckVocab(Model& model) {
+  constexpr size_t count = vocab::kDenseBytes / sizeof(uint16_t);
+  constexpr size_t stored = 786929152;
+  if (!model.head.stored_lm_head || model.head.lm_head ||
+      model.head_scratch.size() + stored != model.ws_bytes ||
+      model.head_scratch.data() !=
+          reinterpret_cast<char*>(model.head.stored_lm_head) + stored ||
+      model.head_scratch.size() < ModelHeadWorkspaceBytes(4096, 2048)) {
+    throw std::runtime_error("missing split layout");
+  }
+  OrderedProjectionScope ordered(true);
+  auto* dense = static_cast<uint16_t*>(model.d_ws);
+  if (!vocab::Expand(model.head.stored_lm_head, dense, nullptr))
+    throw std::runtime_error("vocabulary expand");
+  io::WeightIndex* index;
+  Check(io::WeightIndex::Open(model.cfg.index_path, &index));
+  std::unique_ptr<io::WeightIndex> catalog(index);
+  io::WeightLoader* raw;
+  Check(io::WeightLoader::Create(model.cfg.model_dir, *index, 1, &raw));
+  std::unique_ptr<io::WeightLoader> loader(raw);
+  std::vector<uint16_t> host(count);
+  Check(loader->ReadTensor("lm_head.weight", host.data(), vocab::kDenseBytes));
+  auto same = [](const uint16_t* actual, const uint16_t* expected, size_t n) {
+    constexpr size_t kChunk = 1 << 20;
+    std::vector<uint16_t> observed(kChunk);
+    for (size_t first = 0; first < n; first += kChunk) {
+      const size_t take = std::min(kChunk, n - first);
+      Check(cudaMemcpy(observed.data(), actual + first, take * 2,
+                       cudaMemcpyDeviceToHost));
+      if (!std::equal(observed.begin(), observed.begin() + take,
+                      expected + first))
+        throw std::runtime_error("vocabulary mismatch");
+    }
+  };
+  same(dense, host.data(), count);
+  const size_t bytes = vocab::kDenseBytes + ModelHeadWorkspaceBytes(8192, 2048);
+  DeviceBuffer tmp(bytes / 2);
+  DeviceBuffer input(9 * 8192), ref(9 * vocab::kRows), got(9 * vocab::kRows);
+  std::vector<uint16_t> values(9 * 8192), scores(9 * vocab::kRows);
+  uint32_t seed = 24796373;
+  for (auto& v : values) {
+    seed = seed * 1664525u + 1013904223u;
+    v = (seed & 0x8000u) | (0x3980u + ((seed >> 16) % 1792));
+  }
+  Check(cudaMemcpy(input.data, values.data(), values.size() * 2,
+                   cudaMemcpyHostToDevice));
+  // Borrowed views only, allocation lifetime stays with model and tmp.
+  ModelHeadWeights view = model.head;
+  view.stored_lm_head = nullptr;
+  view.lm_head = dense;
+  for (const int rows : {1, 2, 9}) {
+    Check(HeadForward(view, input.data, ref.data, rows, tmp.data, bytes,
+                      nullptr));
+    Check(HeadForward(model.head, input.data, got.data, rows,
+                      model.head_scratch.data(), model.head_scratch.size(),
+                      nullptr, {dense, count}));
+    const size_t n = rows * vocab::kRows;
+    Check(cudaMemcpy(scores.data(), ref.data, n * 2, cudaMemcpyDeviceToHost));
+    same(got.data, scores.data(), n);
+  }
+  if (HeadForward(model.head, input.data, got.data, 2,
+                  model.head_scratch.data(), model.head_scratch.size(),
+                  nullptr, {dense, count - 1}).ok())
+    throw std::runtime_error("short expansion accepted");
+  Check(cudaDeviceSynchronize());
+  same(dense, host.data(), count);
+  void* work = tmp.data;
+  std::span<char> tail;
+  Check(vocab::Prepare(view, 4096, work, ModelHeadWorkspaceBytes(4096, 2048),
+                       tail, nullptr));
+  if (view.stored_lm_head || view.lm_head != dense || !tail.empty() ||
+      work != tmp.data)
+    throw std::runtime_error("small workspace did not fall back");
+  Check(vocab::Prepare(view, 8192, work, bytes, tail, nullptr));
+  if (view.stored_lm_head != dense || view.lm_head || !tail.empty() ||
+      work != tmp.data)
+    throw std::runtime_error("missing large layout");
+  if (!vocab::Expand(view.stored_lm_head, tmp.data, nullptr))
+    throw std::runtime_error("large expand");
+  same(tmp.data, host.data(), count);
+  for (int i = 0; i < 8; ++i) {
+    const auto* x = input.data + i * 2048;
+    if (!Bf16Gev(x, tmp.data, ref.data, vocab::kRows, 2048, 1.f, nullptr) ||
+        !vocab::Project(view.stored_lm_head, x, got.data, nullptr))
+      throw std::runtime_error("full head dispatch");
+    Check(cudaMemcpy(scores.data(), ref.data, vocab::kRows * 2,
+                     cudaMemcpyDeviceToHost));
+    same(got.data, scores.data(), vocab::kRows);
+  }
+  std::puts("stored_vocab=pass words_per_layout=508559360 layouts=2 "
+            "head_rows=12 single_rows=8 negative=2");
+}
