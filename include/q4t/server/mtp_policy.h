@@ -44,15 +44,6 @@ inline bool MtpGenerationStepFits(int position, int max_len, int max_prefill,
          k < max_len - position - 1;
 }
 
-// A single plain input must leave room for a full speculative step and
-// its pending output. Check before incrementing near the context limit.
-inline bool MtpLeadFits(int prompt, int max_len, int max_prefill, int k,
-                        int output_remaining) {
-  return prompt > 0 && prompt < max_len && output_remaining > 1 &&
-         MtpGenerationStepFits(prompt + 1, max_len, max_prefill, k,
-                               output_remaining - 1);
-}
-
 // Compatibility name for existing sequential callers and diagnostics.
 inline bool MtpSequentialStepFits(int position, int max_len, int max_prefill,
                                   int k, int output_remaining) {
