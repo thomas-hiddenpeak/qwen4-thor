@@ -249,19 +249,10 @@ __device__ __forceinline__ void FetchRows(RowTile& tile, const Pack* w,
   __pipeline_commit();
 }
 
-template <bool Routed>
 __global__ void ProjectWide(const Pack* __restrict__ x,
                             const Pack* __restrict__ w,
-                            __nv_bfloat16* __restrict__ out, int packs,
-                            const int32_t* __restrict__ ids) {
+                            __nv_bfloat16* __restrict__ out, int packs) {
   __shared__ RowTile buffers[2];
-  if constexpr (Routed) {
-    const int slot = blockIdx.y;
-    const int n = gridDim.x * 32;
-    w += static_cast<size_t>(ids[slot]) * n * packs;
-    if (packs == 512 / 8) x += slot * packs;
-    out += slot * n;
-  }
   w += static_cast<size_t>(blockIdx.x) * 32 * packs;
   FetchRows(buffers[0], w, packs);
   float acc = 0;
@@ -291,20 +282,27 @@ __global__ void ProjectWide(const Pack* __restrict__ x,
   out[blockIdx.x * 32 + threadIdx.x] = __float2bfloat16_rn(acc);
 }
 
-// Four independent FP32 chains per output lane. Fetch the 4x64 input tile
-// with the weight tile, one 16-byte vector per lane. The warp broadcasts
-// each input row and reuses each weight across all four rows.
+// Pair rows, never channels. Each FP32 lane preserves its own dot product.
+// While the next weights arrive, convert each input once for 32 outputs.
 struct VerifyTile {
   RowTile w;
-  Pack x[4][kBurst];
+  float2 x[2][kBurst][8];
 };
 
 __device__ __forceinline__ void FetchVerify(VerifyTile& tile, const Pack* x,
                                            const Pack* w, int packs) {
-  const int row = threadIdx.x / kBurst;
-  const int col = threadIdx.x % kBurst;
-  __pipeline_memcpy_async(&tile.x[row][col], x + row * packs + col, 16);
   FetchRows(tile.w, w, packs);
+  static_assert(kBurst == 8);
+  const int pair = threadIdx.x / 16;
+  const int lane = threadIdx.x % 16;
+#pragma unroll
+  for (int i = 0; i < 4; ++i) {
+    const int p = i * 2 + lane / 8;
+    const int j = lane % 8;
+    tile.x[pair][p][j] =
+        make_float2(__bfloat162float(x[(2 * pair) * packs + p].value[j]),
+                    __bfloat162float(x[(2 * pair + 1) * packs + p].value[j]));
+  }
 }
 
 __global__ void ProjectFour(const Pack* __restrict__ x,
@@ -313,7 +311,7 @@ __global__ void ProjectFour(const Pack* __restrict__ x,
   __shared__ VerifyTile buffers[2];
   w += static_cast<size_t>(blockIdx.x) * 32 * packs;
   FetchVerify(buffers[0], x, w, packs);
-  float acc[4] = {};
+  float2 acc[2] = {};
   for (int i = 0; i < packs; i += kBurst) {
     const int slot = (i / kBurst) & 1;
     const int next = i + kBurst;
@@ -328,19 +326,22 @@ __global__ void ProjectFour(const Pack* __restrict__ x,
     for (int p = 0; p < kBurst; ++p) {
       const Pack b = buffers[slot].w[threadIdx.x][p];
 #pragma unroll
-      for (int r = 0; r < 4; ++r) {
-        const Pack a = buffers[slot].x[r][p];
+      for (int j = 0; j < 8; ++j) {
+        const float v = __bfloat162float(b.value[j]);
+        const float2 weight = make_float2(v, v);
 #pragma unroll
-        for (int j = 0; j < 8; ++j)
-          acc[r] = __fmaf_rn(__bfloat162float(a.value[j]),
-                             __bfloat162float(b.value[j]), acc[r]);
+        for (int r = 0; r < 2; ++r)
+          acc[r] = __ffma2_rn(buffers[slot].x[r][p][j], weight, acc[r]);
       }
     }
     __syncwarp();
   }
 #pragma unroll
-  for (int r = 0; r < 4; ++r)
-    out[r * n + blockIdx.x * 32 + threadIdx.x] = __float2bfloat16_rn(acc[r]);
+  for (int r = 0; r < 2; ++r) {
+    const int col = blockIdx.x * 32 + threadIdx.x;
+    out[(r * 2) * n + col] = __float2bfloat16_rn(acc[r].x);
+    out[(r * 2 + 1) * n + col] = __float2bfloat16_rn(acc[r].y);
+  }
 }
 
 // Share each weight load across rows. Splitting K across lanes would
@@ -377,19 +378,6 @@ __global__ void Project(const Pack* __restrict__ x, const Pack* __restrict__ w,
 
 }  // namespace
 
-bool OrderedDraftExperts(const uint16_t* x, const uint16_t* w,
-                         const int32_t* ids, uint16_t* y, bool down,
-                         cudaStream_t stream) {
-  if (!x || !w || !y || !ids ||
-      ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(w)) & 15u))
-    return false;
-  const dim3 grid((down ? 2048 : 1024) / 32, 8);
-  ProjectWide<true><<<grid, 32, 0, stream>>>(
-      reinterpret_cast<const Pack*>(x), reinterpret_cast<const Pack*>(w),
-      reinterpret_cast<__nv_bfloat16*>(y), (down ? 512 : 2048) / 8, ids);
-  return cudaGetLastError() == cudaSuccess;
-}
-
 bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
                        int n, int k, cudaStream_t stream) {
   if (!x || !w || !y || m <= 0 || n <= 0 || n > 8192 || k <= 0 || k % 8 ||
@@ -421,8 +409,7 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
     ProjectFour<<<tiles, 32, 0, stream>>>(input, weight, output, n, k / 8);
   } else if (m == 1 && n >= 2048 && n % 32 == 0 &&
              (k == 2048 || k == 4096)) {
-    ProjectWide<false><<<tiles, 32, 0, stream>>>(input, weight, output, k / 8,
-                                                nullptr);
+    ProjectWide<<<tiles, 32, 0, stream>>>(input, weight, output, k / 8);
   } else if (m == 1 && n % 32 == 0 && k % (8 * kBurst) == 0) {
     ProjectRow<<<tiles, 32, 0, stream>>>(input, weight, output, k / 8);
   } else if (m == 1) {

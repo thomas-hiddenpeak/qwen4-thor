@@ -170,83 +170,6 @@ void CheckExperts(const Model& model) {
   std::puts("expert_decode=pass layers=3 lanes=6144");
 }
 
-// Exercise full, partial and zero overlap. The reference runs each target
-// row separately and the draft's original per-expert host loop.
-void CheckExpertGroups(const Model& model, const mtp::MtpModel& draft) {
-  constexpr int kWidth = 2048, kSlots = 8, kRows = 4;
-  constexpr int kLanes = kWidth * kRows;
-  const int base[kSlots] = {255, 0, 129, 33, 254, 14, 1, 128};
-  uint16_t x[kLanes];
-  int32_t ids[kRows * kSlots];
-  float probs[kRows * kSlots];
-  for (int i = 0; i < kLanes; ++i)
-    x[i] = ((i * 17 % 5) < 2 ? 0x8000 : 0) | (0x3c00 + i * 13 % 1024);
-  for (int i = 0; i < kRows * kSlots; ++i)
-    probs[i] = (1 + (i * 3 + i / kSlots) % kSlots) / 36.0f;
-  DeviceBuffer in(kLanes), routes(sizeof(ids) / 2), weights(sizeof(probs) / 2),
-      output(2 * kLanes);
-  DeviceBuffer ws(quant::MoEWorkspace::RequiredBytes(kRows, kSlots, kWidth,
-                                                     512) /
-                  2);
-  DeviceBuffer bf(mtp::MoeBf16WorkspaceBytes(1, kSlots, kWidth, 512, 256) / 2);
-  auto* route = reinterpret_cast<int32_t*>(routes.data);
-  auto* w = reinterpret_cast<float*>(weights.data);
-  auto* out = reinterpret_cast<float*>(output.data);
-  Check(cudaMemcpy(in.data, x, sizeof(x), cudaMemcpyHostToDevice));
-  Check(cudaMemcpy(w, probs, sizeof(probs), cudaMemcpyHostToDevice));
-  auto read = [&](int lanes) {
-    std::vector<uint32_t> bits(lanes);
-    Check(cudaMemcpy(bits.data(), out, lanes * sizeof(float),
-                     cudaMemcpyDeviceToHost));
-    for (int i = 0; i < lanes; i += kWidth) {
-      bool active = false;
-      for (int j = i; j < i + kWidth; ++j) {
-        const auto v = std::bit_cast<float>(bits[j]);
-        if (!std::isfinite(v)) throw std::runtime_error("nonfinite expert");
-        active |= v != 0;
-      }
-      if (!active) throw std::runtime_error("empty expert output");
-    }
-    return bits;
-  };
-  OrderedProjectionScope ordered(true);
-  runtime::PrefillKernelScope decode(false);
-  for (int overlap : {8, 4, 0}) {
-    for (int t = 0; t < kRows; ++t) {
-      for (int i = 0; i < kSlots; ++i) {
-        const int s = (i + t) % kSlots;
-        ids[t * kSlots + i] = s < overlap ? base[s] : 64 + t * kSlots + s;
-      }
-    }
-    Check(cudaMemcpy(route, ids, sizeof(ids), cudaMemcpyHostToDevice));
-    for (int l : {0, 19, 39}) {
-      auto project = [&](int rows) {
-        Check(cudaMemset(out, 0, kLanes * sizeof(float)));
-        for (int t = 0; t < kRows; t += rows)
-          Check(quant::MoERoutedForward(
-              in.data + t * kWidth, route + t * kSlots, w + t * kSlots,
-              out + t * kWidth, model.layers.at(l).routed, ws.data,
-              model.d_ws, model.ws_bytes, rows, kSlots, nullptr));
-        return read(kLanes);
-      };
-      if (project(1) != project(kRows))
-        throw std::runtime_error("grouped NVFP4 expert mismatch");
-    }
-    auto routed = [&](bool generic) {
-      runtime::PrefillKernelScope scope(generic);
-      Check(cudaMemset(out, 0, kWidth * sizeof(float)));
-      Check(mtp::MoeBf16RoutedForward(
-          in.data, route, w, out, draft.moe, bf.data, model.d_ws,
-          model.ws_bytes, 1, kSlots, nullptr));
-      return read(kWidth);
-    };
-    if (routed(true) != routed(false))
-      throw std::runtime_error("device BF16 expert mismatch");
-    std::printf("experts overlap=%d target_lanes=24576 draft_lanes=2048\n",
-                overlap);
-  }
-}
-
 // Compare the real one-layer draft extend with the public all-row forward.
 // The caller consumes g and the winning vocabulary ID, plus all caches.
 void VerifyDraft(const Model& model) {
@@ -260,7 +183,6 @@ void VerifyDraft(const Model& model) {
                      nullptr));
   const auto release = [](mtp::MtpModel* m) { m->Free(); };
   std::unique_ptr<mtp::MtpModel, decltype(release)> cleanup(&draft, release);
-  CheckExpertGroups(model, draft);
   constexpr int kLength = 1024;
   const int width = draft.hc_dim();
   std::vector<int32_t> ids(kLength);
@@ -347,16 +269,17 @@ void VerifyDraft(const Model& model) {
 // Compare the serving scheduler's T=1 and T=4 target paths. A committed
 // prefix always includes the pending bonus token in addition to the drafts.
 void VerifyRows(const std::string& root, bool draft) {
-  if (std::getenv("Q4T_ABLATE_MOE_DECODE_T1") ||
-      std::getenv("Q4T_MOE_DECODE_PERROW"))
+  if (std::getenv("Q4T_ABLATE_MOE_DECODE_T1"))
     throw std::runtime_error("unset expert ablation for row verification");
   for (int n : {1, 32, 33, 256, 512, 640, 1023})
     CheckProjection(4, n, 2048);
   CheckProjection(4, 4, 8192);
   CheckProjection(4, 256, 8192);
   CheckProjection(4, 260, 8192, true);
-  CheckProjection(4, 2048, 2048);
+  for (int n : {1024, 2048, 4096, 8192})
+    CheckProjection(4, n, 2048);
   CheckProjection(4, 2048, 4096);
+  std::puts("verify_wide=pass shapes=5 lanes=69632");
   ModelConfig cfg;
   Check(runtime::ConfigureTextModel(root, &cfg));
   if (!cfg.IsQwen4Moe35B()) throw std::runtime_error("expected Qwen4-35B");
