@@ -1,0 +1,78 @@
+
+Q4T_TEST(target_session_layer_fence_prevents_uncommitted_tail_reads) {
+  Directory directory;
+  Fixture f;
+  SessionCache cache;
+  Q4T_CHECK(cache.Open(directory.path, 1, 1 << 20, false, false, true));
+  std::vector<SessionRange> ranges;
+  SessionCache::SaveFence fence;
+  for (int layers : {-1, 0, 2, 3}) {
+    Q4T_CHECK(!TargetSessionStateRanges(f.model, 1, 5, &ranges, layers,
+                                        &fence));
+    Q4T_CHECK(!fence.ready_ranges && ranges.empty());
+  }
+  Q4T_CHECK(!TargetSessionStateRanges(f.model, 1, 5, &ranges, 1));
+  Q4T_CHECK(TargetSessionStateRanges(f.model, 1, 5, &ranges, 1, &fence));
+  Q4T_CHECK(fence.ready_ranges == 3 && ranges.size() == 9);
+  const std::vector<int32_t> snapshot{10, 11, 12, 13, 14, -1};
+  const std::vector<int32_t> prompt{10, 11, 12, 13, 14, 15};
+  const std::string key = "scope:target-v1:single";
+  constexpr auto layout = SessionLayout::kTarget;
+  for (const std::string_view mode : {"no_callback", "empty", "all", "cancel",
+                                      "late_error", "after_save", "success"}) {
+    size_t copies = 0;
+    int finishes = 0;
+    auto guard = fence;
+    if (mode == "empty") guard.ready_ranges = 0;
+    if (mode == "all") guard.ready_ranges = ranges.size();
+    if (mode != "no_callback") {
+      guard.finish = [&]() -> Status {
+        ++finishes;
+        if (copies != 3 || mode == "late_error")
+          return Status::Fail("uncommitted sequence");
+        // The tail only becomes valid at successful completion.
+        std::memset(ranges[3].data, 42, ranges[3].bytes);
+        return Status();
+      };
+    }
+    const auto tracked = [&](void* host, void* state, size_t bytes,
+                             bool restore) -> Status {
+      if (restore || copies >= ranges.size() || state != ranges[copies].data ||
+          (copies < 3 ? finishes != 0 : finishes != 1))
+        return Status::Fail("unexpected copy order");
+      ++copies;
+      return Copy(host, state, bytes, restore);
+    };
+    std::memset(ranges[3].data, 0, ranges[3].bytes);
+    const auto cancel = [&] { return mode == "cancel" && copies != 0; };
+    Q4T_CHECK(cache.AcquireNew(key));
+    const auto saved = cache.Save(key, snapshot, ranges, tracked, cancel, -1,
+                                  nullptr, layout, {}, {}, 0, &guard);
+    const bool complete = mode == "after_save" || mode == "success";
+    Q4T_CHECK(saved.ok() == complete);
+    Q4T_CHECK(finishes == int(complete || mode == "late_error"));
+    if (complete) {
+      Q4T_CHECK(copies == ranges.size());
+    } else if (mode == "late_error") {
+      Q4T_CHECK(copies == 3);
+    } else {
+      Q4T_CHECK(copies == size_t(mode == "cancel"));
+    }
+    Q4T_CHECK(cache.Match(key, prompt, layout) == 0);
+    cache.Release(key, mode != "after_save");
+    if (mode != "success") {
+      Q4T_CHECK(cache.Bytes() == 0);
+    } else {
+      Q4T_CHECK(cache.Acquire(key));
+      Q4T_CHECK(cache.Match(key, prompt, layout) == 5);
+      std::memset(ranges[3].data, 0, ranges[3].bytes);
+      Q4T_CHECK(cache.Restore(key, ranges, Copy, Active, nullptr,
+                               nullptr, layout));
+      const auto* first = static_cast<const uint8_t*>(ranges[3].data);
+      Q4T_CHECK(std::all_of(first, first + ranges[3].bytes,
+                            [](uint8_t value) { return value == 42; }));
+      cache.Release(key, true);
+    }
+  }
+  return true;
+}

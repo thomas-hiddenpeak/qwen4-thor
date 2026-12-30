@@ -1,0 +1,28 @@
+{
+  "layer_save": [
+    "[layer-save] request=chatcmpl-auto-c524b904f0a26b0a53c1e31b113946c8 prefix=4095 layers=32 ranges=73 bytes=129232896 committed=1 tail_wait_ms=478.771",
+    "[layer-save] request=chatcmpl-auto-a52a11b27636bc6ba4f38fd0880ad421 prefix=4095 layers=32 ranges=73 bytes=129232896 committed=1 tail_wait_ms=478.926",
+    "[layer-save] request=chatcmpl-auto-6f418576cfb1c2eec95b07759f92481c prefix=4095 layers=32 ranges=73 bytes=129232896 committed=1 tail_wait_ms=479.208",
+    "[layer-save] request=chatcmpl-auto-b895f83f9b8bdcf9746a28bfe0943e6b prefix=8191 layers=32 ranges=73 bytes=206827520 committed=1 tail_wait_ms=21.617",
+    "[layer-save] request=chatcmpl-auto-05321412be230c36e3f1c26ad94582d6 prefix=8191 layers=32 ranges=73 bytes=206827520 committed=1 tail_wait_ms=949.954",
+    "[layer-save] request=chatcmpl-auto-9d4c40f80a58aa9450b7c0ef9ad55299 prefix=8191 layers=32 ranges=73 bytes=206827520 committed=1 tail_wait_ms=753.771"
+  ],
+  "preallocated": [],
+  "storage": [
+    "[35b] stored_vocab rows=248320 bytes=786929152 dense=1017118720 split=0"
+  ],
+  "source": "b44e19f92d60574ca99e730f0267a32d1eb3743e",
+  "workspace": "7757afce312a3efd26dd5406df5f9ef720ca4d42",
+  "server_log_sha256": "672f31cdd33ad229666d92ea2aa1043cf96e6f644318caee371bea32ea87e208",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "projections": [
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+  ],
+  "server_pid": 4190891
+}
