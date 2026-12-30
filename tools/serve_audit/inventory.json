@@ -4536,7 +4536,7 @@
     "src/model/embedding_layout.cpp": "c4fad82c63c97cc2f6314e85fd610269b789d70c5358828c85d538c7086528bf",
     "src/model/embedding_model.cu": "35f740f37bcb7fe5eb52f335e71f7d33d5ed498b470e8521acb89e5d0412a67f",
     "src/model/full_attention.cu": "3fd145750d727d151d48e59a32ab644acc2f91203f4a03c45fc5ab1ea4511fd5",
-    "src/model/hyperconnection.cu": "2cf45780c81a2dd73d873fb86408c012f2d435655d3bead15f9b62526335c5dc",
+    "src/model/hyperconnection.cu": "f353b4cf032273d6bea253556ff536a36ef3d8a51956bf3536c7d1fe9cc0ad74",
     "src/model/linear_attention.cu": "057366fa16ef201c89a91b027ffc727ae4435c1b4b46d4f780bb8d566c5f7d80",
     "src/model/model.cu": "3de67672e5a5e867fd762948cb01a2445137ef9ac39e7fee4686b7f41c4654a7",
     "src/model/model_head.cu": "a14d811cff1ef692f6179be723779ea8b06525e4c160beafc7c3d3e337377f83",
