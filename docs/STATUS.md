@@ -26,6 +26,9 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[#1732 单行投影提前搬运](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8232776019)
+保留两个协作缓冲、行主序和原多行实现。待无 MTP 的 HTTP 先导，尚未采用。
+
 [#1732 无投机 GDN 诊断和单行读取](evidence/qwen4-35b-gdn-sector-20261231/README.md)
 显示，异步布局在 16K 预填投影多用 184 毫秒，解码每步少用约 1.20 毫秒。
 独立的 32 字节单行直读让 1K、4K 解码分别慢 15.78%、15.39%，先导后停止。

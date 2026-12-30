@@ -359,30 +359,35 @@ __device__ __forceinline__ void FetchRows(RowTile& tile, const Pack* w,
 __device__ __forceinline__ __nv_bfloat16 WideDot(const Pack* x, const Pack* w,
                                                 int packs) {
   __shared__ RowTile buffers[2];
+  // All single-row callers use K = 2048 or 4096, in complete bursts.
   FetchRows(buffers[0], w, packs);
+  FetchRows(buffers[1], w + kBurst, packs);
   float acc = 0;
   for (int i = 0; i < packs; i += kBurst) {
     const int slot = (i / kBurst) & 1;
-    if (i + kBurst < packs) {
-      FetchRows(buffers[slot ^ 1], w + i + kBurst, packs);
-    } else {
-      // Match the lookahead group so wait_prior(1) drains the last tile.
-      __pipeline_commit();
-    }
-    Pack a[kBurst];
+    Pack a[kBurst], b[kBurst];
 #pragma unroll
     for (int p = 0; p < kBurst; ++p) a[p] = x[i + p];
     __pipeline_wait_prior(1);
     __syncwarp();
 #pragma unroll
+    for (int p = 0; p < kBurst; ++p) b[p] = buffers[slot][threadIdx.x][p];
+    // Every lane has consumed its row. Refill this slot while computing
+    // from registers, keeping one younger group even during the drain.
+    __syncwarp();
+    const int next = i + 2 * kBurst;
+    if (next < packs) {
+      FetchRows(buffers[slot], w + next, packs);
+    } else {
+      __pipeline_commit();
+    }
+#pragma unroll
     for (int p = 0; p < kBurst; ++p) {
-      const Pack b = buffers[slot][threadIdx.x][p];
 #pragma unroll
       for (int j = 0; j < 8; ++j)
         acc = __fmaf_rn(__bfloat162float(a[p].value[j]),
-                        __bfloat162float(b.value[j]), acc);
+                        __bfloat162float(b[p].value[j]), acc);
     }
-    __syncwarp();
   }
   return __float2bfloat16_rn(acc);
 }
