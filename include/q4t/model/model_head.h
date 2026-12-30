@@ -17,6 +17,7 @@
 #include <cuda_runtime.h>
 
 #include <cstdint>
+#include <span>
 #include <string>
 
 #include "q4t/io/weight_loader.h"
@@ -27,7 +28,8 @@
 namespace q4t {
 namespace model {
 
-// Device weights of the model head/tail. All BF16 (uint16), row-major.
+// Device weights of the model head/tail. Only one vocabulary layout owns
+// the allocation. The 35B layout stores reversible groups when space allows.
 struct ModelHeadWeights {
   int vocab = 248320;
   int hs = 2560;
@@ -36,6 +38,7 @@ struct ModelHeadWeights {
 
   uint16_t* embed_tokens = nullptr;  // [vocab, hs]
   uint16_t* lm_head = nullptr;  // [vocab, hs]
+  uint16_t* stored_lm_head = nullptr;  // 35B row table and reversible groups
   Fp8Shadow lm_head_fp8;  // decode FP8 shadow (embed_tokens is a gather, no GEMV)
   HyperConnectionWeights mixer;  // use_combine=false (no block_inject)
 
@@ -61,10 +64,13 @@ Status ExpandTrunk(const ModelHeadWeights& w, const uint16_t* emb,
                    uint16_t* trunk, int T, cudaStream_t stream);
 
 // trunk [T, hc*hs] -> logits [T, vocab] BF16: mixer.mix(trunk) -> [T, hs],
-// then lm_head GEMM.
+// then lm_head GEMM. A stored vocabulary requires room to restore the
+// dense matrix for multi-row calls. Supply a disjoint expansion buffer or
+// provide additional space after the standard head workspace.
 Status HeadForward(const ModelHeadWeights& w, const uint16_t* trunk,
                    uint16_t* logits, int T, void* workspace,
-                   size_t workspace_bytes, cudaStream_t stream);
+                   size_t workspace_bytes, cudaStream_t stream,
+                   std::span<uint16_t> expansion = {});
 
 // The same final mixer before lm_head, returning actual [T, hs] BF16 states.
 // Caller owns the output and ModelHeadWorkspaceBytes(T, hs) scratch; no logits

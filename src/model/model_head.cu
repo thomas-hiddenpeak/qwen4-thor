@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "q4t/model/linear.h"
+#include "vocab_storage.cuh"
 
 namespace q4t {
 namespace model {
@@ -64,9 +65,10 @@ Status CheckGemm(const Bf16GemmResult& r) {
 void ModelHeadWeights::Free() {
   if (embed_tokens) cudaFree(embed_tokens);
   if (lm_head) cudaFree(lm_head);
+  if (stored_lm_head) cudaFree(stored_lm_head);
   lm_head_fp8.Free();
   mixer.Free();
-  embed_tokens = lm_head = nullptr;
+  embed_tokens = lm_head = stored_lm_head = nullptr;
 }
 
 size_t ModelHeadWorkspaceBytes(int T, int hs) {
@@ -300,7 +302,8 @@ Status HeadHidden(const ModelHeadWeights& w, const uint16_t* trunk,
 
 Status HeadForward(const ModelHeadWeights& w, const uint16_t* trunk,
                    uint16_t* logits, int T, void* workspace,
-                   size_t workspace_bytes, cudaStream_t stream) {
+                   size_t workspace_bytes, cudaStream_t stream,
+                   std::span<uint16_t> expansion) {
   const int hs = w.hs, hc_dim = w.hc_dim, vocab = w.vocab;
   if (T <= 0) return Status();
 
@@ -327,9 +330,29 @@ Status HeadForward(const ModelHeadWeights& w, const uint16_t* trunk,
                          kGemmScratch, stream);
   if (!s.ok()) return s;
   // 2. logits = mixed @ lm_head^T  [T, hs] x [vocab, hs]^T -> [T, vocab].
-  s = CheckGemm(ProjGemm(reinterpret_cast<uint16_t*>(d_mixed), w.lm_head,
-                         &w.lm_head_fp8, logits, T, vocab, hs, 1.0f, 0.0f,
-                         d_gemm2, kGemmScratch, stream));
+  const auto* mixed = reinterpret_cast<const uint16_t*>(d_mixed);
+  const uint16_t* matrix = w.lm_head;
+  if (w.stored_lm_head) {
+    if (T == 1 && !runtime::UsePrefillKernels() &&
+        !(reinterpret_cast<uintptr_t>(mixed) & 15u)) {
+      if (!vocab::Project(w.stored_lm_head, mixed, logits, stream))
+        return Status::Fail("stored vocabulary projection");
+      return {};
+    }
+    // Preserve the original multi-row algorithm with exact BF16 inputs.
+    // Model load selects this layout only with room for the dense matrix.
+    if (expansion.empty() && workspace_bytes - off >= vocab::kDenseBytes)
+      expansion = {reinterpret_cast<uint16_t*>(base + off),
+                   vocab::kDenseBytes / sizeof(uint16_t)};
+    if (expansion.size_bytes() < vocab::kDenseBytes ||
+        (reinterpret_cast<uintptr_t>(expansion.data()) & 15u))
+      return Status::Fail("stored vocabulary expansion space");
+    if (!vocab::Expand(w.stored_lm_head, expansion.data(), stream))
+      return Status::Fail("stored vocabulary expansion");
+    matrix = expansion.data();
+  }
+  s = CheckGemm(ProjGemm(mixed, matrix, &w.lm_head_fp8, logits, T, vocab, hs,
+                         1.0f, 0.0f, d_gemm2, kGemmScratch, stream));
   return s;
 }
 
