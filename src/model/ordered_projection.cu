@@ -121,6 +121,34 @@ __global__ void ProjectHcRow(const Pack* __restrict__ x,
   if (tid < kColumns) out[first + tid] = __float2bfloat16_rn(acc);
 }
 
+// Issue consecutive 128-byte spans ahead of the dependent FP32 chain.
+// A lane owns a complete output, including the final rounding.
+constexpr int kBurst = 8;
+
+__global__ void ProjectRow(const Pack* __restrict__ x,
+                           const Pack* __restrict__ w,
+                           __nv_bfloat16* __restrict__ out, int packs) {
+  const int col = blockIdx.x * 32 + threadIdx.x;
+  w += static_cast<size_t>(col) * packs;
+  float acc = 0;
+  for (int i = 0; i < packs; i += kBurst) {
+    Pack a[kBurst], b[kBurst];
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) {
+      b[p] = w[i + p];
+      a[p] = x[i + p];
+    }
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) {
+#pragma unroll
+      for (int j = 0; j < 8; ++j)
+        acc = __fmaf_rn(__bfloat162float(a[p].value[j]),
+                        __bfloat162float(b[p].value[j]), acc);
+    }
+  }
+  out[col] = __float2bfloat16_rn(acc);
+}
+
 // Share each weight load across rows. Splitting K across lanes would
 // introduce another rounding order before the NVFP4 activation quantizer.
 template <int Rows>
@@ -170,6 +198,8 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
                                               k / 8);
   } else if (m == 1 && k == 8192 && (n == 4 || n == 256)) {
     ProjectHcRow<<<n / kColumns, kTile, 0, stream>>>(input, weight, output);
+  } else if (m == 1 && n % 32 == 0 && k % (8 * kBurst) == 0) {
+    ProjectRow<<<tiles, 32, 0, stream>>>(input, weight, output, k / 8);
   } else if (m == 1) {
     Project<1><<<tiles, 32, 0, stream>>>(input, weight, output, m, n, k / 8);
   } else {
