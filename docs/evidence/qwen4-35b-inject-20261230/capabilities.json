@@ -1,0 +1,37 @@
+{
+  "pilot-inject": {
+    "server_log_sha256": "05253dd9b6a1ddcdd6f168aab694eae13109004a80ecea8099983975dbf61b2c",
+    "lines": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ]
+  },
+  "small": {
+    "server_log_sha256": "cfa3f5eda0550768ba554060d5b0580a8062bcf59abf099666a3df8bfba319fd",
+    "lines": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ]
+  },
+  "long": {
+    "server_log_sha256": "7f3ffeb045ddc18c2c794dd7d759a000bef14643999885452903c49e621bee86",
+    "lines": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ]
+  },
+  "performance": {
+    "server_log_sha256": "a5ac30dc1087cd2d085d6c7ab2c86ea61667febf39c6a3aece868af24550ceda",
+    "lines": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ]
+  },
+  "natural": {
+    "server_log_sha256": "26abcbd6f57970da34eee31a189d2e388aa82262d332c1a2e7f97198d0ecb715",
+    "lines": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ]
+  }
+}
