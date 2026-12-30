@@ -40,15 +40,6 @@ constexpr int kArraySize = kMaxRows;  // Every pointer/shape array is
                                       // 16-byte aligned (80 * 8 = 640 B).
 constexpr int kHidden = 2560;
 constexpr int kIntermediate = 640;
-constexpr int kPackedStride = kHidden / 2;
-constexpr int kScaleStride = 40 * 512;  // SfBufferSize(1, 2560).
-constexpr int kE = 512;
-constexpr int kGuAtom = 40 * 512;   // SfBufferSize(1, kHidden).
-constexpr int kDnAtom = 10 * 512;   // SfBufferSize(1, kIntermediate).
-constexpr int kGuGTiles = 40;       // SfNumGtiles(kHidden).
-constexpr int kDnGTiles = 10;       // SfNumGtiles(kIntermediate).
-constexpr int kDnPackedStride = kIntermediate / 2;
-
 struct alignas(16) DeviceBatch {
   const void* weights[kArraySize];
   const void* activations[kArraySize];
@@ -209,7 +200,7 @@ __global__ void MoEShareDiagKernel(const int32_t* __restrict__ expert_ids,
 //
 // Row r = (token r/k, slot r%k) is routed to expert expert_ids[r]. Rows are
 // compacted per expert: expert e's rows occupy compact rows
-// [offset[e], offset[e+1]) in first-seen order (row_pos[r] is r's position
+// [offset[e], offset[e+1]) in reservation order (row_pos[r] is r's position
 // within expert e). row_of_flat[r] is r's compact row, shared by both GEMM
 // stages and the final combine.
 // ============================================================================
@@ -217,13 +208,14 @@ __global__ void MoEShareDiagKernel(const int32_t* __restrict__ expert_ids,
 // Single-block plan: per-expert counts, exclusive offsets over E experts,
 // active-expert list, per-row positions, and the active count U.
 // counts and U must be zeroed before launch.
+template <int Experts>
 __global__ void MoEDecodeGroupPlanKernel(
     const int32_t* __restrict__ expert_ids, int R,
     int32_t* __restrict__ counts, int32_t* __restrict__ offset,
     int32_t* __restrict__ expert_list, int32_t* __restrict__ row_pos,
     int32_t* __restrict__ U) {
-  __shared__ int s_inc[kE];
-  const int e = threadIdx.x;  // one thread per expert, 512 threads
+  __shared__ int s_inc[Experts];
+  const int e = threadIdx.x;  // one thread per expert, Experts threads
   if (e < R) {
     const int ex = expert_ids[e];
     row_pos[e] = atomicAdd(&counts[ex], 1);
@@ -232,14 +224,14 @@ __global__ void MoEDecodeGroupPlanKernel(
   const int c = counts[e];
   s_inc[e] = c;
   __syncthreads();  // initial stores visible before the first scan read
-  for (int d = 1; d < kE; d <<= 1) {
+  for (int d = 1; d < Experts; d <<= 1) {
     const int v = (e >= d) ? s_inc[e - d] : 0;
     __syncthreads();
     s_inc[e] += v;
     __syncthreads();
   }
   offset[e] = s_inc[e] - c;  // exclusive prefix
-  if (e == kE - 1) offset[kE] = s_inc[kE - 1];
+  if (e == Experts - 1) offset[Experts] = s_inc[Experts - 1];
   if (c > 0) {
     const int slot = atomicAdd(U, 1);
     expert_list[slot] = e;
@@ -250,18 +242,18 @@ __global__ void MoEDecodeGroupPlanKernel(
 // quantization expressions as PrepareMoEDecodeKernel; only the row
 // placement changes (compact row dst = offset[e] + row_pos[r], local row
 // row_pos[r] inside the expert's shared swizzle atom).
-template <bool Down>
+template <bool Down, int Hidden, int Mid>
 __global__ void MoEDecodeGroupGatherKernel(
     const uint16_t* input, const int32_t* __restrict__ expert_ids,
     const int32_t* __restrict__ offset, const int32_t* __restrict__ row_pos,
     const int32_t* row_of_flat, StageWeights weights,
     uint8_t* packed, uint8_t* scales, int32_t* __restrict__ row_of_flat_out,
     int R, int k) {
-  constexpr int kdim = Down ? kIntermediate : kHidden;
+  constexpr int kdim = Down ? Mid : Hidden;
   constexpr int groups = kdim / 16;
-  constexpr int g_tiles = Down ? kDnGTiles : kGuGTiles;
-  constexpr int atom = Down ? kDnAtom : kGuAtom;
-  constexpr int packed_stride = Down ? kDnPackedStride : kPackedStride;
+  constexpr int g_tiles = kdim / 64;
+  constexpr int atom = g_tiles * 512;
+  constexpr int packed_stride = kdim / 2;
   const int idx = blockIdx.x * blockDim.x + threadIdx.x;
   if (idx < R && !Down) {
     const int e = expert_ids[idx];
@@ -275,21 +267,21 @@ __global__ void MoEDecodeGroupGatherKernel(
   const int local = row_pos[r];
   const float inv_scale = weights.input_scale[e];
   // Down reads the gate/up GEMM output, compact row row_of_flat[r] at
-  // row_of_flat[r] * 2 * kIntermediate; Up reads the hidden state, laid out
-  // per token (token t at t * kHidden).
+  // row_of_flat[r] * 2 * Mid; Up reads the hidden state, laid out
+  // per token (token t at t * Hidden).
   const uint16_t* row = Down
                             ? input +
                                   static_cast<size_t>(row_of_flat[r]) *
-                                      2 * kIntermediate
+                                      2 * Mid
                             : input +
-                                  static_cast<size_t>(r / k) * kHidden;
+                                  static_cast<size_t>(r / k) * Hidden;
   float a[16];
   float gmax = 0.0f;
 #pragma unroll
   for (int j = 0; j < 16; ++j) {
     if constexpr (Down) {
       const float gv = Bf16ToFloat(row[g * 16 + j]);
-      const float uv = Bf16ToFloat(row[kIntermediate + g * 16 + j]);
+      const float uv = Bf16ToFloat(row[Mid + g * 16 + j]);
       const float s = 1.0f / (1.0f + __expf(-gv));
       a[j] = gv * s * uv;
     } else {
@@ -359,21 +351,22 @@ __global__ void MoEDecodeGroupBatchKernel(
 // Deterministic combine over the expert-grouped [R, hs] down-GEMM output:
 // one thread per (token t, hs element c), each y[t,c] written exactly once
 // (no atomics), rows resolved through row_of_flat.
+template <int Hidden>
 __global__ void CombineMoEDecodeGroupedKernel(
     const uint16_t* __restrict__ down,
     const int32_t* __restrict__ row_of_flat, const float* __restrict__ router_w,
     float* y, int T, int k) {
   const int t = blockIdx.y;
   const int c = blockIdx.x * blockDim.x + threadIdx.x;
-  if (c >= kHidden) return;
+  if (c >= Hidden) return;
   float acc = 0.0f;
   for (int slot = 0; slot < k; ++slot) {
     const int r = t * k + slot;
     acc += router_w[r] *
-           Bf16ToFloat(down[static_cast<size_t>(row_of_flat[r]) * kHidden +
+           Bf16ToFloat(down[static_cast<size_t>(row_of_flat[r]) * Hidden +
                             c]);
   }
-  y[static_cast<size_t>(t) * kHidden + c] += acc;
+  y[static_cast<size_t>(t) * Hidden + c] += acc;
 }
 
 struct GroupedPlan {
@@ -538,7 +531,7 @@ Status GroupedProjection(DeviceBatch* batch, int R, int n, int k,
 }  // namespace
 
 // Per-row path: R = T*k independent M=1 grouped GEMM rows. T=1 reference
-// arithmetic for both families. Only Flash has a grouped multi-token path.
+// arithmetic for both families and fallback for grouped verification.
 template <int Hidden, int Mid>
 Status MoEDecodePerRow(const uint16_t* x, const int32_t* expert_ids,
                        const float* router_w, float* y,
@@ -620,17 +613,25 @@ Status MoEDecodePerRow(const uint16_t* x, const int32_t* expert_ids,
 // Expert-grouped path: rows compacted per expert, one M=M_e grouped GEMM per
 // active expert (weights read once), fixed-R plan with cols=0 skip groups.
 // No host routing readback, no stream sync.
+template <int Hidden, int Mid, int Experts>
 Status MoEDecodeGrouped(const uint16_t* x, const int32_t* expert_ids,
                         const float* router_w, float* y,
                         const MoEWeightLayout& weights, const MoEWorkspace& ws,
                         void* gemm_ws, size_t gemm_ws_bytes, int T, int k,
                         cudaStream_t stream) {
   const int R = T * k;
+  static_assert(Hidden % 64 == 0 && Mid % 64 == 0 && Hidden >= Mid);
+  static_assert(kMaxRows <= 128 && kMaxRows <= Experts);
+  constexpr int kGuAtom = Hidden / 64 * 512;
+  constexpr int kDnAtom = Mid / 64 * 512;
+  constexpr int kPackedStride = Hidden / 2;
+  constexpr int kDnPackedStride = Mid / 2;
+  constexpr int kScaleStride = kGuAtom;
   // scratch: device batch + compact activation scales + routing metadata
   // (counts[E], U, offset[E+1], expert_list[R], row_pos[R], row_of_flat[R]).
   const size_t routing_bytes =
-      static_cast<size_t>(kE) * sizeof(int32_t) + sizeof(int32_t) +
-      static_cast<size_t>(kE + 1) * sizeof(int32_t) +
+      static_cast<size_t>(Experts) * sizeof(int32_t) + sizeof(int32_t) +
+      static_cast<size_t>(Experts + 1) * sizeof(int32_t) +
       3 * static_cast<size_t>(R) * sizeof(int32_t);
   uint8_t* scratch = nullptr;
   if (cudaMallocAsync(
@@ -642,20 +643,22 @@ Status MoEDecodeGrouped(const uint16_t* x, const int32_t* expert_ids,
   struct Release {
     void* ptr;
     cudaStream_t stream;
-    ~Release() { cudaFreeAsync(ptr, stream); }
+    ~Release() {
+      if (ptr) cudaFreeAsync(ptr, stream);
+    }
   } release{scratch, stream};
   auto* batch = reinterpret_cast<DeviceBatch*>(scratch);
   uint8_t* scales = scratch + kBatchBytes;
   int32_t* d_counts =
       reinterpret_cast<int32_t*>(scratch + kBatchBytes +
                                  static_cast<size_t>(R) * kScaleStride);
-  int32_t* d_U = d_counts + kE;
+  int32_t* d_U = d_counts + Experts;
   int32_t* d_offset = d_U + 1;
-  int32_t* d_expert_list = d_offset + kE + 1;
+  int32_t* d_expert_list = d_offset + Experts + 1;
   int32_t* d_row_pos = d_expert_list + R;
   int32_t* d_row_of_flat = d_row_pos + R;
   if (cudaMemsetAsync(d_counts, 0,
-                      static_cast<size_t>(kE) * sizeof(int32_t) +
+                      static_cast<size_t>(Experts) * sizeof(int32_t) +
                           sizeof(int32_t),
                       stream) != cudaSuccess) {
     return Status::Fail("MoE device decode routing zeroing");
@@ -665,27 +668,26 @@ Status MoEDecodeGrouped(const uint16_t* x, const int32_t* expert_ids,
                         weights.gu_sf,
                         weights.gu_w_scale2,
                         weights.gu_input_scale,
-                        static_cast<size_t>(kIntermediate) * kHidden,
+                        static_cast<size_t>(Mid) * Hidden,
                         weights.gu_sf_block()};
   const StageWeights dn{weights.dn_packed,
                         weights.dn_sf,
                         weights.dn_w_scale2,
                         weights.dn_input_scale,
-                        static_cast<size_t>(kHidden) * (kIntermediate / 2),
+                        static_cast<size_t>(Hidden) * (Mid / 2),
                         weights.dn_sf_block()};
   const bool st = MoESubTiming::Instance().active();
   // Phase 0: plan + up gather + batch build.
   if (st) MoESubTiming::Instance().Start(0, stream);
-  MoEDecodeGroupPlanKernel<<<1, kE, 0, stream>>>(expert_ids, R, d_counts,
-                                                 d_offset, d_expert_list,
-                                                 d_row_pos, d_U);
+  MoEDecodeGroupPlanKernel<Experts><<<1, Experts, 0, stream>>>(
+      expert_ids, R, d_counts, d_offset, d_expert_list, d_row_pos, d_U);
   if (const auto e0 = cudaGetLastError(); e0 != cudaSuccess) {
     std::fprintf(stderr, "[q4t-debug] plan: %s\n",
                  cudaGetErrorString(e0));
     return Status::Fail("MoE device decode GU preparation");
   }
-  if (std::getenv("Q4T_MOE_GROUP_DEBUG") != nullptr) {
-    int32_t h_off[kE + 1] = {}, h_rpos[R] = {}, h_U = -1, h_cnt[16] = {};
+  if (Experts == 512 && std::getenv("Q4T_MOE_GROUP_DEBUG") != nullptr) {
+    int32_t h_off[Experts + 1] = {}, h_rpos[R] = {}, h_U = -1, h_cnt[16] = {};
     cudaMemcpy(h_off, d_offset, sizeof(h_off), cudaMemcpyDeviceToHost);
     cudaMemcpy(h_rpos, d_row_pos, sizeof(h_rpos), cudaMemcpyDeviceToHost);
     cudaMemcpy(&h_U, d_U, sizeof(h_U), cudaMemcpyDeviceToHost);
@@ -699,26 +701,19 @@ Status MoEDecodeGrouped(const uint16_t* x, const int32_t* expert_ids,
                  (void*)d_counts, (void*)d_U, (void*)d_offset,
                  (void*)d_expert_list, (void*)d_row_pos,
                  (void*)d_row_of_flat);
-    // Host write/readback probe on d_offset to confirm pointer identity.
-    const int32_t magic = 123456789;
-    cudaMemcpy(&d_offset[7], &magic, sizeof(magic), cudaMemcpyHostToDevice);
-    int32_t rb = 0;
-    cudaMemcpy(&rb, &d_offset[7], sizeof(rb), cudaMemcpyDeviceToHost);
-    std::fprintf(stderr, "[q4t-debug] probe d_offset[7] wrote=%d readback=%d "
-                 "off[7]=%d\n", magic, rb, h_off[7]);
     std::fprintf(stderr, "[q4t-debug] U=%d counts[0..15]=", h_U);
     for (int i = 0; i < 16; ++i)
       std::fprintf(stderr, "%d ", h_cnt[i]);
     std::fprintf(stderr, "\n");
-    for (int e = 0; e < kE; ++e)
+    for (int e = 0; e < Experts; ++e)
       if (h_off[e] != e || h_off[e + 1] != e + 1)
         std::fprintf(stderr, "[q4t-debug] off[%d]=%d off[%d+1]=%d\n", e,
                      h_off[e], e, h_off[e + 1]);
     for (int r = 0; r < R; ++r)
       std::fprintf(stderr, "[q4t-debug] rpos[%d]=%d\n", r, h_rpos[r]);
   }
-  MoEDecodeGroupGatherKernel<false>
-      <<<(R * (kHidden / 16) + 255) / 256, 256, 0, stream>>>(
+  MoEDecodeGroupGatherKernel<false, Hidden, Mid>
+      <<<(R * (Hidden / 16) + 255) / 256, 256, 0, stream>>>(
           x, expert_ids, d_offset, d_row_pos, nullptr, gu, packed, scales,
           d_row_of_flat, R, k);
   if (const auto e1 = cudaGetLastError(); e1 != cudaSuccess) {
@@ -726,9 +721,9 @@ Status MoEDecodeGrouped(const uint16_t* x, const int32_t* expert_ids,
                  cudaGetErrorString(e1));
     return Status::Fail("MoE device decode GU preparation");
   }
-  MoEDecodeGroupBatchKernel<<<R, 128, 0, stream>>>(
+  MoEDecodeGroupBatchKernel<<<1, 128, 0, stream>>>(
       gu, d_offset, d_expert_list, d_U, batch, packed, scales, ws.gu_out, R,
-      2 * kIntermediate, kHidden, kGuAtom, kPackedStride);
+      2 * Mid, Hidden, kGuAtom, kPackedStride);
   if (const auto e2 = cudaGetLastError(); e2 != cudaSuccess) {
     std::fprintf(stderr, "[q4t-debug] batch-gu: %s\n",
                  cudaGetErrorString(e2));
@@ -737,38 +732,41 @@ Status MoEDecodeGrouped(const uint16_t* x, const int32_t* expert_ids,
   if (st) MoESubTiming::Instance().Stop(0, stream);
   // Phase 1: gate/up grouped GEMM (M_e rows per active expert).
   if (st) MoESubTiming::Instance().Start(1, stream);
-  Status s = GroupedProjection(batch, R, 2 * kIntermediate, kHidden, gemm_ws,
+  Status s = GroupedProjection(batch, R, 2 * Mid, Hidden, gemm_ws,
                                gemm_ws_bytes, stream, /*grouped=*/true);
   if (!s) return s;
   if (st) MoESubTiming::Instance().Stop(1, stream);
   // Phase 2: down gather (SwiGLU + quantize) + batch build.
   if (st) MoESubTiming::Instance().Start(2, stream);
-  MoEDecodeGroupGatherKernel<true>
-      <<<(R * (kIntermediate / 16) + 255) / 256, 256, 0, stream>>>(
+  MoEDecodeGroupGatherKernel<true, Hidden, Mid>
+      <<<(R * (Mid / 16) + 255) / 256, 256, 0, stream>>>(
           ws.gu_out, expert_ids, d_offset, d_row_pos, d_row_of_flat, dn,
           packed, scales, nullptr, R, k);
-  MoEDecodeGroupBatchKernel<<<R, 128, 0, stream>>>(
+  MoEDecodeGroupBatchKernel<<<1, 128, 0, stream>>>(
       dn, d_offset, d_expert_list, d_U, batch, packed, scales, ws.dn_out, R,
-      kHidden, kIntermediate, kDnAtom, kDnPackedStride);
+      Hidden, Mid, kDnAtom, kDnPackedStride);
   if (cudaGetLastError() != cudaSuccess) {
     return Status::Fail("MoE device decode DN preparation");
   }
   if (st) MoESubTiming::Instance().Stop(2, stream);
   // Phase 3: down grouped GEMM.
   if (st) MoESubTiming::Instance().Start(3, stream);
-  s = GroupedProjection(batch, R, kHidden, kIntermediate, gemm_ws,
+  s = GroupedProjection(batch, R, Hidden, Mid, gemm_ws,
                         gemm_ws_bytes, stream, /*grouped=*/true);
   if (!s) return s;
   if (st) MoESubTiming::Instance().Stop(3, stream);
   // Phase 4: deterministic gather combine.
   if (st) MoESubTiming::Instance().Start(4, stream);
-  CombineMoEDecodeGroupedKernel<<<dim3((kHidden + 255) / 256, T), 256,
-                                  0, stream>>>(
-      ws.dn_out, d_row_of_flat, router_w, y, T, k);
+  CombineMoEDecodeGroupedKernel<Hidden>
+      <<<dim3((Hidden + 255) / 256, T), 256, 0, stream>>>(
+          ws.dn_out, d_row_of_flat, router_w, y, T, k);
   if (cudaGetLastError() != cudaSuccess) {
     return Status::Fail("MoE device decode combine");
   }
   if (st) MoESubTiming::Instance().Stop(4, stream);
+  release.ptr = nullptr;
+  if (cudaFreeAsync(scratch, stream) != cudaSuccess)
+    return Status::Fail("MoE device decode scratch release");
   return {};
 }
 
@@ -780,6 +778,11 @@ Status MoEDeviceDecodeMulti(const uint16_t* x, const int32_t* expert_ids,
                             cudaStream_t stream) {
   if ((T == 1 || T == 4) && k == 8 && weights.E == 256 &&
       weights.hs == 2048 && weights.moe_is == 512) {
+    if (T == 4 && !std::getenv("Q4T_MOE_DECODE_PERROW")) {
+      return MoEDecodeGrouped<2048, 512, 256>(
+          x, expert_ids, router_w, y, weights, ws, gemm_ws, gemm_ws_bytes, T,
+          k, stream);
+    }
     return MoEDecodePerRow<2048, 512>(x, expert_ids, router_w, y, weights, ws,
                                       gemm_ws, gemm_ws_bytes, T, k, stream);
   }
@@ -828,8 +831,9 @@ Status MoEDeviceDecodeMulti(const uint16_t* x, const int32_t* expert_ids,
         x, expert_ids, router_w, y, weights, ws, gemm_ws, gemm_ws_bytes, T, k,
         stream);
   }
-  return MoEDecodeGrouped(x, expert_ids, router_w, y, weights, ws, gemm_ws,
-                          gemm_ws_bytes, T, k, stream);
+  return MoEDecodeGrouped<kHidden, kIntermediate, 512>(
+      x, expert_ids, router_w, y, weights, ws, gemm_ws, gemm_ws_bytes, T, k,
+      stream);
 }
 
 Status MoEDeviceDecode(const uint16_t* x, const int32_t* expert_ids,

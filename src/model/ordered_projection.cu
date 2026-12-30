@@ -249,10 +249,19 @@ __device__ __forceinline__ void FetchRows(RowTile& tile, const Pack* w,
   __pipeline_commit();
 }
 
+template <bool Routed>
 __global__ void ProjectWide(const Pack* __restrict__ x,
                             const Pack* __restrict__ w,
-                            __nv_bfloat16* __restrict__ out, int packs) {
+                            __nv_bfloat16* __restrict__ out, int packs,
+                            const int32_t* __restrict__ ids) {
   __shared__ RowTile buffers[2];
+  if constexpr (Routed) {
+    const int slot = blockIdx.y;
+    const int n = gridDim.x * 32;
+    w += static_cast<size_t>(ids[slot]) * n * packs;
+    if (packs == 512 / 8) x += slot * packs;
+    out += slot * n;
+  }
   w += static_cast<size_t>(blockIdx.x) * 32 * packs;
   FetchRows(buffers[0], w, packs);
   float acc = 0;
@@ -368,6 +377,19 @@ __global__ void Project(const Pack* __restrict__ x, const Pack* __restrict__ w,
 
 }  // namespace
 
+bool OrderedDraftExperts(const uint16_t* x, const uint16_t* w,
+                         const int32_t* ids, uint16_t* y, bool down,
+                         cudaStream_t stream) {
+  if (!x || !w || !y || !ids ||
+      ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(w)) & 15u))
+    return false;
+  const dim3 grid((down ? 2048 : 1024) / 32, 8);
+  ProjectWide<true><<<grid, 32, 0, stream>>>(
+      reinterpret_cast<const Pack*>(x), reinterpret_cast<const Pack*>(w),
+      reinterpret_cast<__nv_bfloat16*>(y), (down ? 512 : 2048) / 8, ids);
+  return cudaGetLastError() == cudaSuccess;
+}
+
 bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
                        int n, int k, cudaStream_t stream) {
   if (!x || !w || !y || m <= 0 || n <= 0 || n > 8192 || k <= 0 || k % 8 ||
@@ -399,7 +421,8 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
     ProjectFour<<<tiles, 32, 0, stream>>>(input, weight, output, n, k / 8);
   } else if (m == 1 && n >= 2048 && n % 32 == 0 &&
              (k == 2048 || k == 4096)) {
-    ProjectWide<<<tiles, 32, 0, stream>>>(input, weight, output, k / 8);
+    ProjectWide<false><<<tiles, 32, 0, stream>>>(input, weight, output, k / 8,
+                                                nullptr);
   } else if (m == 1 && n % 32 == 0 && k % (8 * kBurst) == 0) {
     ProjectRow<<<tiles, 32, 0, stream>>>(input, weight, output, k / 8);
   } else if (m == 1) {

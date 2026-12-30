@@ -7,7 +7,8 @@
 //   4. down GEMM     -> [M_e, hs]        (BF16, alpha = 1.0)
 //   5. scatter-add router_w * down_out into y.
 //
-// The orchestration (BuildTokenLists + one host sync for the counts + the
+// Single-token 35B decode uses a device-only grid for all eight experts.
+// Generic orchestration (BuildTokenLists + one host sync for the counts + the
 // per-expert loop) mirrors q4t::quant::MoERoutedForward; the only difference
 // is the per-expert GEMMs are plain BF16 (no runtime activation quantization).
 #include "q4t/io/flash_checkpoint.h"
@@ -22,6 +23,8 @@
 
 #include "q4t/diagnostic/execution_observer.h"
 #include "q4t/model/linear.h"
+#include "q4t/model/ordered_projection.h"
+#include "q4t/runtime/prefill_kernels.h"
 
 namespace q4t {
 namespace mtp {
@@ -130,6 +133,29 @@ __global__ void ScatterAddKernel(const uint16_t* __restrict__ dn_out,
   float f;
   std::memcpy(&f, &bits, sizeof(f));
   atomicAdd(&y[static_cast<size_t>(t) * hs + c], w * f);
+}
+
+// Match the generic host loop's ascending expert IDs, including its separate
+// FP32 multiply and global atomic additions. Only one thread owns each lane.
+__global__ void CombineDraftExperts(const uint16_t* down, const int32_t* ids,
+                                    const float* weights, float* y) {
+  __shared__ int order[8];
+  const int s = threadIdx.x;
+  if (s < 8) {
+    int rank = 0;
+#pragma unroll
+    for (int i = 0; i < 8; ++i)
+      rank += ids[i] < ids[s] || (ids[i] == ids[s] && i < s);
+    order[rank] = s;
+  }
+  __syncthreads();
+  const int c = blockIdx.x * blockDim.x + s;
+#pragma unroll
+  for (int i = 0; i < 8; ++i) {
+    const int slot = order[i];
+    const float v = Bf16ToFloat(down[slot * 2048 + c]);
+    atomicAdd(y + c, __fmul_rn(weights[slot], v));
+  }
 }
 
 // Top-k selection + softmax over the selected k logits (mirrors
@@ -289,6 +315,28 @@ Status MoeBf16RoutedForward(const uint16_t* x, const int32_t* expert_ids,
   uint16_t* d_gu_out = static_cast<uint16_t*>(carve(static_cast<size_t>(R) * (2 * moe_is) * sizeof(uint16_t)));
   uint16_t* d_inter = static_cast<uint16_t*>(carve(static_cast<size_t>(R) * moe_is * sizeof(uint16_t)));
   uint16_t* d_dn_out = static_cast<uint16_t*>(carve(static_cast<size_t>(R) * hs * sizeof(uint16_t)));
+
+  if (M == 1 && k == 8 && E == 256 && hs == 2048 && moe_is == 512 &&
+      model::OrderedProjectionScope::Enabled() &&
+      !runtime::UsePrefillKernels()) {
+    diagnostic::Scope scope("mtp.moe.experts_submit", -1, M);
+    if (!model::OrderedDraftExperts(x, weights.gu, expert_ids, d_gu_out,
+                                    false, stream))
+      return Status::Fail("35B draft gate/up projection");
+    static_assert(2048 % kBlock == 0);
+    SwiGLUKernel<<<8 * 512 / kBlock, kBlock, 0, stream>>>(d_gu_out, d_inter,
+                                                         8, 512);
+    if (cudaGetLastError() != cudaSuccess)
+      return Status::Fail("35B draft SwiGLU");
+    if (!model::OrderedDraftExperts(d_inter, weights.down, expert_ids,
+                                    d_dn_out, true, stream))
+      return Status::Fail("35B draft down projection");
+    CombineDraftExperts<<<2048 / kBlock, kBlock, 0, stream>>>(
+        d_dn_out, expert_ids, router_w, y);
+    if (cudaGetLastError() != cudaSuccess)
+      return Status::Fail("35B draft expert combine");
+    return {};
+  }
 
   // Host-side scratch for per-expert counts (token lists stay on device).
   std::vector<int32_t> counts_h(E, 0);

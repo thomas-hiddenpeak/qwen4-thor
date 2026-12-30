@@ -36,6 +36,12 @@ class OrderedProjectionScope {
 bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
                        int n, int k, cudaStream_t stream);
 
+// One 35B draft token, eight distinct router IDs in [0,256). Gate/up shares
+// x[2048], down takes x[8,512]. Both outputs are in router slot order.
+bool OrderedDraftExperts(const uint16_t* x, const uint16_t* w,
+                         const int32_t* ids, uint16_t* y, bool down,
+                         cudaStream_t stream);
+
 // One or four normalized 35B HC rows, shared by [256,8192] down and [4,8192]
 // injection. Both destinations hold raw BF16 projections, before gating.
 bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
