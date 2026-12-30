@@ -206,7 +206,21 @@ __global__ void ProjectNarrow(const Pack* __restrict__ x,
 constexpr int kHcPacks = 8192 / 8;
 constexpr int kTile = 128;
 constexpr int kColumns = 4;
-static_assert(kHcPacks % kTile == 0);
+constexpr int kHcWarp = 32;
+static_assert(kHcPacks % kTile == 0 && kHcPacks % kHcWarp == 0);
+
+using HcSlice = Pack[kColumns + 1][kHcWarp + 1];
+
+__device__ __forceinline__ void FetchHcSlice(HcSlice& slice, const Pack* x,
+                                             const Pack* w) {
+  const int lane = threadIdx.x;
+  __pipeline_memcpy_async(&slice[0][lane], x + lane, sizeof(Pack));
+#pragma unroll
+  for (int i = 0; i < kColumns; ++i)
+    __pipeline_memcpy_async(&slice[i + 1][lane], w + i * kHcPacks + lane,
+                            sizeof(Pack));
+  __pipeline_commit();
+}
 
 template <int Columns, bool Paired = false>
 __global__ void ProjectHcRow(const Pack* __restrict__ x,
@@ -227,18 +241,35 @@ __global__ void ProjectHcRow(const Pack* __restrict__ x,
     }
   }
   // Pad each row by one vector so the four readers use distinct banks.
-  __shared__ Pack tile[kColumns + 1][kTile + 1];
+  constexpr int width = Paired ? kHcWarp : kTile;
+  __shared__ Pack tiles[Paired ? 2 : 1][kColumns + 1][width + 1];
   const int tid = threadIdx.x;
   float acc = 0;
-  for (int base = 0; base < kHcPacks; base += kTile) {
-    tile[0][tid] = x[base + tid];
+  w += first * kHcPacks;
+  if constexpr (Paired) FetchHcSlice(tiles[0], x, w);
+  for (int base = 0; base < kHcPacks; base += width) {
+    const int slot = Paired ? (base / width) & 1 : 0;
+    auto& tile = tiles[slot];
+    if constexpr (Paired) {
+      // One warp stages the next slice while four lanes evaluate every
+      // channel of the current one. No partial results cross lane boundaries.
+      const int next = base + width;
+      if (next < kHcPacks)
+        FetchHcSlice(tiles[slot ^ 1], x + next, w + next);
+      else
+        __pipeline_commit();  // Drain the last actual copy below.
+      __pipeline_wait_prior(1);
+      __syncwarp();
+    } else {
+      tile[0][tid] = x[base + tid];
 #pragma unroll
-    for (int i = 0; i < kColumns; ++i)
-      tile[i + 1][tid] = w[(first + i) * kHcPacks + base + tid];
-    __syncthreads();
+      for (int i = 0; i < kColumns; ++i)
+        tile[i + 1][tid] = w[i * kHcPacks + base + tid];
+      __syncthreads();
+    }
     if (tid < kColumns) {
 #pragma unroll 8
-      for (int j = 0; j < kTile; ++j) {
+      for (int j = 0; j < width; ++j) {
         const Pack inputs = tile[0][j];
         const Pack weights = tile[tid + 1][j];
 #pragma unroll
@@ -247,7 +278,10 @@ __global__ void ProjectHcRow(const Pack* __restrict__ x,
                           __bfloat162float(weights.value[k]), acc);
       }
     }
-    __syncthreads();
+    if constexpr (Paired)
+      __syncwarp();
+    else
+      __syncthreads();
   }
   if (tid < kColumns) out[first + tid] = __float2bfloat16_rn(acc);
 }
@@ -359,30 +393,35 @@ __device__ __forceinline__ void FetchRows(RowTile& tile, const Pack* w,
 __device__ __forceinline__ __nv_bfloat16 WideDot(const Pack* x, const Pack* w,
                                                 int packs) {
   __shared__ RowTile buffers[2];
+  // All single-row callers use K = 2048 or 4096, in complete bursts.
   FetchRows(buffers[0], w, packs);
+  FetchRows(buffers[1], w + kBurst, packs);
   float acc = 0;
   for (int i = 0; i < packs; i += kBurst) {
     const int slot = (i / kBurst) & 1;
-    if (i + kBurst < packs) {
-      FetchRows(buffers[slot ^ 1], w + i + kBurst, packs);
-    } else {
-      // Match the lookahead group so wait_prior(1) drains the last tile.
-      __pipeline_commit();
-    }
-    Pack a[kBurst];
+    Pack a[kBurst], b[kBurst];
 #pragma unroll
     for (int p = 0; p < kBurst; ++p) a[p] = x[i + p];
     __pipeline_wait_prior(1);
     __syncwarp();
 #pragma unroll
+    for (int p = 0; p < kBurst; ++p) b[p] = buffers[slot][threadIdx.x][p];
+    // Every lane has consumed its row. Refill this slot while computing
+    // from registers, keeping one younger group even during the drain.
+    __syncwarp();
+    const int next = i + 2 * kBurst;
+    if (next < packs) {
+      FetchRows(buffers[slot], w + next, packs);
+    } else {
+      __pipeline_commit();
+    }
+#pragma unroll
     for (int p = 0; p < kBurst; ++p) {
-      const Pack b = buffers[slot][threadIdx.x][p];
 #pragma unroll
       for (int j = 0; j < 8; ++j)
         acc = __fmaf_rn(__bfloat162float(a[p].value[j]),
-                        __bfloat162float(b.value[j]), acc);
+                        __bfloat162float(b[p].value[j]), acc);
     }
-    __syncwarp();
   }
   return __float2bfloat16_rn(acc);
 }
@@ -576,7 +615,7 @@ bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
         reinterpret_cast<uintptr_t>(down_weight) |
         reinterpret_cast<uintptr_t>(inject_weight)) & 15u))
     return false;
-  ProjectHcRow<256, true><<<256 / kColumns + 1, kTile, 0, stream>>>(
+  ProjectHcRow<256, true><<<256 / kColumns + 1, kHcWarp, 0, stream>>>(
       reinterpret_cast<const Pack*>(x),
       reinterpret_cast<const Pack*>(down_weight),
       reinterpret_cast<__nv_bfloat16*>(down),

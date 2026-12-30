@@ -22,6 +22,7 @@
 
 #include <array>
 #include <cstdint>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -157,6 +158,10 @@ struct Model {
   int* d_img_pos = nullptr;  // [max_prefill] image-token positions (device)
   void* d_ws = nullptr;  // forward workspace (reused across layers)
   size_t ws_bytes = 0;
+  // Non-owning tail of the stored vocabulary allocation. When present,
+  // d_ws owns the original dense matrix allocation. Its logical decoder
+  // budget remains ws_bytes even when the physical block is larger.
+  std::span<char> head_scratch;
 
   // MTP speculative-verify checkpoints (lazy-allocated by
   // ModelReserveVerifyCheckpoints): per-linear-layer per-token SSM/conv state,
