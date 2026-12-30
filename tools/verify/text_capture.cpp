@@ -15,6 +15,7 @@
 
 #include "q4t/model/model_owner.h"
 #include "q4t/model/ordered_projection.h"
+#include "q4t/mtp/mtp.h"
 #include "q4t/quant/moe_gemm.h"
 #include "q4t/runtime/prefill_kernels.h"
 #include "q4t/runtime/startup_plan.h"
@@ -169,9 +170,105 @@ void CheckExperts(const Model& model) {
   std::puts("expert_decode=pass layers=3 lanes=6144");
 }
 
+// Compare the real one-layer draft extend with the public all-row forward.
+// The caller consumes g and the winning vocabulary ID, plus all caches.
+void VerifyDraft(const Model& model) {
+  auto cfg = mtp::MtpConfig::ForFamily(model.cfg.family);
+  cfg.max_len = 2048;
+  cfg.max_prefill = 512;
+  cfg.initial_scratch_capacity = 4;
+  cfg.mtp_dir = model.mtp_dir;
+  mtp::MtpModel draft;
+  Check(mtp::LoadMtp(cfg, model.head.embed_tokens, model.head.lm_head, &draft,
+                     nullptr));
+  const auto release = [](mtp::MtpModel* m) { m->Free(); };
+  std::unique_ptr<mtp::MtpModel, decltype(release)> cleanup(&draft, release);
+  constexpr int kLength = 1024;
+  const int width = draft.hc_dim();
+  std::vector<int32_t> ids(kLength);
+  std::vector<int> positions(kLength);
+  std::vector<uint16_t> hidden(kLength * width);
+  uint32_t seed = 1732;
+  for (int i = 0; i < kLength; ++i) {
+    ids[i] = (197 * i + 11) % cfg.vocab;
+    positions[i] = i;
+  }
+  for (auto& v : hidden) {
+    seed = 1664525u * seed + 1013904223u;
+    v = (seed & 0x8000u) | (0x3c00u + (seed >> 22));
+  }
+  DeviceBuffer trunk(hidden.size()), output(width),
+      scores(cfg.max_prefill * cfg.vocab);
+  DeviceBuffer sample(cfg.max_prefill * cfg.hs), multi(cfg.max_prefill * width);
+  DeviceBuffer input(kLength * 2), pos(kLength * 2);
+  auto* tokens = reinterpret_cast<int32_t*>(input.data);
+  auto* offsets = reinterpret_cast<int*>(pos.data);
+  Check(cudaMemcpy(tokens, ids.data(), ids.size() * sizeof(int32_t),
+                   cudaMemcpyHostToDevice));
+  Check(cudaMemcpy(offsets, positions.data(), positions.size() * sizeof(int),
+                   cudaMemcpyHostToDevice));
+  Check(cudaMemcpy(trunk.data, hidden.data(), hidden.size() * 2,
+                   cudaMemcpyHostToDevice));
+  const auto read = [](const uint16_t* src, size_t count) {
+    std::vector<uint16_t> v(count);
+    Check(cudaMemcpy(v.data(), src, count * 2, cudaMemcpyDeviceToHost));
+    for (auto x : v)
+      if ((x & 0x7f80) == 0x7f80) throw std::runtime_error("nonfinite draft");
+    return v;
+  };
+  const auto cache = [&] {
+    return std::array{read(draft.kv_cache, draft.kv_bytes / 2),
+                      read(draft.idx_raw, draft.idx_bytes / 2),
+                      read(draft.idx_comp, draft.idx_bytes / 2)};
+  };
+  bool equal = true;
+  for (int n : {1, 2, 3, 4, 17, 129, 512, 513, 1006, 1024}) {
+    Check(mtp::MtpResetState(draft, nullptr, 0));
+    int last = 0;
+    for (int i = 0; i < n; i += cfg.max_prefill) {
+      const int count = std::min(n - i, cfg.max_prefill);
+      Check(mtp::MtpForward(draft, tokens + i, offsets + i,
+                            trunk.data + i * width, sample.data, multi.data,
+                            scores.data, count, nullptr));
+      last = count - 1;
+    }
+    const auto state = cache();
+    const auto g = read(multi.data + last * width, width);
+    const auto best = Best(read(scores.data + last * cfg.vocab, cfg.vocab));
+    if (std::ranges::all_of(g, [](auto v) { return (v & 0x7fff) == 0; }))
+      throw std::runtime_error("empty draft residual");
+    const auto check = [&](bool finalize, bool capture) {
+      Check(mtp::MtpResetState(draft, nullptr, 0));
+      Check(cudaMemset(output.data, 0xff, width * 2));
+      int32_t first = -1;
+      Check(mtp::MtpDraftExtend(draft, ids.data(), trunk.data, positions.data(),
+                                n, finalize ? &first : nullptr,
+                                finalize || capture ? output.data : nullptr,
+                                nullptr, 0, finalize, capture));
+      const auto actual = cache();
+      const bool residual =
+          !(finalize || capture) || read(output.data, width) == g;
+      const bool token = finalize ? first == best : first == -1;
+      std::printf("draft rows=%d mode=%s kv=%d raw=%d comp=%d g=%d id=%d\n", n,
+                  finalize  ? "last"
+                  : capture ? "snapshot"
+                            : "cache",
+                  state[0] == actual[0], state[1] == actual[1],
+                  state[2] == actual[2], residual, token);
+      equal &= actual == state && residual && token;
+    };
+    check(true, false);
+    if (n == 129 || n == cfg.max_prefill) {
+      check(false, true);
+      check(false, false);
+    }
+  }
+  if (!equal) throw std::runtime_error("draft extend differs from full rows");
+}
+
 // Compare the serving scheduler's T=1 and T=4 target paths. A committed
 // prefix always includes the pending bonus token in addition to the drafts.
-void VerifyRows(const std::string& root) {
+void VerifyRows(const std::string& root, bool draft) {
   if (std::getenv("Q4T_ABLATE_MOE_DECODE_T1"))
     throw std::runtime_error("unset expert ablation for row verification");
   for (int n : {1, 32, 33, 256, 512, 640, 1023})
@@ -269,6 +366,7 @@ void VerifyRows(const std::string& root) {
     equal &= restored && next;
   }
   if (!equal) throw std::runtime_error("T=4 differs from T=1");
+  if (draft) VerifyDraft(model);
 }
 
 void Capture(const std::string& root, const Path& output) {
@@ -367,8 +465,9 @@ int main(int argc, char** argv) {
     return 2;
   }
   try {
-    if (std::string(argv[2]) == "--verify-rows") {
-      VerifyRows(argv[1]);
+    const bool draft = std::string(argv[2]) == "--verify-draft";
+    if (draft || std::string(argv[2]) == "--verify-rows") {
+      VerifyRows(argv[1], draft);
     } else {
       Capture(argv[1], argv[2]);
     }

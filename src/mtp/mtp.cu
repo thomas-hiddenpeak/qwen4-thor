@@ -844,6 +844,26 @@ Status Top2GapBf16Rows(const uint16_t* logits, int rows, int vocab, float* out,
              : Status::Fail("Top2GapBf16Rows: kernel launch");
 }
 
+namespace {
+
+// Limit this study to the single-slot 35B draft with ordered projections
+// through the residual path. Public forward still produces all rows.
+enum class DraftRows { kAll, kLast, kCacheOnly };
+
+bool CompactExtend(const MtpModel& m) {
+  return m.cfg.family == io::TextFamily::kQwen4Moe35B && m.max_seq == 1 &&
+         !m.subset_head;
+}
+
+Status ForwardRows(const MtpModel& m, const int32_t* input_ids,
+                   const int* positions, const uint16_t* hidden_states,
+                   uint16_t* sample_hidden, uint16_t* multi_hidden,
+                   uint16_t* logits, int T, cudaStream_t stream,
+                   const int* d_seq_id, bool compute_logits, int max_position,
+                   int prefill_seq_id, DraftRows rows);
+
+}  // namespace
+
 // ---------------------------------------------------------------------------
 // Draft-extend (see mtp.h): run the draft model over T tokens to build its
 // full-attention KV, returning the last row's first-draft argmax + trunk.
@@ -864,6 +884,7 @@ Status MtpDraftExtend(const MtpModel& m, const int32_t* shifted_ids,
       return Status::Fail("MtpDraftExtend: position exceeds slot capacity");
   diagnostic::Batch execution("mtp.prompt_extend", seq_id, -1, T);
   diagnostic::Scope prompt_scope("mtp.prompt_extend.total", -1, T);
+  const bool compact = CompactExtend(m);
   const int hc_dim = m.hc_dim();
   const int hs = m.cfg.hs;
   const int vocab = m.DraftVocab();
@@ -884,11 +905,13 @@ Status MtpDraftExtend(const MtpModel& m, const int32_t* shifted_ids,
     auto& upload = *m.metadata_upload;
     const int chunk = m.cfg.max_prefill;
     const int last_c = (T % chunk == 0) ? chunk : (T % chunk);
+    const int output_rows = compact ? 1 : chunk;
+    const int scored_rows = compact ? 1 : last_c;
     int32_t* d_ids = nullptr;
     int* d_pos = nullptr;
     uint16_t* d_sample = nullptr;
     uint16_t* d_multi = nullptr;
-    uint16_t* d_logits = nullptr;  // [last_c, vocab] -- last chunk's rows
+    uint16_t* d_logits = nullptr;  // [scored_rows, vocab]
     int* d_seqid = nullptr;
     auto cleanup = [&](Status s) -> Status {
       diagnostic::Scope cleanup_scope("mtp.prompt_extend.cleanup");
@@ -905,18 +928,19 @@ Status MtpDraftExtend(const MtpModel& m, const int32_t* shifted_ids,
       return s;
     };
     if (cudaMalloc(reinterpret_cast<void**>(&d_ids),
-                   static_cast<size_t>(chunk) * sizeof(int32_t)) != cudaSuccess ||
+                   static_cast<size_t>(chunk) * sizeof(int32_t)) !=
+            cudaSuccess ||
         cudaMalloc(reinterpret_cast<void**>(&d_pos),
                    static_cast<size_t>(chunk) * sizeof(int)) != cudaSuccess ||
         cudaMalloc(reinterpret_cast<void**>(&d_sample),
-                   static_cast<size_t>(chunk) * hs * sizeof(uint16_t)) !=
+                   static_cast<size_t>(output_rows) * hs * sizeof(uint16_t)) !=
             cudaSuccess ||
         cudaMalloc(reinterpret_cast<void**>(&d_multi),
-                   static_cast<size_t>(chunk) * hc_dim * sizeof(uint16_t)) !=
-            cudaSuccess ||
+                   static_cast<size_t>(output_rows) * hc_dim *
+                       sizeof(uint16_t)) != cudaSuccess ||
         cudaMalloc(reinterpret_cast<void**>(&d_logits),
-                   static_cast<size_t>(last_c) * vocab * sizeof(uint16_t)) !=
-            cudaSuccess)
+                   static_cast<size_t>(scored_rows) * vocab *
+                       sizeof(uint16_t)) != cudaSuccess)
       return cleanup(Status::Fail("MtpDraftExtend: chunked cudaMalloc"));
     if (m.max_seq > 1) {
       if (cudaMalloc(reinterpret_cast<void**>(&d_seqid),
@@ -953,16 +977,20 @@ Status MtpDraftExtend(const MtpModel& m, const int32_t* shifted_ids,
       if (!s.ok()) return cleanup(s);
       // main_trunk is the FULL-prompt trunk [T, hc_dim]; this chunk reads its
       // [base, base+c) rows.
-      s = MtpForward(m, d_ids, d_pos,
-                     main_trunk + static_cast<size_t>(base) * hc_dim, d_sample,
-                     d_multi, last ? d_logits : nullptr, c, stream, d_seqid,
-                     last, -1, m.max_seq > 1 && c > 4 ? seq_id : -1);
+      const auto rows = !compact ? DraftRows::kAll
+                        : last   ? DraftRows::kLast
+                                 : DraftRows::kCacheOnly;
+      s = ForwardRows(m, d_ids, d_pos,
+                      main_trunk + static_cast<size_t>(base) * hc_dim,
+                      d_sample, d_multi, last ? d_logits : nullptr, c, stream,
+                      d_seqid, last, -1, m.max_seq > 1 && c > 4 ? seq_id : -1,
+                      rows);
       if (!s.ok()) return cleanup(s);
     }
     // out_g = last row's multi_hidden (draft trunk g_{last}).
     if (ObserveExecution("mtp.api.prompt_out_g_d2d", [&] {
           return cudaMemcpy(
-              out_g, d_multi + static_cast<size_t>(last_c - 1) * hc_dim,
+              out_g, d_multi + static_cast<size_t>(scored_rows - 1) * hc_dim,
               static_cast<size_t>(hc_dim) * sizeof(uint16_t),
               cudaMemcpyDeviceToDevice);
         }) != cudaSuccess)
@@ -970,7 +998,7 @@ Status MtpDraftExtend(const MtpModel& m, const int32_t* shifted_ids,
     // out_d0 = argmax of the last chunk's final logits row (first draft token).
     {
       Status s2 = DraftArgmax(
-          m, d_logits + static_cast<size_t>(last_c - 1) * vocab, 1, d_ids,
+          m, d_logits + static_cast<size_t>(scored_rows - 1) * vocab, 1, d_ids,
           stream);
       if (!s2.ok()) return cleanup(s2);
       if (ObserveExecution("mtp.api.prompt_argmax_d2h", [&] {
@@ -986,11 +1014,12 @@ Status MtpDraftExtend(const MtpModel& m, const int32_t* shifted_ids,
   // case, T = a+1 <= k+1); otherwise fall back to per-call allocation (the
   // initial prompt extend, T = P, which is large and one-shot).
   const bool use_scratch = m.k_max > 0 && T <= m.k_max;
+  const int output_rows = compact ? 1 : T;
   int32_t* d_ids = use_scratch ? m.d_ids_scratch : nullptr;
   int* d_pos = use_scratch ? m.d_pos_scratch : nullptr;
-  uint16_t* d_sample = use_scratch ? m.d_spec_sample : nullptr;  // [T, hs]
-  uint16_t* d_multi = use_scratch ? m.d_spec_multi : nullptr;    // [T, hc_dim]
-  uint16_t* d_logits = use_scratch ? m.d_spec_logits : nullptr;  // [T, vocab]
+  uint16_t* d_sample = use_scratch ? m.d_spec_sample : nullptr;
+  uint16_t* d_multi = use_scratch ? m.d_spec_multi : nullptr;
+  uint16_t* d_logits = use_scratch ? m.d_spec_logits : nullptr;
   // Per-token d_seq_id (constant = seq_id) for the pooled draft KV. Only
   // needed when the draft state is pooled (max_seq > 1); the single-seq
   // layout (max_seq == 1) passes nullptr to MtpForward (bit-identical).
@@ -1013,13 +1042,13 @@ Status MtpDraftExtend(const MtpModel& m, const int32_t* shifted_ids,
         cudaMalloc(reinterpret_cast<void**>(&d_pos),
                    static_cast<size_t>(T) * sizeof(int)) != cudaSuccess ||
         cudaMalloc(reinterpret_cast<void**>(&d_sample),
-                   static_cast<size_t>(T) * hs * sizeof(uint16_t)) !=
+                   static_cast<size_t>(output_rows) * hs * sizeof(uint16_t)) !=
             cudaSuccess ||
         cudaMalloc(reinterpret_cast<void**>(&d_multi),
-                   static_cast<size_t>(T) * hc_dim * sizeof(uint16_t)) !=
-            cudaSuccess ||
+                   static_cast<size_t>(output_rows) * hc_dim *
+                       sizeof(uint16_t)) != cudaSuccess ||
         (finalize && cudaMalloc(reinterpret_cast<void**>(&d_logits),
-                                static_cast<size_t>(T) * vocab *
+                                static_cast<size_t>(output_rows) * vocab *
                                     sizeof(uint16_t)) != cudaSuccess))
       return cleanup(Status::Fail("MtpDraftExtend: cudaMalloc"));
   }
@@ -1046,16 +1075,20 @@ Status MtpDraftExtend(const MtpModel& m, const int32_t* shifted_ids,
       return cleanup(Status::Fail("MtpDraftExtend: H2D d_seqid"));
   }
 
-  Status s = MtpForward(m, d_ids, d_pos, main_trunk, d_sample, d_multi,
-                        d_logits, T, stream, d_seqid, finalize, -1,
-                        m.max_seq > 1 && T > 4 ? seq_id : -1);
+  const auto rows = !compact                  ? DraftRows::kAll
+                    : (finalize || capture_g) ? DraftRows::kLast
+                                              : DraftRows::kCacheOnly;
+  Status s = ForwardRows(m, d_ids, d_pos, main_trunk, d_sample, d_multi,
+                         d_logits, T, stream, d_seqid, finalize, -1,
+                         m.max_seq > 1 && T > 4 ? seq_id : -1, rows);
   if (!s.ok() || (!finalize && !capture_g)) return cleanup(s);
 
   // out_g = last row's multi_hidden (draft trunk g_{last}).
   if (ObserveExecution("mtp.api.prompt_out_g_d2d", [&] {
-        return cudaMemcpy(out_g, d_multi + static_cast<size_t>(T - 1) * hc_dim,
-                          static_cast<size_t>(hc_dim) * sizeof(uint16_t),
-                          cudaMemcpyDeviceToDevice);
+        return cudaMemcpy(
+            out_g, d_multi + static_cast<size_t>(output_rows - 1) * hc_dim,
+            static_cast<size_t>(hc_dim) * sizeof(uint16_t),
+            cudaMemcpyDeviceToDevice);
       }) != cudaSuccess)
     return cleanup(Status::Fail("MtpDraftExtend: D2D out_g"));
 
@@ -1067,8 +1100,9 @@ Status MtpDraftExtend(const MtpModel& m, const int32_t* shifted_ids,
   // (1 kernel + 4-byte D2H). d_ids is reused as the 1-int output (the input
   // ids are no longer needed after MtpForward).
   {
-    Status s = DraftArgmax(m, d_logits + static_cast<size_t>(T - 1) * vocab,
-                           1, d_ids, stream);
+    Status s = DraftArgmax(
+        m, d_logits + static_cast<size_t>(output_rows - 1) * vocab, 1, d_ids,
+        stream);
     if (!s.ok()) return cleanup(s);
     if (ObserveExecution("mtp.api.prompt_argmax_d2h", [&] {
           return cudaMemcpy(out_d0, d_ids, sizeof(int32_t),
@@ -1889,16 +1923,18 @@ Status MtpSpeculativeStepMulti(const model::Model& main, const MtpModel& mtp,
         cudaMemcpyAsync(d_ext_pos, ext_pos.data(), T_ext * sizeof(int),
                         cudaMemcpyHostToDevice, stream) != cudaSuccess)
       return cleanup(Status::Fail("MtpSpeculativeStepMulti: H2D extend"));
-    s = MtpForward(mtp, d_ext_ids, d_ext_pos, d_gather, d_ext_sample, d_ext_multi,
-                   d_ext_logits, T_ext, stream, mtp.d_ms_ext_seq, true,
-                   *std::max_element(ext_pos.begin(), ext_pos.end()));
+    const bool compact = B == 1 && CompactExtend(mtp);
+    s = ForwardRows(mtp, d_ext_ids, d_ext_pos, d_gather, d_ext_sample,
+                    d_ext_multi, d_ext_logits, T_ext, stream, mtp.d_ms_ext_seq,
+                    true, *std::max_element(ext_pos.begin(), ext_pos.end()),
+                    -1, compact ? DraftRows::kLast : DraftRows::kAll);
     if (!s.ok()) return cleanup(s);
     // Per-seq outputs: next_d0 = argmax of the sequence's last extend row;
     // next_g = that row's multi_hidden.
     r = 0;
     for (int b = 0; b < B; ++b) {
       if (terminal[b]) continue;
-      const int last = r + a[b];  // the correction row (0-indexed) of seq b.
+      const int last = compact ? 0 : r + a[b];
       s = DraftArgmax(mtp,
           d_ext_logits + static_cast<size_t>(last) * mtp.DraftVocab(),
           1, d_ext_ids, stream);
@@ -1974,6 +2010,19 @@ Status MtpForward(const MtpModel& m, const int32_t* input_ids,
                   uint16_t* logits, int T, cudaStream_t stream,
                   const int* d_seq_id, bool compute_logits, int max_position,
                   int prefill_seq_id) {
+  return ForwardRows(m, input_ids, positions, hidden_states, sample_hidden,
+                     multi_hidden, logits, T, stream, d_seq_id, compute_logits,
+                     max_position, prefill_seq_id, DraftRows::kAll);
+}
+
+namespace {
+
+Status ForwardRows(const MtpModel& m, const int32_t* input_ids,
+                   const int* positions, const uint16_t* hidden_states,
+                   uint16_t* sample_hidden, uint16_t* multi_hidden,
+                   uint16_t* logits, int T, cudaStream_t stream,
+                   const int* d_seq_id, bool compute_logits, int max_position,
+                   int prefill_seq_id, DraftRows rows) {
   diagnostic::Scope forward_scope("mtp.forward", max_position, T);
   const model::OrderedProjectionScope ordered(
       m.cfg.family == io::TextFamily::kQwen4Moe35B);
@@ -2087,6 +2136,17 @@ Status MtpForward(const MtpModel& m, const int32_t* input_ids,
                                        max_position, -1, score_keys);
   });
   if (!s.ok()) return s;
+  // All persistent writes (KV, raw and compressed keys) are complete in
+  // stream order. There is no second draft layer. A cache-only chunk has
+  // no output consumers; a single sequence needs just the correction row.
+  if (rows == DraftRows::kCacheOnly) return s;
+  if (rows == DraftRows::kLast) {
+    const size_t last = T - 1;
+    d_attn_out += last * hs;
+    d_trunk += last * hc_dim;
+    d_normed_attn += last * hc_dim;
+    T = 1;
+  }
   // 4d. attn_hc.combine: trunk_a = attn_out + trunk (learned injection).
   s = model::HyperConnectionCombine(m.attn_hc, d_attn_out, d_trunk,
                                     d_normed_attn, d_trunk_a, T, d_hc_gemm,
@@ -2111,6 +2171,7 @@ Status MtpForward(const MtpModel& m, const int32_t* input_ids,
                                     kGemmWs, stream);
   if (!s.ok()) return s;
   //    sample_hidden = mixer.mix(multi_hidden) [T, hs].
+  if (rows == DraftRows::kLast && !compute_logits) return s;
   s = model::HyperConnectionMix(m.mixer, multi_hidden, sample_hidden,
                                 d_normed_mlp, T, d_hc_gemm, kGemmWs, stream);
   if (!s.ok()) return s;
@@ -2134,5 +2195,6 @@ Status MtpForward(const MtpModel& m, const int32_t* input_ids,
   return Status();
 }
 
+}  // namespace
 }  // namespace mtp
 }  // namespace q4t
