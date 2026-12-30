@@ -1,6 +1,7 @@
 #include "q4t/model/ordered_projection.h"
 
 #include <cuda_bf16.h>
+#include <cuda_pipeline.h>
 #include <cuda_runtime.h>
 
 #include <cstdint>
@@ -162,6 +163,57 @@ __global__ void ProjectRow(const Pack* __restrict__ x,
   out[col] = __float2bfloat16_rn(acc);
 }
 
+// One warp owns 32 output channels. Eight lanes fetch each contiguous
+// 128-byte range, then the output owner reads it in channel order. Pad by
+// one vector for the transposed shared read. Only complete bursts enter.
+using RowTile = Pack[32][kBurst + 1];
+
+__device__ __forceinline__ void FetchRows(RowTile& tile, const Pack* w,
+                                          int packs) {
+  static_assert(kBurst == 8);
+  const int group = threadIdx.x / kBurst;
+  const int lane = threadIdx.x % kBurst;
+#pragma unroll
+  for (int r = group; r < 32; r += 4) {
+    __pipeline_memcpy_async(&tile[r][lane],
+                            w + static_cast<size_t>(r) * packs + lane, 16);
+  }
+  __pipeline_commit();
+}
+
+__global__ void ProjectWide(const Pack* __restrict__ x,
+                            const Pack* __restrict__ w,
+                            __nv_bfloat16* __restrict__ out, int packs) {
+  __shared__ RowTile buffers[2];
+  w += static_cast<size_t>(blockIdx.x) * 32 * packs;
+  FetchRows(buffers[0], w, packs);
+  float acc = 0;
+  for (int i = 0; i < packs; i += kBurst) {
+    const int slot = (i / kBurst) & 1;
+    if (i + kBurst < packs) {
+      FetchRows(buffers[slot ^ 1], w + i + kBurst, packs);
+    } else {
+      // Match the lookahead group so wait_prior(1) drains the last tile.
+      __pipeline_commit();
+    }
+    Pack a[kBurst];
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) a[p] = x[i + p];
+    __pipeline_wait_prior(1);
+    __syncwarp();
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) {
+      const Pack b = buffers[slot][threadIdx.x][p];
+#pragma unroll
+      for (int j = 0; j < 8; ++j)
+        acc = __fmaf_rn(__bfloat162float(a[p].value[j]),
+                        __bfloat162float(b.value[j]), acc);
+    }
+    __syncwarp();
+  }
+  out[blockIdx.x * 32 + threadIdx.x] = __float2bfloat16_rn(acc);
+}
+
 // Share each weight load across rows. Splitting K across lanes would
 // introduce another rounding order before the NVFP4 activation quantizer.
 template <int Rows>
@@ -215,6 +267,9 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
   } else if (m == 1 && k == 8192 && n == 256) {
     ProjectHcRow<256><<<n / kColumns, kTile, 0, stream>>>(
         input, weight, output, nullptr, nullptr);
+  } else if (m == 1 && n >= 2048 && n % 32 == 0 &&
+             (k == 2048 || k == 4096)) {
+    ProjectWide<<<tiles, 32, 0, stream>>>(input, weight, output, k / 8);
   } else if (m == 1 && n % 32 == 0 && k % (8 * kBurst) == 0) {
     ProjectRow<<<tiles, 32, 0, stream>>>(input, weight, output, k / 8);
   } else if (m == 1) {
