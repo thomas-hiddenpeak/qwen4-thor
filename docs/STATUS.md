@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[#1732 普通解码的词表头候选](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8233686471)
+让一组线程处理相邻两行，共用输入转换，保留完整 248320 行和原归约顺序。
+待无 MTP 的 HTTP 先导，尚无可采用的性能结论。
+
 [#1732 多行投影的独立试验](evidence/qwen4-35b-projection-band-20261231/README.md)
 在 MTP 请求与实际均关闭时，1K、4K 首词缩短 8.03%、5.37%，普通解码
 中位下降 0.43%、0.38%，4K 整段中位增加 70 毫秒。六条输出和 45 份

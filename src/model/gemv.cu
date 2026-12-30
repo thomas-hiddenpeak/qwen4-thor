@@ -16,6 +16,7 @@
 #include <cstring>
 
 #include "q4t/model/gemv.h"
+#include "q4t/model/ordered_projection.h"
 
 namespace q4t {
 namespace model {
@@ -41,6 +42,58 @@ __device__ __forceinline__ float F32x2Reduce(uint64_t acc) {
 }
 
 constexpr int kGevThreads = 256;  // 8 warps per block
+
+// The 35B vocabulary has 248320 complete rows of 2048 BF16 values.
+// Pair adjacent rows within one warp to reuse each input conversion.
+// Each accumulator follows Bf16GevKernel's lane and shuffle order.
+constexpr int kVocabRows = 248320;
+constexpr int kVocabDepth = 2048;
+constexpr int kVocabThreads = 128;
+constexpr int kVocabPerBlock = 2 * (kVocabThreads / 32);
+
+__global__ __launch_bounds__(kVocabThreads, 8) void VocabPair(
+    const float4* __restrict__ w, const float4* __restrict__ x,
+    uint16_t* __restrict__ y) {
+  constexpr int kPacks = kVocabDepth / 8;
+  static_assert(kPacks == 2 * kVocabThreads);
+  static_assert(kVocabRows % kVocabPerBlock == 0);
+  __shared__ float4 input[kPacks];
+  const int tid = threadIdx.x;
+  input[tid] = x[tid];
+  input[tid + kVocabThreads] = x[tid + kVocabThreads];
+  __syncthreads();
+
+  const int lane = tid % 32;
+  const int first = blockIdx.x * kVocabPerBlock + 2 * (tid / 32);
+  const float4* rows = w + first * kPacks;
+  uint64_t a = 0, b = 0;
+#pragma unroll 2
+  for (int i = lane; i < kPacks; i += 32) {
+    const float4 u = input[i];
+    const float4 p = rows[i];
+    const float4 q = rows[kPacks + i];
+    const auto* xu = reinterpret_cast<const __nv_bfloat162*>(&u);
+    const auto* wp = reinterpret_cast<const __nv_bfloat162*>(&p);
+    const auto* wq = reinterpret_cast<const __nv_bfloat162*>(&q);
+#pragma unroll
+    for (int j = 0; j < 4; ++j) {
+      const float2 v = __bfloat1622float2(xu[j]);
+      F32x2Fma(a, v, __bfloat1622float2(wp[j]));
+      F32x2Fma(b, v, __bfloat1622float2(wq[j]));
+    }
+  }
+  float left = F32x2Reduce(a);
+  float right = F32x2Reduce(b);
+#pragma unroll
+  for (int off = 16; off; off >>= 1) {
+    left += __shfl_down_sync(0xffffffff, left, off);
+    right += __shfl_down_sync(0xffffffff, right, off);
+  }
+  if (lane == 0) {
+    y[first] = __bfloat16_as_ushort(__float2bfloat16_rn(left));
+    y[first + 1] = __bfloat16_as_ushort(__float2bfloat16_rn(right));
+  }
+}
 
 // Warp-per-output GEMV (SM110a-tuned, modeled on qwen35-thor
 // gemv_kernel_scattered):
@@ -266,6 +319,15 @@ __global__ void Fp8SmallMKernel(const uint8_t* __restrict__ w,
 bool Bf16Gev(const uint16_t* x, const uint16_t* w, uint16_t* y, int N, int K,
              float alpha, cudaStream_t stream) {
   if (N <= 0 || K <= 0 || (K & 7) != 0) return false;
+  if (N == kVocabRows && K == kVocabDepth && alpha == 1.f &&
+      OrderedProjectionScope::Enabled() &&
+      ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(w)) &
+       15u) == 0) {
+    VocabPair<<<kVocabRows / kVocabPerBlock, kVocabThreads, 0, stream>>>(
+        reinterpret_cast<const float4*>(w),
+        reinterpret_cast<const float4*>(x), y);
+    return cudaGetLastError() == cudaSuccess;
+  }
   // HC block injection has only four outputs. Use independent one-warp
   // CTAs without shared-x staging, preserving each row's arithmetic order.
   if (N == 4 && K == 10240 &&
