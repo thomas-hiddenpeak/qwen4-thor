@@ -3,12 +3,18 @@
 namespace q4t::server {
 
 // A target token can be final for the client before it enters the model KV.
-// The first verification (or plain fallback) must still consume that token.
+// The next verification (or plain fallback) must still consume that token.
 class MtpPublishedToken {
  public:
   explicit MtpPublishedToken(int token) : token_(token) {}
 
   int Pending() const { return token_ >= 0 ? 1 : 0; }
+
+  bool Mark(int token) {
+    if (Pending() || token < 0) return false;
+    token_ = token;
+    return true;
+  }
 
   // Number of leading tokens already charged and delivered, or a mismatch.
   int Acknowledge(int token) {
@@ -36,6 +42,15 @@ inline bool MtpGenerationStepFits(int position, int max_len, int max_prefill,
   return MtpStepFits(position, max_len, max_prefill, k) &&
          output_remaining > 0 && k < output_remaining - 1 &&
          k < max_len - position - 1;
+}
+
+// A single plain input must leave room for a full speculative step and
+// its pending output. Check before incrementing near the context limit.
+inline bool MtpLeadFits(int prompt, int max_len, int max_prefill, int k,
+                        int output_remaining) {
+  return prompt > 0 && prompt < max_len && output_remaining > 1 &&
+         MtpGenerationStepFits(prompt + 1, max_len, max_prefill, k,
+                               output_remaining - 1);
 }
 
 // Compatibility name for existing sequential callers and diagnostics.
