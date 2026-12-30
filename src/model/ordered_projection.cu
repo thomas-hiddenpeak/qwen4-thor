@@ -13,6 +13,76 @@ struct alignas(16) Pack {
 };
 static_assert(sizeof(Pack) == 16);
 
+// Reuse both operands across a block of independent dot products. Only the
+// output dimensions are parallel; each accumulator still visits K in order.
+constexpr int kSide = 128;
+constexpr int kDepth = 32;
+constexpr int kThreads = 256;
+constexpr int kPerThread = kSide / 16;
+static_assert(kThreads == 16 * 16 && kDepth == 4 * 8);
+
+__device__ __forceinline__ void Stage(
+    const Pack* matrix, int packs, int rows,
+    float (&tile)[kDepth][kSide + 1]) {
+  // Four adjacent lanes read 32 consecutive BF16 values from one row.
+  // Padding offsets successive K slices by one shared memory bank.
+#pragma unroll
+  for (int index = threadIdx.x; index < kSide * 4; index += kThreads) {
+    const int row = index / 4;
+    const int group = index % 4;
+    Pack v{};
+    if (row < rows) v = matrix[static_cast<size_t>(row) * packs + group];
+#pragma unroll
+    for (int i = 0; i < 8; ++i)
+      tile[group * 8 + i][row] = __bfloat162float(v.value[i]);
+  }
+}
+
+__global__ __launch_bounds__(kThreads, 2) void ProjectTile(
+    const Pack* __restrict__ x, const Pack* __restrict__ w,
+    __nv_bfloat16* __restrict__ out, int m, int n, int packs) {
+  __shared__ float xs[kDepth][kSide + 1];
+  __shared__ float ws[kDepth][kSide + 1];
+  const int row = blockIdx.x * kSide;
+  const int col = blockIdx.y * kSide;
+  const int tx = threadIdx.x % 16;
+  const int ty = threadIdx.x / 16;
+  float accum[kPerThread][kPerThread] = {};
+  x += static_cast<size_t>(row) * packs;
+  w += static_cast<size_t>(col) * packs;
+  for (int base = 0; base < packs; base += kDepth / 8) {
+    Stage(x + base, packs, m - row, xs);
+    Stage(w + base, packs, kSide, ws);
+    __syncthreads();
+#pragma unroll 4
+    for (int p = 0; p < kDepth; ++p) {
+      float a[kPerThread], b[kPerThread];
+#pragma unroll
+      for (int i = 0; i < kPerThread; ++i) {
+        a[i] = xs[p][ty + i * 16];
+        b[i] = ws[p][tx + i * 16];
+      }
+#pragma unroll
+      for (int i = 0; i < kPerThread; ++i) {
+#pragma unroll
+        for (int j = 0; j < kPerThread; ++j)
+          accum[i][j] = __fmaf_rn(a[i], b[j], accum[i][j]);
+      }
+    }
+    __syncthreads();
+  }
+#pragma unroll
+  for (int i = 0; i < kPerThread; ++i) {
+    const int r = row + ty + i * 16;
+    if (r >= m) continue;
+#pragma unroll
+    for (int j = 0; j < kPerThread; ++j) {
+      out[static_cast<size_t>(r) * n + col + tx + j * 16] =
+          __float2bfloat16_rn(accum[i][j]);
+    }
+  }
+}
+
 // In single-token 35B HC decode, four injection outputs or 256 down
 // outputs each span 8192 channels. Load contiguous intervals of each
 // vector cooperatively, without reducing partial sums across lanes.
@@ -94,7 +164,11 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
   const auto* input = reinterpret_cast<const Pack*>(x);
   const auto* weight = reinterpret_cast<const Pack*>(w);
   auto* output = reinterpret_cast<__nv_bfloat16*>(y);
-  if (m == 1 && k == 8192 && (n == 4 || n == 256)) {
+  if (m >= kSide && n >= 256 && n % kSide == 0 && k % kDepth == 0) {
+    const dim3 grid((m - 1) / kSide + 1, n / kSide);
+    ProjectTile<<<grid, kThreads, 0, stream>>>(input, weight, output, m, n,
+                                              k / 8);
+  } else if (m == 1 && k == 8192 && (n == 4 || n == 256)) {
     ProjectHcRow<<<n / kColumns, kTile, 0, stream>>>(input, weight, output);
   } else if (m == 1) {
     Project<1><<<tiles, 32, 0, stream>>>(input, weight, output, m, n, k / 8);
