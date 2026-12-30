@@ -465,21 +465,19 @@ bool GdnShape(int n, int k) {
          (k == 4096 && n == 2048);
 }
 
-template <int Packs = kGdnPacks, int Burst = kBurst>
 __device__ __forceinline__ __nv_bfloat16 GdnDot(const Pack* x, const Pack* w,
                                                int stride) {
-  static_assert(Packs % Burst == 0);
   float acc = 0;
 #pragma unroll 1
-  for (int i = 0; i < Packs; i += Burst) {
-    Pack a[Burst], b[Burst];
+  for (int i = 0; i < kGdnPacks; i += kBurst) {
+    Pack a[kBurst], b[kBurst];
 #pragma unroll
-    for (int p = 0; p < Burst; ++p) {
+    for (int p = 0; p < kBurst; ++p) {
       b[p] = w[(i + p) * stride];
       a[p] = x[i + p];
     }
 #pragma unroll
-    for (int p = 0; p < Burst; ++p) {
+    for (int p = 0; p < kBurst; ++p) {
 #pragma unroll
       for (int j = 0; j < 8; ++j)
         acc = __fmaf_rn(__bfloat162float(a[p].value[j]),
@@ -489,14 +487,55 @@ __device__ __forceinline__ __nv_bfloat16 GdnDot(const Pack* x, const Pack* w,
   return __float2bfloat16_rn(acc);
 }
 
-// The output matrix has only 64 warps. Issue a larger burst per warp
-// while keeping a single, strictly ordered accumulator in each lane.
+// Only 64 warps read the 4096-channel output projection. Keep four
+// groups of consecutive weights in flight. Each thread consumes only
+// its own async copies, so no cross-lane barrier or transpose is needed.
+constexpr int kAhead = 4;
+using GdnGroup = Pack[kBurst][32];
+
+__device__ __forceinline__ void FetchGdnGroup(GdnGroup& tile, const Pack* w) {
+#pragma unroll
+  for (int p = 0; p < kBurst; ++p)
+    __pipeline_memcpy_async(&tile[p][threadIdx.x],
+                            w + p * 32 + threadIdx.x, sizeof(Pack));
+}
+
 __global__ void ProjectGdnOutput(const Pack* x, const Pack* w,
                                  __nv_bfloat16* out) {
   constexpr int packs = 4096 / 8;
+  constexpr int steps = packs / kBurst;
+  static_assert(steps >= kAhead && packs % kBurst == 0);
+  __shared__ GdnGroup ring[kAhead];
   const int first = blockIdx.x * 32;
-  out[first + threadIdx.x] =
-      GdnDot<packs, 16>(x, w + first * packs + threadIdx.x, 32);
+  w += first * packs;
+#pragma unroll
+  for (int step = 0; step < kAhead; ++step) {
+    FetchGdnGroup(ring[step], w + step * kBurst * 32);
+    __pipeline_commit();
+  }
+  float acc = 0;
+#pragma unroll 1
+  for (int step = 0; step < steps; ++step) {
+    Pack a[kBurst], b[kBurst];
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) a[p] = x[step * kBurst + p];
+    const int slot = step % kAhead;
+    __pipeline_wait_prior(kAhead - 1);
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) b[p] = ring[slot][p][threadIdx.x];
+    if (step + kAhead < steps)
+      FetchGdnGroup(ring[slot], w + (step + kAhead) * kBurst * 32);
+    // Empty groups at the end keep the wait distance unchanged.
+    __pipeline_commit();
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) {
+#pragma unroll
+      for (int j = 0; j < 8; ++j)
+        acc = __fmaf_rn(__bfloat162float(a[p].value[j]),
+                        __bfloat162float(b[p].value[j]), acc);
+    }
+  }
+  out[first + threadIdx.x] = __float2bfloat16_rn(acc);
 }
 
 // Dispatch the two one-warp projections alongside the wide grids. Keep
