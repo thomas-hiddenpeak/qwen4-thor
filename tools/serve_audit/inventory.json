@@ -4012,7 +4012,7 @@
     ]
   },
   "sources_sha256": {
-    "CMakeLists.txt": "0464876948b069709657072105ead7b1950b91266d4eff96cf964cae814701b2",
+    "CMakeLists.txt": "9afe861a46ec2abc655e2689e3eec06670178e8563e1e3d4b87b25e8834f10a0",
     "cmake/ChatProtocolIdentity.cmake": "e2c685f9f0e6bf3900190949c5ed92f644b6295a1926c95e870fcb20a1d997ae",
     "cmake/CudaCleanupBoundary.cmake": "585ceb009c8c1eeb47964ddf89b11c4a0aadbc394a43bf7cf6f218efccd53aec",
     "cmake/GuardianProcess.cmake": "d946f3e12b30db4fae3d7849466a550b1fc28b146442cafd577a10b7fe0ea19a",
@@ -4535,7 +4535,7 @@
     "src/model/embedding_config.cpp": "2096e83190ee05a637a2764047038b4edc3626d9042625b396e3a0251cd8c656",
     "src/model/embedding_layout.cpp": "c4fad82c63c97cc2f6314e85fd610269b789d70c5358828c85d538c7086528bf",
     "src/model/embedding_model.cu": "35f740f37bcb7fe5eb52f335e71f7d33d5ed498b470e8521acb89e5d0412a67f",
-    "src/model/full_attention.cu": "3fd145750d727d151d48e59a32ab644acc2f91203f4a03c45fc5ab1ea4511fd5",
+    "src/model/full_attention.cu": "8da8b54a7b58aada4c555c5142c59f7d1905707f73465524766f9fc6f4276dc1",
     "src/model/hyperconnection.cu": "f353b4cf032273d6bea253556ff536a36ef3d8a51956bf3536c7d1fe9cc0ad74",
     "src/model/linear_attention.cu": "057366fa16ef201c89a91b027ffc727ae4435c1b4b46d4f780bb8d566c5f7d80",
     "src/model/model.cu": "3de67672e5a5e867fd762948cb01a2445137ef9ac39e7fee4686b7f41c4654a7",

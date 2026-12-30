@@ -1026,7 +1026,13 @@ __global__ void SparseAttentionKernel(
   constexpr int kChunk = 16;  // positions processed per mma pass
   if (nq / nkv != kG || nkv != 2 || hd != kHd) return;
   // Logical rows remain 256 BF16; only their shared-memory stride is padded.
-  __shared__ u16 sQ[16 * kSharedHd];  // Query rows 12..15 are zero-padded.
+  // The 35B group only needs the lower half of the Q fragment. Use the
+  // shared memory saved by supplying upper zeros directly to the MMA to
+  // resolve the entire selection in parallel before gathering K and V.
+  constexpr bool kResolve = kG == 8 && ParallelSoftmax;
+  constexpr int kQueryRows = kResolve ? 8 : 16;
+  __shared__ u16 sQ[kQueryRows * kSharedHd];
+  __shared__ int slots[kResolve ? kMaxTopk : 1];
   __shared__ u16 sK[2 * kChunk * kSharedHd];  // Double-buffered prefetch.
   __shared__ u16 sV[2 * kChunk * kSharedHd];
   __shared__ float sS[16 * 16];    // [16, 16] scores (rows 12..15 unused)
@@ -1050,9 +1056,20 @@ __global__ void SparseAttentionKernel(
   const int* sel = topk + static_cast<size_t>(t) * max_topk;
   const int nsel_total = topk_len[t];
   const float scale = 1.f / sqrtf(static_cast<float>(kHd));
-  // Stage 12 query rows into sQ; zero rows 12..15 (mma reads a 16-row tile).
+  // Keep exactly the selected order, including repeated or nonadjacent
+  // entries. The producer caps each row at kMaxTopk. The barrier below
+  // publishes both the queries and the physical slots to all warps.
+  auto resolve = [&](int index) {
+    const int p = sel[index];
+    const int sp = p < 0 ? 0 : p;
+    return pt[sp] * kKvPageSize + (sp % kKvPageSize);
+  };
+  if constexpr (kResolve) {
+    for (int i = threadIdx.x; i < nsel_total; i += 256)
+      slots[i] = resolve(i);
+  }
   const int qh0 = kvh * kG;
-  for (int i = threadIdx.x; i < 16 * kHd; i += 256) {
+  for (int i = threadIdx.x; i < kQueryRows * kHd; i += 256) {
     const int m = i / kHd;
     sQ[m * kSharedHd + i % kHd] =
         (m < kG)
@@ -1096,9 +1113,8 @@ __global__ void SparseAttentionKernel(
       const int u = i & 63;
       const int is_v = u >> 5;
       const int d8 = (u & 31) * 8;
-      const int p = sel[base_sel + c];
-      const int sp = p < 0 ? 0 : p;
-      const int slot = pt[sp] * kKvPageSize + (sp % kKvPageSize);
+      const int index = base_sel + c;
+      const int slot = kResolve ? slots[index] : resolve(index);
       const size_t g = (static_cast<size_t>(slot) * nkv + kvh) * (2 * kHd) +
                        (is_v ? kHd : 0) + d8;
       CpAsync16((is_v ? dV : dK) + c * kSharedHd + d8, kv + g);
@@ -1145,11 +1161,14 @@ __global__ void SparseAttentionKernel(
       for (int kt = 0; kt < kHd / 16; ++kt) {
         const int kb = kt * 16;
         const u16* qa = sQ + group * kSharedHd + kb + k0;
-        const u16* qa8 = sQ + (group + 8) * kSharedHd + kb + k0;
         uint32_t a0 = *reinterpret_cast<const uint32_t*>(qa);
-        uint32_t a1 = *reinterpret_cast<const uint32_t*>(qa8);
         uint32_t a2 = *reinterpret_cast<const uint32_t*>(qa + 8);
-        uint32_t a3 = *reinterpret_cast<const uint32_t*>(qa8 + 8);
+        uint32_t a1 = 0, a3 = 0;
+        if constexpr (!kResolve) {
+          const u16* qa8 = qa + 8 * kSharedHd;
+          a1 = *reinterpret_cast<const uint32_t*>(qa8);
+          a3 = *reinterpret_cast<const uint32_t*>(qa8 + 8);
+        }
         const u16* kbp = bK + (nb + group) * kSharedHd + kb + k0;
         uint32_t b0 = *reinterpret_cast<const uint32_t*>(kbp);
         uint32_t b1 = *reinterpret_cast<const uint32_t*>(kbp + 8);
@@ -1908,7 +1927,7 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
                        pt_seq_stride, stream);
     if (!s) return s;
   } else if (nq == 16) {
-    SparseAttentionKernel<false, 8><<<dim3(T, nkv), 256, 0, stream>>>(
+    SparseAttentionKernel<true, 8><<<dim3(T, nkv), 256, 0, stream>>>(
         d_q, kv_cache, page_table, d_topk, d_topk_len, d_attn, d_gate, nq, nkv,
         hd, max_topk, d_seq_id, kv_seq_stride, pt_seq_stride);
   } else if (prefill || T > kSplitMaxT) {

@@ -66,17 +66,18 @@ prompt, full-vocabulary logit errors against an independent CPU trajectory
 were 14.42% and 14.75% relative L2. Both met the 15% limit after correcting
 the FP32 accumulation order. Earlier failures remain in the record.
 
-In the [five-tier Thor comparison](docs/evidence/qwen4-35b-quad-20261230/README.md),
-ordered prefill reduced time to first token by 7.13–10.14% on the first
-request at each length. At 200K it fell from 298.64 seconds on the
-[previous build](docs/evidence/qwen4-35b-hc-20261230/README.md) to 277.34 seconds.
-Median decode rates changed by +0.05% to +0.17%. All 11 retrieval checks passed.
-Repeated prompts reused cached prefixes from 4K up. Three cache hits took
-5–27 ms longer end to end. Earlier 4K and 200K restores of 528 ms and
-10.87 seconds remain under review.
-Both builds used `--max-len 208896 --max-prefill 8192 --request-deadline-ms 5400000`.
-On a separate natural text workload, q4t reached 22.46–23.70 tokens/s
-against 58.60–59.60 for speculative vLLM.
+In the [five-tier Thor comparison](docs/evidence/qwen4-35b-inject-20261230/README.md), with
+speculation disabled, the first uncached request at each length reached
+its first token 5.36–9.91% sooner. At 200K this fell from 277.34 seconds
+on the [previous build](docs/evidence/qwen4-35b-quad-20261230/README.md) to 251.70 seconds.
+Median decode rates rose 4.57–7.46%. All 11 retrieval checks passed.
+All 15 performance requests finished sooner. One 4K cache hit took
+1.59 ms longer to first token. Earlier 4K and 200K restores of 528 ms
+and 10.87 seconds remain under review. Both builds used
+`--max-len 208896 --max-prefill 8192 --request-deadline-ms 5400000`.
+On 1K, 4K and 16K natural prompts, q4t reached 23.95–24.68 tokens/s
+against 42.45–42.74 for [vLLM](docs/evidence/qwen4-35b-staging-20261230/README.md)
+on the same Thor with speculation disabled on both systems.
 General long-context quality and sampling equivalence remain unverified.
 
 **PLE SSD Stream** reads pages of a 51.2 GB FP8 n-gram embedding table from local NVMe

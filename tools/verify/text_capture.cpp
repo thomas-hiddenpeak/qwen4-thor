@@ -68,7 +68,8 @@ int Best(const std::vector<uint16_t>& logits) {
 // Check independent inputs, row/column tails and the single-row path. The
 // leading cancellation distinguishes an ordered FP32 dot from a split sum.
 void CheckProjection(int m, int n, int k, bool paired = false) {
-  std::vector<uint16_t> x(m * k), w(n * k), result(m * n);
+  constexpr int kGuard = 32;
+  std::vector<uint16_t> x(m * k), w(n * k), result(m * n + kGuard);
   uint32_t state = 20261229;
   const auto sample = [&] {
     state = state * 1664525u + 1013904223u;
@@ -87,6 +88,7 @@ void CheckProjection(int m, int n, int k, bool paired = false) {
     std::copy_n(w.begin(), k, w.begin() + 256 * k);
   }
   DeviceBuffer a(x.size()), b(w.size()), out(result.size());
+  Check(cudaMemset(out.data, 0xa5, result.size() * 2));
   Check(cudaMemcpy(a.data, x.data(), x.size() * 2, cudaMemcpyHostToDevice));
   Check(cudaMemcpy(b.data, w.data(), w.size() * 2, cudaMemcpyHostToDevice));
   if (paired) {
@@ -104,6 +106,9 @@ void CheckProjection(int m, int n, int k, bool paired = false) {
   }
   Check(cudaMemcpy(result.data(), out.data, result.size() * 2,
                    cudaMemcpyDeviceToHost));
+  if (!std::all_of(result.end() - kGuard, result.end(),
+                   [](uint16_t v) { return v == 0xa5a5; }))
+    throw std::runtime_error("ordered projection wrote past the last row");
   const auto fp = [](uint16_t v) {
     return std::bit_cast<float>(uint32_t{v} << 16);
   };
@@ -206,9 +211,12 @@ void Capture(const std::string& root, const Path& output) {
   CheckProjection(1, 2048, 4096);
   CheckProjection(1, 64, 264);
   CheckProjection(1, 260, 8192, true);
+  CheckProjection(127, 4, 8192);
+  CheckProjection(128, 4, 8192);
   CheckProjection(257, 4, 8192);
+  CheckProjection(1006, 4, 8192);
   CheckProjection(1, 8192, 2048);
-  std::puts("ordered_projection=pass cases=14");
+  std::puts("ordered_projection=pass cases=17");
   ModelOwner owner;
   Check(owner.Load(cfg, nullptr));
   auto& model = owner.Get();
