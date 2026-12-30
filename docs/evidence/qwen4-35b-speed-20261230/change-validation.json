@@ -31,7 +31,7 @@
     "tools/evalscope/run_acceptance.py": "8c10c2364935469b8f4d3d9b3e1cdb58961dcc7e9183d3be390229bdaab0e67f",
     "tools/evalscope/test_run_acceptance.py": "5bffa411f3edf3e616fc78e6aa8591c81d304237b925be5d1062a32c224a71a9",
     "tools/serve_audit/inventory.json": "109a6473dafc6d38c0bde020707c833a021a7bbdfe853de2e4c9abeadfad0e84",
-    "tools/verify/text_capture.cpp": "fde4b927ba7d1e20a79680708a4e049ca5f44cd73625bdd83ce1c2bc102245ea"
+    "tools/verify/text_capture.cpp": "67e55f70f755b1a958e0de7dcd3665c82029eda5e3ec4261fd5f0cbe8c0b12c9"
   },
   "artifacts": {
     "docs/evidence/qwen4-35b-speed-20261230/contracts.txt": "506d839147cdb6aa52c9323b4ed1bb9cc78f4b6320d5eeef3a267b496b5d6b04",

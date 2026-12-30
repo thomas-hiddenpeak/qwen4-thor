@@ -4,6 +4,7 @@
 #include <bit>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -150,6 +151,10 @@ void CheckExperts(const Model& model) {
 }
 
 void Capture(const std::string& root, const Path& output) {
+  // The dispatch treats even an empty value as an ablation. Comparing the
+  // generic implementation with itself would give a false expert pass.
+  if (std::getenv("Q4T_ABLATE_MOE_DECODE_T1"))
+    throw std::runtime_error("unset Q4T_ABLATE_MOE_DECODE_T1 for capture");
   ModelConfig cfg;
   Check(runtime::ConfigureTextModel(root, &cfg));
   if (!cfg.IsQwen4Moe35B()) throw std::runtime_error("expected Qwen4-35B");

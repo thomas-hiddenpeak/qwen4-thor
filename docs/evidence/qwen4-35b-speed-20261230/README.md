@@ -66,6 +66,13 @@ EvalScope 1.12.0，验收入口 SHA-256 为
 [失败记录](../qwen4-35b-20261229/README.md)保留。
 [61 项 CPU 合同](contracts.txt)全部通过。
 
+评审中发现，若外部设置 `Q4T_ABLATE_MOE_DECODE_T1`，两次专家对照
+都会走通用路径。实测保留 84b74df05 的数值程序及原记录。后续仅给
+`q4t_text_capture` 增加前置拒绝，重建后 SHA-256 为
+`8c22a40e1654c01f4ae0f14b7d6ee2cb38cbb959c91d39edb5eecef71ab1fff9`。
+用不存在的模型目录核对，空字符串、0、1 均在读配置前退出并要求取消变量。
+取消设置后才报告配置文件缺失。未重复加载权重，实测引擎摘要保持不变。
+
 ## 正式五档与质量
 
 [判定卡](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8213387678)中，
