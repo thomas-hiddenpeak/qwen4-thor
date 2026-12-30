@@ -1,0 +1,20 @@
+{
+  "gdntile": {
+    "binary": "90c30542b585659d8c36af9c934c81f65cb48d470e607280be7f567531ffba11",
+    "scalar_ffma": 512,
+    "instructions": 1056,
+    "instruction_sha256": "d4cbec2e6fb3c745bdf28d057919e538b912723483a393c0aa513ab4c55df2c5"
+  },
+  "gdnvec": {
+    "binary": "c27b6f5bb5e0d63398e7f01ec69cd7010276920289c9f68cecc77a83ed3b4709",
+    "scalar_ffma": 512,
+    "instructions": 1064,
+    "instruction_sha256": "e384004db0e7e82c0078e50d66f20c45a9e84a8a6aed9dd6b29f691d4171bfe9"
+  },
+  "gdnstrip": {
+    "binary": "e1ba1424125040c44b192dd4c99eea129f06795514ff2871510f421fedc2076c",
+    "scalar_ffma": 512,
+    "instructions": 1056,
+    "instruction_sha256": "90794d77db45d6d786999801081a91e060688f038e9daf2f8a3117c5c350fb0d"
+  }
+}
