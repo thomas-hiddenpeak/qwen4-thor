@@ -1,0 +1,85 @@
+{
+  "binary": "b0b6615f23107aa5f1bab4d81d2436bb306642a7f02b98a5c91f880efb7acd6d",
+  "kernels": {
+    "Gdn": {
+      "commit": 344,
+      "digest": "218d8fa3265e91c6f71e4caa1701d770a9331fc970821f1ee7a471e837465517",
+      "ffma": 64,
+      "first_fma": 351,
+      "local": 0,
+      "refill": [
+        282,
+        290,
+        300,
+        308,
+        316,
+        324,
+        332,
+        339
+      ],
+      "reg": 144,
+      "shared": 10240,
+      "stack": 0
+    },
+    "Moe": {
+      "commit": 330,
+      "digest": "4e3b3b681fa35d63e3592657bf3abe1fc4c7abf5743caa5ebec5bbbf8442a199",
+      "ffma": 64,
+      "first_fma": 336,
+      "local": 0,
+      "refill": [
+        269,
+        277,
+        286,
+        294,
+        302,
+        310,
+        318,
+        325
+      ],
+      "reg": 140,
+      "shared": 10240,
+      "stack": 0
+    },
+    "Qsa": {
+      "commit": 348,
+      "digest": "54c9e2f7d977510fe49627cf66705a957199ec584f4f2972c78f363a04d32268",
+      "ffma": 64,
+      "first_fma": 355,
+      "local": 0,
+      "refill": [
+        286,
+        294,
+        304,
+        312,
+        320,
+        328,
+        336,
+        343
+      ],
+      "reg": 142,
+      "shared": 10240,
+      "stack": 0
+    },
+    "Wide": {
+      "commit": 404,
+      "digest": "d3db5eddea644c738cd701f90dd7608bb3ffa5e9f92f7628c118399e7d6da312",
+      "ffma": 64,
+      "first_fma": 411,
+      "local": 0,
+      "refill": [
+        323,
+        334,
+        345,
+        356,
+        367,
+        378,
+        389,
+        399
+      ],
+      "reg": 144,
+      "shared": 10240,
+      "stack": 0
+    }
+  }
+}
