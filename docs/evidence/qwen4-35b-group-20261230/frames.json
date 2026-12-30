@@ -1,0 +1,192 @@
+{
+  "quad": [
+    {
+      "id": "chatcmpl-auto-a13c54de8c5567278230fd822c2e4d6e",
+      "database_sha256": "fb4c70c10c0ac99ea2574e9d19722f7a6e85c19d082b749aed41245e7d185834",
+      "first": 1.319813808426261,
+      "gap": 0.05602796096354723,
+      "second": 1.3758417693898082,
+      "max_gap": 0.05602796096354723,
+      "output_frames": 256,
+      "last": 12.094153135083616,
+      "total": 12.094484782777727,
+      "decode": 23.666615955792434
+    },
+    {
+      "id": "chatcmpl-auto-2b7f106dba708ed652db0ec90c5b405c",
+      "database_sha256": "a0f1c3bb16a716f9d7275ed771ff221075b9dce88a00c23d514eab48f0ab011d",
+      "first": 1.2208746150135994,
+      "gap": 0.04215787351131439,
+      "second": 1.2630324885249138,
+      "max_gap": 0.04330803733319044,
+      "output_frames": 256,
+      "last": 11.990552949719131,
+      "total": 11.990814319811761,
+      "decode": 23.677012777183318
+    },
+    {
+      "id": "chatcmpl-auto-1db5a5f9858bad25e531d92b6c1686f9",
+      "database_sha256": "50ddbe0ae576ec3c23c0452712461126aff69a20fc7e4ca7eb6def271cc35f7b",
+      "first": 1.2203067624941468,
+      "gap": 0.04206855408847332,
+      "second": 1.2623753165826201,
+      "max_gap": 0.04327383730560541,
+      "output_frames": 256,
+      "last": 11.988922724500299,
+      "total": 11.98924184590578,
+      "decode": 23.679221578074102
+    }
+  ],
+  "narrow": [
+    {
+      "id": "chatcmpl-auto-1c52ca9fd2cdcc576d8b289c7c0051af",
+      "database_sha256": "68752ceb43b73b1b1467819a83984b51c80b8b1d0c054bd065aa01deead88bb6",
+      "first": 1.538535611703992,
+      "gap": 0.0669873682782054,
+      "second": 1.6055229799821973,
+      "max_gap": 0.07409386802464724,
+      "output_frames": 256,
+      "last": 8.662002583034337,
+      "total": 8.662350479513407,
+      "decode": 35.79542769314174
+    },
+    {
+      "id": "chatcmpl-auto-78cf761dbb6268b2071edad9e553df82",
+      "database_sha256": "067dd43e5dcd5977a83786ffbb59a1e7d3ab9a8468ece9ecda8ff8068acfd69b",
+      "first": 1.4246010510250926,
+      "gap": 0.06703482661396265,
+      "second": 1.4916358776390553,
+      "max_gap": 0.07469342928379774,
+      "output_frames": 256,
+      "last": 8.54310573451221,
+      "total": 8.543624517507851,
+      "decode": 35.81951951704774
+    },
+    {
+      "id": "chatcmpl-auto-272226d083800a862c414024a0f3b6c8",
+      "database_sha256": "b237324ef18f886ea9c65310b73a7136021dc884b8441e3f83e721297fae3784",
+      "first": 1.4255038490518928,
+      "gap": 0.06691242661327124,
+      "second": 1.492416275665164,
+      "max_gap": 0.07464356441050768,
+      "output_frames": 256,
+      "last": 8.546042436733842,
+      "total": 8.546348434872925,
+      "decode": 35.810358859362545
+    }
+  ],
+  "first": [
+    {
+      "id": "chatcmpl-auto-0fb80906c0a81214ad5ea6e42d207397",
+      "database_sha256": "ad3ac7ab30cb972d1f629ee088852cd3c1af665736b99b2d2aa0c7cc0e78d905",
+      "first": 1.318946204148233,
+      "gap": 0.285597862675786,
+      "second": 1.604544066824019,
+      "max_gap": 0.285597862675786,
+      "output_frames": 256,
+      "last": 8.655299338512123,
+      "total": 8.655688969418406,
+      "decode": 34.756568160886
+    },
+    {
+      "id": "chatcmpl-auto-297a64660859c212a5191c4980ec55fc",
+      "database_sha256": "63f42fec34b32ed93aa0fc4fe0a1c78f48ff406f908f0bc6badc131c974b737b",
+      "first": 1.2198615111410618,
+      "gap": 0.27192740701138973,
+      "second": 1.4917889181524515,
+      "max_gap": 0.27192740701138973,
+      "output_frames": 256,
+      "last": 8.571039852686226,
+      "total": 8.571370799094439,
+      "decode": 34.6867547889599
+    },
+    {
+      "id": "chatcmpl-auto-9145a9bfff134bf4afb21b6cf154c9b8",
+      "database_sha256": "3b3a1e1d7bd284738909c1075327c4d2b46fc904f1a500d6696d3a5e341759ec",
+      "first": 1.2196727879345417,
+      "gap": 0.27184432186186314,
+      "second": 1.4915171097964048,
+      "max_gap": 0.27184432186186314,
+      "output_frames": 256,
+      "last": 8.553365114144981,
+      "total": 8.553702671080828,
+      "decode": 34.769424731414574
+    }
+  ],
+  "last": [
+    {
+      "id": "chatcmpl-auto-d051d7eeaaae1b1180b2a5dcf9d37064",
+      "database_sha256": "a8b3f7f9317951f8a2eb87676e7ba0c5d4ce53b7b1c7eddf8cf99b6429ccf2dc",
+      "first": 1.320343722589314,
+      "gap": 0.18596415594220161,
+      "second": 1.5063078785315156,
+      "max_gap": 0.18596415594220161,
+      "output_frames": 256,
+      "last": 8.380924713797867,
+      "total": 8.381186599843204,
+      "decode": 36.11466852229048
+    },
+    {
+      "id": "chatcmpl-auto-f0046726c1cdb1312b1df1870d7e88c2",
+      "database_sha256": "a7300855fb52fe78328c191afc338e6592610f1d71c4a24c23d288d97a3dd6de",
+      "first": 1.2199031841009855,
+      "gap": 0.17009612079709768,
+      "second": 1.3899993048980832,
+      "max_gap": 0.17009612079709768,
+      "output_frames": 256,
+      "last": 8.298998980782926,
+      "total": 8.299367402680218,
+      "decode": 36.01967495376021
+    },
+    {
+      "id": "chatcmpl-auto-4b21804da721cf98a6df16c8d9776c6f",
+      "database_sha256": "aec2afc2ca7f1e35c2f4bf50d45d5491f25af766ef92ee8454f705a20b3d9d9d",
+      "first": 1.2180368369445205,
+      "gap": 0.17050224915146828,
+      "second": 1.3885390860959888,
+      "max_gap": 0.17050224915146828,
+      "output_frames": 256,
+      "last": 8.294495495967567,
+      "total": 8.294843705371022,
+      "decode": 36.03320038839751
+    }
+  ],
+  "group": [
+    {
+      "id": "chatcmpl-auto-15e5e6df62c387fa967a1b28069d9572",
+      "database_sha256": "37185963307b26f2deb583e0756b44bcd231ef2e9c6e304fd39623a337bfcd19",
+      "first": 1.3302294947206974,
+      "gap": 0.1811978816986084,
+      "second": 1.5114273764193058,
+      "max_gap": 0.1811978816986084,
+      "output_frames": 256,
+      "last": 8.293290046043694,
+      "total": 8.293636247515678,
+      "decode": 36.620006421088036
+    },
+    {
+      "id": "chatcmpl-auto-2c69711e2d09bd482dacd1998bb314b3",
+      "database_sha256": "dfc308f1f32195d4168f4939dafd0a90dd727ba39f1a83e624d5004db0a5474b",
+      "first": 1.218141839839518,
+      "gap": 0.16671234369277954,
+      "second": 1.3848541835322976,
+      "max_gap": 0.16671234369277954,
+      "output_frames": 256,
+      "last": 8.156428546644747,
+      "total": 8.156740182079375,
+      "decode": 36.750938362816825
+    },
+    {
+      "id": "chatcmpl-auto-9b94fd18a1217a08fa4912c29196c66a",
+      "database_sha256": "6ffe1da223383ac2e7bad88eb7c46029d318289e858ef7ab5ebe7a3e53e8f763",
+      "first": 1.2225094884634018,
+      "gap": 0.16676330100744963,
+      "second": 1.3892727894708514,
+      "max_gap": 0.16676330100744963,
+      "output_frames": 256,
+      "last": 8.152253210544586,
+      "total": 8.152581132948399,
+      "decode": 36.79615638648281
+    }
+  ]
+}
