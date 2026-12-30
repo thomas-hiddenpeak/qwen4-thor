@@ -152,6 +152,57 @@ __global__ void ProjectHcRow(const Pack* __restrict__ x,
   if (tid < kColumns) out[first + tid] = __float2bfloat16_rn(acc);
 }
 
+// Narrow projections leave too few warps to hide a serial walk through K.
+// Stage each weight vector once for four independent, ordered output rows.
+template <int Packs, bool Paired = false>
+__global__ void ProjectFourNarrow(const Pack* __restrict__ x,
+                                  const Pack* __restrict__ w,
+                                  __nv_bfloat16* __restrict__ out, int n,
+                                  const Pack* inject_w,
+                                  __nv_bfloat16* inject) {
+  static_assert(Packs % kTile == 0);
+  static_assert(!Paired || Packs == kHcPacks);
+  int first = blockIdx.x * kColumns;
+  if constexpr (Paired) {
+    // The last CTA writes the separate [4,4] raw injection matrix.
+    if (first == n) {
+      w = inject_w;
+      out = inject;
+      first = 0;
+      n = 4;
+    }
+  }
+  __shared__ Pack tile[4 + kColumns][kTile + 1];
+  const int tid = threadIdx.x;
+  const int row = tid / kColumns;
+  const int col = tid % kColumns;
+  const bool active = row < 4 && first + col < n;
+  float acc = 0;
+  for (int base = 0; base < Packs; base += kTile) {
+#pragma unroll
+    for (int i = 0; i < 4; ++i)
+      tile[i][tid] = x[i * Packs + base + tid];
+#pragma unroll
+    for (int i = 0; i < kColumns; ++i)
+      if (first + i < n)
+        tile[4 + i][tid] = w[(first + i) * Packs + base + tid];
+    __syncthreads();
+    if (active) {
+#pragma unroll 8
+      for (int j = 0; j < kTile; ++j) {
+        const Pack inputs = tile[row][j];
+        const Pack weights = tile[4 + col][j];
+#pragma unroll
+        for (int k = 0; k < 8; ++k)
+          acc = __fmaf_rn(__bfloat162float(inputs.value[k]),
+                          __bfloat162float(weights.value[k]), acc);
+      }
+    }
+    __syncthreads();
+  }
+  if (active) out[row * n + first + col] = __float2bfloat16_rn(acc);
+}
+
 // Issue consecutive 128-byte spans ahead of the dependent FP32 chain.
 // A lane owns a complete output, including the final rounding.
 constexpr int kBurst = 8;
@@ -330,10 +381,17 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
     const dim3 grid((m - 1) / kSide + 1, n / kSide);
     ProjectTile<<<grid, kThreads, 0, stream>>>(input, weight, output, m, n,
                                               k / 8);
+  } else if (m == 4 && k == 2048 && n < 1024) {
+    const int blocks = (n + kColumns - 1) / kColumns;
+    ProjectFourNarrow<2048 / 8><<<blocks, kTile, 0, stream>>>(
+        input, weight, output, n, nullptr, nullptr);
+  } else if (m == 4 && k == 8192 && (n == 4 || n == 256)) {
+    ProjectFourNarrow<kHcPacks><<<n / kColumns, kTile, 0, stream>>>(
+        input, weight, output, n, nullptr, nullptr);
   } else if (k == 8192 && n == 4 && m <= 65535) {
     ProjectHcRow<4><<<dim3(1, m), kTile, 0, stream>>>(input, weight, output,
                                                        nullptr, nullptr);
-  } else if ((m == 1 || m == 4) && k == 8192 && n == 256) {
+  } else if (m == 1 && k == 8192 && n == 256) {
     ProjectHcRow<256><<<dim3(n / kColumns, m), kTile, 0, stream>>>(
         input, weight, output, nullptr, nullptr);
   } else if (m == 4 && n >= 1024 && n % 32 == 0 &&
@@ -357,18 +415,26 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
 
 bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
                    const uint16_t* inject_weight, uint16_t* down,
-                   uint16_t* inject, cudaStream_t stream) {
-  if (!x || !down_weight || !inject_weight || !down || !inject ||
+                   uint16_t* inject, cudaStream_t stream, int rows) {
+  if ((rows != 1 && rows != 4) || !x || !down_weight || !inject_weight ||
+      !down || !inject ||
       ((reinterpret_cast<uintptr_t>(x) |
         reinterpret_cast<uintptr_t>(down_weight) |
         reinterpret_cast<uintptr_t>(inject_weight)) & 15u))
     return false;
-  ProjectHcRow<256, true><<<256 / kColumns + 1, kTile, 0, stream>>>(
-      reinterpret_cast<const Pack*>(x),
-      reinterpret_cast<const Pack*>(down_weight),
-      reinterpret_cast<__nv_bfloat16*>(down),
-      reinterpret_cast<const Pack*>(inject_weight),
-      reinterpret_cast<__nv_bfloat16*>(inject));
+  const auto* input = reinterpret_cast<const Pack*>(x);
+  const auto* weight = reinterpret_cast<const Pack*>(down_weight);
+  auto* output = reinterpret_cast<__nv_bfloat16*>(down);
+  const auto* gate = reinterpret_cast<const Pack*>(inject_weight);
+  auto* raw = reinterpret_cast<__nv_bfloat16*>(inject);
+  constexpr int blocks = 256 / kColumns + 1;
+  if (rows == 4) {
+    ProjectFourNarrow<kHcPacks, true><<<blocks, kTile, 0, stream>>>(
+        input, weight, output, 256, gate, raw);
+  } else {
+    ProjectHcRow<256, true><<<blocks, kTile, 0, stream>>>(input, weight, output,
+                                                          gate, raw);
+  }
   return cudaGetLastError() == cudaSuccess;
 }
 

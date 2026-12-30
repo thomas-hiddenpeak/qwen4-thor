@@ -36,10 +36,10 @@ class OrderedProjectionScope {
 bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
                        int n, int k, cudaStream_t stream);
 
-// One normalized 35B HC row, shared by [256,8192] down and [4,8192]
+// One or four normalized 35B HC rows, shared by [256,8192] down and [4,8192]
 // injection. Both destinations hold raw BF16 projections, before gating.
 bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
                    const uint16_t* inject_weight, uint16_t* down,
-                   uint16_t* inject, cudaStream_t stream);
+                   uint16_t* inject, cudaStream_t stream, int rows = 1);
 
 }  // namespace q4t::model

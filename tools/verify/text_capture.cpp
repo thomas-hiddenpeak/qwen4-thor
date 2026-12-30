@@ -83,7 +83,7 @@ void CheckProjection(int m, int n, int k, bool paired = false) {
   w[1] = 0x3f80;
   w[2] = 0xcb80;  // -2^24
   if (paired) {
-    if (m != 1 || n != 260 || k != 8192)
+    if ((m != 1 && m != 4) || n != 260 || k != 8192)
       throw std::runtime_error("wrong HC pair test dimensions");
     std::copy_n(w.begin(), k, w.begin() + 256 * k);
   }
@@ -92,10 +92,11 @@ void CheckProjection(int m, int n, int k, bool paired = false) {
   Check(cudaMemcpy(b.data, w.data(), w.size() * 2, cudaMemcpyHostToDevice));
   if (paired) {
     const auto* inject = b.data + 256 * k;
-    auto* gate = out.data + 256;
-    if (OrderedHcPair(a.data, b.data, inject + 1, out.data, gate, nullptr) ||
-        OrderedHcPair(a.data, b.data, inject, out.data, nullptr, nullptr) ||
-        !OrderedHcPair(a.data, b.data, inject, out.data, gate, nullptr))
+    auto* gate = out.data + m * 256;
+    if (OrderedHcPair(a.data, b.data, inject + 1, out.data, gate, nullptr, m) ||
+        OrderedHcPair(a.data, b.data, inject, out.data, nullptr, nullptr, m) ||
+        OrderedHcPair(a.data, b.data, inject, out.data, gate, nullptr, 2) ||
+        !OrderedHcPair(a.data, b.data, inject, out.data, gate, nullptr, m))
       throw std::runtime_error("ordered HC pair validation failed");
   } else {
     if (OrderedProjection(a.data + 1, b.data, out.data, m, n, k, nullptr) ||
@@ -115,7 +116,10 @@ void CheckProjection(int m, int n, int k, bool paired = false) {
         acc = std::fma(fp(x[i * k + p]), fp(w[j * k + p]), acc);
       const uint32_t bits = std::bit_cast<uint32_t>(acc);
       const uint16_t expected = (bits + 0x7fff + ((bits >> 16) & 1)) >> 16;
-      if (expected != result[i * n + j])
+      const int index = !paired ? i * n + j
+                        : j < 256 ? i * 256 + j
+                                  : m * 256 + i * 4 + j - 256;
+      if (expected != result[index])
         throw std::runtime_error("ordered projection rounding changed");
     }
   }
@@ -170,7 +174,11 @@ void CheckExperts(const Model& model) {
 void VerifyRows(const std::string& root) {
   if (std::getenv("Q4T_ABLATE_MOE_DECODE_T1"))
     throw std::runtime_error("unset expert ablation for row verification");
+  for (int n : {1, 32, 33, 256, 512, 640, 1023})
+    CheckProjection(4, n, 2048);
+  CheckProjection(4, 4, 8192);
   CheckProjection(4, 256, 8192);
+  CheckProjection(4, 260, 8192, true);
   CheckProjection(4, 2048, 2048);
   CheckProjection(4, 2048, 4096);
   ModelConfig cfg;

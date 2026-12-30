@@ -688,7 +688,7 @@ static Status HyperConnectionMixImpl(
   Status s;
   if (paired_inject) {
     if (!OrderedHcPair(normed, w.mix_down, w.block_inject, d_down,
-                       paired_inject, stream)) {
+                       paired_inject, stream, T)) {
       s = Status::Fail("HC paired projection failed");
     } else {
       MaybeCaptureMixDown(normed, w.mix_down, d_down, T, lr, hc_dim);
@@ -792,7 +792,8 @@ Status GatedResidualFrame::ReadImpl(
     return Status::Fail("GR gate storage too small or missing");
   // The decoder supplies a separate gate buffer that survives both the
   // mix scratch and the sublayer. Other callers keep the late allocation.
-  const bool pair = needs_gate && gate_storage && tokens == 1 &&
+  const bool pair = needs_gate && gate_storage &&
+                    (tokens == 1 || tokens == 4) &&
                     w.hc_count == 4 && w.hidden_size == 2048 &&
                     w.lowrank == 256 && OrderedProjectionScope::Enabled() &&
                     !runtime::UsePrefillKernels() &&
