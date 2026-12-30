@@ -1,0 +1,334 @@
+{
+  "binary": "faeaa50c9f65596d4b01a0154a8c1ba1fe6547fe51ef367da4239b2b85fcc577",
+  "driver": "64d31a19d2531284bf82b57be04dfe94a7a5a7f5b2d756ed128610c47d7e440d",
+  "server_log": "c62df94af64923c985f27bfb122d3b4d2f9c203289033b385b2957f4fd9233e8",
+  "tool_input_sha256": "ad3ac7ab30cb972d1f629ee088852cd3c1af665736b99b2d2aa0c7cc0e78d905",
+  "options": [
+    "--max-prefill",
+    "8192",
+    "--max-len",
+    "208896",
+    "--max-seq",
+    "1",
+    "--mtp",
+    "--mtp-k",
+    "3",
+    "--max-tokens",
+    "256"
+  ],
+  "quota": {
+    "event": "server_destroyed",
+    "enabled": true,
+    "limit_bytes": 118728574156,
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "peak_bytes": 37017659000,
+    "entries": 0,
+    "poisoned": false,
+    "byte_rejections": 0,
+    "entry_rejections": 0,
+    "stream_rejections": 0,
+    "contract_failures": 0,
+    "backend_failures": 0,
+    "scope": "process_requested_cuda_bytes",
+    "physical_ram_limit": false
+  },
+  "reservation": [
+    {
+      "schema": 1,
+      "event": "prepared",
+      "status": "PASS",
+      "count": 1354,
+      "device_bytes": 36334739336,
+      "allocated": 1354,
+      "consumed": 0,
+      "freed": 0,
+      "unhanded_remaining": 1354,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": false,
+      "finalized": false,
+      "active": true,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "e422c508e36b638d138dc791328cf00aa023b3311e19de667803bdbec8983eed"
+    },
+    {
+      "schema": 1,
+      "event": "startup_complete",
+      "status": "PASS",
+      "count": 1354,
+      "device_bytes": 36334739336,
+      "allocated": 1354,
+      "consumed": 1354,
+      "freed": 0,
+      "unhanded_remaining": 0,
+      "handed_live": 1354,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": false,
+      "active": true,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "e422c508e36b638d138dc791328cf00aa023b3311e19de667803bdbec8983eed"
+    },
+    {
+      "schema": 1,
+      "event": "finalized",
+      "status": "PASS",
+      "count": 1354,
+      "device_bytes": 36334739336,
+      "allocated": 1354,
+      "consumed": 1354,
+      "freed": 1354,
+      "unhanded_remaining": 0,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": true,
+      "active": false,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "e422c508e36b638d138dc791328cf00aa023b3311e19de667803bdbec8983eed"
+    }
+  ],
+  "activity": [
+    {
+      "request": "study-json",
+      "draft_counts": "1,0,0,0"
+    },
+    {
+      "request": "study-tail",
+      "draft_counts": "0,0,0,0"
+    },
+    {
+      "request": "study-stream",
+      "draft_counts": "1,0,0,0"
+    },
+    {
+      "request": "study-cancel",
+      "draft_counts": "0,0,0,0"
+    },
+    {
+      "request": "study-after",
+      "draft_counts": "1,0,0,0"
+    }
+  ],
+  "steps": [
+    {
+      "request": "study-json",
+      "limit": 5,
+      "stream": false,
+      "acknowledged": false,
+      "errors": [],
+      "usage": [
+        {
+          "prompt_tokens": 1006,
+          "completion_tokens": 5,
+          "total_tokens": 1011
+        }
+      ],
+      "finish": [
+        "length"
+      ],
+      "done": 0,
+      "times": [
+        1.6633005235344172
+      ],
+      "output_sha256": "1a1d4e44355b1916616eef2894ee714443ea558a90affcde01263d17e730162d",
+      "matches_prefix": true
+    },
+    {
+      "request": "study-tail",
+      "limit": 4,
+      "stream": true,
+      "acknowledged": false,
+      "errors": [],
+      "usage": [
+        {
+          "prompt_tokens": 1006,
+          "completion_tokens": 4,
+          "total_tokens": 1010
+        }
+      ],
+      "finish": [
+        "length"
+      ],
+      "done": 1,
+      "times": [
+        1.3541225735098124,
+        1.3968781661242247,
+        1.439177786000073,
+        1.4813952688127756
+      ],
+      "output_sha256": "898d27dec98743ac12e57a22ecff4d2faa41198d3310a526fa44477a29e17e61",
+      "matches_prefix": true
+    },
+    {
+      "request": "study-stream",
+      "limit": 5,
+      "stream": true,
+      "acknowledged": false,
+      "errors": [],
+      "usage": [
+        {
+          "prompt_tokens": 1006,
+          "completion_tokens": 5,
+          "total_tokens": 1011
+        }
+      ],
+      "finish": [
+        "length"
+      ],
+      "done": 1,
+      "times": [
+        1.2161857448518276,
+        1.4219381548464298,
+        1.463971114717424,
+        1.506357491016388,
+        1.548075344413519
+      ],
+      "output_sha256": "1a1d4e44355b1916616eef2894ee714443ea558a90affcde01263d17e730162d",
+      "matches_prefix": true
+    },
+    {
+      "request": "study-cancel",
+      "limit": 256,
+      "stream": true,
+      "acknowledged": true,
+      "errors": [
+        "explicit_cancel"
+      ],
+      "usage": [],
+      "finish": [],
+      "done": 1,
+      "times": [
+        1.2192728947848082
+      ],
+      "output_sha256": "b7109bad5a77f08a2022cbda66df1809be8a0927a189fec9add56b3d83bc3149",
+      "matches_prefix": true
+    },
+    {
+      "request": "study-after",
+      "limit": 5,
+      "stream": true,
+      "acknowledged": false,
+      "errors": [],
+      "usage": [
+        {
+          "prompt_tokens": 1006,
+          "completion_tokens": 5,
+          "total_tokens": 1011
+        }
+      ],
+      "finish": [
+        "length"
+      ],
+      "done": 1,
+      "times": [
+        1.2194775342941284,
+        1.4248885810375214,
+        1.4670105138793588,
+        1.5093212677165866,
+        1.5510479677468538
+      ],
+      "output_sha256": "1a1d4e44355b1916616eef2894ee714443ea558a90affcde01263d17e730162d",
+      "matches_prefix": true
+    }
+  ],
+  "requests": [
+    {
+      "id": "study-json",
+      "elapsed_ms": "1662.679",
+      "released": "1",
+      "outcome": "success"
+    },
+    {
+      "id": "study-tail",
+      "elapsed_ms": "1481.238",
+      "released": "1",
+      "outcome": "success"
+    },
+    {
+      "id": "study-stream",
+      "elapsed_ms": "1547.879",
+      "released": "1",
+      "outcome": "success"
+    },
+    {
+      "id": "study-cancel",
+      "elapsed_ms": "1355.319",
+      "released": "1",
+      "outcome": "cancelled"
+    },
+    {
+      "id": "study-after",
+      "elapsed_ms": "1550.893",
+      "released": "1",
+      "outcome": "success"
+    }
+  ],
+  "exit": 0,
+  "source": "0d802cb676ed234335e1f8739c9d33a033d17b6f",
+  "workspace": "e36cc14351fad247f079f5657ef55785c546e54b",
+  "lease": {
+    "status": "COMPLETED",
+    "command": [
+      "env",
+      "HOME=$ENGINE/.q4t-work/short-35-20261230/first/.q4t-work/boundary-first/isolated-home",
+      "XDG_CACHE_HOME=$ENGINE/.q4t-work/short-35-20261230/first/.q4t-work/boundary-first/isolated-home/.cache",
+      "XDG_STATE_HOME=$ENGINE/.q4t-work/short-35-20261230/first/.q4t-work/boundary-first/isolated-home/.local/state",
+      "python3",
+      "-IB",
+      "$ENGINE/.q4t-work/short-35-20261230/first-boundary.py",
+      "--port",
+      "41889"
+    ],
+    "compute_backend": "nvml",
+    "lock_path": "gpu-exclusive.lock",
+    "poll_interval_seconds": 1.0,
+    "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+    "performance_acceptance": false,
+    "child_returncode": 0,
+    "external_lease": false,
+    "nvml_worker_lifetime": "lease",
+    "nvml_session": {
+      "status": "OK",
+      "shutdown": {
+        "status": "OK",
+        "pids": null,
+        "worker_lifetime": "lease",
+        "operation": "shutdown",
+        "worker_pid": 3801041,
+        "request_id": "6d72111cefa83b355ca72d3acd7ab99f",
+        "api_calls": [
+          "shutdown"
+        ],
+        "seconds": 0.002969052642583847
+      },
+      "worker_pid": 3801041,
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 25,
+      "completed_queries": 25
+    },
+    "finished": {
+      "utc": "2026-12-30T10:37:50.214736+00:00",
+      "monotonic": 6817152.73161351,
+      "pid": 3801039
+    },
+    "retained_samples_sha256": "6b81bd65b95caf1c7bff4b7e912923778e2aecb14be6cd8e6f1e6e0d30aaa6c1",
+    "retained_samples": 25
+  }
+}
