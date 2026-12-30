@@ -185,8 +185,8 @@ void DumpPleEmbeddings(const uint16_t* embeddings, int T, int ple_embed_dim) {
 inline size_t AlignUp(size_t x) { return (x + 255u) & ~size_t(255u); }
 
 // Attention-block workspace size for `T` tokens. Full attention carves its
-// intermediates from the workspace (scales with T) plus a GEMM scratch; linear
-// attention cudaMallocs its own intermediates and only needs GEMM scratch.
+// intermediates from the workspace (scales with T) plus GEMM scratch. Linear
+// attention can borrow the following region for its intermediates.
 size_t AttnWs(int T, bool is_full) {
   if (is_full) {
     // d_qg(T*12288) + d_k,d_v(T*512 ea) + d_q,d_gate(T*6144 ea) +
@@ -226,6 +226,12 @@ DecoderWorkspaceLayout MakeDecoderWorkspaceLayout(
   layout.attention = carve(layout.attention_bytes);
   layout.moe =
       carve(layout.moe_bytes >= read_bytes ? layout.moe_bytes : read_bytes);
+  // The preceding read has finished and the saved gate lives elsewhere.
+  // Extend the attention view into the idle MoE region without moving it.
+  if (!is_full && hs == 2048 && E == 256 && moe_is == 512 && k == 8 &&
+      T >= 128 && T <= 8192 && Linear35ScratchBytes(T) <= layout.moe_bytes) {
+    layout.attention_bytes += Linear35ScratchBytes(T);
+  }
   layout.moe_gemm = carve(kGemmWs);
   layout.hc_gemm = carve(kGemmWs);
   layout.ple = carve(layout.ple_bytes);

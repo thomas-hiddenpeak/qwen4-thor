@@ -26,13 +26,14 @@ namespace model {
 
 namespace {
 
-// Owns the six independent intermediates on the caller stream. Keep their
-// allocation and release order stable; GEMM workspace is borrowed separately.
+// Six independent intermediates on the caller stream, either all owned
+// or all borrowed from the decoder's phase-local workspace.
 struct LinearAttentionScratch {
   explicit LinearAttentionScratch(cudaStream_t stream) : stream_(stream) {}
   LinearAttentionScratch(const LinearAttentionScratch&) = delete;
   LinearAttentionScratch& operator=(const LinearAttentionScratch&) = delete;
   ~LinearAttentionScratch() {
+    if (borrowed) return;
     cudaFreeAsync(qkv_raw, stream_);
     cudaFreeAsync(qkv, stream_);
     cudaFreeAsync(z, stream_);
@@ -41,6 +42,7 @@ struct LinearAttentionScratch {
     cudaFreeAsync(y_ssm, stream_);
   }
 
+  bool borrowed = false;
   uint16_t* qkv_raw = nullptr;
   uint16_t* qkv = nullptr;
   uint16_t* z = nullptr;
@@ -1503,11 +1505,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   const int* rag_offset = ragged ? ragged->seq_offset : nullptr;
   const int* rag_local = ragged ? ragged->token_local : nullptr;
 
-  // Intermediates are allocated separately (NOT carved from `workspace`): the
-  // same `workspace` buffer is handed to cuBLASLt as its internal scratch,
-  // which would otherwise clobber our GEMM outputs. This mirrors the HC/MoE
-  // modules, which cudaMalloc their intermediates and pass `workspace` purely
-  // as the GEMM scratch.
+  // A borrowed tail must be excluded from every projection's GEMM workspace.
   //   qkv_raw [T,in_qkv] (raw projection = conv input + conv_state source)
   //   qkv     [T,in_qkv] (SiLU(conv) result)
   //   z [T,v_dim] | a [T,nv] | beta [T,nv] | y_ssm [T,v_dim]
@@ -1518,9 +1516,29 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   auto& d_a = scratch.a;
   auto& d_beta = scratch.beta;
   auto& d_y_ssm = scratch.y_ssm;
+  constexpr size_t kGemmMin = 32u * 1024u * 1024u;
+  uint16_t* cursor = nullptr;
+  size_t remaining = 0;
+  if (OrderedProjectionScope::Enabled() && T >= 128 && T <= 8192 &&
+      hs == 2048 && nkh == 16 && nv == 32 && kd == 128 && vd == 128 &&
+      workspace && workspace_bytes >= kGemmMin + Linear35ScratchBytes(T) &&
+      ((reinterpret_cast<uintptr_t>(workspace) | workspace_bytes) & 255) == 0) {
+    workspace_bytes -= Linear35ScratchBytes(T);
+    cursor = reinterpret_cast<uint16_t*>(static_cast<char*>(workspace) +
+                                         workspace_bytes);
+    remaining = Linear35ScratchBytes(T) / sizeof(uint16_t);
+    scratch.borrowed = true;
+  }
   // Async frees stay ordered on the caller stream, including partial
   // allocation failures and every early return below.
   auto alloc = [&](uint16_t** p, size_t elems) -> Status {
+    if (scratch.borrowed) {
+      if (elems > remaining) return Status::Fail("35B linear scratch overflow");
+      *p = cursor;
+      cursor += elems;
+      remaining -= elems;
+      return {};
+    }
     if (cudaMallocAsync(reinterpret_cast<void**>(p),
                         elems * sizeof(uint16_t), stream) != cudaSuccess) {
       return Status::Fail("cudaMallocAsync failed");
