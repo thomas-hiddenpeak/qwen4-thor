@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[#1732 普通解码分段](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8230380078)
+原严格版在 1K 和 16K 输入上的超连接每步约 8.7 毫秒。独立试验
+单词元并行归一化及门值调度，先核对 HTTP 输出与实测，尚未采用。
+
 [#1732 GDN 舍入筛查](evidence/qwen4-35b-rounding-20261231/README.md)
 未采用。关闭投机后 1K、4K 首词缩短约 11%，但 4K 三条输出均不同，
 整段中位增加 22 毫秒。按严格结果逐层复核，找到一处 BF16 遗漏。
