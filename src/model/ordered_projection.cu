@@ -6,6 +6,8 @@
 
 #include <cstdint>
 
+#include "projection_band.cuh"
+
 namespace q4t::model {
 namespace {
 

@@ -33,8 +33,9 @@ struct Bf16GemmResult {
 // (M, N, K) with the given workspace budget. On a cache miss this creates the
 // descriptor + three layouts and runs the heuristic once; on a hit it returns
 // the cached plan. The caller must hold LtCacheMutex().
-inline quant::LtPlan* GetBf16Plan(int M, int N, int K, size_t workspace_bytes) {
-  quant::LtPlanKey key{M, N, K, workspace_bytes};
+inline quant::LtPlan* GetBf16Plan(int M, int N, int K, size_t workspace_bytes,
+                                  bool float_output = false) {
+  quant::LtPlanKey key{M, N, K, workspace_bytes, float_output ? 32 : 0};
   quant::LtPlanMap& cache = quant::Bf16PlanCache();
   auto it = cache.find(key);
   if (it != cache.end()) return &it->second;
@@ -58,7 +59,8 @@ inline quant::LtPlan* GetBf16Plan(int M, int N, int K, size_t workspace_bytes) {
   // B slot = x: col-major [K, M] (ld = K), OP_N -> [K, M].
   cublasLtMatrixLayoutCreate(&plan.lb, CUDA_R_16BF, K, M, K);
   // C: col-major [N, M] (ld = N) == row-major [M, N].
-  cublasLtMatrixLayoutCreate(&plan.lc, CUDA_R_16BF, N, M, N);
+  cublasLtMatrixLayoutCreate(&plan.lc, float_output ? CUDA_R_32F : CUDA_R_16BF,
+                             N, M, N);
 
   cublasLtMatmulPreference_t pref;
   cublasLtMatmulPreferenceCreate(&pref);
@@ -93,6 +95,12 @@ inline quant::LtPlan* GetBf16Plan(int M, int N, int K, size_t workspace_bytes) {
   return &inserted.first->second;
 }
 
+// Explicit arithmetic study on the isolated branch. The selector is
+// empirical and does not establish equivalence to OrderedProjection.
+bool StudyProjectionBand(const uint16_t* x, const uint16_t* w, uint16_t* y,
+                         int m, int n, void* scratch, size_t bytes,
+                         cudaStream_t stream);
+
 // y[M, N] = x[M, K] * W[N, K]^T  (BF16 in/out, FP32 accumulate).
 //
 //   x   : device row-major [M, K] uint16 (BF16)
@@ -107,7 +115,17 @@ inline Bf16GemmResult Bf16Gemm(const uint16_t* x, const uint16_t* w,
                                size_t workspace_bytes, cudaStream_t stream) {
   Bf16GemmResult res;
   if (OrderedProjectionScope::Applies(N, K) && alpha == 1.f && beta == 0.f) {
-    res.has_algo = OrderedProjection(x, w, y, M, N, K, stream);
+    static const bool study = [] {
+      const char* s = std::getenv("Q4T_STUDY_PROJECTION_BAND");
+      return s && s[0] == '1' && !s[1];
+    }();
+    if (study && M > 1 && K == 2048 &&
+        (N == 8192 || N == 4096 || N == 1024)) {
+      res.has_algo = StudyProjectionBand(x, w, y, M, N, workspace,
+                                         workspace_bytes, stream);
+    } else {
+      res.has_algo = OrderedProjection(x, w, y, M, N, K, stream);
+    }
     if (!res.has_algo) res.status = CUBLAS_STATUS_EXECUTION_FAILED;
     return res;
   }
