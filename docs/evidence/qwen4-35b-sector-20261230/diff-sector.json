@@ -1,0 +1,93 @@
+{
+  "source": "71cd9573b3b5548c8272470aceab355e6818f394",
+  "workspace": "caf5bec466a91456a4623b05167a3dbc148b4a98",
+  "lease": {
+    "status": "COMPLETED",
+    "command": [
+      "env",
+      "HOME=$ENGINE/.q4t-work/short-35-20261230/sector/.q4t-work/diff-sector/isolated-home",
+      "XDG_CACHE_HOME=$ENGINE/.q4t-work/short-35-20261230/sector/.q4t-work/diff-sector/isolated-home/.cache",
+      "XDG_STATE_HOME=$ENGINE/.q4t-work/short-35-20261230/sector/.q4t-work/diff-sector/isolated-home/.local/state",
+      "bash",
+      "-c",
+      "exec \"$1\" \"$2\" --verify-draft",
+      "_",
+      "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t_text_capture",
+      "$MODEL",
+      "--port",
+      "46187"
+    ],
+    "compute_backend": "nvml",
+    "lock_path": "gpu-exclusive.lock",
+    "poll_interval_seconds": 1.0,
+    "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+    "performance_acceptance": false,
+    "child_returncode": 0,
+    "external_lease": false,
+    "nvml_worker_lifetime": "lease",
+    "nvml_session": {
+      "status": "OK",
+      "shutdown": {
+        "status": "OK",
+        "pids": null,
+        "worker_lifetime": "lease",
+        "operation": "shutdown",
+        "worker_pid": 3827320,
+        "request_id": "be5870215231ed7d71042308f458f004",
+        "api_calls": [
+          "shutdown"
+        ],
+        "seconds": 0.004468287341296673
+      },
+      "worker_pid": 3827320,
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 21,
+      "completed_queries": 21
+    },
+    "finished": {
+      "utc": "2026-12-30T11:29:15.142775+00:00",
+      "monotonic": 6820237.659652117,
+      "pid": 3827318
+    },
+    "retained_samples_sha256": "05e91b1b8f2cfbe962fab38ab402d6d2709a4f54ee2c3488458039d93f3fab9c",
+    "retained_samples": 21
+  },
+  "binary": "0bb2640a92c4901d998bd7d21e8358a703ef36a431d33b81df30e1998e68744c",
+  "log": [
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=32 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=32 N=2048 K=512 mode=per-row cuBLASLt=130501",
+    "accept=0 row=0 trunk=1 logits=1 state=1 first=64536576",
+    "accept=0 restored=1 continued=1",
+    "accept=1 row=0 trunk=1 logits=1 state=1 first=64536576",
+    "accept=1 row=1 trunk=1 logits=1 state=1 first=64536576",
+    "accept=1 restored=1 continued=1",
+    "accept=2 row=0 trunk=1 logits=1 state=1 first=64536576",
+    "accept=2 row=1 trunk=1 logits=1 state=1 first=64536576",
+    "accept=2 row=2 trunk=1 logits=1 state=1 first=64536576",
+    "accept=2 restored=1 continued=1",
+    "accept=3 row=0 trunk=1 logits=1 state=1 first=64536576",
+    "accept=3 row=1 trunk=1 logits=1 state=1 first=64536576",
+    "accept=3 row=2 trunk=1 logits=1 state=1 first=64536576",
+    "accept=3 row=3 trunk=1 logits=1 state=1 first=64536576",
+    "accept=3 restored=1 continued=1",
+    "draft rows=1 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=2 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=3 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=4 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=17 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=129 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=129 mode=snapshot kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=129 mode=cache kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=512 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=512 mode=snapshot kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=512 mode=cache kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=513 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=1006 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=1024 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "packed head sectors=1938985 raw=47575 lanes=508559360",
+    "packed draft rows=8192 logits=744960 ws=2479115776"
+  ]
+}
