@@ -65,7 +65,7 @@ int Best(const std::vector<uint16_t>& logits) {
          logits.begin();
 }
 
-enum class ProjectionKind { kSingle, kHc, kGdn, kQsa };
+enum class ProjectionKind { kSingle, kHc, kGdn, kQsa, kMoe };
 
 // Check independent inputs, row/column tails and the single-row path. The
 // leading cancellation distinguishes an ordered FP32 dot from a split sum.
@@ -119,6 +119,27 @@ void CheckProjection(int m, int n, int k,
     if (project(1, out.data + ik) || project(0, nullptr) ||
         !project(0, out.data + ik))
       throw std::runtime_error("ordered QSA projection validation failed");
+  } else if (kind == ProjectionKind::kMoe) {
+    constexpr int logits = 256;
+    if (m != 1 || n != logits + 1024 || k != 2048)
+      throw std::runtime_error("wrong MoE row test dimensions");
+    const auto* gu = b.data + logits * k;
+    // Keep a guard after the logits as well as after the gate/up values.
+    DeviceBuffer router(logits + kGuard);
+    Check(cudaMemset(router.data, 0xa5, (logits + kGuard) * 2));
+    auto* gate_up = out.data + logits;
+    if (OrderedMoeRow(a.data, b.data, gu + 1, router.data, gate_up, nullptr) ||
+        OrderedMoeRow(a.data, b.data, gu, nullptr, gate_up, nullptr) ||
+        OrderedMoeRow(a.data, b.data, gu, router.data, nullptr, nullptr) ||
+        !OrderedMoeRow(a.data, b.data, gu, router.data, gate_up, nullptr))
+      throw std::runtime_error("ordered MoE projection validation failed");
+    Check(cudaMemcpy(result.data(), router.data, (logits + kGuard) * 2,
+                     cudaMemcpyDeviceToHost));
+    if (!std::all_of(result.begin() + logits, result.begin() + logits + kGuard,
+                     [](uint16_t v) { return v == 0xa5a5; }))
+      throw std::runtime_error("ordered MoE projection wrote past logits");
+    Check(cudaMemcpy(out.data, router.data, logits * 2,
+                     cudaMemcpyDeviceToDevice));
   } else if (kind == ProjectionKind::kHc) {
     const auto* inject = b.data + 256 * k;
     auto* gate = out.data + 256;
@@ -232,6 +253,11 @@ void Capture(const std::string& root, const Path& output) {
   CheckProjection(1, 256, 8192);
   CheckProjection(7, 65, 256);
   CheckProjection(16, 32, 2048);
+  // A single K slice, an odd slice count with a partial row tile, and the
+  // full HC input width exercise the first, last and repeated async copies.
+  CheckProjection(128, 256, 32);
+  CheckProjection(255, 384, 96);
+  CheckProjection(129, 256, 8192);
   CheckProjection(128, 256, 2048);
   CheckProjection(129, 384, 256);
   CheckProjection(130, 257, 264);
@@ -241,6 +267,7 @@ void Capture(const std::string& root, const Path& output) {
   CheckProjection(1, 260, 8192, ProjectionKind::kHc);
   CheckProjection(1, 8192 + 4096 + 32 + 32, 2048, ProjectionKind::kGdn);
   CheckProjection(1, 8192 + 3 * 512 + 128, 2048, ProjectionKind::kQsa);
+  CheckProjection(1, 256 + 2 * 512, 2048, ProjectionKind::kMoe);
   CheckProjection(127, 32, 2048);
   CheckProjection(128, 32, 2048);
   CheckProjection(129, 128, 2048);
@@ -250,7 +277,7 @@ void Capture(const std::string& root, const Path& output) {
   CheckProjection(257, 4, 8192);
   CheckProjection(1006, 4, 8192);
   CheckProjection(1, 8192, 2048);
-  std::puts("ordered_projection=pass cases=23");
+  std::puts("ordered_projection=pass cases=27");
   ModelOwner owner;
   Check(owner.Load(cfg, nullptr));
   auto& model = owner.Get();

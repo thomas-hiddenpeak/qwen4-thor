@@ -426,6 +426,19 @@ __global__ void ProjectGdn(const Pack* x, Projection qkv, Projection z,
       WideDot(x, p.weights + first * kPacks, kPacks);
 }
 
+// The shared expert always runs. Its raw gates are independent of the
+// selected expert IDs and can be computed alongside the router logits.
+__global__ void ProjectMoe(const Pack* x, Projection router, Projection gu) {
+  constexpr int kPacks = 2048 / 8;
+  constexpr int kRouterBlocks = 256 / 32;
+  const int block = blockIdx.x;
+  const bool routing = block < kRouterBlocks;
+  const Projection p = routing ? router : gu;
+  const int first = (routing ? block : block - kRouterBlocks) * 32;
+  p.output[first + threadIdx.x] =
+      WideDot(x, p.weights + first * kPacks, kPacks);
+}
+
 // Keep all five output intervals separate. The early blocks handle the
 // four smaller projections alongside the 256 blocks of the query and gate.
 __global__ void ProjectQsa(const Pack* x, Projection qg, Projection k,
@@ -525,6 +538,18 @@ bool OrderedGdnRow(const uint16_t* x, const uint16_t* qkv_weight,
   ProjectGdn<<<2 + (8192 + 4096) / 32, 32, 0, stream>>>(
       reinterpret_cast<const Pack*>(x), Pair(qkv_weight, qkv),
       Pair(z_weight, z), Pair(a_weight, a), Pair(b_weight, b));
+  return cudaGetLastError() == cudaSuccess;
+}
+
+bool OrderedMoeRow(const uint16_t* x, const uint16_t* router,
+                   const uint16_t* shared_gu, uint16_t* logits,
+                   uint16_t* gate_up, cudaStream_t stream) {
+  if (!ValidInput(x) || !ValidInput(router) || !ValidInput(shared_gu) ||
+      !logits || !gate_up)
+    return false;
+  ProjectMoe<<<(256 + 2 * 512) / 32, 32, 0, stream>>>(
+      reinterpret_cast<const Pack*>(x), Pair(router, logits),
+      Pair(shared_gu, gate_up));
   return cudaGetLastError() == cudaSuccess;
 }
 
