@@ -26,13 +26,14 @@ namespace model {
 
 namespace {
 
-// Owns the six independent intermediates on the caller stream. Keep their
-// allocation and release order stable; GEMM workspace is borrowed separately.
+// Six independent intermediates on the caller stream, either all owned
+// or all borrowed from the decoder's phase-local workspace.
 struct LinearAttentionScratch {
   explicit LinearAttentionScratch(cudaStream_t stream) : stream_(stream) {}
   LinearAttentionScratch(const LinearAttentionScratch&) = delete;
   LinearAttentionScratch& operator=(const LinearAttentionScratch&) = delete;
   ~LinearAttentionScratch() {
+    if (borrowed) return;
     cudaFreeAsync(qkv_raw, stream_);
     cudaFreeAsync(qkv, stream_);
     cudaFreeAsync(z, stream_);
@@ -41,6 +42,7 @@ struct LinearAttentionScratch {
     cudaFreeAsync(y_ssm, stream_);
   }
 
+  bool borrowed = false;
   uint16_t* qkv_raw = nullptr;
   uint16_t* qkv = nullptr;
   uint16_t* z = nullptr;
@@ -771,6 +773,103 @@ __global__ void GatedDeltaNetRegKernel(
       ssm[ss_base + (k0 + p) * vd + (j0 + r)] = s[r][p];
 }
 
+// 35B prefill. Sixteen warps use the same gate pair for a value head.
+// Compute it once, retaining both FP32 results across the kernel boundary.
+__global__ void Gdn35PrefillGates(const uint16_t* a, const uint16_t* bias,
+                                  const uint16_t* log_a, const uint16_t* beta,
+                                  float2* gates, int tokens) {
+  const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (idx >= tokens * 32) return;
+  const int head = idx % 32;
+  const float ab = Bf16ToFloat(a[idx]) + Bf16ToFloat(bias[head]);
+  const float dt = (ab > 20.0f) ? ab : log1pf(expf(ab));
+  gates[idx] = make_float2(expf(-dt * expf(Bf16ToFloat(log_a[head]))),
+                           1.0f / (1.0f + expf(-Bf16ToFloat(beta[idx]))));
+}
+
+__device__ __forceinline__ float2 BroadcastPair(float value) {
+  return make_float2(value, value);
+}
+
+__device__ __forceinline__ float2 WarpSumPair(float2 x) {
+#pragma unroll
+  for (int off = 16; off > 0; off >>= 1) {
+    const float2 peer = make_float2(__shfl_xor_sync(0xffffffffu, x.x, off),
+                                    __shfl_xor_sync(0xffffffffu, x.y, off));
+    x = __fadd2_rn(x, peer);
+  }
+  return x;
+}
+
+// Each pair spans independent value columns. Preserve the scalar kernel's
+// four ordered products per lane and its full XOR tree in both dot products.
+__global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
+                                 const float2* __restrict__ gates,
+                                 float2* __restrict__ state,
+                                 uint16_t* __restrict__ y, int tokens) {
+  struct alignas(8) Four {
+    uint16_t v[4];
+  };
+  struct alignas(16) Eight {
+    uint16_t v[8];
+  };
+  const int lane = threadIdx.x & 31;
+  const int head = blockIdx.y;
+  const int col = (blockIdx.x * 4 + (threadIdx.x >> 5)) * 8;
+  const int k0 = lane * 4;
+  const int base = (head * 128 + k0) * 64 + col / 2;
+  float2 s[4][4];
+#pragma unroll
+  for (int r = 0; r < 4; ++r)
+#pragma unroll
+    for (int p = 0; p < 4; ++p) s[r][p] = state[base + p * 64 + r];
+
+  for (int t = 0; t < tokens; ++t) {
+    const uint16_t* row = qkv + static_cast<size_t>(t) * 8192;
+    const int q0 = (head / 2) * 128 + k0;
+    const Four q = *reinterpret_cast<const Four*>(row + q0);
+    const Four k = *reinterpret_cast<const Four*>(row + 2048 + q0);
+    const Eight v =
+        *reinterpret_cast<const Eight*>(row + 4096 + head * 128 + col);
+    const float2 gate = gates[t * 32 + head];
+    const float2 alpha = BroadcastPair(gate.x);
+    Eight out;
+#pragma unroll
+    for (int r = 0; r < 4; ++r) {
+      float2 u = BroadcastPair(0.0f);
+#pragma unroll
+      for (int p = 0; p < 4; ++p) {
+        u = __ffma2_rn(BroadcastPair(Bf16ToFloat(k.v[p])), s[r][p], u);
+      }
+      const float2 value = make_float2(Bf16ToFloat(v.v[2 * r]),
+                                       Bf16ToFloat(v.v[2 * r + 1]));
+      const float2 diff =
+          __ffma2_rn(WarpSumPair(u), BroadcastPair(-gate.x), value);
+      const float2 delta = __fmul2_rn(diff, BroadcastPair(gate.y));
+      float2 o = BroadcastPair(0.0f);
+#pragma unroll
+      for (int p = 0; p < 4; ++p) {
+        // Round k * delta before the state FMA, as in the scalar binary.
+        const float2 add = __fmul2_rn(BroadcastPair(Bf16ToFloat(k.v[p])),
+                                      delta);
+        s[r][p] = __ffma2_rn(s[r][p], alpha, add);
+        o = __ffma2_rn(s[r][p], BroadcastPair(Bf16ToFloat(q.v[p])), o);
+      }
+      const float2 sum = WarpSumPair(o);
+      out.v[2 * r] = FloatToBf16(sum.x);
+      out.v[2 * r + 1] = FloatToBf16(sum.y);
+    }
+    if (lane == 0) {
+      const size_t dst = (static_cast<size_t>(t) * 32 + head) * 128 + col;
+      *reinterpret_cast<Eight*>(y + dst) = out;
+    }
+  }
+#pragma unroll
+  for (int r = 0; r < 4; ++r)
+#pragma unroll
+    for (int p = 0; p < 4; ++p) state[base + p * 64 + r] = s[r][p];
+}
+
 // ---- Chunked tensor-core Gated DeltaNet prefill (Q4T_GDN_CHUNKED) ----
 // Replaces the per-token serial matvecs with chunk-parallel bf16 tensor-core
 // GEMMs (the flash-linear-attention chunked delta rule, derived directly from
@@ -1406,11 +1505,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   const int* rag_offset = ragged ? ragged->seq_offset : nullptr;
   const int* rag_local = ragged ? ragged->token_local : nullptr;
 
-  // Intermediates are allocated separately (NOT carved from `workspace`): the
-  // same `workspace` buffer is handed to cuBLASLt as its internal scratch,
-  // which would otherwise clobber our GEMM outputs. This mirrors the HC/MoE
-  // modules, which cudaMalloc their intermediates and pass `workspace` purely
-  // as the GEMM scratch.
+  // A borrowed tail must be excluded from every projection's GEMM workspace.
   //   qkv_raw [T,in_qkv] (raw projection = conv input + conv_state source)
   //   qkv     [T,in_qkv] (SiLU(conv) result)
   //   z [T,v_dim] | a [T,nv] | beta [T,nv] | y_ssm [T,v_dim]
@@ -1421,9 +1516,29 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   auto& d_a = scratch.a;
   auto& d_beta = scratch.beta;
   auto& d_y_ssm = scratch.y_ssm;
+  constexpr size_t kGemmMin = 32u * 1024u * 1024u;
+  uint16_t* cursor = nullptr;
+  size_t remaining = 0;
+  if (OrderedProjectionScope::Enabled() && T >= 128 && T <= 8192 &&
+      hs == 2048 && nkh == 16 && nv == 32 && kd == 128 && vd == 128 &&
+      workspace && workspace_bytes >= kGemmMin + Linear35ScratchBytes(T) &&
+      ((reinterpret_cast<uintptr_t>(workspace) | workspace_bytes) & 255) == 0) {
+    workspace_bytes -= Linear35ScratchBytes(T);
+    cursor = reinterpret_cast<uint16_t*>(static_cast<char*>(workspace) +
+                                         workspace_bytes);
+    remaining = Linear35ScratchBytes(T) / sizeof(uint16_t);
+    scratch.borrowed = true;
+  }
   // Async frees stay ordered on the caller stream, including partial
   // allocation failures and every early return below.
   auto alloc = [&](uint16_t** p, size_t elems) -> Status {
+    if (scratch.borrowed) {
+      if (elems > remaining) return Status::Fail("35B linear scratch overflow");
+      *p = cursor;
+      cursor += elems;
+      remaining -= elems;
+      return {};
+    }
     if (cudaMallocAsync(reinterpret_cast<void**>(p),
                         elems * sizeof(uint16_t), stream) != cudaSuccess) {
       return Status::Fail("cudaMallocAsync failed");
@@ -1693,7 +1808,26 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
           case 1: Q4T_GDN_REG_LAUNCH(1); break;
           case 2: Q4T_GDN_REG_LAUNCH(2); break;
           case 4: Q4T_GDN_REG_LAUNCH(4); break;
-          default: Q4T_GDN_REG_LAUNCH(8); break;
+          default: {
+            const char* dump = std::getenv("Q4T_LIN_DUMP");
+            if (!ordered || T < 128 || hs != 2048 || nkh != 16 || nv != 32 ||
+                (dump && *dump)) {
+              Q4T_GDN_REG_LAUNCH(8);
+              break;
+            }
+            // The raw capture and conv state update have already consumed
+            // qkv_raw on this stream. Reuse 256 of its 16384 bytes per token.
+            auto* gates = reinterpret_cast<float2*>(d_qkv_raw);
+            Gdn35PrefillGates<<<(T + 3) / 4, 128, 0, stream>>>(
+                d_a, w.dt_bias, w.A_log, d_beta, gates, T);
+            if (cudaGetLastError() != cudaSuccess) {
+              return Status::Fail("gdn prefill gates launch");
+            }
+            Gdn35PrefillScan<<<grid, blk, 0, stream>>>(
+                d_qkv, gates, reinterpret_cast<float2*>(ssm_state), d_y_ssm,
+                T);
+            break;
+          }
         }
 #undef Q4T_GDN_REG_LAUNCH
         if (cudaGetLastError() != cudaSuccess) {

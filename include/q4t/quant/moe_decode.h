@@ -5,6 +5,15 @@
 
 namespace q4t::quant {
 
+// Full-resident 35B prefill. Enqueues both expert projections with one
+// dynamic row count per expert. Returns a flat-slot to compact-row map in
+// ws.a_sf for the caller's ordinary deterministic combine on the same stream.
+Status MoEGroupedPrefill35(const uint16_t* x, const int32_t* expert_ids,
+                          const MoEWeightLayout& weights,
+                          const MoEWorkspace& ws, void* gemm_ws,
+                          size_t gemm_ws_bytes, int tokens, cudaStream_t stream,
+                          const int32_t** row_of_flat);
+
 // Requires M=1, E=512, k=10, hs=2560, moe_is=640 and valid unique router IDs.
 // Enqueues the complete routed chain on stream without reading routing to host.
 // ws follows MoEWorkspace::RequiredBytes(1, 10, 2560, 640).

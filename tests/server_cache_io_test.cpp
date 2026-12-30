@@ -433,3 +433,62 @@ Q4T_TEST(cache_session_stop_cannot_miss_idle_wait_transition) {
 Q4T_TEST(cache_prefix_stop_cannot_miss_idle_wait_transition) {
   return CacheStopWaitRace(IsolatedWorkerDomain::kPrefixCache);
 }
+
+Q4T_TEST(cache_io_prefix_hash_matches_owned_snapshot_and_ignores_stale_file) {
+  Fixture f;
+  f.options.domain = IsolatedWorkerDomain::kPrefixCache;
+  CacheIo io(f.options);
+  CacheFile file;
+  Q4T_CHECK(io.Create(&file));
+  std::vector<uint8_t> data(CacheIo::kBlockBytes), restored(data.size());
+  for (size_t i = 0; i < data.size(); ++i) data[i] = i * 31 + i / 5;
+  const auto expected = q4t::trace::Sha256(data);
+  q4t::trace::Digest digest{};
+  Q4T_CHECK(!io.WriteAndHash(file, 0, data, nullptr, {}, nullptr));
+  Q4T_CHECK(io.WriteAndHash(file, 0, data, &digest, {}, nullptr));
+  Q4T_CHECK(digest == expected);
+  Q4T_CHECK(io.Read(file, 0, restored) && restored == data);
+  auto stale = file;
+  ++stale.generation;
+  digest.fill(87);
+  const auto untouched = digest;
+  Q4T_CHECK(!io.WriteAndHash(stale, 0, data, &digest, {}, nullptr));
+  Q4T_CHECK(digest == untouched && io.Health().available);
+  Q4T_CHECK(io.FailNextWriteForTesting());
+  Q4T_CHECK(!io.WriteAndHash(file, 0, data, &digest, {}, nullptr));
+  Q4T_CHECK(digest == untouched && !io.Health().available);
+  Q4T_CHECK(Ready(io) && io.Health().generation != file.generation);
+  Q4T_CHECK(!io.WriteAndHash(file, 0, data, &digest, {}, nullptr));
+  Q4T_CHECK(digest == untouched);
+  return true;
+}
+
+Q4T_TEST(cache_io_prefix_hash_cancellation_throw_and_deadline) {
+  for (int mode = 0; mode < 3; ++mode) {
+    Fixture f;
+    f.options.domain = IsolatedWorkerDomain::kPrefixCache;
+    f.options.timeout_ms = 200;
+    CacheIo io(f.options);
+    CacheFile file;
+    Q4T_CHECK(io.Create(&file));
+    const auto pid = io.Health().worker_pid;
+    Q4T_CHECK(pid > 0 && kill(pid, SIGSTOP) == 0);
+    std::vector<uint8_t> data(CacheIo::kBlockBytes, 55);
+    q4t::trace::Digest digest{};
+    digest.fill(23);
+    const auto untouched = digest;
+    int polls = 0;
+    const auto stop = [&] {
+      // Pass dispatch, then fail at a hash checkpoint with the worker blocked.
+      if (++polls < 3 || mode == 2) return false;
+      if (mode == 1) throw std::runtime_error("cancel checkpoint");
+      return true;
+    };
+    const auto start = Clock::now();
+    Q4T_CHECK(!io.WriteAndHash(file, 0, data, &digest, stop, nullptr));
+    Q4T_CHECK(Clock::now() - start < 400ms && !io.Health().available);
+    Q4T_CHECK(polls >= 3 && digest == untouched);
+    Q4T_CHECK(Ready(io) && io.Health().generation != file.generation);
+  }
+  return true;
+}

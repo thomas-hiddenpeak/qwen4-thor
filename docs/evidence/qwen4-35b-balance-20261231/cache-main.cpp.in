@@ -1,0 +1,15 @@
+#include "q4t/server/cache_io.h"
+#include "q4t/test.h"
+
+int CacheIoFixture(int argc, char** argv);
+
+int main(int argc, char** argv) {
+  const int worker = q4t::server::MaybeRunCacheWorker(argc, argv);
+  if (worker >= 0) return worker;
+  const int fixture = CacheIoFixture(argc, argv);
+  if (fixture >= 0) return fixture;
+  if (argc != 1) return 1;
+  std::vector<std::string> names;
+  for (const auto& c : q4t::test::Registry()) names.emplace_back(c.name);
+  return q4t::test::RunTests(names);
+}

@@ -26,7 +26,7 @@ SessionCache::~SessionCache() {
 
 Status SessionCache::Open(const std::string& directory, int min_prefix,
                           size_t disk_budget, bool incremental,
-                          bool create_directory) {
+                          bool create_directory, bool overlap_hash) {
   if (Enabled()) return Status::Fail("session cache already open");
   if (min_prefix < 1 || min_prefix > kMaxPrefix || !disk_budget ||
       disk_budget > kDiskBudget)
@@ -42,6 +42,8 @@ Status SessionCache::Open(const std::string& directory, int min_prefix,
   min_prefix_ = min_prefix;
   disk_budget_ = disk_budget;
   incremental_ = incremental;
+  overlap_hash_ = overlap_hash && !incremental &&
+                  domain_ == IsolatedWorkerDomain::kPrefixCache;
   const auto status = io_->Initialize();
   generation_ = io_->Health().generation;
   return status;
@@ -227,17 +229,23 @@ Status SessionCache::Transfer(Entry* entry,
           std::memset(static_cast<uint8_t*>(staging_) + size, 0,
                       disk_size - size);
         }
-        {
+        const std::span<const uint8_t> block_bytes{
+            static_cast<uint8_t*>(staging_), disk_size};
+        trace::Digest digest;
+        const bool overlap = overlap_hash_ &&
+                             entry->layout == SessionLayout::kTarget;
+        if (!overlap) {
           SessionSaveTiming::Scope span(timing, SessionSaveTiming::kHash);
-          entry->digests.push_back(
-              trace::Sha256({static_cast<uint8_t*>(staging_), disk_size}));
+          digest = trace::Sha256(block_bytes);
         }
         {
           SessionSaveTiming::Scope span(timing, SessionSaveTiming::kWrite);
-          s = io_->Write(entry->file, offset,
-                         {static_cast<uint8_t*>(staging_), disk_size}, cancel);
+          s = overlap ? io_->WriteAndHash(entry->file, offset, block_bytes,
+                                          &digest, cancel, timing)
+                      : io_->Write(entry->file, offset, block_bytes, cancel);
         }
         if (!s) return s;
+        entry->digests.push_back(digest);
         if (timing) {
           timing->data_bytes += size;
           timing->disk_bytes += disk_size;
