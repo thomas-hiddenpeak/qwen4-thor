@@ -1,0 +1,70 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/q4-speed-20261230/burst/.q4t-work/profile-burst/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/q4-speed-20261230/burst/.q4t-work/profile-burst/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/q4-speed-20261230/burst/.q4t-work/profile-burst/isolated-home/.local/state",
+    "Q4T_EXEC_DIAGNOSTIC=1",
+    "Q4T_LAYER_TIMING=1",
+    "Q4T_LAYER_SUBTIMING=1",
+    "Q4T_QSA_SUBTIMING=1",
+    "python3",
+    "-B",
+    "tools/evalscope/run_acceptance.py",
+    "--mode",
+    "performance",
+    "--perf-lengths",
+    "1024",
+    "--perf-repeats",
+    "1",
+    "--binary",
+    "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t",
+    "--model-dir",
+    "$MODEL",
+    "--qwen4-35b",
+    "--output",
+    ".q4t-work/profile-burst/http",
+    "--fixtures",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/hc-qa/.q4t-work/matrix1/candidate",
+    "--reference",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/hc-qa/.q4t-work/matrix1/candidate/results.json",
+    "--port",
+    "35247"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 3698076,
+      "request_id": "dd44d1b9302f943938b8f51b5021bda2",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.004013728350400925
+    },
+    "worker_pid": 3698076,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 39,
+    "completed_queries": 39
+  },
+  "finished": {
+    "utc": "2026-12-30T07:12:21.814692+00:00",
+    "monotonic": 6804824.331569104,
+    "pid": 3698074
+  },
+  "retained_samples_sha256": "c91935d2477d5ab46b874320f0f8a3f4da94c9226f11003b6e126eb0bdd9fe3c",
+  "retained_samples": 39
+}

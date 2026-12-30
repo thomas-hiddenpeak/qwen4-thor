@@ -1,0 +1,79 @@
+{
+  "status": "ENV_ABORT",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/q4-speed-20261230/expert/.q4t-work/flash/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/q4-speed-20261230/expert/.q4t-work/flash/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/q4-speed-20261230/expert/.q4t-work/flash/isolated-home/.local/state",
+    "python3",
+    "-IB",
+    "$ENGINE/.q4t-work/q4-speed-20261230/flash.py",
+    "--port",
+    "41595"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": -2,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "reason": "RuntimeError('NVML process query: TIMEOUT; details in $ENGINE/.q4t-work/q4-speed-20261230/expert/.q4t-work/flash/lease/nvml-queries.jsonl')",
+  "nvml_session": {
+    "status": "ABORTED",
+    "shutdown": null,
+    "worker_pid": 3707883,
+    "worker_returncode": -9,
+    "worker_reaped": true,
+    "queries": 49,
+    "completed_queries": 48
+  },
+  "finished": {
+    "utc": "2026-12-30T07:38:22.475015+00:00",
+    "monotonic": 6806384.991894787,
+    "pid": 3707881
+  },
+  "retained_samples_sha256": "625a1a55120e3267db03ee5dd051b48f4f82c4aeb4d0cd216ff623522dd8bcb5",
+  "retained_samples": 49,
+  "last": {
+    "status": "TIMEOUT",
+    "pids": null,
+    "worker_lifetime": "lease",
+    "operation": "query",
+    "worker_pid": 3707883,
+    "request_id": "61ef9efb21d7ab28a208e4e384217ccd",
+    "api_calls": [
+      "device_count",
+      "handle[0]",
+      "compute_v3[0]"
+    ],
+    "error": "timed out",
+    "seconds": 5.005308976396918
+  },
+  "previous": {
+    "status": "OK",
+    "pids": [
+      3707886
+    ],
+    "worker_lifetime": "lease",
+    "operation": "query",
+    "worker_pid": 3707883,
+    "request_id": "d25eb988fa5a78094d415d4a67be6ba6",
+    "api_calls": [
+      "device_count",
+      "handle[0]",
+      "compute_v3[0]"
+    ],
+    "device_count": 1,
+    "process_memory": [
+      {
+        "device": 0,
+        "pid": 3707886,
+        "used_bytes": 71123558400
+      }
+    ],
+    "monotonic": 6806378.42466466,
+    "seconds": 0.07238139118999243
+  }
+}

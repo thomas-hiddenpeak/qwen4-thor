@@ -1,0 +1,91 @@
+{
+ "layer-timing": {
+  "prefill": {
+   "T": 1006.0,
+   "embed": 0.0,
+   "lin": 1116.65,
+   "full": 392.13,
+   "head": 6.39,
+   "total": 1515.17
+  },
+  "decode_mean": {
+   "T": 1.0,
+   "embed": 0.0,
+   "lin": 50.1866,
+   "full": 20.7253,
+   "head": 6.0453,
+   "total": 76.9586
+  }
+ },
+ "sub-timing": {
+  "prefill": {
+   "T": 1006.0,
+   "ple": 12.09,
+   "grread": 173.87,
+   "attn": 838.05,
+   "wrar": 185.96,
+   "moe": 279.5,
+   "write": 12.76,
+   "total": 1502.23,
+   "lin_inproj": 367.32,
+   "lin_state": 110.03,
+   "lin_outproj": 128.54,
+   "full_qkv": 90.8,
+   "full_core": 97.14,
+   "full_oproj": 42.71
+  },
+  "decode_mean": {
+   "T": 1.0,
+   "ple": 0.5152,
+   "grread": 6.0546,
+   "attn": 37.9117,
+   "wrar": 6.2953,
+   "moe": 19.4897,
+   "write": 0.2833,
+   "total": 70.5495,
+   "lin_inproj": 17.1404,
+   "lin_state": 0.9247,
+   "lin_outproj": 6.6433,
+   "full_qkv": 4.5194,
+   "full_core": 5.9236,
+   "full_oproj": 2.1449
+  }
+ },
+ "hc-mix-subtiming": {
+  "prefill": {
+   "T": 1006.0,
+   "norm": 6.28,
+   "down_gemm": 128.19,
+   "silu": 0.76,
+   "up_gemm": 80.75,
+   "gate": 18.68,
+   "inject": 111.61,
+   "combine": 25.59,
+   "total": 371.87
+  },
+  "decode_mean": {
+   "T": 1.0,
+   "norm": 1.2754,
+   "down_gemm": 3.8919,
+   "silu": 0.3265,
+   "up_gemm": 1.8996,
+   "gate": 0.4512,
+   "inject": 3.6327,
+   "combine": 0.4059,
+   "total": 11.882
+  }
+ },
+ "qsa-subtiming": {
+  "prefill": {
+   "T": 1006.0,
+   "valid": 1.0,
+   "layers": 10.0,
+   "prepare": 3.215,
+   "index_proj": 14.556,
+   "index_prepare": 0.529,
+   "score_select": 51.715,
+   "sparse": 27.045,
+   "total": 97.059
+  }
+ }
+}

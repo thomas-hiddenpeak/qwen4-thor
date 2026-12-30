@@ -14,7 +14,9 @@ Status MoEDeviceDecode(const uint16_t* x, const int32_t* expert_ids,
                        void* gemm_ws, size_t gemm_ws_bytes,
                        cudaStream_t stream);
 
-// 2 <= T <= 8 batched device decode (MTP verify / batched decode). Same
+// 35B resident decode accepts T=1, E=256, k=8, hs=2048, moe_is=512. Its
+// workspace uses these dimensions and the same valid unique ID contract.
+// Flash supports 1 <= T <= 8 (MTP verify / batched decode). Same
 // fixed shapes as MoEDeviceDecode (E=512, k=10, hs=2560, moe_is=640) and the
 // same unique-router-ID requirement. No host routing readback, no per-expert
 // GEMM loop.

@@ -4545,7 +4545,7 @@
     "src/ple/linux_read_ring.h": "86eddee1d3d9dfd9b8b46b755489efbb8822ee17991526bcbbe50ac34043196b",
     "src/ple/page_reader.cpp": "d4fa3f3b1f78dc5f55d172d326718820e2557709fdb3bc451c4e5f0db893338c",
     "src/ple/ple_embedding.cpp": "b8af398a5b6a8044ce939848fe2bb346572e70fb80dae48dfc9671c86e211b53",
-    "src/quant/moe_gemm.cu": "6c53ef0fd522a35baa6706b6d2ca1f5a882bc65e1a5f1182753b2a8a7f2df437",
+    "src/quant/moe_gemm.cu": "af9a4c14f6febe3cbde972d3e89eb39e89dd23e869d144fa7f4acd6145329365",
     "src/runtime/cuda_allocation_quota.cpp": "01062c36e3c91cb5c4b0dd4ac96698a082953d7ae74a834cbf8ab98a08f3d734",
     "src/runtime/cuda_quota_backend.h": "ed5a378f24a18d4fbd91ee6a4473e5c14a93f10a9a221bf4a1e2c581ccf7e9ca",
     "src/runtime/startup_reservation.cpp": "d2c8b80f76310b244c79894581d1616f8b3a96a68f09287050ec60a5d632c4ad",
