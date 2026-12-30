@@ -26,6 +26,7 @@
 
 #include "q4t/model/hc_mix_subtiming.h"
 #include "q4t/model/linear.h"
+#include "q4t/model/ordered_projection.h"
 
 namespace q4t {
 namespace model {
@@ -327,7 +328,16 @@ Status CheckGemm(const Bf16GemmResult& r) {
   return Status();
 }
 
-// Generic (T>1) HC inject path: cuBLASLt GEMM followed by the per-(t,b)
+Status FinishInjectGate(uint16_t* inject, int T, int hc, cudaStream_t stream) {
+  const int total = T * hc;
+  ApplyInjectGateKernel<<<(total + kBlock - 1) / kBlock, kBlock, 0, stream>>>(
+      inject, total, 1.0f / hc, OrderedProjectionScope::Enabled());
+  const cudaError_t error = cudaGetLastError();
+  if (error != cudaSuccess) return Status::Fail(cudaGetErrorString(error));
+  return {};
+}
+
+// Generic HC inject path: BF16 projection followed by the per-(t,b)
 // gated sigmoid. Production code reaches it through PrepareInjectGate; the
 // exported HcInjectGateGeneric (below the anonymous namespace) wraps this so
 // the operator-level comparison test can run the exact T>1 path on fixed
@@ -340,12 +350,7 @@ Status HcInjectGateGenericImpl(const uint16_t* normed,
   Status s = CheckGemm(Bf16Gemm(normed, block_inject, inject, T, hc, hc * hs,
                                 1.0f, 0.0f, workspace, workspace_bytes, stream));
   if (!s) return s;
-  const int total = T * hc;
-  ApplyInjectGateKernel<<<(total + kBlock - 1) / kBlock, kBlock, 0, stream>>>(
-      inject, total, 1.0f / hc, OrderedProjectionScope::Enabled());
-  const cudaError_t error = cudaGetLastError();
-  if (error != cudaSuccess) return Status::Fail(cudaGetErrorString(error));
-  return {};
+  return FinishInjectGate(inject, T, hc, stream);
 }
 
 // Test-only operator capture (off by default): when Q4T_OP_CAPTURE is set to
@@ -634,7 +639,8 @@ static Status HyperConnectionMixImpl(
     const HyperConnectionWeights& w, const uint16_t* hyper_input,
     uint16_t* mixed, uint16_t* normed, int T, void* workspace,
     size_t workspace_bytes, cudaStream_t stream,
-    const HyperConnectionMixScratch* mix_scratch, bool normed_ready) {
+    const HyperConnectionMixScratch* mix_scratch, bool normed_ready,
+    uint16_t* paired_inject = nullptr) {
   const int hc = w.hc_count, hs = w.hidden_size, lr = w.lowrank;
   const int hc_dim = hc * hs;
   if (T <= 0) return Status();
@@ -679,8 +685,17 @@ static Status HyperConnectionMixImpl(
 
   // 2. down = normed @ W_down^T  ([T, hc_dim] x [lr, hc_dim]^T -> [T, lr]).
   HcT(1, stream, true);
-  Status s = MixDownStep(w, normed, d_down, T, workspace, workspace_bytes,
-                         stream);
+  Status s;
+  if (paired_inject) {
+    if (!OrderedHcPair(normed, w.mix_down, w.block_inject, d_down,
+                       paired_inject, stream)) {
+      s = Status::Fail("HC paired projection failed");
+    } else {
+      MaybeCaptureMixDown(normed, w.mix_down, d_down, T, lr, hc_dim);
+    }
+  } else {
+    s = MixDownStep(w, normed, d_down, T, workspace, workspace_bytes, stream);
+  }
   HcT(1, stream, false);
   if (!s.ok()) {
     release_owned();
@@ -775,9 +790,17 @@ Status GatedResidualFrame::ReadImpl(
   if (needs_gate && gate_storage &&
       (!gate_storage->data || gate_storage->bytes < gate_bytes))
     return Status::Fail("GR gate storage too small or missing");
+  // The decoder supplies a separate gate buffer that survives both the
+  // mix scratch and the sublayer. Other callers keep the late allocation.
+  const bool pair = needs_gate && gate_storage && tokens == 1 &&
+                    w.hc_count == 4 && w.hidden_size == 2048 &&
+                    w.lowrank == 256 && OrderedProjectionScope::Enabled() &&
+                    !runtime::UsePrefillKernels() &&
+                    !std::getenv("Q4T_ABLATE_HC_T1");
   Status s = HyperConnectionMixImpl(w, residual, mixed, normed_scratch, tokens,
                                     workspace, workspace_bytes, stream,
-                                    mix_scratch, normed_ready);
+                                    mix_scratch, normed_ready,
+                                    pair ? gate_storage->data : nullptr);
   if (!s) return s;
   residual_ = residual;
   stream_ = stream;
@@ -802,8 +825,15 @@ Status GatedResidualFrame::ReadImpl(
       owns_gate_ = true;
     }
     HcT(5, stream_, true);
-    s = PrepareInjectGate(w, normed_scratch, inject_gate_, tokens, workspace,
-                          workspace_bytes, stream_);
+    if (pair) {
+      s = FinishInjectGate(inject_gate_, tokens, hc_, stream_);
+      if (s)
+        MaybeCaptureHcInject(normed_scratch, w.block_inject, inject_gate_,
+                             tokens, hc_, hs_, false);
+    } else {
+      s = PrepareInjectGate(w, normed_scratch, inject_gate_, tokens, workspace,
+                            workspace_bytes, stream_);
+    }
     HcT(5, stream_, false);
     if (!s) {
       Release();
