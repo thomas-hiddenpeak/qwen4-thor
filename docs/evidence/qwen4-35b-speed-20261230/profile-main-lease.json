@@ -1,0 +1,72 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/q4-speed-20261230/base/.q4t-work/profile-main/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/q4-speed-20261230/base/.q4t-work/profile-main/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/q4-speed-20261230/base/.q4t-work/profile-main/isolated-home/.local/state",
+    "Q4T_EXEC_DIAGNOSTIC=1",
+    "Q4T_LAYER_TIMING=1",
+    "Q4T_LAYER_SUBTIMING=1",
+    "Q4T_QSA_SUBTIMING=1",
+    "python3",
+    "-B",
+    "tools/evalscope/run_acceptance.py",
+    "--mode",
+    "performance",
+    "--perf-lengths",
+    "1024",
+    "--perf-repeats",
+    "1",
+    "--binary",
+    "$ENGINE/.q4t-work/q4-speed-20261230/parent/q4t",
+    "--model-dir",
+    "$MODEL",
+    "--qwen4-35b",
+    "--request-deadline-ms",
+    "5400000",
+    "--output",
+    ".q4t-work/profile-main/http",
+    "--fixtures",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/hc-qa/.q4t-work/matrix1/candidate",
+    "--reference",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/hc-qa/.q4t-work/matrix1/candidate/results.json",
+    "--port",
+    "56649"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 3690770,
+      "request_id": "9d43ae54618240751e295b99179c1887",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.005423246882855892
+    },
+    "worker_pid": 3690770,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 49,
+    "completed_queries": 49
+  },
+  "finished": {
+    "utc": "2026-12-30T07:01:16.530836+00:00",
+    "monotonic": 6804159.047713077,
+    "pid": 3690768
+  },
+  "retained_samples_sha256": "2ec012c5c3bae58b2f0243773e144acdad7453b3d7be323be85048ec636878ee",
+  "retained_samples": 49
+}

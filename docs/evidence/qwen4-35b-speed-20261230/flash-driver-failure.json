@@ -1,0 +1,106 @@
+{
+  "status": "COMMAND_FAILED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/q4-speed-20261230/expert/.q4t-work/flash-serve/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/q4-speed-20261230/expert/.q4t-work/flash-serve/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/q4-speed-20261230/expert/.q4t-work/flash-serve/isolated-home/.local/state",
+    "python3",
+    "-IB",
+    "$ENGINE/.q4t-work/q4-speed-20261230/flash-serve.py",
+    "--port",
+    "46233"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 1,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 3710182,
+      "request_id": "5c757759d30138172a35c3b13092a549",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.002331727184355259
+    },
+    "worker_pid": 3710182,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 3,
+    "completed_queries": 3
+  },
+  "finished": {
+    "utc": "2026-12-30T07:45:32.975616+00:00",
+    "monotonic": 6806815.492492721,
+    "pid": 3710180
+  },
+  "retained_samples_sha256": "9a2412c8157430f33a3dbb623c095b8bc7789ecd5645f56f2c774311c22714d2",
+  "retained_samples": 3,
+  "samples": [
+    {
+      "status": "OK",
+      "pids": [],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 3710182,
+      "request_id": "4d3c1036148a9064c99f8d143a956881",
+      "api_calls": [
+        "import_pynvml",
+        "init",
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [],
+      "monotonic": 6806814.392297784,
+      "seconds": 0.05334182549268007
+    },
+    {
+      "status": "OK",
+      "pids": [],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 3710182,
+      "request_id": "8d813deaaceb88b71af5bd0e6f0455be",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [],
+      "monotonic": 6806814.409902171,
+      "seconds": 0.0001227138563990593
+    },
+    {
+      "status": "OK",
+      "pids": [],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 3710182,
+      "request_id": "d50e64c825d1ccf88ee69af6c24aebba",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [],
+      "monotonic": 6806815.42654253,
+      "seconds": 0.00019390881061553955
+    }
+  ],
+  "error": "AttributeError: 'function' object has no attribute 'client'",
+  "server_log_bytes": 0
+}

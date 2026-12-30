@@ -1,0 +1,66 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/q4-speed-20261230/tile/.q4t-work/pilot-tile/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/q4-speed-20261230/tile/.q4t-work/pilot-tile/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/q4-speed-20261230/tile/.q4t-work/pilot-tile/isolated-home/.local/state",
+    "python3",
+    "-B",
+    "tools/evalscope/run_acceptance.py",
+    "--mode",
+    "performance",
+    "--perf-lengths",
+    "1024",
+    "--perf-repeats",
+    "3",
+    "--binary",
+    "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t",
+    "--model-dir",
+    "$MODEL",
+    "--qwen4-35b",
+    "--output",
+    ".q4t-work/pilot-tile/http",
+    "--fixtures",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/hc-qa/.q4t-work/matrix1/candidate",
+    "--reference",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/hc-qa/.q4t-work/matrix1/candidate/results.json",
+    "--port",
+    "44967"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 3693871,
+      "request_id": "5779c3dbd45f1511c8100ab451f0035b",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0028361594304442406
+    },
+    "worker_pid": 3693871,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 95,
+    "completed_queries": 95
+  },
+  "finished": {
+    "utc": "2026-12-30T07:05:12.526682+00:00",
+    "monotonic": 6804395.043559254,
+    "pid": 3693869
+  },
+  "retained_samples_sha256": "0417614711c59d4e950713134616b4ace5c180c28ce76a6a74eb3926716ae8fc",
+  "retained_samples": 95
+}

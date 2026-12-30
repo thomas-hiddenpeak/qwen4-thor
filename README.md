@@ -65,14 +65,16 @@ trip](docs/evidence/qwen4-35b-20261229/tool-return.json). On one five-token
 prompt, full-vocabulary logit errors against an independent CPU trajectory
 were 14.42% and 14.75% relative L2. Both met the 15% limit after correcting
 the FP32 accumulation order. Earlier failures remain in the record.
-In a [single-stream Thor comparison](docs/evidence/qwen4-35b-perf-20261229/README.md),
-median decode throughput rose by 63–67% across five prompt sizes. All 11
-retrieval checks passed. The first 200K performance request took about
-1,392 seconds to return the first chunk. The test used
-`--max-len 208896 --max-prefill 8192 --request-deadline-ms 5400000` on
-both builds, exceeding the default 20-minute deadline. Repeated prompts
-from 4K up reused cached prefixes. General long-context quality and
-sampling equivalence remain unverified.
+In a [five-tier Thor comparison](docs/evidence/qwen4-35b-speed-20261230/README.md)
+against the [previous build](docs/evidence/qwen4-35b-perf-20261229/README.md),
+time to first token on the first request fell by 76–81% and median decode
+throughput increased by 43–49%. All 11 retrieval checks passed. At 200K,
+the first request took 322 seconds to return the first chunk. Repeated
+requests reused cached prefixes from 4K up. One 200K restore took 10.87
+seconds. Both builds used `--max-len 208896 --max-prefill 8192
+--request-deadline-ms 5400000`. On a separate natural text workload, q4t
+reached 19.42–20.76 tokens/s against 58.60–59.60 for speculative vLLM.
+General long-context quality and sampling equivalence remain unverified.
 
 **PLE SSD Stream** reads pages of a 51.2 GB FP8 n-gram embedding table from local NVMe
 using Linux `io_uring`. The second backbone layer (index 1) uses this table. Reading on
