@@ -1,0 +1,68 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/short-35-20261230/rowhead/.q4t-work/cold-rowhead/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/short-35-20261230/rowhead/.q4t-work/cold-rowhead/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/short-35-20261230/rowhead/.q4t-work/cold-rowhead/isolated-home/.local/state",
+    "python3",
+    "-B",
+    "tools/evalscope/run_acceptance.py",
+    "--mode",
+    "performance",
+    "--perf-lengths",
+    "45056",
+    "--request-deadline-ms",
+    "5400000",
+    "--perf-repeats",
+    "3",
+    "--binary",
+    "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t",
+    "--model-dir",
+    "$MODEL",
+    "--qwen4-35b",
+    "--output",
+    ".q4t-work/cold-rowhead/http",
+    "--fixtures",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/fixtures/performance",
+    "--reference",
+    "$ENGINE/.q4t-work/short-35-20261230/gdnhost/.q4t-work/cold-gdnhost/http/results.json",
+    "--port",
+    "49123"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 4129084,
+      "request_id": "af9d77597040342cd2f6b95a607e5632",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.002936646342277527
+    },
+    "worker_pid": 4129084,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 108,
+    "completed_queries": 108
+  },
+  "finished": {
+    "utc": "2026-12-30T21:39:53.554695+00:00",
+    "monotonic": 6856876.071572567,
+    "pid": 4129082
+  },
+  "retained_samples_sha256": "7879f7c5027d68b2d6289e0ac9b3bf6ec2b519557f33cd52ea731fe99b4bac76",
+  "retained_samples": 108
+}
