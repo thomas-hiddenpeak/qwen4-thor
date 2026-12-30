@@ -29,6 +29,7 @@
 #include "q4t/model/linear.h"
 #include "q4t/model/moe_chunk_order.h"
 #include "q4t/model/moe_partition.h"
+#include "q4t/model/ordered_projection.h"
 #include "q4t/quant/moe_decode.h"
 #include "q4t/quant/moe_gemm.h"
 #include "q4t/quant/moe_residency.h"
@@ -469,10 +470,19 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
   scratch += static_cast<size_t>(T) * hs * sizeof(uint16_t);
 
   Status s;
-  // 1. router logits = x @ gate^T  [T, hs] x [E, hs]^T -> [T, E].
-  s = CheckGemm(Bf16Gemm(x, extra.gate, d_logits, T, E, hs, 1.0f, 0.0f,
-                         gemm_ws, gemm_ws_bytes, stream));
-  if (!s.ok()) return s;
+  // 1. The resident 35B single-row path can also produce d_gu here.
+  // Its scratch is disjoint from the router and the routed expert workspace.
+  const bool joint = OrderedProjectionScope::Enabled() && !residency &&
+                     T == 1 && hs == 2048 && E == 256 && k == 8 &&
+                     shared_is == 512;
+  if (joint) {
+    if (!OrderedMoeRow(x, extra.gate, extra.shared_gu, d_logits, d_gu, stream))
+      return Status::Fail("ordered MoE input projection launch failed");
+  } else {
+    s = CheckGemm(Bf16Gemm(x, extra.gate, d_logits, T, E, hs, 1.0f, 0.0f,
+                           gemm_ws, gemm_ws_bytes, stream));
+    if (!s.ok()) return s;
+  }
   // 2. top-k + softmax.
 #ifdef Q4T_MOE_REPLAY_DIAGNOSTIC
   if (replay_ids) {
@@ -952,10 +962,12 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
     if (!s.ok()) return s;
   }
   // 4. shared gate/up.
-  s = CheckGemm(ProjGemm(x, extra.shared_gu, &extra.shared_gu_fp8, d_gu, T,
-                         2 * shared_is, hs, 1.0f, 0.0f, gemm_ws, gemm_ws_bytes,
-                         stream));
-  if (!s.ok()) return s;
+  if (!joint) {
+    s = CheckGemm(ProjGemm(x, extra.shared_gu, &extra.shared_gu_fp8, d_gu, T,
+                           2 * shared_is, hs, 1.0f, 0.0f, gemm_ws,
+                           gemm_ws_bytes, stream));
+    if (!s.ok()) return s;
+  }
   // 5. SwiGLU.
   {
     const int total = T * shared_is;
