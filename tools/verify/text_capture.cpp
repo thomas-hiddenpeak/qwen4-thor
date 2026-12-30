@@ -1,6 +1,7 @@
 // Bounded L2 diagnostic. Use only under the engine GPU lease. The companion
 // CPU reference checks the input IDs, every BF16 residual and the last logits.
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cmath>
 #include <cstdio>
@@ -164,6 +165,99 @@ void CheckExperts(const Model& model) {
   std::puts("expert_decode=pass layers=3 lanes=6144");
 }
 
+// Compare the serving scheduler's T=1 and T=4 target paths. A committed
+// prefix always includes the pending bonus token in addition to the drafts.
+void VerifyRows(const std::string& root) {
+  ModelConfig cfg;
+  Check(runtime::ConfigureTextModel(root, &cfg));
+  if (!cfg.IsQwen4Moe35B()) throw std::runtime_error("expected Qwen4-35B");
+  cfg.max_len = 4096;
+  cfg.max_prefill = 512;
+  cfg.max_seq = 1;
+  server::ServerOptions opts;
+  opts.supplied_options = {"--mtp"};
+  runtime::StartupPlan plan;
+  Check(runtime::BuildStartupPlan(cfg, opts, &plan));
+  ModelOwner owner;
+  Check(owner.Load(cfg, nullptr));
+  auto& model = owner.Get();
+  Check(ModelReserveVerifyCheckpoints(model, 3));
+  const int slot = 0;
+  const int pos = 5;
+  const int width = model.hc_dim();
+  const std::array<int32_t, 10> ids{
+      760, 6511, 314, 9338, 369, 9988, 314, 279, 45229, 20906};
+  DeviceBuffer logits(4 * cfg.vocab), trunk(4 * width);
+  const auto reset = [&] {
+    ModelSequence seq;
+    Check(ModelBeginSequence(model, &seq, nullptr, slot));
+    Check(ModelPrefill(model, &seq, ids.data(), pos, nullptr, nullptr));
+    Check(ModelEndSequence(&seq));
+  };
+  const auto single = [&](int i) {
+    const int at = pos + i;
+    Check(ModelDecodeBatchMulti(model, &ids[at], &at, &slot, &ids[at - 2], 1,
+                                logits.data, nullptr, trunk.data));
+  };
+  const auto row = [](const DeviceBuffer& buffer, int i, int count) {
+    std::vector<uint16_t> data(count);
+    Check(cudaMemcpy(data.data(), buffer.data + i * count, count * 2,
+                     cudaMemcpyDeviceToHost));
+    for (auto v : data)
+      if ((v & 0x7f80) == 0x7f80) throw std::runtime_error("nonfinite BF16");
+    return data;
+  };
+  std::array<ModelStateSnapshot, 5> states;
+  std::array<std::vector<uint16_t>, 5> outputs, residuals;
+  reset();
+  for (int i = 0; i < 5; ++i) {
+    single(i);
+    Check(ModelSnapshotState(model, &states[i], nullptr));
+    outputs[i] = row(logits, 0, cfg.vocab);
+    residuals[i] = row(trunk, 0, width);
+  }
+  bool equal = true;
+  for (int accepted = 0; accepted <= 3; ++accepted) {
+    reset();
+    std::array<int32_t, 4> tokens;
+    std::copy_n(ids.begin() + pos, 4, tokens.begin());
+    std::fill(tokens.begin() + accepted + 1, tokens.end(), 3286);
+    Check(ModelVerifyMulti(model, tokens.data(), &pos, &slot, ids.data(), pos,
+                           1, 4, logits.data, nullptr, trunk.data));
+    for (int i = 0; i <= accepted; ++i) {
+      const bool hidden = row(trunk, i, width) == residuals[i];
+      const bool scores = row(logits, i, cfg.vocab) == outputs[i];
+      ModelStateSnapshot snap;
+      if (i < 3) {
+        Check(ModelSnapshotCheckpoint(model, i, &snap, nullptr));
+      } else {
+        Check(ModelSnapshotState(model, &snap, nullptr));
+      }
+      const auto& ref = states[i].data;
+      if (ref.empty() || ref.size() != snap.data.size())
+        throw std::runtime_error("invalid snapshot size");
+      const auto first = std::mismatch(ref.begin(), ref.end(), snap.data.begin());
+      const bool state = first.first == ref.end();
+      std::printf("accept=%d row=%d trunk=%d logits=%d state=%d first=%td\n",
+                  accepted, i, hidden, scores, state, first.first - ref.begin());
+      equal &= hidden && scores && state;
+    }
+    if (accepted < 3)
+      Check(ModelRestoreCheckpoint(model, accepted, nullptr, slot));
+    ModelStateSnapshot snap;
+    Check(ModelSnapshotState(model, &snap, nullptr));
+    const bool restored = snap.data == states[accepted].data;
+    single(accepted + 1);
+    Check(ModelSnapshotState(model, &snap, nullptr));
+    const bool next = snap.data == states[accepted + 1].data &&
+                      row(logits, 0, cfg.vocab) == outputs[accepted + 1] &&
+                      row(trunk, 0, width) == residuals[accepted + 1];
+    std::printf("accept=%d restored=%d continued=%d\n", accepted, restored, next);
+    equal &= restored && next;
+  }
+  if (!equal) throw std::runtime_error("T=4 differs from T=1");
+}
+
 void Capture(const std::string& root, const Path& output) {
   // The dispatch treats even an empty value as an ablation. Comparing the
   // generic implementation with itself would give a false expert pass.
@@ -260,7 +354,11 @@ int main(int argc, char** argv) {
     return 2;
   }
   try {
-    Capture(argv[1], argv[2]);
+    if (std::string(argv[2]) == "--verify-rows") {
+      VerifyRows(argv[1]);
+    } else {
+      Capture(argv[1], argv[2]);
+    }
     return 0;
   } catch (const std::exception& e) {
     std::fprintf(stderr, "text capture: %s\n", e.what());
