@@ -1,0 +1,91 @@
+{
+  "source": "4f657aa3225627d48d040bbca6422c6efc7da926",
+  "workspace": "54170b7e7bd5865e706f60abe4f5ffe673abee76",
+  "lease": {
+    "status": "COMPLETED",
+    "command": [
+      "env",
+      "HOME=$ENGINE/.q4t-work/short-35-20261230/last/.q4t-work/diff-last/isolated-home",
+      "XDG_CACHE_HOME=$ENGINE/.q4t-work/short-35-20261230/last/.q4t-work/diff-last/isolated-home/.cache",
+      "XDG_STATE_HOME=$ENGINE/.q4t-work/short-35-20261230/last/.q4t-work/diff-last/isolated-home/.local/state",
+      "bash",
+      "-c",
+      "exec \"$1\" \"$2\" --verify-draft",
+      "_",
+      "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t_text_capture",
+      "$MODEL",
+      "--port",
+      "53025"
+    ],
+    "compute_backend": "nvml",
+    "lock_path": "gpu-exclusive.lock",
+    "poll_interval_seconds": 1.0,
+    "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+    "performance_acceptance": false,
+    "child_returncode": 0,
+    "external_lease": false,
+    "nvml_worker_lifetime": "lease",
+    "nvml_session": {
+      "status": "OK",
+      "shutdown": {
+        "status": "OK",
+        "pids": null,
+        "worker_lifetime": "lease",
+        "operation": "shutdown",
+        "worker_pid": 3807711,
+        "request_id": "6a499dd2f4f4858bb74724b95e0e42eb",
+        "api_calls": [
+          "shutdown"
+        ],
+        "seconds": 0.00700784008949995
+      },
+      "worker_pid": 3807711,
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 17,
+      "completed_queries": 17
+    },
+    "finished": {
+      "utc": "2026-12-30T10:49:58.599360+00:00",
+      "monotonic": 6817881.116237004,
+      "pid": 3807709
+    },
+    "retained_samples_sha256": "614235bb95608498c62677f6fd0fae10deb343b347db7d59cd5e7b775fb9b4c8",
+    "retained_samples": 17
+  },
+  "binary": "77e8c3f467b381f53e0916fc3238808798865feb3479319ce0faa4eada12207a",
+  "log": [
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=32 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=32 N=2048 K=512 mode=per-row cuBLASLt=130501",
+    "accept=0 row=0 trunk=1 logits=1 state=1 first=64536576",
+    "accept=0 restored=1 continued=1",
+    "accept=1 row=0 trunk=1 logits=1 state=1 first=64536576",
+    "accept=1 row=1 trunk=1 logits=1 state=1 first=64536576",
+    "accept=1 restored=1 continued=1",
+    "accept=2 row=0 trunk=1 logits=1 state=1 first=64536576",
+    "accept=2 row=1 trunk=1 logits=1 state=1 first=64536576",
+    "accept=2 row=2 trunk=1 logits=1 state=1 first=64536576",
+    "accept=2 restored=1 continued=1",
+    "accept=3 row=0 trunk=1 logits=1 state=1 first=64536576",
+    "accept=3 row=1 trunk=1 logits=1 state=1 first=64536576",
+    "accept=3 row=2 trunk=1 logits=1 state=1 first=64536576",
+    "accept=3 row=3 trunk=1 logits=1 state=1 first=64536576",
+    "accept=3 restored=1 continued=1",
+    "draft rows=1 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=2 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=3 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=4 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=17 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=129 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=129 mode=snapshot kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=129 mode=cache kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=512 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=512 mode=snapshot kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=512 mode=cache kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=513 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=1006 mode=last kv=1 raw=1 comp=1 g=1 id=1",
+    "draft rows=1024 mode=last kv=1 raw=1 comp=1 g=1 id=1"
+  ]
+}
