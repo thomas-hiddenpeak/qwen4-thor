@@ -1,0 +1,22 @@
+{
+  "source": "bc62149167ad0fbb8b08186787db1addf75fda3f",
+  "workspace": "2a82da131e6b27fe6617b4757691e8b5e2b2b070",
+  "server_log_sha256": "d015b351899d0c2ec74769489e1cafcf0d2f4f2e2d357d34f85523f4286ff042",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "projections": [
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+  ],
+  "server_pid": 4110108,
+  "storage": [
+    "[35b] stored_vocab rows=248320 bytes=786929152 dense=1017118720 split=0"
+  ],
+  "preallocated": [
+    "[35b] shared_prefix_reserve requested=1131880448 allocated=1131884544 span=0"
+  ]
+}

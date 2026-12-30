@@ -1,0 +1,5 @@
+worker_short_count requested=8388608 returned=4194304 file_size=4194304
+[PASS] prefix_real_short_count_does_not_return_digest
+worker_short_count requested=8388608 returned=4194304 file_size=4194304
+[PASS] prefix_real_short_count_does_not_publish_snapshot
+2 tests, 2 passed, 0 failed, 0 skipped
