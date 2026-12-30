@@ -1,0 +1,2 @@
+[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1
+[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1
