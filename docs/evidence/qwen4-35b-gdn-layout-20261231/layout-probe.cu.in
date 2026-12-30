@@ -1,0 +1,162 @@
+#include "q4t/model/ordered_projection.h"
+
+#include <algorithm>
+#include <bit>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+namespace {
+using namespace q4t::model;
+using Word = uint16_t;
+constexpr int k = 2048;
+
+void Check(bool ok, int line) {
+  if (!ok) {
+    std::fprintf(stderr, "projection mismatch at line %d\n", line);
+    std::exit(1);
+  }
+}
+#define CHECK(x) Check((x), __LINE__)
+
+struct Matrix {
+  Word* dev;
+  std::vector<Word> host;
+
+  explicit Matrix(size_t count) : host(count) {
+    CHECK(cudaMalloc(&dev, count * 2) == cudaSuccess);
+  }
+  ~Matrix() { CHECK(cudaFree(dev) == cudaSuccess); }
+
+  void Fill(uint32_t seed) {
+    for (auto& word : host) {
+      seed ^= seed << 13;
+      seed ^= seed >> 17;
+      seed ^= seed << 5;
+      word = (seed & 0x8000) | (0x3900 + (seed % 1792));
+    }
+    Upload(host);
+  }
+  void Upload(const std::vector<Word>& src) {
+    CHECK(cudaMemcpy(dev, src.data(), 2 * src.size(), cudaMemcpyHostToDevice)
+          == cudaSuccess);
+  }
+  void Read(size_t count) {
+    CHECK(cudaMemcpy(host.data(), dev, 2 * count, cudaMemcpyDeviceToHost)
+          == cudaSuccess);
+  }
+};
+
+float Expand(Word v) { return std::bit_cast<float>(uint32_t(v) << 16); }
+
+Word Scalar(const Word* x, const Word* w, int depth = k) {
+  float acc = 0;
+  for (int j = 0; j < depth; ++j)
+    acc = std::fma(Expand(x[j]), Expand(w[j]), acc);
+  const auto u = std::bit_cast<uint32_t>(acc);
+  return (u + 0x7fffu + ((u >> 16) & 1u)) >> 16;
+}
+
+void Compare() {
+  constexpr int q = 8192, z = 4096;
+  constexpr int width = q + z + 64;
+  Matrix x(q * k), plain(width * k), packed(width * k);
+  Matrix before(q * q + 16), after(q * q + 16);
+  x.Fill(34501);
+  plain.Fill(17001);
+  packed.Upload(plain.host);
+  const auto w = packed.dev;
+  CHECK(!InterleaveGdnWeight(w + 1, q, k, nullptr));
+  CHECK(!InterleaveGdnWeight(w, q - 32, k, nullptr));
+  CHECK(!OrderedGdnInterleaved(x.dev, w, after.dev, 1, z, k, nullptr));
+  CHECK(!OrderedGdnInterleaved(x.dev + 1, w, after.dev, 2, z, k, nullptr));
+  CHECK(!OrderedGdnInterleaved(x.dev, w, after.dev, 2, 32, k, nullptr));
+  CHECK(InterleaveGdnWeight(w, q, k, nullptr));
+  CHECK(InterleaveGdnWeight(w + q * k, z, k, nullptr));
+  packed.Read(width * k);
+  for (int i = 0; i < width * k; ++i) {
+    const int r = i / k;
+    const int j = i % k;
+    const int pos = r >= q + z ? i : (r & ~31) * k + (j / 8 * 32 + r % 32) * 8 + j % 8;
+    CHECK(plain.host[i] == packed.host[pos]);
+  }
+  auto one = [&](Word* weight, Matrix& out, bool changed) {
+    CHECK(OrderedGdnRow(x.dev, weight, weight + q * k, weight + (q + z) * k,
+                        weight + (q + z + 32) * k, out.dev, out.dev + q,
+                        out.dev + q + z, out.dev + q + z + 32, nullptr,
+                        changed));
+    out.Read(width);
+    for (int i = 0; i < width; ++i)
+      CHECK(Scalar(x.host.data(), plain.host.data() + i * k) == out.host[i]);
+  };
+  one(plain.dev, before, false);
+  one(packed.dev, after, true);
+  size_t elements = width;
+  int cases = 1;
+  for (int n : {q, z}) {
+    const int start = (n == q ? 0 : q * k);
+    for (int m : {2, 3, 4, 5, 127, 128, 129, 1006, 4096, 8192}) {
+      const size_t count = m * n;
+      CHECK(cudaMemset(before.dev, 0xcc, (count + 16) * 2) == cudaSuccess);
+      CHECK(cudaMemset(after.dev, 0x55, (count + 16) * 2) == cudaSuccess);
+      CHECK(OrderedProjection(x.dev, plain.dev + start, before.dev, m, n, k, nullptr));
+      CHECK(OrderedGdnInterleaved(x.dev, packed.dev + start, after.dev, m, n, k, nullptr));
+      before.Read(count + 16);
+      after.Read(count + 16);
+      CHECK(std::equal(before.host.begin(), before.host.begin() + count,
+                       after.host.begin()));
+      for (size_t i = count; i < count + 16; ++i)
+        CHECK(before.host[i] == 0xcccc && after.host[i] == 0x5555);
+      for (int i : {0, m - 1})
+        for (int r : {0, 31, 32, 63, 127, 128, n - 1})
+          CHECK(Scalar(x.host.data() + i * k, plain.host.data() + start + r * k)
+                == after.host[i * n + r]);
+      elements += count;
+      ++cases;
+    }
+  }
+  constexpr int depth = 4096, rows = 2048;
+  Matrix ox(q * depth), ow(rows * depth), op(rows * depth);
+  ox.Fill(10003);
+  ow.Fill(78432);
+  op.Upload(ow.host);
+  CHECK(!InterleaveGdnWeight(op.dev, rows, k, nullptr));
+  CHECK(!InterleaveGdnWeight(op.dev, q, depth, nullptr));
+  CHECK(!OrderedGdnInterleaved(ox.dev, op.dev, after.dev, 0, rows, depth, nullptr));
+  CHECK(InterleaveGdnWeight(op.dev, rows, depth, nullptr));
+  op.Read(rows * depth);
+  for (int i = 0; i < rows * depth; ++i) {
+    const int r = i / depth;
+    const int j = i % depth;
+    const int pos = (r & ~31) * depth + (j / 8 * 32 + r % 32) * 8 + j % 8;
+    CHECK(ow.host[i] == op.host[pos]);
+  }
+  for (int m : {1, 2, 3, 4, 5, 127, 128, 129, 1006, 4096, 8192}) {
+    const size_t count = m * rows;
+    CHECK(cudaMemset(before.dev, 0xcc, (count + 16) * 2) == cudaSuccess);
+    CHECK(cudaMemset(after.dev, 0x55, (count + 16) * 2) == cudaSuccess);
+    CHECK(OrderedProjection(ox.dev, ow.dev, before.dev, m, rows, depth, nullptr));
+    CHECK(OrderedGdnInterleaved(ox.dev, op.dev, after.dev, m, rows, depth, nullptr));
+    before.Read(count + 16);
+    after.Read(count + 16);
+    CHECK(std::equal(before.host.begin(), before.host.begin() + count,
+                     after.host.begin()));
+    for (size_t i = count; i < count + 16; ++i)
+      CHECK(before.host[i] == 0xcccc && after.host[i] == 0x5555);
+    for (int i : {0, m - 1})
+      for (int r : {0, 15, 16, 31, 32, 63, 127, 128, rows - 1})
+        CHECK(Scalar(ox.host.data() + i * depth, ow.host.data() + r * depth, depth)
+              == after.host[i * rows + r]);
+    elements += count;
+    ++cases;
+  }
+  std::printf("{\"layout_words\":%d,\"cases\":%d,\"outputs\":%zu,\"mismatches\":0}\n",
+              width * k + rows * depth, cases, elements);
+}
+}  // namespace
+
+int main() {
+  Compare();
+  return 0;
+}
