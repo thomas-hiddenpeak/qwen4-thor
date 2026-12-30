@@ -15,6 +15,26 @@ FP32 乘加，最后各自舍入一次。实际程序中两个 `ProjectTile` 实
 静态指令均含 512 条 FFMA，标量分支有 64 条 STG.E.U16，对齐分支有
 16 条 STG.E.64。它们是编译后的指令计数，未测运行时写事务数量。
 
+将 `CANDIDATE` 设为下表实测候选的可执行文件路径，先核对摘要。
+以下命令在 CUDA 13.3 下只读反汇编，不加载模型。每行依次列出
+分支、FFMA、STG.E.U16 和 STG.E.64 的静态计数。预期输出为
+`aligned 512 0 16` 和 `scalar 512 64 0`。
+
+```bash
+sha256sum "$CANDIDATE"
+cuobjdump --dump-sass "$CANDIDATE" | awk '
+  /Function : / {
+    tile = /ProjectTileILb[01]EE/
+    kind = /ProjectTileILb1EE/ ? "aligned" : "scalar"
+  }
+  tile && / FFMA / { ++fma[kind] }
+  tile && / STG\.E\.U16 / { ++half[kind] }
+  tile && / STG\.E\.64 / { ++wide[kind] }
+  END {
+    for (k in fma) print k, fma[k], half[k]+0, wide[k]+0
+  }' | sort
+```
+
 候选沿用[按列求和试验](../qwen4-35b-gdn-reduce-20261231/README.md)
 的预填 GDN 扫描和[普通单行组合](../qwen4-35b-ordered-stages-20261231/README.md)
 的超连接、权重读取和可逆整词表。沿用主线共享前缀、BF16 KV、
