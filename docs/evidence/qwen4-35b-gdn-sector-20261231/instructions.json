@@ -1,0 +1,7 @@
+{
+  "instructions": 344,
+  "digest": "e25afe4afc4b95cee0eb06bf966bb45b99423772e97548a2d832ca920d3e671e",
+  "scalar_ffma": 64,
+  "ldg256": 4,
+  "binary": "2a1dbee287009149774ba7691e518d7de021caf352f1d060f6cbce7d91c20470"
+}

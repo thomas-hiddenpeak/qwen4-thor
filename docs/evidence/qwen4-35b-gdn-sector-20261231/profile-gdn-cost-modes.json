@@ -1,0 +1,8 @@
+{
+  "observed_pid": 4063271,
+  "server_log_sha256": "f271dcad16ac741e59a8578a92970723c061e3b58d65f426b212ffb67c82e76d",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ]
+}
