@@ -22,28 +22,44 @@ constexpr int kThreads = 256;
 constexpr int kPerThread = kSide / 16;
 static_assert(kThreads == 16 * 16 && kDepth == 4 * 8);
 
-__device__ __forceinline__ void Stage(
-    const Pack* matrix, int packs, int rows,
-    float (&tile)[kDepth][kSide + 1]) {
+struct alignas(16) Quad {
+  float value[4];
+};
+using SharedTile = Quad[kDepth][kSide / 4];
+static_assert(kSide == 128 && sizeof(SharedTile) == 16384);
+
+// Four lanes stage different K groups for the same row. Give each group
+// its own eight banks without breaking the alignment of a four-row read.
+__device__ __forceinline__ int QuadIndex(int quad, int group) {
+  return quad ^ (group * 2);
+}
+
+// Each lane owns two groups of four adjacent rows or columns.
+__device__ __forceinline__ int OutputOffset(int lane, int index) {
+  return 4 * lane + (index % 4) + (index / 4) * (kSide / 2);
+}
+
+__device__ __forceinline__ void Stage(const Pack* matrix, int packs,
+                                       int rows, SharedTile& tile) {
   // Four adjacent lanes read 32 consecutive BF16 values from one row.
-  // Padding offsets successive K slices by one shared memory bank.
 #pragma unroll
   for (int index = threadIdx.x; index < kSide * 4; index += kThreads) {
     const int row = index / 4;
     const int group = index % 4;
+    const int quad = QuadIndex(row / 4, group);
     Pack v{};
     if (row < rows) v = matrix[static_cast<size_t>(row) * packs + group];
 #pragma unroll
     for (int i = 0; i < 8; ++i)
-      tile[group * 8 + i][row] = __bfloat162float(v.value[i]);
+      tile[group * 8 + i][quad].value[row % 4] = __bfloat162float(v.value[i]);
   }
 }
 
 __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
     const Pack* __restrict__ x, const Pack* __restrict__ w,
     __nv_bfloat16* __restrict__ out, int m, int n, int packs) {
-  __shared__ float xs[kDepth][kSide + 1];
-  __shared__ float ws[kDepth][kSide + 1];
+  __shared__ SharedTile xs;
+  __shared__ SharedTile ws;
   const int row = blockIdx.x * kSide;
   const int col = blockIdx.y * kSide;
   const int tx = threadIdx.x % 16;
@@ -57,28 +73,29 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
     __syncthreads();
 #pragma unroll 4
     for (int p = 0; p < kDepth; ++p) {
-      float a[kPerThread], b[kPerThread];
+      Quad a[2], b[2];
 #pragma unroll
-      for (int i = 0; i < kPerThread; ++i) {
-        a[i] = xs[p][ty + i * 16];
-        b[i] = ws[p][tx + i * 16];
+      for (int i = 0; i < 2; ++i) {
+        a[i] = xs[p][QuadIndex(ty + i * 16, p / 8)];
+        b[i] = ws[p][QuadIndex(tx + i * 16, p / 8)];
       }
 #pragma unroll
       for (int i = 0; i < kPerThread; ++i) {
 #pragma unroll
         for (int j = 0; j < kPerThread; ++j)
-          accum[i][j] = __fmaf_rn(a[i], b[j], accum[i][j]);
+          accum[i][j] = __fmaf_rn(a[i / 4].value[i % 4],
+                                  b[j / 4].value[j % 4], accum[i][j]);
       }
     }
     __syncthreads();
   }
 #pragma unroll
   for (int i = 0; i < kPerThread; ++i) {
-    const int r = row + ty + i * 16;
+    const int r = row + OutputOffset(ty, i);
     if (r >= m) continue;
 #pragma unroll
     for (int j = 0; j < kPerThread; ++j) {
-      out[static_cast<size_t>(r) * n + col + tx + j * 16] =
+      out[static_cast<size_t>(r) * n + col + OutputOffset(tx, j)] =
           __float2bfloat16_rn(accum[i][j]);
     }
   }

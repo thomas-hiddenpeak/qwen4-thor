@@ -65,15 +65,17 @@ trip](docs/evidence/qwen4-35b-20261229/tool-return.json). On one five-token
 prompt, full-vocabulary logit errors against an independent CPU trajectory
 were 14.42% and 14.75% relative L2. Both met the 15% limit after correcting
 the FP32 accumulation order. Earlier failures remain in the record.
-In a [five-tier Thor comparison](docs/evidence/qwen4-35b-hc-20261230/README.md)
-against the [previous build](docs/evidence/qwen4-35b-speed-20261230/README.md),
-time to first token on the first request fell by 3.63–7.13% and median decode
-throughput increased by 13.74–15.30%. All 11 retrieval checks passed. At 200K,
-the first request took 299 seconds to return the first chunk. Repeated
-requests reused cached prefixes from 4K up. One 4K restore took 528 ms,
-up from 217 ms. The earlier 10.87-second 200K restore remains under review.
+
+In the [five-tier Thor comparison](docs/evidence/qwen4-35b-quad-20261230/README.md),
+ordered prefill reduced time to first token by 7.13–10.14% on the first
+request at each length. At 200K it fell from 298.64 seconds on the
+[previous build](docs/evidence/qwen4-35b-hc-20261230/README.md) to 277.34 seconds.
+Median decode rates changed by +0.05% to +0.17%. All 11 retrieval checks passed.
+Repeated prompts reused cached prefixes from 4K up. Three cache hits took
+5–27 ms longer end to end. Earlier 4K and 200K restores of 528 ms and
+10.87 seconds remain under review.
 Both builds used `--max-len 208896 --max-prefill 8192 --request-deadline-ms 5400000`.
-On a separate natural text workload, q4t reached 22.41–23.62 tokens/s
+On a separate natural text workload, q4t reached 22.46–23.70 tokens/s
 against 58.60–59.60 for speculative vLLM.
 General long-context quality and sampling equivalence remain unverified.
 
