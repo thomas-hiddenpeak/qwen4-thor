@@ -3004,6 +3004,16 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                              !prediction_enabled && (max_tokens > 0 || prewarm);
     const bool stream_mtp =
         request_mtp && (explicit_slots || (api_cache && !prefix_scope.empty()));
+    const bool stream_target =
+        request_mtp && stream && !internal && !responses && !completion &&
+        !native && !chat_moderation.Holding() && !text_stop.Enabled() &&
+        !thinking_budget.Enabled() && !sampling.logprobs &&
+        model_.Get().cfg.IsQwen4Moe35B();
+    const bool lead_room =
+        stream_target && !stream_mtp && !session.cache &&
+        prefix_scope.empty() && max_seq_ == 1 &&
+        MtpLeadFits(T, request_capacity, model_.Get().cfg.max_prefill, mtp_k_,
+                    max_tokens);
     const bool target_cache = !request_mtp && cache_identity_valid &&
                               (session.cache || !prefix_scope.empty());
     const SessionLayout cache_layout =
@@ -3014,9 +3024,10 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       // Advisory preflight for optional MTP buffers. Unknown or insufficient
       // global MemAvailable declines the allocation. This is not a reservation:
       // concurrent allocations and driver accounting can still exhaust RAM.
+      const int trunk_rows =
+          stream_mtp ? std::min(T, chunk) : T + static_cast<int>(lead_room);
       const size_t trunk_bytes =
-          static_cast<size_t>(stream_mtp ? std::min(T, chunk) : T) *
-          trunk_hc_dim * 2;
+          static_cast<size_t>(trunk_rows) * trunk_hc_dim * 2;
       const size_t draft_logits_bytes =
           static_cast<size_t>(max_prefill_) *
           static_cast<size_t>(model_.Get().cfg.vocab) * 2;
@@ -4098,10 +4109,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     // preparation. No draft token is visible until verified. Keep the input
     // pending for exactly one scheduler step, including a plain fallback.
     const bool publish_first =
-        use_mtp && stream && !internal && !responses && !completion &&
-        !native && !chat_moderation.Holding() && !text_stop.Enabled() &&
-        !thinking_budget.Enabled() && !sampling.logprobs &&
-        model_.Get().cfg.IsQwen4Moe35B() && response_status &&
+        use_mtp && stream_target && response_status &&
         next_token >= 0 && !is_stop_token(next_token) &&
         MtpGenerationStepFits(seq.position, request_capacity,
                               model_.Get().cfg.max_prefill, mtp_k_,
@@ -4124,13 +4132,80 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       }
       return true;
     };
-    if (publish_first && !publish_target(next_token)) use_mtp = false;
+    const int32_t first_target = next_token;
+    if (publish_first && !publish_target(first_target)) use_mtp = false;
+    bool plain_lead = false;
+    if (use_mtp && publish_first && lead_room && seq.position == T &&
+        !cancelled()) {
+      {
+        auto lock = diagnostic.Lock(model_mu_, Wait::kModel);
+        ProgressExecution progress_execution(diagnostic.Work());
+        OnException backend_failure([&] { AbortBackendExecution(); });
+        if (RejectUnhealthy(fd)) return;
+        auto* lead_trunk = d_trunk_full + static_cast<size_t>(T) * trunk_hc_dim;
+        // Match the serving scheduler's B=1 recurrence and history. The
+        // direct fallback selects a different single-sequence GDN scan.
+        const auto& model = model_.Get();
+        const int width = model.ple_hash.ngram_size - 1;
+        if (width < 0 || seq.seq_id != seq_id ||
+            seq.stage != model::ModelSequence::Stage::kDecode ||
+            seq.history.size() != static_cast<size_t>(T)) {
+          s = Status::Fail("invalid packed lead history");
+        } else {
+          std::vector<int32_t> history(width, model.cfg.eos_token_id);
+          const int count = std::min(width, T);
+          std::copy_n(seq.history.end() - count, count, history.end() - count);
+          s = ExecutionStatus();
+          if (s)
+            s = seq.Submit({&first_target, 1},
+                           model::ModelSequence::Stage::kDecode,
+                           request_capacity);
+          if (s && router_trace_)
+            router_trace_->BeginForward(trace::RouteStage::kDecode, T, 1);
+          if (s)
+            s = model::ModelDecodeBatchMulti(
+                model, &first_target, &T, &seq_id, history.data(), 1,
+                d_prefill_logits_, nullptr, lead_trunk);
+          cudaError_t copy_error = cudaSuccess;
+          if (s)
+            copy_error = cudaMemcpyAsync(h_logits.data(), d_prefill_logits_,
+                                         static_cast<size_t>(vocab) * 2,
+                                         cudaMemcpyDeviceToHost, nullptr);
+          model::ModelSequence* sequence = &seq;
+          s = FinishHostReadback(copy_error, &gpu_healthy_, {&sequence, 1}, s,
+                                 router_trace_.get(),
+                                 &metrics_.execution_steps_total);
+        }
+      }
+      if (!s || seq.position != T + 1 ||
+          published.Acknowledge(first_target) != 1) {
+        generation_failed = true;
+        seq.Fail();
+        response_status = Status::Fail("failed to commit initial target");
+        use_mtp = false;
+      } else {
+        next_token = select_token(h_logits.data());
+        if (next_token < 0 && response_status)
+          response_status = Status::Fail("invalid initial target");
+        if (!response_status || cancelled() || is_stop_token(next_token)) {
+          // Plain handling owns a terminal token. Never replay first_target.
+          use_mtp = false;
+        } else {
+          plain_lead = true;
+          std::fprintf(stderr, "[mtp-lead] request=%s prompt=%d position=%d\n",
+                       request_id.c_str(), T, seq.position);
+          if (!publish_target(next_token)) use_mtp = false;
+        }
+      }
+    }
     bool mtp_prepare_failed = false;
     if (use_mtp && !stream_mtp) {
+      const int draft_rows = T + static_cast<int>(plain_lead);
       {
         q4t::diagnostic::Batch execution_batch(request_id.c_str(), seq_id, 0,
-                                               T);
-        q4t::diagnostic::Scope execution_init("handler_mtp_init", 0, T);
+                                               draft_rows);
+        q4t::diagnostic::Scope execution_init("handler_mtp_init", 0,
+                                              draft_rows);
         auto lock = diagnostic.Lock(model_mu_, Wait::kModel);
         ProgressExecution progress_execution(ProgressWork::kDraft);
         OnException backend_failure([&] { AbortBackendExecution(); });
@@ -4138,25 +4213,28 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         // work has begun here; do not reinterpret that fault as a CUDA failure.
         if (RejectUnhealthy(fd)) return;
         {
-          q4t::diagnostic::Scope execution_reset("prompt_draft_reset", 0, T);
+          q4t::diagnostic::Scope execution_reset("prompt_draft_reset", 0,
+                                                 draft_rows);
           s = mtp::MtpResetState(mtp_, nullptr, seq_id);
         }
         if (s.ok()) {
           mtp_b = next_token;
-          // EAGLE shift: shifted_ids[p] = t_{p+1}, with t_P := b at the tail.
-          std::vector<int32_t> shifted(T);
+          // Each trunk row pairs with its successor. The optional final row
+          // belongs to first_target, with the second target as its successor.
+          std::vector<int32_t> shifted(draft_rows);
           for (int i = 0; i < T - 1; ++i) shifted[i] = ids[i + 1];
-          shifted[T - 1] = mtp_b;
-          std::vector<int> pos(T);
-          for (int i = 0; i < T; ++i) pos[i] = i;
+          shifted[T - 1] = first_target;
+          if (plain_lead) shifted[T] = mtp_b;
+          std::vector<int> pos(draft_rows);
+          for (int i = 0; i < draft_rows; ++i) pos[i] = i;
           {
             // Aggregate call: includes internal submission, existing waits and
             // cleanup. Its child spans must not be added to this parent span.
             q4t::diagnostic::Scope execution_extend("prompt_draft_extend_call",
-                                                    0, T);
+                                                    0, draft_rows);
             s = mtp::MtpDraftExtend(mtp_, shifted.data(), d_trunk_full,
-                                    pos.data(), T, &mtp_d0, d_mtp_g, nullptr,
-                                    seq_id);
+                                    pos.data(), draft_rows, &mtp_d0, d_mtp_g,
+                                    nullptr, seq_id);
             if (s.ok()) {
               metrics_.execution_steps_total.fetch_add(
                   1, std::memory_order_relaxed);
@@ -4165,7 +4243,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
           }
           if (s.ok()) {
             q4t::diagnostic::Scope execution_reserve("prompt_verify_reserve", 0,
-                                                     T);
+                                                     draft_rows);
             s = model::ModelReserveVerifyCheckpoints(model_.Get(), mtp_k_);
             if (s.ok()) s = mtp::MtpReserveScratch(mtp_, mtp_k_ + 1);
           }
@@ -4439,6 +4517,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                    "[mtp-accept] request=%s draft_counts=", request_id.c_str());
       for (int i = 0; i <= mtp_k_; ++i)
         std::fprintf(stderr, "%s%d", i ? "," : "", accepted_histogram[i]);
+      if (plain_lead) std::fprintf(stderr, " plain_lead=1");
       std::fprintf(stderr, "\n");
       funlockfile(stderr);
     }
