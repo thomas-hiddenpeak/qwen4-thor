@@ -172,6 +172,64 @@ __global__ void ProjectHcRow(const Pack* __restrict__ x,
 // A lane owns a complete output, including the final rounding.
 constexpr int kBurst = 8;
 
+// One warp covers eight tokens and all four HC injection columns. Each
+// group of eight lanes stages two input rows and one shared weight row.
+// A padded row is never stored, but its lanes still serve other rows.
+constexpr int kInjectRows = 8;
+using InjectTile = Pack[kInjectRows + kColumns][kBurst + 1];
+static_assert(kInjectRows * kColumns == 32 && kBurst * kColumns == 32);
+static_assert(kInjectRows == 2 * kColumns && kHcPacks % kBurst == 0);
+
+__device__ __forceinline__ void FetchInject(
+    InjectTile& tile, const Pack* a, const Pack* b, const Pack* weights) {
+  const int r = threadIdx.x / kBurst;
+  const int p = threadIdx.x % kBurst;
+  __pipeline_memcpy_async(&tile[r][p], a + p, sizeof(Pack));
+  __pipeline_memcpy_async(&tile[r + kColumns][p], b + p, sizeof(Pack));
+  __pipeline_memcpy_async(&tile[r + kInjectRows][p], weights + p, sizeof(Pack));
+  __pipeline_commit();
+}
+
+__global__ void ProjectHcInject(const Pack* __restrict__ x,
+                                const Pack* __restrict__ w,
+                                __nv_bfloat16* __restrict__ out, int m) {
+  __shared__ InjectTile tiles[2];
+  const int first = blockIdx.x * kInjectRows;
+  const int group = threadIdx.x / kBurst;
+  const int i = first + group;
+  const int j = i + kColumns;
+  const Pack* a = x + static_cast<size_t>(i < m ? i : first) * kHcPacks;
+  const Pack* b = x + static_cast<size_t>(j < m ? j : first) * kHcPacks;
+  w += group * kHcPacks;
+  const int row = threadIdx.x / kColumns;
+  const int col = threadIdx.x % kColumns;
+  float acc = 0;
+  FetchInject(tiles[0], a, b, w);
+  for (int base = 0; base < kHcPacks; base += kBurst) {
+    const int slot = (base / kBurst) & 1;
+    const int next = base + kBurst;
+    if (next < kHcPacks)
+      FetchInject(tiles[slot ^ 1], a + next, b + next, w + next);
+    else
+      __pipeline_commit();  // Last wait must consume the last real group.
+    __pipeline_wait_prior(1);
+    __syncwarp();
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) {
+      const Pack inputs = tiles[slot][row][p];
+      const Pack weights = tiles[slot][kInjectRows + col][p];
+#pragma unroll
+      for (int k = 0; k < 8; ++k)
+        acc = __fmaf_rn(__bfloat162float(inputs.value[k]),
+                        __bfloat162float(weights.value[k]), acc);
+    }
+    __syncwarp();
+  }
+  if (first + row < m)
+    out[static_cast<size_t>(first + row) * kColumns + col] =
+        __float2bfloat16_rn(acc);
+}
+
 __global__ void ProjectRow(const Pack* __restrict__ x,
                            const Pack* __restrict__ w,
                            __nv_bfloat16* __restrict__ out, int packs) {
@@ -294,7 +352,10 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
     const dim3 grid((m - 1) / kSide + 1, n / kSide);
     ProjectTile<<<grid, kThreads, 0, stream>>>(input, weight, output, m, n,
                                               k / 8);
-  } else if (k == 8192 && n == 4 && m <= 65535) {
+  } else if (k == 8192 && n == 4 && m >= kSide) {
+    ProjectHcInject<<<(m - 1) / kInjectRows + 1, 32, 0, stream>>>(
+        input, weight, output, m);
+  } else if (k == 8192 && n == 4) {
     ProjectHcRow<4><<<dim3(1, m), kTile, 0, stream>>>(input, weight, output,
                                                        nullptr, nullptr);
   } else if (m == 1 && k == 8192 && n == 256) {
