@@ -434,6 +434,60 @@ Q4T_TEST(cache_prefix_stop_cannot_miss_idle_wait_transition) {
   return CacheStopWaitRace(IsolatedWorkerDomain::kPrefixCache);
 }
 
+Q4T_TEST(cache_io_prefix_reservation_requires_admitted_size_and_domain) {
+  Fixture f;
+  CacheFile file;
+  CacheFileStat stat;
+  constexpr uint64_t min = CacheIo::kMinPrefixReservation;
+  constexpr uint64_t max = CacheIo::kMaxPrefixReservation;
+  static_assert(CacheIo::CanReservePrefix(min));
+  static_assert(CacheIo::CanReservePrefix(max));
+  {
+    CacheIo private_io(f.options);
+    Q4T_CHECK(!private_io.CreateForPrefix(&file, min, &stat, {}));
+    Q4T_CHECK(!file.id && !private_io.Health().workers_started);
+  }
+  f.options.domain = IsolatedWorkerDomain::kPrefixCache;
+  CacheIo io(f.options);
+  for (uint64_t bytes : {uint64_t{0}, min - 4096, min + 1, max + 4096}) {
+    Q4T_CHECK(!io.CreateForPrefix(&file, bytes, &stat, {}));
+    Q4T_CHECK(!file.id && !stat.allocated_bytes);
+  }
+  Q4T_CHECK(!io.CreateForPrefix(&file, min, &stat, [] { return true; }));
+  Q4T_CHECK(!file.id && !io.Health().workers_started);
+  Q4T_CHECK(io.Create(&file));
+  Q4T_CHECK(io.Stat(file, &stat));
+  Q4T_CHECK(!stat.span_bytes && !stat.allocated_bytes);
+  io.Close(file);
+  return true;
+}
+
+Q4T_TEST(cache_io_reserved_prefix_preserves_eof_and_retiring_on_short_write) {
+  Fixture f;
+  f.options.domain = IsolatedWorkerDomain::kPrefixCache;
+  CacheIo io(f.options);
+  CacheFile file;
+  CacheFileStat initial, actual;
+  constexpr uint64_t bytes = CacheIo::kMinPrefixReservation;
+  Q4T_CHECK(io.CreateForPrefix(&file, bytes, &initial, {}));
+  Q4T_CHECK(!initial.span_bytes);
+  Q4T_CHECK(!initial.allocated_bytes || initial.allocated_bytes >= bytes);
+  Q4T_CHECK(io.Stat(file, &actual));
+  Q4T_CHECK(!actual.span_bytes &&
+            actual.allocated_bytes == initial.allocated_bytes);
+  std::vector<uint8_t> data(CacheIo::kAlignment, 31), restored(data.size());
+  q4t::trace::Digest digest{};
+  Q4T_CHECK(io.WriteAndHash(file, 0, data, &digest, {}, nullptr));
+  Q4T_CHECK(digest == q4t::trace::Sha256(data));
+  Q4T_CHECK(io.Stat(file, &actual) && actual.span_bytes == data.size());
+  Q4T_CHECK(io.Read(file, 0, restored) && restored == data);
+  Q4T_CHECK(io.FailNextWriteForTesting());
+  Q4T_CHECK(!io.Write(file, data.size(), data));
+  Q4T_CHECK(Ready(io) && io.Health().generation != file.generation);
+  Q4T_CHECK(!io.Stat(file, &actual));
+  return true;
+}
+
 Q4T_TEST(cache_io_prefix_hash_matches_owned_snapshot_and_ignores_stale_file) {
   Fixture f;
   f.options.domain = IsolatedWorkerDomain::kPrefixCache;

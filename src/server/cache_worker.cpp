@@ -1,6 +1,7 @@
 #include "q4t/server/cache_io.h"
 
 #include <fcntl.h>
+#include <linux/falloc.h>
 #include <linux/magic.h>
 #include <sys/stat.h>
 #include <sys/vfs.h>
@@ -85,6 +86,17 @@ struct Storage {
     return openat(directory, ".", O_TMPFILE | O_DIRECT | O_RDWR | O_CLOEXEC,
                   0600);
   }
+  static bool ReservePrefix(int fd, uint64_t bytes, Reply* reply) {
+    // Only a freshly created anonymous file can reach this point. Keep its
+    // logical length at zero so allocation cannot conceal a short write.
+    if (fallocate(fd, FALLOC_FL_KEEP_SIZE, 0, static_cast<off_t>(bytes))) {
+      return errno == EOPNOTSUPP || errno == ENOSYS || errno == EINVAL;
+    }
+    struct stat st {};
+    if (fstat(fd, &st) || st.st_size != 0 || st.st_blocks <= 0) return false;
+    reply->allocated = static_cast<uint64_t>(st.st_blocks) * 512;
+    return reply->allocated >= bytes;
+  }
   bool Io(int fd, bool write, size_t bytes, uint64_t offset) {
     ssize_t count;
     do {
@@ -101,11 +113,14 @@ struct Storage {
       return true;
     }
 #endif
-    if (frame.operation == kCreate) {
+    if (frame.operation == kCreate || frame.operation == kCreatePrefix) {
       for (auto& file : files) {
         if (file.fd >= 0) continue;
         file.fd = NewFile();
         if (file.fd < 0) return false;
+        if (frame.operation == kCreatePrefix &&
+            !ReservePrefix(file.fd, frame.offset, reply))
+          return false;
         file.id = ++next_id;
         reply->file = file.id;
         reply->code = kOk;
@@ -169,6 +184,8 @@ bool Shape(const Frame& f, bool initialized) {
     return f.operation == kInit && !f.file && f.offset <= 1 && f.bytes > 0 &&
            f.bytes <= 4096;
   if (f.operation == kCreate) return !f.file && !f.offset && !f.bytes;
+  if (f.operation == kCreatePrefix)
+    return !f.file && !f.bytes && CacheIo::CanReservePrefix(f.offset);
 #ifdef Q4T_GRAMMAR_PROCESS_TESTS
   if (f.operation == kTestShortWrite) return !f.file && !f.offset && !f.bytes;
 #endif

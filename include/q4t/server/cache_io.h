@@ -53,6 +53,12 @@ class CacheIo {
   static constexpr size_t kBlockBytes = 8 << 20;
   static constexpr size_t kAlignment = 4096;
   static constexpr uint64_t kMaxFileSpan = uint64_t{64} << 30;
+  static constexpr uint64_t kMinPrefixReservation = uint64_t{512} << 20;
+  static constexpr uint64_t kMaxPrefixReservation = uint64_t{8} << 30;
+  static constexpr bool CanReservePrefix(uint64_t bytes) {
+    return bytes >= kMinPrefixReservation && bytes <= kMaxPrefixReservation &&
+           bytes % kAlignment == 0;
+  }
   using Cancel = std::function<bool()>;
   explicit CacheIo(CacheIoOptions options);
   ~CacheIo();
@@ -60,6 +66,10 @@ class CacheIo {
   CacheIo& operator=(const CacheIo&) = delete;
   Status Initialize(const Cancel& cancel = {});
   Status Create(CacheFile* file, const Cancel& cancel = {});
+  // Reserve an admitted long prefix without extending EOF. A filesystem
+  // without KEEP_SIZE support returns an ordinary empty file (zero charge).
+  Status CreateForPrefix(CacheFile* file, uint64_t bytes, CacheFileStat* stat,
+                         const Cancel& cancel);
   Status Read(CacheFile file, uint64_t offset, std::span<uint8_t> output,
               const Cancel& cancel = {});
   Status Write(CacheFile file, uint64_t offset, std::span<const uint8_t> input,

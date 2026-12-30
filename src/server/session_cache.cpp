@@ -1,6 +1,7 @@
 #include "q4t/server/session_cache.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
@@ -492,12 +493,30 @@ Status SessionCache::Save(const std::string& key,
     }
   }
   if (!entry) entry = std::make_unique<Entry>();
+  // The overlap path is limited to 35B non-incremental shared prefixes.
+  const bool reserve_prefix = overlap_hash_ &&
+                              layout == SessionLayout::kTarget &&
+                              CacheIo::CanReservePrefix(bytes);
   if (!entry->file.id) {
     SessionSaveTiming::Scope span(timing, SessionSaveTiming::kOpen);
-    const auto status = io_->Create(&entry->file, cancel);
+    CacheFileStat initial;
+    const auto status =
+        reserve_prefix
+            ? io_->CreateForPrefix(&entry->file, bytes, &initial, cancel)
+            : io_->Create(&entry->file, cancel);
     if (!status) return status;
     entry->io = io_.get();
     generation_ = entry->file.generation;
+    if (reserve_prefix) {
+      if (initial.allocated_bytes > disk_budget_ - bytes_)
+        return Status::Fail("session cache prefix reservation limit");
+      std::fprintf(stderr,
+                   "[35b] shared_prefix_reserve requested=%zu allocated=%llu "
+                   "span=%llu\n",
+                   bytes,
+                   static_cast<unsigned long long>(initial.allocated_bytes),
+                   static_cast<unsigned long long>(initial.span_bytes));
+    }
   }
   {
     SessionSaveTiming::Scope span(timing, SessionSaveTiming::kMetadata);
@@ -517,6 +536,8 @@ Status SessionCache::Save(const std::string& key,
   if (s && !incremental_) {
     CacheFileStat stat;
     s = io_->Stat(entry->file, &stat, cancel);
+    if (s && reserve_prefix && stat.span_bytes != bytes)
+      s = Status::Fail("session cache prefix file length");
     if (s) {
       entry->disk_charge = std::max(bytes, size_t(stat.allocated_bytes));
       if (entry->disk_charge > disk_budget_ - bytes_)

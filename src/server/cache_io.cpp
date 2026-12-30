@@ -181,6 +181,9 @@ struct CacheIo::State {
          ((frame.operation == kRead && reply->bytes != frame.bytes) ||
           (frame.operation != kRead && reply->bytes) ||
           (frame.operation == kCreate && !reply->file) ||
+          (frame.operation == kCreatePrefix &&
+           (!reply->file || reply->span ||
+            (reply->allocated && reply->allocated < frame.offset))) ||
           (frame.file && reply->file != frame.file))))
       return false;
     if (reply->code != kOk) return false;
@@ -457,6 +460,16 @@ Status CacheIo::Create(CacheFile* file, const Cancel& cancel) {
   if (!file) return Status::Fail("cache storage missing handle");
   *file = {};
   return Dispatch(kCreate, {}, 0, {}, {}, file, nullptr, cancel);
+}
+Status CacheIo::CreateForPrefix(CacheFile* file, uint64_t bytes,
+                                CacheFileStat* stat, const Cancel& cancel) {
+  if (!file || !stat) return Status::Fail("missing prefix reservation handle");
+  *file = {};
+  *stat = {};
+  if (state_->options.domain != IsolatedWorkerDomain::kPrefixCache ||
+      !CanReservePrefix(bytes))
+    return Status::Fail("invalid prefix reservation");
+  return Dispatch(kCreatePrefix, {}, bytes, {}, {}, file, stat, cancel);
 }
 Status CacheIo::Read(CacheFile file, uint64_t offset, std::span<uint8_t> output,
                      const Cancel& cancel) {
