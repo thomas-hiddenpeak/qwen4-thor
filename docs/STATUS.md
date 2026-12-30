@@ -33,7 +33,8 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 无投机 vLLM 的 66.6%～68.2%。下一步优先减少有序投影等待和普通解码的
 逐词开销。八条前缀命中请求有五条首词较慢，恢复延迟待查。MTP 继续暂停。
 [工具仓 #95](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/pull/95)
-提供复算入口。Flash 和 rev800 停机登记未变。
+提供复算入口。[35B 适配说明](QWEN4_35B_NVFP4.md)列出按行数选择的
+专家分组路径。Flash 和 rev800 停机登记未变。
 
 此前[层内复用](evidence/qwen4-35b-arena-20261231/README.md)
 在 200K 首词缩短 4.71%，低于 5% 要求。
