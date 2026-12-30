@@ -5,6 +5,7 @@
 #include <cuda_runtime.h>
 
 #include <cstdint>
+#include <cstring>
 
 namespace q4t::model {
 namespace {
@@ -409,8 +410,40 @@ Projection Pair(const uint16_t* w, uint16_t* y) {
           reinterpret_cast<__nv_bfloat16*>(y)};
 }
 
+// One 32-byte load per lane covers a complete sector of its own output
+// row. Do not combine partial dots: each lane still rounds after each K.
+__device__ __forceinline__ __nv_bfloat16 GdnSectorDot(const Pack* x,
+                                                      const Pack* w) {
+  constexpr int kPacks = 2048 / 8;
+  static_assert(sizeof(ulonglong4_32a) == 2 * sizeof(Pack));
+  static_assert(kPacks % kBurst == 0 && kBurst % 2 == 0);
+  const auto* row = reinterpret_cast<const ulonglong4_32a*>(
+      w + threadIdx.x * kPacks);
+  float acc = 0;
+#pragma unroll 1
+  for (int i = 0; i < kPacks; i += kBurst) {
+    Pack a[kBurst], b[kBurst];
+#pragma unroll
+    for (int p = 0; p < kBurst; p += 2) {
+      const auto pair = row[(i + p) / 2];
+      std::memcpy(b + p, &pair, sizeof(pair));
+    }
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) a[p] = x[i + p];
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) {
+#pragma unroll
+      for (int j = 0; j < 8; ++j)
+        acc = __fmaf_rn(__bfloat162float(a[p].value[j]),
+                        __bfloat162float(b[p].value[j]), acc);
+    }
+  }
+  return __float2bfloat16_rn(acc);
+}
+
 // Dispatch the two one-warp projections alongside the wide grids. Keep
 // disjoint output rows and complete each dot in the same lane as before.
+template <bool Sector>
 __global__ void ProjectGdn(const Pack* x, Projection qkv, Projection z,
                            Projection a, Projection b) {
   constexpr int kPacks = 2048 / 8;
@@ -422,8 +455,11 @@ __global__ void ProjectGdn(const Pack* x, Projection qkv, Projection z,
     p = block < kZ ? qkv : z;
     first = (block - (block < kZ ? 2 : kZ)) * 32;
   }
-  p.output[first + threadIdx.x] =
-      WideDot(x, p.weights + first * kPacks, kPacks);
+  const Pack* w = p.weights + first * kPacks;
+  if constexpr (Sector)
+    p.output[first + threadIdx.x] = GdnSectorDot(x, w);
+  else
+    p.output[first + threadIdx.x] = WideDot(x, w, kPacks);
 }
 
 // The shared expert always runs. Its raw gates are independent of the
@@ -535,9 +571,18 @@ bool OrderedGdnRow(const uint16_t* x, const uint16_t* qkv_weight,
   if (!ValidInput(x) || !ValidInput(qkv_weight) || !ValidInput(z_weight) ||
       !ValidInput(a_weight) || !ValidInput(b_weight) || !qkv || !z || !a || !b)
     return false;
-  ProjectGdn<<<2 + (8192 + 4096) / 32, 32, 0, stream>>>(
-      reinterpret_cast<const Pack*>(x), Pair(qkv_weight, qkv),
-      Pair(z_weight, z), Pair(a_weight, a), Pair(b_weight, b));
+  constexpr int blocks = 2 + (8192 + 4096) / 32;
+  const auto bits = reinterpret_cast<uintptr_t>(qkv_weight) |
+                    reinterpret_cast<uintptr_t>(z_weight) |
+                    reinterpret_cast<uintptr_t>(a_weight) |
+                    reinterpret_cast<uintptr_t>(b_weight);
+  const auto* input = reinterpret_cast<const Pack*>(x);
+  const Projection q = Pair(qkv_weight, qkv), v = Pair(z_weight, z);
+  const Projection alpha = Pair(a_weight, a), beta = Pair(b_weight, b);
+  if ((bits & 31u) == 0)
+    ProjectGdn<true><<<blocks, 32, 0, stream>>>(input, q, v, alpha, beta);
+  else
+    ProjectGdn<false><<<blocks, 32, 0, stream>>>(input, q, v, alpha, beta);
   return cudaGetLastError() == cudaSuccess;
 }
 

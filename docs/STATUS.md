@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[#1732 单行 GDN 读取](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/104)
+在独立分支保留父版预填布局，尝试完整 32 字节权重读取。
+先核对编译结果和无投机 HTTP，未改已登记程序。
+
 [#1732 关闭 MTP 的 44K 预填对照](evidence/qwen4-35b-gdn-tiles-20261231/README.md)
 完成。三项普通解码中位提高 3.31%～3.70%，首条整段增加 1.07～2.56 秒，
 均未采用。父版与候选共 12 条输出一致。继续用普通推理组合，后续先分开
