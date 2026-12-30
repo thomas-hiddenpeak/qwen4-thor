@@ -1,0 +1,2 @@
+hc_comparison=pass lanes=54876160
+{"cases":36,"output_values":339345408,"state_values":18874368,"mismatches":0,"nonfinite":0}

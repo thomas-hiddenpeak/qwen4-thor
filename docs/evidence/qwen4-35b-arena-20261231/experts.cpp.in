@@ -1,0 +1,101 @@
+void CheckArenaLayout() {
+  int cases = 0;
+  for (int t : {1, 127, 128, 129, 255, 256, 257, 1006, 4074, 8192, 8193}) {
+    for (bool ple : {false, true}) {
+      const auto w = MakeDecoderWorkspaceLayout(t, false, ple, 4, 2048, 256,
+                                                 512, 512, 8, nullptr, 256);
+      const size_t prefix = 32u * 1024u * 1024u;
+      const size_t need =
+          t >= 128 && t <= 8192 ? (49280ull * t + 255) / 256 * 256 : 0;
+      if (w.attention_bytes != prefix + need || w.moe != w.attention + prefix ||
+          need > w.moe_bytes || w.attention + w.attention_bytes > w.moe_gemm)
+        throw std::runtime_error("linear scratch extent");
+      const auto views = DescribeDecoderWorkspace(w);
+      for (size_t i = 0; i < views.size(); ++i) {
+        const auto& a = views[i];
+        if (a.offset % 256 || a.offset + a.bytes > w.total_bytes)
+          throw std::runtime_error("decoder extent");
+        for (size_t j = 0; j < i; ++j) {
+          const auto& b = views[j];
+          if (a.bytes && b.bytes && (a.live_phases & b.live_phases) &&
+              a.offset < b.offset + b.bytes && b.offset < a.offset + a.bytes)
+            throw std::runtime_error("concurrent scratch aliases");
+        }
+      }
+      ++cases;
+    }
+  }
+  std::printf("layout=pass cases=%d\n", cases);
+}
+
+// The explicit stream count selects the pre-existing host routing chain.
+// Compare all lanes on real weights, including empty groups, exact multiples
+// of the 128-row scale atom, single-row tails and highly skewed occupancy.
+void CheckPrefillExperts(const Model& model, int layer, int tokens, int mode) {
+  constexpr int kWidth = 2048;
+  constexpr int kSlots = 8;
+  constexpr float w[kSlots] = {.32f, .18f, .16f, .12f, .1f, .06f, .04f, .02f};
+  const size_t count = static_cast<size_t>(tokens) * kWidth;
+  const size_t rows = static_cast<size_t>(tokens) * kSlots;
+  std::vector<uint16_t> x(count);
+  std::vector<int32_t> ids(rows);
+  std::vector<float> weights(rows);
+  for (size_t i = 0; i < count; ++i) {
+    x[i] = ((i * 17 % 5) < 2 ? 0x8000 : 0) | (0x3c00 + i * 13 % 1024);
+  }
+  for (int t = 0; t < tokens; ++t) {
+    for (int s = 0; s < kSlots; ++s) {
+      const int r = t * kSlots + s;
+      const int shift = mode == 0 ? 0 : (mode == 1 ? t : t / 127);
+      ids[r] = (255 + shift * 43 + s * 31) % 256;
+      weights[r] = w[s];
+    }
+  }
+  DeviceBuffer in(count), route(rows * 2), probs(rows * 2), out(count * 2 + 8);
+  Check(cudaMemcpy(in.data, x.data(), count * 2, cudaMemcpyHostToDevice));
+  Check(cudaMemcpy(route.data, ids.data(), rows * 4, cudaMemcpyHostToDevice));
+  Check(cudaMemcpy(probs.data, weights.data(), rows * 4, cudaMemcpyHostToDevice));
+  const size_t bytes =
+      quant::MoEWorkspace::RequiredBytes(tokens, kSlots, kWidth, 512);
+  DeviceBuffer ws(bytes / 2 + 8);
+  auto project = [&]() {
+    Check(cudaMemset(ws.data, 0xa5, bytes + 16));
+    Check(cudaMemset(out.data, 0, count * 4));
+    Check(cudaMemset(out.data + count * 2, 0xa5, 16));
+    Check(quant::MoERoutedForward(
+        in.data, reinterpret_cast<int32_t*>(route.data),
+        reinterpret_cast<float*>(probs.data), reinterpret_cast<float*>(out.data),
+        model.layers.at(layer).routed, ws.data, model.d_ws, model.ws_bytes,
+        tokens, kSlots, nullptr));
+    std::vector<uint32_t> bits(count);
+    Check(cudaMemcpy(bits.data(), out.data, count * 4, cudaMemcpyDeviceToHost));
+    for (auto* tail : {ws.data + bytes / 2, out.data + count * 2}) {
+      uint32_t guard[4];
+      Check(cudaMemcpy(guard, tail, 16, cudaMemcpyDeviceToHost));
+      for (uint32_t v : guard)
+        if (v != 0xa5a5a5a5) throw std::runtime_error("expert guard changed");
+    }
+    if (std::all_of(bits.begin(), bits.end(),
+                    [](auto v) { return (v & 0x7fffffff) == 0; }))
+      throw std::runtime_error("zero expert output");
+    for (uint32_t v : bits)
+      if (!std::isfinite(std::bit_cast<float>(v)))
+        throw std::runtime_error("nonfinite prefill expert output");
+    return bits;
+  };
+  if (std::getenv("Q4T_MOE_STREAMS") || setenv("Q4T_MOE_STREAMS", "4", 1))
+    throw std::runtime_error("expected unset Q4T_MOE_STREAMS");
+  const auto before = project();
+  if (unsetenv("Q4T_MOE_STREAMS"))
+    throw std::runtime_error("cannot unset Q4T_MOE_STREAMS");
+  const auto after = project();
+  const auto diff = std::mismatch(before.begin(), before.end(), after.begin());
+  if (diff.first != before.end()) {
+    std::fprintf(stderr, "prefill mismatch t=%d mode=%d idx=%td %08x/%08x\n",
+                 tokens, mode, diff.first - before.begin(), *diff.first,
+                 *diff.second);
+    throw std::runtime_error("grouped prefill expert output mismatch");
+  }
+  std::printf("expert_prefill=pass layer=%d tokens=%d mode=%d lanes=%zu\n",
+              layer, tokens, mode, count);
+}
