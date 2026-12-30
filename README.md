@@ -66,19 +66,21 @@ prompt, full-vocabulary logit errors against an independent CPU trajectory
 were 14.42% and 14.75% relative L2. Both met the 15% limit after correcting
 the FP32 accumulation order. Earlier failures remain in the record.
 
-In the [five-tier Thor comparison](docs/evidence/qwen4-35b-inject-20261230/README.md), with
-speculation disabled, the first uncached request at each length reached
-its first token 5.36–9.91% sooner. At 200K this fell from 277.34 seconds
-on the [previous build](docs/evidence/qwen4-35b-quad-20261230/README.md) to 251.70 seconds.
-Median decode rates rose 4.57–7.46%. All 11 retrieval checks passed.
-All 15 performance requests finished sooner. One 4K cache hit took
-1.59 ms longer to first token. Earlier 4K and 200K restores of 528 ms
-and 10.87 seconds remain under review. Both builds used
+In the [five-tier Thor comparison](docs/evidence/qwen4-35b-joint-20261230/README.md),
+joint input projections and narrow prefill tiles improved median decode
+by 9.48–11.06% over the [previous engine](docs/evidence/qwen4-35b-inject-20261230/README.md).
+The first uncached request at each length reached its first token
+1.08–2.37% sooner. At 200K this fell from 251.70 to 246.63 seconds.
+All 11 retrieval checks passed and all 15 performance requests finished
+sooner. All eight prefix hits took 4.99–113.75 ms longer to first token.
+In each case the increase in restore time exceeded the increase in time
+to first token. The earlier restore times of 528 ms at 4K and 10.87 seconds
+at 200K remain under review. Both builds ran without speculation and used
 `--max-len 208896 --max-prefill 8192 --request-deadline-ms 5400000`.
-On 1K, 4K and 16K natural prompts, q4t reached 23.95–24.68 tokens/s
+On 1K, 4K and 16K natural prompts, q4t reached 26.56–27.31 tokens/s
 against 42.45–42.74 for [vLLM](docs/evidence/qwen4-35b-staging-20261230/README.md)
-on the same Thor with speculation disabled on both systems.
-General long-context quality and sampling equivalence remain unverified.
+on the same Thor. Both systems ran without speculation. General long-context
+quality and sampling equivalence remain unverified.
 
 **PLE SSD Stream** reads pages of a 51.2 GB FP8 n-gram embedding table from local NVMe
 using Linux `io_uring`. The second backbone layer (index 1) uses this table. Reading on
