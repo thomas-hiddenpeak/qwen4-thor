@@ -2,6 +2,26 @@
 
 namespace q4t::server {
 
+// A target token can be final for the client before it enters the model KV.
+// The first verification (or plain fallback) must still consume that token.
+class MtpPublishedToken {
+ public:
+  explicit MtpPublishedToken(int token) : token_(token) {}
+
+  int Pending() const { return token_ >= 0 ? 1 : 0; }
+
+  // Number of leading tokens already charged and delivered, or a mismatch.
+  int Acknowledge(int token) {
+    if (!Pending()) return 0;
+    if (token_ != token) return -1;
+    token_ = -1;
+    return 1;
+  }
+
+ private:
+  int token_;
+};
+
 // A speculative step consumes the pending bonus and k draft tokens. Use
 // subtraction so malformed/near-limit positions cannot overflow the check.
 inline bool MtpStepFits(int position, int max_len, int max_prefill, int k) {

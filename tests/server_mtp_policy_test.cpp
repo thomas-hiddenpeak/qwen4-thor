@@ -3,6 +3,37 @@
 
 #include <limits>
 
+Q4T_TEST(mtp_published_token_consumed_once_with_or_without_drafts) {
+  using q4t::server::MtpPublishedToken;
+  for (int token : {0, 1, 248000}) {
+    for (int count = 1; count <= 4; ++count) {
+      MtpPublishedToken published(token);
+      const int generated = 1;
+      const int consumed = generated - published.Pending();
+      Q4T_CHECK(consumed == 0);
+      Q4T_CHECK(q4t::server::MtpGenerationStepFits(11, 16, 8192, 3,
+                                                  5 - consumed));
+      const int skip = published.Acknowledge(token);
+      Q4T_CHECK(skip == 1);
+      Q4T_CHECK(generated + count - skip == count);
+      Q4T_CHECK(published.Pending() == 0);
+      Q4T_CHECK(published.Acknowledge(token) == 0);
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(mtp_published_token_rejects_wrong_bonus) {
+  using q4t::server::MtpPublishedToken;
+  MtpPublishedToken published(3);
+  Q4T_CHECK(published.Acknowledge(2) < 0);
+  Q4T_CHECK(published.Pending() == 1);
+  MtpPublishedToken ordinary(-1);
+  Q4T_CHECK(ordinary.Pending() == 0);
+  Q4T_CHECK(ordinary.Acknowledge(3) == 0);
+  return true;
+}
+
 Q4T_TEST(mtp_step_preserves_context_tail) {
   using q4t::server::MtpStepFits;
   Q4T_CHECK(MtpStepFits(12, 16, 8192, 3));

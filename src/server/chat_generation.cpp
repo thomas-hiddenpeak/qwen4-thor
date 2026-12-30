@@ -4093,6 +4093,30 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         use_mtp = false;
       }
     }
+    // The checked target logits already determine the first greedy token.
+    // Deliver it through the regular parser and accounting path before draft
+    // preparation. No draft token is visible until verified. Keep the input
+    // pending for exactly one scheduler step, including a plain fallback.
+    const bool publish_first =
+        use_mtp && stream && !internal && !responses && !completion &&
+        !native && !chat_moderation.Holding() && !text_stop.Enabled() &&
+        !thinking_budget.Enabled() && !sampling.logprobs &&
+        model_.Get().cfg.IsQwen4Moe35B() && response_status &&
+        next_token >= 0 && !is_stop_token(next_token) &&
+        MtpGenerationStepFits(seq.position, request_capacity,
+                              model_.Get().cfg.max_prefill, mtp_k_,
+                              max_tokens) &&
+        !cancelled();
+    MtpPublishedToken published(publish_first ? next_token : -1);
+    if (publish_first) {
+      generated.push_back(next_token);
+      observe_completion(completed_tokens() + generated.size());
+      if (!consume_token(next_token) || cancelled()) {
+        use_mtp = false;
+        if (response_status && !cancelled())
+          response_status = Status::Fail("initial target output failed");
+      }
+    }
     bool mtp_prepare_failed = false;
     if (use_mtp && !stream_mtp) {
       {
@@ -4271,7 +4295,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
           finish_reason = "stop";
           break;
         }
-        const int remaining = max_tokens - static_cast<int>(generated.size());
+        const int consumed =
+            static_cast<int>(generated.size()) - published.Pending();
+        const int remaining = max_tokens - consumed;
         if (!thinking_budget.CanSpeculate(mtp_k_ + 1)) {
           // Reserve one admitted pending token before switching to host logits.
           // No speculative work or KV for this next step has been submitted.
@@ -4322,6 +4348,12 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
           generation_failed = true;
           break;
         }
+        const int skip = published.Acknowledge(mtp_ar.mtp_accepted[0]);
+        if (skip < 0) {
+          seq.Fail();
+          generation_failed = true;
+          break;
+        }
         ++accepted_histogram[mtp_ar.mtp_accepted_count - 1];
         if (text_stop.Enabled()) {
           ++stop_mtp_steps;
@@ -4336,8 +4368,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
               mtp_ar.mtp_suffix_ready ? suffix_accepted : neural_accepted;
           ++histogram[mtp_ar.mtp_accepted_count - 1];
         }
-        for (int i = 0; i < mtp_ar.mtp_accepted_count &&
-                        static_cast<int>(generated.size()) < max_tokens;
+        for (int i = skip; i < mtp_ar.mtp_accepted_count &&
+                           static_cast<int>(generated.size()) < max_tokens;
              ++i) {
           const int32_t tok_id = mtp_ar.mtp_accepted[i];
           generated.push_back(tok_id);
@@ -4498,8 +4530,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
           detail::ServeFaultPoint("handler.after_active");
         }
       }
-      for (int step = static_cast<int>(generated.size()); step < max_tokens;
-           ++step) {
+      const int consumed =
+          static_cast<int>(generated.size()) - published.Pending();
+      for (int step = consumed; step < max_tokens; ++step) {
         if (cancelled() || !response_status) break;
         // Prediction tokens not consumed in the completion are charged as
         // rejected output, including an unused suffix at EOS or truncation.
@@ -4518,22 +4551,26 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         }
         if (!plain_greedy) response_status = sampler.Observe(next_token);
         if (!response_status) break;
-        generated.push_back(next_token);
-        if (completion && sampling.logprobs) {
-          completion_score += selected_sample.raw_logprob;
-          ++completion_scored_tokens;
-        }
-        prediction.Consume(next_token, prediction_content);
-        observe_completion(completed_tokens() +
-                           prediction.Completion(generated.size()));
-        if (is_stop_token(next_token)) {
-          finish_reason = "stop";
-          break;
-        }
         const int32_t tok_id = next_token;
-        if (!consume_token(tok_id)) {
-          finish_reason = "stop";
+        const int skip = published.Acknowledge(tok_id);
+        if (skip < 0) {
+          seq.Fail();
+          generation_failed = true;
           break;
+        }
+        if (skip == 0) {
+          generated.push_back(next_token);
+          if (completion && sampling.logprobs) {
+            completion_score += selected_sample.raw_logprob;
+            ++completion_scored_tokens;
+          }
+          prediction.Consume(next_token, prediction_content);
+          observe_completion(completed_tokens() +
+                             prediction.Completion(generated.size()));
+          if (is_stop_token(next_token) || !consume_token(tok_id)) {
+            finish_reason = "stop";
+            break;
+          }
         }
         // The current token is already emitted (or buffered for non-streaming).
         // Do not prepare another token when this request cannot consume it.
