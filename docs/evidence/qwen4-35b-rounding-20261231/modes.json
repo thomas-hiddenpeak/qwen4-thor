@@ -1,0 +1,38 @@
+{
+  "pilot-screen": {
+    "source": "a10a5c5959f2a3a9335f40a5a5a9212da8c338df",
+    "workspace": "f3ef7c72814a6ff1221e9b429bc5e35eb7b7e801",
+    "server_log_sha256": "6eb8e550d17a98e970156f44bc75534363053567a3e55f3fda58186d17480322",
+    "lines": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ],
+    "study": [
+      "[study] gdn_qkv_z=screened chunk=512 k=2048"
+    ],
+    "projections": [
+      "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+      "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+      "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+      "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+    ]
+  },
+  "strict-4k": {
+    "source": "e362a3cd61fbe58c1befbba60816362fa5931eb5",
+    "workspace": "98f0a9a2c6b3eaabb9706c326dd7bc9b0239601c",
+    "server_log_sha256": "8abe673b8abe1b2aea62320aef2872cbd2b35dfab7e7ff6070b7b7c3fba7c00d",
+    "lines": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ],
+    "study": [
+      "[study] gdn_qkv_z=observe chunk=512 k=2048"
+    ],
+    "projections": [
+      "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+      "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+      "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+      "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+    ]
+  }
+}

@@ -1,0 +1,120 @@
+#include "gdn_rounding_study.cuh"
+
+#include <bit>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+namespace trial = q4t::model::rounding_study;
+
+void Check(bool ok) {
+  if (!ok) std::abort();
+}
+
+template <class T>
+T* Device(size_t n) {
+  T* p;
+  Check(cudaMalloc(&p, n * sizeof(T)) == cudaSuccess);
+  return p;
+}
+
+uint16_t Bits(float value) {
+  return __bfloat16_as_ushort(__float2bfloat16_rn(value));
+}
+
+float Native(uint16_t value) {
+  return std::bit_cast<float>(static_cast<uint32_t>(value) << 16);
+}
+
+void Run(const char* label, int m, int n, bool constructed) {
+  constexpr int k = trial::kDepth;
+  constexpr size_t bytes = 32u << 20;
+  Check(m > 0 && m <= trial::kChunk);
+  std::vector<uint16_t> host_x(m * k), host_w(n * k);
+  uint32_t seed = 0x39298411u;
+  auto sample = [&] {
+    seed ^= seed << 13;
+    seed ^= seed >> 17;
+    seed ^= seed << 5;
+    return Bits((static_cast<int>(seed & 65535) - 32768) * 0x1p-15f);
+  };
+  for (auto& element : host_x) element = sample();
+  for (auto& element : host_w) element = sample();
+  if (constructed) {
+    for (auto& element : host_w) element = Bits(1);
+    for (int row = 0; row < m; ++row) {
+      auto* input = host_x.data() + row * k;
+      input[0] = Bits(1);
+      input[1] = Bits((256 - row % 32) * 0x1p-16f);
+      const float small[] = {0x1p-24f, 0x1.02p-24f, 0x1.fep-25f, 0x1.1p-24f};
+      for (int j = 2; j < k; ++j) input[j] = Bits(small[row / 32]);
+    }
+  }
+  auto* x = Device<uint16_t>(m * k);
+  auto* w = Device<uint16_t>(n * k);
+  auto* ref = Device<uint16_t>(m * n);
+  auto* y = Device<uint16_t>(m * n);
+  auto* space = Device<unsigned char>(bytes);
+  Check(cudaMemcpy(x, host_x.data(), m * k * 2, cudaMemcpyHostToDevice) ==
+        cudaSuccess);
+  Check(cudaMemcpy(w, host_w.data(), n * k * 2, cudaMemcpyHostToDevice) ==
+        cudaSuccess);
+  Check(q4t::model::OrderedProjection(x, w, ref, m, n, k, nullptr));
+  Check(trial::Project(x, w, y, m, n, space, bytes, nullptr).ok());
+  Check(cudaDeviceSynchronize() == cudaSuccess);
+  std::vector<uint16_t> baseline(m * n), screened(m * n);
+  std::vector<float> guess(m * n), norms(n + m);
+  auto* start = reinterpret_cast<float*>(space + trial::kPlanBytes);
+  auto receive = [](auto& vector, const auto* device) {
+    Check(cudaMemcpy(vector.data(), device, vector.size() * sizeof(*device),
+                     cudaMemcpyDeviceToHost) == cudaSuccess);
+  };
+  receive(baseline, ref);
+  receive(screened, y);
+  receive(guess, start);
+  receive(norms, start + trial::kChunk * n);
+  int raw = 0, redo = 0, missed = 0, example = -1;
+  for (int i = 0; i < m * n; ++i) {
+    const float value = guess[i];
+    const float sigma = norms[n + i / n] *
+                        (norms[i % n] * (0.5f / std::sqrt(float(k))));
+    const float radius = 0x1p-15f * std::fmax(std::fabs(value), sigma);
+    Check(std::isfinite(value) && std::isfinite(sigma));
+    const bool changed = Bits(value) != baseline[i];
+    const bool ambiguous = radius == 0 ||
+                           Bits(value - radius) != Bits(value + radius);
+    raw += changed;
+    redo += ambiguous;
+    if (screened[i] != baseline[i]) {
+      if (example < 0) example = i;
+      ++missed;
+    }
+    Check(screened[i] == (ambiguous ? baseline[i] : Bits(value)));
+    if (constructed && i % n == 0) {
+      float ordered = 0;
+      for (int j = 0; j < k; ++j) {
+        ordered = std::fma(Native(host_x[(i / n) * k + j]), 1.f, ordered);
+      }
+      Check(Bits(ordered) == baseline[i]);
+    }
+  }
+  std::printf("{\"label\":\"%s\",\"m\":%d,\"n\":%d,\"raw\":%d,"
+              "\"redo\":%d,\"missed\":%d", label, m, n, raw, redo, missed);
+  if (example >= 0) {
+    std::printf(",\"index\":%d,\"estimate\":%.9g,\"expected\":%.9g,"
+                "\"observed\":%.9g", example, guess[example],
+                Native(baseline[example]), Native(screened[example]));
+  }
+  std::puts("}");
+  std::fflush(stdout);
+  Check(cudaFree(space) == cudaSuccess);
+  for (auto* p : {x, w, y, ref}) Check(cudaFree(p) == cudaSuccess);
+}
+
+int main() {
+  Run("short", 5, 8192, false);
+  Run("tail", 257, 4096, false);
+  Run("tile", 512, 8192, false);
+  Run("half_ulp", 128, 4096, true);
+}

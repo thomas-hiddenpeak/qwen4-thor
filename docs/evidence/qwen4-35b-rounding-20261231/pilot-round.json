@@ -1,0 +1,8 @@
+{
+  "events": [
+    "runner_start"
+  ],
+  "error": "FileNotFoundError: [Errno 2] No such file or directory: '$ENGINE/.q4t-work/short-35-20261230/round/tools/evalscope/.venv/bin/python'",
+  "binary": "ec1ef8e6dac44a1f5345296c2c7d28d5a9ab45c8128bfcba43e74a2541ed6b23",
+  "workspace": "f3ef7c72814a6ff1221e9b429bc5e35eb7b7e801"
+}
