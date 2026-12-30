@@ -22,20 +22,39 @@ constexpr int kThreads = 256;
 constexpr int kPerThread = kSide / 16;
 static_assert(kThreads == 16 * 16 && kDepth == 4 * 8);
 
-__device__ __forceinline__ void Stage(
-    const Pack* matrix, int packs, int rows,
-    float (&tile)[kDepth][kSide + 1]) {
-  // Four adjacent lanes read 32 consecutive BF16 values from one row.
-  // Padding offsets successive K slices by one shared memory bank.
+// Each thread reads two aligned vectors per operand. Keep the next slice
+// packed in registers while the block consumes the current shared tile.
+constexpr int kRowsPerLoad = kThreads / 4;
+static_assert(kSide == 2 * kRowsPerLoad);
+
+struct Slice {
+  Pack first;
+  Pack second;
+};
+
+__device__ __forceinline__ Slice Fetch(const Pack* matrix, int packs,
+                                       int rows) {
+  const int row = threadIdx.x / 4;
+  const int lane = threadIdx.x % 4;
+  Slice slice{};
+  if (row < rows)
+    slice.first = matrix[static_cast<size_t>(row) * packs + lane];
+  if (row + kRowsPerLoad < rows) {
+    slice.second =
+        matrix[static_cast<size_t>(row + kRowsPerLoad) * packs + lane];
+  }
+  return slice;
+}
+
+__device__ __forceinline__ void Stage(const Slice& slice,
+                                       float (&tile)[kDepth][kSide + 1]) {
+  const int row = threadIdx.x / 4;
+  const int base = (threadIdx.x % 4) * 8;
 #pragma unroll
-  for (int index = threadIdx.x; index < kSide * 4; index += kThreads) {
-    const int row = index / 4;
-    const int group = index % 4;
-    Pack v{};
-    if (row < rows) v = matrix[static_cast<size_t>(row) * packs + group];
-#pragma unroll
-    for (int i = 0; i < 8; ++i)
-      tile[group * 8 + i][row] = __bfloat162float(v.value[i]);
+  for (int i = 0; i < 8; ++i) {
+    tile[base + i][row] = __bfloat162float(slice.first.value[i]);
+    tile[base + i][row + kRowsPerLoad] =
+        __bfloat162float(slice.second.value[i]);
   }
 }
 
@@ -51,11 +70,18 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
   float accum[kPerThread][kPerThread] = {};
   x += static_cast<size_t>(row) * packs;
   w += static_cast<size_t>(col) * packs;
+  Slice inputs = Fetch(x, packs, m - row);
+  Slice weights = Fetch(w, packs, kSide);
   for (int base = 0; base < packs; base += kDepth / 8) {
-    Stage(x + base, packs, m - row, xs);
-    Stage(w + base, packs, kSide, ws);
+    Stage(inputs, xs);
+    Stage(weights, ws);
     __syncthreads();
-#pragma unroll 4
+    const int next = base + kDepth / 8;
+    if (next < packs) {
+      inputs = Fetch(x + next, packs, m - row);
+      weights = Fetch(w + next, packs, kSide);
+    }
+#pragma unroll 2
     for (int p = 0; p < kDepth; ++p) {
       float a[kPerThread], b[kPerThread];
 #pragma unroll
