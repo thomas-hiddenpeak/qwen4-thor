@@ -106,7 +106,15 @@ inline Bf16GemmResult Bf16Gemm(const uint16_t* x, const uint16_t* w,
                                float beta, void* workspace,
                                size_t workspace_bytes, cudaStream_t stream) {
   Bf16GemmResult res;
-  if (OrderedProjectionScope::Applies(N, K) && alpha == 1.f && beta == 0.f) {
+  // #1732 research binary only. Route wide 35B prefill projections to
+  // BF16 cuBLASLt with FP32 compute. Leave single-row decode, gates,
+  // hyperconnections and quantization boundaries on their original paths.
+  const bool wide_prefill =
+      OrderedProjectionScope::Enabled() && M > 1 &&
+      ((K == 2048 && (N == 4096 || N == 8192)) ||
+       (K == 4096 && N == 2048));
+  if (!wide_prefill && OrderedProjectionScope::Applies(N, K) &&
+      alpha == 1.f && beta == 0.f) {
     res.has_algo = OrderedProjection(x, w, y, M, N, K, stream);
     if (!res.has_algo) res.status = CUBLAS_STATUS_EXECUTION_FAILED;
     return res;
@@ -163,7 +171,8 @@ inline Bf16GemmResult Bf16Gemm(const uint16_t* x, const uint16_t* w,
   // sites use 0). Skipped under the M=1->M=4 cuBLASLt ablation so that
   // ablation keeps forcing the cuBLASLt algorithm family. Unsupported
   // shapes return false and fall through to cuBLASLt below.
-  if (!prefill && M >= 2 && M <= 8 && beta == 0.0f && !ablate_gemm_tile) {
+  if (!wide_prefill && !prefill && M >= 2 && M <= 8 && beta == 0.0f &&
+      !ablate_gemm_tile) {
     if (Bf16SmallMGemm(x, w, y, M, N, K, alpha, stream)) {
       res.status = CUBLAS_STATUS_SUCCESS;
       res.has_algo = true;
