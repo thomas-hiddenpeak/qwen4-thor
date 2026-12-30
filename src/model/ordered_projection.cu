@@ -55,17 +55,27 @@ struct TileReader {
     }
   }
 
-  __device__ __forceinline__ void Stage(int base, SharedTile& tile) const {
+  using Slice = Pack[2][kThreads];
+
+  __device__ __forceinline__ void Fetch(int base, Slice& slice) const {
+#pragma unroll
+    for (int i = 0; i < 2; ++i)
+      __pipeline_memcpy_async(&slice[i][threadIdx.x], rows[i] + base,
+                              sizeof(Pack));
+  }
+
+  static __device__ __forceinline__ void Stage(const Slice& slice,
+                                               SharedTile& tile) {
     const int group = threadIdx.x % 4;
-    const Pack values[2] = {rows[0][base], rows[1][base]};
 #pragma unroll
     for (int i = 0; i < 2; ++i) {
+      const Pack values = slice[i][threadIdx.x];
       const int row = threadIdx.x / 4 + i * (kThreads / 4);
       const int quad = QuadIndex(row / 4, group);
 #pragma unroll
       for (int j = 0; j < 8; ++j) {
         tile[group * 8 + j][quad].value[row % 4] =
-            __bfloat162float(values[i].value[j]);
+            __bfloat162float(values.value[j]);
       }
     }
   }
@@ -76,6 +86,8 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
     __nv_bfloat16* __restrict__ out, int m, int n, int packs) {
   __shared__ SharedTile xs;
   __shared__ SharedTile ws;
+  __shared__ TileReader::Slice next_x, next_w;
+  static_assert(2 * (sizeof(xs) + sizeof(next_x)) == 48 * 1024);
   const int row = blockIdx.x * kSide;
   const int col = blockIdx.y * kSide;
   const int tx = threadIdx.x % 16;
@@ -83,10 +95,22 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
   float accum[kPerThread][kPerThread] = {};
   const TileReader inputs(x + static_cast<size_t>(row) * packs, packs, m - row);
   const TileReader weights(w + static_cast<size_t>(col) * packs, packs, kSide);
+  inputs.Fetch(0, next_x);
+  weights.Fetch(0, next_w);
+  __pipeline_commit();
   for (int base = 0; base < packs; base += kDepth / 8) {
-    inputs.Stage(base, xs);
-    weights.Stage(base, ws);
+    // Each thread expands only its own completed copies. The block barrier
+    // publishes both FP32 tiles before anyone reuses the packed storage.
+    __pipeline_wait_prior(0);
+    TileReader::Stage(next_x, xs);
+    TileReader::Stage(next_w, ws);
     __syncthreads();
+    const int next = base + kDepth / 8;
+    if (next < packs) {
+      inputs.Fetch(next, next_x);
+      weights.Fetch(next, next_w);
+      __pipeline_commit();
+    }
 #pragma unroll 8
     for (int p = 0; p < kDepth; ++p) {
       Quad a[2], b[2];
