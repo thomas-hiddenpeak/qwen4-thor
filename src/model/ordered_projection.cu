@@ -48,7 +48,10 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
   const int col = blockIdx.y * kSide;
   const int tx = threadIdx.x % 16;
   const int ty = threadIdx.x / 16;
-  float accum[kPerThread][kPerThread] = {};
+  // Each lane of a pair owns a different output column. The reduction
+  // still visits every channel in order, with no horizontal reduction.
+  static_assert(kPerThread % 2 == 0);
+  float2 accum[kPerThread][kPerThread / 2] = {};
   x += static_cast<size_t>(row) * packs;
   w += static_cast<size_t>(col) * packs;
   for (int base = 0; base < packs; base += kDepth / 8) {
@@ -66,8 +69,11 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
 #pragma unroll
       for (int i = 0; i < kPerThread; ++i) {
 #pragma unroll
-        for (int j = 0; j < kPerThread; ++j)
-          accum[i][j] = __fmaf_rn(a[i], b[j], accum[i][j]);
+        for (int j = 0; j < kPerThread; j += 2) {
+          auto& pair = accum[i][j / 2];
+          pair = __ffma2_rn(make_float2(a[i], a[i]),
+                            make_float2(b[j], b[j + 1]), pair);
+        }
       }
     }
     __syncthreads();
@@ -77,9 +83,11 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
     const int r = row + ty + i * 16;
     if (r >= m) continue;
 #pragma unroll
-    for (int j = 0; j < kPerThread; ++j) {
-      out[static_cast<size_t>(r) * n + col + tx + j * 16] =
-          __float2bfloat16_rn(accum[i][j]);
+    for (int j = 0; j < kPerThread; j += 2) {
+      const auto pair = accum[i][j / 2];
+      const size_t index = static_cast<size_t>(r) * n + col + tx + j * 16;
+      out[index] = __float2bfloat16_rn(pair.x);
+      out[index + 16] = __float2bfloat16_rn(pair.y);
     }
   }
 }
