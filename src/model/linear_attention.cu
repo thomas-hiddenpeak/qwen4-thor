@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "q4t/model/linear.h"
+#include "gdn_rounding_study.cuh"
 
 namespace q4t {
 namespace model {
@@ -1587,10 +1588,16 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
       w.in_proj_qkv_fp8.w == nullptr && (hs % 8) == 0;
   const bool gdn_row = ordered && T == 1 && hs == 2048 && in_qkv == 8192 &&
                        v_dim == 4096 && nv == 32;
+  const bool study = ordered && T > 1 && hs == 2048 && in_qkv == 8192 &&
+                     v_dim == 4096 && nv == 32 && rounding_study::Enabled();
   if (gdn_row) {
     if (!OrderedGdnRow(x, w.in_proj_qkv, w.in_proj_z, w.in_proj_a, w.in_proj_b,
                        d_qkv_raw, d_z, d_a, d_beta, stream))
       return Status::Fail("ordered GDN input projection launch failed");
+  } else if (study) {
+    s = rounding_study::Project(x, w.in_proj_qkv, d_qkv_raw, T, in_qkv,
+                                workspace, workspace_bytes, stream);
+    if (!s.ok()) return s;
   } else if (rowwise_inproj) {
     bool ok = true;
     for (int t = 0; t < T && ok; ++t)
@@ -1643,8 +1650,14 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
     }
   }
   if (!gdn_row) {
-    s = CheckGemm(ProjGemm(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, T, v_dim, hs,
-                           1.0f, 0.0f, workspace, workspace_bytes, stream));
+    if (study) {
+      s = rounding_study::Project(x, w.in_proj_z, d_z, T, v_dim, workspace,
+                                  workspace_bytes, stream);
+    } else {
+      s = CheckGemm(ProjGemm(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, T, v_dim,
+                             hs, 1.0f, 0.0f, workspace, workspace_bytes,
+                             stream));
+    }
     if (!s.ok()) return s;
     s = CheckGemm(Bf16Gemm(x, w.in_proj_a, d_a, T, nv, hs, 1.0f, 0.0f,
                            workspace, workspace_bytes, stream));

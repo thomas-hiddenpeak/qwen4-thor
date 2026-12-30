@@ -26,6 +26,12 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[#1732 独立算术研究](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732)
+在研究分支对多行 GDN 的 QKV 和 Z 投影试行 FP32 估计和临界点重算。
+只有显式设置 `Q4T_STUDY_GDN_ROUNDING=1` 才会开启。尚无普遍等价保证。
+先按 [#1747 的同输入](evidence/qwen4-35b-balance-20261231/README.md)
+做 HTTP 先导，保留原有数值门和失败记录。主线和设备不切换，继续关闭 MTP。
+
 [#1732 普通推理组合](evidence/qwen4-35b-balance-20261231/README.md)
 四段验收均通过。此次采用普通推理组合，仍未达到参考速度。五档未命中
 首词缩短 6.81%～11.40%，普通解码中位提高 5.66%～7.13%，15 条整段均缩短。

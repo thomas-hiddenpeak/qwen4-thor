@@ -33,8 +33,9 @@ struct Bf16GemmResult {
 // (M, N, K) with the given workspace budget. On a cache miss this creates the
 // descriptor + three layouts and runs the heuristic once; on a hit it returns
 // the cached plan. The caller must hold LtCacheMutex().
-inline quant::LtPlan* GetBf16Plan(int M, int N, int K, size_t workspace_bytes) {
-  quant::LtPlanKey key{M, N, K, workspace_bytes};
+inline quant::LtPlan* GetBf16Plan(int M, int N, int K, size_t workspace_bytes,
+                                  bool float_output = false) {
+  quant::LtPlanKey key{M, N, K, workspace_bytes, float_output ? 32 : 0};
   quant::LtPlanMap& cache = quant::Bf16PlanCache();
   auto it = cache.find(key);
   if (it != cache.end()) return &it->second;
@@ -58,7 +59,8 @@ inline quant::LtPlan* GetBf16Plan(int M, int N, int K, size_t workspace_bytes) {
   // B slot = x: col-major [K, M] (ld = K), OP_N -> [K, M].
   cublasLtMatrixLayoutCreate(&plan.lb, CUDA_R_16BF, K, M, K);
   // C: col-major [N, M] (ld = N) == row-major [M, N].
-  cublasLtMatrixLayoutCreate(&plan.lc, CUDA_R_16BF, N, M, N);
+  cublasLtMatrixLayoutCreate(&plan.lc, float_output ? CUDA_R_32F : CUDA_R_16BF,
+                             N, M, N);
 
   cublasLtMatmulPreference_t pref;
   cublasLtMatmulPreferenceCreate(&pref);
