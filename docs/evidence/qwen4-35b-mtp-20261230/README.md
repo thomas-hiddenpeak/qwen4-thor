@@ -47,7 +47,10 @@ KV 和索引，只对需要的输出执行后续层。与前一版比，首词�
 
 58.62 来自同机 vLLM W4A16 MTP3 的 1K **自然文本**，只作预算参照。
 [工具 #75](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/pull/75)
-提供 `--frame-timing`，可从留存的客户端流记录复算分块间隔。
+合入的独立工具版 `a8a8b3e5719ffa92eefca4394dc6bd5d0b9db1db` 可用
+`python3 -IB tools/qwen4_reference_speed.py RESULTS output.json --frame-timing`
+复算 vLLM 分块间隔。输入目录 RESULTS 需包含留存的 vLLM 自然文本流记录。
+本次引擎固定的工具版 `229bcd4a1f8e2466541a698fcb9995fb4ad536d1` 无此选项。
 本页合成结果不能与自然文本直接算加速比。尚缺研究版的五档、整模型质量、
 1K/4K/16K 原始自然请求及同场景 pico-thor 对照。没有部署或长稳结论。
 
@@ -58,4 +61,6 @@ KV 和索引，只对需要的输出执行后续层。与前一版比，首词�
 固定工具、门槛和清单摘要。取回此提交后，可将对应证据目录导出到空的
 `.q4t-work/` 子目录，复核清单自身摘要后执行 `sha256sum -c SHA256SUMS`。
 [五组逐请求分块](https://github.com/thomas-hiddenpeak/qwen4-thor/blob/a0f72e2df2f7d6603a08eb7a75906eca10683741/docs/evidence/qwen4-35b-group-20261230/frames.json)
-保留时序和原始数据库摘要。主线程序、托管 Flash 及 rev800 登记未变。
+保留 q4t 时序和原始数据库摘要。按版本对每列的三条记录取中位数，
+把 `gap` 从秒换算为毫秒即可复算上表。摘要无法还原原始客户端数据库。
+主线程序、托管 Flash 及 rev800 登记未变。
