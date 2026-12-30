@@ -1,0 +1,37 @@
+{
+  "pilot-prefetch": {
+    "server_log_sha256": "10de970fea518d0e56eb8be9fc4c7f28949bec0e946a8bb5f9437179a6c5e728",
+    "lines": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ]
+  },
+  "pilot-overlap": {
+    "server_log_sha256": "4ad22fd8b0a07d4300c63949ed98a48a769a2abc921de4ae52e578a00cd21c53",
+    "lines": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ]
+  },
+  "small": {
+    "server_log_sha256": "9aae6e40086e24ece16c8c49d3c810aa398d3ef7d5629d0cea3670a7cee12c7a",
+    "lines": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ]
+  },
+  "long": {
+    "server_log_sha256": "8ff27202bcfc0001d61a497a72b3560d0a080391221df86666c758784cac1f62",
+    "lines": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ]
+  },
+  "performance": {
+    "server_log_sha256": "b61d869a2ab3d9d153f5b324aac7286dc8d2f19dc0a4f63b31b03f116738d744",
+    "lines": [
+      "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+      "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+    ]
+  }
+}
