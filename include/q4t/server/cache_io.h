@@ -63,6 +63,12 @@ class CacheIo {
   Status Create(CacheFile* file, const Cancel& cancel = {});
   Status Read(CacheFile file, uint64_t offset, std::span<uint8_t> output,
               const Cancel& cancel = {});
+  // Consume the previous block synchronously on the caller while the
+  // controller reads into its private payload. Replace output only if both
+  // operations succeed. The callback must not retain the bounded checkpoint.
+  using Consume = std::function<Status(const Cancel&)>;
+  Status ReadNext(CacheFile file, uint64_t offset, std::span<uint8_t> output,
+                  const Cancel& cancel, const Consume& consume);
   Status Write(CacheFile file, uint64_t offset, std::span<const uint8_t> input,
                const Cancel& cancel = {});
   // Hash the caller's original bytes while the worker writes its own copy.
@@ -91,7 +97,8 @@ class CacheIo {
                   CacheFile* created, CacheFileStat* stat,
                   const Cancel& cancel, trace::Digest* digest = nullptr,
                   SessionSaveTiming* timing = nullptr,
-                  PrefixHash* split = nullptr);
+                  PrefixHash* split = nullptr,
+                  const Consume* consume = nullptr);
 };
 
 int MaybeRunCacheWorker(int argc, char** argv);

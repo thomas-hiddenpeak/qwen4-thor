@@ -1,0 +1,5 @@
+FAIL checks=28 error=TTL expiry
+FAIL checks=28 error=TTL expiry
+[FAIL] target_session_storage_checks_layout_before_copy_and_publication: explicit test artifact root required
+[FAIL] target_session_shared_selection_and_incremental_layout_switch: explicit test artifact root required
+4 tests, 2 passed, 2 failed, 0 skipped

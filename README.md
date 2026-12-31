@@ -66,21 +66,21 @@ prompt, full-vocabulary logit errors against an independent CPU trajectory
 were 14.42% and 14.75% relative L2. Both met the 15% limit after correcting
 the FP32 accumulation order. Earlier failures remain in the record.
 
-In the [five-tier Thor comparison](docs/evidence/qwen4-35b-row-pair-20261231/README.md),
-the 35B engine reused temporary buffers, optimized single-token
-normalization and short-context index selection, and unrolled ordered
-projections. It kept the FP32 accumulation order, BF16 KV storage and
-prefix cache behavior. Compared with the [previous engine](docs/evidence/qwen4-35b-kv-stride-20261231/README.md),
-median decode throughput rose by 5.85–10.53%. All 15 requests finished
-sooner. The first 200K request reached its first token in 199.86 seconds,
-down from 203.54. The eight prefix cache hits took 25–78 ms longer to
-deliver their first token. All 11 retrieval checks passed. Both builds
-used `--max-len 208896 --max-prefill 8192 --request-deadline-ms 5400000`.
+The [five-tier Thor comparison](docs/evidence/qwen4-35b-read-overlap-20261231/README.md)
+tested ordered sparse attention and overlapped shared prefix reads with
+verification. Both builds preserved the FP32 accumulation order and BF16 KV.
+Compared with the [previous engine](docs/evidence/qwen4-35b-row-pair-20261231/README.md),
+median decode throughput rose by 3.21–6.13%. All 15 requests delivered the
+first token and finished sooner. The first 200K request reached its first
+token in 196.16 seconds, down from 199.86. Median prefix restore time
+fell by 37.52% across the two 200K cache hits. All 11 retrieval checks
+passed. Both builds used
+`--max-len 208896 --max-prefill 8192 --request-deadline-ms 5400000`.
 
 On the same Thor with 1K, 4K and 16K natural prompts and 256 output
-tokens, q4t decoded 33.41–35.12 tokens/s versus 42.45–42.74 for
+tokens, q4t decoded 35.43–36.34 tokens/s versus 42.45–42.74 for
 [vLLM](docs/evidence/qwen4-35b-staging-20261230/README.md).
-Time to first token was 3.66–3.92 times as long for q4t. Both engines
+Time to first token was 3.63–3.83 times as long for q4t. Both engines
 ran with MTP and all other speculation disabled. General long-context
 quality and sampling equivalence remain unverified.
 

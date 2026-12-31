@@ -1,0 +1,68 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/short-35-20261230/readpipe/.q4t-work/deep-readpipe/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/short-35-20261230/readpipe/.q4t-work/deep-readpipe/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/short-35-20261230/readpipe/.q4t-work/deep-readpipe/isolated-home/.local/state",
+    "python3",
+    "-B",
+    "tools/evalscope/run_acceptance.py",
+    "--mode",
+    "performance",
+    "--perf-lengths",
+    "204800",
+    "--request-deadline-ms",
+    "5400000",
+    "--perf-repeats",
+    "3",
+    "--binary",
+    "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t",
+    "--model-dir",
+    "$MODEL",
+    "--qwen4-35b",
+    "--output",
+    ".q4t-work/deep-readpipe/http",
+    "--fixtures",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/fixtures/performance",
+    "--reference",
+    "$ENGINE/.q4t-work/short-35-20261230/rowpair/.q4t-work/rowpair-validation/performance/results.json",
+    "--port",
+    "37117"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 422887,
+      "request_id": "ebf28d6b96c565af71429f41f53cdd47",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0028501003980636597
+    },
+    "worker_pid": 422887,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 260,
+    "completed_queries": 260
+  },
+  "finished": {
+    "utc": "2026-12-31T13:50:17.494766+00:00",
+    "monotonic": 6915100.01164324,
+    "pid": 422885
+  },
+  "retained_samples_sha256": "5e462fb417bc5bc2d4fae15c18c700f699a0976e5b2a07e05cfc9b8d653af5cf",
+  "retained_samples": 260
+}
