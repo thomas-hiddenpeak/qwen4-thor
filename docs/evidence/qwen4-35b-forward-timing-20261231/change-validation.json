@@ -26,7 +26,8 @@
     "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
     "tools/evalscope/nvml_process_query.py": "0c7fff41c009a455ebfdfb4b84bae814b553647bea594f0f58e3a92eba5495da",
     "tools/evalscope/response_identity.py": "2102fb7a401786a55dba5b8845985b69a36b4279c52a6e4d1610a11ccd1b6e7a",
-    "tools/evalscope/run_acceptance.py": "88fbb49d525512033909a893d3541f613da3d1d6f02a832d315e83bdc13d4bba"
+    "tools/evalscope/run_acceptance.py": "88fbb49d525512033909a893d3541f613da3d1d6f02a832d315e83bdc13d4bba",
+    "tools/serve_audit/inventory.json": "432a573844037c0b8314c6ae6185ce86ac2fec6000fe861930a2aed7e39357c7"
   },
   "artifacts": {
     "docs/evidence/qwen4-35b-forward-timing-20261231/SHA256SUMS": "2f9a00e76ccd6cffa89cebebd30a9b69287da0c963b13656ee206ded2da45ba6",
