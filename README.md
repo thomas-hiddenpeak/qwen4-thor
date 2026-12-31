@@ -66,23 +66,23 @@ prompt, full-vocabulary logit errors against an independent CPU trajectory
 were 14.42% and 14.75% relative L2. Both met the 15% limit after correcting
 the FP32 accumulation order. Earlier failures remain in the record.
 
-In the [five-tier Thor comparison](docs/evidence/qwen4-35b-kv-stride-20261231/README.md),
-the 35B engine reused existing workspace for lossless GDN input weights
-and wrote complete KV blocks from earlier chunks of very long prompts
-during prefill. FP32 accumulation order and BF16 KV storage were unchanged.
-Compared with the [previous engine](docs/evidence/qwen4-35b-prefix-burst-20261231/README.md),
-median decode throughput rose by 4.84–5.91%. All 15 requests finished
-sooner. The first 200K request reached its first token in 203.54 seconds,
-down from 218.37. All 11 retrieval checks passed. Both builds used
-`--max-len 208896 --max-prefill 8192 --request-deadline-ms 5400000`.
-Cold prefix save times still varied across runs.
+In the [five-tier Thor comparison](docs/evidence/qwen4-35b-row-pair-20261231/README.md),
+the 35B engine reused temporary buffers, optimized single-token
+normalization and short-context index selection, and unrolled ordered
+projections. It kept the FP32 accumulation order, BF16 KV storage and
+prefix cache behavior. Compared with the [previous engine](docs/evidence/qwen4-35b-kv-stride-20261231/README.md),
+median decode throughput rose by 5.85–10.53%. All 15 requests finished
+sooner. The first 200K request reached its first token in 199.86 seconds,
+down from 203.54. The eight prefix cache hits took 25–78 ms longer to
+deliver their first token. All 11 retrieval checks passed. Both builds
+used `--max-len 208896 --max-prefill 8192 --request-deadline-ms 5400000`.
 
 On the same Thor with 1K, 4K and 16K natural prompts and 256 output
-tokens, q4t decoded 30.23–32.15 tokens/s versus 42.45–42.74 for
+tokens, q4t decoded 33.41–35.12 tokens/s versus 42.45–42.74 for
 [vLLM](docs/evidence/qwen4-35b-staging-20261230/README.md).
-Time to first token was 3.76–3.95 times as long for q4t. Both engines
-ran with speculation disabled. General long-context quality and sampling
-equivalence remain unverified.
+Time to first token was 3.66–3.92 times as long for q4t. Both engines
+ran with MTP and all other speculation disabled. General long-context
+quality and sampling equivalence remain unverified.
 
 **PLE SSD Stream** reads pages of a 51.2 GB FP8 n-gram embedding table from local NVMe
 using Linux `io_uring`. The second backbone layer (index 1) uses this table. Reading on
