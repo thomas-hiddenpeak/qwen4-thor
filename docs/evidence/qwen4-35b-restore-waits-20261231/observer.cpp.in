@@ -1,0 +1,233 @@
+// Linux AArch64 host fixture. Link only the cache worker and host cache code.
+// Wrap existing calls, leaving the storage, digest and copy order unchanged.
+#include "q4t/server/session_cache.h"
+
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
+
+#include <array>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <filesystem>
+#include <string_view>
+#include <vector>
+
+namespace q4t::server {
+struct SessionCacheTestPeer {
+  static size_t Digests(SessionCache& cache, const std::string& key) {
+    return cache.entries_.at(key)->digests.size();
+  }
+};
+}  // namespace q4t::server
+
+namespace {
+using namespace q4t::server;
+using q4t::Status;
+using Ns = int64_t;
+constexpr size_t kMax = 2 * 654;
+
+Ns Now(clockid_t clock = CLOCK_MONOTONIC) {
+  timespec ts{};
+  if (clock_gettime(clock, &ts)) _exit(91);
+  return Ns{1000000000} * ts.tv_sec + ts.tv_nsec;
+}
+
+// Recorded only in the worker. The final report write is outside pread,
+// inside the last dispatch. It is charged to that dispatch's remainder.
+struct Direct {
+  size_t offset, bytes;
+  Ns start, end, cpu;
+};
+std::array<Direct, kMax> disk{};
+size_t reads = 0;
+int scans = 0;
+bool worker = false;
+off_t span = 0;
+
+void Flush() {
+  const int out = open(
+      "worker.txt", O_WRONLY | O_CLOEXEC | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
+  if (out < 0) _exit(92);
+  auto* f = fdopen(out, "w");
+  if (!f) _exit(93);
+  for (size_t i = 0; i < reads; ++i) {
+    const auto& d = disk[i];
+    if (std::fprintf(f, "%zu %zu %ld %ld %ld\n", d.offset, d.bytes, d.start,
+                     d.end, d.cpu) < 0)
+      _exit(94);
+  }
+  if (std::fclose(f)) _exit(95);
+}
+
+// Recorded only by the thread calling Restore. Read's return to Copy's
+// entry includes the real digest check, helper waits and bookkeeping.
+struct Block {
+  size_t offset, padded, bytes;
+  Ns start, returned, copy, done;
+};
+std::array<Block, kMax> blocks{};
+size_t started = 0, finished = 0;
+
+Status Copy(void* host, void* state, size_t bytes, bool restore) {
+  if (restore) {
+    if (started != finished + 1) _exit(81);
+    auto& item = blocks[finished++];
+    item.bytes = bytes;
+    item.copy = Now();
+    std::memcpy(state, host, bytes);
+    item.done = Now();
+  } else {
+    std::memcpy(host, state, bytes);
+  }
+  return {};
+}
+
+uint8_t Pattern(size_t index, size_t range) {
+  return static_cast<uint8_t>((index * 73 + range) ^ (index >> 8) ^
+                              (index >> 16) ^ (index >> 24) ^ (index >> 32));
+}
+
+int Trial(int rows) {
+  const bool large = rows == 204788;
+  const size_t n = large ? 654 : 204;
+  const size_t bytes = large ? 4916412416 : 1131880448;
+  const size_t digests = large ? 1274 : 374;
+  std::vector<size_t> sizes;
+  for (int i = 0; i < 40; ++i) {
+    if (i % 4 == 3) {
+      sizes.push_back(rows * 2048);
+      sizes.push_back(rows * 256);
+      sizes.push_back((rows / 4) * 256);
+    } else {
+      sizes.push_back(32 * 128 * 128 * 4);
+      sizes.push_back(8192 * 3 * 2);
+    }
+    if (i == 1) sizes.push_back(8192 * 3 * 3 * 2);
+  }
+  sizes.insert(sizes.end(), 3, rows * 4);
+  std::vector<std::vector<uint8_t>> state;
+  std::vector<SessionRange> ranges;
+  for (size_t size : sizes) {
+    auto& range = state.emplace_back(size);
+    for (size_t i = 0; i < size; ++i) range[i] = Pattern(i, state.size());
+    ranges.push_back(
+        {range.data(), size, size == size_t(rows) * 2048 ? size_t{2048} : 0});
+  }
+  std::vector<int32_t> prompt(rows + 1, 17);
+  auto prefix = prompt;
+  prefix.back() = -1;
+  const std::string scope = "probe";
+  const auto key = scope + ":target-v1:" +
+                   q4t::trace::HexDigest(q4t::trace::Sha256(
+                       {reinterpret_cast<const uint8_t*>(prompt.data()),
+                        rows * sizeof(int32_t)}));
+  constexpr auto layout = SessionLayout::kTarget;
+  SessionCache cache(IsolatedWorkerDomain::kPrefixCache);
+  if (ranges.size() != 94 || mkdir("cache", 0700) ||
+      !cache.Open(std::filesystem::absolute("cache").string(), 1, 6ULL << 30,
+                  false, false, true) ||
+      !cache.AcquireNew(key))
+    return 2;
+  const auto cancel = [] { return false; };
+  int prior = 0;
+  size_t written = 0;
+  auto save = [&](int ready) {
+    SessionSaveTiming timing("fixture", "shared");
+    if (!cache.Save(key, prefix, ranges, Copy, cancel, -1, &timing, layout, {},
+                    {}, 0, {prior, ready}))
+      return false;
+    std::printf("save %d %d %zu\n", prior, ready, timing.disk_bytes);
+    written += timing.disk_bytes;
+    prior = ready;
+    return true;
+  };
+  if (large) {
+    for (int ready = 8192; ready <= 196608; ready += 8192)
+      if (!save(ready)) return 3;
+  }
+  if (!save(0) || written != bytes ||
+      SessionCacheTestPeer::Digests(cache, key) != digests)
+    return 4;
+  cache.Release(key, true);
+  for (size_t i = 0; i < 2; ++i) {
+    for (auto& row : state) std::memset(row.data(), 0, row.size());
+    std::string hit;
+    const auto begin = Now();
+    if (cache.MatchShared(scope, prompt, &hit, layout) != rows || hit != key ||
+        !cache.Restore(hit, ranges, Copy, cancel, nullptr, nullptr, layout))
+      return 5;
+    const auto end = Now();
+    if (started != (i + 1) * n || finished != started) return 6;
+    cache.Release(hit, true);
+    for (size_t r = 0; r < state.size(); ++r)
+      for (size_t j = 0; j < state[r].size(); ++j)
+        if (state[r][j] != Pattern(j, r + 1)) return 7;
+    std::printf("verified %d %zu %zu %zu %zu %ld %ld\n", rows, ranges.size(), n,
+                digests, bytes, begin, end);
+  }
+  for (size_t i = 0; i < finished; ++i) {
+    const auto& b = blocks[i];
+    std::printf("block %zu %zu %zu %ld %ld %ld %ld\n", b.offset, b.padded,
+                b.bytes, b.start, b.returned, b.copy, b.done);
+  }
+  return std::fflush(stdout) == 0 ? 0 : 8;
+}
+}  // namespace
+
+extern "C" ssize_t __real_pread(int, void*, size_t, off_t);
+extern "C" ssize_t __wrap_pread(int fd, void* buffer, size_t size,
+                                off_t offset) {
+  if (!worker || (!offset && size == 4096))
+    return __real_pread(fd, buffer, size, offset);
+  if (reads >= disk.size() || offset < 0) _exit(82);
+  if (reads == 0) {
+    struct stat st {};
+    const int flags = fcntl(fd, F_GETFL);
+    if (flags < 0 || !(flags & O_DIRECT) || fstat(fd, &st) || st.st_nlink ||
+        (st.st_size != 1131880448 && st.st_size != 4916412416))
+      _exit(83);
+    span = st.st_size;
+  }
+  auto& d = disk[reads++];
+  d.offset = offset;
+  d.bytes = size;
+  d.start = Now();
+  const auto cpu = Now(CLOCK_THREAD_CPUTIME_ID);
+  const auto result = __real_pread(fd, buffer, size, offset);
+  d.cpu = Now(CLOCK_THREAD_CPUTIME_ID) - cpu;
+  d.end = Now();
+  if (result != static_cast<ssize_t>(size)) _exit(84);
+  if (offset + result == span && ++scans == 2) Flush();
+  return result;
+}
+
+// GNU ld wrap on the AArch64 C++ ABI, with the implicit object pointer first.
+// The build extracts the exact CacheIo::Read symbol from session_cache.o.
+using Read = Status(CacheIo*, CacheFile, uint64_t, std::span<uint8_t>,
+                    const CacheIo::Cancel&);
+extern Read RealRead asm("__real_" READ_SYMBOL);
+extern Read TimedRead asm("__wrap_" READ_SYMBOL);
+Status TimedRead(CacheIo* self, CacheFile file, uint64_t offset,
+                 std::span<uint8_t> output, const CacheIo::Cancel& cancel) {
+  if (worker || started != finished || started >= blocks.size()) _exit(85);
+  auto& b = blocks[started++];
+  b.offset = offset;
+  b.padded = output.size();
+  b.start = Now();
+  auto result = RealRead(self, file, offset, output, cancel);
+  b.returned = Now();
+  return result;
+}
+
+int main(int argc, char** argv) {
+  worker = argc > 1 && std::string_view(argv[1]) == "--q4t-cache-worker";
+  const int code = MaybeRunCacheWorker(argc, argv);
+  if (code >= 0) return code;
+  if (argc != 2) return 1;
+  if (std::string_view(argv[1]) == "45049") return Trial(45049);
+  if (std::string_view(argv[1]) == "204788") return Trial(204788);
+  return 1;
+}
