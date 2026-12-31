@@ -1,0 +1,37 @@
+{
+  "after": {
+    "binary": "e200ed2164c613420aaa2e08bc99655c3de7d1207cfb21e466337f4b610ee160",
+    "build_id": "040000001400000003000000474e55009a68e5435a0af8c8e7e9b8fbeb2674380d8f9d4b",
+    "occurrences": 1,
+    "protocol": "895d34fca761d481fbf543b730a04525230416fe926684d4b8eadc6a41d2c5f7",
+    "sections": {
+      ".note.gnu.build-id": "1b12c89f351abd6f7de04ca750094b1c195ca61de06b7fe2cf97c9925b338070",
+      ".nv_fatbin": "2c5cff6178cb564a28f850017eb9627787c666ec9efe042e2ba8d4ffc50dacdb",
+      ".rodata": "dae34ef1451a9be3890a9d3ce40f0592289abab9283b24dc3acfb3bdf3904d7e",
+      ".text": "1e8a4a2f7cf03be444229a8a41e48579116aaa95a481c8520a5481833c368f4f"
+    },
+    "size": 47222608
+  },
+  "before": {
+    "binary": "791dba10e9416baa2a037c29f29d641efc038f546706c7c41efe18b579ae4579",
+    "build_id": "040000001400000003000000474e5500b532b50af8771bb80263d461456e36a0a59421bc",
+    "occurrences": 1,
+    "protocol": "1f3422b2c87ee55e810d6a8b0bdacc68f1a3c5f371d526b032b3ad650d5f23d5",
+    "sections": {
+      ".note.gnu.build-id": "a1a2eee3cc1e0e5dab75d7ce7434bad71866babf47041ce2c2a57ecab9fc3ee1",
+      ".nv_fatbin": "2c5cff6178cb564a28f850017eb9627787c666ec9efe042e2ba8d4ffc50dacdb",
+      ".rodata": "ea093e20246e3f89d4dee8802a5c6255f516faca05f1a3760318a3edabc3d5de",
+      ".text": "1e8a4a2f7cf03be444229a8a41e48579116aaa95a481c8520a5481833c368f4f"
+    },
+    "size": 47222608
+  },
+  "entries": [
+    1219,
+    1220
+  ],
+  "equal_except_identity_and_build_id": true,
+  "header": "src/server/prefix_checkpoints.h",
+  "header_sha256": "7e6e60b5ff23ed029a274636561cdc407f2366216d9997ebdb89206b7705896e",
+  "rebuilt_source": "375f1efcbd562c9175238b8ef6dce1d876e4f9f3",
+  "source": "0e3bce827fb2bc3742eadedcc2b7db573591d278"
+}

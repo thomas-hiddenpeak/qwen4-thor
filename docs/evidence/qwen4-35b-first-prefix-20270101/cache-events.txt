@@ -1,0 +1,4 @@
+PASS 5 optional refusals and 6 genuine device errors
+PASS 5 ordered barriers, 88 early ranges, 6 committed, exact restore
+PASS abort, commit failure, cancel, wait, copy, free, layout and record faults
+PASS short writes before and after commit remain unpublished
