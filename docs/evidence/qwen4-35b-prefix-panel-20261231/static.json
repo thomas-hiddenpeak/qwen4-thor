@@ -1,0 +1,59 @@
+{
+  "binary": "66fd8c37e3b329f61bd2de7ec47008906e387aed8b2bf0658d7794112cb00c36",
+  "kernels": {
+    "2048": {
+      "REG": 122,
+      "STACK": 0,
+      "SHARED": 40968,
+      "LOCAL": 0,
+      "HMMA": 16,
+      "STL": 0,
+      "LDL": 0
+    },
+    "2048-trace": {
+      "REG": 128,
+      "STACK": 120,
+      "SHARED": 40968,
+      "LOCAL": 0,
+      "HMMA": 16,
+      "STL": 49,
+      "LDL": 29
+    },
+    "4096": {
+      "REG": 122,
+      "STACK": 0,
+      "SHARED": 40968,
+      "LOCAL": 0,
+      "HMMA": 16,
+      "STL": 0,
+      "LDL": 0
+    },
+    "4096-trace": {
+      "REG": 128,
+      "STACK": 120,
+      "SHARED": 40968,
+      "LOCAL": 0,
+      "HMMA": 16,
+      "STL": 49,
+      "LDL": 29
+    },
+    "256": {
+      "REG": 99,
+      "STACK": 0,
+      "SHARED": 36100,
+      "LOCAL": 0,
+      "HMMA": 32,
+      "STL": 0,
+      "LDL": 0
+    },
+    "256-trace": {
+      "REG": 99,
+      "STACK": 0,
+      "SHARED": 36100,
+      "LOCAL": 0,
+      "HMMA": 32,
+      "STL": 0,
+      "LDL": 0
+    }
+  }
+}
