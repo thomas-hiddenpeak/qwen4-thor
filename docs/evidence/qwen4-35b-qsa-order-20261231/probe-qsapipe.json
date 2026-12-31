@@ -1,0 +1,17 @@
+{
+  "workspace": "f9968b029f5222a7ec65cb1e7f0d05020196cbaa",
+  "source": "db0c752f50a9cfa97621b6cd2d7745b8deb8ef13",
+  "binary": "8ba1e0a64dc1fb5f9071ca34341e74c72bd3272105289b55fed8601201e8531a",
+  "lines": [
+    "35B QSA passed 3 seeds, 25 lengths, single and paired slots",
+    "pipelined rows=150 outputs=614400 guards=pass",
+    "ordered rows=300 outputs=1228800 guards=pass scratch=2394240"
+  ],
+  "child": {
+    "utc": "2026-12-31T13:01:25.917180+00:00",
+    "monotonic": 6912168.434060532,
+    "pid": 405049,
+    "event": "child_started",
+    "child_pid": 405053
+  }
+}

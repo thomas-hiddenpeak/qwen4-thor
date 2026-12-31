@@ -1,0 +1,176 @@
+{
+  "binary": "c78420bbe4013570fcff356e51438951965e4ea21066f9d45c4c2d6811f145d9",
+  "server_log": "1fc4fe211e9616f96243ce5ea8ad94edb74e93f63117889fa4b9e265d890a8d5",
+  "tool": "62d8719cee3bd4e5f978dcdb4a153ad9a0d83b9f00754090e2395e31f531e3b3",
+  "options": [
+    "--max-prefill",
+    "4096",
+    "--max-len",
+    "17664",
+    "--max-seq",
+    "1",
+    "--no-mtp",
+    "--max-tokens",
+    "256",
+    "--startup-plan",
+    "required"
+  ],
+  "quota": {
+    "event": "server_destroyed",
+    "enabled": true,
+    "limit_bytes": 118728574156,
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "peak_bytes": 25550820640,
+    "entries": 0,
+    "poisoned": false,
+    "byte_rejections": 0,
+    "entry_rejections": 0,
+    "stream_rejections": 0,
+    "contract_failures": 0,
+    "backend_failures": 0,
+    "scope": "process_requested_cuda_bytes",
+    "physical_ram_limit": false
+  },
+  "reservation": [
+    {
+      "schema": 1,
+      "event": "prepared",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 25432266000,
+      "allocated": 1289,
+      "consumed": 0,
+      "freed": 0,
+      "unhanded_remaining": 1289,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": false,
+      "finalized": false,
+      "active": true,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "ddbd8d3242c564c5e747f4c18a616b636e430efb35899062633ce3f9adb7a72f"
+    },
+    {
+      "schema": 1,
+      "event": "startup_complete",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 25432266000,
+      "allocated": 1289,
+      "consumed": 1289,
+      "freed": 0,
+      "unhanded_remaining": 0,
+      "handed_live": 1289,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": false,
+      "active": true,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "ddbd8d3242c564c5e747f4c18a616b636e430efb35899062633ce3f9adb7a72f"
+    },
+    {
+      "schema": 1,
+      "event": "finalized",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 25432266000,
+      "allocated": 1289,
+      "consumed": 1289,
+      "freed": 1289,
+      "unhanded_remaining": 0,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": true,
+      "active": false,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "ddbd8d3242c564c5e747f4c18a616b636e430efb35899062633ce3f9adb7a72f"
+    }
+  ],
+  "cache": [
+    {
+      "request": "chatcmpl-auto-129871e81c57ac89c76433feaa3c0dd3",
+      "event": "restore",
+      "prefix": "0",
+      "ms": "0.002",
+      "error": "none",
+      "source": "session",
+      "layout": "target"
+    },
+    {
+      "request": "chatcmpl-auto-129871e81c57ac89c76433feaa3c0dd3",
+      "event": "save",
+      "prefix": "16383",
+      "ms": "277.324",
+      "disk_bytes": "452710400",
+      "error": "none",
+      "layout": "target",
+      "source": "shared"
+    }
+  ],
+  "requests": [
+    {
+      "id": "chatcmpl-auto-129871e81c57ac89c76433feaa3c0dd3",
+      "elapsed_ms": "22853.638",
+      "released": "1",
+      "outcome": "success"
+    }
+  ],
+  "exit": 0,
+  "shutdown": {
+    "launcher": 0,
+    "shutdown": 0
+  },
+  "log_mtime_ns": 1798721416674045686,
+  "exit_mtime_ns": 1798721416430039151,
+  "lease_mtime_ns": 1798721419546122313,
+  "driver": "4aff284ce3a37f06247baf8a25c2d35c9f21a4b2f27a59636f6de735c7473d7c",
+  "driver_error": "ValueError: not enough values to unpack (expected 1, got 0)",
+  "trace": "08a41759b916704c84fc23b5dbd9ea6aca70acd5b361d78563e0ff93e9e45fdc",
+  "trace_original": "e3bec3bd3a5f4f1275bc4a9ac3ec23770ced0316ea671a13fd71db99474c33ef",
+  "workspace": "27e7d69b84ae3cd9957542aea74fe63ee4e61083",
+  "modes": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[35b] stored_vocab rows=248320 bytes=786929152 dense=1017118720 split=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1",
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144"
+  ],
+  "rows": [
+    {
+      "length": 16384,
+      "index": 2,
+      "kind": "measure",
+      "source_sha256": "3f6bb9d6f78e0293b56acd4714dd68cb7d6d1d293402031ce9d5a216bcaf9d75",
+      "input_sha256": "47e5cdee6662b73fac35e8560d940ea6b398a9c6631e45a9dd864b93092ed8fb",
+      "entry": "prompt",
+      "q4t": {
+        "first_s": 15.098174296319485,
+        "last_s": 22.853788677603006,
+        "elapsed_s": 22.854105074889958,
+        "decode_tps": 32.87940677084032,
+        "request_id": "chatcmpl-auto-129871e81c57ac89c76433feaa3c0dd3",
+        "output_sha256": "94784ab719c068906f6b0d7e74bb90fa9879590778139b198b4a0a74edb7b4a5",
+        "chunks": 256,
+        "prompt_tokens": 16384,
+        "completion_tokens": 256,
+        "finish": "length",
+        "input_sha256": "47e5cdee6662b73fac35e8560d940ea6b398a9c6631e45a9dd864b93092ed8fb"
+      }
+    }
+  ]
+}
