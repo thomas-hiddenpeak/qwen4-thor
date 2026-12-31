@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[QKV/Z 成对预填试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8259853492)
+只在研究分支显式开启。使用共享输入范数、128 行筛查与有序重算，
+保留严格递推和缓存。尚待无投机 HTTP 先导，未采用。
+
 [相邻提示行的 GDN 双点积](evidence/qwen4-35b-known-rows-20270101/README.md)
 通过无投机 HTTP 先导、45 份捕获和 11 题检索。五档普通解码中位提高
 2.43%～2.70%，但 4K 至 200K 四档冷首词变慢，44K 保存超限，
