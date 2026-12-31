@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+研究分支正在按 [#1732 普通解码计划](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8240327373)
+试验 GDN 可逆存储。1K、4K 均关闭 MTP，先核对首词、单步及整段耗时。
+未完成验收，保留下列主线与设备登记。
+
 [#1732 普通推理与前缀分段校验](evidence/qwen4-35b-prefix-burst-20261231/README.md)
 通过本轮 L2。35B 源码采用有序投影写回、GDN 列归并、单行超连接和完整
 词表可逆存储。大块共享前缀分两段校验。相对[上版](evidence/qwen4-35b-balance-20261231/README.md)，

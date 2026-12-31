@@ -6,6 +6,7 @@
 // (output_gate_type), and the output projection.
 #include "q4t/model/layer_subtiming.h"
 #include "q4t/model/linear_attention.h"
+#include "gdn_storage.cuh"
 #include "ordered_norm.cuh"
 
 #include <cuda_bf16.h>
@@ -1378,6 +1379,7 @@ __global__ void NormGateKernel(uint16_t* __restrict__ y_ssm,
 }  // namespace
 
 void LinearAttentionWeights::Free() {
+  stored_gdn = false;
   if (in_proj_qkv) cudaFree(in_proj_qkv);
   if (in_proj_z) cudaFree(in_proj_z);
   if (in_proj_a) cudaFree(in_proj_a);
@@ -1609,9 +1611,28 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
       w.in_proj_qkv_fp8.w == nullptr && (hs % 8) == 0;
   const bool gdn_row = ordered && T == 1 && hs == 2048 && in_qkv == 8192 &&
                        v_dim == 4096 && nv == 32;
+  if (w.stored_gdn && (!ordered || hs != 2048 || in_qkv != 8192 ||
+                       v_dim != 4096 || nv != 32 || !workspace ||
+                       workspace_bytes < kGemmMin))
+    return Status::Fail("invalid stored GDN projection context");
+  // The ordered projection never uses GEMM workspace. Expand just one
+  // matrix at a time in that region, in stream order with its consumer.
+  auto* dense = static_cast<uint16_t*>(workspace);
+  auto project = [&](const uint16_t* input, const uint16_t* weight,
+                     const auto* shadow, uint16_t* y, int n, int k) -> Status {
+    if (w.stored_gdn) {
+      if (!gdn_storage::Expand(weight, dense, n, k, stream) ||
+          !OrderedProjection(input, dense, y, T, n, k, stream))
+        return Status::Fail("stored GDN matrix projection failed");
+      return {};
+    }
+    return CheckGemm(ProjGemm(input, weight, shadow, y, T, n, k, 1.0f, 0.0f,
+                              workspace, workspace_bytes, stream));
+  };
   if (gdn_row) {
-    if (!OrderedGdnRow(x, w.in_proj_qkv, w.in_proj_z, w.in_proj_a, w.in_proj_b,
-                       d_qkv_raw, d_z, d_a, d_beta, stream))
+    auto launch = w.stored_gdn ? gdn_storage::InputRow : OrderedGdnRow;
+    if (!launch(x, w.in_proj_qkv, w.in_proj_z, w.in_proj_a, w.in_proj_b,
+                d_qkv_raw, d_z, d_a, d_beta, stream))
       return Status::Fail("ordered GDN input projection launch failed");
   } else if (rowwise_inproj) {
     bool ok = true;
@@ -1621,9 +1642,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
                    1.0f, stream);
     if (!ok) return Status::Fail("in_proj_qkv rowwise GEMV failed");
   } else {
-    s = CheckGemm(ProjGemm(x, w.in_proj_qkv, &w.in_proj_qkv_fp8, d_qkv_raw, T,
-                           in_qkv, hs, 1.0f, 0.0f, workspace, workspace_bytes,
-                           stream));
+    s = project(x, w.in_proj_qkv, &w.in_proj_qkv_fp8, d_qkv_raw, in_qkv, hs);
     if (!s.ok()) {
       return s;
     }
@@ -1647,8 +1666,14 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
           std::fclose(f);
         }
       };
+      if (w.stored_gdn &&
+          ((gdn_row && !gdn_storage::Expand(w.in_proj_qkv, dense, in_qkv, hs,
+                                            stream)) ||
+           cudaStreamSynchronize(stream) != cudaSuccess))
+        return Status::Fail("stored GDN capture failed");
       wcap("x", x, static_cast<size_t>(T) * hs);
-      wcap("weight", w.in_proj_qkv, static_cast<size_t>(in_qkv) * hs);
+      wcap("weight", w.stored_gdn ? dense : w.in_proj_qkv,
+           static_cast<size_t>(in_qkv) * hs);
       wcap("qkv_raw", d_qkv_raw, static_cast<size_t>(T) * in_qkv);
     }
   }
@@ -1665,8 +1690,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
     }
   }
   if (!gdn_row) {
-    s = CheckGemm(ProjGemm(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, T, v_dim, hs,
-                           1.0f, 0.0f, workspace, workspace_bytes, stream));
+    s = project(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, v_dim, hs);
     if (!s.ok()) return s;
     s = CheckGemm(Bf16Gemm(x, w.in_proj_a, d_a, T, nv, hs, 1.0f, 0.0f,
                            workspace, workspace_bytes, stream));
@@ -1919,9 +1943,12 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   mt(7, 1);  // lin_state end
   // 5. Output projection.
   mt(8, 0);  // lin_outproj start
-  s = CheckGemm(ProjGemm(d_y_ssm, w.out_proj, &w.out_proj_fp8, out, T, hs,
-                         v_dim, 1.0f, 0.0f, workspace, workspace_bytes,
-                         stream));
+  if (gdn_row && w.stored_gdn) {
+    if (!gdn_storage::OutputRow(d_y_ssm, w.out_proj, out, stream))
+      return Status::Fail("stored GDN output projection failed");
+  } else {
+    s = project(d_y_ssm, w.out_proj, &w.out_proj_fp8, out, hs, v_dim);
+  }
   mt(8, 1);  // lin_outproj end
   if (!s.ok()) return s;
   return Status();
