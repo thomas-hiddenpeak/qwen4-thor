@@ -1,0 +1,47 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/short-35-20261230/qsaorder/.q4t-work/probe-qsaorder/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/short-35-20261230/qsaorder/.q4t-work/probe-qsaorder/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/short-35-20261230/qsaorder/.q4t-work/probe-qsaorder/isolated-home/.local/state",
+    "$ENGINE/.q4t-work/short-35-20261230/qsaorder-program/q4t_qsa_35b_exact",
+    "--port",
+    "58787"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 401341,
+      "request_id": "1d7e288945430a6d545fecf6feca2419",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.001521979458630085
+    },
+    "worker_pid": 401341,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 3,
+    "completed_queries": 3
+  },
+  "finished": {
+    "utc": "2026-12-31T12:56:05.678505+00:00",
+    "monotonic": 6911848.195381387,
+    "pid": 401339
+  },
+  "retained_samples_sha256": "d745a45e11785c534d7ad9d0ab77a52b0f69392dfe9af02779edc1ba99bc2a5a",
+  "retained_samples": 3
+}

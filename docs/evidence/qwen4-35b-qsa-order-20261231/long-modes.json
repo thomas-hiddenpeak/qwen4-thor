@@ -1,0 +1,26 @@
+{
+  "waves": [],
+  "early": [
+    "[prefix-kv] request=chatcmpl-auto-35d51c34ac9b5db0ce7a4817bfc80da4 prefix=204799 ready=196608 blocks=480 early_bytes=4026531840 tail_bytes=890126336 early_ms=12571.183 tail_ms=2219.919 saved=1"
+  ],
+  "views": [],
+  "layer_save": [],
+  "preallocated": [],
+  "storage": [
+    "[35b] stored_vocab rows=248320 bytes=786929152 dense=1017118720 split=0"
+  ],
+  "source": "db0c752f50a9cfa97621b6cd2d7745b8deb8ef13",
+  "workspace": "f9968b029f5222a7ec65cb1e7f0d05020196cbaa",
+  "server_log_sha256": "3f8cc6d527b0ad9fa4aa2909940d14f82fc342ac63872addbbd7a403c1f9756a",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "projections": [
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+  ],
+  "server_pid": 410079
+}
