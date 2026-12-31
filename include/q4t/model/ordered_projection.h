@@ -42,6 +42,12 @@ bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
                    const uint16_t* inject_weight, uint16_t* down,
                    uint16_t* inject, cudaStream_t stream);
 
+// The same two raw projections for 128..8192 rows. Each input tile
+// serves 128 down columns and two injection columns before either gate.
+bool OrderedHcPrefill(const uint16_t* x, const uint16_t* down_weight,
+                      const uint16_t* inject_weight, uint16_t* down,
+                      uint16_t* inject, int rows, cudaStream_t stream);
+
 // One 35B GDN token. All four projections share a BF16 [2048] input.
 // Weights are row-major. Outputs hold 8192, 4096, 32 and 32 raw values.
 bool OrderedGdnRow(const uint16_t* x, const uint16_t* qkv_weight,

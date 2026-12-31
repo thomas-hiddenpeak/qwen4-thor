@@ -762,7 +762,7 @@ static Status HyperConnectionMixImpl(
   if (!normed_ready) {
     // 1. Grouped RMSNorm. The paired single row uses a CTA per branch.
     HcT(0, stream, true);
-    if (paired_inject) {
+    if (paired_inject && T == 1) {
       NormRow35<false><<<4, 128, 0, stream>>>(
           hyper_input, w.hc_norm, normed, w.eps, nullptr, nullptr, nullptr);
     } else {
@@ -798,8 +798,12 @@ static Status HyperConnectionMixImpl(
   HcT(1, stream, true);
   Status s;
   if (paired_inject) {
-    if (!OrderedHcPair(normed, w.mix_down, w.block_inject, d_down,
-                       paired_inject, stream)) {
+    const bool ok =
+        T == 1 ? OrderedHcPair(normed, w.mix_down, w.block_inject, d_down,
+                               paired_inject, stream)
+               : OrderedHcPrefill(normed, w.mix_down, w.block_inject, d_down,
+                                  paired_inject, T, stream);
+    if (!ok) {
       s = Status::Fail("HC paired projection failed");
     } else {
       MaybeCaptureMixDown(normed, w.mix_down, d_down, T, lr, hc_dim);
@@ -816,7 +820,7 @@ static Status HyperConnectionMixImpl(
   {
     const int total = T * lr;
     HcT(2, stream, true);
-    if (paired_inject) {
+    if (paired_inject && T == 1) {
       ActivateRow35<<<1, 256, 0, stream>>>(d_down, paired_inject);
     } else {
       SiluDivKernel<<<(total + kBlock - 1) / kBlock, kBlock, 0, stream>>>(
@@ -928,10 +932,22 @@ Status GatedResidualFrame::ReadImpl(
                     w.lowrank == 256 && OrderedProjectionScope::Enabled() &&
                     !runtime::UsePrefillKernels() &&
                     !std::getenv("Q4T_ABLATE_HC_T1");
+  // The gate has its own storage across the entire mix. A multi-row
+  // launch produces raw BF16 gates. FinishInjectGate applies the same
+  // sigmoid at the original point, after the mixed output is ready.
+  const bool prefill_pair =
+      needs_gate && gate_storage && tokens >= 128 && tokens <= 8192 &&
+      w.hc_count == 4 && w.hidden_size == 2048 && w.lowrank == 256 &&
+      OrderedProjectionScope::Enabled() && mix_scratch &&
+      ((reinterpret_cast<uintptr_t>(normed_scratch) |
+        reinterpret_cast<uintptr_t>(w.mix_down) |
+        reinterpret_cast<uintptr_t>(w.block_inject) |
+        reinterpret_cast<uintptr_t>(mix_scratch->down)) & 15u) == 0;
   Status s = HyperConnectionMixImpl(w, residual, mixed, normed_scratch, tokens,
                                     workspace, workspace_bytes, stream,
                                     mix_scratch, normed_ready,
-                                    pair ? gate_storage->data : nullptr);
+                                    (pair || prefill_pair) ? gate_storage->data
+                                                          : nullptr);
   if (!s) return s;
   residual_ = residual;
   stream_ = stream;
@@ -955,9 +971,15 @@ Status GatedResidualFrame::ReadImpl(
       }
       owns_gate_ = true;
     }
-    if (pair) {
-      MaybeCaptureHcInject(normed_scratch, w.block_inject, inject_gate_, tokens,
-                           hc_, hs_, false);
+    if (pair || prefill_pair) {
+      if (prefill_pair) {
+        HcT(5, stream_, true);
+        s = FinishInjectGate(inject_gate_, tokens, hc_, stream_);
+        HcT(5, stream_, false);
+      }
+      if (s)
+        MaybeCaptureHcInject(normed_scratch, w.block_inject, inject_gate_,
+                             tokens, hc_, hs_, false);
     } else {
       HcT(5, stream_, true);
       s = PrepareInjectGate(w, normed_scratch, inject_gate_, tokens, workspace,

@@ -6,6 +6,7 @@
 // (output_gate_type), and the output projection.
 #include "q4t/model/layer_subtiming.h"
 #include "q4t/model/linear_attention.h"
+#include "gdn_storage.cuh"
 #include "ordered_norm.cuh"
 
 #include <cuda_bf16.h>
@@ -791,22 +792,19 @@ __device__ __forceinline__ float2 BroadcastPair(float value) {
   return make_float2(value, value);
 }
 
-// The warp has eight independent columns. At XOR distances 16, 8 and 4
-// each half of a pair keeps half the columns and sends the other half.
-// After those rounds column j lives on lanes [4*j, 4*j+4). The last two
-// XORs complete the original sum inside that group, with no reassociation.
-__device__ __forceinline__ float ReduceGdnColumns(float (&x)[8], int lane) {
+// Lane L keeps column j ^ (L >> 2) in slot j throughout the recurrence.
+// The XOR partner at distance 4 * width holds the same column in slot
+// j + width for j < width. Neither input needs a per-step select.
+__device__ __forceinline__ float ReduceGdnColumns(float (&x)[8]) {
 #pragma unroll
   for (int width = 4; width > 0; width >>= 1) {
-    const bool high = lane & (4 * width);
 #pragma unroll
     for (int j = 0; j < width; ++j) {
-      const float mine = high ? x[j + width] : x[j];
-      const float send = high ? x[j] : x[j + width];
-      const float peer = __shfl_xor_sync(0xffffffffu, send, 4 * width);
-      x[j] = __fadd_rn(mine, peer);
+      const float peer = __shfl_xor_sync(0xffffffffu, x[j + width], 4 * width);
+      x[j] = __fadd_rn(x[j], peer);
     }
   }
+  // At offsets two and one, both lanes already own column L >> 2.
   float sum = x[0];
 #pragma unroll
   for (int off = 2; off > 0; off >>= 1)
@@ -823,28 +821,49 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
   struct alignas(8) Four {
     uint16_t v[4];
   };
-  struct alignas(16) Eight {
-    uint16_t v[8];
+  struct Step {
+    Four q;
+    Four k;
+    float2 gates;
+    uint16_t value;
   };
   const int lane = threadIdx.x & 31;
   const int head = blockIdx.y;
   const int col = (blockIdx.x * 4 + (threadIdx.x >> 5)) * 8;
   const int k0 = lane * 4;
+  const int q0 = (head / 2) * 128 + k0;
+  auto read = [&](int t) {
+    const uint16_t* row = qkv + static_cast<size_t>(t) * 8192;
+    return Step{*reinterpret_cast<const Four*>(row + q0),
+                *reinterpret_cast<const Four*>(row + 2048 + q0),
+                gates[t * 32 + head],
+                row[4096 + head * 128 + col + lane / 4]};
+  };
+  Step ahead = read(0);
   const int base = (head * 128 + k0) * 64 + col / 2;
+  // Permute pairs and their two components only at the state boundary.
+  // Both operations are self-inverse. Device storage remains row-major.
+  const int pairs = lane >> 3;
+  const bool flip = lane & 4;
+  const int owner = lane & 28;
   float2 s[4][4];
 #pragma unroll
-  for (int r = 0; r < 4; ++r)
+  for (int r = 0; r < 4; ++r) {
 #pragma unroll
-    for (int p = 0; p < 4; ++p) s[r][p] = state[base + p * 64 + r];
+    for (int p = 0; p < 4; ++p) {
+      const float2 v = state[base + p * 64 + (r ^ pairs)];
+      s[r][p] = flip ? make_float2(v.y, v.x) : v;
+    }
+  }
 
+  // Only the recurrent state depends on the previous iteration.
+#pragma unroll 1
   for (int t = 0; t < tokens; ++t) {
-    const uint16_t* row = qkv + static_cast<size_t>(t) * 8192;
-    const int q0 = (head / 2) * 128 + k0;
-    const Four q = *reinterpret_cast<const Four*>(row + q0);
-    const Four k = *reinterpret_cast<const Four*>(row + 2048 + q0);
-    const Eight v =
-        *reinterpret_cast<const Eight*>(row + 4096 + head * 128 + col);
-    const float2 gate = gates[t * 32 + head];
+    const Step current = ahead;
+    if (t + 1 < tokens) ahead = read(t + 1);
+    const Four q = current.q;
+    const Four k = current.k;
+    const float2 gate = current.gates;
     const float2 alpha = BroadcastPair(gate.x);
     float partial[8];
 #pragma unroll
@@ -857,17 +876,16 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
       partial[2 * r] = u.x;
       partial[2 * r + 1] = u.y;
     }
-    // Every lane updates state, but only one lane needs to write each y.
-    const float reduced = ReduceGdnColumns(partial, lane);
+    // The same source lanes (0, 4, ..., 28) provide each column's
+    // correction. Compute it there before broadcasting to all lanes.
+    const float reduced = ReduceGdnColumns(partial);
+    const float diff = __fmaf_rn(reduced, -gate.x, Bf16ToFloat(current.value));
+    const float update = __fmul_rn(diff, gate.y);
 #pragma unroll
     for (int r = 0; r < 4; ++r) {
-      const float2 dot = make_float2(
-          __shfl_sync(0xffffffffu, reduced, 8 * r),
-          __shfl_sync(0xffffffffu, reduced, 8 * r + 4));
-      const float2 value = make_float2(Bf16ToFloat(v.v[2 * r]),
-                                       Bf16ToFloat(v.v[2 * r + 1]));
-      const float2 diff = __ffma2_rn(dot, BroadcastPair(-gate.x), value);
-      const float2 delta = __fmul2_rn(diff, BroadcastPair(gate.y));
+      const float2 delta = make_float2(
+          __shfl_sync(0xffffffffu, update, owner ^ (8 * r)),
+          __shfl_sync(0xffffffffu, update, owner ^ (8 * r + 4)));
       float2 o = BroadcastPair(0.0f);
 #pragma unroll
       for (int p = 0; p < 4; ++p) {
@@ -880,16 +898,20 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
       partial[2 * r] = o.x;
       partial[2 * r + 1] = o.y;
     }
-    const float output = ReduceGdnColumns(partial, lane);
+    const float output = ReduceGdnColumns(partial);
     if ((lane & 3) == 0) {
       const size_t dst = (static_cast<size_t>(t) * 32 + head) * 128 + col;
       y[dst + lane / 4] = FloatToBf16(output);
     }
   }
 #pragma unroll
-  for (int r = 0; r < 4; ++r)
+  for (int r = 0; r < 4; ++r) {
 #pragma unroll
-    for (int p = 0; p < 4; ++p) state[base + p * 64 + r] = s[r][p];
+    for (int p = 0; p < 4; ++p) {
+      const float2 v = s[r][p];
+      state[base + p * 64 + (r ^ pairs)] = flip ? make_float2(v.y, v.x) : v;
+    }
+  }
 }
 
 // ---- Chunked tensor-core Gated DeltaNet prefill (Q4T_GDN_CHUNKED) ----
@@ -1378,6 +1400,7 @@ __global__ void NormGateKernel(uint16_t* __restrict__ y_ssm,
 }  // namespace
 
 void LinearAttentionWeights::Free() {
+  stored_gdn = false;
   if (in_proj_qkv) cudaFree(in_proj_qkv);
   if (in_proj_z) cudaFree(in_proj_z);
   if (in_proj_a) cudaFree(in_proj_a);
@@ -1609,9 +1632,28 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
       w.in_proj_qkv_fp8.w == nullptr && (hs % 8) == 0;
   const bool gdn_row = ordered && T == 1 && hs == 2048 && in_qkv == 8192 &&
                        v_dim == 4096 && nv == 32;
+  if (w.stored_gdn && (!ordered || hs != 2048 || in_qkv != 8192 ||
+                       v_dim != 4096 || nv != 32 || !workspace ||
+                       workspace_bytes < kGemmMin))
+    return Status::Fail("invalid stored GDN projection context");
+  // The ordered projection never uses GEMM workspace. Expand just one
+  // matrix at a time in that region, in stream order with its consumer.
+  auto* dense = static_cast<uint16_t*>(workspace);
+  auto project = [&](const uint16_t* input, const uint16_t* weight,
+                     const auto* shadow, uint16_t* y, int n, int k) -> Status {
+    if (w.stored_gdn) {
+      if (!gdn_storage::Expand(weight, dense, n, k, stream) ||
+          !OrderedProjection(input, dense, y, T, n, k, stream))
+        return Status::Fail("stored GDN matrix projection failed");
+      return {};
+    }
+    return CheckGemm(ProjGemm(input, weight, shadow, y, T, n, k, 1.0f, 0.0f,
+                              workspace, workspace_bytes, stream));
+  };
   if (gdn_row) {
-    if (!OrderedGdnRow(x, w.in_proj_qkv, w.in_proj_z, w.in_proj_a, w.in_proj_b,
-                       d_qkv_raw, d_z, d_a, d_beta, stream))
+    auto launch = w.stored_gdn ? gdn_storage::InputRow : OrderedGdnRow;
+    if (!launch(x, w.in_proj_qkv, w.in_proj_z, w.in_proj_a, w.in_proj_b,
+                d_qkv_raw, d_z, d_a, d_beta, stream))
       return Status::Fail("ordered GDN input projection launch failed");
   } else if (rowwise_inproj) {
     bool ok = true;
@@ -1621,9 +1663,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
                    1.0f, stream);
     if (!ok) return Status::Fail("in_proj_qkv rowwise GEMV failed");
   } else {
-    s = CheckGemm(ProjGemm(x, w.in_proj_qkv, &w.in_proj_qkv_fp8, d_qkv_raw, T,
-                           in_qkv, hs, 1.0f, 0.0f, workspace, workspace_bytes,
-                           stream));
+    s = project(x, w.in_proj_qkv, &w.in_proj_qkv_fp8, d_qkv_raw, in_qkv, hs);
     if (!s.ok()) {
       return s;
     }
@@ -1647,8 +1687,14 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
           std::fclose(f);
         }
       };
+      if (w.stored_gdn &&
+          ((gdn_row && !gdn_storage::Expand(w.in_proj_qkv, dense, in_qkv, hs,
+                                            stream)) ||
+           cudaStreamSynchronize(stream) != cudaSuccess))
+        return Status::Fail("stored GDN capture failed");
       wcap("x", x, static_cast<size_t>(T) * hs);
-      wcap("weight", w.in_proj_qkv, static_cast<size_t>(in_qkv) * hs);
+      wcap("weight", w.stored_gdn ? dense : w.in_proj_qkv,
+           static_cast<size_t>(in_qkv) * hs);
       wcap("qkv_raw", d_qkv_raw, static_cast<size_t>(T) * in_qkv);
     }
   }
@@ -1665,8 +1711,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
     }
   }
   if (!gdn_row) {
-    s = CheckGemm(ProjGemm(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, T, v_dim, hs,
-                           1.0f, 0.0f, workspace, workspace_bytes, stream));
+    s = project(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, v_dim, hs);
     if (!s.ok()) return s;
     s = CheckGemm(Bf16Gemm(x, w.in_proj_a, d_a, T, nv, hs, 1.0f, 0.0f,
                            workspace, workspace_bytes, stream));
@@ -1919,9 +1964,12 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   mt(7, 1);  // lin_state end
   // 5. Output projection.
   mt(8, 0);  // lin_outproj start
-  s = CheckGemm(ProjGemm(d_y_ssm, w.out_proj, &w.out_proj_fp8, out, T, hs,
-                         v_dim, 1.0f, 0.0f, workspace, workspace_bytes,
-                         stream));
+  if (gdn_row && w.stored_gdn) {
+    if (!gdn_storage::OutputRow(d_y_ssm, w.out_proj, out, stream))
+      return Status::Fail("stored GDN output projection failed");
+  } else {
+    s = project(d_y_ssm, w.out_proj, &w.out_proj_fp8, out, hs, v_dim);
+  }
   mt(8, 1);  // lin_outproj end
   if (!s.ok()) return s;
   return Status();

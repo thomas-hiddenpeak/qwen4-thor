@@ -25,6 +25,7 @@
 #include "q4t/runtime/residency_config.h"
 #include "q4t/runtime/cleanup_policy.h"
 #include "q4t/runtime/prefill_kernels.h"
+#include "gdn_storage.cuh"
 #include "vocab_storage.cuh"
 
 #include <cuda_bf16.h>
@@ -485,6 +486,26 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
   m->ws_bytes = ws;
   if (!(s = alloc(&m->d_ws, ws))) return s;
   if (cfg.IsQwen4Moe35B()) {
+    int stored_layers = 0;
+    size_t stored_bytes = 0;
+    for (auto& layer : m->layers) {
+      if (layer.is_full_attention) continue;
+      auto& w = layer.linear;
+      if (w.hidden_size != 2048 || w.nkh != 16 || w.nv != 32 ||
+          w.kd != 128 || w.vd != 128 || w.in_proj_qkv_fp8.w ||
+          w.in_proj_z_fp8.w || w.out_proj_fp8.w)
+        continue;
+      size_t bytes = 0;
+      s = gdn_storage::Prepare(w.in_proj_qkv, w.in_proj_z, w.out_proj,
+                               m->d_ws, ws, bytes, stream);
+      if (!s.ok()) return s;
+      w.stored_gdn = bytes != 0;
+      stored_layers += w.stored_gdn;
+      stored_bytes += bytes;
+    }
+    std::fprintf(stderr, "[35b] stored_gdn layers=%d bytes=%zu dense=%zu\n",
+                 stored_layers, stored_bytes,
+                 static_cast<size_t>(stored_layers) * 64 * 1024 * 1024);
     s = vocab::Prepare(m->head, cfg.max_prefill, m->d_ws, ws, m->head_scratch,
                        stream);
     if (!s.ok()) return s;

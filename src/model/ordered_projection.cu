@@ -1,10 +1,14 @@
 #include "q4t/model/ordered_projection.h"
 
+#include "gdn_storage.cuh"
+#include "vocab_bits.cuh"
+
 #include <cuda_bf16.h>
 #include <cuda_pipeline.h>
 #include <cuda_runtime.h>
 
 #include <cstdint>
+#include <cstring>
 
 namespace q4t::model {
 namespace {
@@ -222,6 +226,109 @@ __global__ void ProjectNarrow(const Pack* __restrict__ x,
 // Each 35B HC down or injection output spans 8192 channels. Load contiguous
 // intervals cooperatively, without reducing partial sums across lanes.
 constexpr int kHcPacks = 8192 / 8;
+constexpr int kHcRows = 104;
+constexpr int kHcQuads = kHcRows / 4;
+static_assert(kHcQuads == 26 && kHcRows + 2 <= kSide);
+
+// Two blocks share a range of tokens. Each block computes half of the
+// down projection and half of the injection. The final warp reads the
+// same normalized inputs as the down projection, one quad per lane.
+__global__ __launch_bounds__(kThreads, 2) void ProjectHcPrefill(
+    const Pack* __restrict__ x, const Pack* __restrict__ w,
+    const Pack* __restrict__ gate, __nv_bfloat16* __restrict__ down,
+    __nv_bfloat16* __restrict__ inject, int rows) {
+  __shared__ SharedTile xs, ws;
+  __shared__ TileReader::Slice next_x, next_w;
+  const int row = blockIdx.x * kHcRows;
+  const int col = blockIdx.y * kSide;
+  const int first = blockIdx.y * 2;
+  const int tid = threadIdx.x;
+  const int tx = tid % 16;
+  const int ty = tid / 16;
+  const int quad = tid - 224;
+  const int count = min(kHcRows, rows - row);
+  TileReader inputs(x + row * kHcPacks, kHcPacks, count);
+  const TileReader weights(w + col * kHcPacks, kHcPacks, kSide);
+  // The second slice covers rows 64..127. Rows 104 and 105, which
+  // cannot hold tokens, supply two K-contiguous injection weights.
+  const int extra = tid / 4 + 64 - kHcRows;
+  if (extra >= 0 && extra < 2)
+    inputs.rows[1] = gate + (first + extra) * kHcPacks + tid % 4;
+  float acc[8][8] = {};
+  float raw[4][2] = {};
+  inputs.Fetch(0, next_x);
+  weights.Fetch(0, next_w);
+  __pipeline_commit();
+  for (int base = 0; base < kHcPacks; base += kDepth / 8) {
+    __pipeline_wait_prior(0);
+    TileReader::Stage(next_x, xs);
+    TileReader::Stage(next_w, ws);
+    __syncthreads();
+    const int next = base + kDepth / 8;
+    if (next < kHcPacks) {
+      inputs.Fetch(next, next_x);
+      weights.Fetch(next, next_w);
+      __pipeline_commit();
+    }
+    if (ty < kHcQuads / 2) {
+#pragma unroll 8
+      for (int p = 0; p < kDepth; ++p) {
+        Quad a[2], b[2];
+#pragma unroll
+        for (int i = 0; i < 2; ++i) {
+          a[i] = xs[p][QuadIndex(ty + i * (kHcQuads / 2), p / 8)];
+          b[i] = ws[p][QuadIndex(tx + i * 16, p / 8)];
+        }
+#pragma unroll
+        for (int i = 0; i < 8; ++i) {
+#pragma unroll
+          for (int j = 0; j < 8; ++j)
+            acc[i][j] = __fmaf_rn(a[i / 4].value[i % 4],
+                                   b[j / 4].value[j % 4], acc[i][j]);
+        }
+      }
+    } else if (quad >= 0 && quad < kHcQuads) {
+#pragma unroll 4
+      for (int p = 0; p < kDepth; ++p) {
+        const Quad a = xs[p][QuadIndex(quad, p / 8)];
+        const Quad b = xs[p][QuadIndex(kHcQuads, p / 8)];
+#pragma unroll
+        for (int i = 0; i < 4; ++i) {
+#pragma unroll
+          for (int j = 0; j < 2; ++j)
+            raw[i][j] = __fmaf_rn(a.value[i], b.value[j], raw[i][j]);
+        }
+      }
+    }
+    __syncthreads();
+  }
+  if (ty < kHcQuads / 2) {
+#pragma unroll
+    for (int i = 0; i < 8; ++i) {
+      const int r = 4 * ty + i % 4 + (i / 4) * (kHcRows / 2);
+      if (r >= count) continue;
+      auto* dst = down + (row + r) * 256 + col;
+#pragma unroll
+      for (int j = 0; j < 8; j += 4) {
+        ResultQuad packed;
+#pragma unroll
+        for (int v = 0; v < 4; ++v)
+          packed.value[v] = __float2bfloat16_rn(acc[i][j + v]);
+        *reinterpret_cast<ResultQuad*>(dst + OutputOffset(tx, j)) = packed;
+      }
+    }
+  } else if (quad >= 0 && quad < kHcQuads) {
+#pragma unroll
+    for (int i = 0; i < 4; ++i) {
+      const int r = 4 * quad + i;
+      if (r >= count) continue;
+#pragma unroll
+      for (int j = 0; j < 2; ++j)
+        inject[(row + r) * 4 + first + j] = __float2bfloat16_rn(raw[i][j]);
+    }
+  }
+}
+
 constexpr int kTile = 128;
 constexpr int kColumns = 4;
 constexpr int kHcWarp = 32;
@@ -466,6 +573,12 @@ Projection Pair(const uint16_t* w, uint16_t* y) {
           reinterpret_cast<__nv_bfloat16*>(y)};
 }
 
+}  // namespace
+
+#include "gdn_storage_impl.cuh"
+
+namespace {
+
 // Dispatch the two one-warp projections alongside the wide grids. Keep
 // disjoint output rows and complete each dot in the same lane as before.
 __global__ void ProjectGdn(const Pack* x, Projection qkv, Projection z,
@@ -626,6 +739,23 @@ bool OrderedQsaRow(const uint16_t* x, const uint16_t* qg_weight,
       reinterpret_cast<const Pack*>(x), Pair(qg_weight, qg), Pair(k_weight, k),
       Pair(v_weight, v), Pair(index_weight, iq),
       Pair(index_weight + 512 * 2048, ik));
+  return cudaGetLastError() == cudaSuccess;
+}
+
+bool OrderedHcPrefill(const uint16_t* x, const uint16_t* down_weight,
+                      const uint16_t* inject_weight, uint16_t* down,
+                      uint16_t* inject, int rows, cudaStream_t stream) {
+  if (rows < 128 || rows > 8192 || !ValidInput(x) || !ValidInput(down_weight) ||
+      !ValidInput(inject_weight) || !down || !inject ||
+      reinterpret_cast<uintptr_t>(down) % alignof(ResultQuad))
+    return false;
+  const dim3 grid((rows + kHcRows - 1) / kHcRows, 2);
+  ProjectHcPrefill<<<grid, kThreads, 0, stream>>>(
+      reinterpret_cast<const Pack*>(x),
+      reinterpret_cast<const Pack*>(down_weight),
+      reinterpret_cast<const Pack*>(inject_weight),
+      reinterpret_cast<__nv_bfloat16*>(down),
+      reinterpret_cast<__nv_bfloat16*>(inject), rows);
   return cudaGetLastError() == cudaSuccess;
 }
 

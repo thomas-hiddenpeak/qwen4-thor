@@ -16,23 +16,23 @@ __host__ __device__ constexpr bool Fits(uint32_t v) {
   return a - 0x3600u < 0x800u && b - 0x3600u < 0x800u;
 }
 
-// Subtract biased exponent 108 without borrowing between halves.
+// Subtract the repeated minimum exponent without borrowing between halves.
 // Place the fourth pair in the three unused nibbles of each half.
-__host__ __device__ constexpr uint3 Encode(uint4 raw) {
-  const uint32_t d = raw.w - kBase;
-  return {(raw.x - kBase) | ((d << 11) & 0x78007800u),
-          (raw.y - kBase) | ((d << 7) & 0x78007800u),
-          (raw.z - kBase) | ((d << 3) & 0x38003800u) |
+__host__ __device__ constexpr uint3 Encode(uint4 raw, uint32_t base = kBase) {
+  const uint32_t d = raw.w - base;
+  return {(raw.x - base) | ((d << 11) & 0x78007800u),
+          (raw.y - base) | ((d << 7) & 0x78007800u),
+          (raw.z - base) | ((d << 3) & 0x38003800u) |
               ((d >> 1) & 0x40004000u)};
 }
 
-__host__ __device__ constexpr uint4 Decode(uint3 packed) {
+__host__ __device__ constexpr uint4 Decode(uint3 packed, uint32_t base = kBase) {
   const uint32_t d = ((packed.x >> 11) & 0x000f000fu) |
                      ((packed.y >> 7) & 0x00f000f0u) |
                      ((packed.z >> 3) & 0x07000700u) |
                      ((packed.z << 1) & 0x80008000u);
-  return {(packed.x & kKept) + kBase, (packed.y & kKept) + kBase,
-          (packed.z & kKept) + kBase, d + kBase};
+  return {(packed.x & kKept) + base, (packed.y & kKept) + base,
+          (packed.z & kKept) + base, d + base};
 }
 
 }  // namespace q4t::model::vocab
