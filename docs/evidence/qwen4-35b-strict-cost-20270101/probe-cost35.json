@@ -1,0 +1,130 @@
+{
+  "program": "1ccf106acab05866801c1acbf6f257e236d471c86b51fe7067906e92b5b585b8",
+  "workspace": "8dc3ca49118cf385de84335ff05bf746f3844d97",
+  "cases": [
+    {
+      "label": "full",
+      "m": 128,
+      "n": 8192,
+      "k": 256,
+      "raw": 115,
+      "selected": 31264,
+      "missed": 0,
+      "peak": 292,
+      "guards": true,
+      "old_redo": 58778,
+      "old_miss": 0
+    },
+    {
+      "label": "tail",
+      "m": 129,
+      "n": 8192,
+      "k": 256,
+      "raw": 116,
+      "selected": 31503,
+      "missed": 0,
+      "peak": 294,
+      "guards": true,
+      "old_redo": 59230,
+      "old_miss": 0
+    },
+    {
+      "label": "one_short",
+      "m": 255,
+      "n": 8192,
+      "k": 256,
+      "raw": 235,
+      "selected": 62180,
+      "missed": 0,
+      "peak": 290,
+      "guards": true,
+      "old_redo": 116882,
+      "old_miss": 0
+    },
+    {
+      "label": "half_ulp",
+      "m": 128,
+      "n": 8192,
+      "k": 256,
+      "raw": 32768,
+      "selected": 98304,
+      "missed": 0,
+      "peak": 768,
+      "guards": true,
+      "old_redo": 188416,
+      "old_miss": 0
+    },
+    {
+      "label": "signed",
+      "m": 257,
+      "n": 8192,
+      "k": 256,
+      "raw": 2105344,
+      "selected": 2105344,
+      "missed": 0,
+      "peak": 8192,
+      "guards": true,
+      "old_redo": 2105344,
+      "old_miss": 0
+    },
+    {
+      "label": "inside",
+      "m": 193,
+      "n": 8192,
+      "k": 256,
+      "raw": 98304,
+      "selected": 442368,
+      "missed": 0,
+      "peak": 6912,
+      "guards": true,
+      "old_redo": 1179648,
+      "old_miss": 0
+    },
+    {
+      "label": "zeros",
+      "m": 191,
+      "n": 8192,
+      "k": 256,
+      "raw": 0,
+      "selected": 1564672,
+      "missed": 0,
+      "peak": 8192,
+      "guards": true,
+      "old_redo": 1564672,
+      "old_miss": 0
+    },
+    {
+      "label": "units",
+      "m": 192,
+      "n": 8192,
+      "k": 256,
+      "raw": 0,
+      "selected": 0,
+      "missed": 0,
+      "peak": 0,
+      "guards": true,
+      "old_redo": 0,
+      "old_miss": 0
+    },
+    {
+      "label": "chunk",
+      "m": 1025,
+      "n": 8192,
+      "k": 256,
+      "raw": 883,
+      "selected": 250320,
+      "missed": 0,
+      "peak": 296,
+      "guards": true,
+      "old_redo": 470870,
+      "old_miss": 0
+    }
+  ],
+  "child": {
+    "utc": "2026-12-31T22:19:34.092006+00:00",
+    "monotonic": 6945656.608886941,
+    "pid": 680713,
+    "event": "child_started",
+    "child_pid": 680717
+  }
+}
