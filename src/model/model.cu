@@ -23,6 +23,7 @@
 #include "q4t/runtime/residency_config.h"
 #include "q4t/runtime/cleanup_policy.h"
 #include "q4t/runtime/prefill_kernels.h"
+#include "gdn_storage.cuh"
 #include "vocab_storage.cuh"
 
 #include <cuda_bf16.h>
@@ -177,6 +178,8 @@ void Model::Free() {
   verify_ckpt_cap = 0;
   InvalidateVerifyCheckpoints(*this);
   ws_bytes = 0;
+  token_ws_bytes = 0;
+  gdn_cache = {};
 }
 
 Status LoadPleHashParams(const io::WeightLoader& loader,
@@ -472,13 +475,26 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
 
   if (lt) t_buf = NowMs() - t0;
   // Forward workspace: max over layers (and the head).
-  size_t ws = ModelHeadWorkspaceBytes(cfg.max_prefill, cfg.hs);
-  for (auto& l : m->layers) {
-    ws = std::max(
-        ws, DecoderLayerWorkspaceBytes(
-                cfg.max_prefill, l.is_full_attention, l.has_ple, cfg.hs, cfg.E,
-                cfg.moe_is, cfg.shared_is, cfg.topk, &l.full,
-                std::max(l.attn_hc.lowrank, l.mlp_hc.lowrank)));
+  const auto workspace_bytes = [&](int rows) {
+    size_t bytes = ModelHeadWorkspaceBytes(rows, cfg.hs);
+    for (const auto& l : m->layers) {
+      bytes = std::max(
+          bytes, DecoderLayerWorkspaceBytes(
+                     rows, l.is_full_attention, l.has_ple, cfg.hs, cfg.E,
+                     cfg.moe_is, cfg.shared_is, cfg.topk, &l.full,
+                     std::max(l.attn_hc.lowrank, l.mlp_hc.lowrank)));
+    }
+    return bytes;
+  };
+  const size_t ws = workspace_bytes(cfg.max_prefill);
+  m->token_ws_bytes = 0;
+  m->gdn_cache = {};
+  if (cfg.IsQwen4Moe35B() && cfg.max_seq == 1) {
+    const size_t bytes =
+        std::max(workspace_bytes(1), ArgmaxBf16WorkspaceBytes(1, cfg.vocab));
+    const size_t front = (bytes + 255) & ~size_t{255};
+    if (front <= ws && ws - front >= gdn_storage::kSlot)
+      m->token_ws_bytes = front;
   }
   m->ws_bytes = ws;
   if (!(s = alloc(&m->d_ws, ws))) return s;
@@ -554,7 +570,7 @@ Status FinishLayerTiming(const Model& m, bool layer_timing,
   return hs ? *hs : Status();
 }
 
-enum class LayerPass { kPrefill, kDecode, kMixed };
+enum class LayerPass { kPrefill, kDecode, kMixed, kSingleToken };
 
 // Shared layer loop over [0, num_layers), reading `trunk`/`next` (ping-pong)
 // and the per-token PLE embeddings `ple_emb` (null when no PLE layer in range).
@@ -580,6 +596,16 @@ Status RunLayers(
   InvalidateVerifyCheckpoints(m);
   const ModelConfig& cfg = m.cfg;
   const OrderedProjectionScope projection_scope(cfg.IsQwen4Moe35B());
+  // The caller serializes model workspace use. Retain only immutable weight
+  // views, only between consecutive ordinary forwards on the same stream.
+  // Invalidate before any borrower (including a failed forward) can write.
+  const bool borrow = pass == LayerPass::kSingleToken && T == 1 &&
+                      m.token_ws_bytes && logits && !trunk_out &&
+                      !runtime::UsePrefillKernels();
+  const size_t scratch = borrow ? m.token_ws_bytes : m.ws_bytes;
+  const int capacity = (m.ws_bytes - scratch) / gdn_storage::kSlot;
+  const int ready = stream == m.gdn_cache.stream ? m.gdn_cache.ready : 0;
+  m.gdn_cache = {};
   // Every model entry point already owns the logical positions copied to
   // m.d_positions. Reduce once on host, not once per full-attention layer.
   // Packed/ragged batches need the maximum over all rows, not the last row.
@@ -693,9 +719,24 @@ Status RunLayers(
                                 ckpt_stride * ple_elems;
     }
     if (layer_timing) cudaEventRecord(lt_ev[2 * (l + 1)], stream);
+    // Build at most one new layer per step. The original BF16 matrices
+    // remain authoritative for prefill, verification and uncached layers.
+    void* gdn_inputs = nullptr;
+    if (!m.layers[l].is_full_attention && lin_idx < capacity &&
+        lin_idx <= ready) {
+      const auto& w = m.layers[l].linear;
+      gdn_inputs = static_cast<char*>(m.d_ws) + scratch +
+                   lin_idx * gdn_storage::kSlot;
+      if (lin_idx == ready &&
+          (w.hidden_size != 2048 || w.in_qkv() != 8192 || w.v_dim() != 4096 ||
+           w.nv != 32 ||
+           !gdn_storage::Build(gdn_inputs, w.in_proj_qkv, w.in_proj_z,
+                               stream)))
+        return Status::Fail("GDN input view construction failed");
+    }
     Status s = DecoderLayerForward(m.layers[l], trunk, ple_emb, next,
                                    m.d_positions, seq_rope_pos, T, m.d_ws,
-                                   m.ws_bytes, stream, layer_ssm_ckpt,
+                                   scratch, stream, layer_ssm_ckpt,
                                    layer_conv_ckpt, num_ckpt, seq_id, d_seq_id,
                                    m.d_rope_pos, tokens_per_seq,
                                    layer_ple_conv_ckpt, ragged, max_position,
@@ -711,7 +752,8 @@ Status RunLayers(
                                        : nullptr,
                                    (m.layers[l].has_ple && gated_n_captures)
                                        ? gated_n_captures[ple_idx]
-                                       : nullptr);
+                                       : nullptr,
+                                   gdn_inputs);
     if (!s.ok()) return s;
     if (layer_timing) cudaEventRecord(lt_ev[2 * (l + 2)], stream);
     if (!m.layers[l].is_full_attention) lin_idx++;
@@ -753,8 +795,11 @@ Status RunLayers(
   }
   const auto forward_head = [&](const uint16_t* input, int rows) {
     if (m.head_scratch.empty())
-      return HeadForward(m.head, input, logits, rows, m.d_ws, m.ws_bytes,
+      return HeadForward(m.head, input, logits, rows, m.d_ws, scratch,
                          stream);
+    if (borrow)
+      return HeadForward(m.head, input, logits, rows, m.head_scratch.data(),
+                         m.head_scratch.size(), stream);
     return HeadForward(m.head, input, logits, rows, m.head_scratch.data(),
                        m.head_scratch.size(), stream,
                        {static_cast<uint16_t*>(m.d_ws),
@@ -776,7 +821,18 @@ Status RunLayers(
   }
   if (layer_timing)
     cudaEventRecord(lt_ev[2 * (cfg.num_layers + 1) + 1], stream);
-  return FinishLayerTiming(m, layer_timing, lt_ev, T, &hs);
+  Status result = FinishLayerTiming(m, layer_timing, lt_ev, T, &hs);
+  if (borrow && result.ok()) {
+    const int count = std::min(capacity, lin_idx);
+    m.gdn_cache = {stream, std::min(count, ready + 1)};
+    if (ready + 1 == count) {
+      std::fprintf(stderr,
+                   "[35b] gdn_decode_views layers=%d front=%zu slot=%zu "
+                   "workspace=%zu\n",
+                   count, scratch, gdn_storage::kSlot, m.ws_bytes);
+    }
+  }
+  return result;
 }
 
 // Reset all per-layer persistent state (linear SSM/conv, full KV/indexer)
@@ -784,6 +840,7 @@ Status RunLayers(
 // Invalidates the mutable checkpoint record as well as device state.
 Status ResetAllLayers(const Model& m, cudaStream_t stream, int seq_id = 0) {
   InvalidateVerifyCheckpoints(m);
+  m.gdn_cache = {};
   for (const auto& l : m.layers) l.ResetState(seq_id, stream);
   return Status();
 }
@@ -994,7 +1051,8 @@ Status ModelDecodeStep(const Model& m, int32_t token_id, int position,
   }
 
   // 5. Layer loop + head.
-  return RunLayers(m, LayerPass::kDecode, m.d_trunk, m.d_trunk2, ids64.data(),
+  return RunLayers(m, LayerPass::kSingleToken, m.d_trunk, m.d_trunk2,
+                   ids64.data(),
                    hist.data(), &pos, 1, logits, stream, trunk_out, nullptr,
                    nullptr, 0, seq_id);
 }
@@ -1236,7 +1294,8 @@ Status ModelDecodeBatchMulti(const Model& m, const int32_t* tokens,
 
   // 4. Layer loop + head — NO reset, continues from each sequence's current
   //    per-layer state (selected per-token via d_seq_id).
-  return RunLayers(m, LayerPass::kDecode, m.d_trunk, m.d_trunk2, ids64.data(),
+  return RunLayers(m, LayerPass::kSingleToken, m.d_trunk, m.d_trunk2,
+                   ids64.data(),
                    hist.data(), positions, B, logits, stream, trunk_out,
                    nullptr, nullptr, 0, 0, m.d_seq_id);
 }

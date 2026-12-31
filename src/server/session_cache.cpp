@@ -155,7 +155,7 @@ void SessionCache::Release(const std::string& key, bool success) {
   Refresh();
   auto it = entries_.find(key);
   if (it != entries_.end() && !it->second->published) {
-    if (success)
+    if (success && !it->second->prepared_rows)
       it->second->published = true;
     else
       Erase(it);
@@ -195,11 +195,13 @@ int SessionCache::Match(const std::string& key, std::span<const int32_t> prompt,
 Status SessionCache::Transfer(Entry* entry,
                               std::span<const SessionRange> ranges,
                               const Copy& copy, const Cancel& cancel,
-                              bool restore, SessionSaveTiming* timing) {
+                              bool restore, SessionSaveTiming* timing,
+                              KvPreparation kv) {
   size_t offset = 0;
   size_t block = 0;
   size_t digest_index = 0;
   PrefixHash pair;
+  const bool staged = kv.previous || kv.ready;
   const bool overlap = overlap_hash_ && entry->layout == SessionLayout::kTarget;
   for (const auto& range : ranges) {
     for (size_t start = 0; start < range.bytes;) {
@@ -209,6 +211,25 @@ Status SessionCache::Transfer(Entry* entry,
       // The in-process shared target cache has a fixed transfer policy for
       // its lifetime. Incremental and private layouts keep one digest per I/O.
       const bool split = overlap && disk_size >= (1 << 20);
+      if (staged) {
+        const size_t end = start + size;
+        // Only full KV blocks below the committed high-water mark can
+        // survive another chunk. Keep the canonical offsets, including
+        // unfilled gaps for all mutable ranges. Strides are checked in Save.
+        const auto complete = [&](int rows) {
+          return size == kStagingBytes &&
+                 end <= static_cast<size_t>(rows) * range.kv_row_bytes;
+        };
+        if (digest_index + 1 + split > entry->digests.size())
+          return Status::Fail("session cache preparation digest count");
+        if (complete(kv.previous) || (kv.ready && !complete(kv.ready))) {
+          start = end;
+          offset += disk_size;
+          digest_index += 1 + split;
+          ++block;
+          continue;
+        }
+      }
       auto* state = static_cast<uint8_t*>(range.data) + start;
       if (restore) {
         if (!entry->offsets.empty() && block >= entry->offsets.size())
@@ -261,8 +282,14 @@ Status SessionCache::Transfer(Entry* entry,
                       : io_->Write(entry->file, offset, block_bytes, cancel);
         }
         if (!s) return s;
-        entry->digests.push_back(digest);
-        if (split) entry->digests.push_back(pair.second());
+        if (staged) {
+          entry->digests[digest_index] = digest;
+          if (split) entry->digests[digest_index + 1] = pair.second();
+          entry->prepared_bytes += disk_size;
+        } else {
+          entry->digests.push_back(digest);
+          if (split) entry->digests.push_back(pair.second());
+        }
         if (timing) {
           timing->data_bytes += size;
           timing->disk_bytes += disk_size;
@@ -274,7 +301,8 @@ Status SessionCache::Transfer(Entry* entry,
       digest_index += 1 + split;
     }
   }
-  if (offset != entry->bytes || digest_index != entry->digests.size())
+  if (offset != entry->bytes || digest_index != entry->digests.size() ||
+      (staged && !kv.ready && entry->prepared_bytes != offset))
     return Status::Fail("session cache layout mismatch");
   return Status();
 }
@@ -418,10 +446,17 @@ Status SessionCache::Save(const std::string& key,
                           SessionSaveTiming* timing, SessionLayout layout,
                           SessionCacheLifetime lifetime,
                           std::span<const SessionMediaBlock> media,
-                          int rope_delta) {
+                          int rope_delta, KvPreparation kv) {
   if (prefix.empty() || prefix.size() > kMaxPrefix + 1)
     return Status::Fail("session cache prefix limits");
   const int boundary = static_cast<int>(prefix.size()) - 1;
+  const bool staged = kv.previous || kv.ready;
+  if (staged &&
+      (!overlap_hash_ || layout != SessionLayout::kTarget || !media.empty() ||
+       rope_delta || d0 != -1 || prefix.back() != -1 || kv.previous < 0 ||
+       kv.previous >= boundary || kv.ready >= boundary ||
+       (kv.ready && kv.ready <= kv.previous)))
+    return Status::Fail("session cache preparation boundary");
   const int media_count = SessionMediaPrefix(media, boundary);
   if (media_count < 0 || rope_delta > 0 || rope_delta < -boundary ||
       (!media_count && rope_delta != 0) ||
@@ -454,19 +489,47 @@ Status SessionCache::Save(const std::string& key,
     if (!busy_.contains(key) || prefix.size() <= size_t(min_prefix_) ||
         prefix.size() > kMaxPrefix + 1 || ranges.empty())
       return Status::Fail("session cache save admission");
-    if (incremental_ && ranges.size() > 1024)
+    if ((incremental_ || staged) && ranges.size() > 1024)
       return Status::Fail("session cache incremental range limit");
     size_t blocks = 0;
+    size_t split_blocks = 0;
     for (const auto& range : ranges) {
       if (!range.data || !range.bytes || range.bytes > disk_budget_ ||
           Aligned(range.bytes) > disk_budget_ - bytes)
         return Status::Fail("session cache save range/budget");
       bytes += Aligned(range.bytes);
       blocks += (range.bytes + kStagingBytes - 1) / kStagingBytes;
+      if (staged) {
+        if (range.kv_row_bytes &&
+            (range.bytes % range.kv_row_bytes ||
+             range.bytes / range.kv_row_bytes != size_t(boundary)))
+          return Status::Fail("session cache preparation stride");
+        split_blocks += range.bytes / kStagingBytes;
+        split_blocks += Aligned(range.bytes % kStagingBytes) >= (1 << 20);
+      }
     }
-    if (incremental_ && blocks > 8192)
+    if ((incremental_ || staged) && blocks > 8192)
       return Status::Fail("session cache incremental block limit");
     auto old = entries_.find(key);
+    if (kv.previous || (old != entries_.end() && old->second->prepared_rows)) {
+      if (old == entries_.end() || !kv.previous ||
+          old->second->prepared_rows != kv.previous)
+        return Status::Fail("session cache preparation lost");
+      bytes_ -= std::max(old->second->bytes, old->second->disk_charge);
+      entry = std::move(old->second);
+      entries_.erase(old);
+      old = entries_.end();
+      if (entry->published || entry->sources.size() != ranges.size() ||
+          !std::equal(prefix.begin(), prefix.end(), entry->prefix.begin(),
+                      entry->prefix.end()))
+        return Status::Fail("session cache preparation identity");
+      for (size_t i = 0; i < ranges.size(); ++i) {
+        const auto& src = entry->sources[i];
+        if (src.data != ranges[i].data || src.bytes != ranges[i].bytes ||
+            src.kv_row_bytes != ranges[i].kv_row_bytes)
+          return Status::Fail("session cache preparation changed");
+      }
+    }
     if (incremental_ && old != entries_.end()) {
       const auto& prior = *old->second;
       bool eligible =
@@ -524,17 +587,27 @@ Status SessionCache::Save(const std::string& key,
     entry->layout = layout;
     entry->media.assign(media.begin(), media.begin() + media_count);
     entry->rope_delta = rope_delta;
-    entry->prefix.assign(prefix.begin(), prefix.end());
+    if (!kv.previous) entry->prefix.assign(prefix.begin(), prefix.end());
     entry->used = std::chrono::steady_clock::now();
-    if (!incremental_)
+    if (staged && !kv.previous) {
+      entry->sources.assign(ranges.begin(), ranges.end());
+      entry->digests.resize(blocks + split_blocks);
+    }
+    entry->prepared_rows = kv.ready;
+    if (!kv.ready) entry->sources.clear();
+    if (!incremental_ && !kv.previous)
       for (const auto& range : ranges) entry->sizes.push_back(range.bytes);
   }
   Status s =
       incremental_ ? SaveIncremental(entry.get(), ranges, copy, cancel, timing)
-                   : Transfer(entry.get(), ranges, copy, cancel, false, timing);
+                   : Transfer(entry.get(), ranges, copy, cancel, false, timing,
+                              kv);
   if (s && !incremental_) {
     CacheFileStat stat;
     s = io_->Stat(entry->file, &stat, cancel);
+    if (s && staged &&
+        (stat.span_bytes > bytes || (!kv.ready && stat.span_bytes != bytes)))
+      s = Status::Fail("session cache preparation file size");
     if (s) {
       entry->disk_charge = std::max(bytes, size_t(stat.allocated_bytes));
       if (entry->disk_charge > disk_budget_ - bytes_)

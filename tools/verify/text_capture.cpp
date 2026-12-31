@@ -177,6 +177,7 @@ void CheckProjection(int m, int n, int k,
 // Compare all FP32 lanes against the generic per-expert GEMMs. Include both
 // ends of the expert array, a nonmonotonic route and unequal slot weights.
 void CheckExperts(const Model& model) {
+  model.gdn_cache = {};
   constexpr int kWidth = 2048;
   constexpr int kSlots = 8;
   const int32_t ids[kSlots] = {255, 0, 129, 33, 254, 14, 1, 128};
