@@ -68,11 +68,13 @@ python3 -IB verify.py
 固定了原始记录和[历史区间顺序](../qwen4-35b-prefix-groups-20261231/control-calls.txt)。
 若另行进行主机实测，从引擎 `a63acb82b` 对应的运行时和本目录探针构建，
 在允许直接 I/O 且可读整盘统计的本机分区内执行。复测会写入临时文件。
-下列命令只生成新的样本，不覆盖原始记录。
+从含本探针的引擎或配套工作区根目录执行下列命令，只生成新样本，
+不覆盖原始记录。
 
 ```bash
 set -euo pipefail
 umask 077
+mkdir -p .q4t-work
 p=$(mktemp -d "$PWD/.q4t-work/wait-replay.XXXXXXXX")
 src=(src/server/{cache_io,cache_worker,grammar_process,worker_io_broker,session_cache}.cpp
      src/trace/sha256.cpp src/io/json.cpp)
