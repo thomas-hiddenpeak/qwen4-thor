@@ -3705,9 +3705,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                        last ? d_prefill_logits_ : nullptr, nullptr, nullptr,
                        model::LogitsRows::kLastRow,
                        model::SequenceCompletion::kDeferred);
-        // For this model each KV row is 2 KiB per full attention layer.
-        // Prepare only previously completed 8 MiB blocks. The current
-        // submission may still be writing at and beyond base.
+        // Each 8 MiB block holds 4096 KV rows or 32768 raw index rows.
+        // The KV cadence covers both. The current submission may still
+        // be writing at and beyond base.
         constexpr int kRowsPerBlock = SessionCache::kStagingBytes / 2048;
         if (s && !last && base < target && !prepared.disabled &&
             base / kRowsPerBlock > prepared.rows / kRowsPerBlock)

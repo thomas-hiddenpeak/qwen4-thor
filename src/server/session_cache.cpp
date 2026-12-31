@@ -235,7 +235,7 @@ Status SessionCache::Transfer(Entry* entry,
       const bool split = overlap && disk_size >= kSplitThreshold;
       if (staged) {
         const size_t end = start + size;
-        // Only full KV blocks below the committed high-water mark can
+        // Only full KV or raw index blocks below the committed cursor can
         // survive another chunk. Keep the canonical offsets, including
         // unfilled gaps for all mutable ranges. Strides are checked in Save.
         const auto complete = [&](int rows) {

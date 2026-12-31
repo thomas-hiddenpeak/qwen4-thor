@@ -39,42 +39,49 @@ __device__ __forceinline__ int QuadIndex(int quad, int group) {
 }
 
 // Each lane owns two groups of four adjacent rows or columns.
-__device__ __forceinline__ int OutputOffset(int lane, int index) {
-  return 4 * lane + (index % 4) + (index / 4) * (kSide / 2);
+__device__ __forceinline__ int OutputOffset(int lane, int index,
+                                            int side = kSide) {
+  return 4 * lane + (index % 4) + (index / 4) * (side / 2);
 }
 
-// Two fixed rows per lane. An unused row in the last tile can read the
-// first valid row instead: no dot product mixes rows and only r < m is
-// stored. Choose the source once, outside the loop over channels.
+// An unused row in the last tile can read the first valid row. Dot products
+// never mix rows and only r < m is stored. Choose the source once.
+template <int Rows, int Threads>
 struct TileReader {
-  const Pack* rows[2];
+  static constexpr int kPacks = Rows * 4;
+  static constexpr int kLoads = (kPacks + Threads - 1) / Threads;
+  static_assert(Threads % 4 == 0 && Rows <= kSide);
+  const Pack* rows[kLoads];
 
   __device__ TileReader(const Pack* matrix, int packs, int count) {
-    static_assert(kSide * 4 == kThreads * 2);
 #pragma unroll
-    for (int i = 0; i < 2; ++i) {
-      const int row = threadIdx.x / 4 + i * (kThreads / 4);
+    for (int i = 0; i < kLoads; ++i) {
+      const int row = threadIdx.x / 4 + i * (Threads / 4);
       const size_t src = row < count ? row : 0;
       rows[i] = matrix + src * packs + threadIdx.x % 4;
     }
   }
 
-  using Slice = Pack[2][kThreads];
+  using Slice = Pack[kPacks];
 
   __device__ __forceinline__ void Fetch(int base, Slice& slice) const {
 #pragma unroll
-    for (int i = 0; i < 2; ++i)
-      __pipeline_memcpy_async(&slice[i][threadIdx.x], rows[i] + base,
-                              sizeof(Pack));
+    for (int i = 0; i < kLoads; ++i) {
+      const int at = threadIdx.x + i * Threads;
+      if (kPacks % Threads == 0 || at < kPacks)
+        __pipeline_memcpy_async(&slice[at], rows[i] + base, sizeof(Pack));
+    }
   }
 
   static __device__ __forceinline__ void Stage(const Slice& slice,
                                                SharedTile& tile) {
     const int group = threadIdx.x % 4;
 #pragma unroll
-    for (int i = 0; i < 2; ++i) {
-      const Pack values = slice[i][threadIdx.x];
-      const int row = threadIdx.x / 4 + i * (kThreads / 4);
+    for (int i = 0; i < kLoads; ++i) {
+      const int at = threadIdx.x + i * Threads;
+      if (kPacks % Threads && at >= kPacks) continue;
+      const Pack values = slice[at];
+      const int row = at / 4;
       const int quad = QuadIndex(row / 4, group);
 #pragma unroll
       for (int j = 0; j < 8; ++j) {
@@ -90,21 +97,28 @@ struct alignas(8) ResultQuad {
 };
 static_assert(sizeof(ResultQuad) == 8 && kPerThread == 8);
 
-template <bool VectorStore>
-__global__ __launch_bounds__(kThreads, 2) void ProjectTile(
+constexpr int kCompactRows = 104;
+
+template <bool VectorStore, int Rows = kSide>
+__global__ __launch_bounds__(Rows * 2, 2) void ProjectTile(
     const Pack* __restrict__ x, const Pack* __restrict__ w,
     __nv_bfloat16* __restrict__ out, int m, int n, int packs) {
   __shared__ SharedTile xs;
   __shared__ SharedTile ws;
-  __shared__ TileReader::Slice next_x, next_w;
-  static_assert(2 * (sizeof(xs) + sizeof(next_x)) == 48 * 1024);
-  const int row = blockIdx.x * kSide;
+  static_assert(Rows % kPerThread == 0 && kSide == kPerThread * 16);
+  using X = TileReader<Rows, Rows * 2>;
+  using W = TileReader<kSide, Rows * 2>;
+  __shared__ typename X::Slice next_x;
+  __shared__ typename W::Slice next_w;
+  static_assert(sizeof(xs) + sizeof(ws) + sizeof(next_x) + sizeof(next_w) <=
+                48 * 1024);
+  const int row = blockIdx.x * Rows;
   const int col = blockIdx.y * kSide;
   const int tx = threadIdx.x % 16;
   const int ty = threadIdx.x / 16;
   float accum[kPerThread][kPerThread] = {};
-  const TileReader inputs(x + static_cast<size_t>(row) * packs, packs, m - row);
-  const TileReader weights(w + static_cast<size_t>(col) * packs, packs, kSide);
+  const X inputs(x + static_cast<size_t>(row) * packs, packs, m - row);
+  const W weights(w + static_cast<size_t>(col) * packs, packs, kSide);
   inputs.Fetch(0, next_x);
   weights.Fetch(0, next_w);
   __pipeline_commit();
@@ -112,8 +126,8 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
     // Each thread expands only its own completed copies. The block barrier
     // publishes both FP32 tiles before anyone reuses the packed storage.
     __pipeline_wait_prior(0);
-    TileReader::Stage(next_x, xs);
-    TileReader::Stage(next_w, ws);
+    X::Stage(next_x, xs);
+    W::Stage(next_w, ws);
     __syncthreads();
     const int next = base + kDepth / 8;
     if (next < packs) {
@@ -128,7 +142,7 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
       Quad a[2], b[2];
 #pragma unroll
       for (int i = 0; i < 2; ++i) {
-        a[i] = xs[p][QuadIndex(ty + i * 16, p / 8)];
+        a[i] = xs[p][QuadIndex(ty + i * (Rows / kPerThread), p / 8)];
         b[i] = ws[p][QuadIndex(tx + i * 16, p / 8)];
       }
 #pragma unroll
@@ -143,7 +157,7 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
   }
 #pragma unroll
   for (int i = 0; i < kPerThread; ++i) {
-    const int r = row + OutputOffset(ty, i);
+    const int r = row + OutputOffset(ty, i, Rows);
     if (r >= m) continue;
     auto* dst = out + static_cast<size_t>(r) * n + col;
     if constexpr (VectorStore) {
@@ -567,12 +581,25 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
   auto* output = reinterpret_cast<__nv_bfloat16*>(y);
   if (m >= kSide && n >= 256 && n % kSide == 0 && k % kDepth == 0) {
     const dim3 grid((m - 1) / kSide + 1, n / kSide);
-    if (reinterpret_cast<uintptr_t>(y) % alignof(ResultQuad) == 0)
+    // Two column blocks per row tile. Fill Thor's 20 SMs when shortening
+    // the rows makes an exact number of waves without adding a wave.
+    const int compact = (m - 1) / kCompactRows + 1;
+    const bool aligned =
+        reinterpret_cast<uintptr_t>(y) % alignof(ResultQuad) == 0;
+    if (aligned && n == 256 && (k == 8192 || k == 2048) &&
+        OrderedProjectionScope::Compact() && compact % 10 == 0 &&
+        grid.x > static_cast<unsigned>(compact - 10) &&
+        grid.x < static_cast<unsigned>(compact)) {
+      ProjectTile<true, kCompactRows>
+          <<<dim3(compact, 2), kCompactRows * 2, 0, stream>>>(
+              input, weight, output, m, n, k / 8);
+    } else if (aligned) {
       ProjectTile<true><<<grid, kThreads, 0, stream>>>(
           input, weight, output, m, n, k / 8);
-    else
+    } else {
       ProjectTile<false><<<grid, kThreads, 0, stream>>>(
           input, weight, output, m, n, k / 8);
+    }
   } else if (m >= kSide && k == 2048 && (n == 32 || n == 128)) {
     const dim3 grid((m - 1) / 32 + 1, n / 32);
     ProjectNarrow<<<grid, 64, 0, stream>>>(input, weight, output, m, n);

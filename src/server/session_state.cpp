@@ -6,7 +6,8 @@ namespace {
 void AttentionRanges(uint16_t* kv, uint16_t* raw, uint16_t* comp,
                      const model::FullAttentionWeights& weights,
                      const std::vector<int>& capacities, int max_len, int slot,
-                     int prefix, std::vector<SessionRange>* ranges) {
+                     int prefix, std::vector<SessionRange>* ranges,
+                     bool stage_raw = false) {
   const size_t offset = runtime::SequenceOffset(capacities, slot, max_len);
   const size_t kv_row = static_cast<size_t>(weights.nkv) * 2 * weights.hd;
   const auto add = [&](void* data, size_t bytes) {
@@ -15,8 +16,15 @@ void AttentionRanges(uint16_t* kv, uint16_t* raw, uint16_t* comp,
   if (kv_row)
     ranges->push_back({kv ? kv + offset * kv_row : nullptr,
                        prefix * kv_row * 2, kv_row * 2});
-  add(raw ? raw + offset * weights.idx_head_dim : nullptr,
-      static_cast<size_t>(prefix) * weights.idx_head_dim * 2);
+  // WriteIndexRawKernel writes exactly one row at the token position.
+  // Compression only reads these rows. A committed prefix cannot be
+  // overwritten by the following chunk under the single-slot model lock.
+  const size_t raw_row = weights.idx_head_dim * sizeof(uint16_t);
+  if (raw_row) {
+    const size_t stride = stage_raw && raw_row == 256 ? raw_row : 0;
+    ranges->push_back({raw ? raw + offset * weights.idx_head_dim : nullptr,
+                       prefix * raw_row, stride});
+  }
   add(comp ? comp + offset * weights.idx_head_dim : nullptr,
       static_cast<size_t>(prefix / weights.idx_compress) *
           weights.idx_head_dim * 2);
@@ -45,7 +53,9 @@ Status TargetSessionStateRanges(const model::Model& model, int slot, int prefix,
     if (layer.is_full_attention) {
       AttentionRanges(layer.kv_cache, layer.idx_raw, layer.idx_comp, layer.full,
                       layer.seq_capacities, layer.max_len, slot, prefix,
-                      ranges);
+                      ranges, model.cfg.IsQwen4Moe35B() &&
+                                  model.cfg.max_seq == 1 &&
+                                  !model.head_scratch.empty());
     } else {
       recurrent(layer.ssm_state, static_cast<size_t>(layer.linear.nv) *
                                      layer.linear.kd * layer.linear.vd * 4);

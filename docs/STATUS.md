@@ -26,6 +26,11 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[紧凑布局研究](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8258745269)
+延续 30 层普通解码，在 35B 单槽分离词表配置下试验 256 列有序投影分块，
+以及提前保存已提交的原始索引整块。尚未通过无投机 HTTP 先导。
+主线基准、Flash 与 rev800 停机登记不变。
+
 [4096 上限的普通解码](evidence/qwen4-35b-view-capacity-20261231/README.md)
 试验将 GDN 无损副本从 16 层扩至 30 层。关闭所有投机，五档解码中位
 提高 2.30%～2.58%，11 题全对，45 份捕获一致。4K、8K、200K 的冷首词
