@@ -272,6 +272,7 @@ __global__ void ProjectHcRow(const Pack* __restrict__ x,
 // Separate the low and high quads so producers write contiguous vectors.
 // The extra quad lets the four readers use distinct banks.
 constexpr int kHcFeedThreads = (kColumns + 2) * kHcWarp;
+constexpr int kHcUpElements = 8192 * 256;
 using HcPlane = Quad[2 * kHcWarp + 1];
 
 __device__ __forceinline__ void ExpandHc(HcPlane& dst, Pack pack, int lane) {
@@ -287,7 +288,7 @@ __device__ __forceinline__ void ExpandHc(HcPlane& dst, Pack pack, int lane) {
 
 __global__ __launch_bounds__(kHcFeedThreads, 4) void ProjectHcFeed(
     const Pack* x, const Pack* weight, __nv_bfloat16* output,
-    const Pack* inject_weight, __nv_bfloat16* inject) {
+    const Pack* inject_weight, __nv_bfloat16* inject, const uint16_t* up) {
   constexpr int rounds = kHcPacks / kHcWarp;
   static_assert(kHcWarp == 32 && rounds >= 2 && kColumns == 4);
   const bool gate = blockIdx.x == 256 / kColumns;
@@ -309,6 +310,23 @@ __global__ __launch_bounds__(kHcFeedThreads, 4) void ProjectHcFeed(
   float acc = 0;
 #pragma unroll 1
   for (int r = 0; r < rounds; ++r) {
+    // Spread the next fixed matrix over the ordered dots. Only the first
+    // lane of the input producer issues a hint. The gate block has no tile.
+#if __CUDA_ARCH__ >= 900
+    if (up && !gate && tid == kHcWarp) {
+      constexpr int blocks = 256 / kColumns;
+      constexpr int slice = kHcUpElements / (blocks * rounds);
+      static_assert(slice * blocks * rounds == kHcUpElements);
+      static_assert(slice * sizeof(uint16_t) == 2048);
+      const auto* ptr = up + (r * blocks + blockIdx.x) * slice;
+      asm volatile("cp.async.bulk.prefetch.L2.global [%0], %1;"
+                   :
+                   : "l"(__cvta_generic_to_global(ptr)),
+                     "n"(slice * sizeof(uint16_t)));
+    }
+#else
+    (void)up;
+#endif
     // All warps participate. Publish this slot and retire the previous
     // readers before its storage can be reused for the next round.
     __syncthreads();
@@ -440,7 +458,7 @@ __device__ __forceinline__ void FetchRows(RowTile& tile, const Pack* w,
 __device__ __forceinline__ __nv_bfloat16 WideDot(const Pack* x, const Pack* w,
                                                 int packs) {
   __shared__ RowTile buffers[2];
-  // All single-row callers use K = 2048 or 4096, in complete bursts.
+  // The shortest row (HC up, K = 256) still has four complete bursts.
   FetchRows(buffers[0], w, packs);
   FetchRows(buffers[1], w + kBurst, packs);
   float acc = 0;
@@ -608,7 +626,7 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
     ProjectHcRow<256><<<n / kColumns, kTile, 0, stream>>>(input, weight,
                                                          output);
   } else if (m == 1 && n >= 2048 && n % 32 == 0 &&
-             (k == 2048 || k == 4096)) {
+             (k == 2048 || k == 4096 || (n == 8192 && k == 256))) {
     ProjectWide<<<tiles, 32, 0, stream>>>(input, weight, output, k / 8);
   } else if (m == 1 && n % 32 == 0 && k % (8 * kBurst) == 0) {
     ProjectRow<<<tiles, 32, 0, stream>>>(input, weight, output, k / 8);
@@ -665,7 +683,10 @@ bool OrderedQsaRow(const uint16_t* x, const uint16_t* qg_weight,
 
 bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
                    const uint16_t* inject_weight, uint16_t* down,
-                   uint16_t* inject, cudaStream_t stream) {
+                   uint16_t* inject, cudaStream_t stream,
+                   std::span<const uint16_t> up) {
+  if (!up.empty() && (up.size() != kHcUpElements || !ValidInput(up.data())))
+    return false;
   if (!x || !down_weight || !inject_weight || !down || !inject ||
       ((reinterpret_cast<uintptr_t>(x) |
         reinterpret_cast<uintptr_t>(down_weight) |
@@ -676,7 +697,8 @@ bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
       reinterpret_cast<const Pack*>(down_weight),
       reinterpret_cast<__nv_bfloat16*>(down),
       reinterpret_cast<const Pack*>(inject_weight),
-      reinterpret_cast<__nv_bfloat16*>(inject));
+      reinterpret_cast<__nv_bfloat16*>(inject),
+      up.empty() ? nullptr : up.data());
   return cudaGetLastError() == cudaSuccess;
 }
 

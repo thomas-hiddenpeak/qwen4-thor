@@ -1626,9 +1626,20 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
                        d_qg, d_k, d_v, d_iq, d_ik, stream))
       return Status::Fail("ordered QSA input projection launch failed");
   } else {
-    s = CheckGemm(ProjGemm(x, w.q_proj, &w.q_proj_fp8, d_qg, T, qg_dim, hs,
-                           1.f, 0.f, d_gemm_ws, gemm_ws, stream));
-    if (!s.ok()) return s;
+    if (OrderedProjectionScope::Enabled() && T >= 128 && T <= 8192 &&
+        hs == 2048 && nq == 16 && nkv == 2 && hd == 256 &&
+        StudyPrefillEnabled()) {
+      // Q and gate occupy two adjacent, not yet live halves of the
+      // workspace. Use them together only in the untimed comparison.
+      if (d_gate != d_q + static_cast<size_t>(T) * nq * hd ||
+          !StudyPrefillInput(x, w.q_proj, d_qg, d_q, T, qg_dim, d_gemm_ws,
+                             gemm_ws, stream, layer_id))
+        return Status::Fail("QSA prefill input study failed");
+    } else {
+      s = CheckGemm(ProjGemm(x, w.q_proj, &w.q_proj_fp8, d_qg, T, qg_dim, hs,
+                             1.f, 0.f, d_gemm_ws, gemm_ws, stream));
+      if (!s.ok()) return s;
+    }
     s = CheckGemm(ProjGemm(x, w.k_proj, &w.k_proj_fp8, d_k, T, kv_dim, hs,
                            1.f, 0.f, d_gemm_ws, gemm_ws, stream));
     if (!s.ok()) return s;

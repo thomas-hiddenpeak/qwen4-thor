@@ -803,8 +803,11 @@ static Status HyperConnectionMixImpl(
   HcT(1, stream, true);
   Status s;
   if (paired_inject) {
+    std::span<const uint16_t> up;
+    if (w.mix_up && !w.mix_up_fp8.w)
+      up = {w.mix_up, static_cast<size_t>(hc_dim) * lr};
     if (!OrderedHcPair(normed, w.mix_down, w.block_inject, d_down,
-                       paired_inject, stream)) {
+                       paired_inject, stream, up)) {
       s = Status::Fail("HC paired projection failed");
     } else {
       MaybeCaptureMixDown(normed, w.mix_down, d_down, T, lr, hc_dim);
@@ -838,8 +841,15 @@ static Status HyperConnectionMixImpl(
   }
   // 4. up = silu_down @ W_up^T  ([T, lr] x [hc_dim, lr]^T -> [T, hc_dim]).
   HcT(3, stream, true);
-  s = CheckGemm(ProjGemm(d_down, w.mix_up, &w.mix_up_fp8, d_up, T, hc_dim, lr,
-                         1.0f, 0.0f, workspace, workspace_bytes, stream));
+  if (hc == 4 && hs == 2048 && lr == 256 && T >= 128 && T <= 8192 &&
+      OrderedProjectionScope::Enabled() && StudyPrefillEnabled()) {
+    if (!StudyHcUp(d_down, w.mix_up, d_up, T, workspace, workspace_bytes,
+                   stream))
+      s = Status::Fail("HC up study failed");
+  } else {
+    s = CheckGemm(ProjGemm(d_down, w.mix_up, &w.mix_up_fp8, d_up, T, hc_dim,
+                           lr, 1.0f, 0.0f, workspace, workspace_bytes, stream));
+  }
   HcT(3, stream, false);
   if (!s.ok()) {
     release_owned();
