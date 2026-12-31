@@ -18,7 +18,7 @@ class HcMixSubTiming {
   // Then silu covers both activations and combine can include the next norm.
   static constexpr int kOps = 7;
   static HcMixSubTiming& Instance() {
-    static HcMixSubTiming inst;
+    static thread_local HcMixSubTiming inst;
     return inst;
   }
   void Begin() {
@@ -37,9 +37,15 @@ class HcMixSubTiming {
       if (b) cudaEventDestroy(b);
       return;
     }
+    try {
+      pairs_.push_back(Pair{a, b, op});
+    } catch (...) {
+      cudaEventDestroy(a);
+      cudaEventDestroy(b);
+      throw;
+    }
     cudaEventRecord(a, stream);
     last_recorded_ = a;
-    pairs_.push_back(Pair{a, b, op});
   }
   void Stop(int op, cudaStream_t stream) {
     if (!active_) return;
@@ -77,6 +83,11 @@ class HcMixSubTiming {
                          sum[5] + sum[6]);
       }
     }
+    Discard();
+  }
+  void Discard() {
+    active_ = false;
+    last_recorded_ = nullptr;
     for (auto& p : pairs_) {
       cudaEventDestroy(p.a);
       cudaEventDestroy(p.b);

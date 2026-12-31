@@ -18,9 +18,7 @@
 #include "q4t/io/flash_checkpoint.h"
 #include "q4t/model/model.h"
 #include "q4t/model/vision_positions.h"
-#include "q4t/model/layer_subtiming.h"
-#include "q4t/model/hc_mix_subtiming.h"
-#include "q4t/quant/moe_subtiming.h"
+#include "forward_timing.cuh"
 
 #include "q4t/runtime/residency_config.h"
 #include "q4t/runtime/cleanup_policy.h"
@@ -515,10 +513,10 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
 
 // Q4T_LAYER_TIMING report: sync the last event, print per-group totals
 // (embedding / linear-attention layers / full-attention layers / head) plus
-// the five slowest layers, and destroy the events. `hs` is the head status
-// when the head ran (null when skipped). Observation-only.
+// the five slowest layers. The owner also releases events on early exits.
+// `hs` is the head status when the head ran (null when skipped).
 Status FinishLayerTiming(const Model& m, bool layer_timing,
-                         std::vector<cudaEvent_t>& lt_ev, int T,
+                         const ForwardTiming& lt_ev, int T,
                          Status* hs = nullptr) {
   if (!layer_timing) return hs ? *hs : Status();
   const int nl = m.cfg.num_layers;
@@ -553,8 +551,6 @@ Status FinishLayerTiming(const Model& m, bool layer_timing,
       std::fprintf(stderr, " L%d(%.2f)", order[i], seg[order[i] + 1]);
     std::fprintf(stderr, "\n");
   }
-  for (auto& e : lt_ev) cudaEventDestroy(e);
-  lt_ev.clear();
   return hs ? *hs : Status();
 }
 
@@ -623,16 +619,6 @@ Status RunLayers(
   // syncs and prints per-group totals. Never touches compute; off by
   // default.
   const bool layer_timing = std::getenv("Q4T_LAYER_TIMING") != nullptr;
-  std::vector<cudaEvent_t> lt_ev;
-  if (layer_timing) {
-    lt_ev.resize(2 * (static_cast<size_t>(cfg.num_layers) + 2));
-    for (auto& e : lt_ev)
-      if (cudaEventCreate(&e) != cudaSuccess) {
-        for (auto& f : lt_ev)
-          if (f) cudaEventDestroy(f);
-        return Status::Fail("Q4T_LAYER_TIMING: cudaEventCreate");
-      }
-  }
   const bool layer_subtiming = std::getenv("Q4T_LAYER_SUBTIMING") != nullptr;
   int qsa_layers = 0;
   if (layer_subtiming && T > 8) {
@@ -643,11 +629,9 @@ Status RunLayers(
         qsa_layers += m.layers[l].is_full_attention;
     }
   }
-  QsaSubTimingGuard qsa_timing_guard{qsa_layers > 0};
-  if (layer_subtiming)
-    LayerSubTiming::Instance().Begin(cfg.num_layers, qsa_layers);
-  if (layer_subtiming) quant::MoESubTiming::Instance().Begin();
-  if (layer_subtiming) HcMixSubTiming::Instance().Begin();
+  ForwardTiming lt_ev;
+  if (!lt_ev.Begin(cfg.num_layers, layer_timing, layer_subtiming, qsa_layers))
+    return Status::Fail("Q4T_LAYER_TIMING: cudaEventCreate");
   if (layer_timing) cudaEventRecord(lt_ev[0], stream);
   for (int l = 0; l < cfg.num_layers; ++l) {
     // End the scope before HeadForward: its final single-row projection keeps
@@ -747,9 +731,7 @@ Status RunLayers(
     trunk = next;
     next = const_cast<uint16_t*>(t);
   }
-  if (layer_subtiming) LayerSubTiming::Instance().Report(T);
-  if (layer_subtiming) quant::MoESubTiming::Instance().Report(T);
-  if (layer_subtiming) HcMixSubTiming::Instance().Report(T);
+  lt_ev.ReportSubtiming(T);
   // MTP scheme A hook: expose the pre-final-mixer multi stream [T, hc*hs]
   // (the trunk after the last decoder layer, before hyper_connection_mixer).
   // Device-to-device copy; the caller owns `trunk_out` (>= T * hc_dim bytes).

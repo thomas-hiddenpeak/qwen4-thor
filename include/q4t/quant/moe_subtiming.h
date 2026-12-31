@@ -16,7 +16,7 @@ class MoESubTiming {
   // 0=prep_gu, 1=gemm_gu, 2=prep_dn, 3=gemm_dn, 4=combine
   static constexpr int kOps = 5;
   static MoESubTiming& Instance() {
-    static MoESubTiming inst;
+    static thread_local MoESubTiming inst;
     return inst;
   }
   void Begin() {
@@ -35,9 +35,15 @@ class MoESubTiming {
       if (b) cudaEventDestroy(b);
       return;
     }
+    try {
+      pairs_.push_back(Pair{a, b, op});
+    } catch (...) {
+      cudaEventDestroy(a);
+      cudaEventDestroy(b);
+      throw;
+    }
     cudaEventRecord(a, stream);
     last_recorded_ = a;
-    pairs_.push_back(Pair{a, b, op});
   }
   void Stop(int op, cudaStream_t stream) {
     if (!active_) return;
@@ -55,9 +61,8 @@ class MoESubTiming {
     if (!active_) return;
     active_ = false;
     if (!pairs_.empty()) {
-      // Sync the last event RECORDED on the stream (not the last pair's end
-      // event): with interleaved ops the last pair's end may still be pending
-      // behind later work, and destroying pending events is UB.
+      // Wait for the last event recorded on the stream. Interleaved stops
+      // can follow the end event of the last pair in insertion order.
       const cudaError_t se = cudaEventSynchronize(last_recorded_);
       if (se != cudaSuccess) {
         std::fprintf(stderr, "[moe-subtiming] sync failed: %s\n",
@@ -77,6 +82,11 @@ class MoESubTiming {
                      sum[0] + sum[1] + sum[2] + sum[3] + sum[4]);
       }
     }
+    Discard();
+  }
+  void Discard() {
+    active_ = false;
+    last_recorded_ = nullptr;
     for (auto& p : pairs_) {
       cudaEventDestroy(p.a);
       cudaEventDestroy(p.b);

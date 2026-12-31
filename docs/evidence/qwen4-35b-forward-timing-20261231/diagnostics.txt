@@ -1,0 +1,1024 @@
+[sub-timing] T=1006 ple=9.62 grread=82.49 attn=638.02 wrar=87.71 moe=172.58 write=5.37 total=995.80 ms [detail lin_inproj=274.92 lin_state=76.56 lin_outproj=96.24 full_qkv=68.49 full_core=89.56 full_oproj=32.07]
+[qsa-subtiming] T=1006 valid=1 layers=10 prepare=3.180 index_proj=6.542 index_prepare=0.513 score_select=57.168 sparse=22.094 total=89.496 ms
+[hc-mix-subtiming] T=1006 norm=6.43 down_gemm=78.69 silu=0.76 up_gemm=60.69 gate=9.97 inject=7.48 combine=10.78 total=174.81 ms
+[layer-timing] T=1006 embed=0.00ms lin=729.35ms full=273.51ms head=8.39ms total=1011.24ms top5= L3(77.29) L0(45.97) L1(32.80) L29(23.36) L16(23.34)
+[sub-timing] T=1 ple=0.36 grread=4.03 attn=16.25 wrar=4.09 moe=12.75 write=0.34 total=37.82 ms [detail lin_inproj=6.74 lin_state=0.99 lin_outproj=2.71 full_qkv=1.95 full_core=2.34 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.36 gemm_gu=1.88 prep_dn=0.38 gemm_dn=6.87 combine=0.21 total=9.71 ms
+[hc-mix-subtiming] T=1 norm=0.59 down_gemm=3.63 silu=0.42 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.94 total=7.82 ms
+[layer-timing] T=1 embed=0.00ms lin=29.50ms full=9.18ms head=5.67ms total=44.34ms top5= L0(7.65) L1(1.11) L3(1.03) L23(1.00) L7(0.97)
+[sub-timing] T=1 ple=0.33 grread=4.05 attn=16.20 wrar=4.06 moe=7.05 write=0.29 total=31.97 ms [detail lin_inproj=6.82 lin_state=0.97 lin_outproj=2.73 full_qkv=1.88 full_core=2.28 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.17 combine=0.23 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.63 silu=0.42 up_gemm=1.82 gate=0.44 inject=0.00 combine=0.88 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.43ms full=8.90ms head=4.70ms total=37.04ms top5= L0(1.30) L39(1.02) L1(1.01) L19(0.90) L11(0.88)
+[sub-timing] T=1 ple=0.33 grread=3.97 attn=16.27 wrar=4.03 moe=7.03 write=0.31 total=31.94 ms [detail lin_inproj=6.92 lin_state=0.98 lin_outproj=2.72 full_qkv=1.81 full_core=2.32 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.19 combine=0.21 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.60 silu=0.42 up_gemm=1.80 gate=0.44 inject=0.00 combine=0.89 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=23.45ms full=8.85ms head=4.81ms total=37.11ms top5= L0(1.29) L1(1.01) L31(0.93) L11(0.92) L7(0.88)
+[sub-timing] T=1 ple=0.32 grread=3.96 attn=16.28 wrar=4.09 moe=7.11 write=0.29 total=32.06 ms [detail lin_inproj=6.88 lin_state=0.95 lin_outproj=2.78 full_qkv=1.88 full_core=2.29 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.94 prep_dn=0.41 gemm_dn=1.17 combine=0.24 total=4.09 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.61 silu=0.43 up_gemm=1.84 gate=0.44 inject=0.00 combine=0.86 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.55ms full=8.87ms head=5.57ms total=38.00ms top5= L0(1.28) L1(1.09) L3(0.97) L23(0.92) L11(0.88)
+[sub-timing] T=1 ple=0.33 grread=4.01 attn=16.20 wrar=4.08 moe=7.04 write=0.30 total=31.95 ms [detail lin_inproj=6.89 lin_state=0.97 lin_outproj=2.78 full_qkv=1.80 full_core=2.27 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.36 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.42 up_gemm=1.84 gate=0.45 inject=0.00 combine=0.87 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.54ms full=8.78ms head=4.68ms total=37.00ms top5= L0(1.27) L1(1.01) L15(0.90) L35(0.90) L11(0.89)
+[sub-timing] T=1 ple=0.34 grread=3.99 attn=16.35 wrar=4.05 moe=7.00 write=0.33 total=32.05 ms [detail lin_inproj=6.92 lin_state=0.96 lin_outproj=2.78 full_qkv=1.93 full_core=2.30 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.88 prep_dn=0.38 gemm_dn=1.16 combine=0.23 total=3.99 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.41 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.88 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.50ms full=8.96ms head=5.11ms total=37.57ms top5= L0(1.28) L1(1.09) L27(1.02) L7(0.93) L11(0.88)
+[sub-timing] T=1 ple=0.33 grread=3.98 attn=16.37 wrar=4.09 moe=7.07 write=0.30 total=32.12 ms [detail lin_inproj=7.03 lin_state=0.95 lin_outproj=2.77 full_qkv=1.88 full_core=2.28 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.18 combine=0.22 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.61 silu=0.41 up_gemm=1.85 gate=0.46 inject=0.00 combine=0.86 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.62ms full=8.86ms head=4.73ms total=37.21ms top5= L0(1.26) L1(1.01) L39(0.96) L19(0.90) L38(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.01 attn=16.17 wrar=4.12 moe=7.05 write=0.30 total=31.98 ms [detail lin_inproj=6.91 lin_state=0.97 lin_outproj=2.72 full_qkv=1.79 full_core=2.29 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.92 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.65 silu=0.41 up_gemm=1.82 gate=0.45 inject=0.00 combine=0.91 total=7.80 ms
+[layer-timing] T=1 embed=0.00ms lin=23.50ms full=8.81ms head=4.84ms total=37.16ms top5= L0(1.28) L1(1.00) L31(0.92) L26(0.91) L11(0.91)
+[sub-timing] T=1 ple=0.32 grread=4.00 attn=16.14 wrar=4.05 moe=7.07 write=0.32 total=31.90 ms [detail lin_inproj=6.81 lin_state=0.99 lin_outproj=2.72 full_qkv=1.82 full_core=2.29 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.16 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.61 silu=0.42 up_gemm=1.77 gate=0.45 inject=0.00 combine=0.93 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.39ms full=8.85ms head=5.52ms total=37.76ms top5= L0(1.27) L1(1.08) L23(0.95) L3(0.91) L11(0.88)
+[sub-timing] T=1 ple=0.32 grread=4.04 attn=16.17 wrar=4.07 moe=7.06 write=0.30 total=31.96 ms [detail lin_inproj=6.89 lin_state=0.98 lin_outproj=2.72 full_qkv=1.80 full_core=2.31 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.41 gemm_dn=1.16 combine=0.23 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.46 up_gemm=1.80 gate=0.45 inject=0.00 combine=0.87 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.50ms full=8.81ms head=4.69ms total=37.01ms top5= L0(1.26) L1(1.01) L35(0.91) L11(0.90) L19(0.88)
+[sub-timing] T=1 ple=0.34 grread=4.02 attn=16.12 wrar=4.03 moe=7.03 write=0.30 total=31.86 ms [detail lin_inproj=6.77 lin_state=0.98 lin_outproj=2.71 full_qkv=1.87 full_core=2.31 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.16 combine=0.22 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.61 silu=0.40 up_gemm=1.80 gate=0.49 inject=0.00 combine=0.87 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.33ms full=8.90ms head=5.34ms total=37.56ms top5= L0(1.29) L1(1.06) L7(0.96) L27(0.93) L11(0.88)
+[sub-timing] T=1 ple=0.32 grread=4.03 attn=16.21 wrar=4.10 moe=7.04 write=0.29 total=31.99 ms [detail lin_inproj=6.91 lin_state=1.00 lin_outproj=2.75 full_qkv=1.80 full_core=2.28 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.17 combine=0.22 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.65 silu=0.43 up_gemm=1.80 gate=0.48 inject=0.00 combine=0.87 total=7.80 ms
+[layer-timing] T=1 embed=0.00ms lin=23.56ms full=8.78ms head=4.70ms total=37.04ms top5= L0(1.28) L1(1.00) L39(0.90) L17(0.89) L19(0.88)
+[sub-timing] T=1 ple=0.33 grread=3.97 attn=16.27 wrar=4.08 moe=7.05 write=0.30 total=31.99 ms [detail lin_inproj=6.91 lin_state=0.98 lin_outproj=2.79 full_qkv=1.80 full_core=2.30 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.42 up_gemm=1.82 gate=0.44 inject=0.00 combine=0.88 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.56ms full=8.80ms head=4.82ms total=37.19ms top5= L0(1.28) L1(1.01) L31(0.91) L11(0.91) L26(0.90)
+[sub-timing] T=1 ple=0.33 grread=4.02 attn=16.18 wrar=4.04 moe=7.09 write=0.30 total=31.96 ms [detail lin_inproj=6.86 lin_state=1.00 lin_outproj=2.72 full_qkv=1.80 full_core=2.31 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.95 prep_dn=0.39 gemm_dn=1.18 combine=0.21 total=4.07 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.64 silu=0.42 up_gemm=1.81 gate=0.44 inject=0.00 combine=0.87 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.45ms full=8.86ms head=5.55ms total=37.86ms top5= L0(1.27) L1(1.08) L23(0.92) L3(0.90) L19(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.03 attn=16.08 wrar=4.12 moe=7.04 write=0.29 total=31.88 ms [detail lin_inproj=6.78 lin_state=1.01 lin_outproj=2.71 full_qkv=1.83 full_core=2.28 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.18 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.66 silu=0.42 up_gemm=1.83 gate=0.46 inject=0.00 combine=0.89 total=7.82 ms
+[layer-timing] T=1 embed=0.00ms lin=23.43ms full=8.81ms head=4.74ms total=36.97ms top5= L0(1.27) L1(1.01) L35(0.92) L11(0.89) L23(0.88)
+[sub-timing] T=1 ple=0.35 grread=4.02 attn=16.27 wrar=4.03 moe=7.06 write=0.30 total=32.03 ms [detail lin_inproj=6.87 lin_state=0.97 lin_outproj=2.73 full_qkv=1.94 full_core=2.30 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.17 combine=0.22 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.59 silu=0.41 up_gemm=1.79 gate=0.48 inject=0.00 combine=0.88 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.43ms full=8.96ms head=5.15ms total=37.55ms top5= L0(1.30) L1(1.09) L27(1.02) L7(0.94) L11(0.88)
+[sub-timing] T=1 ple=0.34 grread=3.99 attn=16.32 wrar=4.07 moe=7.07 write=0.30 total=32.08 ms [detail lin_inproj=7.01 lin_state=0.97 lin_outproj=2.76 full_qkv=1.80 full_core=2.29 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.92 prep_dn=0.38 gemm_dn=1.18 combine=0.21 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.63 silu=0.40 up_gemm=1.80 gate=0.44 inject=0.00 combine=0.87 total=7.71 ms
+[layer-timing] T=1 embed=0.00ms lin=23.66ms full=8.80ms head=4.71ms total=37.17ms top5= L0(1.27) L1(1.01) L39(0.90) L15(0.89) L19(0.88)
+[sub-timing] T=1 ple=0.33 grread=4.01 attn=16.21 wrar=4.08 moe=7.04 write=0.30 total=31.97 ms [detail lin_inproj=6.79 lin_state=0.98 lin_outproj=2.77 full_qkv=1.89 full_core=2.30 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.41 gemm_dn=1.17 combine=0.20 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.63 silu=0.42 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.87 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.41ms full=8.91ms head=4.91ms total=37.23ms top5= L0(1.28) L1(1.01) L31(1.00) L11(0.91) L23(0.88)
+[sub-timing] T=1 ple=0.33 grread=4.02 attn=16.28 wrar=4.08 moe=7.02 write=0.31 total=32.05 ms [detail lin_inproj=7.01 lin_state=0.95 lin_outproj=2.78 full_qkv=1.80 full_core=2.29 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.43 up_gemm=1.84 gate=0.45 inject=0.00 combine=0.87 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.57ms full=8.82ms head=5.55ms total=37.94ms top5= L0(1.27) L1(1.10) L23(0.91) L3(0.91) L38(0.88)
+[sub-timing] T=1 ple=0.33 grread=4.01 attn=16.25 wrar=4.07 moe=7.02 write=0.29 total=31.98 ms [detail lin_inproj=6.95 lin_state=0.99 lin_outproj=2.76 full_qkv=1.80 full_core=2.29 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.18 combine=0.20 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.63 silu=0.42 up_gemm=1.83 gate=0.45 inject=0.00 combine=0.87 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.51ms full=8.82ms head=4.76ms total=37.09ms top5= L0(1.27) L1(1.00) L7(0.90) L35(0.90) L11(0.89)
+[sub-timing] T=1 ple=0.33 grread=3.96 attn=16.10 wrar=4.15 moe=7.06 write=0.29 total=31.89 ms [detail lin_inproj=6.81 lin_state=1.02 lin_outproj=2.72 full_qkv=1.79 full_core=2.29 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.64 silu=0.41 up_gemm=1.83 gate=0.44 inject=0.00 combine=0.89 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.45ms full=8.79ms head=4.93ms total=37.17ms top5= L0(1.32) L1(1.09) L27(0.90) L11(0.88) L7(0.88)
+[sub-timing] T=1 ple=0.34 grread=4.02 attn=16.19 wrar=4.08 moe=7.06 write=0.29 total=31.98 ms [detail lin_inproj=6.88 lin_state=0.97 lin_outproj=2.77 full_qkv=1.80 full_core=2.30 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.66 silu=0.42 up_gemm=1.80 gate=0.48 inject=0.00 combine=0.86 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.50ms full=8.85ms head=4.70ms total=37.05ms top5= L0(1.27) L1(1.01) L19(0.92) L39(0.91) L15(0.88)
+[sub-timing] T=1 ple=0.33 grread=4.01 attn=16.28 wrar=4.07 moe=7.06 write=0.30 total=32.04 ms [detail lin_inproj=6.97 lin_state=0.98 lin_outproj=2.77 full_qkv=1.80 full_core=2.30 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.16 combine=0.22 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.61 silu=0.41 up_gemm=1.84 gate=0.47 inject=0.00 combine=0.87 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.58ms full=8.81ms head=4.88ms total=37.26ms top5= L0(1.28) L1(1.01) L31(0.92) L26(0.91) L11(0.90)
+[sub-timing] T=1 ple=0.34 grread=4.01 attn=16.07 wrar=4.05 moe=7.07 write=0.31 total=31.84 ms [detail lin_inproj=6.78 lin_state=1.00 lin_outproj=2.71 full_qkv=1.80 full_core=2.30 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.93 prep_dn=0.38 gemm_dn=1.18 combine=0.24 total=4.08 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.43 up_gemm=1.80 gate=0.46 inject=0.00 combine=0.87 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.33ms full=8.87ms head=5.55ms total=37.75ms top5= L0(1.27) L1(1.07) L23(0.93) L3(0.92) L11(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.02 attn=16.31 wrar=4.10 moe=7.06 write=0.30 total=32.12 ms [detail lin_inproj=6.95 lin_state=0.98 lin_outproj=2.75 full_qkv=1.89 full_core=2.29 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.18 combine=0.22 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.65 silu=0.44 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.88 total=7.81 ms
+[layer-timing] T=1 embed=0.00ms lin=23.59ms full=8.88ms head=4.72ms total=37.19ms top5= L0(1.26) L1(1.01) L35(0.97) L11(0.89) L7(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.02 attn=16.16 wrar=4.08 moe=7.09 write=0.31 total=31.99 ms [detail lin_inproj=6.85 lin_state=0.97 lin_outproj=2.73 full_qkv=1.85 full_core=2.30 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.41 gemm_dn=1.17 combine=0.22 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.63 silu=0.41 up_gemm=1.80 gate=0.50 inject=0.00 combine=0.89 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.49ms full=8.87ms head=5.02ms total=37.38ms top5= L0(1.32) L1(1.09) L27(0.94) L7(0.91) L11(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.05 attn=16.13 wrar=4.09 moe=7.06 write=0.29 total=31.94 ms [detail lin_inproj=6.88 lin_state=0.99 lin_outproj=2.71 full_qkv=1.79 full_core=2.29 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.89 prep_dn=0.41 gemm_dn=1.18 combine=0.21 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.42 up_gemm=1.85 gate=0.46 inject=0.00 combine=0.88 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.50ms full=8.82ms head=4.69ms total=37.01ms top5= L0(1.27) L1(1.00) L39(0.91) L19(0.91) L11(0.88)
+[sub-timing] T=1 ple=0.33 grread=3.99 attn=16.26 wrar=4.10 moe=7.05 write=0.29 total=32.01 ms [detail lin_inproj=6.94 lin_state=0.96 lin_outproj=2.78 full_qkv=1.80 full_core=2.30 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.18 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.62 silu=0.43 up_gemm=1.84 gate=0.44 inject=0.00 combine=0.86 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.54ms full=8.82ms head=4.88ms total=37.25ms top5= L0(1.27) L1(1.01) L31(0.91) L11(0.90) L26(0.90)
+[sub-timing] T=1 ple=0.33 grread=4.00 attn=16.28 wrar=4.10 moe=7.03 write=0.31 total=32.05 ms [detail lin_inproj=7.02 lin_state=0.96 lin_outproj=2.73 full_qkv=1.80 full_core=2.29 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.36 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.63 silu=0.42 up_gemm=1.83 gate=0.46 inject=0.00 combine=0.88 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.61ms full=8.81ms head=5.54ms total=37.95ms top5= L0(1.28) L1(1.10) L3(0.91) L23(0.90) L38(0.88)
+[sub-timing] T=1 ple=0.33 grread=4.02 attn=16.27 wrar=4.06 moe=7.06 write=0.30 total=32.05 ms [detail lin_inproj=6.94 lin_state=0.97 lin_outproj=2.74 full_qkv=1.83 full_core=2.30 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.40 gemm_dn=1.18 combine=0.22 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.62 silu=0.41 up_gemm=1.85 gate=0.46 inject=0.00 combine=0.88 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.56ms full=8.87ms head=4.75ms total=37.18ms top5= L0(1.28) L1(1.01) L15(0.92) L14(0.91) L27(0.90)
+[sub-timing] T=1 ple=0.33 grread=3.98 attn=16.02 wrar=4.14 moe=7.04 write=0.29 total=31.80 ms [detail lin_inproj=6.75 lin_state=1.00 lin_outproj=2.72 full_qkv=1.79 full_core=2.29 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.61 silu=0.41 up_gemm=1.83 gate=0.43 inject=0.00 combine=0.90 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.37ms full=8.79ms head=4.97ms total=37.13ms top5= L0(1.33) L1(1.10) L7(0.90) L27(0.89) L11(0.88)
+[sub-timing] T=1 ple=0.33 grread=3.99 attn=16.19 wrar=4.09 moe=7.06 write=0.31 total=31.97 ms [detail lin_inproj=6.90 lin_state=0.96 lin_outproj=2.74 full_qkv=1.83 full_core=2.29 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.92 prep_dn=0.40 gemm_dn=1.17 combine=0.22 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.42 up_gemm=1.82 gate=0.45 inject=0.00 combine=0.88 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.51ms full=8.82ms head=4.77ms total=37.11ms top5= L0(1.26) L1(1.01) L39(0.92) L11(0.88) L19(0.88)
+[sub-timing] T=1 ple=0.32 grread=4.05 attn=16.15 wrar=4.05 moe=7.04 write=0.30 total=31.91 ms [detail lin_inproj=6.79 lin_state=0.97 lin_outproj=2.75 full_qkv=1.88 full_core=2.30 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.16 combine=0.22 total=3.99 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.41 up_gemm=1.83 gate=0.48 inject=0.00 combine=0.88 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.36ms full=8.93ms head=4.79ms total=37.08ms top5= L0(1.28) L1(1.01) L31(1.00) L11(0.93) L19(0.88)
+[sub-timing] T=1 ple=0.32 grread=4.00 attn=16.23 wrar=4.05 moe=7.08 write=0.30 total=31.98 ms [detail lin_inproj=6.86 lin_state=0.99 lin_outproj=2.74 full_qkv=1.82 full_core=2.32 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.94 prep_dn=0.40 gemm_dn=1.18 combine=0.23 total=4.08 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.62 silu=0.42 up_gemm=1.79 gate=0.44 inject=0.00 combine=0.88 total=7.71 ms
+[layer-timing] T=1 embed=0.00ms lin=23.46ms full=8.87ms head=5.54ms total=37.88ms top5= L0(1.27) L1(1.06) L23(0.93) L3(0.91) L11(0.89)
+[sub-timing] T=1 ple=0.33 grread=3.99 attn=16.26 wrar=4.10 moe=7.04 write=0.31 total=32.02 ms [detail lin_inproj=6.94 lin_state=0.98 lin_outproj=2.73 full_qkv=1.80 full_core=2.30 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.16 combine=0.22 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.41 up_gemm=1.83 gate=0.44 inject=0.00 combine=0.89 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.55ms full=8.82ms head=4.72ms total=37.09ms top5= L0(1.28) L1(1.01) L35(0.90) L11(0.90) L3(0.88)
+[sub-timing] T=1 ple=0.32 grread=3.99 attn=16.33 wrar=4.07 moe=7.07 write=0.33 total=32.12 ms [detail lin_inproj=7.02 lin_state=0.95 lin_outproj=2.76 full_qkv=1.84 full_core=2.31 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.18 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.42 up_gemm=1.83 gate=0.48 inject=0.00 combine=0.88 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.63ms full=8.85ms head=4.92ms total=37.41ms top5= L0(1.33) L1(1.13) L27(0.93) L7(0.91) L11(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.01 attn=16.27 wrar=4.07 moe=7.05 write=0.29 total=32.00 ms [detail lin_inproj=6.97 lin_state=0.97 lin_outproj=2.76 full_qkv=1.80 full_core=2.30 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.17 combine=0.20 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.66 silu=0.42 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.86 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.52ms full=8.83ms head=4.70ms total=37.06ms top5= L0(1.27) L1(1.00) L19(0.91) L39(0.89) L15(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.05 attn=16.25 wrar=4.06 moe=7.05 write=0.30 total=32.03 ms [detail lin_inproj=6.82 lin_state=0.98 lin_outproj=2.82 full_qkv=1.81 full_core=2.33 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.17 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.41 up_gemm=1.82 gate=0.48 inject=0.00 combine=0.86 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.51ms full=8.86ms head=4.85ms total=37.23ms top5= L0(1.29) L1(1.01) L31(0.92) L11(0.91) L7(0.90)
+[sub-timing] T=1 ple=0.33 grread=4.04 attn=16.24 wrar=4.09 moe=7.04 write=0.30 total=32.03 ms [detail lin_inproj=6.93 lin_state=0.97 lin_outproj=2.76 full_qkv=1.79 full_core=2.30 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.36 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.19 combine=0.21 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.65 silu=0.43 up_gemm=1.84 gate=0.48 inject=0.00 combine=0.86 total=7.81 ms
+[layer-timing] T=1 embed=0.00ms lin=23.54ms full=8.84ms head=5.54ms total=37.92ms top5= L0(1.29) L1(1.12) L23(0.92) L3(0.91) L7(0.89)
+[sub-timing] T=1 ple=0.32 grread=3.97 attn=16.45 wrar=4.07 moe=7.04 write=0.31 total=32.17 ms [detail lin_inproj=7.12 lin_state=1.00 lin_outproj=2.74 full_qkv=1.79 full_core=2.31 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.17 combine=0.21 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.61 silu=0.40 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.88 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.73ms full=8.80ms head=4.72ms total=37.26ms top5= L0(1.27) L1(1.00) L33(0.91) L7(0.89) L11(0.89)
+[sub-timing] T=1 ple=0.34 grread=3.97 attn=16.29 wrar=4.04 moe=7.00 write=0.31 total=31.95 ms [detail lin_inproj=6.97 lin_state=0.98 lin_outproj=2.76 full_qkv=1.80 full_core=2.30 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.15 combine=0.20 total=3.99 ms
+[hc-mix-subtiming] T=1 norm=0.59 down_gemm=3.62 silu=0.40 up_gemm=1.78 gate=0.45 inject=0.00 combine=0.87 total=7.71 ms
+[layer-timing] T=1 embed=0.00ms lin=23.54ms full=8.79ms head=5.00ms total=37.34ms top5= L0(1.33) L1(1.13) L27(0.91) L11(0.89) L7(0.88)
+[sub-timing] T=1 ple=0.33 grread=4.05 attn=16.05 wrar=4.08 moe=7.07 write=0.29 total=31.88 ms [detail lin_inproj=6.75 lin_state=0.98 lin_outproj=2.71 full_qkv=1.80 full_core=2.32 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.17 combine=0.22 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.43 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.88 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.38ms full=8.85ms head=4.78ms total=37.02ms top5= L0(1.28) L1(1.01) L11(0.91) L39(0.91) L19(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.03 attn=16.11 wrar=4.06 moe=7.05 write=0.29 total=31.87 ms [detail lin_inproj=6.78 lin_state=1.00 lin_outproj=2.72 full_qkv=1.79 full_core=2.32 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.92 prep_dn=0.39 gemm_dn=1.16 combine=0.22 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.63 silu=0.41 up_gemm=1.79 gate=0.46 inject=0.00 combine=0.88 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.38ms full=8.84ms head=4.88ms total=37.10ms top5= L0(1.27) L1(1.01) L31(0.91) L11(0.91) L19(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.02 attn=16.15 wrar=4.11 moe=7.06 write=0.30 total=31.96 ms [detail lin_inproj=6.84 lin_state=0.98 lin_outproj=2.75 full_qkv=1.79 full_core=2.31 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.41 gemm_dn=1.18 combine=0.22 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.65 silu=0.42 up_gemm=1.85 gate=0.47 inject=0.00 combine=0.87 total=7.80 ms
+[layer-timing] T=1 embed=0.00ms lin=23.47ms full=8.83ms head=5.52ms total=37.83ms top5= L0(1.28) L1(1.09) L23(0.91) L3(0.91) L11(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.03 attn=16.29 wrar=4.05 moe=7.03 write=0.29 total=32.02 ms [detail lin_inproj=6.93 lin_state=0.97 lin_outproj=2.77 full_qkv=1.80 full_core=2.30 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.93 prep_dn=0.38 gemm_dn=1.17 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.63 silu=0.42 up_gemm=1.83 gate=0.45 inject=0.00 combine=0.87 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.53ms full=8.84ms head=4.83ms total=37.20ms top5= L0(1.31) L1(1.02) L7(0.91) L35(0.90) L11(0.89)
+[sub-timing] T=1 ple=0.34 grread=3.97 attn=16.13 wrar=4.13 moe=7.05 write=0.29 total=31.91 ms [detail lin_inproj=6.82 lin_state=0.99 lin_outproj=2.73 full_qkv=1.80 full_core=2.32 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.40 gemm_dn=1.17 combine=0.22 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.64 silu=0.40 up_gemm=1.83 gate=0.44 inject=0.00 combine=0.88 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.44ms full=8.83ms head=4.89ms total=37.17ms top5= L0(1.35) L1(1.09) L7(0.91) L27(0.90) L11(0.88)
+[sub-timing] T=1 ple=0.33 grread=4.03 attn=16.21 wrar=4.08 moe=7.05 write=0.30 total=31.99 ms [detail lin_inproj=6.90 lin_state=0.97 lin_outproj=2.74 full_qkv=1.84 full_core=2.30 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.41 gemm_dn=1.17 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.63 silu=0.41 up_gemm=1.84 gate=0.46 inject=0.00 combine=0.86 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.45ms full=8.88ms head=4.78ms total=37.11ms top5= L0(1.27) L1(1.01) L39(0.93) L19(0.92) L15(0.89)
+[sub-timing] T=1 ple=0.33 grread=3.99 attn=16.41 wrar=4.08 moe=7.06 write=0.30 total=32.17 ms [detail lin_inproj=6.99 lin_state=0.99 lin_outproj=2.74 full_qkv=1.91 full_core=2.30 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.42 gemm_dn=1.18 combine=0.22 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.42 up_gemm=1.83 gate=0.45 inject=0.00 combine=0.87 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.59ms full=8.94ms head=4.86ms total=37.40ms top5= L0(1.28) L1(1.01) L31(1.00) L11(0.91) L26(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.99 attn=16.22 wrar=4.08 moe=7.05 write=0.31 total=31.97 ms [detail lin_inproj=6.91 lin_state=0.98 lin_outproj=2.74 full_qkv=1.80 full_core=2.31 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.18 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.42 up_gemm=1.80 gate=0.44 inject=0.00 combine=0.88 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.51ms full=8.82ms head=5.56ms total=37.89ms top5= L0(1.27) L1(1.09) L23(0.91) L38(0.90) L11(0.90)
+[sub-timing] T=1 ple=0.33 grread=4.00 attn=16.25 wrar=4.06 moe=7.04 write=0.32 total=31.99 ms [detail lin_inproj=6.93 lin_state=0.97 lin_outproj=2.77 full_qkv=1.79 full_core=2.32 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.18 combine=0.21 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.60 silu=0.43 up_gemm=1.80 gate=0.45 inject=0.00 combine=0.93 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.51ms full=8.86ms head=4.73ms total=37.10ms top5= L0(1.26) L1(1.01) L7(0.94) L27(0.89) L11(0.89)
+[sub-timing] T=1 ple=0.36 grread=3.98 attn=16.35 wrar=4.09 moe=7.07 write=0.28 total=32.13 ms [detail lin_inproj=6.94 lin_state=0.99 lin_outproj=2.80 full_qkv=1.80 full_core=2.32 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.19 combine=0.22 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.42 up_gemm=1.83 gate=0.44 inject=0.00 combine=0.87 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.66ms full=8.83ms head=4.93ms total=37.42ms top5= L0(1.34) L1(1.15) L7(0.90) L3(0.89) L11(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.02 attn=16.26 wrar=4.06 moe=7.07 write=0.29 total=32.03 ms [detail lin_inproj=6.92 lin_state=0.97 lin_outproj=2.79 full_qkv=1.80 full_core=2.32 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.92 prep_dn=0.38 gemm_dn=1.17 combine=0.22 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.44 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.85 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.51ms full=8.86ms head=4.77ms total=37.15ms top5= L0(1.26) L1(1.01) L11(0.91) L39(0.91) L19(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.00 attn=16.21 wrar=4.14 moe=7.03 write=0.29 total=32.00 ms [detail lin_inproj=6.90 lin_state=0.99 lin_outproj=2.71 full_qkv=1.79 full_core=2.33 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.16 combine=0.22 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.64 silu=0.43 up_gemm=1.84 gate=0.44 inject=0.00 combine=0.89 total=7.80 ms
+[layer-timing] T=1 embed=0.00ms lin=23.53ms full=8.83ms head=5.00ms total=37.36ms top5= L0(1.28) L1(1.01) L31(0.91) L7(0.89) L27(0.88)
+[sub-timing] T=1 ple=0.34 grread=3.97 attn=16.21 wrar=4.14 moe=7.04 write=0.29 total=31.99 ms [detail lin_inproj=6.85 lin_state=0.98 lin_outproj=2.78 full_qkv=1.80 full_core=2.33 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.16 combine=0.22 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.63 silu=0.44 up_gemm=1.82 gate=0.47 inject=0.00 combine=0.88 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.58ms full=8.80ms head=5.39ms total=37.77ms top5= L0(1.27) L1(1.07) L23(0.89) L3(0.89) L11(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.00 attn=16.29 wrar=4.02 moe=7.06 write=0.32 total=32.02 ms [detail lin_inproj=6.99 lin_state=0.97 lin_outproj=2.73 full_qkv=1.80 full_core=2.33 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.92 prep_dn=0.39 gemm_dn=1.15 combine=0.20 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.60 silu=0.43 up_gemm=1.80 gate=0.46 inject=0.00 combine=0.88 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.52ms full=8.85ms head=4.77ms total=37.15ms top5= L0(1.26) L1(1.00) L7(0.92) L27(0.89) L11(0.89)
+[sub-timing] T=1 ple=0.37 grread=3.95 attn=16.41 wrar=4.10 moe=7.00 write=0.33 total=32.16 ms [detail lin_inproj=7.07 lin_state=0.97 lin_outproj=2.79 full_qkv=1.80 full_core=2.33 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.60 silu=0.42 up_gemm=1.80 gate=0.45 inject=0.00 combine=0.92 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.72ms full=8.81ms head=5.78ms total=38.31ms top5= L0(1.32) L1(1.21) L19(0.90) L11(0.89) L20(0.88)
+[sub-timing] T=1 ple=0.33 grread=4.01 attn=16.17 wrar=4.09 moe=7.01 write=0.29 total=31.90 ms [detail lin_inproj=6.81 lin_state=0.99 lin_outproj=2.71 full_qkv=1.84 full_core=2.34 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.65 silu=0.40 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.89 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.35ms full=8.89ms head=4.78ms total=37.02ms top5= L0(1.27) L1(1.01) L11(0.95) L31(0.91) L19(0.89)
+[sub-timing] T=1 ple=0.34 grread=4.00 attn=16.21 wrar=4.07 moe=7.04 write=0.29 total=31.94 ms [detail lin_inproj=6.84 lin_state=0.98 lin_outproj=2.77 full_qkv=1.80 full_core=2.35 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.40 gemm_dn=1.16 combine=0.22 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.41 up_gemm=1.83 gate=0.45 inject=0.00 combine=0.86 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.40ms full=8.90ms head=5.07ms total=37.38ms top5= L0(1.26) L1(1.01) L23(0.94) L3(0.92) L11(0.89)
+[sub-timing] T=1 ple=0.38 grread=3.96 attn=16.22 wrar=4.05 moe=6.93 write=0.30 total=31.83 ms [detail lin_inproj=6.88 lin_state=0.98 lin_outproj=2.76 full_qkv=1.80 full_core=2.33 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.88 prep_dn=0.38 gemm_dn=1.16 combine=0.21 total=3.96 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.63 silu=0.40 up_gemm=1.80 gate=0.44 inject=0.00 combine=0.89 total=7.71 ms
+[layer-timing] T=1 embed=0.00ms lin=23.36ms full=8.83ms head=5.25ms total=37.44ms top5= L0(1.28) L1(1.09) L23(0.92) L25(0.90) L11(0.89)
+[sub-timing] T=1 ple=0.33 grread=3.98 attn=16.17 wrar=4.12 moe=7.05 write=0.29 total=31.94 ms [detail lin_inproj=6.88 lin_state=0.99 lin_outproj=2.71 full_qkv=1.80 full_core=2.32 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.18 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.65 silu=0.41 up_gemm=1.80 gate=0.44 inject=0.00 combine=0.89 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.50ms full=8.82ms head=4.72ms total=37.05ms top5= L0(1.27) L1(1.00) L39(0.90) L15(0.89) L11(0.88)
+[sub-timing] T=1 ple=0.32 grread=4.01 attn=16.26 wrar=4.07 moe=7.06 write=0.29 total=32.02 ms [detail lin_inproj=6.88 lin_state=0.98 lin_outproj=2.74 full_qkv=1.80 full_core=2.34 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.41 gemm_dn=1.18 combine=0.22 total=4.06 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.41 up_gemm=1.82 gate=0.45 inject=0.00 combine=0.89 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.49ms full=8.88ms head=4.85ms total=37.22ms top5= L0(1.31) L1(1.01) L31(0.93) L11(0.91) L27(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.03 attn=16.25 wrar=4.08 moe=7.04 write=0.31 total=32.05 ms [detail lin_inproj=6.91 lin_state=0.98 lin_outproj=2.74 full_qkv=1.80 full_core=2.34 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.64 silu=0.42 up_gemm=1.81 gate=0.44 inject=0.00 combine=0.88 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.53ms full=8.88ms head=5.58ms total=37.98ms top5= L0(1.28) L1(1.09) L3(0.92) L23(0.91) L7(0.89)
+[sub-timing] T=1 ple=0.32 grread=3.98 attn=16.30 wrar=4.06 moe=7.07 write=0.30 total=32.03 ms [detail lin_inproj=6.99 lin_state=0.97 lin_outproj=2.75 full_qkv=1.80 full_core=2.33 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.36 gemm_gu=1.91 prep_dn=0.40 gemm_dn=1.17 combine=0.22 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.61 silu=0.41 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.89 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.56ms full=8.85ms head=4.79ms total=37.20ms top5= L0(1.27) L1(1.01) L7(0.91) L9(0.90) L11(0.89)
+[sub-timing] T=1 ple=0.38 grread=3.94 attn=16.31 wrar=4.08 moe=7.03 write=0.31 total=32.06 ms [detail lin_inproj=6.95 lin_state=0.96 lin_outproj=2.79 full_qkv=1.79 full_core=2.33 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.16 combine=0.20 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.60 silu=0.42 up_gemm=1.79 gate=0.45 inject=0.00 combine=0.91 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.61ms full=8.83ms head=4.99ms total=37.43ms top5= L0(1.37) L1(1.16) L19(0.91) L7(0.90) L11(0.89)
+[sub-timing] T=1 ple=0.34 grread=4.00 attn=16.35 wrar=4.03 moe=7.05 write=0.29 total=32.06 ms [detail lin_inproj=7.00 lin_state=0.98 lin_outproj=2.78 full_qkv=1.79 full_core=2.32 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.17 combine=0.22 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.42 up_gemm=1.82 gate=0.46 inject=0.00 combine=0.87 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.57ms full=8.86ms head=4.74ms total=37.17ms top5= L0(1.27) L1(1.01) L11(0.95) L13(0.92) L31(0.90)
+[sub-timing] T=1 ple=0.33 grread=4.02 attn=16.28 wrar=4.10 moe=7.05 write=0.30 total=32.06 ms [detail lin_inproj=6.91 lin_state=1.00 lin_outproj=2.76 full_qkv=1.80 full_core=2.34 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.40 gemm_dn=1.16 combine=0.21 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.65 silu=0.41 up_gemm=1.82 gate=0.45 inject=0.00 combine=0.90 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.60ms full=8.84ms head=5.05ms total=37.48ms top5= L0(1.27) L1(1.01) L3(0.91) L11(0.89) L7(0.89)
+[sub-timing] T=1 ple=0.34 grread=4.05 attn=16.31 wrar=4.07 moe=7.02 write=0.29 total=32.08 ms [detail lin_inproj=6.97 lin_state=1.01 lin_outproj=2.70 full_qkv=1.80 full_core=2.34 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.17 combine=0.23 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.65 silu=0.42 up_gemm=1.80 gate=0.44 inject=0.00 combine=0.87 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.61ms full=8.84ms head=5.04ms total=37.49ms top5= L0(1.31) L1(1.07) L36(0.91) L15(0.91) L39(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.00 attn=16.24 wrar=4.07 moe=7.06 write=0.31 total=32.01 ms [detail lin_inproj=6.89 lin_state=0.97 lin_outproj=2.76 full_qkv=1.80 full_core=2.34 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.92 prep_dn=0.40 gemm_dn=1.18 combine=0.21 total=4.06 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.63 silu=0.42 up_gemm=1.82 gate=0.46 inject=0.00 combine=0.89 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.48ms full=8.88ms head=4.78ms total=37.14ms top5= L0(1.27) L1(1.01) L7(0.93) L27(0.90) L31(0.89)
+[sub-timing] T=1 ple=0.34 grread=3.98 attn=16.27 wrar=4.09 moe=7.03 write=0.29 total=32.00 ms [detail lin_inproj=6.89 lin_state=1.03 lin_outproj=2.72 full_qkv=1.79 full_core=2.34 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.18 combine=0.21 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.65 silu=0.42 up_gemm=1.82 gate=0.45 inject=0.00 combine=0.88 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.55ms full=8.81ms head=5.00ms total=37.36ms top5= L0(1.36) L1(1.15) L7(0.89) L23(0.89) L11(0.89)
+[sub-timing] T=1 ple=0.34 grread=3.99 attn=16.26 wrar=4.08 moe=7.02 write=0.32 total=32.01 ms [detail lin_inproj=6.91 lin_state=0.99 lin_outproj=2.74 full_qkv=1.79 full_core=2.36 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.17 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.63 silu=0.41 up_gemm=1.81 gate=0.44 inject=0.00 combine=0.89 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.50ms full=8.88ms head=4.75ms total=37.13ms top5= L0(1.28) L1(1.01) L11(0.92) L18(0.90) L15(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.03 attn=16.26 wrar=4.04 moe=7.04 write=0.31 total=32.00 ms [detail lin_inproj=6.88 lin_state=0.98 lin_outproj=2.77 full_qkv=1.80 full_core=2.33 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.36 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.61 silu=0.43 up_gemm=1.86 gate=0.45 inject=0.00 combine=0.87 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.48ms full=8.88ms head=5.00ms total=37.36ms top5= L0(1.27) L1(1.00) L3(0.91) L31(0.91) L7(0.89)
+[sub-timing] T=1 ple=0.38 grread=4.07 attn=16.37 wrar=4.09 moe=7.00 write=0.29 total=32.18 ms [detail lin_inproj=7.03 lin_state=0.98 lin_outproj=2.73 full_qkv=1.80 full_core=2.34 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.18 combine=0.21 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.43 up_gemm=1.87 gate=0.45 inject=0.00 combine=0.88 total=7.84 ms
+[layer-timing] T=1 embed=0.00ms lin=23.70ms full=8.83ms head=5.13ms total=37.67ms top5= L0(1.28) L1(1.10) L15(0.91) L17(0.91) L22(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.98 attn=16.60 wrar=4.03 moe=7.04 write=0.31 total=32.29 ms [detail lin_inproj=7.12 lin_state=0.97 lin_outproj=2.85 full_qkv=1.81 full_core=2.35 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.92 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.64 silu=0.41 up_gemm=1.81 gate=0.44 inject=0.00 combine=0.87 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.71ms full=8.94ms head=4.79ms total=37.43ms top5= L0(1.27) L1(1.01) L27(0.94) L7(0.93) L29(0.91)
+[sub-timing] T=1 ple=0.33 grread=3.96 attn=17.21 wrar=4.02 moe=7.03 write=0.32 total=32.86 ms [detail lin_inproj=7.00 lin_state=0.96 lin_outproj=2.74 full_qkv=1.85 full_core=2.36 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.88 prep_dn=0.40 gemm_dn=1.17 combine=0.22 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.59 silu=0.42 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.87 total=7.69 ms
+[layer-timing] T=1 embed=0.00ms lin=24.14ms full=9.07ms head=5.08ms total=38.29ms top5= L0(2.14) L1(1.01) L19(0.96) L3(0.95) L39(0.95)
+[sub-timing] T=1 ple=0.33 grread=4.01 attn=16.39 wrar=4.03 moe=6.97 write=0.29 total=32.02 ms [detail lin_inproj=6.95 lin_state=0.96 lin_outproj=2.75 full_qkv=1.88 full_core=2.37 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=3.98 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.43 up_gemm=1.82 gate=0.45 inject=0.00 combine=0.86 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=23.32ms full=9.04ms head=5.04ms total=37.40ms top5= L0(1.27) L31(1.02) L1(1.01) L11(0.97) L3(0.88)
+[sub-timing] T=1 ple=0.33 grread=4.03 attn=16.20 wrar=4.04 moe=7.06 write=0.29 total=31.96 ms [detail lin_inproj=6.88 lin_state=0.98 lin_outproj=2.74 full_qkv=1.80 full_core=2.34 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.18 combine=0.22 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.42 up_gemm=1.82 gate=0.45 inject=0.00 combine=0.87 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.44ms full=8.94ms head=5.11ms total=37.49ms top5= L0(1.28) L1(1.01) L23(0.95) L3(0.94) L11(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.07 attn=16.42 wrar=4.03 moe=7.00 write=0.30 total=32.15 ms [detail lin_inproj=7.03 lin_state=0.97 lin_outproj=2.75 full_qkv=1.81 full_core=2.36 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.17 combine=0.20 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.63 silu=0.42 up_gemm=1.86 gate=0.44 inject=0.00 combine=0.86 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.54ms full=8.99ms head=4.95ms total=37.49ms top5= L0(1.29) L1(1.00) L35(0.98) L15(0.96) L7(0.90)
+[sub-timing] T=1 ple=0.33 grread=4.02 attn=16.13 wrar=4.13 moe=7.01 write=0.29 total=31.91 ms [detail lin_inproj=6.80 lin_state=0.99 lin_outproj=2.69 full_qkv=1.80 full_core=2.37 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.40 gemm_dn=1.17 combine=0.23 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.68 silu=0.43 up_gemm=1.82 gate=0.46 inject=0.00 combine=0.88 total=7.83 ms
+[layer-timing] T=1 embed=0.00ms lin=23.31ms full=8.95ms head=4.71ms total=36.97ms top5= L0(1.27) L1(1.01) L7(0.98) L27(0.92) L11(0.89)
+[sub-timing] T=1 ple=0.32 grread=3.95 attn=16.95 wrar=4.13 moe=7.04 write=0.31 total=32.70 ms [detail lin_inproj=7.04 lin_state=0.96 lin_outproj=2.79 full_qkv=1.87 full_core=2.36 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.18 combine=0.22 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.43 up_gemm=1.84 gate=0.46 inject=0.00 combine=0.88 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=24.01ms full=9.06ms head=4.73ms total=37.80ms top5= L0(1.70) L19(1.02) L1(1.00) L39(0.98) L10(0.91)
+[sub-timing] T=1 ple=0.32 grread=4.02 attn=16.22 wrar=4.15 moe=7.09 write=0.29 total=32.09 ms [detail lin_inproj=6.78 lin_state=0.96 lin_outproj=2.74 full_qkv=1.87 full_core=2.35 full_oproj=0.84]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.41 gemm_dn=1.19 combine=0.21 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.43 up_gemm=1.87 gate=0.46 inject=0.00 combine=0.87 total=7.84 ms
+[layer-timing] T=1 embed=0.00ms lin=23.39ms full=9.04ms head=4.87ms total=37.31ms top5= L0(1.33) L1(1.07) L11(1.05) L31(0.94) L3(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.02 attn=16.26 wrar=4.06 moe=7.12 write=0.30 total=32.09 ms [detail lin_inproj=6.93 lin_state=0.98 lin_outproj=2.74 full_qkv=1.81 full_core=2.34 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.19 combine=0.22 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.42 up_gemm=1.86 gate=0.44 inject=0.00 combine=0.87 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.46ms full=8.98ms head=5.16ms total=37.60ms top5= L0(1.28) L1(1.01) L3(0.98) L23(0.94) L11(0.89)
+[sub-timing] T=1 ple=0.32 grread=3.95 attn=16.40 wrar=4.06 moe=7.06 write=0.32 total=32.12 ms [detail lin_inproj=7.00 lin_state=0.99 lin_outproj=2.73 full_qkv=1.82 full_core=2.35 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.91 prep_dn=0.41 gemm_dn=1.18 combine=0.21 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.41 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.89 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.52ms full=8.96ms head=4.85ms total=37.33ms top5= L0(1.28) L1(1.01) L15(0.95) L35(0.94) L11(0.89)
+[sub-timing] T=1 ple=0.32 grread=3.95 attn=16.19 wrar=4.06 moe=7.01 write=0.30 total=31.83 ms [detail lin_inproj=6.85 lin_state=0.97 lin_outproj=2.72 full_qkv=1.80 full_core=2.36 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.40 gemm_dn=1.17 combine=0.22 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.62 silu=0.41 up_gemm=1.79 gate=0.43 inject=0.00 combine=0.88 total=7.70 ms
+[layer-timing] T=1 embed=0.00ms lin=23.28ms full=8.88ms head=5.57ms total=37.74ms top5= L0(1.27) L1(1.00) L11(0.95) L39(0.89) L7(0.88)
+[sub-timing] T=1 ple=0.32 grread=4.00 attn=16.24 wrar=4.09 moe=7.05 write=0.30 total=32.01 ms [detail lin_inproj=6.91 lin_state=0.97 lin_outproj=2.74 full_qkv=1.80 full_core=2.35 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.19 combine=0.21 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.41 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.88 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.50ms full=8.86ms head=4.75ms total=37.12ms top5= L0(1.27) L1(1.01) L35(0.91) L11(0.90) L15(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.01 attn=16.14 wrar=4.15 moe=7.03 write=0.29 total=31.94 ms [detail lin_inproj=6.77 lin_state=0.97 lin_outproj=2.76 full_qkv=1.79 full_core=2.35 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.92 prep_dn=0.38 gemm_dn=1.16 combine=0.21 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.65 silu=0.43 up_gemm=1.85 gate=0.44 inject=0.00 combine=0.87 total=7.82 ms
+[layer-timing] T=1 embed=0.00ms lin=23.43ms full=8.84ms head=4.94ms total=37.22ms top5= L0(1.34) L1(1.08) L7(0.90) L27(0.90) L19(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.01 attn=16.24 wrar=4.12 moe=7.05 write=0.29 total=32.02 ms [detail lin_inproj=6.89 lin_state=0.99 lin_outproj=2.70 full_qkv=1.80 full_core=2.36 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.18 combine=0.23 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.41 up_gemm=1.84 gate=0.44 inject=0.00 combine=0.88 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.50ms full=8.87ms head=4.72ms total=37.09ms top5= L0(1.28) L1(1.00) L39(0.90) L15(0.89) L3(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.00 attn=16.21 wrar=4.09 moe=7.05 write=0.30 total=31.97 ms [detail lin_inproj=6.86 lin_state=0.97 lin_outproj=2.75 full_qkv=1.80 full_core=2.36 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.16 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.61 silu=0.42 up_gemm=1.83 gate=0.45 inject=0.00 combine=0.89 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.41ms full=8.89ms head=5.01ms total=37.32ms top5= L0(1.28) L1(1.01) L31(0.92) L11(0.91) L27(0.90)
+[sub-timing] T=1 ple=0.35 grread=4.00 attn=16.47 wrar=4.06 moe=7.01 write=0.29 total=32.19 ms [detail lin_inproj=6.98 lin_state=1.01 lin_outproj=2.75 full_qkv=1.80 full_core=2.35 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.18 combine=0.22 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.42 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.86 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.71ms full=8.82ms head=5.36ms total=37.88ms top5= L0(1.41) L1(1.08) L21(0.91) L11(0.89) L19(0.89)
+[sub-timing] T=1 ple=0.32 grread=3.98 attn=16.47 wrar=4.09 moe=7.06 write=0.32 total=32.24 ms [detail lin_inproj=7.07 lin_state=0.99 lin_outproj=2.79 full_qkv=1.79 full_core=2.36 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.19 combine=0.23 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.61 silu=0.43 up_gemm=1.85 gate=0.46 inject=0.00 combine=0.88 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.65ms full=8.94ms head=4.76ms total=37.35ms top5= L0(1.27) L1(1.01) L7(0.95) L27(0.93) L11(0.89)
+[sub-timing] T=1 ple=0.33 grread=3.99 attn=17.16 wrar=4.03 moe=7.08 write=0.30 total=32.89 ms [detail lin_inproj=7.02 lin_state=0.97 lin_outproj=2.73 full_qkv=1.81 full_core=2.37 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.92 prep_dn=0.38 gemm_dn=1.16 combine=0.23 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.61 silu=0.41 up_gemm=1.80 gate=0.46 inject=0.00 combine=0.87 total=7.70 ms
+[layer-timing] T=1 embed=0.00ms lin=24.19ms full=9.06ms head=5.06ms total=38.31ms top5= L0(2.15) L1(1.01) L19(0.97) L3(0.95) L23(0.93)
+[sub-timing] T=1 ple=0.32 grread=4.04 attn=16.32 wrar=4.06 moe=7.05 write=0.29 total=32.09 ms [detail lin_inproj=6.84 lin_state=1.00 lin_outproj=2.73 full_qkv=1.90 full_core=2.36 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.88 prep_dn=0.39 gemm_dn=1.17 combine=0.23 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.61 silu=0.41 up_gemm=1.89 gate=0.45 inject=0.00 combine=0.86 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.31ms full=9.14ms head=4.78ms total=37.24ms top5= L0(1.27) L1(1.00) L11(1.00) L31(0.99) L15(0.94)
+[sub-timing] T=1 ple=0.33 grread=4.03 attn=16.62 wrar=4.03 moe=7.03 write=0.29 total=32.32 ms [detail lin_inproj=7.13 lin_state=0.98 lin_outproj=2.75 full_qkv=1.88 full_core=2.37 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.62 silu=0.42 up_gemm=1.80 gate=0.47 inject=0.00 combine=0.87 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.48ms full=9.19ms head=5.26ms total=37.93ms top5= L0(1.27) L3(1.05) L1(1.01) L23(0.97) L7(0.96)
+[sub-timing] T=1 ple=0.32 grread=3.97 attn=17.01 wrar=4.10 moe=7.01 write=0.29 total=32.70 ms [detail lin_inproj=6.79 lin_state=0.97 lin_outproj=2.70 full_qkv=1.88 full_core=2.40 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.41 gemm_dn=1.16 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.62 silu=0.42 up_gemm=1.80 gate=0.47 inject=0.00 combine=0.89 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.89ms full=9.15ms head=4.83ms total=37.87ms top5= L0(2.06) L39(1.03) L1(1.00) L19(0.97) L15(0.93)
+[sub-timing] T=1 ple=0.32 grread=4.02 attn=16.39 wrar=4.04 moe=6.98 write=0.29 total=32.04 ms [detail lin_inproj=6.96 lin_state=0.97 lin_outproj=2.71 full_qkv=1.84 full_core=2.41 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.88 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=3.97 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.42 up_gemm=1.82 gate=0.47 inject=0.00 combine=0.87 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.32ms full=9.07ms head=4.74ms total=37.13ms top5= L0(1.27) L1(1.01) L11(0.97) L31(0.94) L7(0.94)
+[sub-timing] T=1 ple=0.33 grread=3.97 attn=16.33 wrar=4.11 moe=6.94 write=0.30 total=31.98 ms [detail lin_inproj=6.88 lin_state=0.98 lin_outproj=2.71 full_qkv=1.85 full_core=2.40 full_oproj=0.84]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.18 combine=0.20 total=3.98 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.40 up_gemm=1.82 gate=0.47 inject=0.00 combine=0.88 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.19ms full=9.16ms head=5.09ms total=37.44ms top5= L0(1.25) L1(1.01) L39(0.97) L3(0.97) L19(0.97)
+[sub-timing] T=1 ple=0.33 grread=3.97 attn=16.53 wrar=4.03 moe=6.96 write=0.32 total=32.13 ms [detail lin_inproj=7.10 lin_state=0.96 lin_outproj=2.71 full_qkv=1.85 full_core=2.39 full_oproj=0.85]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.88 prep_dn=0.38 gemm_dn=1.17 combine=0.21 total=3.97 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.59 silu=0.42 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.88 total=7.71 ms
+[layer-timing] T=1 embed=0.00ms lin=23.36ms full=9.14ms head=4.80ms total=37.30ms top5= L0(1.26) L1(1.01) L31(0.98) L15(0.97) L35(0.96)
+[sub-timing] T=1 ple=0.32 grread=4.03 attn=16.20 wrar=4.06 moe=7.07 write=0.30 total=31.99 ms [detail lin_inproj=6.85 lin_state=0.96 lin_outproj=2.70 full_qkv=1.84 full_core=2.40 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.18 combine=0.22 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.60 silu=0.42 up_gemm=1.83 gate=0.46 inject=0.00 combine=0.89 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.22ms full=9.11ms head=5.62ms total=37.96ms top5= L0(1.25) L1(1.06) L7(0.98) L27(0.97) L23(0.94)
+[sub-timing] T=1 ple=0.33 grread=4.01 attn=16.28 wrar=4.09 moe=7.07 write=0.30 total=32.09 ms [detail lin_inproj=6.87 lin_state=0.97 lin_outproj=2.76 full_qkv=1.86 full_core=2.36 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.41 gemm_dn=1.17 combine=0.22 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.64 silu=0.41 up_gemm=1.81 gate=0.47 inject=0.00 combine=0.86 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.54ms full=8.90ms head=4.77ms total=37.21ms top5= L0(1.29) L1(1.01) L39(0.94) L15(0.90) L11(0.89)
+[sub-timing] T=1 ple=0.33 grread=3.99 attn=16.31 wrar=4.11 moe=7.05 write=0.30 total=32.08 ms [detail lin_inproj=6.91 lin_state=0.97 lin_outproj=2.77 full_qkv=1.80 full_core=2.37 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.92 prep_dn=0.38 gemm_dn=1.17 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.63 silu=0.43 up_gemm=1.83 gate=0.45 inject=0.00 combine=0.87 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.57ms full=8.89ms head=4.87ms total=37.33ms top5= L0(1.29) L1(1.00) L11(0.92) L31(0.91) L19(0.89)
+[sub-timing] T=1 ple=0.32 grread=3.99 attn=16.19 wrar=4.12 moe=7.07 write=0.30 total=31.99 ms [detail lin_inproj=6.87 lin_state=0.98 lin_outproj=2.71 full_qkv=1.79 full_core=2.37 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.18 combine=0.20 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.43 up_gemm=1.79 gate=0.46 inject=0.00 combine=0.91 total=7.80 ms
+[layer-timing] T=1 embed=0.00ms lin=23.49ms full=8.86ms head=4.77ms total=37.12ms top5= L0(1.28) L1(1.08) L23(0.91) L11(0.89) L19(0.89)
+[sub-timing] T=1 ple=0.31 grread=3.99 attn=16.46 wrar=4.08 moe=7.08 write=0.31 total=32.23 ms [detail lin_inproj=6.85 lin_state=0.96 lin_outproj=2.77 full_qkv=1.81 full_core=2.39 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.93 prep_dn=0.40 gemm_dn=1.18 combine=0.21 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.62 silu=0.42 up_gemm=1.85 gate=0.44 inject=0.00 combine=0.88 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.59ms full=9.01ms head=4.76ms total=37.36ms top5= L0(1.49) L1(1.00) L19(0.97) L39(0.96) L11(0.90)
+[sub-timing] T=1 ple=0.36 grread=4.01 attn=16.27 wrar=4.06 moe=7.00 write=0.30 total=31.99 ms [detail lin_inproj=6.83 lin_state=0.98 lin_outproj=2.74 full_qkv=1.85 full_core=2.39 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.18 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.60 silu=0.42 up_gemm=1.85 gate=0.45 inject=0.00 combine=0.88 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.32ms full=9.01ms head=5.23ms total=37.57ms top5= L0(1.25) L1(1.08) L11(0.98) L31(0.95) L23(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.03 attn=16.23 wrar=4.03 moe=7.03 write=0.32 total=31.97 ms [detail lin_inproj=6.82 lin_state=1.00 lin_outproj=2.71 full_qkv=1.85 full_core=2.38 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.16 combine=0.22 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.62 silu=0.42 up_gemm=1.82 gate=0.44 inject=0.00 combine=0.87 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.34ms full=9.02ms head=5.06ms total=37.42ms top5= L0(1.26) L1(1.01) L23(0.99) L3(0.95) L11(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.03 attn=16.41 wrar=4.05 moe=6.99 write=0.31 total=32.12 ms [detail lin_inproj=6.93 lin_state=0.98 lin_outproj=2.78 full_qkv=1.81 full_core=2.41 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.17 combine=0.20 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.43 up_gemm=1.82 gate=0.46 inject=0.00 combine=0.88 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.46ms full=9.01ms head=4.82ms total=37.29ms top5= L0(1.27) L1(1.01) L15(1.01) L35(0.93) L36(0.92)
+[sub-timing] T=1 ple=0.32 grread=4.05 attn=16.34 wrar=4.08 moe=7.08 write=0.28 total=32.15 ms [detail lin_inproj=6.99 lin_state=0.97 lin_outproj=2.74 full_qkv=1.79 full_core=2.37 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.19 combine=0.22 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.62 silu=0.43 up_gemm=1.84 gate=0.47 inject=0.00 combine=0.86 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.49ms full=9.01ms head=4.71ms total=37.20ms top5= L0(1.27) L1(1.01) L7(0.98) L27(0.96) L38(0.89)
+[sub-timing] T=1 ple=0.32 grread=3.98 attn=16.76 wrar=4.04 moe=7.02 write=0.31 total=32.43 ms [detail lin_inproj=6.85 lin_state=0.97 lin_outproj=2.75 full_qkv=1.88 full_core=2.39 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.89 prep_dn=0.37 gemm_dn=1.17 combine=0.21 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.41 up_gemm=1.80 gate=0.48 inject=0.00 combine=0.87 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.72ms full=9.07ms head=4.77ms total=37.56ms top5= L0(1.71) L39(1.02) L1(1.01) L19(0.97) L11(0.89)
+[sub-timing] T=1 ple=0.35 grread=4.06 attn=16.35 wrar=4.08 moe=6.98 write=0.29 total=32.11 ms [detail lin_inproj=6.97 lin_state=0.98 lin_outproj=2.71 full_qkv=1.84 full_core=2.38 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.16 combine=0.21 total=3.99 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.65 silu=0.43 up_gemm=1.83 gate=0.47 inject=0.00 combine=0.88 total=7.82 ms
+[layer-timing] T=1 embed=0.00ms lin=23.40ms full=9.05ms head=5.13ms total=37.59ms top5= L0(1.26) L1(1.06) L11(1.01) L31(0.98) L3(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.00 attn=16.36 wrar=4.02 moe=7.06 write=0.31 total=32.08 ms [detail lin_inproj=6.92 lin_state=0.97 lin_outproj=2.75 full_qkv=1.86 full_core=2.38 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.15 combine=0.20 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.61 silu=0.42 up_gemm=1.79 gate=0.45 inject=0.00 combine=0.88 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=23.44ms full=9.02ms head=5.19ms total=37.65ms top5= L0(1.26) L23(1.01) L1(1.01) L3(0.95) L15(0.89)
+[sub-timing] T=1 ple=0.32 grread=3.98 attn=16.33 wrar=4.08 moe=7.07 write=0.30 total=32.07 ms [detail lin_inproj=6.93 lin_state=0.98 lin_outproj=2.77 full_qkv=1.81 full_core=2.37 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.41 gemm_dn=1.17 combine=0.22 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.42 up_gemm=1.80 gate=0.47 inject=0.00 combine=0.87 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.44ms full=9.02ms head=4.95ms total=37.41ms top5= L0(1.27) L1(1.00) L15(0.98) L35(0.95) L27(0.89)
+[sub-timing] T=1 ple=0.33 grread=3.97 attn=16.26 wrar=4.11 moe=7.01 write=0.30 total=31.96 ms [detail lin_inproj=6.78 lin_state=0.97 lin_outproj=2.76 full_qkv=1.82 full_core=2.41 full_oproj=0.84]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.18 combine=0.21 total=3.99 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.43 up_gemm=1.79 gate=0.46 inject=0.00 combine=0.89 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.27ms full=9.05ms head=4.76ms total=37.08ms top5= L0(1.27) L1(1.02) L7(1.00) L27(0.97) L19(0.89)
+[sub-timing] T=1 ple=0.32 grread=3.93 attn=16.68 wrar=4.12 moe=7.08 write=0.30 total=32.42 ms [detail lin_inproj=7.04 lin_state=0.95 lin_outproj=2.74 full_qkv=1.84 full_core=2.38 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.93 prep_dn=0.39 gemm_dn=1.16 combine=0.24 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.60 silu=0.41 up_gemm=1.79 gate=0.49 inject=0.00 combine=0.88 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.78ms full=9.00ms head=4.76ms total=37.53ms top5= L0(1.54) L1(1.00) L19(0.99) L39(0.93) L11(0.90)
+[sub-timing] T=1 ple=0.34 grread=4.04 attn=16.28 wrar=4.05 moe=7.00 write=0.30 total=32.01 ms [detail lin_inproj=6.84 lin_state=0.98 lin_outproj=2.70 full_qkv=1.88 full_core=2.40 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.18 combine=0.20 total=3.99 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.65 silu=0.41 up_gemm=1.85 gate=0.45 inject=0.00 combine=0.89 total=7.80 ms
+[layer-timing] T=1 embed=0.00ms lin=23.33ms full=9.04ms head=5.11ms total=37.48ms top5= L0(1.29) L1(1.07) L31(1.01) L11(0.96) L7(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.04 attn=16.27 wrar=4.03 moe=7.08 write=0.30 total=32.05 ms [detail lin_inproj=6.92 lin_state=0.96 lin_outproj=2.73 full_qkv=1.79 full_core=2.38 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.19 combine=0.21 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.42 up_gemm=1.82 gate=0.45 inject=0.00 combine=0.89 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.44ms full=8.99ms head=5.07ms total=37.50ms top5= L0(1.28) L1(1.01) L23(0.97) L3(0.94) L14(0.90)
+[sub-timing] T=1 ple=0.34 grread=4.04 attn=16.42 wrar=4.02 moe=7.00 write=0.32 total=32.14 ms [detail lin_inproj=6.99 lin_state=0.97 lin_outproj=2.75 full_qkv=1.80 full_core=2.42 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.18 combine=0.20 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.41 up_gemm=1.82 gate=0.46 inject=0.00 combine=0.88 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.50ms full=9.00ms head=4.84ms total=37.34ms top5= L0(1.29) L1(1.01) L15(0.96) L35(0.94) L7(0.90)
+[sub-timing] T=1 ple=0.33 grread=3.98 attn=16.19 wrar=4.03 moe=7.12 write=0.31 total=31.95 ms [detail lin_inproj=6.78 lin_state=0.98 lin_outproj=2.73 full_qkv=1.80 full_core=2.40 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.94 prep_dn=0.39 gemm_dn=1.17 combine=0.23 total=4.08 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.60 silu=0.42 up_gemm=1.80 gate=0.46 inject=0.00 combine=0.89 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=23.27ms full=9.05ms head=4.76ms total=37.07ms top5= L0(1.28) L1(1.01) L27(0.98) L7(0.98) L11(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.00 attn=16.67 wrar=4.08 moe=7.07 write=0.29 total=32.43 ms [detail lin_inproj=6.81 lin_state=0.97 lin_outproj=2.72 full_qkv=1.81 full_core=2.40 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.92 prep_dn=0.39 gemm_dn=1.18 combine=0.22 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.63 silu=0.41 up_gemm=1.84 gate=0.46 inject=0.00 combine=0.87 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.74ms full=9.03ms head=4.76ms total=37.53ms top5= L0(1.75) L1(1.01) L19(0.97) L39(0.96) L7(0.89)
+[sub-timing] T=1 ple=0.36 grread=4.06 attn=16.39 wrar=4.08 moe=6.96 write=0.30 total=32.15 ms [detail lin_inproj=7.03 lin_state=0.96 lin_outproj=2.72 full_qkv=1.79 full_core=2.41 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.16 combine=0.21 total=3.98 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.66 silu=0.43 up_gemm=1.84 gate=0.45 inject=0.00 combine=0.88 total=7.82 ms
+[layer-timing] T=1 embed=0.00ms lin=23.48ms full=9.02ms head=5.13ms total=37.63ms top5= L0(1.28) L1(1.08) L11(0.98) L31(0.95) L3(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.00 attn=16.27 wrar=4.03 moe=7.10 write=0.31 total=32.04 ms [detail lin_inproj=6.90 lin_state=0.96 lin_outproj=2.73 full_qkv=1.80 full_core=2.40 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.16 combine=0.23 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.41 up_gemm=1.84 gate=0.45 inject=0.00 combine=0.89 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.39ms full=9.02ms head=5.07ms total=37.48ms top5= L0(1.28) L1(1.01) L23(0.98) L3(0.95) L11(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.01 attn=16.32 wrar=4.08 moe=7.00 write=0.31 total=32.03 ms [detail lin_inproj=6.86 lin_state=0.99 lin_outproj=2.73 full_qkv=1.85 full_core=2.39 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.40 gemm_dn=1.18 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.64 silu=0.41 up_gemm=1.85 gate=0.46 inject=0.00 combine=0.88 total=7.80 ms
+[layer-timing] T=1 embed=0.00ms lin=23.37ms full=9.02ms head=4.89ms total=37.29ms top5= L0(1.28) L1(1.00) L15(0.97) L35(0.96) L11(0.89)
+[sub-timing] T=1 ple=0.33 grread=3.99 attn=16.28 wrar=4.06 moe=7.08 write=0.31 total=32.04 ms [detail lin_inproj=6.89 lin_state=0.98 lin_outproj=2.73 full_qkv=1.80 full_core=2.39 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.42 gemm_dn=1.18 combine=0.21 total=4.06 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.41 up_gemm=1.80 gate=0.45 inject=0.00 combine=0.87 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.37ms full=9.02ms head=4.77ms total=37.15ms top5= L0(1.28) L1(1.01) L7(0.97) L27(0.97) L11(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.00 attn=16.54 wrar=4.09 moe=7.07 write=0.32 total=32.35 ms [detail lin_inproj=6.72 lin_state=0.97 lin_outproj=2.74 full_qkv=1.83 full_core=2.39 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.92 prep_dn=0.40 gemm_dn=1.19 combine=0.22 total=4.07 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.43 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.88 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.68ms full=9.04ms head=4.79ms total=37.51ms top5= L0(1.68) L1(1.02) L19(0.99) L39(0.97) L11(0.89)
+[sub-timing] T=1 ple=0.37 grread=4.02 attn=16.47 wrar=4.04 moe=6.98 write=0.30 total=32.17 ms [detail lin_inproj=6.99 lin_state=0.96 lin_outproj=2.73 full_qkv=1.89 full_core=2.43 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=3.99 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.62 silu=0.43 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.87 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.43ms full=9.09ms head=5.06ms total=37.58ms top5= L0(1.26) L1(1.07) L31(1.03) L11(0.97) L19(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.03 attn=16.39 wrar=4.02 moe=7.01 write=0.31 total=32.10 ms [detail lin_inproj=6.96 lin_state=0.97 lin_outproj=2.75 full_qkv=1.86 full_core=2.39 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.92 prep_dn=0.39 gemm_dn=1.16 combine=0.20 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.62 silu=0.42 up_gemm=1.80 gate=0.45 inject=0.00 combine=0.90 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.42ms full=9.04ms head=5.17ms total=37.63ms top5= L0(1.26) L1(1.01) L23(1.00) L3(0.96) L11(0.89)
+[sub-timing] T=1 ple=0.32 grread=3.97 attn=16.36 wrar=4.06 moe=7.11 write=0.31 total=32.14 ms [detail lin_inproj=6.96 lin_state=0.96 lin_outproj=2.76 full_qkv=1.82 full_core=2.39 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.92 prep_dn=0.39 gemm_dn=1.21 combine=0.21 total=4.09 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.60 silu=0.42 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.88 total=7.71 ms
+[layer-timing] T=1 embed=0.00ms lin=23.45ms full=9.05ms head=4.86ms total=37.37ms top5= L0(1.28) L1(1.01) L35(0.98) L15(0.96) L11(0.89)
+[sub-timing] T=1 ple=0.34 grread=3.96 attn=16.23 wrar=4.13 moe=7.01 write=0.29 total=31.96 ms [detail lin_inproj=6.77 lin_state=0.97 lin_outproj=2.73 full_qkv=1.87 full_core=2.40 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.17 combine=0.20 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.65 silu=0.44 up_gemm=1.79 gate=0.46 inject=0.00 combine=0.89 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.29ms full=9.04ms head=4.74ms total=37.07ms top5= L0(1.27) L7(1.02) L1(1.01) L27(0.94) L11(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.00 attn=16.64 wrar=4.05 moe=7.08 write=0.30 total=32.39 ms [detail lin_inproj=6.83 lin_state=0.96 lin_outproj=2.75 full_qkv=1.81 full_core=2.42 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.92 prep_dn=0.39 gemm_dn=1.18 combine=0.23 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.63 silu=0.42 up_gemm=1.83 gate=0.45 inject=0.00 combine=0.88 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.69ms full=9.04ms head=4.77ms total=37.50ms top5= L0(1.66) L1(1.01) L19(0.97) L39(0.95) L27(0.90)
+[sub-timing] T=1 ple=0.37 grread=3.98 attn=16.36 wrar=4.05 moe=7.00 write=0.30 total=32.07 ms [detail lin_inproj=6.93 lin_state=0.97 lin_outproj=2.76 full_qkv=1.85 full_core=2.39 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.17 combine=0.23 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.61 silu=0.42 up_gemm=1.83 gate=0.44 inject=0.00 combine=0.87 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=23.41ms full=9.01ms head=5.19ms total=37.61ms top5= L0(1.26) L1(1.09) L11(0.97) L31(0.96) L32(0.90)
+[sub-timing] T=1 ple=0.33 grread=4.02 attn=16.22 wrar=4.07 moe=7.10 write=0.31 total=32.05 ms [detail lin_inproj=6.88 lin_state=0.96 lin_outproj=2.72 full_qkv=1.80 full_core=2.39 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.19 combine=0.23 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.43 up_gemm=1.85 gate=0.46 inject=0.00 combine=0.89 total=7.81 ms
+[layer-timing] T=1 embed=0.00ms lin=23.36ms full=9.05ms head=5.18ms total=37.59ms top5= L0(1.27) L1(1.02) L23(0.98) L3(0.97) L11(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.95 attn=16.49 wrar=4.16 moe=7.06 write=0.30 total=32.28 ms [detail lin_inproj=7.05 lin_state=0.95 lin_outproj=2.77 full_qkv=1.83 full_core=2.39 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.96 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.61 silu=0.42 up_gemm=1.83 gate=0.50 inject=0.00 combine=0.87 total=7.80 ms
+[layer-timing] T=1 embed=0.00ms lin=23.59ms full=9.06ms head=4.98ms total=37.64ms top5= L0(1.28) L1(1.01) L15(0.99) L35(0.99) L11(0.89)
+[sub-timing] T=1 ple=0.33 grread=3.95 attn=16.34 wrar=4.11 moe=6.97 write=0.30 total=32.00 ms [detail lin_inproj=6.89 lin_state=0.98 lin_outproj=2.74 full_qkv=1.79 full_core=2.43 full_oproj=0.84]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.15 combine=0.21 total=3.97 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.61 silu=0.41 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.89 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.34ms full=9.05ms head=4.73ms total=37.12ms top5= L0(1.28) L1(1.01) L27(0.98) L7(0.98) L19(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.98 attn=16.36 wrar=4.07 moe=7.09 write=0.31 total=32.13 ms [detail lin_inproj=6.81 lin_state=0.98 lin_outproj=2.77 full_qkv=1.80 full_core=2.41 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.40 gemm_dn=1.19 combine=0.25 total=4.08 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.62 silu=0.43 up_gemm=1.80 gate=0.47 inject=0.00 combine=0.88 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.43ms full=9.04ms head=4.77ms total=37.24ms top5= L0(1.39) L1(1.01) L19(0.98) L39(0.95) L11(0.90)
+[sub-timing] T=1 ple=0.37 grread=3.98 attn=16.43 wrar=4.05 moe=6.99 write=0.30 total=32.11 ms [detail lin_inproj=6.96 lin_state=0.98 lin_outproj=2.74 full_qkv=1.88 full_core=2.40 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.60 silu=0.43 up_gemm=1.83 gate=0.44 inject=0.00 combine=0.87 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.42ms full=9.04ms head=5.17ms total=37.63ms top5= L0(1.27) L1(1.07) L11(0.99) L31(0.95) L32(0.91)
+[sub-timing] T=1 ple=0.33 grread=4.01 attn=16.22 wrar=4.08 moe=7.04 write=0.31 total=31.98 ms [detail lin_inproj=6.86 lin_state=0.96 lin_outproj=2.72 full_qkv=1.80 full_core=2.40 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.19 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.42 up_gemm=1.85 gate=0.46 inject=0.00 combine=0.87 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.37ms full=9.01ms head=5.05ms total=37.42ms top5= L0(1.28) L1(1.01) L23(0.96) L3(0.96) L11(0.89)
+[sub-timing] T=1 ple=0.34 grread=4.06 attn=16.43 wrar=3.99 moe=7.09 write=0.31 total=32.21 ms [detail lin_inproj=6.96 lin_state=0.98 lin_outproj=2.78 full_qkv=1.81 full_core=2.42 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.19 combine=0.23 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.60 silu=0.42 up_gemm=1.81 gate=0.47 inject=0.00 combine=0.87 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.51ms full=9.09ms head=4.99ms total=37.59ms top5= L0(1.27) L1(1.01) L35(0.99) L15(0.97) L7(0.90)
+[sub-timing] T=1 ple=0.33 grread=3.98 attn=16.27 wrar=4.12 moe=7.03 write=0.29 total=32.01 ms [detail lin_inproj=6.82 lin_state=0.98 lin_outproj=2.72 full_qkv=1.82 full_core=2.42 full_oproj=0.84]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.17 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.43 up_gemm=1.80 gate=0.47 inject=0.00 combine=0.88 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.30ms full=9.08ms head=4.73ms total=37.11ms top5= L0(1.28) L1(1.01) L27(1.00) L7(1.00) L11(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.98 attn=16.52 wrar=4.07 moe=7.02 write=0.31 total=32.22 ms [detail lin_inproj=6.89 lin_state=0.96 lin_outproj=2.74 full_qkv=1.82 full_core=2.40 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.18 combine=0.22 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.59 silu=0.43 up_gemm=1.84 gate=0.45 inject=0.00 combine=0.89 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.55ms full=9.01ms head=4.83ms total=37.40ms top5= L0(1.50) L1(1.01) L19(0.97) L39(0.95) L11(0.89)
+[sub-timing] T=1 ple=0.34 grread=4.04 attn=16.26 wrar=4.05 moe=6.99 write=0.31 total=31.97 ms [detail lin_inproj=6.78 lin_state=1.00 lin_outproj=2.74 full_qkv=1.86 full_core=2.40 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.40 gemm_dn=1.17 combine=0.21 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.43 up_gemm=1.80 gate=0.47 inject=0.00 combine=0.86 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.34ms full=9.00ms head=5.22ms total=37.56ms top5= L0(1.29) L1(1.08) L11(0.96) L31(0.96) L7(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.05 attn=16.27 wrar=4.01 moe=7.06 write=0.31 total=32.04 ms [detail lin_inproj=6.92 lin_state=0.96 lin_outproj=2.71 full_qkv=1.80 full_core=2.42 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.18 combine=0.22 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.61 silu=0.41 up_gemm=1.85 gate=0.43 inject=0.00 combine=0.87 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.39ms full=9.00ms head=5.15ms total=37.55ms top5= L0(1.26) L1(1.01) L23(0.98) L3(0.93) L11(0.89)
+[sub-timing] T=1 ple=0.32 grread=3.98 attn=16.41 wrar=4.09 moe=7.09 write=0.31 total=32.20 ms [detail lin_inproj=7.02 lin_state=0.95 lin_outproj=2.74 full_qkv=1.80 full_core=2.41 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.40 gemm_dn=1.17 combine=0.22 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.41 up_gemm=1.80 gate=0.48 inject=0.00 combine=0.88 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.53ms full=9.03ms head=4.84ms total=37.40ms top5= L0(1.28) L1(1.00) L35(0.98) L15(0.94) L26(0.91)
+[sub-timing] T=1 ple=0.33 grread=4.00 attn=16.17 wrar=4.13 moe=7.01 write=0.29 total=31.92 ms [detail lin_inproj=6.78 lin_state=0.98 lin_outproj=2.70 full_qkv=1.80 full_core=2.41 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.17 combine=0.22 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.43 up_gemm=1.83 gate=0.45 inject=0.00 combine=0.89 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.27ms full=9.01ms head=4.76ms total=37.04ms top5= L0(1.28) L1(1.01) L7(0.97) L27(0.95) L11(0.89)
+[sub-timing] T=1 ple=0.32 grread=3.95 attn=17.00 wrar=4.07 moe=7.04 write=0.30 total=32.68 ms [detail lin_inproj=7.07 lin_state=0.98 lin_outproj=2.76 full_qkv=1.90 full_core=2.42 full_oproj=0.85]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.18 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.63 silu=0.42 up_gemm=1.79 gate=0.45 inject=0.00 combine=0.88 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=23.89ms full=9.14ms head=4.72ms total=37.75ms top5= L0(1.64) L19(1.04) L1(1.01) L39(1.00) L11(0.90)
+[sub-timing] T=1 ple=0.33 grread=3.95 attn=16.25 wrar=4.13 moe=7.13 write=0.30 total=32.08 ms [detail lin_inproj=6.85 lin_state=0.95 lin_outproj=2.73 full_qkv=1.82 full_core=2.43 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.92 prep_dn=0.40 gemm_dn=1.18 combine=0.23 total=4.06 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.59 silu=0.42 up_gemm=1.85 gate=0.46 inject=0.00 combine=0.87 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.39ms full=9.06ms head=4.84ms total=37.30ms top5= L0(1.33) L1(1.08) L11(0.99) L31(0.96) L3(0.90)
+[sub-timing] T=1 ple=0.33 grread=4.02 attn=16.36 wrar=4.04 moe=7.02 write=0.30 total=32.08 ms [detail lin_inproj=6.91 lin_state=0.99 lin_outproj=2.73 full_qkv=1.80 full_core=2.43 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.36 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.15 combine=0.21 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.59 down_gemm=3.62 silu=0.42 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.86 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.41ms full=9.01ms head=5.22ms total=37.65ms top5= L0(1.27) L1(1.01) L23(0.98) L3(0.95) L24(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.98 attn=16.36 wrar=4.08 moe=7.14 write=0.31 total=32.21 ms [detail lin_inproj=6.94 lin_state=0.97 lin_outproj=2.75 full_qkv=1.83 full_core=2.40 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.94 prep_dn=0.40 gemm_dn=1.20 combine=0.23 total=4.11 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.64 silu=0.43 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.86 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.49ms full=9.08ms head=5.03ms total=37.60ms top5= L0(1.27) L1(1.01) L15(0.98) L35(0.97) L3(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.97 attn=16.29 wrar=4.09 moe=7.00 write=0.30 total=31.97 ms [detail lin_inproj=6.84 lin_state=1.00 lin_outproj=2.72 full_qkv=1.79 full_core=2.44 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.16 combine=0.21 total=3.98 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.62 silu=0.42 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.90 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.33ms full=9.01ms head=4.77ms total=37.11ms top5= L0(1.27) L1(1.01) L27(0.98) L7(0.94) L19(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.95 attn=16.55 wrar=4.11 moe=7.07 write=0.29 total=32.28 ms [detail lin_inproj=7.00 lin_state=0.96 lin_outproj=2.80 full_qkv=1.84 full_core=2.43 full_oproj=0.85]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.92 prep_dn=0.38 gemm_dn=1.17 combine=0.22 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.64 silu=0.43 up_gemm=1.83 gate=0.46 inject=0.00 combine=0.87 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.57ms full=9.10ms head=4.85ms total=37.52ms top5= L0(1.29) L1(1.01) L19(1.00) L39(0.97) L11(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.94 attn=16.23 wrar=4.18 moe=7.05 write=0.29 total=32.00 ms [detail lin_inproj=6.72 lin_state=0.97 lin_outproj=2.75 full_qkv=1.87 full_core=2.43 full_oproj=0.85]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.91 prep_dn=0.40 gemm_dn=1.18 combine=0.21 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.65 silu=0.42 up_gemm=1.81 gate=0.44 inject=0.00 combine=0.88 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.24ms full=9.11ms head=4.84ms total=37.20ms top5= L0(1.33) L1(1.08) L11(1.05) L31(0.96) L19(0.90)
+[sub-timing] T=1 ple=0.32 grread=4.03 attn=16.41 wrar=4.04 moe=7.00 write=0.31 total=32.11 ms [detail lin_inproj=6.97 lin_state=0.96 lin_outproj=2.76 full_qkv=1.80 full_core=2.45 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.17 combine=0.20 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.43 up_gemm=1.82 gate=0.44 inject=0.00 combine=0.90 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.45ms full=9.01ms head=5.14ms total=37.60ms top5= L0(1.27) L1(1.01) L23(0.96) L3(0.95) L24(0.92)
+[sub-timing] T=1 ple=0.33 grread=3.99 attn=16.32 wrar=4.05 moe=7.04 write=0.31 total=32.05 ms [detail lin_inproj=6.86 lin_state=0.96 lin_outproj=2.74 full_qkv=1.83 full_core=2.43 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.16 combine=0.22 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.64 silu=0.42 up_gemm=1.79 gate=0.45 inject=0.00 combine=0.88 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.37ms full=9.05ms head=4.87ms total=37.29ms top5= L0(1.28) L1(1.01) L35(0.99) L15(0.94) L11(0.90)
+[sub-timing] T=1 ple=0.34 grread=3.95 attn=16.29 wrar=4.15 moe=7.07 write=0.30 total=32.09 ms [detail lin_inproj=6.81 lin_state=0.98 lin_outproj=2.74 full_qkv=1.80 full_core=2.44 full_oproj=0.84]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.92 prep_dn=0.39 gemm_dn=1.17 combine=0.22 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.64 silu=0.42 up_gemm=1.81 gate=0.44 inject=0.00 combine=0.90 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.36ms full=9.09ms head=4.72ms total=37.18ms top5= L0(1.29) L1(1.02) L7(0.99) L27(0.98) L11(0.90)
+[sub-timing] T=1 ple=0.33 grread=4.01 attn=16.54 wrar=4.09 moe=7.06 write=0.31 total=32.33 ms [detail lin_inproj=6.78 lin_state=0.97 lin_outproj=2.75 full_qkv=1.82 full_core=2.43 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.18 combine=0.20 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.63 silu=0.45 up_gemm=1.82 gate=0.44 inject=0.00 combine=0.89 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.63ms full=9.04ms head=4.81ms total=37.49ms top5= L0(1.60) L1(1.02) L19(0.98) L39(0.95) L11(0.90)
+[sub-timing] T=1 ple=0.34 grread=4.04 attn=16.33 wrar=4.03 moe=7.01 write=0.30 total=32.05 ms [detail lin_inproj=6.92 lin_state=0.97 lin_outproj=2.72 full_qkv=1.80 full_core=2.43 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=3.99 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.45 up_gemm=1.79 gate=0.45 inject=0.00 combine=0.87 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.37ms full=9.03ms head=5.09ms total=37.49ms top5= L0(1.30) L1(1.08) L11(0.98) L31(0.95) L23(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.05 attn=16.25 wrar=4.02 moe=7.02 write=0.32 total=31.98 ms [detail lin_inproj=6.81 lin_state=0.99 lin_outproj=2.72 full_qkv=1.85 full_core=2.42 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.62 silu=0.42 up_gemm=1.80 gate=0.46 inject=0.00 combine=0.90 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.26ms full=9.10ms head=5.17ms total=37.52ms top5= L0(1.27) L1(1.01) L23(1.00) L3(0.98) L35(0.91)
+[sub-timing] T=1 ple=0.34 grread=4.01 attn=16.41 wrar=4.03 moe=7.08 write=0.32 total=32.19 ms [detail lin_inproj=6.93 lin_state=0.97 lin_outproj=2.76 full_qkv=1.80 full_core=2.45 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.94 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.62 silu=0.43 up_gemm=1.80 gate=0.44 inject=0.00 combine=0.88 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.50ms full=9.07ms head=4.99ms total=37.56ms top5= L0(1.28) L1(1.01) L35(0.97) L15(0.97) L11(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.96 attn=16.22 wrar=4.15 moe=7.03 write=0.29 total=31.97 ms [detail lin_inproj=6.74 lin_state=0.98 lin_outproj=2.73 full_qkv=1.82 full_core=2.44 full_oproj=0.84]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.18 combine=0.22 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.42 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.90 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.27ms full=9.07ms head=4.80ms total=37.14ms top5= L0(1.27) L1(1.01) L7(0.99) L27(0.97) L11(0.90)
+[sub-timing] T=1 ple=0.33 grread=3.97 attn=16.52 wrar=4.04 moe=7.08 write=0.30 total=32.25 ms [detail lin_inproj=6.85 lin_state=0.96 lin_outproj=2.77 full_qkv=1.82 full_core=2.43 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.92 prep_dn=0.40 gemm_dn=1.19 combine=0.21 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.63 silu=0.42 up_gemm=1.78 gate=0.45 inject=0.00 combine=0.88 total=7.71 ms
+[layer-timing] T=1 embed=0.00ms lin=23.56ms full=9.03ms head=4.74ms total=37.34ms top5= L0(1.49) L1(1.01) L19(0.97) L39(0.96) L11(0.90)
+[sub-timing] T=1 ple=0.36 grread=4.04 attn=16.43 wrar=4.06 moe=6.98 write=0.29 total=32.16 ms [detail lin_inproj=7.01 lin_state=0.96 lin_outproj=2.73 full_qkv=1.80 full_core=2.45 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.19 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.64 silu=0.43 up_gemm=1.80 gate=0.46 inject=0.00 combine=0.88 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.45ms full=9.05ms head=5.09ms total=37.59ms top5= L0(1.28) L1(1.08) L11(0.98) L31(0.96) L7(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.98 attn=16.34 wrar=4.07 moe=7.10 write=0.30 total=32.12 ms [detail lin_inproj=6.95 lin_state=0.97 lin_outproj=2.74 full_qkv=1.80 full_core=2.43 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.19 combine=0.23 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.42 up_gemm=1.82 gate=0.46 inject=0.00 combine=0.87 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.43ms full=9.07ms head=5.04ms total=37.54ms top5= L0(1.27) L1(1.01) L23(0.97) L3(0.97) L11(0.90)
+[sub-timing] T=1 ple=0.33 grread=4.02 attn=16.41 wrar=4.02 moe=7.00 write=0.30 total=32.07 ms [detail lin_inproj=6.94 lin_state=0.99 lin_outproj=2.74 full_qkv=1.80 full_core=2.45 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.16 combine=0.23 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.61 silu=0.42 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.87 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.41ms full=9.02ms head=4.89ms total=37.32ms top5= L0(1.27) L1(1.01) L15(0.95) L35(0.95) L7(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.95 attn=16.34 wrar=4.15 moe=7.06 write=0.30 total=32.11 ms [detail lin_inproj=6.75 lin_state=0.96 lin_outproj=2.82 full_qkv=1.85 full_core=2.44 full_oproj=0.85]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.40 gemm_dn=1.18 combine=0.21 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.43 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.89 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.30ms full=9.15ms head=4.79ms total=37.24ms top5= L0(1.26) L7(1.05) L1(1.02) L27(1.00) L19(0.89)
+[sub-timing] T=1 ple=0.32 grread=3.93 attn=16.65 wrar=4.15 moe=7.06 write=0.30 total=32.42 ms [detail lin_inproj=6.95 lin_state=0.95 lin_outproj=2.75 full_qkv=1.89 full_core=2.43 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.18 combine=0.22 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.62 silu=0.44 up_gemm=1.84 gate=0.46 inject=0.00 combine=0.87 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.66ms full=9.13ms head=4.81ms total=37.60ms top5= L0(1.44) L19(1.04) L1(1.01) L39(0.99) L11(0.90)
+[sub-timing] T=1 ple=0.33 grread=3.96 attn=16.24 wrar=4.11 moe=7.07 write=0.30 total=32.00 ms [detail lin_inproj=6.83 lin_state=0.95 lin_outproj=2.71 full_qkv=1.82 full_core=2.44 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.93 prep_dn=0.39 gemm_dn=1.17 combine=0.22 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.41 up_gemm=1.80 gate=0.47 inject=0.00 combine=0.88 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.33ms full=9.04ms head=4.87ms total=37.24ms top5= L0(1.31) L1(1.07) L11(0.99) L31(0.94) L23(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.03 attn=16.29 wrar=4.05 moe=7.08 write=0.30 total=32.08 ms [detail lin_inproj=6.89 lin_state=0.97 lin_outproj=2.73 full_qkv=1.79 full_core=2.44 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.18 combine=0.22 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.42 up_gemm=1.82 gate=0.46 inject=0.00 combine=0.88 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.39ms full=9.05ms head=5.13ms total=37.58ms top5= L0(1.27) L1(1.02) L3(0.98) L23(0.96) L15(0.90)
+[sub-timing] T=1 ple=0.33 grread=3.99 attn=16.35 wrar=4.02 moe=7.09 write=0.31 total=32.08 ms [detail lin_inproj=6.86 lin_state=0.97 lin_outproj=2.74 full_qkv=1.87 full_core=2.43 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.17 combine=0.23 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.60 silu=0.41 up_gemm=1.78 gate=0.46 inject=0.00 combine=0.88 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=23.38ms full=9.09ms head=4.97ms total=37.44ms top5= L0(1.27) L35(1.02) L1(1.01) L15(0.96) L11(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.97 attn=16.34 wrar=4.12 moe=7.03 write=0.29 total=32.08 ms [detail lin_inproj=6.84 lin_state=0.98 lin_outproj=2.72 full_qkv=1.82 full_core=2.45 full_oproj=0.84]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.17 combine=0.22 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.61 silu=0.42 up_gemm=1.82 gate=0.45 inject=0.00 combine=0.89 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.33ms full=9.13ms head=4.76ms total=37.21ms top5= L0(1.27) L1(1.01) L7(1.01) L27(0.97) L31(0.91)
+[sub-timing] T=1 ple=0.32 grread=3.99 attn=16.40 wrar=4.07 moe=7.08 write=0.31 total=32.16 ms [detail lin_inproj=6.80 lin_state=0.96 lin_outproj=2.74 full_qkv=1.80 full_core=2.45 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.20 combine=0.23 total=4.06 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.63 silu=0.43 up_gemm=1.83 gate=0.45 inject=0.00 combine=0.87 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.43ms full=9.08ms head=4.82ms total=37.33ms top5= L0(1.43) L1(1.01) L19(0.99) L39(0.96) L11(0.90)
+[sub-timing] T=1 ple=0.36 grread=3.97 attn=16.37 wrar=4.01 moe=7.07 write=0.32 total=32.10 ms [detail lin_inproj=6.96 lin_state=0.98 lin_outproj=2.73 full_qkv=1.80 full_core=2.44 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.88 prep_dn=0.39 gemm_dn=1.16 combine=0.24 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.41 up_gemm=1.79 gate=0.44 inject=0.00 combine=0.89 total=7.71 ms
+[layer-timing] T=1 embed=0.00ms lin=23.44ms full=9.06ms head=4.97ms total=37.48ms top5= L0(1.30) L1(1.09) L31(0.97) L11(0.96) L22(0.91)
+[sub-timing] T=1 ple=0.33 grread=3.98 attn=16.39 wrar=4.08 moe=7.08 write=0.31 total=32.17 ms [detail lin_inproj=7.00 lin_state=0.96 lin_outproj=2.71 full_qkv=1.80 full_core=2.44 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.62 silu=0.41 up_gemm=1.79 gate=0.46 inject=0.00 combine=0.88 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.51ms full=9.05ms head=5.14ms total=37.70ms top5= L0(1.27) L1(1.01) L23(0.98) L3(0.95) L14(0.93)
+[sub-timing] T=1 ple=0.33 grread=3.99 attn=16.26 wrar=4.08 moe=7.08 write=0.29 total=32.04 ms [detail lin_inproj=6.82 lin_state=0.97 lin_outproj=2.72 full_qkv=1.80 full_core=2.45 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.93 prep_dn=0.41 gemm_dn=1.17 combine=0.21 total=4.06 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.65 silu=0.42 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.88 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.33ms full=9.05ms head=4.91ms total=37.30ms top5= L0(1.28) L1(1.01) L15(0.99) L35(0.95) L11(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.97 attn=16.27 wrar=4.17 moe=7.02 write=0.30 total=32.05 ms [detail lin_inproj=6.84 lin_state=0.97 lin_outproj=2.70 full_qkv=1.80 full_core=2.46 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.65 silu=0.42 up_gemm=1.83 gate=0.46 inject=0.00 combine=0.90 total=7.82 ms
+[layer-timing] T=1 embed=0.00ms lin=23.28ms full=9.12ms head=4.73ms total=37.13ms top5= L0(1.26) L7(1.01) L1(1.01) L27(0.98) L11(0.90)
+[sub-timing] T=1 ple=0.33 grread=3.94 attn=16.65 wrar=4.07 moe=7.07 write=0.30 total=32.35 ms [detail lin_inproj=6.96 lin_state=0.96 lin_outproj=2.74 full_qkv=1.82 full_core=2.44 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.40 gemm_dn=1.17 combine=0.21 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.59 silu=0.41 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.87 total=7.70 ms
+[layer-timing] T=1 embed=0.00ms lin=23.66ms full=9.07ms head=4.76ms total=37.49ms top5= L0(1.52) L1(1.01) L19(0.98) L39(0.96) L11(0.90)
+[sub-timing] T=1 ple=0.35 grread=4.00 attn=16.31 wrar=4.04 moe=7.03 write=0.30 total=32.03 ms [detail lin_inproj=6.89 lin_state=0.99 lin_outproj=2.69 full_qkv=1.80 full_core=2.46 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.63 silu=0.42 up_gemm=1.78 gate=0.44 inject=0.00 combine=0.88 total=7.71 ms
+[layer-timing] T=1 embed=0.00ms lin=23.38ms full=9.02ms head=5.05ms total=37.46ms top5= L0(1.29) L1(1.10) L31(0.96) L11(0.95) L7(0.89)
+[sub-timing] T=1 ple=0.32 grread=4.02 attn=16.33 wrar=4.04 moe=7.06 write=0.31 total=32.08 ms [detail lin_inproj=6.92 lin_state=0.97 lin_outproj=2.74 full_qkv=1.80 full_core=2.44 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.41 gemm_dn=1.17 combine=0.22 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.62 silu=0.41 up_gemm=1.82 gate=0.46 inject=0.00 combine=0.89 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.42ms full=9.04ms head=5.20ms total=37.66ms top5= L0(1.27) L1(1.00) L23(0.98) L3(0.94) L11(0.90)
+[sub-timing] T=1 ple=0.32 grread=4.05 attn=16.29 wrar=4.08 moe=7.09 write=0.29 total=32.12 ms [detail lin_inproj=6.84 lin_state=0.97 lin_outproj=2.75 full_qkv=1.81 full_core=2.45 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.41 gemm_dn=1.18 combine=0.23 total=4.07 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.42 up_gemm=1.83 gate=0.47 inject=0.00 combine=0.87 total=7.80 ms
+[layer-timing] T=1 embed=0.00ms lin=23.40ms full=9.09ms head=4.92ms total=37.42ms top5= L0(1.28) L1(1.01) L35(0.97) L15(0.97) L11(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.97 attn=16.28 wrar=4.13 moe=7.01 write=0.29 total=32.00 ms [detail lin_inproj=6.77 lin_state=0.99 lin_outproj=2.72 full_qkv=1.85 full_core=2.46 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.92 prep_dn=0.38 gemm_dn=1.15 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.63 silu=0.42 up_gemm=1.80 gate=0.45 inject=0.00 combine=0.89 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.24ms full=9.12ms head=4.78ms total=37.15ms top5= L0(1.26) L1(1.01) L27(1.00) L7(1.00) L11(0.90)
+[sub-timing] T=1 ple=0.32 grread=4.01 attn=16.36 wrar=4.08 moe=7.05 write=0.30 total=32.13 ms [detail lin_inproj=6.73 lin_state=0.97 lin_outproj=2.76 full_qkv=1.83 full_core=2.43 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.92 prep_dn=0.39 gemm_dn=1.20 combine=0.21 total=4.06 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.43 up_gemm=1.80 gate=0.46 inject=0.00 combine=0.87 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.41ms full=9.08ms head=4.76ms total=37.25ms top5= L0(1.44) L1(1.01) L19(0.97) L39(0.97) L3(0.90)
+[sub-timing] T=1 ple=0.36 grread=4.08 attn=16.44 wrar=4.05 moe=6.99 write=0.29 total=32.20 ms [detail lin_inproj=6.94 lin_state=0.96 lin_outproj=2.76 full_qkv=1.81 full_core=2.46 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.18 combine=0.22 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.62 silu=0.43 up_gemm=1.88 gate=0.45 inject=0.00 combine=0.89 total=7.81 ms
+[layer-timing] T=1 embed=0.00ms lin=23.48ms full=9.08ms head=5.03ms total=37.59ms top5= L0(1.27) L1(1.07) L11(0.98) L31(0.97) L7(0.89)
+[sub-timing] T=1 ple=0.33 grread=4.02 attn=16.41 wrar=4.03 moe=7.10 write=0.30 total=32.19 ms [detail lin_inproj=6.99 lin_state=0.96 lin_outproj=2.76 full_qkv=1.79 full_core=2.45 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.18 combine=0.22 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.62 silu=0.42 up_gemm=1.82 gate=0.44 inject=0.00 combine=0.86 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.51ms full=9.03ms head=5.19ms total=37.74ms top5= L0(1.26) L1(1.01) L23(0.97) L3(0.94) L11(0.90)
+[sub-timing] T=1 ple=0.33 grread=3.99 attn=16.30 wrar=4.10 moe=7.04 write=0.29 total=32.06 ms [detail lin_inproj=6.87 lin_state=0.97 lin_outproj=2.72 full_qkv=1.80 full_core=2.45 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.19 combine=0.21 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.42 up_gemm=1.83 gate=0.46 inject=0.00 combine=0.88 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.37ms full=9.04ms head=5.36ms total=37.78ms top5= L0(1.28) L1(1.01) L19(0.97) L39(0.95) L11(0.90)
+[sub-timing] T=1 ple=0.33 grread=4.03 attn=16.52 wrar=4.02 moe=6.97 write=0.30 total=32.18 ms [detail lin_inproj=6.92 lin_state=0.99 lin_outproj=2.75 full_qkv=1.90 full_core=2.46 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.15 combine=0.20 total=3.98 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.43 up_gemm=1.79 gate=0.47 inject=0.00 combine=0.87 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.40ms full=9.15ms head=4.75ms total=37.30ms top5= L0(1.27) L1(1.01) L11(0.99) L31(0.97) L15(0.94)
+[sub-timing] T=1 ple=0.32 grread=4.02 attn=16.46 wrar=4.04 moe=6.98 write=0.29 total=32.10 ms [detail lin_inproj=6.90 lin_state=1.00 lin_outproj=2.76 full_qkv=1.83 full_core=2.48 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.16 combine=0.22 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.62 silu=0.41 up_gemm=1.82 gate=0.45 inject=0.00 combine=0.88 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.36ms full=9.11ms head=5.05ms total=37.51ms top5= L0(1.27) L1(1.01) L3(0.96) L23(0.95) L7(0.93)
+[sub-timing] T=1 ple=0.32 grread=3.96 attn=16.71 wrar=4.04 moe=6.94 write=0.29 total=32.25 ms [detail lin_inproj=6.99 lin_state=0.98 lin_outproj=2.80 full_qkv=1.93 full_core=2.49 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.17 combine=0.21 total=3.97 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.40 up_gemm=1.80 gate=0.45 inject=0.00 combine=0.88 total=7.70 ms
+[layer-timing] T=1 embed=0.00ms lin=23.42ms full=9.18ms head=5.52ms total=38.13ms top5= L0(1.37) L1(1.12) L15(1.01) L35(0.96) L19(0.95)
+[sub-timing] T=1 ple=0.32 grread=3.92 attn=16.40 wrar=4.12 moe=6.93 write=0.29 total=31.99 ms [detail lin_inproj=6.85 lin_state=0.96 lin_outproj=2.76 full_qkv=1.81 full_core=2.50 full_oproj=0.85]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.88 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=3.97 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.63 silu=0.41 up_gemm=1.80 gate=0.45 inject=0.00 combine=0.88 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.18ms full=9.16ms head=4.79ms total=37.12ms top5= L0(1.27) L1(1.01) L7(0.99) L27(0.97) L31(0.93)
+[sub-timing] T=1 ple=0.32 grread=3.99 attn=16.42 wrar=4.04 moe=7.10 write=0.29 total=32.16 ms [detail lin_inproj=6.85 lin_state=0.96 lin_outproj=2.71 full_qkv=1.80 full_core=2.46 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.17 combine=0.23 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.60 silu=0.42 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.87 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=23.35ms full=9.17ms head=5.01ms total=37.53ms top5= L0(1.43) L1(1.01) L39(0.98) L23(0.96) L19(0.95)
+[sub-timing] T=1 ple=0.32 grread=4.00 attn=16.31 wrar=4.06 moe=7.04 write=0.33 total=32.08 ms [detail lin_inproj=6.81 lin_state=0.95 lin_outproj=2.72 full_qkv=1.88 full_core=2.46 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.17 combine=0.22 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.44 up_gemm=1.82 gate=0.43 inject=0.00 combine=0.91 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.23ms full=9.23ms head=4.80ms total=37.26ms top5= L0(1.26) L31(1.01) L1(1.01) L15(0.96) L11(0.96)
+[sub-timing] T=1 ple=0.34 grread=4.01 attn=16.28 wrar=4.08 moe=7.08 write=0.30 total=32.09 ms [detail lin_inproj=6.82 lin_state=0.99 lin_outproj=2.72 full_qkv=1.80 full_core=2.47 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.19 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.65 silu=0.42 up_gemm=1.84 gate=0.45 inject=0.00 combine=0.86 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.27ms full=9.21ms head=4.98ms total=37.46ms top5= L0(1.27) L1(1.01) L7(0.98) L23(0.97) L3(0.96)
+[sub-timing] T=1 ple=0.33 grread=3.98 attn=17.16 wrar=4.03 moe=6.93 write=0.30 total=32.73 ms [detail lin_inproj=6.83 lin_state=0.97 lin_outproj=2.72 full_qkv=1.81 full_core=2.53 full_oproj=0.84]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.88 prep_dn=0.38 gemm_dn=1.16 combine=0.21 total=3.95 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.60 silu=0.42 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.87 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=23.90ms full=9.20ms head=4.80ms total=37.90ms top5= L0(2.12) L1(1.01) L35(0.99) L19(0.98) L15(0.94)
+[sub-timing] T=1 ple=0.32 grread=3.92 attn=16.41 wrar=4.15 moe=6.95 write=0.29 total=32.04 ms [detail lin_inproj=6.90 lin_state=0.96 lin_outproj=2.71 full_qkv=1.81 full_core=2.50 full_oproj=0.86]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.16 combine=0.21 total=3.97 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.65 silu=0.41 up_gemm=1.80 gate=0.45 inject=0.00 combine=0.90 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.18ms full=9.20ms head=4.82ms total=37.20ms top5= L0(1.27) L1(1.01) L7(1.00) L27(0.98) L11(0.95)
+[sub-timing] T=1 ple=0.34 grread=3.94 attn=16.39 wrar=4.02 moe=7.03 write=0.29 total=32.00 ms [detail lin_inproj=6.76 lin_state=0.97 lin_outproj=2.70 full_qkv=1.90 full_core=2.50 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.16 combine=0.22 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.59 silu=0.41 up_gemm=1.79 gate=0.45 inject=0.00 combine=0.87 total=7.66 ms
+[layer-timing] T=1 embed=0.00ms lin=23.17ms full=9.20ms head=5.05ms total=37.42ms top5= L0(1.35) L39(1.03) L1(1.02) L19(0.96) L3(0.94)
+[sub-timing] T=1 ple=0.32 grread=4.04 attn=16.29 wrar=4.08 moe=7.07 write=0.33 total=32.13 ms [detail lin_inproj=6.84 lin_state=0.96 lin_outproj=2.71 full_qkv=1.81 full_core=2.48 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.36 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.17 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.60 silu=0.43 up_gemm=1.85 gate=0.47 inject=0.00 combine=0.89 total=7.81 ms
+[layer-timing] T=1 embed=0.00ms lin=23.29ms full=9.23ms head=4.83ms total=37.35ms top5= L0(1.27) L1(1.01) L11(1.00) L15(0.97) L31(0.97)
+[sub-timing] T=1 ple=0.32 grread=4.04 attn=16.23 wrar=4.07 moe=7.11 write=0.29 total=32.06 ms [detail lin_inproj=6.82 lin_state=0.96 lin_outproj=2.73 full_qkv=1.80 full_core=2.45 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.94 prep_dn=0.39 gemm_dn=1.18 combine=0.21 total=4.06 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.65 silu=0.44 up_gemm=1.84 gate=0.45 inject=0.00 combine=0.86 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.23ms full=9.19ms head=5.14ms total=37.57ms top5= L0(1.27) L1(1.01) L3(0.98) L23(0.98) L7(0.96)
+[sub-timing] T=1 ple=0.33 grread=3.93 attn=16.40 wrar=4.03 moe=7.04 write=0.29 total=32.02 ms [detail lin_inproj=6.99 lin_state=0.96 lin_outproj=2.70 full_qkv=1.80 full_core=2.45 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.92 prep_dn=0.39 gemm_dn=1.17 combine=0.22 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.59 silu=0.42 up_gemm=1.79 gate=0.45 inject=0.00 combine=0.87 total=7.68 ms
+[layer-timing] T=1 embed=0.00ms lin=23.30ms full=9.08ms head=5.51ms total=37.90ms top5= L0(1.40) L1(1.14) L23(0.98) L19(0.96) L39(0.91)
+[sub-timing] T=1 ple=0.32 grread=4.02 attn=16.22 wrar=4.06 moe=7.03 write=0.29 total=31.93 ms [detail lin_inproj=6.75 lin_state=0.97 lin_outproj=2.71 full_qkv=1.84 full_core=2.46 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.18 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.42 up_gemm=1.84 gate=0.44 inject=0.00 combine=0.87 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.24ms full=9.04ms head=4.78ms total=37.06ms top5= L0(1.26) L1(1.01) L11(0.96) L31(0.92) L15(0.90)
+[sub-timing] T=1 ple=0.32 grread=4.00 attn=16.38 wrar=4.06 moe=7.01 write=0.30 total=32.07 ms [detail lin_inproj=6.94 lin_state=0.98 lin_outproj=2.72 full_qkv=1.80 full_core=2.49 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.41 up_gemm=1.81 gate=0.44 inject=0.00 combine=0.88 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.41ms full=9.01ms head=5.06ms total=37.48ms top5= L0(1.26) L1(1.00) L3(0.94) L23(0.93) L11(0.90)
+[sub-timing] T=1 ple=0.33 grread=3.93 attn=16.37 wrar=4.09 moe=7.05 write=0.29 total=32.06 ms [detail lin_inproj=6.87 lin_state=0.97 lin_outproj=2.77 full_qkv=1.80 full_core=2.48 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.19 combine=0.23 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.43 up_gemm=1.80 gate=0.43 inject=0.00 combine=0.87 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=23.40ms full=9.02ms head=4.84ms total=37.26ms top5= L0(1.34) L1(1.11) L15(0.94) L35(0.94) L37(0.92)
+[sub-timing] T=1 ple=0.33 grread=4.02 attn=16.36 wrar=4.08 moe=7.09 write=0.30 total=32.19 ms [detail lin_inproj=6.88 lin_state=1.00 lin_outproj=2.74 full_qkv=1.79 full_core=2.46 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.91 prep_dn=0.41 gemm_dn=1.18 combine=0.23 total=4.06 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.63 silu=0.42 up_gemm=1.84 gate=0.48 inject=0.00 combine=0.88 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.50ms full=9.05ms head=4.79ms total=37.34ms top5= L0(1.27) L1(1.02) L7(0.96) L27(0.96) L11(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.98 attn=17.27 wrar=4.05 moe=7.02 write=0.31 total=32.96 ms [detail lin_inproj=6.98 lin_state=0.98 lin_outproj=2.69 full_qkv=1.80 full_core=2.50 full_oproj=0.87]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.88 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.61 silu=0.43 up_gemm=1.80 gate=0.46 inject=0.00 combine=0.88 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=24.09ms full=9.22ms head=5.01ms total=38.33ms top5= L0(2.14) L1(1.01) L39(0.98) L3(0.97) L19(0.97)
+[sub-timing] T=1 ple=0.32 grread=4.00 attn=16.50 wrar=3.99 moe=7.09 write=0.33 total=32.23 ms [detail lin_inproj=7.04 lin_state=0.97 lin_outproj=2.71 full_qkv=1.81 full_core=2.49 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.17 combine=0.22 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.41 up_gemm=1.79 gate=0.45 inject=0.00 combine=0.89 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=23.41ms full=9.21ms head=4.78ms total=37.40ms top5= L0(1.26) L1(1.01) L11(0.98) L15(0.96) L31(0.96)
+[sub-timing] T=1 ple=0.33 grread=3.98 attn=16.41 wrar=4.13 moe=7.08 write=0.31 total=32.23 ms [detail lin_inproj=6.98 lin_state=0.95 lin_outproj=2.69 full_qkv=1.80 full_core=2.47 full_oproj=0.85]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.19 combine=0.22 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.61 silu=0.41 up_gemm=1.87 gate=0.47 inject=0.00 combine=0.87 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.39ms full=9.22ms head=5.25ms total=37.85ms top5= L0(1.28) L1(1.01) L3(0.98) L23(0.96) L7(0.96)
+[sub-timing] T=1 ple=0.32 grread=4.02 attn=16.93 wrar=4.06 moe=7.01 write=0.29 total=32.63 ms [detail lin_inproj=6.74 lin_state=0.96 lin_outproj=2.69 full_qkv=1.80 full_core=2.53 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.63 silu=0.42 up_gemm=1.82 gate=0.45 inject=0.00 combine=0.87 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.76ms full=9.20ms head=4.81ms total=37.77ms top5= L0(1.99) L1(1.01) L19(0.99) L39(0.98) L15(0.94)
+[sub-timing] T=1 ple=0.33 grread=3.99 attn=16.48 wrar=4.05 moe=6.97 write=0.30 total=32.12 ms [detail lin_inproj=6.88 lin_state=1.00 lin_outproj=2.69 full_qkv=1.92 full_core=2.50 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.88 prep_dn=0.39 gemm_dn=1.18 combine=0.22 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.62 silu=0.42 up_gemm=1.79 gate=0.46 inject=0.00 combine=0.89 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=23.24ms full=9.26ms head=4.80ms total=37.30ms top5= L0(1.26) L11(1.06) L1(1.01) L27(0.96) L31(0.96)
+[sub-timing] T=1 ple=0.33 grread=3.95 attn=16.49 wrar=4.09 moe=6.98 write=0.31 total=32.15 ms [detail lin_inproj=6.95 lin_state=0.96 lin_outproj=2.75 full_qkv=1.84 full_core=2.51 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.18 combine=0.21 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.41 up_gemm=1.80 gate=0.49 inject=0.00 combine=0.88 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.34ms full=9.16ms head=5.13ms total=37.63ms top5= L0(1.26) L1(1.01) L23(0.97) L39(0.96) L3(0.94)
+[sub-timing] T=1 ple=0.32 grread=3.95 attn=16.50 wrar=4.06 moe=7.00 write=0.29 total=32.12 ms [detail lin_inproj=6.95 lin_state=0.99 lin_outproj=2.72 full_qkv=1.79 full_core=2.49 full_oproj=0.85]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.17 combine=0.23 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.62 silu=0.42 up_gemm=1.79 gate=0.44 inject=0.00 combine=0.87 total=7.70 ms
+[layer-timing] T=1 embed=0.00ms lin=23.36ms full=9.11ms head=4.73ms total=37.20ms top5= L0(1.26) L1(1.01) L35(0.98) L15(0.94) L31(0.93)
+[sub-timing] T=1 ple=0.33 grread=3.96 attn=16.43 wrar=4.09 moe=7.00 write=0.29 total=32.10 ms [detail lin_inproj=6.88 lin_state=0.99 lin_outproj=2.72 full_qkv=1.80 full_core=2.51 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.92 prep_dn=0.38 gemm_dn=1.16 combine=0.20 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.43 up_gemm=1.79 gate=0.44 inject=0.00 combine=0.88 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.34ms full=9.15ms head=5.61ms total=38.09ms top5= L0(1.28) L1(1.11) L27(0.99) L7(0.94) L23(0.92)
+[sub-timing] T=1 ple=0.33 grread=4.03 attn=16.35 wrar=4.04 moe=7.05 write=0.30 total=32.10 ms [detail lin_inproj=6.92 lin_state=0.97 lin_outproj=2.75 full_qkv=1.80 full_core=2.47 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.36 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.62 silu=0.40 up_gemm=1.80 gate=0.47 inject=0.00 combine=0.88 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.49ms full=8.99ms head=4.78ms total=37.27ms top5= L0(1.27) L1(1.01) L39(0.92) L11(0.92) L15(0.90)
+[sub-timing] T=1 ple=0.32 grread=3.97 attn=16.52 wrar=4.05 moe=7.06 write=0.30 total=32.22 ms [detail lin_inproj=7.00 lin_state=1.03 lin_outproj=2.76 full_qkv=1.80 full_core=2.48 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.37 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.61 silu=0.41 up_gemm=1.79 gate=0.44 inject=0.00 combine=0.89 total=7.71 ms
+[layer-timing] T=1 embed=0.00ms lin=23.60ms full=8.97ms head=5.06ms total=37.64ms top5= L0(1.27) L1(1.00) L3(0.91) L11(0.91) L27(0.90)
+[sub-timing] T=1 ple=0.39 grread=4.04 attn=16.43 wrar=4.06 moe=7.11 write=0.30 total=32.33 ms [detail lin_inproj=6.98 lin_state=0.96 lin_outproj=2.74 full_qkv=1.80 full_core=2.46 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.92 prep_dn=0.41 gemm_dn=1.17 combine=0.22 total=4.06 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.62 silu=0.45 up_gemm=1.83 gate=0.47 inject=0.00 combine=0.87 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.65ms full=9.04ms head=4.81ms total=37.50ms top5= L0(1.30) L1(1.16) L15(0.95) L35(0.94) L11(0.90)
+[sub-timing] T=1 ple=0.33 grread=4.05 attn=16.27 wrar=4.03 moe=7.07 write=0.30 total=32.05 ms [detail lin_inproj=6.73 lin_state=1.00 lin_outproj=2.81 full_qkv=1.79 full_core=2.47 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.20 combine=0.23 total=4.06 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.42 up_gemm=1.85 gate=0.45 inject=0.00 combine=0.88 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.39ms full=9.01ms head=4.75ms total=37.16ms top5= L0(1.27) L1(1.01) L7(0.95) L27(0.91) L11(0.90)
+[sub-timing] T=1 ple=0.35 grread=3.95 attn=16.65 wrar=4.06 moe=6.97 write=0.32 total=32.31 ms [detail lin_inproj=7.12 lin_state=0.97 lin_outproj=2.82 full_qkv=1.79 full_core=2.48 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.16 combine=0.20 total=3.98 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.65 silu=0.40 up_gemm=1.78 gate=0.44 inject=0.00 combine=0.92 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.72ms full=8.97ms head=5.74ms total=38.43ms top5= L0(1.34) L1(1.15) L19(0.92) L3(0.91) L11(0.90)
+[sub-timing] T=1 ple=0.32 grread=4.01 attn=16.67 wrar=4.03 moe=7.00 write=0.31 total=32.35 ms [detail lin_inproj=7.02 lin_state=0.99 lin_outproj=2.71 full_qkv=1.91 full_core=2.50 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.88 prep_dn=0.39 gemm_dn=1.18 combine=0.22 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.61 silu=0.42 up_gemm=1.79 gate=0.44 inject=0.00 combine=0.89 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.38ms full=9.33ms head=4.73ms total=37.44ms top5= L0(1.28) L11(1.07) L1(1.01) L31(0.99) L15(0.96)
+[sub-timing] T=1 ple=0.32 grread=4.00 attn=16.38 wrar=4.03 moe=7.10 write=0.32 total=32.15 ms [detail lin_inproj=6.93 lin_state=0.96 lin_outproj=2.72 full_qkv=1.79 full_core=2.49 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.36 gemm_gu=1.92 prep_dn=0.39 gemm_dn=1.18 combine=0.21 total=4.06 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.65 silu=0.41 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.86 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.32ms full=9.19ms head=5.22ms total=37.73ms top5= L0(1.26) L1(1.01) L23(0.98) L7(0.96) L27(0.95)
+[sub-timing] T=1 ple=0.32 grread=3.98 attn=17.09 wrar=4.04 moe=7.05 write=0.30 total=32.78 ms [detail lin_inproj=6.74 lin_state=0.96 lin_outproj=2.69 full_qkv=1.84 full_core=2.55 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.92 prep_dn=0.38 gemm_dn=1.17 combine=0.22 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.61 silu=0.42 up_gemm=1.80 gate=0.45 inject=0.00 combine=0.86 total=7.71 ms
+[layer-timing] T=1 embed=0.00ms lin=23.90ms full=9.22ms head=4.75ms total=37.88ms top5= L0(2.10) L1(1.01) L19(0.98) L39(0.97) L15(0.96)
+[sub-timing] T=1 ple=0.33 grread=4.01 attn=16.53 wrar=4.03 moe=6.99 write=0.30 total=32.19 ms [detail lin_inproj=6.99 lin_state=0.96 lin_outproj=2.73 full_qkv=1.84 full_core=2.53 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.18 combine=0.22 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.59 silu=0.42 up_gemm=1.82 gate=0.47 inject=0.00 combine=0.89 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.32ms full=9.23ms head=4.81ms total=37.37ms top5= L0(1.27) L1(1.01) L11(1.01) L31(0.98) L27(0.95)
+[sub-timing] T=1 ple=0.32 grread=3.97 attn=16.28 wrar=4.11 moe=6.97 write=0.30 total=31.95 ms [detail lin_inproj=6.75 lin_state=0.98 lin_outproj=2.70 full_qkv=1.81 full_core=2.53 full_oproj=0.84]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.18 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.64 silu=0.41 up_gemm=1.83 gate=0.44 inject=0.00 combine=0.88 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.13ms full=9.18ms head=5.24ms total=37.56ms top5= L0(1.26) L1(1.01) L23(0.98) L3(0.95) L39(0.94)
+[sub-timing] T=1 ple=0.32 grread=4.02 attn=16.33 wrar=4.12 moe=6.98 write=0.30 total=32.07 ms [detail lin_inproj=6.82 lin_state=0.99 lin_outproj=2.72 full_qkv=1.80 full_core=2.50 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.16 combine=0.21 total=3.99 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.63 silu=0.41 up_gemm=1.84 gate=0.45 inject=0.00 combine=0.89 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.27ms full=9.15ms head=4.74ms total=37.16ms top5= L0(1.27) L1(1.01) L35(0.98) L15(0.94) L11(0.93)
+[sub-timing] T=1 ple=0.32 grread=3.99 attn=16.38 wrar=4.11 moe=6.99 write=0.29 total=32.09 ms [detail lin_inproj=6.83 lin_state=0.98 lin_outproj=2.72 full_qkv=1.80 full_core=2.52 full_oproj=0.85]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.17 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.67 silu=0.42 up_gemm=1.80 gate=0.44 inject=0.00 combine=0.89 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.26ms full=9.19ms head=5.64ms total=38.08ms top5= L0(1.27) L1(1.11) L7(1.01) L27(0.98) L3(0.93)
+[sub-timing] T=1 ple=0.33 grread=3.98 attn=16.45 wrar=4.06 moe=7.08 write=0.29 total=32.19 ms [detail lin_inproj=6.96 lin_state=0.98 lin_outproj=2.76 full_qkv=1.79 full_core=2.48 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.18 combine=0.23 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.41 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.86 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=23.58ms full=8.98ms head=4.77ms total=37.34ms top5= L0(1.27) L1(1.01) L39(0.92) L19(0.90) L15(0.90)
+[sub-timing] T=1 ple=0.33 grread=4.01 attn=16.38 wrar=4.06 moe=7.09 write=0.29 total=32.15 ms [detail lin_inproj=6.83 lin_state=1.00 lin_outproj=2.79 full_qkv=1.80 full_core=2.49 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.36 gemm_gu=1.91 prep_dn=0.40 gemm_dn=1.16 combine=0.22 total=4.06 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.43 up_gemm=1.82 gate=0.44 inject=0.00 combine=0.88 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.49ms full=9.03ms head=5.05ms total=37.57ms top5= L0(1.27) L1(1.01) L23(0.92) L3(0.92) L11(0.91)
+[sub-timing] T=1 ple=0.34 grread=4.05 attn=16.36 wrar=4.01 moe=7.07 write=0.31 total=32.13 ms [detail lin_inproj=6.84 lin_state=1.00 lin_outproj=2.75 full_qkv=1.80 full_core=2.48 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.88 prep_dn=0.38 gemm_dn=1.18 combine=0.22 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.59 silu=0.42 up_gemm=1.84 gate=0.45 inject=0.00 combine=0.88 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.45ms full=9.04ms head=4.97ms total=37.47ms top5= L0(1.30) L1(1.07) L15(0.94) L35(0.92) L11(0.91)
+[sub-timing] T=1 ple=0.33 grread=4.01 attn=16.58 wrar=4.03 moe=7.09 write=0.29 total=32.32 ms [detail lin_inproj=7.05 lin_state=0.98 lin_outproj=2.77 full_qkv=1.79 full_core=2.48 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.17 combine=0.24 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.62 silu=0.40 up_gemm=1.80 gate=0.47 inject=0.00 combine=0.86 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.62ms full=9.06ms head=4.82ms total=37.51ms top5= L0(1.28) L1(1.00) L7(0.96) L27(0.96) L9(0.91)
+[sub-timing] T=1 ple=0.32 grread=4.01 attn=17.26 wrar=4.01 moe=7.06 write=0.31 total=32.96 ms [detail lin_inproj=6.94 lin_state=0.98 lin_outproj=2.69 full_qkv=1.87 full_core=2.50 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.17 combine=0.23 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.60 silu=0.41 up_gemm=1.80 gate=0.48 inject=0.00 combine=0.87 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=24.02ms full=9.29ms head=4.98ms total=38.28ms top5= L0(2.06) L39(1.03) L1(1.00) L19(0.99) L23(0.95)
+[sub-timing] T=1 ple=0.32 grread=4.03 attn=16.49 wrar=4.01 moe=7.09 write=0.33 total=32.26 ms [detail lin_inproj=7.03 lin_state=0.96 lin_outproj=2.72 full_qkv=1.80 full_core=2.50 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.17 combine=0.22 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.42 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.89 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.39ms full=9.21ms head=4.76ms total=37.37ms top5= L0(1.26) L1(1.00) L11(0.98) L15(0.96) L31(0.95)
+[sub-timing] T=1 ple=0.33 grread=3.98 attn=16.37 wrar=4.07 moe=7.06 write=0.30 total=32.11 ms [detail lin_inproj=6.88 lin_state=0.98 lin_outproj=2.69 full_qkv=1.80 full_core=2.49 full_oproj=0.84]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.89 prep_dn=0.38 gemm_dn=1.19 combine=0.23 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.42 up_gemm=1.80 gate=0.45 inject=0.00 combine=0.88 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.28ms full=9.20ms head=5.19ms total=37.67ms top5= L0(1.27) L1(1.01) L3(0.97) L7(0.97) L23(0.95)
+[sub-timing] T=1 ple=0.33 grread=4.02 attn=17.15 wrar=4.05 moe=7.06 write=0.30 total=32.91 ms [detail lin_inproj=6.72 lin_state=0.96 lin_outproj=2.71 full_qkv=1.93 full_core=2.52 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.91 prep_dn=0.40 gemm_dn=1.18 combine=0.23 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.61 silu=0.42 up_gemm=1.86 gate=0.45 inject=0.00 combine=0.86 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.94ms full=9.31ms head=4.84ms total=38.09ms top5= L0(2.12) L15(1.01) L1(1.01) L19(1.00) L39(0.97)
+[sub-timing] T=1 ple=0.33 grread=4.02 attn=16.34 wrar=3.99 moe=7.04 write=0.32 total=32.05 ms [detail lin_inproj=6.81 lin_state=0.96 lin_outproj=2.69 full_qkv=1.86 full_core=2.54 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.17 combine=0.20 total=3.98 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.62 silu=0.41 up_gemm=1.79 gate=0.46 inject=0.00 combine=0.88 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=23.19ms full=9.24ms head=4.84ms total=37.27ms top5= L0(1.27) L1(1.01) L11(0.99) L31(0.98) L7(0.98)
+[sub-timing] T=1 ple=0.33 grread=3.96 attn=16.54 wrar=4.04 moe=6.98 write=0.29 total=32.15 ms [detail lin_inproj=6.98 lin_state=0.98 lin_outproj=2.71 full_qkv=1.80 full_core=2.55 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.63 silu=0.41 up_gemm=1.78 gate=0.45 inject=0.00 combine=0.86 total=7.70 ms
+[layer-timing] T=1 embed=0.00ms lin=23.42ms full=9.12ms head=5.20ms total=37.74ms top5= L0(1.28) L1(1.03) L3(0.95) L23(0.95) L19(0.93)
+[sub-timing] T=1 ple=0.33 grread=3.98 attn=16.45 wrar=4.03 moe=7.02 write=0.31 total=32.12 ms [detail lin_inproj=6.86 lin_state=0.98 lin_outproj=2.74 full_qkv=1.89 full_core=2.50 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.42 up_gemm=1.82 gate=0.44 inject=0.00 combine=0.88 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.37ms full=9.12ms head=4.86ms total=37.36ms top5= L0(1.27) L15(1.02) L1(1.01) L35(0.93) L11(0.91)
+[sub-timing] T=1 ple=0.37 grread=4.03 attn=16.38 wrar=4.05 moe=7.01 write=0.29 total=32.12 ms [detail lin_inproj=6.75 lin_state=0.97 lin_outproj=2.73 full_qkv=1.93 full_core=2.53 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.17 combine=0.22 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.42 up_gemm=1.84 gate=0.46 inject=0.00 combine=0.86 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.27ms full=9.19ms head=5.25ms total=37.71ms top5= L0(1.26) L1(1.08) L27(1.01) L7(1.00) L23(0.91)
+[sub-timing] T=1 ple=0.33 grread=3.98 attn=16.48 wrar=4.06 moe=7.04 write=0.32 total=32.21 ms [detail lin_inproj=6.98 lin_state=0.97 lin_outproj=2.77 full_qkv=1.80 full_core=2.49 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.92 prep_dn=0.38 gemm_dn=1.16 combine=0.22 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.43 up_gemm=1.80 gate=0.46 inject=0.00 combine=0.89 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.59ms full=8.98ms head=4.78ms total=37.36ms top5= L0(1.26) L1(1.01) L11(0.92) L15(0.90) L3(0.90)
+[sub-timing] T=1 ple=0.32 grread=4.04 attn=16.41 wrar=4.08 moe=7.09 write=0.29 total=32.22 ms [detail lin_inproj=6.85 lin_state=0.99 lin_outproj=2.77 full_qkv=1.81 full_core=2.51 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.93 prep_dn=0.38 gemm_dn=1.17 combine=0.22 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.65 silu=0.42 up_gemm=1.84 gate=0.46 inject=0.00 combine=0.88 total=7.82 ms
+[layer-timing] T=1 embed=0.00ms lin=23.50ms full=9.07ms head=4.95ms total=37.52ms top5= L0(1.27) L1(1.01) L3(0.93) L23(0.92) L11(0.91)
+[sub-timing] T=1 ple=0.37 grread=3.99 attn=16.59 wrar=4.07 moe=6.98 write=0.31 total=32.30 ms [detail lin_inproj=7.03 lin_state=0.97 lin_outproj=2.79 full_qkv=1.80 full_core=2.51 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.16 combine=0.20 total=3.99 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.62 silu=0.42 up_gemm=1.82 gate=0.45 inject=0.00 combine=0.89 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.63ms full=9.05ms head=4.86ms total=37.53ms top5= L0(1.28) L1(1.08) L15(0.94) L35(0.92) L17(0.91)
+[sub-timing] T=1 ple=0.33 grread=4.00 attn=16.44 wrar=4.07 moe=7.05 write=0.31 total=32.20 ms [detail lin_inproj=6.89 lin_state=0.98 lin_outproj=2.79 full_qkv=1.80 full_core=2.50 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.40 gemm_dn=1.18 combine=0.21 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.63 silu=0.42 up_gemm=1.83 gate=0.45 inject=0.00 combine=0.88 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.48ms full=9.06ms head=4.75ms total=37.29ms top5= L0(1.27) L1(1.01) L7(0.96) L27(0.92) L11(0.91)
+[sub-timing] T=1 ple=0.34 grread=4.01 attn=16.58 wrar=4.03 moe=7.02 write=0.31 total=32.29 ms [detail lin_inproj=7.06 lin_state=1.00 lin_outproj=2.74 full_qkv=1.80 full_core=2.50 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.15 combine=0.23 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.41 up_gemm=1.82 gate=0.43 inject=0.00 combine=0.89 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.65ms full=9.01ms head=5.65ms total=38.31ms top5= L0(1.35) L1(1.16) L19(0.93) L39(0.91) L26(0.90)
+[sub-timing] T=1 ple=0.32 grread=4.00 attn=16.65 wrar=4.06 moe=6.97 write=0.30 total=32.31 ms [detail lin_inproj=6.98 lin_state=0.98 lin_outproj=2.72 full_qkv=1.86 full_core=2.57 full_oproj=0.84]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.15 combine=0.21 total=3.99 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.63 silu=0.41 up_gemm=1.81 gate=0.44 inject=0.00 combine=0.92 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.39ms full=9.29ms head=4.77ms total=37.46ms top5= L0(1.27) L31(1.02) L11(1.01) L1(1.00) L35(0.94)
+[sub-timing] T=1 ple=0.35 grread=4.00 attn=16.38 wrar=4.04 moe=7.11 write=0.30 total=32.18 ms [detail lin_inproj=6.94 lin_state=0.98 lin_outproj=2.68 full_qkv=1.80 full_core=2.50 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.92 prep_dn=0.40 gemm_dn=1.17 combine=0.22 total=4.06 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.42 up_gemm=1.79 gate=0.46 inject=0.00 combine=0.87 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.34ms full=9.22ms head=5.10ms total=37.66ms top5= L0(1.27) L1(1.01) L23(0.98) L3(0.97) L7(0.96)
+[sub-timing] T=1 ple=0.32 grread=3.97 attn=17.14 wrar=4.04 moe=7.01 write=0.31 total=32.79 ms [detail lin_inproj=6.73 lin_state=0.98 lin_outproj=2.68 full_qkv=1.93 full_core=2.52 full_oproj=0.82]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.92 prep_dn=0.39 gemm_dn=1.16 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.41 up_gemm=1.81 gate=0.43 inject=0.00 combine=0.87 total=7.70 ms
+[layer-timing] T=1 embed=0.00ms lin=23.85ms full=9.31ms head=4.80ms total=37.96ms top5= L0(2.10) L39(1.02) L1(1.01) L19(0.99) L15(0.97)
+[sub-timing] T=1 ple=0.33 grread=3.98 attn=16.64 wrar=4.06 moe=6.95 write=0.32 total=32.28 ms [detail lin_inproj=7.09 lin_state=0.98 lin_outproj=2.71 full_qkv=1.83 full_core=2.55 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.16 combine=0.23 total=3.99 ms
+[hc-mix-subtiming] T=1 norm=0.58 down_gemm=3.63 silu=0.41 up_gemm=1.79 gate=0.45 inject=0.00 combine=0.92 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.40ms full=9.23ms head=4.77ms total=37.41ms top5= L0(1.26) L1(1.01) L11(1.00) L31(0.97) L7(0.95)
+[sub-timing] T=1 ple=0.33 grread=4.00 attn=16.44 wrar=4.07 moe=7.01 write=0.29 total=32.13 ms [detail lin_inproj=6.89 lin_state=0.97 lin_outproj=2.76 full_qkv=1.80 full_core=2.53 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.92 prep_dn=0.39 gemm_dn=1.17 combine=0.21 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.41 up_gemm=1.81 gate=0.44 inject=0.00 combine=0.87 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.36ms full=9.15ms head=5.10ms total=37.60ms top5= L0(1.27) L1(1.01) L23(0.96) L3(0.95) L19(0.94)
+[sub-timing] T=1 ple=0.32 grread=4.00 attn=16.47 wrar=4.07 moe=7.01 write=0.31 total=32.18 ms [detail lin_inproj=6.93 lin_state=0.96 lin_outproj=2.76 full_qkv=1.83 full_core=2.53 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.18 combine=0.23 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.64 silu=0.43 up_gemm=1.82 gate=0.45 inject=0.00 combine=0.88 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.42ms full=9.10ms head=4.76ms total=37.29ms top5= L0(1.27) L1(1.01) L35(0.94) L15(0.94) L31(0.93)
+[sub-timing] T=1 ple=0.34 grread=3.97 attn=16.44 wrar=4.07 moe=7.02 write=0.29 total=32.12 ms [detail lin_inproj=6.93 lin_state=0.97 lin_outproj=2.71 full_qkv=1.80 full_core=2.52 full_oproj=0.84]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.18 combine=0.22 total=4.02 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.42 up_gemm=1.81 gate=0.45 inject=0.00 combine=0.87 total=7.71 ms
+[layer-timing] T=1 embed=0.00ms lin=23.42ms full=9.07ms head=5.45ms total=37.94ms top5= L0(1.26) L1(1.15) L27(0.96) L7(0.95) L3(0.90)
+[sub-timing] T=1 ple=0.32 grread=4.02 attn=16.40 wrar=4.06 moe=7.08 write=0.29 total=32.18 ms [detail lin_inproj=6.89 lin_state=0.99 lin_outproj=2.75 full_qkv=1.80 full_core=2.50 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.90 prep_dn=0.38 gemm_dn=1.18 combine=0.22 total=4.03 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.44 up_gemm=1.83 gate=0.45 inject=0.00 combine=0.87 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.52ms full=9.01ms head=4.75ms total=37.28ms top5= L0(1.27) L1(1.01) L11(0.93) L7(0.90) L15(0.90)
+[sub-timing] T=1 ple=0.33 grread=4.04 attn=16.40 wrar=4.06 moe=7.09 write=0.29 total=32.21 ms [detail lin_inproj=6.87 lin_state=0.99 lin_outproj=2.76 full_qkv=1.80 full_core=2.51 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.91 prep_dn=0.39 gemm_dn=1.17 combine=0.23 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.63 silu=0.41 up_gemm=1.85 gate=0.45 inject=0.00 combine=0.87 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.56ms full=9.03ms head=5.08ms total=37.67ms top5= L0(1.29) L1(1.01) L3(0.92) L7(0.92) L11(0.91)
+[sub-timing] T=1 ple=0.37 grread=4.02 attn=16.33 wrar=4.04 moe=7.08 write=0.29 total=32.12 ms [detail lin_inproj=6.78 lin_state=1.00 lin_outproj=2.76 full_qkv=1.80 full_core=2.52 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.40 gemm_dn=1.18 combine=0.24 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.61 silu=0.40 up_gemm=1.84 gate=0.47 inject=0.00 combine=0.86 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.41ms full=9.08ms head=4.95ms total=37.44ms top5= L0(1.29) L1(1.08) L15(0.95) L35(0.92) L11(0.91)
+[sub-timing] T=1 ple=0.32 grread=3.99 attn=16.57 wrar=4.06 moe=7.05 write=0.32 total=32.31 ms [detail lin_inproj=6.96 lin_state=0.98 lin_outproj=2.82 full_qkv=1.80 full_core=2.51 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.40 gemm_dn=1.18 combine=0.23 total=4.04 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.61 silu=0.42 up_gemm=1.82 gate=0.47 inject=0.00 combine=0.87 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.59ms full=9.09ms head=4.72ms total=37.39ms top5= L0(1.28) L1(1.01) L7(0.95) L27(0.95) L11(0.91)
+[sub-timing] T=1 ple=0.35 grread=3.99 attn=16.52 wrar=4.02 moe=7.07 write=0.29 total=32.25 ms [detail lin_inproj=6.95 lin_state=1.01 lin_outproj=2.72 full_qkv=1.80 full_core=2.52 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.93 prep_dn=0.40 gemm_dn=1.18 combine=0.21 total=4.06 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.62 silu=0.42 up_gemm=1.81 gate=0.44 inject=0.00 combine=0.86 total=7.72 ms
+[layer-timing] T=1 embed=0.00ms lin=23.54ms full=9.07ms head=5.61ms total=38.22ms top5= L0(1.37) L1(1.08) L19(0.95) L39(0.91) L11(0.91)
+[sub-timing] T=1 ple=0.32 grread=4.00 attn=16.78 wrar=4.02 moe=7.00 write=0.30 total=32.43 ms [detail lin_inproj=7.11 lin_state=0.97 lin_outproj=2.77 full_qkv=1.81 full_core=2.57 full_oproj=0.84]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.88 prep_dn=0.38 gemm_dn=1.17 combine=0.22 total=3.99 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.64 silu=0.42 up_gemm=1.78 gate=0.44 inject=0.00 combine=0.88 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.49ms full=9.28ms head=4.76ms total=37.54ms top5= L0(1.28) L1(1.01) L11(1.01) L31(0.97) L35(0.95)
+[sub-timing] T=1 ple=0.32 grread=3.97 attn=16.39 wrar=4.09 moe=7.13 write=0.32 total=32.22 ms [detail lin_inproj=6.93 lin_state=0.95 lin_outproj=2.69 full_qkv=1.80 full_core=2.51 full_oproj=0.85]
+[moe-subtiming] T=1 prep_gu=0.35 gemm_gu=1.93 prep_dn=0.39 gemm_dn=1.21 combine=0.21 total=4.09 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.63 silu=0.41 up_gemm=1.80 gate=0.48 inject=0.00 combine=0.88 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.29ms full=9.27ms head=5.16ms total=37.72ms top5= L0(1.27) L1(1.00) L3(0.99) L23(0.98) L7(0.98)
+[sub-timing] T=1 ple=0.31 grread=3.99 attn=17.07 wrar=4.05 moe=7.11 write=0.30 total=32.84 ms [detail lin_inproj=6.73 lin_state=0.96 lin_outproj=2.69 full_qkv=1.84 full_core=2.55 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.93 prep_dn=0.40 gemm_dn=1.19 combine=0.23 total=4.09 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.63 silu=0.42 up_gemm=1.83 gate=0.44 inject=0.00 combine=0.87 total=7.74 ms
+[layer-timing] T=1 embed=0.00ms lin=23.90ms full=9.28ms head=4.75ms total=37.93ms top5= L0(2.09) L19(1.01) L1(1.00) L39(0.98) L35(0.95)
+[sub-timing] T=1 ple=0.32 grread=4.04 attn=16.46 wrar=4.01 moe=6.99 write=0.31 total=32.13 ms [detail lin_inproj=6.85 lin_state=0.98 lin_outproj=2.69 full_qkv=1.87 full_core=2.55 full_oproj=0.83]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.89 prep_dn=0.39 gemm_dn=1.16 combine=0.22 total=3.99 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.61 silu=0.42 up_gemm=1.84 gate=0.45 inject=0.00 combine=0.88 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.20ms full=9.28ms head=4.78ms total=37.25ms top5= L0(1.27) L1(1.01) L31(1.01) L11(1.01) L27(0.95)
+[sub-timing] T=1 ple=0.33 grread=3.98 attn=16.63 wrar=4.09 moe=6.97 write=0.30 total=32.30 ms [detail lin_inproj=6.95 lin_state=0.96 lin_outproj=2.75 full_qkv=1.90 full_core=2.55 full_oproj=0.84]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.40 gemm_dn=1.16 combine=0.21 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.60 silu=0.42 up_gemm=1.85 gate=0.45 inject=0.00 combine=0.86 total=7.75 ms
+[layer-timing] T=1 embed=0.00ms lin=23.38ms full=9.26ms head=5.16ms total=37.81ms top5= L0(1.28) L1(1.02) L39(1.01) L23(0.96) L3(0.96)
+[sub-timing] T=1 ple=0.33 grread=4.05 attn=16.36 wrar=4.04 moe=7.01 write=0.31 total=32.10 ms [detail lin_inproj=6.76 lin_state=0.97 lin_outproj=2.74 full_qkv=1.86 full_core=2.56 full_oproj=0.81]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.16 combine=0.20 total=3.99 ms
+[hc-mix-subtiming] T=1 norm=0.55 down_gemm=3.61 silu=0.43 up_gemm=1.85 gate=0.46 inject=0.00 combine=0.89 total=7.79 ms
+[layer-timing] T=1 embed=0.00ms lin=23.34ms full=9.13ms head=4.74ms total=37.22ms top5= L0(1.25) L1(1.01) L15(1.00) L35(0.94) L11(0.91)
+[sub-timing] T=1 ple=0.35 grread=4.03 attn=16.47 wrar=4.04 moe=7.01 write=0.29 total=32.19 ms [detail lin_inproj=6.89 lin_state=0.96 lin_outproj=2.71 full_qkv=1.88 full_core=2.56 full_oproj=0.79]
+[moe-subtiming] T=1 prep_gu=0.34 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.17 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.61 silu=0.41 up_gemm=1.79 gate=0.47 inject=0.00 combine=0.87 total=7.73 ms
+[layer-timing] T=1 embed=0.00ms lin=23.42ms full=9.15ms head=5.19ms total=37.76ms top5= L0(1.27) L1(1.07) L27(1.00) L7(0.96) L23(0.91)
+[sub-timing] T=1 ple=0.32 grread=4.01 attn=16.49 wrar=4.07 moe=7.05 write=0.29 total=32.23 ms [detail lin_inproj=6.97 lin_state=0.97 lin_outproj=2.78 full_qkv=1.80 full_core=2.51 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.18 combine=0.21 total=4.01 ms
+[hc-mix-subtiming] T=1 norm=0.57 down_gemm=3.64 silu=0.44 up_gemm=1.84 gate=0.44 inject=0.00 combine=0.86 total=7.78 ms
+[layer-timing] T=1 embed=0.00ms lin=23.58ms full=9.01ms head=4.78ms total=37.37ms top5= L0(1.27) L1(1.01) L39(0.92) L19(0.91) L11(0.90)
+[sub-timing] T=1 ple=0.34 grread=4.02 attn=16.42 wrar=4.05 moe=7.08 write=0.29 total=32.20 ms [detail lin_inproj=6.89 lin_state=0.99 lin_outproj=2.76 full_qkv=1.79 full_core=2.53 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.36 gemm_gu=1.91 prep_dn=0.38 gemm_dn=1.17 combine=0.22 total=4.05 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.42 up_gemm=1.81 gate=0.46 inject=0.00 combine=0.88 total=7.76 ms
+[layer-timing] T=1 embed=0.00ms lin=23.50ms full=9.05ms head=5.00ms total=37.55ms top5= L0(1.26) L1(1.01) L3(0.92) L23(0.91) L11(0.91)
+[sub-timing] T=1 ple=0.35 grread=4.02 attn=16.46 wrar=4.06 moe=7.03 write=0.31 total=32.22 ms [detail lin_inproj=6.90 lin_state=1.00 lin_outproj=2.77 full_qkv=1.80 full_core=2.53 full_oproj=0.80]
+[moe-subtiming] T=1 prep_gu=0.33 gemm_gu=1.90 prep_dn=0.39 gemm_dn=1.17 combine=0.20 total=4.00 ms
+[hc-mix-subtiming] T=1 norm=0.56 down_gemm=3.64 silu=0.43 up_gemm=1.82 gate=0.46 inject=0.00 combine=0.87 total=7.77 ms
+[layer-timing] T=1 embed=0.00ms lin=23.52ms full=9.07ms head=4.91ms total=37.50ms top5= L0(1.29) L1(1.09) L15(0.95) L35(0.92) L19(0.91)

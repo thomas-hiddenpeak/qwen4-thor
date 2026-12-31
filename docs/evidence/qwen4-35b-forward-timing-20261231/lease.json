@@ -1,0 +1,72 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/short-35-20261230/eventguard/.q4t-work/profile-eventguard/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/short-35-20261230/eventguard/.q4t-work/profile-eventguard/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/short-35-20261230/eventguard/.q4t-work/profile-eventguard/isolated-home/.local/state",
+    "Q4T_EXEC_DIAGNOSTIC=1",
+    "Q4T_LAYER_TIMING=1",
+    "Q4T_LAYER_SUBTIMING=1",
+    "Q4T_QSA_SUBTIMING=1",
+    "python3",
+    "-B",
+    "tools/evalscope/run_acceptance.py",
+    "--mode",
+    "performance",
+    "--perf-lengths",
+    "1024",
+    "--request-deadline-ms",
+    "5400000",
+    "--perf-repeats",
+    "1",
+    "--binary",
+    "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t",
+    "--model-dir",
+    "$MODEL",
+    "--qwen4-35b",
+    "--output",
+    ".q4t-work/profile-eventguard/http",
+    "--fixtures",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/fixtures/performance",
+    "--reference",
+    "$ENGINE/.q4t-work/short-35-20261230/burst/.q4t-work/pilot-burst/http/results.json",
+    "--port",
+    "48187"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 157791,
+      "request_id": "711f6bd3d3a1c07f2b4f8d84948fc3f1",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0037112589925527573
+    },
+    "worker_pid": 157791,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 36,
+    "completed_queries": 36
+  },
+  "finished": {
+    "utc": "2026-12-31T05:08:22.858696+00:00",
+    "monotonic": 6883785.375572589,
+    "pid": 157789
+  },
+  "retained_samples_sha256": "4ecea6e93e5bf7715c3d89604734d3766a2dce8c84c6b741a1d4892ea3b4f66f",
+  "retained_samples": 36
+}

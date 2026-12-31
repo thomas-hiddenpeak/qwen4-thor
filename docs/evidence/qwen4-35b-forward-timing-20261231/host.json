@@ -1,0 +1,24 @@
+{
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "arch": "aarch64",
+  "compiler": "g++-14 (Ubuntu 14.2.0-4ubuntu2~24.04.1) 14.2.0",
+  "sha256": "1830b996ade7f9b4ea5d49b004885eaaabf2744d955b46a1024d36f2ccc1dd4e",
+  "links": [
+    "libstdc++.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-aarch64.so.1"
+  ],
+  "result": [
+    "PASS disabled, 34 creation failures, partial forward, QSA, exception, independent workers and clean follow-up"
+  ],
+  "diagnostics": [
+    "[qsa-subtiming] valid=0 error=forward_aborted",
+    "[sub-timing] T=1 ple=0.00 grread=0.00 attn=0.00 wrar=0.00 moe=0.00 write=0.00 total=0.00 ms [detail lin_inproj=0.00 lin_state=0.00 lin_outproj=0.00 full_qkv=0.00 full_core=0.00 full_oproj=0.00]",
+    "[moe-subtiming] T=1 prep_gu=0.00 gemm_gu=0.00 prep_dn=0.00 gemm_dn=0.00 combine=0.00 total=0.00 ms",
+    "[hc-mix-subtiming] T=1 norm=0.00 down_gemm=0.00 silu=0.00 up_gemm=0.00 gate=0.00 inject=0.00 combine=0.00 total=0.00 ms",
+    "[sub-timing] T=1 ple=0.00 grread=0.00 attn=0.00 wrar=0.00 moe=0.00 write=0.00 total=0.00 ms [detail lin_inproj=0.00 lin_state=0.00 lin_outproj=0.00 full_qkv=0.00 full_core=0.00 full_oproj=0.00]",
+    "[moe-subtiming] T=1 prep_gu=0.00 gemm_gu=0.00 prep_dn=0.00 gemm_dn=0.00 combine=0.00 total=0.00 ms",
+    "[hc-mix-subtiming] T=1 norm=0.00 down_gemm=0.00 silu=0.00 up_gemm=0.00 gate=0.00 inject=0.00 combine=0.00 total=0.00 ms"
+  ]
+}
