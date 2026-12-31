@@ -1,0 +1,3 @@
+PASS checks=49 direct_io=1 staging_bytes=8388608
+PASS read deadline, copy failure, reuse and cancellation
+PASS shared_checks=39 disk_budget=32768

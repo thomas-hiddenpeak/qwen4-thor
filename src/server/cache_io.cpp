@@ -435,7 +435,9 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
       };
       consumed = (*consume)(checkpoint);
       if (consumed && checkpoint())
-        consumed = Status::Fail("cache storage cancelled");
+        consumed = Status::Fail(Clock::now() >= job->deadline
+                                    ? "cache storage time limit exceeded"
+                                    : "cache storage cancelled");
     } catch (...) {
       consumed = Status::Fail("cache storage consume failed");
     }
