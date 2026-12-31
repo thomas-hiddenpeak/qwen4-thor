@@ -204,7 +204,28 @@ Status SessionCache::Transfer(Entry* entry,
   PrefixHash pair;
   const bool staged = kv.previous || kv.ready;
   const bool overlap = overlap_hash_ && entry->layout == SessionLayout::kTarget;
+  auto* staging = static_cast<uint8_t*>(staging_);
+  const auto apply = [&](uint8_t* state, size_t size, size_t index, bool split,
+                         const Cancel& checkpoint) {
+    const std::span<const uint8_t> bytes{staging, Aligned(size)};
+    trace::Digest first;
+    if (split) {
+      if (!pair.Compute(bytes, &first, checkpoint))
+        return Status::Fail("session cache verification cancelled");
+    } else {
+      first = trace::Sha256(bytes);
+    }
+    if (index + 1 + split > entry->digests.size() ||
+        first != entry->digests[index] ||
+        (split && pair.second() != entry->digests[index + 1]))
+      return Status::Fail("session cache checksum mismatch");
+    return copy(staging_, state, size, true);
+  };
   for (const auto& range : ranges) {
+    // Never carry a delayed block across ranges. Only the 35B shared target
+    // uses this policy, and only for full-width BF16 KV rows.
+    const bool pipeline = overlap && range.kv_row_bytes == 2048 &&
+                          range.bytes > kStagingBytes;
     for (size_t start = 0; start < range.bytes;) {
       if (cancel()) return Status::Fail("session cache cancelled");
       const size_t size = std::min(kStagingBytes, range.bytes - start);
@@ -237,25 +258,30 @@ Status SessionCache::Transfer(Entry* entry,
           return Status::Fail("session cache offset count");
         const size_t disk_offset =
             entry->offsets.empty() ? offset : entry->offsets[block];
-        const auto read = io_->Read(
-            entry->file, disk_offset,
-            {static_cast<uint8_t*>(staging_), disk_size}, cancel);
-        if (!read) return read;
-        const std::span<const uint8_t> bytes{
-            static_cast<uint8_t*>(staging_), disk_size};
-        trace::Digest first;
-        if (split) {
-          if (!pair.Compute(bytes, &first, cancel))
-            return Status::Fail("session cache verification cancelled");
+        const std::span<uint8_t> output{staging, disk_size};
+        Status read;
+        if (pipeline && start) {
+          // The preceding block is always full and has two digests. ReadNext
+          // runs this callback before replacing even a short tail in staging.
+          static_assert(kStagingBytes >= kSplitThreshold);
+          if (digest_index < 2)
+            return Status::Fail("session cache missing previous digest");
+          const auto previous = [&](const Cancel& checkpoint) {
+            return apply(state - kStagingBytes, kStagingBytes,
+                         digest_index - 2, true, checkpoint);
+          };
+          read = io_->ReadNext(entry->file, disk_offset, output, cancel,
+                               previous);
         } else {
-          first = trace::Sha256(bytes);
+          read = io_->Read(entry->file, disk_offset, output, cancel);
         }
-        if (digest_index + 1 + split > entry->digests.size() ||
-            first != entry->digests[digest_index] ||
-            (split && pair.second() != entry->digests[digest_index + 1]))
-          return Status::Fail("session cache checksum mismatch");
-        const Status s = copy(staging_, state, size, true);
-        if (!s.ok()) return s;
+        if (!read) return read;
+        if (!pipeline || start + size == range.bytes) {
+          if (pipeline && cancel())
+            return Status::Fail("session cache cancelled");
+          const Status s = apply(state, size, digest_index, split, cancel);
+          if (!s) return s;
+        }
       } else {
         Status s;
         {

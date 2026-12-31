@@ -352,7 +352,7 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
                          std::span<uint8_t> output, CacheFile* created,
                          CacheFileStat* stat, const Cancel& cancel,
                          trace::Digest* digest, SessionSaveTiming* timing,
-                         PrefixHash* split) {
+                         PrefixHash* split, const Consume* consume) {
   // A request already cancelled before dispatch has no unknown file mutation.
   try {
     if (cancel && cancel()) return Status::Fail("cache storage cancelled");
@@ -425,6 +425,24 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
                               : "cache storage cancelled");
     }
   }
+  Status consumed;
+  if (consume) {
+    lock.unlock();
+    try {
+      const Cancel checkpoint = [&] {
+        return state_->stop.load() || Clock::now() >= job->deadline ||
+               (cancel && cancel());
+      };
+      consumed = (*consume)(checkpoint);
+      if (consumed && checkpoint())
+        consumed = Status::Fail("cache storage cancelled");
+    } catch (...) {
+      consumed = Status::Fail("cache storage consume failed");
+    }
+    lock.lock();
+    // Even on a bad previous checksum, drain the read under its deadline.
+    // No controller thread can access the callback or the staging buffer.
+  }
   while (!job->complete) {
     // Cancellation belongs to this waiting caller, never the controller.
     bool cancelled = false;
@@ -435,18 +453,20 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
     }
     if (cancelled || state_->stop || Clock::now() >= job->deadline) {
       abandon();
+      if (!consumed) return consumed;
       return Status::Fail(cancelled ? "cache storage cancelled"
                                     : "cache storage time limit exceeded");
     }
     state_->changed.wait_until(lock,
                                std::min(job->deadline, Clock::now() + 5ms));
   }
+  if (!consumed) return consumed;
   if (!job->ok) return Unavailable();
-  if (digest) {
+  if (digest || consume) {
     if (state_->stop || state_->invalidated || !state_->available ||
         state_->generation != file.generation || Clock::now() >= job->deadline)
       return Unavailable();
-    *digest = computed;
+    if (digest) *digest = computed;
   }
   if (created) *created = {job->reply.generation, job->reply.file};
   if (stat) *stat = {job->reply.allocated, job->reply.span};
@@ -465,6 +485,13 @@ Status CacheIo::Create(CacheFile* file, const Cancel& cancel) {
 Status CacheIo::Read(CacheFile file, uint64_t offset, std::span<uint8_t> output,
                      const Cancel& cancel) {
   return Dispatch(kRead, file, offset, {}, output, nullptr, nullptr, cancel);
+}
+Status CacheIo::ReadNext(CacheFile file, uint64_t offset,
+                         std::span<uint8_t> output, const Cancel& cancel,
+                         const Consume& consume) {
+  if (!consume) return Status::Fail("cache storage missing consumer");
+  return Dispatch(kRead, file, offset, {}, output, nullptr, nullptr, cancel,
+                  nullptr, nullptr, nullptr, &consume);
 }
 Status CacheIo::Write(CacheFile file, uint64_t offset,
                       std::span<const uint8_t> input, const Cancel& cancel) {

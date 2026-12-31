@@ -1316,6 +1316,9 @@ __global__ void SparseAttentionKernel(
   }
 }
 
+#include "qsa_ordered_row.cuh"
+#include "qsa_prefill_pipeline.cuh"
+
 }  // namespace
 
 Status ConfigureAttentionSlots(FullAttentionWeights* weights,
@@ -1948,6 +1951,20 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
                        d_gate, max_topk, T, d_seq_id, kv_seq_stride,
                        pt_seq_stride, stream);
     if (!s) return s;
+  } else if (joint && !prefill && !ablate_qsa_t1) {
+    // Top-K has finished and the next GEMM is the output projection.
+    // The existing scratch is exclusively owned by this stream in between.
+    s = qsa_row::Run(d_q, {kv_cache, page_table, d_topk, d_topk_len, d_seq_id,
+                           kv_seq_stride, pt_seq_stride},
+                     d_attn, d_gate, d_gemm_ws, gemm_ws, stream);
+    if (!s) return s;
+  } else if (OrderedProjectionScope::Enabled() && T > 1 && nq == 16 &&
+             nkv == 2 && hd == 256 && !ablate_qsa_t1) {
+    QsaPrefillPipeline<<<dim3(T, 2), 256, 0, stream>>>(
+        d_q, kv_cache, page_table, d_topk, d_topk_len, d_attn, d_gate, d_seq_id,
+        kv_seq_stride, pt_seq_stride);
+    if (cudaGetLastError() != cudaSuccess)
+      return Status::Fail("35B QSA prefill pipeline");
   } else if (nq == 16) {
     SparseAttentionKernel<true, 8><<<dim3(T, nkv), 256, 0, stream>>>(
         d_q, kv_cache, page_table, d_topk, d_topk_len, d_attn, d_gate, nq, nkv,

@@ -1,5 +1,4 @@
-// Instantiate the same kernel body in a separate verification binary.
-// Production code instantiates only the selected 35B specialization.
+// Instantiate the reference and ordinary single-row paths together.
 #include "../../src/model/full_attention.cu"
 
 #include <array>
@@ -66,12 +65,19 @@ bool Compare(unsigned seed) {
     }
   }
   DeviceArray ids(slots), pages(table), indices(selected), count(lengths);
-  auto run = [&]<bool Parallel>(const int* sequence, uint16_t fill) {
+  auto run = [&]<bool Parallel, bool Pipeline = false>(const int* sequence,
+                                                       uint16_t fill) {
     std::vector<uint16_t> output(rows * kWidth + 2, fill);
     DeviceArray out(output);
-    SparseAttentionKernel<Parallel, 8><<<dim3(rows, 2), 256>>>(
-        q.data, kv.data, pages.data, indices.data, count.data, out.data + 1,
-        gate.data, 16, 2, 256, kMaxTopk, sequence, kKvStride, kTokens);
+    if constexpr (Pipeline) {
+      QsaPrefillPipeline<<<dim3(rows, 2), 256>>>(
+          q.data, kv.data, pages.data, indices.data, count.data, out.data + 1,
+          gate.data, sequence, kKvStride, kTokens);
+    } else {
+      SparseAttentionKernel<Parallel, 8><<<dim3(rows, 2), 256>>>(
+          q.data, kv.data, pages.data, indices.data, count.data, out.data + 1,
+          gate.data, 16, 2, 256, kMaxTopk, sequence, kKvStride, kTokens);
+    }
     Check(cudaGetLastError());
     Check(cudaMemcpy(output.data(), out.data, output.size() * sizeof(uint16_t),
                      cudaMemcpyDeviceToHost));
@@ -83,8 +89,46 @@ bool Compare(unsigned seed) {
   const auto single = run.operator()<false>(nullptr, 0x7fc0);
   const auto dual = run.operator()<false>(ids.data, 0x7fc0);
   if (single == dual) return false;
-  return single == run.operator()<true>(nullptr, 0x7fff) &&
-         dual == run.operator()<true>(ids.data, 0x7fff);
+  if (single != run.operator()<true>(nullptr, 0x7fff) ||
+      dual != run.operator()<true>(ids.data, 0x7fff) ||
+      single != run.operator()<true, true>(nullptr, 0x7fc0) ||
+      dual != run.operator()<true, true>(ids.data, 0x7fc0))
+    return false;
+  constexpr size_t kBytes = sizeof(qsa_row::Workspace);
+  constexpr int kGuard = 256;
+  for (const auto* sequence : {static_cast<const int*>(nullptr),
+                               static_cast<const int*>(ids.data)}) {
+    const auto& expected = sequence ? dual : single;
+    for (const uint8_t fill : {0x99, 0xff}) {
+      std::vector<uint8_t> storage(kBytes + 2 * kGuard, fill);
+      DeviceArray scratch(storage);
+      std::vector<uint16_t> actual(rows * kWidth + 2, 0x7fff);
+      DeviceArray out(actual);
+      for (int r = rows - 1; r >= 0; --r) {
+        const qsa_row::Selection selection{
+            kv.data, pages.data, indices.data + r * kMaxTopk, count.data + r,
+            sequence ? sequence + r : nullptr, kKvStride, kTokens};
+        auto project = [&](size_t bytes) {
+          return qsa_row::Run(q.data + r * kWidth, selection,
+                              out.data + 1 + r * kWidth, gate.data + r * kWidth,
+                              scratch.data + kGuard, bytes, nullptr);
+        };
+        if (project(kBytes - 1).ok() || !project(kBytes).ok()) return false;
+      }
+      Check(cudaMemcpy(actual.data(), out.data, actual.size() * sizeof(u16),
+                       cudaMemcpyDeviceToHost));
+      Check(cudaMemcpy(storage.data(), scratch.data, storage.size(),
+                       cudaMemcpyDeviceToHost));
+      if (actual.front() != 0x7fff || actual.back() != 0x7fff) return false;
+      for (int i = 0; i < kGuard; ++i)
+        if (storage[i] != fill || storage[kGuard + kBytes + i] != fill)
+          return false;
+      if (std::memcmp(expected.data(), actual.data() + 1,
+                      expected.size() * sizeof(u16)))
+        return false;
+    }
+  }
+  return true;
 }
 
 }  // namespace
@@ -98,4 +142,7 @@ int main() {
     }
   }
   std::puts("35B QSA passed 3 seeds, 25 lengths, single and paired slots");
+  std::puts("pipelined rows=150 outputs=614400 guards=pass");
+  std::printf("ordered rows=300 outputs=1228800 guards=pass scratch=%zu\n",
+              sizeof(q4t::model::qsa_row::Workspace));
 }
