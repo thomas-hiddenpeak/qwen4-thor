@@ -26,9 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
-[普通单行稀疏注意力研究](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8254488286)
-正在按每组 16 个选中位置并行计算，保留分子和分母原有累加顺序。
-等待短档实机和逐位核对。设备登记与默认源码未变。
+[单行与多行稀疏注意力研究](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8254602222)
+的首版单行解码两档提高 3.62%、6.44%，逐位检查通过。1K 冷首词中位
+增加 0.412 毫秒，停止首版。第二版错开多行的读写与前后块计算，等待
+实机和数值验证。设备登记与默认源码未变。
 
 [普通解码组合](evidence/qwen4-35b-row-pair-20261231/README.md)
 通过 L2，纳入 35B 源码。关闭 MTP 和其他投机，五档解码中位提高

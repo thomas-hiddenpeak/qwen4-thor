@@ -65,12 +65,19 @@ bool Compare(unsigned seed) {
     }
   }
   DeviceArray ids(slots), pages(table), indices(selected), count(lengths);
-  auto run = [&]<bool Parallel>(const int* sequence, uint16_t fill) {
+  auto run = [&]<bool Parallel, bool Pipeline = false>(const int* sequence,
+                                                       uint16_t fill) {
     std::vector<uint16_t> output(rows * kWidth + 2, fill);
     DeviceArray out(output);
-    SparseAttentionKernel<Parallel, 8><<<dim3(rows, 2), 256>>>(
-        q.data, kv.data, pages.data, indices.data, count.data, out.data + 1,
-        gate.data, 16, 2, 256, kMaxTopk, sequence, kKvStride, kTokens);
+    if constexpr (Pipeline) {
+      QsaPrefillPipeline<<<dim3(rows, 2), 256>>>(
+          q.data, kv.data, pages.data, indices.data, count.data, out.data + 1,
+          gate.data, sequence, kKvStride, kTokens);
+    } else {
+      SparseAttentionKernel<Parallel, 8><<<dim3(rows, 2), 256>>>(
+          q.data, kv.data, pages.data, indices.data, count.data, out.data + 1,
+          gate.data, 16, 2, 256, kMaxTopk, sequence, kKvStride, kTokens);
+    }
     Check(cudaGetLastError());
     Check(cudaMemcpy(output.data(), out.data, output.size() * sizeof(uint16_t),
                      cudaMemcpyDeviceToHost));
@@ -83,7 +90,9 @@ bool Compare(unsigned seed) {
   const auto dual = run.operator()<false>(ids.data, 0x7fc0);
   if (single == dual) return false;
   if (single != run.operator()<true>(nullptr, 0x7fff) ||
-      dual != run.operator()<true>(ids.data, 0x7fff))
+      dual != run.operator()<true>(ids.data, 0x7fff) ||
+      single != run.operator()<true, true>(nullptr, 0x7fc0) ||
+      dual != run.operator()<true, true>(ids.data, 0x7fc0))
     return false;
   constexpr size_t kBytes = sizeof(qsa_row::Workspace);
   constexpr int kGuard = 256;
@@ -133,6 +142,7 @@ int main() {
     }
   }
   std::puts("35B QSA passed 3 seeds, 25 lengths, single and paired slots");
+  std::puts("pipelined rows=150 outputs=614400 guards=pass");
   std::printf("ordered rows=300 outputs=1228800 guards=pass scratch=%zu\n",
               sizeof(q4t::model::qsa_row::Workspace));
 }
