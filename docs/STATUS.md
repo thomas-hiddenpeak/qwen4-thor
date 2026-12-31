@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[#1732 多行投影试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8246333442)
+仅在研究分支展开每片的 32 个输入通道。下一步按原门槛核对无投机 1K、4K
+首词、普通解码及整段。尚未验收，设备登记不变。
+
 [同序五档与超长共享前缀](evidence/qwen4-35b-kv-stride-20261231/README.md)采用普通解码的无损 GDN 副本，
 超长前缀提前写入已提交的完整 KV 块。相对[严格基线](evidence/qwen4-35b-prefix-burst-20261231/README.md)，
 五档解码中位提高 4.84%～5.91%，15 条整段更快，200K 首条整段缩短
