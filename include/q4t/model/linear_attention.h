@@ -58,6 +58,9 @@ struct LinearAttentionWeights {
   int v_dim() const { return nv * vd; }  // 6144
   int in_qkv() const { return 2 * qk_dim() + v_dim(); }  // 10240
 
+  // In a prepared 35B model the three large matrices may instead hold
+  // reversible, warp-interleaved data in their original allocations.
+  bool stored_gdn = false;
   uint16_t* in_proj_qkv = nullptr;  // [in_qkv, hs]
   uint16_t* in_proj_z = nullptr;  // [v_dim, hs]
   uint16_t* in_proj_a = nullptr;  // [nv, hs]

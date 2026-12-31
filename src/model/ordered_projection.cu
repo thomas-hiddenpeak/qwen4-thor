@@ -1,10 +1,14 @@
 #include "q4t/model/ordered_projection.h"
 
+#include "gdn_storage.cuh"
+#include "vocab_bits.cuh"
+
 #include <cuda_bf16.h>
 #include <cuda_pipeline.h>
 #include <cuda_runtime.h>
 
 #include <cstdint>
+#include <cstring>
 
 namespace q4t::model {
 namespace {
@@ -465,6 +469,12 @@ Projection Pair(const uint16_t* w, uint16_t* y) {
   return {reinterpret_cast<const Pack*>(w),
           reinterpret_cast<__nv_bfloat16*>(y)};
 }
+
+}  // namespace
+
+#include "gdn_storage_impl.cuh"
+
+namespace {
 
 // Dispatch the two one-warp projections alongside the wide grids. Keep
 // disjoint output rows and complete each dot in the same lane as before.
