@@ -791,14 +791,27 @@ __device__ __forceinline__ float2 BroadcastPair(float value) {
   return make_float2(value, value);
 }
 
-__device__ __forceinline__ float2 WarpSumPair(float2 x) {
+// The warp has eight independent columns. At XOR distances 16, 8 and 4
+// each half of a pair keeps half the columns and sends the other half.
+// After those rounds column j lives on lanes [4*j, 4*j+4). The last two
+// XORs complete the original sum inside that group, with no reassociation.
+__device__ __forceinline__ float ReduceGdnColumns(float (&x)[8], int lane) {
 #pragma unroll
-  for (int off = 16; off > 0; off >>= 1) {
-    const float2 peer = make_float2(__shfl_xor_sync(0xffffffffu, x.x, off),
-                                    __shfl_xor_sync(0xffffffffu, x.y, off));
-    x = __fadd2_rn(x, peer);
+  for (int width = 4; width > 0; width >>= 1) {
+    const bool high = lane & (4 * width);
+#pragma unroll
+    for (int j = 0; j < width; ++j) {
+      const float mine = high ? x[j + width] : x[j];
+      const float send = high ? x[j] : x[j + width];
+      const float peer = __shfl_xor_sync(0xffffffffu, send, 4 * width);
+      x[j] = __fadd_rn(mine, peer);
+    }
   }
-  return x;
+  float sum = x[0];
+#pragma unroll
+  for (int off = 2; off > 0; off >>= 1)
+    sum = __fadd_rn(sum, __shfl_xor_sync(0xffffffffu, sum, off));
+  return sum;
 }
 
 // Each pair spans independent value columns. Preserve the scalar kernel's
@@ -833,7 +846,7 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
         *reinterpret_cast<const Eight*>(row + 4096 + head * 128 + col);
     const float2 gate = gates[t * 32 + head];
     const float2 alpha = BroadcastPair(gate.x);
-    Eight out;
+    float partial[8];
 #pragma unroll
     for (int r = 0; r < 4; ++r) {
       float2 u = BroadcastPair(0.0f);
@@ -841,10 +854,19 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
       for (int p = 0; p < 4; ++p) {
         u = __ffma2_rn(BroadcastPair(Bf16ToFloat(k.v[p])), s[r][p], u);
       }
+      partial[2 * r] = u.x;
+      partial[2 * r + 1] = u.y;
+    }
+    // Every lane updates state, but only one lane needs to write each y.
+    const float reduced = ReduceGdnColumns(partial, lane);
+#pragma unroll
+    for (int r = 0; r < 4; ++r) {
+      const float2 dot = make_float2(
+          __shfl_sync(0xffffffffu, reduced, 8 * r),
+          __shfl_sync(0xffffffffu, reduced, 8 * r + 4));
       const float2 value = make_float2(Bf16ToFloat(v.v[2 * r]),
                                        Bf16ToFloat(v.v[2 * r + 1]));
-      const float2 diff =
-          __ffma2_rn(WarpSumPair(u), BroadcastPair(-gate.x), value);
+      const float2 diff = __ffma2_rn(dot, BroadcastPair(-gate.x), value);
       const float2 delta = __fmul2_rn(diff, BroadcastPair(gate.y));
       float2 o = BroadcastPair(0.0f);
 #pragma unroll
@@ -855,13 +877,13 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
         s[r][p] = __ffma2_rn(s[r][p], alpha, add);
         o = __ffma2_rn(s[r][p], BroadcastPair(Bf16ToFloat(q.v[p])), o);
       }
-      const float2 sum = WarpSumPair(o);
-      out.v[2 * r] = FloatToBf16(sum.x);
-      out.v[2 * r + 1] = FloatToBf16(sum.y);
+      partial[2 * r] = o.x;
+      partial[2 * r + 1] = o.y;
     }
-    if (lane == 0) {
+    const float output = ReduceGdnColumns(partial, lane);
+    if ((lane & 3) == 0) {
       const size_t dst = (static_cast<size_t>(t) * 32 + head) * 128 + col;
-      *reinterpret_cast<Eight*>(y + dst) = out;
+      y[dst + lane / 4] = FloatToBf16(output);
     }
   }
 #pragma unroll

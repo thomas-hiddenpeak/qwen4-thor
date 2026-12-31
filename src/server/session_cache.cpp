@@ -5,6 +5,8 @@
 #include <cstring>
 #include <memory>
 
+#include "prefix_hash.h"
+
 namespace q4t::server {
 namespace {
 constexpr size_t kAlignment = 4096;
@@ -196,11 +198,17 @@ Status SessionCache::Transfer(Entry* entry,
                               bool restore, SessionSaveTiming* timing) {
   size_t offset = 0;
   size_t block = 0;
+  size_t digest_index = 0;
+  PrefixHash pair;
+  const bool overlap = overlap_hash_ && entry->layout == SessionLayout::kTarget;
   for (const auto& range : ranges) {
     for (size_t start = 0; start < range.bytes;) {
       if (cancel()) return Status::Fail("session cache cancelled");
       const size_t size = std::min(kStagingBytes, range.bytes - start);
       const size_t disk_size = Aligned(size);
+      // The in-process shared target cache has a fixed transfer policy for
+      // its lifetime. Incremental and private layouts keep one digest per I/O.
+      const bool split = overlap && disk_size >= (1 << 20);
       auto* state = static_cast<uint8_t*>(range.data) + start;
       if (restore) {
         if (!entry->offsets.empty() && block >= entry->offsets.size())
@@ -211,9 +219,18 @@ Status SessionCache::Transfer(Entry* entry,
             entry->file, disk_offset,
             {static_cast<uint8_t*>(staging_), disk_size}, cancel);
         if (!read) return read;
-        if (block >= entry->digests.size() ||
-            trace::Sha256({static_cast<uint8_t*>(staging_), disk_size}) !=
-                entry->digests[block])
+        const std::span<const uint8_t> bytes{
+            static_cast<uint8_t*>(staging_), disk_size};
+        trace::Digest first;
+        if (split) {
+          if (!pair.Compute(bytes, &first, cancel))
+            return Status::Fail("session cache verification cancelled");
+        } else {
+          first = trace::Sha256(bytes);
+        }
+        if (digest_index + 1 + split > entry->digests.size() ||
+            first != entry->digests[digest_index] ||
+            (split && pair.second() != entry->digests[digest_index + 1]))
           return Status::Fail("session cache checksum mismatch");
         const Status s = copy(staging_, state, size, true);
         if (!s.ok()) return s;
@@ -232,8 +249,6 @@ Status SessionCache::Transfer(Entry* entry,
         const std::span<const uint8_t> block_bytes{
             static_cast<uint8_t*>(staging_), disk_size};
         trace::Digest digest;
-        const bool overlap = overlap_hash_ &&
-                             entry->layout == SessionLayout::kTarget;
         if (!overlap) {
           SessionSaveTiming::Scope span(timing, SessionSaveTiming::kHash);
           digest = trace::Sha256(block_bytes);
@@ -241,11 +256,13 @@ Status SessionCache::Transfer(Entry* entry,
         {
           SessionSaveTiming::Scope span(timing, SessionSaveTiming::kWrite);
           s = overlap ? io_->WriteAndHash(entry->file, offset, block_bytes,
-                                          &digest, cancel, timing)
+                                          &digest, cancel, timing,
+                                          split ? &pair : nullptr)
                       : io_->Write(entry->file, offset, block_bytes, cancel);
         }
         if (!s) return s;
         entry->digests.push_back(digest);
+        if (split) entry->digests.push_back(pair.second());
         if (timing) {
           timing->data_bytes += size;
           timing->disk_bytes += disk_size;
@@ -254,9 +271,10 @@ Status SessionCache::Transfer(Entry* entry,
       start += size;
       offset += disk_size;
       ++block;
+      digest_index += 1 + split;
     }
   }
-  if (offset != entry->bytes || block != entry->digests.size())
+  if (offset != entry->bytes || digest_index != entry->digests.size())
     return Status::Fail("session cache layout mismatch");
   return Status();
 }
