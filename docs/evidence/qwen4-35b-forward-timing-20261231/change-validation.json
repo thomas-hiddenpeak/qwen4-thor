@@ -1,0 +1,43 @@
+{
+  "level": 2,
+  "inputs": {
+    ".github/workflows/change-checks.yml": "2c2a56e9f34ccd28e67d7a8e7f0add8e6e4a49b390922a77e36bf479305e5e1a",
+    ".github/workflows/host-checks.yml": "6d973b1f0776bf93423bf3fb5fefa9283c5cc27c6e60ecd6e9f9f0d28ffed2d4",
+    "CMakeLists.txt": "9afe861a46ec2abc655e2689e3eec06670178e8563e1e3d4b87b25e8834f10a0",
+    "docs/evidence/qwen4-35b-gdn-shadow-20261231/performance.json": "afe7ffc165b905c72bc68e9f5a89df4a88a7a64f3dbb5f64fffe65ac0876cc0a",
+    "docs/evidence/qwen4-35b-prefix-burst-20261231/performance.json": "a154b41a2c547c4346f61e9d05c925516f08acaa8b084c21bbfa4f481fbb10e8",
+    "docs/evidence/qwen4-35b-prefix-burst-20261231/pilot-burst.json": "b92a737ab8c1db93b61572722fc6eeee5f6ecb54d07de46f2aa1ff278ceb4d4b",
+    "docs/evidence/qwen4-35b-prefix-io-20261231/worker.json": "d9df285c5d311d62e33a035c8599ad5ae9fd5b6fdafc7f34c98f7f7306197f51",
+    "include/q4t/model/hc_mix_subtiming.h": "46ef1a28069860622b89a67028343ddd5c870aab2781eff4a10be70c9a2465e4",
+    "include/q4t/model/layer_subtiming.h": "0bca64445c6a50c22e3360b381dc841c9b414698bf9ab973261734f343996051",
+    "include/q4t/quant/moe_subtiming.h": "597e0a5c2011a4f0a97356ee66701f3dad3ce852b5978f61ab6111aa65035b6c",
+    "include/q4t/server/session_save_timing.h": "99db630c8a8c8ebf54907d56ec11fe207e3007e9cd7210ffc9173ba9058d11c0",
+    "src/main.cpp": "c00836b15a8d344f9323f955d96d2aabea2df9ede479b97ad88d8bf59b91a984",
+    "src/model/forward_timing.cuh": "5a9a101c1f143671cc9d8e162f98a736489c36a0b38e2a99edf347702bb37dd1",
+    "src/model/model.cu": "321a006205f8282768514282e3814d5126a71106825c129ad0ba0a97e4b73e09",
+    "src/server/chat_generation.cpp": "b82258145aabb914736313416344ced90dd2cc37a019bbbf7807b019675ce6f4",
+    "src/server/chat_server.cpp": "84c2a535ced214a6ab2a0aed1aab369fbf3e941543e98b888f81f37f22fe54bd",
+    "src/server/session_cache.cpp": "8c193004e886ffebf15ed19599fee202870655855cec98f60d9686b3459f9838",
+    "tests/forward_timing_owner_test.cpp": "4007d31d86ae03290be83a978556c3d6cc4b0f597c9a954c8b9eaba6b87abc10",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "tools/evalscope/nvml_process_query.py": "0c7fff41c009a455ebfdfb4b84bae814b553647bea594f0f58e3a92eba5495da",
+    "tools/evalscope/response_identity.py": "2102fb7a401786a55dba5b8845985b69a36b4279c52a6e4d1610a11ccd1b6e7a",
+    "tools/evalscope/run_acceptance.py": "88fbb49d525512033909a893d3541f613da3d1d6f02a832d315e83bdc13d4bba"
+  },
+  "artifacts": {
+    "docs/evidence/qwen4-35b-forward-timing-20261231/SHA256SUMS": "2f9a00e76ccd6cffa89cebebd30a9b69287da0c963b13656ee206ded2da45ba6",
+    "docs/evidence/qwen4-35b-forward-timing-20261231/diagnostics.txt": "d844b77f8b4605a1c97095b60999e9811c48a0aef2fab3e4dc954ab0d8a7c27f",
+    "docs/evidence/qwen4-35b-forward-timing-20261231/host.json": "b5ebec7b53180e19e023c7babbcfd923d4d4151ad4aaf4659d91d70492df6cac",
+    "docs/evidence/qwen4-35b-forward-timing-20261231/http.json": "13c48e859b861c298f6e1df5f014afacbb39df4464f9695b169b0c5ec6899de8",
+    "docs/evidence/qwen4-35b-forward-timing-20261231/identity.json": "d590f0325f6bc30638661301944448bdaa5c69fd29ab9b67815744352233269b",
+    "docs/evidence/qwen4-35b-forward-timing-20261231/lease.json": "4b032b54abbc9068f6b42f0be0c7d0d259077021c70e7e22f682f15c74b30e99",
+    "docs/evidence/qwen4-35b-forward-timing-20261231/queries.jsonl": "4ecea6e93e5bf7715c3d89604734d3766a2dce8c84c6b741a1d4892ea3b4f66f",
+    "docs/evidence/qwen4-35b-forward-timing-20261231/window.json": "04ddc369a02668744fd9440122dd944d980530e1ea05f57afba03e3476aaba45",
+    "docs/evidence/qwen4-35b-forward-timing-20261231/verify.py": "7ed8bbcb1d850e84ff83a10442cb8b9c20006366e3abb2d255812c10a7f39fdf"
+  },
+  "verify": "docs/evidence/qwen4-35b-forward-timing-20261231/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/qwen4-35b-forward-timing-20261231/lease.json"
+  }
+}

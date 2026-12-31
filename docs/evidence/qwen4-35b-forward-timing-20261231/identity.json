@@ -1,0 +1,18 @@
+{
+  "source": "420deb54fe2292765c3c39420aa17beb64f1e913",
+  "parent": "069ea89b47b696994990212a14f8295ddb05418b",
+  "files": {
+    "include/q4t/model/hc_mix_subtiming.h": "46ef1a28069860622b89a67028343ddd5c870aab2781eff4a10be70c9a2465e4",
+    "include/q4t/model/layer_subtiming.h": "0bca64445c6a50c22e3360b381dc841c9b414698bf9ab973261734f343996051",
+    "include/q4t/quant/moe_subtiming.h": "597e0a5c2011a4f0a97356ee66701f3dad3ce852b5978f61ab6111aa65035b6c",
+    "src/model/forward_timing.cuh": "5a9a101c1f143671cc9d8e162f98a736489c36a0b38e2a99edf347702bb37dd1",
+    "src/model/model.cu": "321a006205f8282768514282e3814d5126a71106825c129ad0ba0a97e4b73e09",
+    "tests/forward_timing_owner_test.cpp": "4007d31d86ae03290be83a978556c3d6cc4b0f597c9a954c8b9eaba6b87abc10"
+  },
+  "capabilities": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "log": "5879fe34da85b35e5507c3fcea29c49b7e3c2c03d370d476f89da12c98693ea4",
+  "server_pid": 157817
+}
