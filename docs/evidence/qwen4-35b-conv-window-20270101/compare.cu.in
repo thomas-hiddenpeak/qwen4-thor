@@ -1,0 +1,787 @@
+#include <cuda_bf16.h>
+#include <cuda_runtime.h>
+
+#include <bit>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <random>
+#include <vector>
+
+namespace original {
+__device__ __forceinline__ float Bf16ToFloat(uint16_t b) {
+  uint32_t bits = static_cast<uint32_t>(b) << 16;
+  float f;
+  std::memcpy(&f, &bits, sizeof(f));
+  return f;
+}
+__device__ __forceinline__ uint16_t FloatToBf16(float f) {
+  const __nv_bfloat16 b = __float2bfloat16_rn(f);
+  return *reinterpret_cast<const uint16_t*>(&b);
+}
+template <int ROWS>
+__global__ void GatedDeltaNetRegKernel(
+    const uint16_t* __restrict__ qkv, const uint16_t* __restrict__ a_raw,
+    const uint16_t* __restrict__ dt_bias, const uint16_t* __restrict__ A_log,
+    const uint16_t* __restrict__ beta_raw, float* __restrict__ ssm,
+    uint16_t* __restrict__ y, int T, int nkh, int kd, int nv_per_kh, int vd,
+    int token_stride, int nv) {
+  constexpr int NPT = 4;  // kd / 32 (kd == 128)
+  const int warps_per_block = blockDim.x >> 5;
+  const int warp = threadIdx.x >> 5;
+  const int lane = threadIdx.x & 31;
+  const int h_v = blockIdx.y;
+  const int h_k = h_v / nv_per_kh;
+  const int j0 = (blockIdx.x * warps_per_block + warp) * ROWS;  // first vd col
+  if (j0 >= vd) return;
+  const int k0 = lane * NPT;  // this lane's kd sub-range [k0, k0+NPT)
+  const int ss_base = h_v * kd * vd;
+
+  // State s[r][p] = S[k0+p, j0+r], resident in registers.
+  float s[ROWS][NPT];
+#pragma unroll
+  for (int r = 0; r < ROWS; ++r)
+#pragma unroll
+    for (int p = 0; p < NPT; ++p)
+      s[r][p] = ssm[ss_base + (k0 + p) * vd + (j0 + r)];
+
+  const float bias = Bf16ToFloat(dt_bias[h_v]);
+  const float a_l = Bf16ToFloat(A_log[h_v]);
+
+  for (int t = 0; t < T; ++t) {
+    const int q_base = t * token_stride + h_k * kd + k0;
+    const int k_base = t * token_stride + nkh * kd + h_k * kd + k0;
+    // q/k are pre-normalized in place by GdnRegPrepNormKernel (one warp per
+    // (t, h_k)), so the scan just loads them — no redundant per-warp L2 norm
+    // (which, computed per warp, cost +12.7% of prefill; see docs/log).
+    // The dispatch requires kd=vd=128. The allocated qkv base, token stride,
+    // head offsets and lane*4 offset are all aligned for four BF16 values.
+    const uint2 k_bits = *reinterpret_cast<const uint2*>(qkv + k_base);
+    const uint2 q_bits = *reinterpret_cast<const uint2*>(qkv + q_base);
+    const float kk[NPT] = {
+        Bf16ToFloat(static_cast<uint16_t>(k_bits.x)),
+        Bf16ToFloat(static_cast<uint16_t>(k_bits.x >> 16)),
+        Bf16ToFloat(static_cast<uint16_t>(k_bits.y)),
+        Bf16ToFloat(static_cast<uint16_t>(k_bits.y >> 16))};
+    const float qq[NPT] = {
+        Bf16ToFloat(static_cast<uint16_t>(q_bits.x)),
+        Bf16ToFloat(static_cast<uint16_t>(q_bits.x >> 16)),
+        Bf16ToFloat(static_cast<uint16_t>(q_bits.y)),
+        Bf16ToFloat(static_cast<uint16_t>(q_bits.y >> 16))};
+    const float a_val = Bf16ToFloat(a_raw[t * nv + h_v]);
+    const float ab = a_val + bias;
+    const float dt_v = (ab > 20.0f) ? ab : log1pf(expf(ab));
+    const float alpha = expf(-dt_v * expf(a_l));
+    const float beta =
+        1.0f / (1.0f + expf(-Bf16ToFloat(beta_raw[t * nv + h_v])));
+
+    const int v_base = t * token_stride + 2 * nkh * kd + h_v * vd;
+#pragma unroll
+    for (int r = 0; r < ROWS; ++r) {
+      const float v_j = Bf16ToFloat(qkv[v_base + j0 + r]);
+      float u = 0.0f;  // sum_i k_hat[i] * S_old[i, j]
+#pragma unroll
+      for (int p = 0; p < NPT; ++p) u += kk[p] * s[r][p];
+#pragma unroll
+      for (int off = 16; off > 0; off >>= 1)
+        u += __shfl_xor_sync(0xffffffffu, u, off);
+      const float delta = (v_j - alpha * u) * beta;
+      float o = 0.0f;  // sum_i S_new[i, j] * q_hat[i]
+#pragma unroll
+      for (int p = 0; p < NPT; ++p) {
+        s[r][p] = alpha * s[r][p] + kk[p] * delta;
+        o += s[r][p] * qq[p];
+      }
+#pragma unroll
+      for (int off = 16; off > 0; off >>= 1)
+        o += __shfl_xor_sync(0xffffffffu, o, off);
+      if (lane == 0)
+        y[(static_cast<size_t>(t) * nv + h_v) * vd + j0 + r] = FloatToBf16(o);
+    }
+  }
+#pragma unroll
+  for (int r = 0; r < ROWS; ++r)
+#pragma unroll
+    for (int p = 0; p < NPT; ++p)
+      ssm[ss_base + (k0 + p) * vd + (j0 + r)] = s[r][p];
+}
+
+
+}
+namespace candidate {
+__device__ __forceinline__ float Bf16ToFloat(uint16_t b) {
+  uint32_t bits = static_cast<uint32_t>(b) << 16;
+  float f;
+  std::memcpy(&f, &bits, sizeof(f));
+  return f;
+}
+__device__ __forceinline__ uint16_t FloatToBf16(float f) {
+  const __nv_bfloat16 b = __float2bfloat16_rn(f);
+  return *reinterpret_cast<const uint16_t*>(&b);
+}
+// 35B prefill. Sixteen warps use the same gate pair for a value head.
+// Compute it once, retaining both FP32 results across the kernel boundary.
+__global__ void Gdn35PrefillGates(const uint16_t* a, const uint16_t* bias,
+                                  const uint16_t* log_a, const uint16_t* beta,
+                                  float2* gates, int tokens) {
+  const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (idx >= tokens * 32) return;
+  const int head = idx % 32;
+  const float ab = Bf16ToFloat(a[idx]) + Bf16ToFloat(bias[head]);
+  const float dt = (ab > 20.0f) ? ab : log1pf(expf(ab));
+  gates[idx] = make_float2(expf(-dt * expf(Bf16ToFloat(log_a[head]))),
+                           1.0f / (1.0f + expf(-Bf16ToFloat(beta[idx]))));
+}
+
+__device__ __forceinline__ float2 BroadcastPair(float value) {
+  return make_float2(value, value);
+}
+
+// Lane L keeps column j ^ (L >> 2) in slot j throughout the recurrence.
+// The XOR partner at distance 4 * width holds the same column in slot
+// j + width for j < width. Neither input needs a per-step select.
+__device__ __forceinline__ float ReduceGdnColumns(float (&x)[8]) {
+#pragma unroll
+  for (int width = 4; width > 0; width >>= 1) {
+#pragma unroll
+    for (int j = 0; j < width; ++j) {
+      const float peer = __shfl_xor_sync(0xffffffffu, x[j + width], 4 * width);
+      x[j] = __fadd_rn(x[j], peer);
+    }
+  }
+  // At offsets two and one, both lanes already own column L >> 2.
+  float sum = x[0];
+#pragma unroll
+  for (int off = 2; off > 0; off >>= 1)
+    sum = __fadd_rn(sum, __shfl_xor_sync(0xffffffffu, sum, off));
+  return sum;
+}
+
+// Each pair spans independent value columns. Preserve the scalar kernel's
+// four ordered products per lane and its full XOR tree in both dot products.
+__global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
+                                 const float2* __restrict__ gates,
+                                 float2* __restrict__ state,
+                                 uint16_t* __restrict__ y, int tokens) {
+  struct alignas(8) Four {
+    uint16_t v[4];
+  };
+  struct Step {
+    Four q;
+    Four k;
+    float2 gates;
+    uint16_t value;
+  };
+  const int lane = threadIdx.x & 31;
+  const int head = blockIdx.y;
+  const int col = (blockIdx.x * 4 + (threadIdx.x >> 5)) * 8;
+  const int k0 = lane * 4;
+  const int q0 = (head / 2) * 128 + k0;
+  auto read = [&](int t) {
+    const uint16_t* row = qkv + static_cast<size_t>(t) * 8192;
+    return Step{*reinterpret_cast<const Four*>(row + q0),
+                *reinterpret_cast<const Four*>(row + 2048 + q0),
+                gates[t * 32 + head],
+                row[4096 + head * 128 + col + lane / 4]};
+  };
+  Step ahead = read(0);
+  const int base = (head * 128 + k0) * 64 + col / 2;
+  // Permute pairs and their two components only at the state boundary.
+  // Both operations are self-inverse. Device storage remains row-major.
+  const int pairs = lane >> 3;
+  const bool flip = lane & 4;
+  const int owner = lane & 28;
+  float2 s[4][4];
+#pragma unroll
+  for (int r = 0; r < 4; ++r) {
+#pragma unroll
+    for (int p = 0; p < 4; ++p) {
+      const float2 v = state[base + p * 64 + (r ^ pairs)];
+      s[r][p] = flip ? make_float2(v.y, v.x) : v;
+    }
+  }
+
+  // Only the recurrent state depends on the previous iteration.
+#pragma unroll 1
+  for (int t = 0; t < tokens; ++t) {
+    const Step current = ahead;
+    if (t + 1 < tokens) ahead = read(t + 1);
+    const Four q = current.q;
+    const Four k = current.k;
+    const float2 gate = current.gates;
+    const float2 alpha = BroadcastPair(gate.x);
+    float partial[8];
+#pragma unroll
+    for (int r = 0; r < 4; ++r) {
+      float2 u = BroadcastPair(0.0f);
+#pragma unroll
+      for (int p = 0; p < 4; ++p) {
+        u = __ffma2_rn(BroadcastPair(Bf16ToFloat(k.v[p])), s[r][p], u);
+      }
+      partial[2 * r] = u.x;
+      partial[2 * r + 1] = u.y;
+    }
+    // The same source lanes (0, 4, ..., 28) provide each column's
+    // correction. Compute it there before broadcasting to all lanes.
+    const float reduced = ReduceGdnColumns(partial);
+    const float diff = __fmaf_rn(reduced, -gate.x, Bf16ToFloat(current.value));
+    const float update = __fmul_rn(diff, gate.y);
+#pragma unroll
+    for (int r = 0; r < 4; ++r) {
+      const float2 delta = make_float2(
+          __shfl_sync(0xffffffffu, update, owner ^ (8 * r)),
+          __shfl_sync(0xffffffffu, update, owner ^ (8 * r + 4)));
+      float2 o = BroadcastPair(0.0f);
+#pragma unroll
+      for (int p = 0; p < 4; ++p) {
+        // Round k * delta before the state FMA, as in the scalar binary.
+        const float2 add = __fmul2_rn(BroadcastPair(Bf16ToFloat(k.v[p])),
+                                      delta);
+        s[r][p] = __ffma2_rn(s[r][p], alpha, add);
+        o = __ffma2_rn(s[r][p], BroadcastPair(Bf16ToFloat(q.v[p])), o);
+      }
+      partial[2 * r] = o.x;
+      partial[2 * r + 1] = o.y;
+    }
+    const float output = ReduceGdnColumns(partial);
+    if ((lane & 3) == 0) {
+      const size_t dst = (static_cast<size_t>(t) * 32 + head) * 128 + col;
+      y[dst + lane / 4] = FloatToBf16(output);
+    }
+  }
+#pragma unroll
+  for (int r = 0; r < 4; ++r) {
+#pragma unroll
+    for (int p = 0; p < 4; ++p) {
+      const float2 v = s[r][p];
+      state[base + p * 64 + (r ^ pairs)] = flip ? make_float2(v.y, v.x) : v;
+    }
+  }
+}
+
+
+}
+
+void Check(cudaError_t result) {
+  if (result != cudaSuccess) {
+    std::fprintf(stderr, "%s\n", cudaGetErrorString(result));
+    std::exit(2);
+  }
+}
+
+template <typename T>
+struct Buffer {
+  T* data = nullptr;
+  explicit Buffer(size_t count) { Check(cudaMalloc(&data, count * sizeof(T))); }
+  ~Buffer() { cudaFree(data); }
+  void Upload(const std::vector<T>& values) {
+    Check(cudaMemcpy(data, values.data(), values.size() * sizeof(T),
+                     cudaMemcpyHostToDevice));
+  }
+  void Download(std::vector<T>& values) {
+    Check(cudaMemcpy(values.data(), data, values.size() * sizeof(T),
+                     cudaMemcpyDeviceToHost));
+  }
+};
+
+uint16_t ToBf16(float value) {
+  return std::bit_cast<uint16_t>(__float2bfloat16_rn(value));
+}
+
+template <int Rows>
+void Launch(const uint16_t* qkv, const uint16_t* a, const uint16_t* bias,
+            const uint16_t* alog, const uint16_t* beta, float* old_state,
+            float* new_state, uint16_t* old_y, uint16_t* new_y, int t,
+            int nkh, int nv, int stride) {
+  const dim3 grid(128 / (4 * Rows), nv);
+  original::GatedDeltaNetRegKernel<Rows><<<grid, 128>>>(
+      qkv, a, bias, alog, beta, old_state, old_y, t, nkh, 128, nv / nkh,
+      128, stride, nv);
+  Check(cudaGetLastError());
+  Buffer<float2> gates(t * nv);
+  candidate::Gdn35PrefillGates<<<(t + 3) / 4, 128>>>(
+      a, bias, alog, beta, gates.data, t);
+  Check(cudaGetLastError());
+  candidate::Gdn35PrefillScan<<<grid, 128>>>(
+      qkv, gates.data, reinterpret_cast<float2*>(new_state), new_y, t);
+  Check(cudaGetLastError());
+  Check(cudaDeviceSynchronize());
+}
+
+namespace hc {
+__device__ __forceinline__ float Bf16ToFloat(uint16_t b) {
+  uint32_t bits = static_cast<uint32_t>(b) << 16;
+  float f;
+  std::memcpy(&f, &bits, sizeof(f));
+  return f;
+}
+__device__ __forceinline__ uint16_t FloatToBf16(float f) {
+  const __nv_bfloat16 b = __float2bfloat16_rn(f);
+  return *reinterpret_cast<const uint16_t*>(&b);
+}
+
+__global__ void MixGateKernel(const uint16_t* __restrict__ up,
+                              const uint16_t* __restrict__ normed,
+                              uint16_t* __restrict__ mixed, int T, int hc,
+                              int hs, bool ordered) {
+  const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (idx >= T * hs) return;
+  const int t = idx / hs;
+  const int c = idx % hs;
+  const uint16_t* uprow = up + static_cast<size_t>(t) * hc * hs;
+  const uint16_t* nrow = normed + static_cast<size_t>(t) * hc * hs;
+  float acc = 0.0f;
+  for (int b = 0; b < hc; ++b) {
+    const float v = Bf16ToFloat(uprow[b * hs + c]);
+    const float g = 1.f / (1.f + (ordered ? expf(-v) : __expf(-v)));
+    const float h = Bf16ToFloat(nrow[b * hs + c]);
+    if (ordered)
+      acc += __fmul_rn(g, h);
+    else
+      acc += g * h;
+  }
+  mixed[idx] = FloatToBf16(acc / hc);
+}
+
+// Ordered 35B prefill. Evaluate independent channels together, retaining
+// the FP32 sigmoid and the separate rounded product before each branch add.
+__global__ void MixGate35(const __nv_bfloat162* up,
+                          const __nv_bfloat162* normed,
+                          __nv_bfloat162* mixed) {
+  const int pair = blockIdx.x * blockDim.x + threadIdx.x;
+  const int base = (pair / 1024) * 4096 + pair % 1024;
+  float2 sum = make_float2(0.0f, 0.0f);
+#pragma unroll
+  for (int b = 0; b < 4; ++b) {
+    const float2 u = __bfloat1622float2(up[base + b * 1024]);
+    const float2 h = __bfloat1622float2(normed[base + b * 1024]);
+    const float2 g = make_float2(1.f / (1.f + expf(-u.x)),
+                                 1.f / (1.f + expf(-u.y)));
+    sum = __fadd2_rn(sum, __fmul2_rn(g, h));
+  }
+  mixed[pair] = __floats2bfloat162_rn(sum.x / 4, sum.y / 4);
+}
+
+__global__ void CombineWithGateKernel(
+    const uint16_t* __restrict__ block_output, const uint16_t* __restrict__ R,
+    const uint16_t* __restrict__ inject_gated, uint16_t* __restrict__ out,
+    int T, int hc, int hs) {
+  const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (idx >= T * hc * hs) return;
+  const int t = idx / (hc * hs);
+  const int rem = idx % (hc * hs);
+  const int b = rem / hs;
+  const int c = rem % hs;
+  const float inj = Bf16ToFloat(inject_gated[static_cast<size_t>(t) * hc + b]);
+  const float r = Bf16ToFloat(R[idx]);
+  const float bo = Bf16ToFloat(block_output[static_cast<size_t>(t) * hs + c]);
+  out[idx] = FloatToBf16(r + bo * inj);
+}
+
+// One CTA per token. Reuse each block output across all four branches.
+struct alignas(16) HcVector35 {
+  __nv_bfloat162 pair[4];
+};
+
+__global__ void Combine35(const HcVector35* block, const HcVector35* residual,
+                          const uint16_t* gate, HcVector35* output) {
+  const int t = blockIdx.x;
+  const HcVector35 values = block[t * 256 + threadIdx.x];
+#pragma unroll
+  for (int b = 0; b < 4; ++b) {
+    const int offset = (t * 4 + b) * 256 + threadIdx.x;
+    const HcVector35 row = residual[offset];
+    const float scale = Bf16ToFloat(gate[t * 4 + b]);
+    HcVector35 result;
+#pragma unroll
+    for (int p = 0; p < 4; ++p) {
+      const float2 r = __bfloat1622float2(row.pair[p]);
+      const float2 x = __bfloat1622float2(values.pair[p]);
+      const float2 v = __ffma2_rn(x, make_float2(scale, scale), r);
+      result.pair[p] = __floats2bfloat162_rn(v.x, v.y);
+    }
+    output[offset] = result;
+  }
+}
+
+}
+void CompareHc() {
+  using namespace hc;
+  std::mt19937 rng(35);
+  std::uniform_real_distribution<float> dist(-10.0f, 10.0f);
+  size_t checked = 0;
+  for (int t : {128, 129, 1006, 4096}) {
+    const int n = t * 2048;
+    auto upload = [&](Buffer<uint16_t>& buffer, int size) {
+      std::vector<uint16_t> x(size);
+      for (int i = 0; i < size; ++i) {
+        const float v = i % 64 == 0 ? 0.0f : dist(rng);
+        x[i] = ToBf16(i % 127 == 0 ? 95.0f : (i % 113 == 0 ? -95.f : v));
+      }
+      buffer.Upload(x);
+    };
+    Buffer<uint16_t> up(4 * n), norm(4 * n), gate(4 * t), block(n);
+    Buffer<uint16_t> old(4 * n + 8), now(4 * n + 8);
+    upload(up, 4 * n);
+    upload(norm, 4 * n);
+    upload(gate, 4 * t);
+    upload(block, n);
+    auto clear = [&]() {
+      Check(cudaMemset(old.data, 0xa5, (4 * n + 8) * 2));
+      Check(cudaMemset(now.data, 0xa5, (4 * n + 8) * 2));
+    };
+    auto compare = [&](int count, const char* stage) {
+      std::vector<uint16_t> a(count + 8), b(count + 8);
+      old.Download(a);
+      now.Download(b);
+      for (int i = 0; i < count + 8; ++i) {
+        if (a[i] != b[i] || (i >= count && b[i] != 0xa5a5) ||
+            (i < count && (b[i] & 0x7f80) == 0x7f80)) {
+          std::fprintf(stderr, "%s t=%d i=%d %04x/%04x\n", stage, t, i,
+                       a[i], b[i]);
+          std::exit(4);
+        }
+      }
+      checked += count;
+    };
+    clear();
+    MixGateKernel<<<n / 256, 256>>>(up.data, norm.data, old.data, t, 4,
+                                     2048, true);
+    Check(cudaGetLastError());
+    MixGate35<<<t * 4, 256>>>(reinterpret_cast<__nv_bfloat162*>(up.data),
+                               reinterpret_cast<__nv_bfloat162*>(norm.data),
+                               reinterpret_cast<__nv_bfloat162*>(now.data));
+    Check(cudaGetLastError());
+    compare(n, "mix");
+    clear();
+    CombineWithGateKernel<<<4 * n / 256, 256>>>(block.data, up.data, gate.data,
+                                                old.data, t, 4, 2048);
+    Check(cudaGetLastError());
+    Combine35<<<t, 256>>>(reinterpret_cast<HcVector35*>(block.data),
+                           reinterpret_cast<HcVector35*>(up.data), gate.data,
+                           reinterpret_cast<HcVector35*>(now.data));
+    Check(cudaGetLastError());
+    compare(4 * n, "combine");
+  }
+  std::printf("hc_comparison=pass lanes=%zu\n", checked);
+}
+
+namespace conv {
+__device__ __forceinline__ float Bf16ToFloat(uint16_t b) {
+  uint32_t bits = static_cast<uint32_t>(b) << 16;
+  float f;
+  std::memcpy(&f, &bits, sizeof(f));
+  return f;
+}
+__device__ __forceinline__ uint16_t FloatToBf16(float f) {
+  const __nv_bfloat16 b = __float2bfloat16_rn(f);
+  return *reinterpret_cast<const uint16_t*>(&b);
+}
+__device__ __forceinline__ float Silu(float v, bool ordered) {
+  return v / (1.0f + (ordered ? expf(-v) : __expf(-v)));
+}
+// A 35B prompt contains all raw QKV rows before this launch. For one
+// channel, eight adjacent outputs span eleven samples and share all four
+// weights. Only the first tile needs the pre-chunk history. Leave the raw
+// projection untouched for the subsequent state update.
+constexpr int kConv35Rows = 8;
+__global__ void Gdn35PrefillConv(const uint16_t* __restrict__ raw,
+                                 uint16_t* __restrict__ out,
+                                 const uint16_t* __restrict__ history,
+                                 const uint16_t* __restrict__ weight,
+                                 int rows) {
+  constexpr int channels = 8192;
+  const int ch = blockIdx.x * blockDim.x + threadIdx.x;
+  const int first = blockIdx.y * kConv35Rows;
+  float w[4], window[kConv35Rows + 3];
+#pragma unroll
+  for (int i = 0; i < 4; ++i) w[i] = Bf16ToFloat(weight[ch * 4 + i]);
+#pragma unroll
+  for (int i = 0; i < 3; ++i)
+    window[i] = Bf16ToFloat(first == 0 ? history[ch * 3 + i]
+                                       : raw[(first - 3 + i) * channels + ch]);
+#pragma unroll
+  for (int i = 0; i < kConv35Rows; ++i) {
+    const int t = first + i;
+    window[i + 3] = t < rows ? Bf16ToFloat(raw[t * channels + ch]) : 0.0f;
+  }
+#pragma unroll
+  for (int i = 0; i < kConv35Rows; ++i) {
+    const int t = first + i;
+    if (t >= rows) break;
+    float sum = 0.0f;
+#pragma unroll
+    for (int k = 0; k < 4; ++k) sum += window[i + k] * w[k];
+    out[t * channels + ch] = FloatToBf16(Silu(sum, true));
+  }
+}
+
+// Fused causal conv1d (SiLU) + per-token conv checkpoints.
+// Grid: dim3(ch_blocks, T + num_ckpt).
+//   z <  T: compute conv output for token z (SiLU(conv)).
+//   z >= T: write the conv checkpoint for token (z - T).
+// Both branches only READ input + the pre-update conv_state and write different
+// outputs (output / ckpt), so they are race-free in one kernel (saves a launch
+// vs the separate CausalConv1d + ConvCheckpoint). When num_ckpt == 0 the grid
+// is dim3(ch_blocks, T) and this degenerates to the plain causal conv1d.
+//   input  : [T, channels] (original, unmodified)
+//   output : [T, channels] (SiLU(conv)), disjoint from the raw input
+//   old_state : [channels, conv_k-1] (pre-update history, read-only here)
+//   ckpt   : [num_ckpt, channels, conv_k-1] (may be null when num_ckpt == 0)
+//   w      : [channels, conv_k]
+__global__ void CausalConv1dWithCkptKernel(
+    const uint16_t* __restrict__ input, uint16_t* __restrict__ output,
+    const uint16_t* __restrict__ old_state, uint16_t* __restrict__ ckpt,
+    const uint16_t* __restrict__ w, int T, int channels, int conv_k,
+    int num_ckpt, uint16_t* __restrict__ capture, bool ordered) {
+  const int ch = blockIdx.x * blockDim.x + threadIdx.x;
+  if (ch >= channels) return;
+  const int z = blockIdx.y;
+  const int hist = conv_k - 1;
+  if (z < T) {
+    float wv[4];
+#pragma unroll
+    for (int k = 0; k < 4; ++k)
+      wv[k] = (k < conv_k) ? Bf16ToFloat(w[ch * conv_k + k]) : 0.0f;
+    float acc = 0.0f;
+#pragma unroll
+    for (int k = 0; k < 4; ++k) {
+      if (k >= conv_k) break;
+      const int src_t = z - (hist - k);
+      float val;
+      if (src_t < 0)
+        val = Bf16ToFloat(old_state[ch * hist + (src_t + hist)]);
+      else
+        val = Bf16ToFloat(input[static_cast<size_t>(src_t) * channels + ch]);
+      acc += val * wv[k];
+    }
+    output[static_cast<size_t>(z) * channels + ch] =
+        FloatToBf16(Silu(acc, ordered));
+  } else {
+    const int t = z - T;
+    uint16_t* dst = ckpt + (static_cast<size_t>(t) * channels + ch) * hist;
+    for (int k = 0; k < hist; ++k) {
+      const int s = t - hist + 1 + k;  // batch-relative token index
+      dst[k] = (s >= 0) ? input[static_cast<size_t>(s) * channels + ch]
+                        : old_state[ch * hist + (s + hist)];
+    }
+    // Independent writer-row0 capture (test-only, default null): copy the
+    // t==0 row to a separate buffer, NOT via ckpt, so a test can compare the
+    // writer's row-0 against the checkpoint buffer independently.
+    if (t == 0 && capture) {
+      for (int k = 0; k < hist; ++k) capture[ch * hist + k] = dst[k];
+    }
+  }
+}
+
+// Update conv_state to the last `hist` inputs of (old history + chunk).
+//
+//   T >= hist: state[k] = input[T - hist + k]  (whole window from the chunk;
+//              the prefill path, unchanged).
+//   T <  hist (DECODE, e.g. T = 1): the window slides by T. Let
+//              shift = hist - T.
+//                state[k] = state[k + T]      for k <  shift  (slide the old
+//                                            window; reads a higher index,
+//                                            so ascending k is in-place safe)
+//                state[k] = input[k - shift]  for k >= shift  (the new tokens)
+//              e.g. [a,b,c] + d -> [b,c,d]. The old behavior wrote only the
+//              last slot, leaving [a,b,d] — a stale entry that leaks the first
+//              prefill token into every later step's conv window.
+__global__ void Conv1dUpdateStateKernel(uint16_t* __restrict__ state,
+                                        const uint16_t* __restrict__ input,
+                                        int T, int channels, int conv_k) {
+  const int ch = blockIdx.x * blockDim.x + threadIdx.x;
+  if (ch >= channels) return;
+  const int hist = conv_k - 1;
+  const int shift = hist - T;  // > 0 only in the decode path (T < hist)
+  if (shift > 0) {
+    for (int k = 0; k < shift; ++k)
+      state[ch * hist + k] = state[ch * hist + k + T];
+    for (int k = shift; k < hist; ++k)
+      state[ch * hist + k] =
+          input[static_cast<size_t>(k - shift) * channels + ch];
+  } else {
+    for (int k = 0; k < hist; ++k) {
+      const int src_t = T - hist + k;
+      if (src_t >= 0)
+        state[ch * hist + k] =
+            input[static_cast<size_t>(src_t) * channels + ch];
+    }
+  }
+}
+
+}
+
+// Concatenate this check with the exact baseline and candidate kernels in
+// namespace conv and the retained ordered HC/scan comparison.
+void CompareCausalWindows() {
+  constexpr int channels = 8192, state_size = channels * 3, guard = 32;
+  constexpr uint16_t sentinel = 0x7fa1;
+  size_t outputs = 0, states = 0, cases = 0, splits = 0;
+  unsigned seed = 1732;
+  auto fill = [&seed](std::vector<uint16_t>& row) {
+    for (auto& value : row) {
+      seed = seed * 1664525u + 1013904223u;
+      value = (seed >> 31) * 0x8000u + 0x3700u + ((seed >> 8) % 3200u);
+    }
+  };
+  for (int n : {128, 129, 135, 136, 257, 1006, 4075, 4096, 8191, 8192}) {
+    const size_t size = size_t(n) * channels;
+    std::vector<uint16_t> x(size), h(state_size), w(4 * channels);
+    fill(x);
+    fill(h);
+    fill(w);
+    // Cancellation, signed zeros and the leading boundary differ by channel.
+    for (int c = 0; c < channels; c += 8) {
+      for (int k = 0; k < 4; ++k) w[c * 4 + k] = (k & 1) ? 0xbf80 : 0x3f80;
+      for (int k = 0; k < 3; ++k) h[c * 3 + k] = 0x3f80;
+      for (int t = 0; t < n; ++t) {
+        x[t * channels + c] = t == 7 ? 0x3f81 : 0x3f80;
+        x[t * channels + c + 1] = (t & 1) ? 0 : 0x8000;
+      }
+    }
+    Buffer<uint16_t> raw(size), weight(w.size()), hist(h.size());
+    const size_t padded = size + 2 * guard;
+    Buffer<uint16_t> y(padded);
+    raw.Upload(x);
+    weight.Upload(w);
+    std::vector<uint16_t> expected(padded, sentinel);
+    y.Upload(expected);
+    hist.Upload(h);
+    conv::CausalConv1dWithCkptKernel<<<dim3(32, n), 256>>>(
+        raw.data, y.data + guard, hist.data, nullptr, weight.data, n, channels,
+        4, 0, nullptr, true);
+    Check(cudaGetLastError());
+    y.Download(expected);
+    for (size_t i = 0; i < padded; ++i) {
+      const bool edge = i < guard || i >= size + guard;
+      if (edge ? expected[i] != sentinel : (expected[i] & 0x7f80) == 0x7f80)
+        std::exit(5);
+    }
+    for (int split : {0, 129}) {
+      if (split && n - split < 128) continue;
+      std::vector<uint16_t> actual(padded, sentinel);
+      y.Upload(actual);
+      hist.Upload(h);
+      const int pieces = split ? 2 : 1;
+      for (int part = 0; part < pieces; ++part) {
+        const int first = part * split;
+        const int rows = split && part == 0 ? split : n - first;
+        auto* src = raw.data + first * channels;
+        auto* dst = y.data + guard + first * channels;
+        conv::Gdn35PrefillConv<<<dim3(32, (rows + 7) / 8), 256>>>(
+            src, dst, hist.data, weight.data, rows);
+        Check(cudaGetLastError());
+        conv::Conv1dUpdateStateKernel<<<32, 256>>>(hist.data, src, rows,
+                                                   channels, 4);
+        Check(cudaGetLastError());
+        std::vector<uint16_t> history(state_size);
+        hist.Download(history);
+        for (int c = 0; c < channels; ++c)
+          for (int i = 0; i < 3; ++i)
+            if (history[c * 3 + i] !=
+                x[(first + rows - 3 + i) * channels + c])
+              std::exit(6);
+        states += state_size;
+      }
+      y.Download(actual);
+      if (actual != expected) std::exit(7);
+      outputs += size;
+      ++cases;
+      if (split) ++splits;
+    }
+    std::vector<uint16_t> unchanged(size);
+    raw.Download(unchanged);
+    if (x != unchanged) std::exit(8);
+    unchanged.resize(w.size());
+    weight.Download(unchanged);
+    if (w != unchanged) std::exit(9);
+  }
+  std::printf("conv35=pass cases=%zu splits=%zu outputs=%zu states=%zu "
+              "guard=%d\n", cases, splits, outputs, states, guard);
+}
+
+int main() {
+  CompareCausalWindows();
+  CompareHc();
+  std::mt19937 rng(20260921);
+  std::uniform_real_distribution<float> dist(-1.0f, 1.0f);
+  size_t cases = 0, output_values = 0, state_values = 0;
+  size_t mismatches = 0, nonfinite = 0;
+  for (int nkh : {16}) {
+    const int nv = nkh * 2;
+    const int stride = (2 * nkh + nv) * 128;
+    const size_t state_size = static_cast<size_t>(nv) * 128 * 128;
+    for (int t : {128, 129, 257, 1006, 4096, 8192}) {
+      const size_t y_size = static_cast<size_t>(t) * nv * 128;
+      std::vector<uint16_t> qkv(static_cast<size_t>(t) * stride);
+      std::vector<uint16_t> a(t * nv), beta(t * nv), bias(nv), alog(nv);
+      std::vector<float> state(state_size), old_s(state_size), new_s(state_size);
+      std::vector<uint16_t> old_y(y_size), new_y(y_size);
+      Buffer<uint16_t> d_qkv(qkv.size()), d_a(a.size()), d_beta(beta.size());
+      Buffer<uint16_t> d_bias(nv), d_alog(nv), d_old_y(y_size), d_new_y(y_size);
+      Buffer<float> d_old_s(state_size), d_new_s(state_size);
+      for (int family = 0; family < 3; ++family) {
+        for (size_t i = 0; i < qkv.size(); ++i) {
+          qkv[i] = ToBf16(dist(rng) * 0.05f);
+          if (family == 1) qkv[i] = (i & 1) ? 0x8000 : 0;
+        }
+        for (size_t i = 0; i < a.size(); ++i) {
+          a[i] = ToBf16(dist(rng) * 3.0f);
+          beta[i] = ToBf16(dist(rng) * 3.0f);
+          if (family == 2) {
+            a[i] = ToBf16(20.0f + (static_cast<int>(i % 3) - 1) * 0.25f);
+            beta[i] = ToBf16((i & 1) ? -8.0f : 8.0f);
+          }
+        }
+        for (int h = 0; h < nv; ++h) {
+          bias[h] = ToBf16(family == 2 ? 0.0f : dist(rng));
+          alog[h] = ToBf16(-2.0f + dist(rng));
+        }
+        for (float& value : state) value = dist(rng) * 0.01f;
+        d_qkv.Upload(qkv);
+        d_a.Upload(a);
+        d_beta.Upload(beta);
+        d_bias.Upload(bias);
+        d_alog.Upload(alog);
+        for (int rows : {8}) {
+          d_old_s.Upload(state);
+          d_new_s.Upload(state);
+          // The second call consumes each kernel's own persistent state.
+          for (int repeat = 0; repeat < 2; ++repeat) {
+#define RUN(R)                                                            \
+  Launch<R>(d_qkv.data, d_a.data, d_bias.data, d_alog.data, d_beta.data,     \
+            d_old_s.data, d_new_s.data, d_old_y.data, d_new_y.data, t,      \
+            nkh, nv, stride)
+            if (rows != 8) return 3;
+            RUN(8);
+#undef RUN
+            d_old_s.Download(old_s);
+            d_new_s.Download(new_s);
+            d_old_y.Download(old_y);
+            d_new_y.Download(new_y);
+            ++cases;
+            for (size_t i = 0; i < state_size; ++i) {
+              ++state_values;
+              mismatches += std::bit_cast<uint32_t>(old_s[i]) !=
+                            std::bit_cast<uint32_t>(new_s[i]);
+              nonfinite += !std::isfinite(old_s[i]) || !std::isfinite(new_s[i]);
+            }
+            for (size_t i = 0; i < y_size; ++i) {
+              ++output_values;
+              mismatches += old_y[i] != new_y[i];
+              nonfinite += (old_y[i] & 0x7f80) == 0x7f80 ||
+                           (new_y[i] & 0x7f80) == 0x7f80;
+            }
+          }
+        }
+      }
+    }
+  }
+  std::printf("{\"cases\":%zu,\"output_values\":%zu,\"state_values\":%zu,"
+              "\"mismatches\":%zu,\"nonfinite\":%zu}\n",
+              cases, output_values, state_values, mismatches, nonfinite);
+  return (mismatches || nonfinite) ? 1 : 0;
+}
