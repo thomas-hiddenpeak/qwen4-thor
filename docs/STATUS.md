@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[严格版普通解码组合](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8253035903)
+在主线缓存路径上组合单词元临时区、归一化、短索引和多行展开。
+不含实验累加顺序及任何投机。等待有界 HTTP 判断，既有失败记录保留。
+
 [普通预填共用权重](evidence/qwen4-35b-prefix-panel-20261231/README.md)
 关闭全部投机后，1K、4K 未命中首词缩短 1.42%、0.99%，解码和整段略有
 改善。两档均未达首词门槛。16 组算子逐位通过，未采用。下一步优先减少

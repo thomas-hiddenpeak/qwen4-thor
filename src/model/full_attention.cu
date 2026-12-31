@@ -1743,6 +1743,16 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
       IndexerReduceKernel<<<(total + 255) / 256, 256, 0, stream>>>(
           d_S, d_logits, d_positions, T, n_iq, idx_hd, w.idx_compress,
           max_blocks, /*block_off=*/0);
+    } else if (joint && !runtime::UsePrefillKernels() &&
+               w.idx_compress == 4 && max_blocks == 2048 && block_topk == 512) {
+      // SelectShortTopk enumerates every visible position without
+      // reading scores through group 512, including an incomplete tail.
+      // The key updates above and the selector below still run.
+      if (n_groups_max > block_topk) {
+        s = IndexerDecodeScores35(d_iq, idx_comp, d_logits, d_positions,
+                                  d_seq_id, idx_seq_stride, stream);
+        if (!s) return s;
+      }
     } else if (T == 1 && n_iq == 4 && idx_hd == 128 &&
                max_blocks == 2048) {
       s = IndexerDecodeScores(d_iq, idx_comp, d_logits, d_positions,

@@ -121,7 +121,9 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
       weights.Fetch(next, next_w);
       __pipeline_commit();
     }
-#pragma unroll 8
+    // Keep each shared-memory address within the slice a compile-time
+    // offset. The dependent FMA chain for each output still runs in order.
+#pragma unroll
     for (int p = 0; p < kDepth; ++p) {
       Quad a[2], b[2];
 #pragma unroll
