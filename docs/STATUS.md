@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[独立预填试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8253791384)
+对长投影分开筛查和有序重算。在原工作区通过位图传递需要重算的位置，
+保持默认有序实现，关闭全部投机。等待 HTTP 先导，未采用研究路径。
+
 [普通解码组合](evidence/qwen4-35b-row-pair-20261231/README.md)
 通过 L2，纳入 35B 源码。关闭 MTP 和其他投机，五档解码中位提高
 5.85%～10.53%，15 条整段均缩短，8 条缓存命中首词多用 25～78 毫秒。
