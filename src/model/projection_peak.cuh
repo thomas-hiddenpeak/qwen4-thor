@@ -124,16 +124,18 @@ __device__ __forceinline__ void AppendRow(unsigned* queue, int* count, int row,
   const int offset = atomicAdd(count, groups);
   for (int i = 0; i < groups; ++i) {
     unsigned entry = static_cast<unsigned>(row) << 24;
+    unsigned last = 0;
 #pragma unroll
     for (int c = 0; c < kGroup; ++c) {
       if (mask) {
         const unsigned index = __ffsll(mask) - 1;
         entry |= index << (6 * c);
         mask &= mask - 1;
-        if (!mask) entry |= static_cast<unsigned>(c) << 30;
+        last = c;
       }
     }
-    queue[offset + i] = entry;
+    // Every full group has four columns, even if the row continues.
+    queue[offset + i] = entry | (last << 30);
   }
 }
 

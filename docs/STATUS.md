@@ -28,7 +28,7 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 独立[研究分支](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8241995595)
 用 `Q4T_STUDY_PREFIX_PEAK=1` 试验每行四列共用一次输入读取。
-沿用部分和风险判定，未验收。默认有序推理与设备均不动。
+首版 1K 输出不符，修复完整组漏写后待复核。默认有序推理与设备均不动。
 
 [#1732 普通推理与前缀分段校验](evidence/qwen4-35b-prefix-burst-20261231/README.md)
 通过本轮 L2。35B 源码采用有序投影写回、GDN 列归并、单行超连接和完整
