@@ -738,7 +738,7 @@
     "include/q4t/vision/raster.h": "b52887066dac336ea890c88da7334b30fa69f00a5c92ecad44deeb822648208f",
     "src/io/inflate.cpp": "295a11fa3ed016f3e39a9d8374878bf032ad0bf0aa8cb538107d9d08578c17c6",
     "src/io/json.cpp": "76590b316f53c6ad710f4bb2e5e3775298e114983c0e1892e8efb24cec8be8b7",
-    "src/model/model.cu": "cd52f4059248fad8b30a1d312babd87659f374cb1076564d4e9b00feb66de4aa",
+    "src/model/model.cu": "321a006205f8282768514282e3814d5126a71106825c129ad0ba0a97e4b73e09",
     "src/model/model_head.cu": "cd807578796cb755bd88eb0be4a6608a02725311fc4f8d849b51da7edf850b3d",
     "src/model/model_owner.cpp": "cc3a998e52d4cca44bd695f40e1bf01f4ee2d75ce9f0c437d07757582d60e2bf",
     "src/mtp/mtp.cu": "36a31aacb8d30317ac24ed79e96da824f5c4b6d6b4ab8794b3bc959c62ffbb44",
