@@ -1,0 +1,231 @@
+// Host only. Real cache worker with deterministic CUDA API doubles.
+#include "src/server/prefix_checkpoints.h"
+#include "q4t/server/session_cache.h"
+
+#include <algorithm>
+#include <array>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <string_view>
+#include <vector>
+
+namespace {
+using namespace q4t::server;
+using q4t::Status;
+struct Fault {
+  int created = 0;
+  int freed = 0;
+  int waited = 0;
+  int calls = 0;
+  int cancelled = 0;
+  int fail_create = 0;
+  int fail_wait = 0;
+  bool sticky = false;
+  bool fail_copy = false;
+  bool fail_free = false;
+  bool stream = false;
+  cudaError_t pending = cudaSuccess;
+};
+Fault state;
+char storage[6];
+auto Event(int i) { return reinterpret_cast<cudaEvent_t>(storage + i); }
+auto Stream() { return reinterpret_cast<cudaStream_t>(storage); }
+#define CHECK(x)                                           \
+  do {                                                     \
+    if (!(x)) {                                            \
+      std::fprintf(stderr, "line %d, %s\n", __LINE__, #x); \
+      std::abort();                                        \
+    }                                                      \
+  } while (false)
+}  // namespace
+
+extern "C" cudaError_t cudaPeekAtLastError() { return state.pending; }
+extern "C" cudaError_t cudaGetLastError() {
+  CHECK(state.pending == cudaErrorMemoryAllocation);
+  return std::exchange(state.pending, cudaSuccess);
+}
+extern "C" cudaError_t cudaEventCreateWithFlags(cudaEvent_t* out,
+                                                unsigned flags) {
+  CHECK(!*out && flags == cudaEventDisableTiming && state.created < 5);
+  if (state.created + 1 == state.fail_create) {
+    state.pending =
+        state.sticky ? cudaErrorIllegalAddress : cudaErrorMemoryAllocation;
+    return cudaErrorMemoryAllocation;
+  }
+  *out = Event(++state.created);
+  return cudaSuccess;
+}
+extern "C" cudaError_t cudaEventDestroy(cudaEvent_t event) {
+  CHECK(event == Event(++state.freed));
+  return state.fail_free ? cudaErrorInvalidResourceHandle : cudaSuccess;
+}
+extern "C" cudaError_t cudaEventSynchronize(cudaEvent_t event) {
+  CHECK(!state.freed && event == Event(++state.waited));
+  if (state.waited == state.fail_wait) return cudaErrorIllegalAddress;
+  return cudaSuccess;
+}
+extern "C" cudaError_t cudaStreamCreateWithFlags(cudaStream_t* out,
+                                                 unsigned flags) {
+  CHECK(!*out && flags == cudaStreamNonBlocking && !state.stream);
+  state.stream = true;
+  *out = Stream();
+  return cudaSuccess;
+}
+extern "C" cudaError_t cudaStreamDestroy(cudaStream_t stream) {
+  CHECK(stream == Stream() && state.stream);
+  state.stream = false;
+  return cudaSuccess;
+}
+extern "C" cudaError_t cudaStreamSynchronize(cudaStream_t stream) {
+  CHECK(stream == Stream() && state.stream);
+  return cudaSuccess;
+}
+extern "C" cudaError_t cudaMemcpyAsync(void* to, const void* from, size_t n,
+                                       cudaMemcpyKind dir,
+                                       cudaStream_t stream) {
+  CHECK(stream == Stream() && dir == cudaMemcpyDeviceToHost && state.stream);
+  if (state.fail_copy) return cudaErrorLaunchFailure;
+  std::memcpy(to, from, n);
+  ++state.calls;
+  return cudaSuccess;
+}
+
+int main(int argc, char** argv) {
+  if (int code = MaybeRunCacheWorker(argc, argv); code >= 0) return code;
+  CHECK(argc == 1);
+  for (int i = 1; i <= 5; ++i) {
+    for (bool sticky : {false, true}) {
+      state = {.fail_create = i, .sticky = sticky};
+      detail::PrefixCheckpoints read;
+      const auto result = sticky ? cudaErrorIllegalAddress : cudaSuccess;
+      CHECK(read.Open(4074) == result && !read.prefix);
+      CHECK(state.freed == i - 1 && state.freed == state.created);
+      CHECK(read.Close() == result && state.pending == result);
+    }
+  }
+  state = {.pending = cudaErrorIllegalAddress};
+  {
+    detail::PrefixCheckpoints read;
+    CHECK(read.Open(4074) == cudaErrorIllegalAddress && !state.created);
+  }
+  std::puts("PASS 5 optional refusals and 6 genuine device errors");
+  constexpr auto layout = SessionLayout::kTarget;
+  constexpr size_t n = 4074;
+  const std::string key = "shared:fixture";
+  std::vector<int32_t> tokens(n + 1, 2);
+  tokens.back() = -1;
+  for (std::string_view mode : {"success", "abort", "commit", "cancel", "wait",
+                                "copy", "free", "invalid", "record"}) {
+    SessionCache cache{IsolatedWorkerDomain::kPrefixCache};
+    CHECK(cache.Open(std::filesystem::current_path().string(), 1, 64 << 20,
+                     false, false, true));
+    CHECK(cache.AcquireNew(key));
+    state = {};
+    detail::PrefixCheckpoints read;
+    CHECK(read.Open(n) == cudaSuccess);
+    for (auto& event : read.markers) event.recorded = true;
+    std::array<unsigned char, 94> cells{};
+    std::array<SessionRange, 94> ranges;
+    for (size_t i = 0; i < ranges.size(); ++i) ranges[i] = {&cells[i], 1};
+    size_t end = 0;
+    for (int l = 1; l <= 40; ++l) {
+      end += (l % 4 == 0 ? 3 : 2) + (l == 2);
+      read.ends[l - 1] = end;
+    }
+    CHECK(end == 91);
+    int commits = 0;
+    size_t index = 0;
+    read.finish = [&] {
+      CHECK(index == 88 && read.waves == 5 && !state.stream &&
+            state.freed == 5);
+      ++commits;
+      if (mode == "commit") return Status::Fail("incomplete history");
+      std::fill(cells.begin() + index, cells.end(), 99);
+      return Status();
+    };
+    CHECK(read.Valid(ranges.size()));
+    if (mode == "invalid") {
+      read.ends.back() = read.ends[38];
+      CHECK(!read.Valid(ranges.size()));
+      CHECK(!read.Before(1) && read.Close() == cudaSuccess);
+      cache.Release(key, false);
+      continue;
+    }
+    if (mode == "record") {
+      read.markers[1].error = cudaErrorLaunchFailure;
+      CHECK(!read.Valid(ranges.size()));
+      CHECK(read.Close() == cudaErrorLaunchFailure && state.freed == 5);
+      cache.Release(key, false);
+      continue;
+    }
+    state.fail_wait = mode == "wait" ? 3 : 0;
+    state.fail_copy = mode == "copy";
+    state.fail_free = mode == "free";
+    const auto cancel = [&] { return mode == "cancel" && index == 28; };
+    const auto before = [&](size_t i) { return read.Before(i); };
+    const auto copy = [&](void* host, void* src, size_t count, bool restore) {
+      CHECK(!restore && index < cells.size() && src == &cells[index] &&
+            count == 1);
+      if (index < 88) {
+        const int want =
+            1 + (index >= 28) + (index >= 55) + (index >= 73) + (index >= 82);
+        CHECK(!commits && !read.committed && state.waited == want);
+        cells[index] = static_cast<unsigned char>(index + 1);
+        const auto result = read.Copy(host, src, count);
+        if (result) ++index;
+        return result;
+      }
+      CHECK(read.committed && commits == 1 && cells[index] == 99);
+      std::memcpy(host, src, count);
+      ++index;
+      return Status();
+    };
+    CHECK(!cache.Save(key, tokens, ranges, copy, cancel, -1, nullptr, layout,
+                      {}, {}, 0, {0, 1024}, before));
+    CHECK(!cache.Save(key, tokens, ranges, copy, cancel, -1, nullptr,
+                      SessionLayout::kMtp, {}, {}, 0, {}, before));
+    const auto result = cache.Save(key, tokens, ranges, copy, cancel, -1,
+                                   nullptr, layout, {}, {}, 0, {}, before);
+    const bool complete = mode == "success" || mode == "abort";
+    CHECK(result.ok() == complete &&
+          commits == int(complete || mode == "commit"));
+    const auto error = read.Close();
+    if (mode == "wait")
+      CHECK(error == cudaErrorIllegalAddress && index == 55);
+    else if (mode == "copy")
+      CHECK(error == cudaErrorLaunchFailure && !index);
+    else if (mode == "free")
+      CHECK(error == cudaErrorInvalidResourceHandle && index == 88);
+    else
+      CHECK(error == cudaSuccess);
+    if (mode == "cancel") CHECK(index == 28);
+    if (complete) CHECK(index == 94 && state.calls == 88);
+    CHECK(!state.stream && state.freed == 5 &&
+          cache.Match(key, tokens, layout) == 0);
+    cache.Release(key, mode != "abort");
+    if (mode != "success") {
+      CHECK(cache.Bytes() == 0);
+      continue;
+    }
+    CHECK(cache.Acquire(key) && cache.Match(key, tokens, layout) == int(n));
+    const auto expected = cells;
+    cells.fill(0);
+    const auto restore = [](void* host, void* dst, size_t count,
+                            bool readback) {
+      CHECK(readback);
+      std::memcpy(dst, host, count);
+      return Status();
+    };
+    CHECK(
+        cache.Restore(key, ranges, restore, cancel, nullptr, nullptr, layout));
+    CHECK(cells == expected);
+    cache.Release(key, true);
+  }
+  std::puts(
+      "PASS 5 ordered barriers, 88 early ranges, 6 committed, exact restore");
+  std::puts(
+      "PASS abort, commit failure, cancel, wait, copy, free, layout and record "
+      "faults");
+}

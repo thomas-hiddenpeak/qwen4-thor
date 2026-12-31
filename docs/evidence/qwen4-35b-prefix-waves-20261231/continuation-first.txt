@@ -1,0 +1,7 @@
+latewave-events.cpp.in: In function ‘int main(int, char**)’:
+latewave-events.cpp.in:244:4: error: expected ‘}’ at end of input
+  244 |   }
+      |    ^
+latewave-events.cpp.in:95:33: note: to match this ‘{’
+   95 | int main(int argc, char** argv) {
+      |                                 ^
