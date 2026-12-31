@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: thomas-hiddenpeak/qwen4-thor-tools
-          ref: fba4872502141b403fc11747b0bdd1472e2e7664
+          ref: 1a9ec3761b6c3c44ef903b13495892c193be1c14
           path: .q4t-work/pinned-tools
           fetch-depth: 0
           persist-credentials: false
