@@ -26,9 +26,11 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
-[单行超连接流水试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8260184098)
-仅在研究分支。并行展开 BF16 输入和权重，仍按通道顺序 FP32 乘加。
-先验无投机 HTTP 两档，保留严格主线和 rev800。
+[单行超连接展开](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8260284221)
+的普通解码中位提高 0.58%、0.53%，未到两档各 2% 的要求。研究分支下一项
+只[组合](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8260329617)单行展开和
+30 层无损 GDN 布局。独立列双路写法编译后仍是标量乘加，未上机。
+严格主线和 rev800 不变。
 
 [GDN 成对投影](evidence/qwen4-35b-gdn-pair-20270101/README.md)
 停在无投机 HTTP 先导。1K、4K 冷首词缩短 6.63%、33.89%，
