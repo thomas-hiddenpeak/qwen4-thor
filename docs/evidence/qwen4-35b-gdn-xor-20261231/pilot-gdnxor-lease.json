@@ -1,0 +1,68 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/short-35-20261230/gdnxor/.q4t-work/pilot-gdnxor/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/short-35-20261230/gdnxor/.q4t-work/pilot-gdnxor/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/short-35-20261230/gdnxor/.q4t-work/pilot-gdnxor/isolated-home/.local/state",
+    "python3",
+    "-B",
+    "tools/evalscope/run_acceptance.py",
+    "--mode",
+    "performance",
+    "--perf-lengths",
+    "1024,4096",
+    "--request-deadline-ms",
+    "5400000",
+    "--perf-repeats",
+    "3",
+    "--binary",
+    "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t",
+    "--model-dir",
+    "$MODEL",
+    "--qwen4-35b",
+    "--output",
+    ".q4t-work/pilot-gdnxor/http",
+    "--fixtures",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/fixtures/performance",
+    "--reference",
+    "$ENGINE/.q4t-work/short-35-20261230/burst/.q4t-work/pilot-burst/http/results.json",
+    "--port",
+    "43523"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 109996,
+      "request_id": "03427f3affd6192c6db6c5d391cd4945",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.004036960192024708
+    },
+    "worker_pid": 109996,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 112,
+    "completed_queries": 112
+  },
+  "finished": {
+    "utc": "2026-12-31T03:38:59.342681+00:00",
+    "monotonic": 6878421.8595587,
+    "pid": 109994
+  },
+  "retained_samples_sha256": "b6fe8a17c2aa83a7e445962b996cb999c3e07211cb551e7fe304c8a382c4a226",
+  "retained_samples": 112
+}
