@@ -803,8 +803,11 @@ static Status HyperConnectionMixImpl(
   HcT(1, stream, true);
   Status s;
   if (paired_inject) {
+    std::span<const uint16_t> up;
+    if (w.mix_up && !w.mix_up_fp8.w)
+      up = {w.mix_up, static_cast<size_t>(hc_dim) * lr};
     if (!OrderedHcPair(normed, w.mix_down, w.block_inject, d_down,
-                       paired_inject, stream)) {
+                       paired_inject, stream, up)) {
       s = Status::Fail("HC paired projection failed");
     } else {
       MaybeCaptureMixDown(normed, w.mix_down, d_down, T, lr, hc_dim);
