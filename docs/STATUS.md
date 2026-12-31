@@ -26,6 +26,9 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+研究分支仅调整 [GDN 成对投影的线程块顺序](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8263825243)。
+对照上次程序，先验两档无投机 HTTP 的新增首词收益与完整延迟。严格主线不变。
+
 [35B 共享前缀无损存储与无投机推理](evidence/qwen4-35b-bf16-prefix-20270101/README.md)
 通过本轮严格版对照。五档 15 条整段均缩短，11 道检索全对。原始自然文本三档普通解码
 提高 2.76%～3.05%，达到同机无投机 vLLM 的 85.77%～87.64%。

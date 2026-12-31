@@ -24,6 +24,8 @@ struct SessionRange {
   // Only append-only KV ranges have this stride. Other states (including
   // recurrent state and index buffers) are read at the final boundary.
   size_t kv_row_bytes = 0;
+  // A storage hint only. The destination always receives the original bytes.
+  bool bf16 = false;
 };
 
 // Under the same model/slot lease, save whole blocks below the committed
@@ -58,6 +60,9 @@ class SessionCache {
   using Copy = std::function<Status(void* host, void* state, size_t bytes,
                                     bool restore)>;
   using Cancel = std::function<bool()>;
+  // Under the model and cache locks, wait for each range before copying.
+  // The caller must drain the producer on any early return. No reentrancy.
+  using BeforeRange = std::function<Status(size_t)>;
 
   explicit SessionCache(IsolatedWorkerDomain domain =
                             IsolatedWorkerDomain::kSessionCache)
@@ -96,7 +101,8 @@ class SessionCache {
               SessionLayout layout = SessionLayout::kMtp,
               SessionCacheLifetime lifetime = {},
               std::span<const SessionMediaBlock> media = {},
-              int rope_delta = 0, KvPreparation kv = {});
+              int rope_delta = 0, KvPreparation kv = {},
+              const BeforeRange& before = {});
   size_t Bytes() const;
 
  private:
@@ -112,6 +118,10 @@ class SessionCache {
     // extents consume disk space; slots never alias or move between ranges.
     size_t next_offset = 0;
     std::vector<size_t> offsets;
+    // Only non-staged shared targets may have shorter on-disk blocks.
+    // bytes stays the full logical charge, including alignment.
+    std::vector<uint32_t> stored;
+    size_t stored_bytes = 0;
     // Early KV writes use the same offsets and digest order as a normal
     // snapshot. Pointers are valid only under the caller's slot lease.
     int prepared_rows = 0;
@@ -145,7 +155,8 @@ class SessionCache {
                          SessionSaveTiming* timing);
   Status Transfer(Entry* entry, std::span<const SessionRange> ranges,
                   const Copy& copy, const Cancel& cancel, bool restore,
-                  SessionSaveTiming* timing = nullptr, KvPreparation kv = {});
+                  SessionSaveTiming* timing = nullptr, KvPreparation kv = {},
+                  const BeforeRange& before = {});
   mutable std::mutex mutex_;
   IsolatedWorkerDomain domain_;
   std::unique_ptr<CacheIo> io_;
