@@ -1,0 +1,116 @@
+{
+  "1024": {
+    "256x8192": {
+      "calls": 80,
+      "coordinates": 671088640,
+      "norm_ns": 2752992,
+      "screen_ns": 65078880,
+      "repair_ns": 0,
+      "selected": 0,
+      "groups": 0,
+      "batches": 0,
+      "tiles": 0
+    },
+    "2048x8192": {
+      "calls": 41,
+      "coordinates": 343932928,
+      "norm_ns": 5951648,
+      "screen_ns": 84880608,
+      "repair_ns": 120841888,
+      "selected": 30872721,
+      "groups": 9752071,
+      "batches": 83968,
+      "tiles": 83968
+    },
+    "2048x4096": {
+      "calls": 30,
+      "coordinates": 125829120,
+      "norm_ns": 2708032,
+      "screen_ns": 24367584,
+      "repair_ns": 32579552,
+      "selected": 6276823,
+      "groups": 2338930,
+      "batches": 30720,
+      "tiles": 30720
+    },
+    "4096x2048": {
+      "calls": 40,
+      "coordinates": 83886080,
+      "norm_ns": 3305920,
+      "screen_ns": 31450368,
+      "repair_ns": 121089088,
+      "selected": 18116226,
+      "groups": 5020684,
+      "batches": 25382,
+      "tiles": 20480
+    },
+    "2048x1024": {
+      "calls": 40,
+      "coordinates": 41943040,
+      "norm_ns": 1705952,
+      "screen_ns": 9084896,
+      "repair_ns": 15981120,
+      "selected": 3868065,
+      "groups": 1212133,
+      "batches": 10240,
+      "tiles": 10240
+    }
+  },
+  "16384": {
+    "256x8192": {
+      "calls": 320,
+      "coordinates": 10736762880,
+      "norm_ns": 13719936,
+      "screen_ns": 1034600320,
+      "repair_ns": 0,
+      "selected": 0,
+      "groups": 0,
+      "batches": 0,
+      "tiles": 0
+    },
+    "2048x8192": {
+      "calls": 164,
+      "coordinates": 5502590976,
+      "norm_ns": 31245024,
+      "screen_ns": 1135055872,
+      "repair_ns": 1901889248,
+      "selected": 494103656,
+      "groups": 156030782,
+      "batches": 1343488,
+      "tiles": 1343488
+    },
+    "2048x4096": {
+      "calls": 120,
+      "coordinates": 2013143040,
+      "norm_ns": 16967744,
+      "screen_ns": 381035808,
+      "repair_ns": 509860864,
+      "selected": 100342107,
+      "groups": 37403800,
+      "batches": 491520,
+      "tiles": 491520
+    },
+    "4096x2048": {
+      "calls": 160,
+      "coordinates": 1342095360,
+      "norm_ns": 30932352,
+      "screen_ns": 495178816,
+      "repair_ns": 1914904960,
+      "selected": 293239887,
+      "groups": 81174472,
+      "batches": 408226,
+      "tiles": 327680
+    },
+    "2048x1024": {
+      "calls": 160,
+      "coordinates": 671047680,
+      "norm_ns": 16158944,
+      "screen_ns": 129809184,
+      "repair_ns": 237533824,
+      "selected": 61538593,
+      "groups": 19308735,
+      "batches": 163840,
+      "tiles": 163840
+    }
+  }
+}

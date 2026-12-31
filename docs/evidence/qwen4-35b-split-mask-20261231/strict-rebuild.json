@@ -1,0 +1,36 @@
+{
+  "q4t": {
+    "original": "c78420bbe4013570fcff356e51438951965e4ea21066f9d45c4c2d6811f145d9",
+    "rebuilt": "bdf22e4c848528146a50f757a1ae47719f9bb6d027c281c0942dd43f4d9669e1",
+    "segments": [
+      {
+        "offset": 0,
+        "size": 43785618,
+        "sha256": "3b41ecea95bd0c405d69d1afa15e7ca2b4549d4d34dd8207c9358b4cfd534e05"
+      },
+      {
+        "offset": 43805032,
+        "size": 184552,
+        "sha256": "ac4d4b5864ee71ca5c691b9276f3b218aec123d72877d30e213c44efbc14a50f"
+      }
+    ],
+    "changed_names": 17
+  },
+  "q4t_text_capture": {
+    "original": "f4846aa406490a7ace129d9bd7d3afb362c535d9771d41de57553cdf36aa5f91",
+    "rebuilt": "e60ba7e838e3a8eb5f5b608e386d5467cfcb07f3f5c9db3db8556fe0dcd3158b",
+    "segments": [
+      {
+        "offset": 0,
+        "size": 4792336,
+        "sha256": "739b944ee6bde2c223ca95ee97574d9c21eba1350ff6cd3aa1aa6f331683b9c2"
+      },
+      {
+        "offset": 4845632,
+        "size": 10160,
+        "sha256": "81d0ae255c224f6111fd690449d121798883fe2956424611462f023bed59a51c"
+      }
+    ],
+    "changed_names": 14
+  }
+}
