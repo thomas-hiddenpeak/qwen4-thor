@@ -1,0 +1,43 @@
+{
+  "storage": [
+    "[35b] stored_vocab rows=248320 bytes=786929152 dense=1017118720 split=1"
+  ],
+  "views": [
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144"
+  ],
+  "pid": 601105,
+  "source": "bc116b4a50e535391929393c21e20a78384231ea",
+  "workspace": "8fdcde4cece776da3ab4e9306c263068249d3958",
+  "server_log_sha256": "44596e09b0c646156a9372cd31b1f3d0398a5a182a123bf7407cf11754a1fa1f",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "study": [
+    "[study] gdn_pair=1 k=2048 qkv=8192 z=4096 tile=128x128 sample=16"
+  ],
+  "projections": [
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+  ],
+  "grid": [
+    "[gdn-grid] columns=8 matrices=2 weights=4194304"
+  ],
+  "packed": [
+    "[prefix-bf16] restore=0 rows=4074 blocks=94 logical=161087488 stored=140513280",
+    "[prefix-bf16] restore=1 rows=4074 blocks=94 logical=161087488 stored=140513280",
+    "[prefix-bf16] restore=1 rows=4074 blocks=94 logical=161087488 stored=140513280"
+  ],
+  "waves": [
+    "[prefix-waves] request=chatcmpl-auto-5352608071ea5ddcbf4d4d662b8ea283 prefix=4074 events=5 early_bytes=151360512 disk_bytes=140513280 wait_ms=1434.971 committed=1 saved=1"
+  ],
+  "early": [],
+  "audit": []
+}

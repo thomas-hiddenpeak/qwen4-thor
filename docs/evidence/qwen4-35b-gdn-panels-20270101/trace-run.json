@@ -1,0 +1,175 @@
+{
+  "binary": "86a0acbca1478d76e7dc8d811e5e7e24dbc3de5d876de401abe80f711b39b5ed",
+  "server_log": "2f8bdd10d4c177a6579d0412f30f94650787533ed8969e107f446248984601b5",
+  "tool": "62d8719cee3bd4e5f978dcdb4a153ad9a0d83b9f00754090e2395e31f531e3b3",
+  "options": [
+    "--max-prefill",
+    "4096",
+    "--max-len",
+    "17664",
+    "--max-seq",
+    "1",
+    "--no-mtp",
+    "--max-tokens",
+    "256",
+    "--startup-plan",
+    "required"
+  ],
+  "quota": {
+    "event": "server_destroyed",
+    "enabled": true,
+    "limit_bytes": 118728574156,
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "peak_bytes": 25550820640,
+    "entries": 0,
+    "poisoned": false,
+    "byte_rejections": 0,
+    "entry_rejections": 0,
+    "stream_rejections": 0,
+    "contract_failures": 0,
+    "backend_failures": 0,
+    "scope": "process_requested_cuda_bytes",
+    "physical_ram_limit": false
+  },
+  "reservation": [
+    {
+      "schema": 1,
+      "event": "prepared",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 25432266000,
+      "allocated": 1289,
+      "consumed": 0,
+      "freed": 0,
+      "unhanded_remaining": 1289,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": false,
+      "finalized": false,
+      "active": true,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "ddbd8d3242c564c5e747f4c18a616b636e430efb35899062633ce3f9adb7a72f"
+    },
+    {
+      "schema": 1,
+      "event": "startup_complete",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 25432266000,
+      "allocated": 1289,
+      "consumed": 1289,
+      "freed": 0,
+      "unhanded_remaining": 0,
+      "handed_live": 1289,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": false,
+      "active": true,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "ddbd8d3242c564c5e747f4c18a616b636e430efb35899062633ce3f9adb7a72f"
+    },
+    {
+      "schema": 1,
+      "event": "finalized",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 25432266000,
+      "allocated": 1289,
+      "consumed": 1289,
+      "freed": 1289,
+      "unhanded_remaining": 0,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": true,
+      "active": false,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "ddbd8d3242c564c5e747f4c18a616b636e430efb35899062633ce3f9adb7a72f"
+    }
+  ],
+  "cache": [
+    {
+      "request": "chatcmpl-auto-d2b77992c9a573bcb6264b0e279dc8ac",
+      "event": "restore",
+      "prefix": "0",
+      "ms": "0.002",
+      "error": "none",
+      "source": "session",
+      "layout": "target"
+    },
+    {
+      "request": "chatcmpl-auto-d2b77992c9a573bcb6264b0e279dc8ac",
+      "event": "save",
+      "prefix": "16383",
+      "ms": "270.669",
+      "disk_bytes": "452706304",
+      "error": "none",
+      "layout": "target",
+      "source": "shared"
+    }
+  ],
+  "requests": [
+    {
+      "id": "chatcmpl-auto-d2b77992c9a573bcb6264b0e279dc8ac",
+      "elapsed_ms": "20639.029",
+      "released": "1",
+      "outcome": "success"
+    }
+  ],
+  "exit": 0,
+  "rows": [
+    {
+      "length": 16384,
+      "index": 2,
+      "kind": "measure",
+      "source_sha256": "3f6bb9d6f78e0293b56acd4714dd68cb7d6d1d293402031ce9d5a216bcaf9d75",
+      "input_sha256": "47e5cdee6662b73fac35e8560d940ea6b398a9c6631e45a9dd864b93092ed8fb",
+      "entry": "prompt",
+      "q4t": {
+        "first_s": 13.554517075419426,
+        "last_s": 20.638955917209387,
+        "elapsed_s": 20.639444316737354,
+        "decode_tps": 35.994382292609565,
+        "request_id": "chatcmpl-auto-d2b77992c9a573bcb6264b0e279dc8ac",
+        "output_sha256": "94784ab719c068906f6b0d7e74bb90fa9879590778139b198b4a0a74edb7b4a5",
+        "chunks": 256,
+        "prompt_tokens": 16384,
+        "completion_tokens": 256,
+        "finish": "length",
+        "input_sha256": "47e5cdee6662b73fac35e8560d940ea6b398a9c6631e45a9dd864b93092ed8fb"
+      }
+    }
+  ],
+  "shutdown": {
+    "launcher": 0,
+    "shutdown": 0
+  },
+  "trace": "3e540cd5c390432f703206ab736d3bc5071019329f76a220c2e236647bea1f8b",
+  "capture": "2f482db7e3cd5e7b86412e90df3143ffdd8a158b616d78fe77878f1cc7e7ba58",
+  "driver": "2e99e5e87d9bc14ecc7a3b546575be4b7c152573358374bee1a424b8b1ebc3be",
+  "modes": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1",
+    "[study] gdn_pair=1 k=2048 qkv=8192 z=4096 tile=128x128 sample=16",
+    "[prefix-bf16] restore=0 rows=16383 blocks=124 logical=452706304 stored=359591936",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144"
+  ],
+  "workspace": "ecd2a888b1e3f41cde53ac8a10992333d5623472",
+  "source": "5d7acefab99b866bc7c3c4fb3936e1a65eb800bb",
+  "pid": 598782
+}
