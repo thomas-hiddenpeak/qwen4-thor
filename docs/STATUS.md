@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[#1732 八头稀疏注意力](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8246588536)
+在研究分支调整 softmax 的线程分配和概率乘值矩阵的方向，保留原位置顺序。
+下一步先测无投机 1K、4K HTTP。尚未验收，不改变设备登记。
+
 [同序五档与超长共享前缀](evidence/qwen4-35b-kv-stride-20261231/README.md)采用普通解码的无损 GDN 副本，
 超长前缀提前写入已提交的完整 KV 块。相对[严格基线](evidence/qwen4-35b-prefix-burst-20261231/README.md)，
 五档解码中位提高 4.84%～5.91%，15 条整段更快，200K 首条整段缩短

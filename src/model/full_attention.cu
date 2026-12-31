@@ -1036,8 +1036,10 @@ __global__ void SparseAttentionKernel(
   __shared__ int slots[kResolve ? kMaxTopk : 1];
   __shared__ u16 sK[2 * kChunk * kSharedHd];  // Double-buffered prefetch.
   __shared__ u16 sV[2 * kChunk * kSharedHd];
-  __shared__ float sS[16 * 16];    // [16, 16] scores (rows 12..15 unused)
-  __shared__ u16 sP[kChunk * 16];  // [16 pos, 16] probs (cols 12..15 = 0)
+  // The eight-head path uses the upper half of sS for FP32 probabilities
+  // and writes complete BF16 rows to sP. Other paths pad head columns.
+  __shared__ float sS[16 * 16];
+  __shared__ u16 sP[kChunk * 16];
   // sMax/sSum/sAlpha padded to 16 (PV lanes read [group+8] up to 15 for the
   // unused q-heads 12..15; padding avoids an OOB read).
   __shared__ float sMax[16];       // running softmax max per q-head
@@ -1077,7 +1079,9 @@ __global__ void SparseAttentionKernel(
             ? q[(static_cast<size_t>(t) * nq + qh0 + m) * kHd + (i % kHd)]
             : 0;
   }
-  for (int i = threadIdx.x; i < kChunk * 16; i += 256) sP[i] = 0;
+  if constexpr (!kResolve) {
+    for (int i = threadIdx.x; i < kChunk * 16; i += 256) sP[i] = 0;
+  }
   if (threadIdx.x < 16) {
     sMax[threadIdx.x] = -1e30f;
     sSum[threadIdx.x] = 0.f;
@@ -1091,9 +1095,12 @@ __global__ void SparseAttentionKernel(
   // mma C fragment (c0,c1 = q-head group; c2,c3 = q-head group+8).
   const int pv_group = lane >> 2;
   const int pv_col = (lane & 3) * 2;
-  float acc[4][4];
+  // For eight heads the PV product is transposed. A lane keeps two
+  // adjacent heads at each of two dimensions eight apart.
+  constexpr int kTiles = kResolve ? 2 : 4;
+  float acc[kTiles][4];
   #pragma unroll
-  for (int j = 0; j < 4; ++j) {
+  for (int j = 0; j < kTiles; ++j) {
     acc[j][0] = 0.f;
     acc[j][1] = 0.f;
     acc[j][2] = 0.f;
@@ -1177,14 +1184,47 @@ __global__ void SparseAttentionKernel(
       }
       sS[group * 16 + nb + col] = c0;
       sS[group * 16 + nb + col + 1] = c1;
-      sS[(group + 8) * 16 + nb + col] = c2;
-      sS[(group + 8) * 16 + nb + col + 1] = c3;
+      if constexpr (!kResolve) {
+        sS[(group + 8) * 16 + nb + col] = c2;
+        sS[(group + 8) * 16 + nb + col + 1] = c3;
+      }
     }
     __syncthreads();
     // Large-T: distribute independent exponentials over (head, position).
     // Keep the original ordered max and FP32 denominator accumulation.
     // The unrounded probabilities must survive separately from BF16 sP.
-    if constexpr (ParallelSoftmax) {
+    if constexpr (kResolve) {
+      // One warp owns one head. Keep the serial max and denominator in
+      // lane zero. Only the independent exponentials run in parallel.
+      const int row = warp_id * kChunk;
+      float* probabilities = sS + kG * kChunk + row;
+      float mx = 0.f;
+      float sum = 0.f;
+      if (lane == 0) {
+        const float old = sMax[warp_id];
+        mx = old;
+        for (int p = 0; p < chunk; ++p)
+          mx = fmaxf(mx, sS[row + p] * scale);
+        const float alpha = expf(old - mx);
+        sAlpha[warp_id] = alpha;
+        sMax[warp_id] = mx;
+        sum = __fmul_rn(sSum[warp_id], alpha);
+      }
+      mx = __shfl_sync(0xffffffffu, mx, 0);
+      if (lane < kChunk) {
+        const float pr = lane < chunk ? expf(sS[row + lane] * scale - mx)
+                                      : 0.f;
+        probabilities[lane] = pr;
+        sP[row + lane] = FloatToBf16(pr);
+      }
+      __syncwarp();
+      if (lane == 0) {
+#pragma unroll
+        for (int p = 0; p < kChunk; ++p)
+          sum = __fadd_rn(sum, probabilities[p]);
+        sSum[warp_id] = sum;
+      }
+    } else if constexpr (ParallelSoftmax) {
       __shared__ float probabilities[kG * kChunk];
       if (threadIdx.x < kG) {
         const int qrow = threadIdx.x;
@@ -1236,13 +1276,32 @@ __global__ void SparseAttentionKernel(
       sMax[qrow] = mx;
     }
     __syncthreads();
-    // ---- PV: acc += sP^T[16,16] @ sV[16,256] via mma (register accum). ----
-    // out[qh][d] = sum_pos P[pos][qh] * V[pos][d].
-    // mma: A = sP^T (m=qh, k=pos): A[qh][pos] = sP[pos*16 + qh] (stride 16).
-    //      B = sV (k=pos, n=d): B[pos][d] = sV[pos*hd + d] (stride hd in k).
-    // Warp w handles n-tiles w, w+8, w+16, w+24 (disjoint 8-dim slices); the
-    // running accumulator lives in registers (acc[j]) — no shared sO traffic.
-    {
+    if constexpr (kResolve) {
+      // V^T[16 dims, 16 positions] times P[16 positions, 8 heads].
+      // The contracted position pairs have exactly the original order.
+      const int pos = (lane & 3) * 2;
+      const u16* prob = sP + pv_group * kChunk + pos;
+      const uint32_t b0 = prob[0] | (uint32_t{prob[1]} << 16);
+      const uint32_t b1 = prob[8] | (uint32_t{prob[9]} << 16);
+      const float even = sAlpha[pv_col];
+      const float odd = sAlpha[pv_col + 1];
+#pragma unroll
+      for (int j = 0; j < kTiles; ++j) {
+        const int dim = (warp_id + j * 8) * 16 + pv_group;
+        auto pair = [&](int d, int p) {
+          return uint32_t{bV[p * kSharedHd + d]} |
+                 (uint32_t{bV[(p + 1) * kSharedHd + d]} << 16);
+        };
+        float c0 = 0.f, c1 = 0.f, c2 = 0.f, c3 = 0.f;
+        MmaBf16(c0, c1, c2, c3, pair(dim, pos), pair(dim + 8, pos),
+                pair(dim, pos + 8), pair(dim + 8, pos + 8), b0, b1);
+        acc[j][0] = acc[j][0] * even + c0;
+        acc[j][1] = acc[j][1] * odd + c1;
+        acc[j][2] = acc[j][2] * even + c2;
+        acc[j][3] = acc[j][3] * odd + c3;
+      }
+    } else {
+      // P^T times V. Warp w owns four disjoint 8-dimensional slices.
       const int k0 = (lane & 3) * 2;   // pos-pair base (mma K)
       const float ag = sAlpha[pv_group];
       const float ag8 = sAlpha[pv_group + 8];
@@ -1281,9 +1340,22 @@ __global__ void SparseAttentionKernel(
     buf ^= 1;
   }
   // ---- Normalize + fused gate + write out (from register accumulators). ----
-  // Lane (warp w, lane L) owns q-heads group=L/4 and group+8, dims nb+col,
-  // nb+col+1 for n-tiles nt = w + j*8 (j=0..3).
-  {
+  if constexpr (kResolve) {
+#pragma unroll
+    for (int j = 0; j < kTiles; ++j) {
+#pragma unroll
+      for (int i = 0; i < 4; ++i) {
+        const int h = pv_col + i % 2;
+        const int d = (warp_id + j * 8) * 16 + pv_group + (i / 2) * 8;
+        const size_t idx = (static_cast<size_t>(t) * nq + qh0 + h) * kHd + d;
+        const float den = sSum[h];
+        const float v = den > 0.f ? acc[j][i] / den : acc[j][i];
+        const float g = 1.f / (1.f + expf(-Bf16ToFloat(gate[idx])));
+        out[idx] = FloatToBf16(Bf16ToFloat(FloatToBf16(v)) * g);
+      }
+    }
+  } else {
+    // Each lane owns a pair of dimensions at heads group and group+8.
     const float lg = sSum[pv_group];
     const float lg8 = sSum[pv_group + 8];
     const int qh_a = qh0 + pv_group;
