@@ -1,0 +1,23 @@
+{
+  "index": "d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c",
+  "logical": {
+    "in_proj_qkv": {
+      "tensors": 30,
+      "groups256": 1966080,
+      "eligible256": 1918625,
+      "bytes": 1006632960
+    },
+    "in_proj_z": {
+      "tensors": 30,
+      "groups256": 983040,
+      "eligible256": 961930,
+      "bytes": 503316480
+    },
+    "out_proj": {
+      "tensors": 30,
+      "groups256": 983040,
+      "eligible256": 958109,
+      "bytes": 503316480
+    }
+  }
+}
