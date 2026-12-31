@@ -26,6 +26,11 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[#1732 三种通道宽度的独立试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8250443928)
+尚待无投机 HTTP 先导和数值反例。仅研究分支显式设置
+`Q4T_STUDY_PREFIX_AREA=1` 时使用部分和估计，不能保证任意输入等价。
+严格路径仍为默认，不变更已登记的程序。
+
 [按层转存](evidence/qwen4-35b-prefix-waves-20261231/README.md)的首块版在关闭
 投机后通过 1K、4K 先导，44K 冷首词慢 620 毫秒。跨块版的 44K 冷首词快
 495 毫秒，普通解码提高 7.04%，但保存耗时 2109.972 毫秒，超过
