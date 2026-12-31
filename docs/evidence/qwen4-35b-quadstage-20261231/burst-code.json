@@ -1,0 +1,51 @@
+{
+  "program": "b9eb38ab3fb98c62b04801d199b4ff1e1d41dce06ed827bfc18f0da3e9ef6e64",
+  "kernels": {
+    "0": {
+      "registers": 128,
+      "stack": 0,
+      "shared": 50176,
+      "local": 0,
+      "instructions": 1039,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 2,
+        "DEPBAR.LE": 1,
+        "FFMA": 512,
+        "LDC": 9,
+        "LDCU": 4,
+        "LDCU.128": 1,
+        "LDCU.64": 9,
+        "LDGDEPBAR": 2,
+        "LDGSTS.E.BYPASS.128": 8,
+        "LDS": 6,
+        "LDS.128": 36,
+        "STG.E.U16": 64,
+        "STS": 32
+      },
+      "sha256": "299c219ed6b82e97b4f9d786db0e191c3abc1231ff713543b7e487277d53400d"
+    },
+    "1": {
+      "registers": 127,
+      "stack": 0,
+      "shared": 50176,
+      "local": 0,
+      "instructions": 960,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 2,
+        "DEPBAR.LE": 1,
+        "FFMA": 512,
+        "LDC": 9,
+        "LDCU": 4,
+        "LDCU.128": 1,
+        "LDCU.64": 9,
+        "LDGDEPBAR": 2,
+        "LDGSTS.E.BYPASS.128": 8,
+        "LDS": 6,
+        "LDS.128": 36,
+        "STG.E.64": 16,
+        "STS": 32
+      },
+      "sha256": "be46e92babe33d8fb1f167b39fe12a13eec164983749af57c6908364dfb5a5eb"
+    }
+  }
+}
