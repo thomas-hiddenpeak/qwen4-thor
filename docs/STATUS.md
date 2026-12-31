@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+本分支用于 [#1732 部分和观测](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8241691838)。
+只有显式设置 `Q4T_STUDY_PREFIX_PEAK=1` 才试用非有序 BF16 MMA 和有序重算。
+尚未验收，默认有序路径和设备均保持原状。
+
 [#1732 普通推理与前缀分段校验](evidence/qwen4-35b-prefix-burst-20261231/README.md)
 通过本轮 L2。35B 源码采用有序投影写回、GDN 列归并、单行超连接和完整
 词表可逆存储。大块共享前缀分两段校验。相对[上版](evidence/qwen4-35b-balance-20261231/README.md)，
