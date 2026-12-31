@@ -1,0 +1,30 @@
+{
+  "measured": "e82de50bbbeba3278ddbdda733b95396cd8c1ee2",
+  "corrected": "266041d827acb48cb6bd892d23dce3f59170af29",
+  "additional": {
+    "src/server/prefix_bf16.h": "11f3d08cd5f37bf0db17f66f63154934ce0e6e633a97f12a687f6d963fbff903",
+    "src/server/prefix_checkpoints.h": "7e6e60b5ff23ed029a274636561cdc407f2366216d9997ebdb89206b7705896e"
+  },
+  "entries": [
+    1219,
+    1221
+  ],
+  "protocols": [
+    "9bfe4a9b5ddd1320d595353ad4da0c8f62a9f69f650ede6f817fb67a07725055",
+    "845b294e8346e11d0d3fe612486252e403087e067577b77077199d8c0eff4aed"
+  ],
+  "binaries": [
+    "5cccbd5eba927c480ec213329a829fb8c3cef4d5e43414142acfdaedcb05fdeb",
+    "5f04349c8f96e1d7cf29096f91ead9ad6a4b6c07ba9b83c3ec4440c2831e59a8"
+  ],
+  "capture": "ea3255f641484f9c0fab12df24d36807661f4b7a2f6e07e8234da2e025c8433b",
+  "elf": {
+    "size": 47021296,
+    "protocol_offset": 33569152,
+    "id_offset": 668,
+    "ids": [
+      "18e9ce29b4c9af6bdca7de558e62858542c3a53b",
+      "bc6157a980fd365f25c7daf2823e2e23406a9069"
+    ]
+  }
+}

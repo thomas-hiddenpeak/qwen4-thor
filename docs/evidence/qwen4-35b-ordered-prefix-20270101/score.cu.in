@@ -1,0 +1,131 @@
+// Pair the two actual scoring launchers and the actual selector. No model.
+#include "q4t/model/indexer_decode.h"
+#include "q4t/model/short_topk.h"
+
+#include <cuda_bf16.h>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <random>
+#include <vector>
+
+namespace {
+using namespace q4t::model;
+#define REQUIRE(expr)                                                  \
+  do {                                                                 \
+    if (!(expr)) {                                                     \
+      std::fprintf(stderr, "line %d: %s\n", __LINE__, #expr);          \
+      std::exit(1);                                                    \
+    }                                                                  \
+  } while (0)
+
+template <typename T, size_t N>
+struct Buffer {
+  T* p = nullptr;
+  std::vector<T> h = std::vector<T>(N);
+  Buffer() { REQUIRE(cudaMalloc(&p, bytes()) == cudaSuccess); }
+  ~Buffer() { REQUIRE(cudaFree(p) == cudaSuccess); }
+  size_t bytes() const { return N * sizeof(T); }
+  void Send() {
+    REQUIRE(cudaMemcpy(p, h.data(), bytes(), cudaMemcpyHostToDevice) ==
+            cudaSuccess);
+  }
+  void Get() {
+    REQUIRE(cudaMemcpy(h.data(), p, bytes(), cudaMemcpyDeviceToHost) ==
+            cudaSuccess);
+  }
+};
+
+void Run() {
+  constexpr int kCapacity = 2052;
+  constexpr int kKeys = 2048 * 128;
+  Buffer<uint16_t, 4 * 128> q;
+  Buffer<uint16_t, 2 * kKeys + 3> k;
+  Buffer<int, 1> seq, pos, len, alt_len;
+  Buffer<size_t, 2> offsets;
+  Buffer<float, 2048> scores, alt;
+  Buffer<int, kCapacity> selected, result;
+  seq.h[0] = 1;
+  offsets.h[1] = kKeys + 3;
+  seq.Send();
+  offsets.Send();
+  std::mt19937 rng(1732);
+  int cases = 0, sparse = 0, dense = 0, ties = 0;
+  for (bool tied : {false, true}) {
+    auto value = [&]() {
+      const auto x = static_cast<int>(rng() % 4097) - 2048;
+      return __bfloat16_as_ushort(__float2bfloat16(tied ? 1.f : x / 128.f));
+    };
+    std::generate(q.h.begin(), q.h.end(), value);
+    std::generate(k.h.begin(), k.h.end(), value);
+    q.Send();
+    k.Send();
+    for (bool ragged : {false, true}) {
+      IndexerSequenceStride stride(kKeys, ragged ? offsets.p : nullptr);
+      for (int groups : {0, 1, 511, 512, 513, 514, 1018, 1024, 2047, 2048}) {
+        for (int tail = 0; tail < 4; ++tail) {
+          const int visible = 4 * groups + tail;
+          if (!visible) continue;
+          pos.h[0] = visible - 1;
+          pos.Send();
+          REQUIRE(IndexerDecodeScores(q.p, k.p, scores.p, pos.p, 4, seq.p,
+                                      stride, nullptr));
+          REQUIRE(cudaMemset(alt.p, 0xff, alt.bytes()) == cudaSuccess);
+          if (groups > 512) {
+            REQUIRE(IndexerDecodeScores35(q.p, k.p, alt.p, pos.p, seq.p,
+                                          stride, nullptr));
+            scores.Get();
+            alt.Get();
+            REQUIRE(std::memcmp(scores.h.data(), alt.h.data(),
+                                scores.bytes()) == 0);
+            for (int i = 0; i < 2048; ++i) {
+              REQUIRE(std::isfinite(alt.h[i]));
+              REQUIRE(i < groups ? alt.h[i] >= 0.f : alt.h[i] == -1e30f);
+              if (tied && i < groups) REQUIRE(alt.h[i] == alt.h[0]);
+            }
+            ++sparse;
+          } else {
+            ++dense;
+          }
+          REQUIRE(SelectShortTopk(scores.p, selected.p, len.p, pos.p, 1, 4,
+                                  kCapacity, nullptr));
+          REQUIRE(SelectShortTopk(alt.p, result.p, alt_len.p, pos.p, 1, 4,
+                                  kCapacity, nullptr));
+          selected.Get();
+          result.Get();
+          len.Get();
+          alt_len.Get();
+          REQUIRE(selected.h == result.h && len.h == alt_len.h);
+          const int end = std::min(groups, 512) * 4;
+          REQUIRE(len.h[0] == end + tail);
+          std::vector<bool> used(visible);
+          for (int i = 0; i < kCapacity; ++i) {
+            const int p = result.h[i];
+            if (i >= len.h[0]) {
+              REQUIRE(p == -1);
+              continue;
+            }
+            REQUIRE(p >= 0 && p < visible && !used[p]);
+            used[p] = true;
+            if (groups <= 512) REQUIRE(p == i);
+            if (i >= end) REQUIRE(p == 4 * groups + i - end);
+          }
+          ++cases;
+          ties += tied;
+        }
+      }
+    }
+  }
+  std::printf("cases=%d sparse=%d dense=%d ties=%d scores=%d slots=%d\n",
+              cases, sparse, dense, ties, sparse * 2048, cases * kCapacity);
+}
+}  // namespace
+
+int main() {
+  Run();
+  REQUIRE(cudaDeviceSynchronize() == cudaSuccess);
+}

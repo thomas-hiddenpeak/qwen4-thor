@@ -1,0 +1,219 @@
+// Standalone host probe of the staged target cache using the real SSD worker.
+#include "q4t/server/session_cache.h"
+
+#include <algorithm>
+#include <array>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+
+namespace q4t::server {
+struct SessionCacheTestPeer {
+  static bool ShortWrite(SessionCache& cache) {
+    return cache.io_->FailNextWriteForTesting().ok();
+  }
+
+  static auto& Record(SessionCache& cache, const std::string& key) {
+    return *cache.entries_.at(key);
+  }
+};
+}  // namespace q4t::server
+
+namespace {
+using namespace q4t::server;
+using q4t::Status;
+using Peer = SessionCacheTestPeer;
+constexpr auto kTarget = SessionLayout::kTarget;
+constexpr size_t kBlock = SessionCache::kStagingBytes;
+constexpr size_t kStride = 2048;
+constexpr int kStep = kBlock / kStride;
+constexpr int kRows = 2 * kStep + 1;
+
+#define REQUIRE(expr)                                                 \
+  do {                                                                \
+    if (!(expr)) {                                                    \
+      std::fprintf(stderr, "failed line %d, %s\n", __LINE__, #expr);   \
+      return false;                                                   \
+    }                                                                 \
+  } while (false)
+
+struct Check {
+  SessionCache cache{IsolatedWorkerDomain::kPrefixCache};
+  std::vector<int32_t> tokens = std::vector<int32_t>(kRows + 1, 5);
+  std::vector<uint8_t> a = std::vector<uint8_t>(kRows * kStride, 0x3c);
+  std::vector<uint8_t> b = std::vector<uint8_t>(kRows * kStride, 0);
+  std::vector<uint8_t> tail = std::vector<uint8_t>((1 << 20) - 1, 43);
+  std::array<SessionRange, 3> ranges{{
+      {a.data(), a.size(), kStride, true}, {tail.data(), tail.size()},
+      {b.data(), b.size(), kStride, true}}};
+  std::vector<void*> read;
+  const std::string key = "shared:target";
+  bool stop = false;
+  bool fail = false;
+  SessionCache::Copy copy = [this](void* cpu, void* state, size_t size,
+                                    bool restore) {
+    if (fail) return Status::Fail("injected copy failure");
+    read.push_back(state);
+    std::memcpy(restore ? state : cpu, restore ? cpu : state, size);
+    return Status();
+  };
+  SessionCache::Cancel cancel = [this] { return stop; };
+
+  bool Open(const char* dir) {
+    tokens.back() = -1;
+    REQUIRE(cache.Open(dir, 1, 128 << 20, false, false, true));
+    REQUIRE(cache.AcquireNew(key));
+    return true;
+  }
+  Status Save(int before, int ready) {
+    read.clear();
+    return cache.Save(key, tokens, ranges, copy, cancel, -1, nullptr, kTarget,
+                      {}, {}, 0, {before, ready});
+  }
+  Status Restore() {
+    read.clear();
+    return cache.Restore(key, ranges, copy, cancel, nullptr, nullptr, kTarget);
+  }
+  bool Commit(const char* dir) {
+    REQUIRE(Open(dir));
+    REQUIRE(Save(0, kStep - 1) && read.empty());
+    REQUIRE(!Restore() && read.empty());
+    REQUIRE(Save(kStep - 1, kStep));
+    REQUIRE((read == std::vector<void*>{a.data(), b.data()}));
+    const auto& first = Peer::Record(cache, key);
+    REQUIRE(first.stored.size() == 7 && first.offsets.size() == 7);
+    REQUIRE(first.stored[0] > 0 && first.stored[0] < kBlock);
+    REQUIRE(first.stored[4] == kBlock && first.offsets[4] == first.stored[0]);
+    REQUIRE(!first.stored[1] && !first.stored[2] && !first.stored[3] &&
+            !first.stored[5] && !first.stored[6]);
+    const size_t early = first.stored[0] + kBlock;
+    REQUIRE(first.prepared_bytes == early && first.stored_bytes == early);
+    REQUIRE(cache.Bytes() >= 4 * kBlock + (1 << 20) + 8192);
+    REQUIRE(!cache.AcquireNew(key));
+    std::fill(a.begin() + kBlock, a.end(), 54);
+    std::fill(b.begin() + kBlock, b.end(), 65);
+    REQUIRE(Save(kStep, 2 * kStep));
+    REQUIRE((read == std::vector<void*>{a.data() + kBlock, b.data() + kBlock}));
+    REQUIRE(!Restore() && read.empty());
+    std::fill(tail.begin(), tail.end(), 76);
+    a.back() = 87;
+    b.back() = 98;
+    const auto old_a = a, old_b = b, old_tail = tail;
+    REQUIRE(Save(2 * kStep, 0));
+    REQUIRE((read == std::vector<void*>{a.data() + kBlock * 2, tail.data(),
+                                       b.data() + kBlock * 2}));
+    REQUIRE(!Restore() && read.empty());
+    const auto& record = Peer::Record(cache, key);
+    REQUIRE(record.sources.empty() && !record.prepared_rows);
+    REQUIRE(record.prepared_bytes == record.stored_bytes);
+    REQUIRE(record.stored_bytes < record.bytes && record.bytes <= cache.Bytes());
+    size_t end = 0;
+    for (int block : {0, 4, 1, 5, 2, 3, 6}) {
+      REQUIRE(record.offsets[block] == end && record.stored[block] > 0);
+      end += record.stored[block];
+    }
+    REQUIRE(end == record.stored_bytes && record.offsets[1] == early);
+    std::printf("PASS appended early=%zu stored=%zu logical=%zu blocks=%zu\n",
+                early, end, record.bytes, record.offsets.size());
+    REQUIRE(record.digests.size() == 12);
+    auto digests = record.digests;
+    auto stored = record.stored;
+    cache.Release(key, true);
+    REQUIRE(cache.Acquire(key));
+    std::fill(a.begin(), a.end(), 0);
+    std::fill(b.begin(), b.end(), 0);
+    std::fill(tail.begin(), tail.end(), 0);
+    REQUIRE(Restore() && read.size() == 7);
+    REQUIRE(a == old_a && b == old_b && tail == old_tail);
+    cache.Release(key, false);
+    REQUIRE(cache.Acquire("ordinary"));
+    REQUIRE(cache.Save("ordinary", tokens, ranges, copy, cancel, -1, nullptr,
+                       kTarget));
+    const std::string ordinary = "ordinary";
+    const auto& canonical = Peer::Record(cache, ordinary);
+    REQUIRE(canonical.digests == digests && canonical.stored == stored);
+    REQUIRE(canonical.offsets.empty());
+    cache.Release("ordinary", false);
+    Peer::Record(cache, key).digests[1][3] ^= 1;
+    REQUIRE(cache.Acquire(key));
+    REQUIRE(!Restore() && read.empty());
+    cache.Release(key, false);
+    REQUIRE(!cache.Bytes());
+    return true;
+  }
+  bool Corrupt(const char* dir, int mode) {
+    REQUIRE(Open(dir));
+    REQUIRE(Save(0, kStep) && Save(kStep, 2 * kStep) && Save(2 * kStep, 0));
+    auto& e = Peer::Record(cache, key);
+    if (mode == 0) ++e.offsets[0];
+    if (mode == 1) e.offsets[0] = e.stored_bytes;
+    if (mode == 2) e.offsets[0] = e.offsets[4];
+    if (mode == 3) e.stored[0] = 0;
+    if (mode == 4) e.offsets.clear();
+    if (mode == 5) e.stored[0] = kBlock + 4096;
+    if (mode == 6) ++e.stored_bytes;
+    cache.Release(key, true);
+    REQUIRE(cache.Acquire(key));
+    REQUIRE(!Restore() && read.empty() && !cache.Bytes());
+    cache.Release(key, false);
+    return true;
+  }
+
+  bool UnderBudget(const char* dir) {
+    tokens.back() = -1;
+    REQUIRE(cache.Open(dir, 1, 4 * kBlock, false, false, true));
+    REQUIRE(cache.AcquireNew(key));
+    REQUIRE(!Save(0, kStep) && read.empty() && !cache.Bytes());
+    cache.Release(key, false);
+    return true;
+  }
+
+  bool Interrupt(const char* dir, int mode) {
+    REQUIRE(Open(dir));
+    REQUIRE(Save(0, kStep));
+    if (mode == 0) {
+      // Even a successful request must discard an unfinished file.
+    } else {
+      if (mode == 1) tokens[0] ^= 1;
+      if (mode == 2) ranges[0].data = b.data();
+      if (mode == 3) ++ranges[2].kv_row_bytes;
+      if (mode == 4) stop = true;
+      if (mode == 5) fail = true;
+      if (mode == 6) ranges[1].bytes -= 1;
+      if (mode == 10) ranges[0].bf16 = false;
+      if (mode == 11) Peer::Record(cache, key).stored[0] = 0;
+      if (mode == 12) Peer::Record(cache, key).stored[1] = kBlock;
+      if (mode == 13) Peer::Record(cache, key).offsets.pop_back();
+      if (mode == 14) ++Peer::Record(cache, key).prepared_bytes;
+      if (mode == 15) REQUIRE(Peer::ShortWrite(cache));
+      const int before = mode == 7 ? kStep - 1 : kStep;
+      const int ready = mode == 8 ? kStep : mode == 9 ? kRows : 0;
+      REQUIRE(!Save(before, ready));
+    }
+    cache.Release(key, true);
+    stop = fail = false;
+    REQUIRE(!cache.Bytes());
+    REQUIRE(cache.Acquire(key));
+    REQUIRE(!Restore() && read.empty());
+    cache.Release(key, false);
+    return true;
+  }
+};
+}  // namespace
+
+int main(int argc, char** argv) {
+  if (int worker = q4t::server::MaybeRunCacheWorker(argc, argv); worker >= 0)
+    return worker;
+  if (argc != 2 || !Check().Commit(argv[1])) return 1;
+  std::puts("PASS canonical digests, partial boundaries, exact restore");
+  for (int mode = 0; mode < 16; ++mode)
+    if (!Check().Interrupt(argv[1], mode)) return 1;
+  std::puts("PASS 16 interrupted or mismatched staged writes");
+  for (int mode = 0; mode < 7; ++mode)
+    if (!Check().Corrupt(argv[1], mode)) return 1;
+  std::puts("PASS 7 malformed offsets or sizes, no restore copy");
+  if (!Check().UnderBudget(argv[1])) return 1;
+  std::puts("PASS full logical admission before packing");
+}
