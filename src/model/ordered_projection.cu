@@ -233,67 +233,27 @@ constexpr int kColumns = 4;
 constexpr int kHcWarp = 32;
 static_assert(kHcPacks % kTile == 0 && kHcPacks % kHcWarp == 0);
 
-using HcSlice = Pack[kColumns + 1][kHcWarp + 1];
-
-__device__ __forceinline__ void FetchHcSlice(HcSlice& slice, const Pack* x,
-                                             const Pack* w) {
-  const int lane = threadIdx.x;
-  __pipeline_memcpy_async(&slice[0][lane], x + lane, sizeof(Pack));
-#pragma unroll
-  for (int i = 0; i < kColumns; ++i)
-    __pipeline_memcpy_async(&slice[i + 1][lane], w + i * kHcPacks + lane,
-                            sizeof(Pack));
-  __pipeline_commit();
-}
-
-template <int Columns, bool Paired = false>
+template <int Columns>
 __global__ void ProjectHcRow(const Pack* __restrict__ x,
                              const Pack* __restrict__ w,
-                             __nv_bfloat16* __restrict__ out,
-                             const Pack* inject_w,
-                             __nv_bfloat16* inject) {
-  static_assert(!Paired || Columns == 256);
+                             __nv_bfloat16* __restrict__ out) {
   x += static_cast<size_t>(blockIdx.y) * kHcPacks;
   out += static_cast<size_t>(blockIdx.y) * Columns;
-  int first = blockIdx.x * kColumns;
-  if constexpr (Paired) {
-    // The extra CTA reads the same row and writes four disjoint results.
-    if (first == Columns) {
-      w = inject_w;
-      out = inject;
-      first = 0;
-    }
-  }
+  const int first = blockIdx.x * kColumns;
   // Pad each row by one vector so the four readers use distinct banks.
-  constexpr int width = Paired ? kHcWarp : kTile;
-  __shared__ Pack tiles[Paired ? 2 : 1][kColumns + 1][width + 1];
+  __shared__ Pack tile[kColumns + 1][kTile + 1];
   const int tid = threadIdx.x;
   float acc = 0;
   w += first * kHcPacks;
-  if constexpr (Paired) FetchHcSlice(tiles[0], x, w);
-  for (int base = 0; base < kHcPacks; base += width) {
-    const int slot = Paired ? (base / width) & 1 : 0;
-    auto& tile = tiles[slot];
-    if constexpr (Paired) {
-      // One warp stages the next slice while four lanes evaluate every
-      // channel of the current one. No partial results cross lane boundaries.
-      const int next = base + width;
-      if (next < kHcPacks)
-        FetchHcSlice(tiles[slot ^ 1], x + next, w + next);
-      else
-        __pipeline_commit();  // Drain the last actual copy below.
-      __pipeline_wait_prior(1);
-      __syncwarp();
-    } else {
-      tile[0][tid] = x[base + tid];
+  for (int base = 0; base < kHcPacks; base += kTile) {
+    tile[0][tid] = x[base + tid];
 #pragma unroll
-      for (int i = 0; i < kColumns; ++i)
-        tile[i + 1][tid] = w[i * kHcPacks + base + tid];
-      __syncthreads();
-    }
+    for (int i = 0; i < kColumns; ++i)
+      tile[i + 1][tid] = w[i * kHcPacks + base + tid];
+    __syncthreads();
     if (tid < kColumns) {
 #pragma unroll 8
-      for (int j = 0; j < width; ++j) {
+      for (int j = 0; j < kTile; ++j) {
         const Pack inputs = tile[0][j];
         const Pack weights = tile[tid + 1][j];
 #pragma unroll
@@ -302,12 +262,75 @@ __global__ void ProjectHcRow(const Pack* __restrict__ x,
                           __bfloat162float(weights.value[k]), acc);
       }
     }
-    if constexpr (Paired)
-      __syncwarp();
-    else
-      __syncthreads();
+    __syncthreads();
   }
   if (tid < kColumns) out[first + tid] = __float2bfloat16_rn(acc);
+}
+
+// For one 35B HC row, five producer warps expand the normalized input
+// and four consecutive weights. One other warp runs four ordered dots.
+// Separate the low and high quads so producers write contiguous vectors.
+// The extra quad lets the four readers use distinct banks.
+constexpr int kHcFeedThreads = (kColumns + 2) * kHcWarp;
+using HcPlane = Quad[2 * kHcWarp + 1];
+
+__device__ __forceinline__ void ExpandHc(HcPlane& dst, Pack pack, int lane) {
+#pragma unroll
+  for (int h = 0; h < 2; ++h) {
+    Quad q;
+#pragma unroll
+    for (int j = 0; j < 4; ++j)
+      q.value[j] = __bfloat162float(pack.value[h * 4 + j]);
+    dst[h * kHcWarp + lane] = q;
+  }
+}
+
+__global__ __launch_bounds__(kHcFeedThreads, 4) void ProjectHcFeed(
+    const Pack* x, const Pack* weight, __nv_bfloat16* output,
+    const Pack* inject_weight, __nv_bfloat16* inject) {
+  constexpr int rounds = kHcPacks / kHcWarp;
+  static_assert(kHcWarp == 32 && rounds >= 2 && kColumns == 4);
+  const bool gate = blockIdx.x == 256 / kColumns;
+  const int first = gate ? 0 : blockIdx.x * kColumns;
+  const int tid = threadIdx.x;
+  const int lane = tid % kHcWarp;
+  const int plane = tid / kHcWarp - 1;
+  __shared__ HcPlane ring[2][kColumns + 1];
+  const Pack* src = nullptr;
+  Pack next{};
+  if (plane >= 0) {
+    src = plane == 0 ? x
+                     : (gate ? inject_weight : weight) +
+                           (first + plane - 1) * kHcPacks;
+    const Pack head = src[lane];
+    next = src[lane + kHcWarp];
+    ExpandHc(ring[0][plane], head, lane);
+  }
+  float acc = 0;
+#pragma unroll 1
+  for (int r = 0; r < rounds; ++r) {
+    // All warps participate. Publish this slot and retire the previous
+    // readers before its storage can be reused for the next round.
+    __syncthreads();
+    const int slot = r & 1;
+    if (tid < kColumns) {
+#pragma unroll
+      for (int i = 0; i < 2 * kHcWarp; ++i) {
+        const int col = i / 2 + (i % 2) * kHcWarp;
+        const Quad a = ring[slot][0][col];
+        const Quad b = ring[slot][1 + tid][col];
+#pragma unroll
+        for (int j = 0; j < 4; ++j)
+          acc = __fmaf_rn(a.value[j], b.value[j], acc);
+      }
+    } else if (plane >= 0 && r + 1 < rounds) {
+      const Pack ready = next;
+      if (r + 2 < rounds) next = src[lane + (r + 2) * kHcWarp];
+      ExpandHc(ring[slot ^ 1][plane], ready, lane);
+    }
+  }
+  if (tid < kColumns)
+    (gate ? inject : output)[first + tid] = __float2bfloat16_rn(acc);
 }
 
 // Issue consecutive 128-byte spans ahead of the dependent FP32 chain.
@@ -580,11 +603,10 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
     ProjectHcInject<<<(m - 1) / kInjectRows + 1, 32, 0, stream>>>(
         input, weight, output, m);
   } else if (k == 8192 && n == 4) {
-    ProjectHcRow<4><<<dim3(1, m), kTile, 0, stream>>>(input, weight, output,
-                                                       nullptr, nullptr);
+    ProjectHcRow<4><<<dim3(1, m), kTile, 0, stream>>>(input, weight, output);
   } else if (m == 1 && k == 8192 && n == 256) {
-    ProjectHcRow<256><<<n / kColumns, kTile, 0, stream>>>(
-        input, weight, output, nullptr, nullptr);
+    ProjectHcRow<256><<<n / kColumns, kTile, 0, stream>>>(input, weight,
+                                                         output);
   } else if (m == 1 && n >= 2048 && n % 32 == 0 &&
              (k == 2048 || k == 4096)) {
     ProjectWide<<<tiles, 32, 0, stream>>>(input, weight, output, k / 8);
@@ -649,7 +671,7 @@ bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
         reinterpret_cast<uintptr_t>(down_weight) |
         reinterpret_cast<uintptr_t>(inject_weight)) & 15u))
     return false;
-  ProjectHcRow<256, true><<<256 / kColumns + 1, kHcWarp, 0, stream>>>(
+  ProjectHcFeed<<<256 / kColumns + 1, kHcFeedThreads, 0, stream>>>(
       reinterpret_cast<const Pack*>(x),
       reinterpret_cast<const Pack*>(down_weight),
       reinterpret_cast<__nv_bfloat16*>(down),
