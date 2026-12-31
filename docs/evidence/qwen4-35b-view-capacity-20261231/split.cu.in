@@ -1,0 +1,198 @@
+// Exercise both real capacity boundaries with synthetic BF16 weights.
+// Poison the unselected storage after producing the strict reference.
+// Run under a GPU lease. No checkpoint files or model loader are used.
+#include "q4t/model/ordered_projection.h"
+#include "src/model/gdn_storage.cuh"
+
+#include <cuda_runtime.h>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+namespace {
+
+namespace storage = q4t::model::gdn_storage;
+
+void Check(bool value) {
+  if (!value) std::abort();
+}
+
+void Cuda(cudaError_t result) {
+  if (result != cudaSuccess) {
+    std::fprintf(stderr, "%s\n", cudaGetErrorString(result));
+    std::abort();
+  }
+}
+
+constexpr int kWidth = 2048;
+constexpr int kQ = 8192;
+constexpr int kZ = 4096;
+constexpr int kOutput = kQ + kZ + 64;
+constexpr size_t kGuard = 256;
+constexpr unsigned kQMax = storage::kQkvGroups / storage::kTailRatio;
+constexpr unsigned kZMax = storage::kZGroups / storage::kTailRatio;
+static_assert(kQMax == 4096 && kZMax == 2048);
+
+struct Buffer {
+  uint16_t* data = nullptr;
+  explicit Buffer(size_t elements) {
+    Cuda(cudaMalloc(&data, elements * sizeof(uint16_t)));
+  }
+  ~Buffer() { Cuda(cudaFree(data)); }
+  Buffer(const Buffer&) = delete;
+  Buffer& operator=(const Buffer&) = delete;
+};
+
+// Every group fits exactly until we widen the exponent of one entry.
+void Fill(uint16_t* data, unsigned rows, unsigned tails, unsigned seed) {
+  std::vector<uint16_t> host(rows * kWidth);
+  for (auto& value : host) {
+    seed = seed * 1664525u + 1013904223u;
+    value = 0x3800u | ((seed >> 16) & 0x87ff);
+  }
+  for (unsigned group = 0; group < tails; ++group) {
+    const size_t first = size_t{group / 256} * 32 * kWidth;
+    host[first + (group % 256) * 8] = 0x2000;
+  }
+  Cuda(cudaMemcpy(data, host.data(), host.size() * 2,
+                  cudaMemcpyHostToDevice));
+}
+
+// Real geometry plus individual fallback cases, on synthetic device data.
+// No model weights. Each source is overwritten after a stored projection.
+void Verify(const storage::View view, uint16_t* x, uint16_t* gates,
+            uint16_t* q, uint16_t* z, unsigned qt, unsigned zt,
+            unsigned seed) {
+  const bool compact = view.Compact();
+  Fill(q, kQ, qt, seed + qt + 1);
+  Fill(z, kZ, zt, seed + zt + 3);
+  Buffer exact(kOutput), result(kOutput);
+  auto* a = gates;
+  auto* b = gates + 32 * kWidth;
+  auto* ref = exact.data;
+  auto* y = result.data;
+  Cuda(cudaMemset(y, 0xff, kOutput * 2));
+  Cuda(cudaMemset(ref, 0xee, kOutput * 2));
+  auto bad = view;
+  bad.qkv = bad.qkv.subspan(1);
+  Check(!storage::Build(bad, q, z, nullptr));
+  Check(!storage::Build(view, q + 1, z, nullptr));
+  Check(!storage::Build(view, q, nullptr, nullptr));
+  Check(q4t::model::OrderedGdnRow(x, q, z, a, b, ref, ref + kQ,
+                                  ref + kQ + kZ, ref + kQ + kZ + 32, nullptr));
+  Check(storage::Build(view, q, z, nullptr));
+  std::array<unsigned, 2> counts;
+  Cuda(cudaMemcpy(counts.data(), view.qkv.data(), sizeof(counts),
+                  cudaMemcpyDeviceToHost));
+  Check(counts[0] == qt && counts[1] == zt);
+  if (compact && qt > kQMax) {
+    Cuda(cudaMemset(view.qkv.data() + storage::kHeader, 0,
+                    view.qkv.size() - storage::kHeader));
+  } else {
+    Cuda(cudaMemset(q, 0, kQ * kWidth * 2));
+  }
+  if (compact && zt > kZMax) {
+    Cuda(cudaMemset(view.z.data(), 0, view.z.size()));
+  } else {
+    Cuda(cudaMemset(z, 0, kZ * kWidth * 2));
+  }
+  const auto run = [&](storage::View region, const uint16_t* q_raw,
+                       const uint16_t* z_raw) {
+    return storage::InputRow(x, region, a, b, y, y + kQ, y + kQ + kZ,
+                             y + kQ + kZ + 32, nullptr, q_raw, z_raw);
+  };
+  Check(!run(bad, q, z));
+  if (compact) {
+    bad = view;
+    bad.z = bad.z.first(bad.z.size() - 1);
+    Check(!run(bad, q, z));
+    bad.z = view.qkv.first(storage::kCompactZ);
+    Check(!run(bad, q, z));
+    Check(!run(view, nullptr, z));
+    Check(!run(view, q, z + 1));
+  }
+  Check(run(view, compact ? q : nullptr, compact ? z : nullptr));
+  std::vector<uint16_t> left(kOutput), right(kOutput);
+  Cuda(cudaMemcpy(left.data(), ref, kOutput * 2, cudaMemcpyDeviceToHost));
+  Cuda(cudaMemcpy(right.data(), y, kOutput * 2, cudaMemcpyDeviceToHost));
+  Check(left == right);
+  for (uint16_t value : left) Check((value & 0x7f80u) != 0x7f80u);
+  Check(std::any_of(left.begin(), left.begin() + kQ,
+                    [](auto value) { return value != 0; }));
+  Check(std::any_of(left.begin() + kQ, left.begin() + kQ + kZ,
+                    [](auto value) { return value != 0; }));
+  std::printf("{\"bytes\":%zu,\"qkv_raw\":%u,\"z_raw\":%u,"
+              "\"compared\":%d,\"mismatch\":0}\n",
+              view.qkv.size() + view.z.size(), counts[0], counts[1], kOutput);
+}
+
+struct Guarded {
+  Buffer allocation;
+  std::span<char> area;
+  explicit Guarded(size_t n)
+      : allocation(n / 2 + kGuard),
+        area(reinterpret_cast<char*>(allocation.data) + kGuard, n) {
+    Cuda(cudaMemset(area.data() - kGuard, 0xa5, area.size() + 2 * kGuard));
+  }
+
+  void CheckFree(size_t used) {
+    Check(used <= area.size());
+    const auto check = [](char* ptr, size_t n) {
+      std::vector<unsigned char> bytes(n);
+      Cuda(cudaMemcpy(bytes.data(), ptr, n, cudaMemcpyDeviceToHost));
+      for (unsigned char c : bytes) Check(c == 0xa5);
+    };
+    check(area.data() - kGuard, kGuard);
+    check(area.data() + used, area.size() - used + kGuard);
+  }
+};
+
+}  // namespace
+
+int main() {
+  Buffer x(kWidth), gates(64 * kWidth), q(kQ * kWidth), z(kZ * kWidth);
+  Fill(x.data, 1, 0, 127);
+  Fill(gates.data, 64, 0, 269);
+  Guarded dense(1017118720 - 134435072), head(958726144 - 786929152);
+  Guarded ping(4095 * 8192 * 2), pong(4095 * 8192 * 2);
+  Guarded full(storage::kSlot);
+  storage::SplitViews views;
+  constexpr size_t unit = storage::kCompactZ;
+  constexpr size_t q_total = 30 * storage::kCompactQ;
+  Check(!storage::PlanSplit(dense.area.first(q_total - 1), head.area,
+                            ping.area, pong.area, views));
+  Check(!storage::PlanSplit(dense.area, head.area, ping.area,
+                            pong.area.first(4 * unit - 1), views));
+  Check(storage::PlanSplit(dense.area, head.area, ping.area,
+                           pong.area.first(4 * unit), views));
+  Check(storage::PlanSplit(dense.area, head.area, ping.area, pong.area,
+                           views));
+  constexpr std::array<std::array<unsigned, 2>, 7> cases = {{
+      {0, 0}, {kQMax - 1, kZMax - 1}, {kQMax, kZMax},
+      {kQMax + 1, kZMax}, {kQMax, kZMax + 1},
+      {kQMax + 1, kZMax + 1}, {65536, 32768}}};
+  for (size_t i = 0; i < views.size(); ++i) {
+    auto v = views[i];
+    Check(v.qkv.data() == dense.area.data() + i * storage::kCompactQ);
+    char* expected = i < 8 ? dense.area.data() + q_total + i * unit
+                     : i < 21 ? head.area.data() + (i - 8) * unit
+                     : i < 26 ? ping.area.data() + (i - 21) * unit
+                              : pong.area.data() + (i - 26) * unit;
+    Check(v.z.data() == expected);
+    const auto [qt, zt] = cases[i % cases.size()];
+    Verify(v, x.data, gates.data, q.data, z.data, qt, zt, i);
+  }
+  Verify({full.area, {}}, x.data, gates.data, q.data, z.data, 65536, 32768, 30);
+  dense.CheckFree(q_total + 8 * unit);
+  head.CheckFree(13 * unit);
+  ping.CheckFree(5 * unit);
+  pong.CheckFree(4 * unit);
+  full.CheckFree(storage::kSlot);
+  std::puts("split=pass layers=30 z=8,13,5,4 regions=5 guard=256");
+  return 0;
+}

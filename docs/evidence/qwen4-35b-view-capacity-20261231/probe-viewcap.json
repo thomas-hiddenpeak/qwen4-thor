@@ -1,0 +1,77 @@
+{
+  "program": "3723d44089fad948acbd0f63668c87346889b8ecb3b88e078532a097199af93f",
+  "child": {
+    "utc": "2026-12-31T15:07:57.320384+00:00",
+    "monotonic": 6919759.837266579,
+    "pid": 459022,
+    "event": "child_started",
+    "child_pid": 459026
+  },
+  "cases": [
+    {
+      "bytes": 38928640,
+      "qkv_raw": 0,
+      "z_raw": 0,
+      "compared": 12352,
+      "guard": 256,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4095,
+      "z_raw": 2047,
+      "compared": 12352,
+      "guard": 256,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4096,
+      "z_raw": 2048,
+      "compared": 12352,
+      "guard": 256,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4097,
+      "z_raw": 2048,
+      "compared": 12352,
+      "guard": 256,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4096,
+      "z_raw": 2049,
+      "compared": 12352,
+      "guard": 256,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4097,
+      "z_raw": 2049,
+      "compared": 12352,
+      "guard": 256,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 65536,
+      "z_raw": 32768,
+      "compared": 12352,
+      "guard": 256,
+      "mismatch": 0
+    },
+    {
+      "bytes": 50725120,
+      "qkv_raw": 65536,
+      "z_raw": 32768,
+      "compared": 12352,
+      "guard": 256,
+      "mismatch": 0
+    }
+  ],
+  "workspace": "a675b2baf4460bd76ad647f02e07cad1a3e4671c"
+}

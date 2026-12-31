@@ -1,0 +1,233 @@
+{
+  "split": [
+    "split=pass layers=30 z=8,13,5,4 regions=5 guard=256"
+  ],
+  "program": "9e09a8c652077b624a2a30f037a54567f5b62cf55d7bd6774f96542d09caa9ac",
+  "child": {
+    "utc": "2026-12-31T15:13:29.986129+00:00",
+    "monotonic": 6920092.503010408,
+    "pid": 461513,
+    "event": "child_started",
+    "child_pid": 461517
+  },
+  "cases": [
+    {
+      "bytes": 38928640,
+      "qkv_raw": 0,
+      "z_raw": 0,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4095,
+      "z_raw": 2047,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4096,
+      "z_raw": 2048,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4097,
+      "z_raw": 2048,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4096,
+      "z_raw": 2049,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4097,
+      "z_raw": 2049,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 65536,
+      "z_raw": 32768,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 0,
+      "z_raw": 0,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4095,
+      "z_raw": 2047,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4096,
+      "z_raw": 2048,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4097,
+      "z_raw": 2048,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4096,
+      "z_raw": 2049,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4097,
+      "z_raw": 2049,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 65536,
+      "z_raw": 32768,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 0,
+      "z_raw": 0,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4095,
+      "z_raw": 2047,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4096,
+      "z_raw": 2048,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4097,
+      "z_raw": 2048,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4096,
+      "z_raw": 2049,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4097,
+      "z_raw": 2049,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 65536,
+      "z_raw": 32768,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 0,
+      "z_raw": 0,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4095,
+      "z_raw": 2047,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4096,
+      "z_raw": 2048,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4097,
+      "z_raw": 2048,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4096,
+      "z_raw": 2049,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4097,
+      "z_raw": 2049,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 65536,
+      "z_raw": 32768,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 0,
+      "z_raw": 0,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 38928640,
+      "qkv_raw": 4095,
+      "z_raw": 2047,
+      "compared": 12352,
+      "mismatch": 0
+    },
+    {
+      "bytes": 50725120,
+      "qkv_raw": 65536,
+      "z_raw": 32768,
+      "compared": 12352,
+      "mismatch": 0
+    }
+  ],
+  "workspace": "771d19f2beb19b6b7b96f18dd7f8585e62b64ea8"
+}
