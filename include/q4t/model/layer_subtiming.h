@@ -53,7 +53,7 @@ struct LayerSubTiming {
   size_t last_recorded = 0;
 
   static LayerSubTiming& Instance() {
-    static LayerSubTiming inst;
+    static thread_local LayerSubTiming inst;
     return inst;
   }
   void Begin(int nl, int expected_qsa_layers = 0) {
@@ -167,20 +167,24 @@ struct LayerSubTiming {
     pair_done.clear();
   }
 
-  // An early model error must not leave a partial prefill measurement alive
+  // An early model error must not leave a partial layer measurement alive
   // for the next forward. CUDA defers event destruction while it is in use.
-  void DiscardQsa() {
-    if (!active || qsa_expected_layers <= 0) return;
+  void Discard() {
+    if (!active) return;
     active = false;
     qsa_valid = false;
-    std::fprintf(stderr, "[qsa-subtiming] valid=0 error=forward_aborted\n");
+    if (qsa_expected_layers > 0)
+      std::fprintf(stderr, "[qsa-subtiming] valid=0 error=forward_aborted\n");
     for (auto& e : ev) cudaEventDestroy(e);
     ev.clear();
     pair_done.clear();
   }
+  void DiscardQsa() {
+    if (qsa_expected_layers > 0) Discard();
+  }
 };
 
-// Only the new explicit QSA mode opts into this early-return cleanup.
+// Kept for standalone callers that only own QSA observations.
 struct QsaSubTimingGuard {
   bool enabled = false;
   ~QsaSubTimingGuard() {
