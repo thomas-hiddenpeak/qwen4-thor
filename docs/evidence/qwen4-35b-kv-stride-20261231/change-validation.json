@@ -1,8 +1,8 @@
 {
   "level": 2,
   "inputs": {
-    ".github/workflows/change-checks.yml": "b263186ed2e097fb397030382b91980d2e3985cd1dd4e6495b66e4fb1f82db51",
-    ".github/workflows/host-checks.yml": "21c3b728fa7123d3a9852bb3a4bf22bcf18fee926b72bf88d8714fb3cf2deb67",
+    ".github/workflows/change-checks.yml": "2be7fb26787ae4ac9afb4c48e47bc4f67262df83e7376b6838d0405afd1c191f",
+    ".github/workflows/host-checks.yml": "0599b1b55bb4fdb8d6a2302965e0912486e2057a82dcc8ccbc20a513e64958a1",
     "CMakeLists.txt": "9afe861a46ec2abc655e2689e3eec06670178e8563e1e3d4b87b25e8834f10a0",
     "docs/evidence/qwen4-35b-arena-20261231/verify.py": "a5650571800f7d487407311f38e162455a16a153ee8b8ee4663e3f0b959d79f4",
     "docs/evidence/qwen4-35b-balance-20261231/verify.py": "7ec27a8ffd7a0d6b6944977c1c1e75d3a3abe8ef10d08e2fa54b87805beffb3f",
@@ -49,11 +49,12 @@
     "docs/evidence/qwen4-35b-staging-20261230/verify.py": "f7f99843f78f10f4f48c6547dae0b516d2b09c41d2c51343c94da935d0246544",
     "docs/evidence/qwen4-35b-vocab-20261231/verify.py": "88c4dc8e4f0d8873042be7c571d0b0c040659cef2fa0380a93e26285ca031d5b",
     "docs/evidence/qwen4-35b-writecheck-20261231/verify.py": "c7ddece182587f1365791dbb0928e8d4e341be655b31f5475ff9129e8bc08ed5",
-    "docs/serve-input-semantics-v1.json": "23b7fbf6cefb6b9605c6d6d2cb6629fac830219c3d3618b4c6d11fb280e331ce",
+    "docs/serve-input-semantics-v1.json": "d9ecd9b45f2fe186f44c71a3912d8bf87b5c4f3e08afe8d9361eaa64f1d6dd74",
     "include/q4t/model/decoder_layer.h": "2f42b44002b2eaab146b0c9f69637fe597c8f14697fe79436c158135108552eb",
     "include/q4t/model/linear_attention.h": "d48390aa29ca97f9bd3f6601a48e34a44a4d29fcd49dd197689d2240fcfc3890",
     "include/q4t/model/model.h": "3c7793daebbeb50724a1904da609a335fc653f4f99f611388ca4f215af71f57a",
     "include/q4t/model/model_head.h": "eff1c9ee966d4110c09fa36982b8289a41e7b9329438645ba6e5aeb8f69e8f64",
+    "include/q4t/runtime/device_memory.h": "23a00cc4a04e7fde691f13fe1c046d7cc05a2661e5bf4fc7cbaeda72751a5585",
     "include/q4t/server/session_cache.h": "354bb7552601ad57d7f03e8bd15969bba568d0af651072114850fef4c82c70ac",
     "src/main.cpp": "c00836b15a8d344f9323f955d96d2aabea2df9ede479b97ad88d8bf59b91a984",
     "src/model/decoder_layer.cu": "b8d452f01c53ff36427fa5758064f9bc858d7dc819ecd766f3e99ad5965ba75b",
@@ -67,13 +68,15 @@
     "src/model/vocab_bits.cuh": "55c3782ed66ef9e48afa53547e43ef1819e635f50b7b42df9aaa1fd8295d85a7",
     "src/model/vocab_storage.cuh": "1ef7091877e3f4e5b2bf9b59d1ce4b83762ddeca908d73c4e0f4cb86a55561ec",
     "src/model/vocab_storage_impl.cuh": "5e9c764096b59c78bb4c00b67b2ca7cc994b06fe9cc12437aba12b1e789ae1f0",
+    "src/runtime/cuda_allocation_quota.cpp": "01062c36e3c91cb5c4b0dd4ac96698a082953d7ae74a834cbf8ab98a08f3d734",
     "src/server/cache_io.cpp": "c089747fd28917be770e03ad08f5f2e3f3d71ddc988139735e4eb306852df7d1",
     "src/server/cache_worker.cpp": "17f69350f9b85048ea23bc497a1a99caa1760244de6da14cb9295a2c97155706",
     "src/server/chat_embeddings.cpp": "be73b75e6cafe5561ca7c01b5daa0e9b2e1ca3acc68aa8752d3e1e5eb118043d",
-    "src/server/chat_generation.cpp": "7cdacf261f803d243768abefd4d6743ba50bac1a80bb3a045949b0beb8e4959d",
+    "src/server/chat_generation.cpp": "d3b4f6b7b3862ceb533a02a0b7112b18745770cf67cf892a5580c1a09f5dbf07",
     "src/server/chat_scheduler.cpp": "fa100a1c6bd745aa7dec9bd1780b8124b2b341fed25f72e96acb4cc4b0d6840a",
     "src/server/chat_server.cpp": "84c2a535ced214a6ab2a0aed1aab369fbf3e941543e98b888f81f37f22fe54bd",
     "src/server/grammar_process.cpp": "f6cd476a9cb74646f76ad205fb8f6670ed51453ab4b45ad88613d69e0ddb2471",
+    "src/server/prefix_readback.h": "8ab05607fd134cfcbdbf2289ccdc593f05f4869af8d4fa2194db495da747a662",
     "src/server/session_cache.cpp": "48d234fafde5ed0892c6a6f4c17331d91f9da2f11f20fa831f63200c129e6b30",
     "src/server/session_state.cpp": "3530a6daf83fe23f976e3d9136c14f9774d7b83dfc01139d591a44a3c431a52c",
     "src/server/worker_io_broker.cpp": "bb7ead8d038868af5bdca8148bec08d313eeb685fefaf57c502ee97e0a29830a",
@@ -85,11 +88,11 @@
     "tools/evalscope/nvml_process_query.py": "0c7fff41c009a455ebfdfb4b84bae814b553647bea594f0f58e3a92eba5495da",
     "tools/evalscope/response_identity.py": "2102fb7a401786a55dba5b8845985b69a36b4279c52a6e4d1610a11ccd1b6e7a",
     "tools/evalscope/run_acceptance.py": "88fbb49d525512033909a893d3541f613da3d1d6f02a832d315e83bdc13d4bba",
-    "tools/serve_audit/inventory.json": "fd0711a3259fa617a14a4ba2253e8a6583f0b6a4cc5e045edaebbc137f0010ab",
+    "tools/serve_audit/inventory.json": "f8d7d4ec0466b0772f5bc07c4cbd6658a8fde1b2610df88577ca1b85e2765c49",
     "tools/verify/text_capture.cpp": "b4872a66ff5f876ed67cefcf354ef328e25b70ee426e19ca189643f425d886eb"
   },
   "artifacts": {
-    "docs/evidence/qwen4-35b-kv-stride-20261231/SHA256SUMS": "01e8479ea0282f60e79c4f60d38baac9b56faa3dfdd54061c6d25d433e45430b",
+    "docs/evidence/qwen4-35b-kv-stride-20261231/SHA256SUMS": "972909d30ee11479a46c38ee765907ef8d894043859e6128c79f3514be123aad",
     "docs/evidence/qwen4-35b-kv-stride-20261231/cold-kvstride-lease.json": "1cea0c61b5d847e0a041cb0d63dceae62499ee1f6f173a4c331c71ab9b164637",
     "docs/evidence/qwen4-35b-kv-stride-20261231/cold-kvstride-modes.json": "6e39184aea2ba50bbe875d7f7facd982b950693de863616bd29adfb2703bdb75",
     "docs/evidence/qwen4-35b-kv-stride-20261231/cold-kvstride-queries.jsonl": "02c3154749fc91c7d53d1ceda330574856eb0aa3409e41bf35d9d30fc14b271a",
@@ -97,6 +100,12 @@
     "docs/evidence/qwen4-35b-kv-stride-20261231/cold-kvstride-window.json": "12e546d675616e68a59d0514f6826dc11243abc535f991bcc36fd67db421c5fd",
     "docs/evidence/qwen4-35b-kv-stride-20261231/cold-kvstride.json": "c4d9855bf18903d135863d84480cb7d9217dd9fe09d8f80f6ba8991931daaa39",
     "docs/evidence/qwen4-35b-kv-stride-20261231/contracts.txt": "506d839147cdb6aa52c9323b4ed1bb9cc78f4b6320d5eeef3a267b496b5d6b04",
+    "docs/evidence/qwen4-35b-kv-stride-20261231/deep-kvstream-lease.json": "a9e20c4a6f212ef897e0f08bf4bb6de2f636918ec12fab2eea476e4d86406ce7",
+    "docs/evidence/qwen4-35b-kv-stride-20261231/deep-kvstream-modes.json": "3f92433552ffe12673dbf48e2288b06d9498fc0d18906eabff32258b220e969c",
+    "docs/evidence/qwen4-35b-kv-stride-20261231/deep-kvstream-queries.jsonl": "6b26b02d678329d788ffc25b29ee617b2da0d366126ade284e44de9a8dd95d3b",
+    "docs/evidence/qwen4-35b-kv-stride-20261231/deep-kvstream-result.json": "acf82824d0d9db063eed94105418174ec4baee1f2e7bd3cc289b3b2dd9aec0b3",
+    "docs/evidence/qwen4-35b-kv-stride-20261231/deep-kvstream-window.json": "8054f496c08c88b94930f913966df20b754395f43e96bbfdee91a07696399a13",
+    "docs/evidence/qwen4-35b-kv-stride-20261231/deep-kvstream.json": "962314a8f9f6fc37e1a67db79f0c44d028327f68c1de3e995eb467576bf3ed33",
     "docs/evidence/qwen4-35b-kv-stride-20261231/deep-kvstride-lease.json": "1b0845da24df6976fb40bb3c505e247f07185c49abba12f7393d2cf0194f9b40",
     "docs/evidence/qwen4-35b-kv-stride-20261231/deep-kvstride-modes.json": "62b764fac4a0b25a0c271fbd9b903901e6bc548cf9625e0607718db6bf34fa09",
     "docs/evidence/qwen4-35b-kv-stride-20261231/deep-kvstride-queries.jsonl": "b501b6534a7d0e35ee8a5a80310d9f1836b602b4b757b743066c098aaf4069e7",
@@ -130,12 +139,14 @@
     "docs/evidence/qwen4-35b-kv-stride-20261231/small.json": "1c76f42e25bd546b013cf733b8192a0faac85ef582066e3b74c6c01b533f202b",
     "docs/evidence/qwen4-35b-kv-stride-20261231/staging.cpp.in": "28ac7397fbd6c3a596949e67d313f41f717b5c17a93c511f8ef1a46a4c761ae3",
     "docs/evidence/qwen4-35b-kv-stride-20261231/staging.txt": "2ed6807b6ced041f49a77dd58674e152533f4d3291b5d031be47eba2261b0762",
+    "docs/evidence/qwen4-35b-kv-stride-20261231/stream-host.cpp.in": "4d1f90ca9f0a69982dd5bdc3766a7afedc427b6589bc9edba4fd594b8de4bcc8",
+    "docs/evidence/qwen4-35b-kv-stride-20261231/stream-host.txt": "702c29dc7503b40eec9dd1795698c9d7bfe487358d70a6b1f6fc3aca3a2c13cb",
     "docs/evidence/qwen4-35b-kv-stride-20261231/target.txt": "681777e1c111523b9c4bcd48ec613a04fa52915781412f5f0f99020a0cea593b",
-    "docs/evidence/qwen4-35b-kv-stride-20261231/verify.py": "ef5a34a8701d5e4252a7bcc3a7b4ba4bc4299d0e9517765bf3ef73a09436dc30"
+    "docs/evidence/qwen4-35b-kv-stride-20261231/verify.py": "1a122d1f2f4c7017c3ea322fb77d519d5ec3b94d2f5a8795b8e112d9672c01f9"
   },
   "verify": "docs/evidence/qwen4-35b-kv-stride-20261231/verify.py",
   "device": {
     "kind": "gpu-lease",
-    "record": "docs/evidence/qwen4-35b-kv-stride-20261231/kvstride-natural-lease.json"
+    "record": "docs/evidence/qwen4-35b-kv-stride-20261231/deep-kvstream-lease.json"
   }
 }

@@ -151,6 +151,46 @@ pico-thor 的不同精度或缓存场景不能替代本表。
 已验收路径遇到不满足条件的请求仍按原布局读取和集中写入。要完整回退，
 在独立目录按同样配置构建上一个引擎提交 `09cacd34595909fbf15cab2132d40b750cbf69d1`。
 
+### 独立评审后对读回流的故障修正
+
+上文的性能和数值均来自 `c28b7c890`。
+[评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1780#pullrequestreview-6570912915)
+发现可选流的创建配额不足会把 GPU 标为永久不健康。
+[修复版](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/2b53a561781d30fe4abf2934cf4722c7f190f009)
+只改动聊天入口和专用读回流。程序 SHA-256
+`96af1ed9b83f3b8e88b85d14edbbb3f064accacb6bd5ad99671fd997eba63b23`，工作区
+`fb342590a22cfa289e1882ec66b491004ad37abe`。
+命令参数、模型、数值计算、存储布局和恢复方式均未改变。
+
+只有创建前无挂起错误、创建报容量不足、未获得句柄、未提交复制、处理已知
+容量错误后仍无其他错误时，才放弃本次未发布快照并继续普通生成。
+归属未知的句柄不尝试销毁。其他创建错误、复制、同步和释放失败仍保护设备。
+[主机模拟](stream-host.cpp.in)覆盖两种降级、13 种错误和一次正常复用，
+[结果](stream-host.txt)独立于实机。未在设备上主动制造内存耗尽。
+
+按[补验范围](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1780#issuecomment-8245992270)
+仅重测受影响的 [200K HTTP](deep-kvstream.json)。一次启动，
+[独占](deep-kvstream-lease.json) 273.87 秒，271 次监控查询。
+首条未命中首词 202.947 秒、整段 211.563 秒。
+[提前写入](deep-kvstream-modes.json) 480 块，后两次命中同一个
+204,788 词元前缀，恢复用时 4318.937、4280.991 毫秒。
+输出摘要逐条一致。相对相同严格对照，解码中位提高
+4.87%，[先导要求](deep-kvstream-result.json)均通过。
+不将这三条结果替换到原五档或自然输入表。
+
+可用 CUDA 13.3 头文件编译主机模拟，无需链接 CUDA 或访问 GPU。
+
+```sh
+set -eu
+umask 077
+mkdir -p .q4t-work
+g++-14 -std=c++23 -Wall -Wextra -Werror -O2 -I. \
+  -I/usr/local/cuda-13.3/include -x c++ \
+  docs/evidence/qwen4-35b-kv-stride-20261231/stream-host.cpp.in \
+  -o .q4t-work/stream-readback-test
+.q4t-work/stream-readback-test
+```
+
 ### 复核与边界
 
 在[固定版本的独立工作区](../../DEVELOPMENT_WORKSPACE.md)离线执行。
