@@ -30,8 +30,11 @@ Status CheckBuffers(std::span<const SessionRange> ranges) {
 }  // namespace
 
 Status TargetSessionStateRanges(const model::Model& model, int slot, int prefix,
-                                std::vector<SessionRange>* ranges) {
+                                std::vector<SessionRange>* ranges,
+                                std::span<size_t> layer_ends) {
   ranges->clear();
+  if (!layer_ends.empty() && layer_ends.size() != model.layers.size())
+    return Status::Fail("session state layer count");
   if (slot < 0 || slot >= model.cfg.max_seq || prefix < 1 ||
       prefix >= model.cfg.Capacity(slot))
     return Status::Fail("session state slot/prefix/layout");
@@ -41,6 +44,7 @@ Status TargetSessionStateRanges(const model::Model& model, int slot, int prefix,
   auto recurrent = [&](void* data, size_t bytes) {
     add(data ? static_cast<uint8_t*>(data) + slot * bytes : nullptr, bytes);
   };
+  size_t index = 0;
   for (const auto& layer : model.layers) {
     if (layer.is_full_attention) {
       AttentionRanges(layer.kv_cache, layer.idx_raw, layer.idx_comp, layer.full,
@@ -56,6 +60,7 @@ Status TargetSessionStateRanges(const model::Model& model, int slot, int prefix,
       recurrent(layer.ple_conv_state, static_cast<size_t>(layer.hc_dim) *
                                           (layer.ple.conv_kernel - 1) *
                                           layer.ple.conv_dilation * 2);
+    if (!layer_ends.empty()) layer_ends[index++] = ranges->size();
   }
   for (int row = 0; row < 3; ++row)
     add(model.d_rope_pos

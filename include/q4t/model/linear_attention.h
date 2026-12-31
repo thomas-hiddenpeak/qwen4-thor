@@ -94,6 +94,10 @@ Status LoadLinearAttention(const io::WeightLoader& loader, const std::string& pr
                            int conv_k, float eps, LinearAttentionWeights* out,
                            cudaStream_t stream);
 
+constexpr bool UseLinear35Scratch(int tokens) {
+  return tokens == 1 || (tokens >= 128 && tokens <= 8192);
+}
+
 // QKV (raw and convolved), z, a, beta and y. The extra tail belongs to
 // attention only until the next HC read. Keep the GEMM prefix separate.
 constexpr size_t Linear35ScratchBytes(int tokens) {
@@ -108,7 +112,7 @@ constexpr size_t Linear35ScratchBytes(int tokens) {
 //   ssm_state  : device [nv, kd, vd] float (FP32), in-place persistent state
 //   conv_state : device [in_qkv, conv_k-1] uint16 (BF16), in-place
 //   T          : number of tokens (this chunk)
-//   workspace  : private projection scratch. Ordered 35B prefill can use
+//   workspace  : private projection scratch. Ordered 35B decode and prefill use
 //                a separate tail after at least 32 MiB of GEMM workspace.
 //                Other calls allocate their own intermediates.
 //   d_seq_id   : B2 multi-sequence decode. When non-null, a device int[T]

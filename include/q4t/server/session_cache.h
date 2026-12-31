@@ -58,6 +58,9 @@ class SessionCache {
   using Copy = std::function<Status(void* host, void* state, size_t bytes,
                                     bool restore)>;
   using Cancel = std::function<bool()>;
+  // Under the model and cache locks, wait for each range before copying.
+  // The caller must drain the producer on any early return. No reentrancy.
+  using BeforeRange = std::function<Status(size_t)>;
 
   explicit SessionCache(IsolatedWorkerDomain domain =
                             IsolatedWorkerDomain::kSessionCache)
@@ -96,7 +99,8 @@ class SessionCache {
               SessionLayout layout = SessionLayout::kMtp,
               SessionCacheLifetime lifetime = {},
               std::span<const SessionMediaBlock> media = {},
-              int rope_delta = 0, KvPreparation kv = {});
+              int rope_delta = 0, KvPreparation kv = {},
+              const BeforeRange& before = {});
   size_t Bytes() const;
 
  private:
@@ -145,7 +149,8 @@ class SessionCache {
                          SessionSaveTiming* timing);
   Status Transfer(Entry* entry, std::span<const SessionRange> ranges,
                   const Copy& copy, const Cancel& cancel, bool restore,
-                  SessionSaveTiming* timing = nullptr, KvPreparation kv = {});
+                  SessionSaveTiming* timing = nullptr, KvPreparation kv = {},
+                  const BeforeRange& before = {});
   mutable std::mutex mutex_;
   IsolatedWorkerDomain domain_;
   std::unique_ptr<CacheIo> io_;

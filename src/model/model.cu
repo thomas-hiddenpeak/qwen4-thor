@@ -590,7 +590,8 @@ Status RunLayers(
     LogitsRows logits_rows = LogitsRows::kAllRows,
     bool sequence_last_rows = false, float** ssm_captures = nullptr,
     uint16_t** qkv_raw_captures = nullptr,
-    uint16_t** gated_n_captures = nullptr) {
+    uint16_t** gated_n_captures = nullptr,
+    std::span<PrefillLayerEvent> markers = {}) {
   // Checkpoints describe the most recent successful verify only. Invalidate
   // before any layer mutates recurrent state, including failed forwards.
   InvalidateVerifyCheckpoints(m);
@@ -755,6 +756,14 @@ Status RunLayers(
                                        : nullptr,
                                    gdn_inputs);
     if (!s.ok()) return s;
+    if (!markers.empty() && markers.front().layers == l + 1) {
+      auto& done = markers.front();
+      done.error = cudaEventRecord(done.event, stream);
+      if (done.error != cudaSuccess)
+        return Status::Fail("RunLayers: prefill event record");
+      done.recorded = true;
+      markers = markers.subspan(1);
+    }
     if (layer_timing) cudaEventRecord(lt_ev[2 * (l + 2)], stream);
     if (!m.layers[l].is_full_attention) lin_idx++;
     if (m.layers[l].has_ple) ple_idx++;
@@ -853,7 +862,8 @@ Status RunPrefill(const Model& m, const int32_t* input_ids, int T,
                   uint16_t* logits, cudaStream_t stream,
                   uint16_t* trunk_out = nullptr,
                   const VisionFeatures* vision = nullptr, int seq_id = 0,
-                  LogitsRows logits_rows = LogitsRows::kAllRows) {
+                  LogitsRows logits_rows = LogitsRows::kAllRows,
+                  std::span<PrefillLayerEvent> markers = {}) {
   const ModelConfig& cfg = m.cfg;
   if (T <= 0 || T > cfg.max_prefill || T > cfg.Capacity(seq_id))
     return Status::Fail("RunPrefill: invalid token capacity");
@@ -964,7 +974,7 @@ Status RunPrefill(const Model& m, const int32_t* input_ids, int T,
   return RunLayers(m, LayerPass::kPrefill, m.d_trunk, m.d_trunk2, ids64.data(),
                    hist.data(), positions.data(), T, logits, stream, trunk_out,
                    nullptr, nullptr, 0, seq_id, nullptr, 0, nullptr, nullptr,
-                   logits_rows);
+                   logits_rows, false, nullptr, nullptr, nullptr, markers);
 }
 
 Status ModelForward(const Model& m, const int32_t* input_ids, int T,
@@ -1923,7 +1933,8 @@ Status ModelPrefillTextChunk(const Model& m, ModelSequence* seq,
                             int chunk_length, uint16_t* logits,
                             cudaStream_t stream, uint16_t* trunk_out,
                             LogitsRows logits_rows,
-                            SequenceCompletion completion) {
+                            SequenceCompletion completion,
+                            std::span<PrefillLayerEvent> markers) {
   if (!seq || !prompt)
     return Status::Fail("ModelPrefillTextChunk: null sequence or prompt");
   const int base = seq->position;
@@ -1933,6 +1944,15 @@ Status ModelPrefillTextChunk(const Model& m, ModelSequence* seq,
       chunk_length > m.cfg.max_prefill || chunk_length > prompt_length - base ||
       seq->seq_id < 0 || seq->seq_id >= m.cfg.max_seq)
     return Status::Fail("ModelPrefillTextChunk: invalid sequence or range");
+  int previous = 0;
+  for (const auto& point : markers) {
+    if (base || logits || trunk_out || chunk_length == prompt_length ||
+        completion != SequenceCompletion::kDeferred || !point.event ||
+        point.recorded || point.error != cudaSuccess ||
+        point.layers <= previous || point.layers >= m.cfg.num_layers)
+      return Status::Fail("ModelPrefillTextChunk: invalid prefix event");
+    previous = point.layers;
+  }
   const auto next = base + chunk_length == prompt_length
                         ? ModelSequence::Stage::kDecode
                         : ModelSequence::Stage::kPrefill;
@@ -1940,7 +1960,7 @@ Status ModelPrefillTextChunk(const Model& m, ModelSequence* seq,
                          next, m.cfg.Capacity(seq->seq_id));
   if (!s.ok()) return s;
   s = base == 0 ? RunPrefill(m, prompt, chunk_length, logits, stream, trunk_out,
-                             nullptr, seq->seq_id, logits_rows)
+                             nullptr, seq->seq_id, logits_rows, markers)
                 : ModelPrefillContinuation(m, prompt + base, chunk_length, base,
                                            seq->history.data(), logits, stream,
                                            trunk_out, seq->seq_id, logits_rows);

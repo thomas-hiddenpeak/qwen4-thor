@@ -434,8 +434,13 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
                   MoEForwardDiagnostics* diagnostics
 #ifdef Q4T_MOE_REPLAY_DIAGNOSTIC
                   , const int32_t* replay_ids
+#else
+                  , std::span<uint8_t> decode_scratch
 #endif
                   ) {
+#ifdef Q4T_MOE_REPLAY_DIAGNOSTIC
+  const std::span<uint8_t> decode_scratch;
+#endif
   if (diagnostics) *diagnostics = {};
   const int hs = extra.hs;
   const int E = extra.E;
@@ -958,7 +963,8 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
                         stream) != cudaSuccess)
       return Status::Fail("memset routed");
     s = quant::MoERoutedForward(x, d_eid, d_rw, d_routed, routed, routed_ws,
-                                gemm_ws, gemm_ws_bytes, T, k, stream);
+                                gemm_ws, gemm_ws_bytes, T, k, stream,
+                                joint ? decode_scratch : std::span<uint8_t>{});
     if (!s.ok()) return s;
   }
   // 4. shared gate/up.
