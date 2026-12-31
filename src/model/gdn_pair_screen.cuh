@@ -107,13 +107,37 @@ __device__ __forceinline__ void FetchPair(PairTile& tile, const Pack* x,
   __pipeline_commit();
 }
 
+// Keep three packed slices within the static shared memory limit.
+// In a group of eight rows each ldmatrix address selects a distinct
+// 16-byte bank group. The asynchronous producer uses the same permutation.
+using ScreenTile = Pack[2 * kSide][kSlice];
+static_assert(kSlice == 4 && 3 * sizeof(ScreenTile) == 48 * 1024);
+
+__device__ __forceinline__ int ScreenPack(int row, int pack) {
+  return pack ^ ((row >> 1) & 3);
+}
+
+template <int Width>
+__device__ __forceinline__ void FetchScreen(ScreenTile& tile,
+                                             const Panel<Width>& panel, int p) {
+  const int r = threadIdx.x / kSlice;
+  const int lane = threadIdx.x % kSlice;
+  const int col = ScreenPack(r, lane);
+  const int src = (r < panel.rows ? r : 0) * kPacks + p + lane;
+  __pipeline_memcpy_async(&tile[r][col], panel.x + src, sizeof(Pack));
+  __pipeline_memcpy_async(&tile[kSide + r][col],
+                          panel.w + r * kPacks + p + lane, sizeof(Pack));
+  __pipeline_commit();
+}
+
 // Four adjacent 8x8 matrices: two groups of rows, then the same
 // groups at the next eight K positions. Both operands are K-contiguous.
-__device__ __forceinline__ uint4 Fragment(const PairTile& tile, int row,
+__device__ __forceinline__ uint4 Fragment(const ScreenTile& tile, int row,
                                           int p) {
   const int lane = threadIdx.x % 32;
+  const int r = row + lane % 16;
   const unsigned address =
-      __cvta_generic_to_shared(&tile[row + lane % 16][p + lane / 16]);
+      __cvta_generic_to_shared(&tile[r][ScreenPack(r, p + lane / 16)]);
   uint4 value;
   asm volatile("ldmatrix.sync.aligned.m8n8.x4.shared.b16 {%0,%1,%2,%3}, [%4];\n"
                : "=r"(value.x), "=r"(value.y), "=r"(value.z), "=r"(value.w)
@@ -146,20 +170,23 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
   const int r0 = tid / 64 * 16;
   const int c0 = tid / 32 % 2 * 64;
   constexpr int kFragments = 8;
-  __shared__ PairTile tiles[2];
+  __shared__ ScreenTile tiles[3];
   float d[kFragments][4] = {};
   float area[kFragments][4] = {};
-  FetchPair(tiles[0], panel.x, panel.w, panel.rows, 0);
+  FetchScreen(tiles[0], panel, 0);
+  FetchScreen(tiles[1], panel, kSlice);
 #pragma unroll 1
   for (int p = 0; p < kPacks; p += kSlice) {
-    const int slot = p / kSlice % 2;
-    // Publish the completed slice and finish all reads of the other
-    // slot before any warp can start refilling it.
-    __pipeline_wait_prior(0);
+    const int slot = p / kSlice % 3;
+    // One more group follows this slice. Before reusing the preceding
+    // slot all warps must have consumed its data.
+    __pipeline_wait_prior(1);
     __syncthreads();
-    if (p + kSlice < kPacks)
-      FetchPair(tiles[slot ^ 1], panel.x, panel.w, panel.rows, p + kSlice);
-    const PairTile& tile = tiles[slot];
+    if (p + 2 * kSlice < kPacks)
+      FetchScreen(tiles[slot ? slot - 1 : 2], panel, p + 2 * kSlice);
+    else if (p + kSlice < kPacks)
+      __pipeline_commit();  // Empty successor for the final wait.
+    const ScreenTile& tile = tiles[slot];
 #pragma unroll
     for (int u = 0; u < kSlice; u += 2) {
       const uint4 a = Fragment(tile, r0, u);
@@ -279,11 +306,12 @@ __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
 #pragma unroll 1
     for (int p = 0; p < kPacks; p += kSlice) {
       const int slot = p / kSlice % 2;
-      // Inactive lanes also produce operands and must join the handoff.
-      __pipeline_wait_prior(0);
-      __syncthreads();
       if (p + kSlice < kPacks)
         FetchPair(tiles[slot ^ 1], panel.x, panel.w, rows, p + kSlice);
+      else
+        __pipeline_commit();
+      __pipeline_wait_prior(1);
+      __syncthreads();
       if (active) {
         const PairTile& tile = tiles[slot];
 #pragma unroll 2
@@ -299,10 +327,10 @@ __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
           }
         }
       }
+      // Nobody can refill this operand slot, or publish the next queue,
+      // before all warps have finished reading from this batch.
+      __syncthreads();
     }
-    // The final slice has no successor to protect its readers. Finish
-    // the batch before reusing the queue and operand buffers.
-    __syncthreads();
 #pragma unroll
     for (int i = 0; i < kGroup; ++i)
       if (i < size)
@@ -352,7 +380,7 @@ inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
   Repair<Width><<<grid, kThreads, 0, stream>>>(a, flags, m);
   if (cudaGetLastError() != cudaSuccess) return false;
   static const bool announced = [] {
-    std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=2\n",
+    std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3\n",
                  Width, kPacks / kSlice);
     if constexpr (Width == kOutputs)
       std::fprintf(stderr,

@@ -26,9 +26,8 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
-[独立预填试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8268255301)
-正在验证 2048 通道投影能否共用一次块同步来交接两个缓冲区。保留原筛查半径、
-有序重算与单行解码。下一步以无投机 HTTP 同时核对严格版和上一组合版。
+[预填缓冲研究](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8268457513)第一项在 1K、4K 对上一组合的冷首词均退化，
+停止晋级。第二项将筛查提前两片读取，保留原重算。下一步按相同门槛验证。
 
 [普通解码的超连接权重读取](evidence/qwen4-35b-hc-prefetch-20270101/README.md)
 单项先导未过。组合试验全程关闭 MTP，五档解码提高 2.009%～2.471%，
