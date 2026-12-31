@@ -93,6 +93,18 @@ inline quant::LtPlan* GetBf16Plan(int M, int N, int K, size_t workspace_bytes) {
   return &inserted.first->second;
 }
 
+// Research branch only. Keep vocabulary scores, routers and one-row
+// projections on their original paths. A probe can read the interval trace.
+inline bool AreaProjectionShape(int m, int n, int k) {
+  return m > 1 && m <= 8192 &&
+         ((k == 256 && n == 8192) || (k == 4096 && n == 2048) ||
+          (k == 2048 && (n == 8192 || n == 4096 || n == 1024)));
+}
+
+bool StudyPrefixArea(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
+                     int n, int k, void* scratch, size_t bytes,
+                     cudaStream_t stream, float4* trace = nullptr);
+
 // y[M, N] = x[M, K] * W[N, K]^T  (BF16 in/out, FP32 accumulate).
 //
 //   x   : device row-major [M, K] uint16 (BF16)
@@ -107,7 +119,18 @@ inline Bf16GemmResult Bf16Gemm(const uint16_t* x, const uint16_t* w,
                                size_t workspace_bytes, cudaStream_t stream) {
   Bf16GemmResult res;
   if (OrderedProjectionScope::Applies(N, K) && alpha == 1.f && beta == 0.f) {
-    res.has_algo = OrderedProjection(x, w, y, M, N, K, stream);
+    static const bool study = [] {
+      const char* s = std::getenv("Q4T_STUDY_PREFIX_AREA");
+      return s && s[0] == '1' && !s[1];
+    }();
+    // The projection back from 4096 needs frequent ordered repairs.
+    // Keep that path and the 256-wide mixer on the strict implementation.
+    if (study && K == 2048 && AreaProjectionShape(M, N, K)) {
+      res.has_algo = StudyPrefixArea(x, w, y, M, N, K, workspace,
+                                     workspace_bytes, stream);
+    } else {
+      res.has_algo = OrderedProjection(x, w, y, M, N, K, stream);
+    }
     if (!res.has_algo) res.status = CUBLAS_STATUS_EXECUTION_FAILED;
     return res;
   }

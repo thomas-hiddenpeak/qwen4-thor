@@ -10,6 +10,8 @@
 #include <cstdint>
 #include <cstring>
 
+#include "projection_area.cuh"
+
 namespace q4t::model {
 namespace {
 
