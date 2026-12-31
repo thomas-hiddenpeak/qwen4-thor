@@ -2,6 +2,7 @@
 
 #include <cuda_runtime.h>
 
+#include <cstddef>
 #include <cstdint>
 
 namespace q4t::model {
@@ -30,6 +31,15 @@ class OrderedProjectionScope {
   static inline thread_local bool enabled_ = false;
   const bool saved_;
 };
+
+// Explicit 35B prefill experiment. The default ordered path stays intact.
+bool StudyPrefillEnabled();
+bool StudyHcUp(const uint16_t* x, const uint16_t* weight, uint16_t* y,
+               int rows, void* scratch, size_t bytes, cudaStream_t stream);
+bool StudyPrefillInput(const uint16_t* x, const uint16_t* weight, uint16_t* y,
+                       uint16_t* check_temp, int rows, int width,
+                       void* scratch, size_t bytes, cudaStream_t stream,
+                       int layer);
 
 // BF16 [m,k] times transposed [n,k]. Each dot uses FP32 RN in increasing
 // channel order with a single BF16 rounding at the destination.
