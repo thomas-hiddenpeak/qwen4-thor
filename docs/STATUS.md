@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[#1732 普通解码时间线](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8246825004)
+已准备固定五档原件、分词器和实际输入的 35B 采集入口。下一步只在已验收
+程序上诊断一条冷请求，区分 GPU 活动与未覆盖间隔，不更新对外速度。
+
 [同序五档与超长共享前缀](evidence/qwen4-35b-kv-stride-20261231/README.md)采用普通解码的无损 GDN 副本，
 超长前缀提前写入已提交的完整 KV 块。相对[严格基线](evidence/qwen4-35b-prefix-burst-20261231/README.md)，
 五档解码中位提高 4.84%～5.91%，15 条整段更快，200K 首条整段缩短
