@@ -1,6 +1,8 @@
 #include "q4t/server/session_cache.h"
 
 #include <algorithm>
+#include <array>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
@@ -14,6 +16,62 @@ constexpr size_t kSplitThreshold = 1 << 20;
 size_t Aligned(size_t n) {
   return (n + kAlignment - 1) / kAlignment * kAlignment;
 }
+
+// Adjacent writes share one worker submission. The original padding, hash
+// boundaries and digest order must still match the ordinary restore loop.
+class PrefixGroup {
+ public:
+  bool Fits(size_t bytes) const {
+    return count_ < sizes_.size() &&
+           bytes <= SessionCache::kStagingBytes - bytes_;
+  }
+  size_t bytes() const { return bytes_; }
+  size_t writes() const { return writes_; }
+  void Append(size_t bytes) {
+    sizes_[count_++] = bytes;
+    bytes_ += bytes;
+  }
+  Status Flush(CacheIo& io, CacheFile file, const uint8_t* data, size_t end,
+               PrefixHash& pair, std::vector<trace::Digest>& digests,
+               const CacheIo::Cancel& cancel, SessionSaveTiming* timing) {
+    if (!count_) return Status();
+    std::array<trace::Digest, 2 * kMaxParts> pending;
+    size_t n = 0;
+    const std::span<const uint8_t> payload(data, bytes_);
+    const auto verify = [&](const CacheIo::Cancel& stop) {
+      size_t offset = 0;
+      for (size_t i = 0; i < count_; ++i) {
+        if (stop()) return false;
+        const auto part = payload.subspan(offset, sizes_[i]);
+        if (part.size() >= kSplitThreshold) {
+          if (!pair.Compute(part, &pending[n], stop)) return false;
+          ++n;
+          pending[n++] = pair.second();
+        } else {
+          if (!trace::HashBytes(part, &pending[n], stop)) return false;
+          ++n;
+        }
+        offset += part.size();
+      }
+      return offset == bytes_;
+    };
+    SessionSaveTiming::Scope span(timing, SessionSaveTiming::kWrite);
+    auto status = io.WriteAndCheck(file, end - bytes_, payload, verify,
+                                   cancel, timing);
+    if (!status) return status;
+    digests.insert(digests.end(), pending.begin(), pending.begin() + n);
+    ++writes_;
+    count_ = bytes_ = 0;
+    return Status();
+  }
+
+ private:
+  static constexpr size_t kMaxParts = 16;
+  std::array<size_t, kMaxParts> sizes_;
+  size_t count_ = 0;
+  size_t bytes_ = 0;
+  size_t writes_ = 0;
+};
 }  // namespace
 
 void SessionCache::Entry::Close(const Cancel& cancel) noexcept {
@@ -204,6 +262,13 @@ Status SessionCache::Transfer(Entry* entry,
   PrefixHash pair;
   const bool staged = kv.previous || kv.ready;
   const bool overlap = overlap_hash_ && entry->layout == SessionLayout::kTarget;
+  const bool grouped = overlap && !restore && !staged && entry->media.empty();
+  PrefixGroup group;
+  auto* buffer = static_cast<uint8_t*>(staging_);
+  const auto flush = [&] {
+    return group.Flush(*io_, entry->file, buffer, offset, pair, entry->digests,
+                       cancel, timing);
+  };
   for (const auto& range : ranges) {
     for (size_t start = 0; start < range.bytes;) {
       if (cancel()) return Status::Fail("session cache cancelled");
@@ -257,39 +322,47 @@ Status SessionCache::Transfer(Entry* entry,
         const Status s = copy(staging_, state, size, true);
         if (!s.ok()) return s;
       } else {
+        if (grouped && !group.Fits(disk_size)) {
+          const auto status = flush();
+          if (!status) return status;
+          if (cancel()) return Status::Fail("session cache cancelled");
+        }
+        auto* dst = buffer + group.bytes();
         Status s;
         {
           SessionSaveTiming::Scope span(timing, SessionSaveTiming::kCopy);
-          s = copy(staging_, state, size, false);
+          s = copy(dst, state, size, false);
         }
         if (!s.ok()) return s;
         {
           SessionSaveTiming::Scope span(timing, SessionSaveTiming::kPadding);
-          std::memset(static_cast<uint8_t*>(staging_) + size, 0,
-                      disk_size - size);
+          std::memset(dst + size, 0, disk_size - size);
         }
-        const std::span<const uint8_t> block_bytes{
-            static_cast<uint8_t*>(staging_), disk_size};
-        trace::Digest digest;
-        if (!overlap) {
-          SessionSaveTiming::Scope span(timing, SessionSaveTiming::kHash);
-          digest = trace::Sha256(block_bytes);
-        }
-        {
-          SessionSaveTiming::Scope span(timing, SessionSaveTiming::kWrite);
-          s = overlap ? io_->WriteAndHash(entry->file, offset, block_bytes,
-                                          &digest, cancel, timing,
-                                          split ? &pair : nullptr)
-                      : io_->Write(entry->file, offset, block_bytes, cancel);
-        }
-        if (!s) return s;
-        if (staged) {
-          entry->digests[digest_index] = digest;
-          if (split) entry->digests[digest_index + 1] = pair.second();
-          entry->prepared_bytes += disk_size;
+        if (grouped) {
+          group.Append(disk_size);
         } else {
-          entry->digests.push_back(digest);
-          if (split) entry->digests.push_back(pair.second());
+          const std::span<const uint8_t> block_bytes{dst, disk_size};
+          trace::Digest digest;
+          if (!overlap) {
+            SessionSaveTiming::Scope span(timing, SessionSaveTiming::kHash);
+            digest = trace::Sha256(block_bytes);
+          }
+          {
+            SessionSaveTiming::Scope span(timing, SessionSaveTiming::kWrite);
+            s = overlap ? io_->WriteAndHash(entry->file, offset, block_bytes,
+                                            &digest, cancel, timing,
+                                            split ? &pair : nullptr)
+                        : io_->Write(entry->file, offset, block_bytes, cancel);
+          }
+          if (!s) return s;
+          if (staged) {
+            entry->digests[digest_index] = digest;
+            if (split) entry->digests[digest_index + 1] = pair.second();
+            entry->prepared_bytes += disk_size;
+          } else {
+            entry->digests.push_back(digest);
+            if (split) entry->digests.push_back(pair.second());
+          }
         }
         if (timing) {
           timing->data_bytes += size;
@@ -301,6 +374,13 @@ Status SessionCache::Transfer(Entry* entry,
       ++block;
       digest_index += 1 + split;
     }
+  }
+  if (grouped) {
+    const auto status = flush();
+    if (!status) return status;
+    std::fprintf(stderr,
+                 "[prefix-group] blocks=%zu writes=%zu bytes=%zu hashes=%zu\n",
+                 block, group.writes(), offset, entry->digests.size());
   }
   if (offset != entry->bytes || digest_index != entry->digests.size() ||
       (staged && !kv.ready && entry->prepared_bytes != offset))

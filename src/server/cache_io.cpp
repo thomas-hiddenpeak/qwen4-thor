@@ -351,8 +351,7 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
                          std::span<const uint8_t> input,
                          std::span<uint8_t> output, CacheFile* created,
                          CacheFileStat* stat, const Cancel& cancel,
-                         trace::Digest* digest, SessionSaveTiming* timing,
-                         PrefixHash* split) {
+                         const Check& check, SessionSaveTiming* timing) {
   // A request already cancelled before dispatch has no unknown file mutation.
   try {
     if (cancel && cancel()) return Status::Fail("cache storage cancelled");
@@ -380,7 +379,7 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
   job->request.file = file.id;
   job->request.offset = offset;
   job->request.bytes = bytes;
-  if (digest) {
+  if (check) {
     // Keep the controller's private snapshot, without first zeroing a full
     // staging block that the prefix write will immediately overwrite.
     job->payload.assign(input.begin(), input.end());
@@ -397,8 +396,7 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
     state_->health = "unavailable";
     state_->changed.notify_all();
   };
-  trace::Digest computed;
-  if (digest) {
+  if (check) {
     // The controller can start as soon as we release the lock. Only this
     // caller accesses input, cancel, timing and the digest. The controller
     // owns the independent payload even if this call is cancelled.
@@ -411,8 +409,7 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
         return state_->stop.load() || Clock::now() >= job->deadline ||
                (cancel && cancel());
       };
-      verified = split ? split->Compute(input, &computed, cancelled)
-                       : trace::HashBytes(input, &computed, cancelled).ok();
+      verified = check(cancelled);
     } catch (...) {
       // A throwing checkpoint must take the same cleanup path as cancellation.
     }
@@ -442,11 +439,10 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
                                std::min(job->deadline, Clock::now() + 5ms));
   }
   if (!job->ok) return Unavailable();
-  if (digest) {
+  if (check) {
     if (state_->stop || state_->invalidated || !state_->available ||
         state_->generation != file.generation || Clock::now() >= job->deadline)
       return Unavailable();
-    *digest = computed;
   }
   if (created) *created = {job->reply.generation, job->reply.file};
   if (stat) *stat = {job->reply.allocated, job->reply.span};
@@ -475,8 +471,22 @@ Status CacheIo::WriteAndHash(CacheFile file, uint64_t offset,
                              trace::Digest* digest, const Cancel& cancel,
                              SessionSaveTiming* timing, PrefixHash* split) {
   if (!digest) return Status::Fail("cache storage missing digest");
+  trace::Digest computed;
+  const auto hash = [&](const Cancel& cancelled) {
+    return split ? split->Compute(input, &computed, cancelled)
+                 : trace::HashBytes(input, &computed, cancelled).ok();
+  };
+  auto status = WriteAndCheck(file, offset, input, hash, cancel, timing);
+  if (status) *digest = computed;
+  return status;
+}
+Status CacheIo::WriteAndCheck(CacheFile file, uint64_t offset,
+                              std::span<const uint8_t> input,
+                              const Check& check, const Cancel& cancel,
+                              SessionSaveTiming* timing) {
+  if (!check) return Status::Fail("cache storage missing check");
   return Dispatch(kWrite, file, offset, input, {}, nullptr, nullptr, cancel,
-                  digest, timing, split);
+                  check, timing);
 }
 Status CacheIo::Stat(CacheFile file, CacheFileStat* stat,
                      const Cancel& cancel) {

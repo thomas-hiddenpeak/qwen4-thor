@@ -23,6 +23,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -228,12 +229,14 @@ DecoderWorkspaceLayout MakeDecoderWorkspaceLayout(
       carve(layout.moe_bytes >= read_bytes ? layout.moe_bytes : read_bytes);
   // The preceding read has finished and the saved gate lives elsewhere.
   // Extend the attention view into the idle MoE region without moving it.
-  if (!is_full && hs == 2048 && E == 256 && moe_is == 512 && k == 8 &&
-      T >= 128 && T <= 8192 && Linear35ScratchBytes(T) <= layout.moe_bytes) {
+  const bool small_moe = hs == 2048 && E == 256 && moe_is == 512 && k == 8;
+  if (!is_full && small_moe && UseLinear35Scratch(T) &&
+      Linear35ScratchBytes(T) <= layout.moe_bytes) {
     layout.attention_bytes += Linear35ScratchBytes(T);
   }
   layout.moe_gemm = carve(kGemmWs);
   layout.hc_gemm = carve(kGemmWs);
+  if (T == 1 && small_moe) layout.moe_decode_bytes = kGemmWs;
   layout.ple = carve(layout.ple_bytes);
   layout.mixed = carve(hidden_bytes);
   layout.block = carve(hidden_bytes);
@@ -271,7 +274,8 @@ std::array<DecoderResourceView, 13> DescribeDecoderWorkspace(
             bit(Phase::kAttention)},
            {"moe", layout.moe, layout.moe_bytes, bit(Phase::kMoe)},
            {"moe_gemm", layout.moe_gemm, kGemmWs, bit(Phase::kMoe)},
-           {"hc_gemm", layout.hc_gemm, kGemmWs, read},
+           {"hc_gemm", layout.hc_gemm, kGemmWs,
+            read | (layout.moe_decode_bytes ? bit(Phase::kMoe) : 0u)},
            {"ple", layout.ple, layout.ple_bytes, bit(Phase::kPle)},
            {"mixed", layout.mixed, layout.hidden_bytes, mixed},
            {"block", layout.block, layout.hidden_bytes, block},
@@ -704,9 +708,12 @@ Status DecoderLayerForward(const DecoderLayer& layer,
       layer.moe_residency.Slots() > 0 ? &layer.moe_residency : nullptr;
   mt(3, 1);  // write_and_read end
   mt(4, 0);  // moe start
+  // HC finishes before routing. Its saved gate lives outside this scratch.
+  const std::span<uint8_t> decode_scratch(
+      static_cast<uint8_t*>(d_hc_ws), layout.moe_decode_bytes);
   s = MoEForward(d_mixed, routed_layout, layer.mlp, d_block, T, layer.topk,
                  d_moe_ws, layout.moe_bytes, d_moe_gemm, kGemmWs, stream,
-                 trace, layer_id, residency);
+                 trace, layer_id, residency, nullptr, decode_scratch);
   if (!s.ok()) {
     return s;
   }

@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -592,6 +593,95 @@ Q4T_TEST(target_prefix_pair_verifies_both_segments_and_cancels) {
       Q4T_CHECK(pair.second() == trace::Sha256(block.subspan(n / 2)));
     }
     Q4T_CHECK(count == 4);
+  }
+  return true;
+}
+
+Q4T_TEST(target_prefix_groups_preserve_offsets_and_original_checksums) {
+  Fixture f;
+  SessionCache cache(IsolatedWorkerDomain::kPrefixCache);
+  Q4T_CHECK(cache.Open(f.path, 1, 64 << 20, false, false, true));
+  f.prefix.back() = -1;
+  const std::string key = "scope:target-v1:group";
+  constexpr auto layout = SessionLayout::kTarget;
+  constexpr auto block = SessionCache::kStagingBytes;
+  // Hit the descriptor limit, then fill one buffer exactly with two
+  // padded pieces. The last range straddles a buffer boundary.
+  std::vector<std::vector<uint8_t>> rows;
+  for (size_t i = 0; i < 16; ++i) rows.emplace_back(i + 1, i + 17);
+  rows.emplace_back((1 << 20) - 7, 65);
+  rows.emplace_back((7 << 20) - 9, 99);
+  rows.emplace_back(block + 3, 127);
+  rows.back().back() = 251;
+  const auto expected = rows;
+  std::vector<SessionRange> ranges;
+  std::vector<q4t::trace::Digest> hashes;
+  for (auto& row : rows) {
+    ranges.push_back({row.data(), row.size()});
+    for (size_t start = 0; start < row.size(); start += block) {
+      const auto n = std::min(block, row.size() - start);
+      std::vector<uint8_t> padded((n + 4095) / 4096 * 4096);
+      std::memcpy(padded.data(), row.data() + start, n);
+      std::span<const uint8_t> input(padded);
+      if (input.size() >= 1 << 20) {
+        hashes.push_back(q4t::trace::Sha256(input.first(input.size() / 2)));
+        input = input.subspan(input.size() / 2);
+      }
+      hashes.push_back(q4t::trace::Sha256(input));
+    }
+  }
+  for (bool corrupt : {false, true}) {
+    Q4T_CHECK(cache.Acquire(key));
+    Q4T_CHECK(cache.Save(key, f.prefix, ranges, Copy, Active, -1, nullptr,
+                         layout));
+    cache.Release(key, true);
+    auto& checks = SessionCacheTestPeer::Checks(cache, key);
+    Q4T_CHECK(checks == hashes && checks.size() == 23);
+    if (corrupt) checks[19][5] ^= 1;
+    for (auto& row : rows) std::fill(row.begin(), row.end(), 0);
+    size_t copied = 0;
+    const auto unpack = [&](void* h, void* d, size_t n, bool restore) {
+      ++copied;
+      return Copy(h, d, n, restore);
+    };
+    Q4T_CHECK(cache.Acquire(key));
+    auto result = cache.Restore(key, ranges, unpack, Active, nullptr, nullptr,
+                                layout);
+    Q4T_CHECK(result.ok() == !corrupt);
+    if (corrupt) {
+      Q4T_CHECK(copied == 17 && !rows[17][0] && cache.Bytes() == 0);
+    } else {
+      Q4T_CHECK(copied == 20 && rows == expected);
+    }
+    cache.Release(key, false);
+  }
+  return true;
+}
+
+Q4T_TEST(target_prefix_group_failure_never_publishes_a_partial_write) {
+  Fixture f;
+  SessionCache cache(IsolatedWorkerDomain::kPrefixCache);
+  Q4T_CHECK(cache.Open(f.path, 1, 64 << 20, false, false, true));
+  f.prefix.back() = -1;
+  const std::string key = "scope:target-v1:aborted";
+  constexpr auto layout = SessionLayout::kTarget;
+  std::vector<SessionRange> ranges(18, {f.data.data(), 4095});
+  for (bool fail_copy : {false, true}) {
+    int copies = 0;
+    const auto checked = [&](void* h, void* d, size_t n, bool restore) {
+      if (++copies == 18 && fail_copy) return q4t::Status::Fail("copy");
+      return Copy(h, d, n, restore);
+    };
+    const auto cancel = [&] { return !fail_copy && copies == 18; };
+    Q4T_CHECK(cache.Acquire(key));
+    Q4T_CHECK(!cache.Save(key, f.prefix, ranges, checked, cancel, -1, nullptr,
+                          layout));
+    cache.Release(key, true);
+    Q4T_CHECK(copies == 18 && cache.Bytes() == 0);
+    Q4T_CHECK(SessionCacheTestPeer::Recover(cache));
+    Q4T_CHECK(cache.Acquire(key));
+    Q4T_CHECK(cache.Match(key, f.prefix, layout) == 0);
+    cache.Release(key, false);
   }
   return true;
 }

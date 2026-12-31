@@ -72,6 +72,12 @@ class CacheIo {
                       std::span<const uint8_t> input, trace::Digest* digest,
                       const Cancel& cancel, SessionSaveTiming* timing,
                       PrefixHash* split = nullptr);
+  // Run the check on this thread with the write's deadline and cancellation
+  // callback. Its results may only be consumed after a successful return.
+  using Check = std::function<bool(const Cancel&)>;
+  Status WriteAndCheck(CacheFile file, uint64_t offset,
+                       std::span<const uint8_t> input, const Check& check,
+                       const Cancel& cancel, SessionSaveTiming* timing);
   Status Stat(CacheFile file, CacheFileStat* stat, const Cancel& cancel = {});
   // Cancellation must also bound failure cleanup. If the close cannot be
   // confirmed, retire that generation rather than retain an anonymous file.
@@ -89,9 +95,8 @@ class CacheIo {
   Status Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
                   std::span<const uint8_t> input, std::span<uint8_t> output,
                   CacheFile* created, CacheFileStat* stat,
-                  const Cancel& cancel, trace::Digest* digest = nullptr,
-                  SessionSaveTiming* timing = nullptr,
-                  PrefixHash* split = nullptr);
+                  const Cancel& cancel, const Check& check = {},
+                  SessionSaveTiming* timing = nullptr);
 };
 
 int MaybeRunCacheWorker(int argc, char** argv);

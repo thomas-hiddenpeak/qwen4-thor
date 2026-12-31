@@ -145,18 +145,22 @@ __global__ void NormRow35(const uint16_t* residual, const uint16_t* weight,
   const int lane = threadIdx.x % 16;
   const int start = segment * 256 + lane;
   const int base = branch * 2048 + start;
+  // Keep the 16 input reads independent of both output streams. The
+  // same BF16 residual used for the norm is published after the reduction.
+  const float branch_gate = Combine ? Bf16ToFloat(gate[branch]) : 0.f;
+  uint16_t rounded[16];
+  float scales[16];
   float values[16];
   float sum = 0;
 #pragma unroll
   for (int j = 0; j < 16; ++j) {
     const int i = j * 16;
     uint16_t value = residual[base + i];
+    scales[j] = 1.f + Bf16ToFloat(weight[base + i]);
     if constexpr (Combine) {
-      // The next residual and the norm must see the same BF16 value.
       value = FloatToBf16(Bf16ToFloat(value) +
-                          Bf16ToFloat(block[start + i]) *
-                              Bf16ToFloat(gate[branch]));
-      combined[base + i] = value;
+                          Bf16ToFloat(block[start + i]) * branch_gate);
+      rounded[j] = value;
     }
     values[j] = Bf16ToFloat(value);
     sum = __fmaf_rn(values[j], values[j], sum);
@@ -178,7 +182,8 @@ __global__ void NormRow35(const uint16_t* residual, const uint16_t* weight,
 #pragma unroll
   for (int j = 0; j < 16; ++j) {
     const int i = base + j * 16;
-    normed[i] = FloatToBf16((values[j] * inv) * (1.f + Bf16ToFloat(weight[i])));
+    if constexpr (Combine) combined[i] = rounded[j];
+    normed[i] = FloatToBf16((values[j] * inv) * scales[j]);
   }
 }
 
