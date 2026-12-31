@@ -56,8 +56,9 @@ directory explicitly and use a fresh state directory. See the
 uses a separate read-only RadixArk checkpoint. For development, run
 `q4t serve --model-dir "$MODEL" --no-mtp --max-seq 1 --max-len 4096 --max-prefill 512`
 under the GPU lease. The default served ID for this model is `qwen4-35b-a3b`.
-The 35B server requires `--no-mtp`, text-only input, resident experts and
-the default memory and startup checks. It rejects MTP before model loading.
+The 35B server requires `--no-mtp`, text-only input and resident experts.
+Keep memory budgeting and startup planning enabled. The server rejects MTP
+before loading weights.
 The NVIDIA export has only been checked for metadata compatibility. The
 existing release and managed Flash installation do not include this source
 change.
