@@ -324,10 +324,22 @@ Status HeadForward(const ModelHeadWeights& w, const uint16_t* trunk,
   }
 
   // 1. mixer.mix(trunk) -> mixed [T, hs] (normed is scratch).
+  // The vocabulary projection runs later on this stream. Its entire GEMM
+  // workspace becomes available again once the mixer has consumed both rows.
+  HyperConnectionMixScratch mix;
+  if (T == 1 && OrderedProjectionScope::Enabled() && hs == 2048 &&
+      hc_dim == 8192 && w.mixer.lowrank == 256 && w.mixer.hc_count == 4 &&
+      w.mixer.hidden_size == hs) {
+    constexpr size_t kDown = 256 * sizeof(uint16_t);
+    constexpr size_t kUp = 8192 * sizeof(uint16_t);
+    static_assert(kDown + kUp <= kGemmScratch);
+    mix = {reinterpret_cast<uint16_t*>(d_gemm2),
+           reinterpret_cast<uint16_t*>(d_gemm2 + kDown), kDown, kUp};
+  }
   Status s =
       HyperConnectionMix(w.mixer, trunk, reinterpret_cast<uint16_t*>(d_mixed),
                          reinterpret_cast<uint16_t*>(d_normed), T, d_gemm1,
-                         kGemmScratch, stream);
+                         kGemmScratch, stream, mix.down ? &mix : nullptr);
   if (!s.ok()) return s;
   // 2. logits = mixed @ lm_head^T  [T, hs] x [vocab, hs]^T -> [T, vocab].
   const auto* mixed = reinterpret_cast<const uint16_t*>(d_mixed);

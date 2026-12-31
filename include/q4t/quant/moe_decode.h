@@ -44,6 +44,7 @@ Status MoEDeviceDecodeMulti(const uint16_t* x, const int32_t* expert_ids,
                             const MoEWeightLayout& weights,
                             const MoEWorkspace& ws, void* gemm_ws,
                             size_t gemm_ws_bytes, int T, int k,
-                            cudaStream_t stream);
+                            cudaStream_t stream,
+                            std::span<uint8_t> decode_scratch = {});
 
 }  // namespace q4t::quant

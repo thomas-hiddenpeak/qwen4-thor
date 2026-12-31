@@ -3614,6 +3614,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       // Only a single-slot, text-only cold miss can prepare one snapshot.
       // The next submitted chunk writes [base, boundary). The model lock
       // protects every source below base, committed by the last readback.
+      // A 35B full attention layer stores 2 KiB of KV per token.
+      constexpr int kRowsPerBlock = SessionCache::kStagingBytes / 2048;
+      int ready_limit = 0;
       const int target = [&]() -> int {
         const auto& model = model_.Get();
         if (!model.cfg.IsQwen4Moe35B() || model.cfg.max_seq != 1 ||
@@ -3629,8 +3632,19 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
           if (layer.is_full_attention)
             bytes_per_row += sizeof(uint16_t) * 2 * layer.full.nkv *
                              layer.full.hd;
-        // Avoid early I/O when the save is mainly checksum-bound.
-        return bytes_per_row * tokens >= (size_t{2} << 30) ? tokens : 0;
+        const size_t bytes = bytes_per_row * tokens;
+        if (bytes < (size_t{768} << 20)) return 0;
+        // Spread the largest part of a medium snapshot across prefill.
+        // Keep four full blocks per layer contiguous with the partial tail
+        // to limit scattered writes. Larger snapshots stage every full block.
+        ready_limit = tokens;
+        if (bytes < (size_t{2} << 30)) {
+          constexpr int kTailBlocks = 4;
+          const int blocks = tokens / kRowsPerBlock;
+          if (blocks <= kTailBlocks) return 0;
+          ready_limit = (blocks - kTailBlocks) * kRowsPerBlock;
+        }
+        return tokens;
       }();
       const auto prepare_prefix = [&](int base) {
         RequestDiagnostics::Scope waiting(diagnostic, Wait::kCache);
@@ -3705,13 +3719,11 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                        last ? d_prefill_logits_ : nullptr, nullptr, nullptr,
                        model::LogitsRows::kLastRow,
                        model::SequenceCompletion::kDeferred);
-        // For this model each KV row is 2 KiB per full attention layer.
-        // Prepare only previously completed 8 MiB blocks. The current
-        // submission may still be writing at and beyond base.
-        constexpr int kRowsPerBlock = SessionCache::kStagingBytes / 2048;
+        // Never stage rows touched by the current submission.
+        const int ready = std::min(base, ready_limit);
         if (s && !last && base < target && !prepared.disabled &&
-            base / kRowsPerBlock > prepared.rows / kRowsPerBlock)
-          prepare_prefix(base);
+            ready / kRowsPerBlock > prepared.rows / kRowsPerBlock)
+          prepare_prefix(ready);
         cudaError_t copy_error = cudaSuccess;
         if (s.ok() && last)
           copy_error = cudaMemcpyAsync(h_logits.data(), d_prefill_logits_,
