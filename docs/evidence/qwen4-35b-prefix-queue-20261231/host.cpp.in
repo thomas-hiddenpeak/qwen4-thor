@@ -1,0 +1,61 @@
+#include <array>
+#include <bit>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+#define __device__
+#define __forceinline__ inline
+constexpr int kGroup = 4;
+
+int atomicAdd(int* value, int add) {
+  const int previous = *value;
+  *value += add;
+  return previous;
+}
+int __popcll(unsigned long long x) { return std::popcount(x); }
+int __ffsll(unsigned long long x) {
+  return x ? std::countr_zero(x) + 1 : 0;
+}
+#include "append_row.h"
+
+int main() {
+  int tested = 0;
+  int failed = 0;
+  auto check = [&](int row, uint64_t mask) {
+    ++tested;
+    std::array<unsigned, 18> queue{};
+    queue.fill(0xdeadbeefU);
+    int count = 1;
+    AppendRow(queue.data(), &count, row, mask);
+    if (count != 1 + (std::popcount(mask) + 3) / 4 || count > 17 ||
+        queue[0] != 0xdeadbeefU || queue[count] != 0xdeadbeefU) {
+      std::abort();
+    }
+    uint64_t seen = 0;
+    for (int i = 1; i < count; ++i) {
+      const unsigned entry = queue[i];
+      if (int((entry >> 24) & 63) != row) std::abort();
+      for (unsigned k = 0; k <= (entry >> 30); ++k) {
+        const unsigned col = (entry >> (6 * k)) & 63;
+        const uint64_t bit = uint64_t{1} << col;
+        if ((seen & bit) || !(mask & bit)) std::abort();
+        seen |= bit;
+      }
+    }
+    if (seen != mask && ++failed == 1)
+      std::printf("first_row=%d mask=%016llx seen=%016llx\n", row,
+                  static_cast<unsigned long long>(mask),
+                  static_cast<unsigned long long>(seen));
+  };
+  for (int row = 0; row < 64; ++row) {
+    for (int n = 0; n <= 64; ++n) {
+      const uint64_t m = n == 64 ? ~uint64_t{0} : (uint64_t{1} << n) - 1;
+      check(row, std::rotl(m, row));
+    }
+    for (uint64_t key = 0; key < 65536; ++key)
+      check(row, std::rotl(key, row));
+  }
+  std::printf("cases=%d failed=%d\n", tested, failed);
+  return failed ? 1 : 0;
+}
