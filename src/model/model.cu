@@ -65,6 +65,29 @@ namespace {
 
 constexpr int kBlock = 256;
 
+// An expansion can overwrite the high trunk rows before RunLayers gets
+// control, even if the caller later fails. A single token owns row zero.
+Status ExpandModelTrunk(const Model& m, int rows, cudaStream_t stream) {
+  if (rows != 1) m.gdn_cache = {};
+  return ExpandTrunk(m.head, m.d_emb, m.d_trunk, rows, stream);
+}
+
+bool PlanGdnViews(const Model& m, gdn_storage::SplitViews& views) {
+  if (m.head_scratch.empty() || !m.d_ws || !m.d_trunk || !m.d_trunk2 ||
+      m.cfg.max_prefill < 2 || m.hc_dim() != 8192 ||
+      m.token_ws_bytes > vocab::kDenseBytes)
+    return false;
+  const auto tail = [&](uint16_t* trunk) {
+    const size_t width = m.hc_dim();
+    const size_t rows = m.cfg.max_prefill - 1;
+    return std::span<char>(reinterpret_cast<char*>(trunk + width),
+                           rows * width * sizeof(uint16_t));
+  };
+  auto dense = std::span<char>(static_cast<char*>(m.d_ws), vocab::kDenseBytes);
+  return gdn_storage::PlanSplit(dense.subspan(m.token_ws_bytes), m.head_scratch,
+                                tail(m.d_trunk), tail(m.d_trunk2), views);
+}
+
 void InvalidateVerifyCheckpoints(const Model& m) {
   m.verify_ckpt_rows = 0;
   m.verify_ckpt_slots.clear();
@@ -605,15 +628,13 @@ Status RunLayers(
   const size_t scratch = borrow ? m.token_ws_bytes : m.ws_bytes;
   // In the split layout d_ws owns the original dense vocabulary allocation.
   // One ordinary token never expands that vocabulary. Its head fits in the
-  // reserved prefix, leaving both the dense tail and head_scratch available
-  // for independent whole slots. Never extend the layer workspace budget.
-  const bool compact = borrow && !m.head_scratch.empty();
+  // reserved prefix. Only use the split layout when every QKV and Z
+  // table fits. Never extend the layer workspace budget.
+  gdn_storage::SplitViews views;
+  const bool compact = borrow && PlanGdnViews(m, views);
   const size_t slot =
       compact ? gdn_storage::kCompactSlot : gdn_storage::kSlot;
-  const size_t extent = compact ? vocab::kDenseBytes : m.ws_bytes;
-  const int primary = (extent - scratch) / slot;
-  const int extra = compact ? m.head_scratch.size() / slot : 0;
-  const int capacity = primary + extra;
+  const int capacity = compact ? views.size() : (m.ws_bytes - scratch) / slot;
   const int ready = stream == m.gdn_cache.stream ? m.gdn_cache.ready : 0;
   m.gdn_cache = {};
   // Every model entry point already owns the logical positions copied to
@@ -731,21 +752,20 @@ Status RunLayers(
     if (layer_timing) cudaEventRecord(lt_ev[2 * (l + 1)], stream);
     // Build at most one new layer per step. The original BF16 matrices
     // remain authoritative for prefill, verification and uncached layers.
-    std::span<char> gdn_inputs;
+    gdn_storage::View gdn_inputs;
     if (!m.layers[l].is_full_attention && lin_idx < capacity &&
         lin_idx <= ready) {
       const auto& w = m.layers[l].linear;
-      if (lin_idx < primary) {
-        auto* tail = static_cast<char*>(m.d_ws) + scratch;
-        gdn_inputs = {tail + lin_idx * slot, slot};
+      if (compact) {
+        gdn_inputs = views[lin_idx];
       } else {
-        gdn_inputs = m.head_scratch.subspan((lin_idx - primary) * slot, slot);
+        auto* tail = static_cast<char*>(m.d_ws) + scratch;
+        gdn_inputs.qkv = {tail + lin_idx * slot, slot};
       }
       if (lin_idx == ready &&
           (w.hidden_size != 2048 || w.in_qkv() != 8192 || w.v_dim() != 4096 ||
            w.nv != 32 ||
-           !gdn_storage::Build(gdn_inputs.data(), w.in_proj_qkv, w.in_proj_z,
-                               stream, gdn_inputs.size())))
+           !gdn_storage::Build(gdn_inputs, w.in_proj_qkv, w.in_proj_z, stream)))
         return Status::Fail("GDN input view construction failed");
     }
     Status s = DecoderLayerForward(m.layers[l], trunk, ple_emb, next,
@@ -767,7 +787,7 @@ Status RunLayers(
                                    (m.layers[l].has_ple && gated_n_captures)
                                        ? gated_n_captures[ple_idx]
                                        : nullptr,
-                                   gdn_inputs);
+                                   gdn_inputs.qkv.empty() ? nullptr : &gdn_inputs);
     if (!s.ok()) return s;
     if (layer_timing) cudaEventRecord(lt_ev[2 * (l + 2)], stream);
     if (!m.layers[l].is_full_attention) lin_idx++;
@@ -808,9 +828,12 @@ Status RunLayers(
     return FinishLayerTiming(m, layer_timing, lt_ev, T);
   }
   const auto forward_head = [&](const uint16_t* input, int rows) {
-    if (m.head_scratch.empty() || borrow)
+    if (m.head_scratch.empty() || compact)
       return HeadForward(m.head, input, logits, rows, m.d_ws, scratch,
                          stream);
+    if (borrow)
+      return HeadForward(m.head, input, logits, rows, m.head_scratch.data(),
+                         m.head_scratch.size(), stream);
     return HeadForward(m.head, input, logits, rows, m.head_scratch.data(),
                        m.head_scratch.size(), stream,
                        {static_cast<uint16_t*>(m.d_ws),
@@ -952,7 +975,7 @@ Status RunPrefill(const Model& m, const int32_t* input_ids, int T,
   if (!upload_status.ok()) return upload_status;
 
   // 3. trunk.
-  s = ExpandTrunk(m.head, m.d_emb, m.d_trunk, T, stream);
+  s = ExpandModelTrunk(m, T, stream);
   if (!s.ok()) return s;
 
   // 4. Build the PLE ngram history (host): for token t, the ngram_size-1
@@ -1044,7 +1067,7 @@ Status ModelDecodeStep(const Model& m, int32_t token_id, int position,
   // 2-3. emb + trunk.
   Status s = EmbedLookup(m.head, m.d_ids, m.d_emb, 1, stream);
   if (!s.ok()) return s;
-  s = ExpandTrunk(m.head, m.d_emb, m.d_trunk, 1, stream);
+  s = ExpandModelTrunk(m, 1, stream);
   if (!s.ok()) return s;
 
   // 4. PLE ngram history for this token: the ngram_size-1 preceding tokens
@@ -1176,7 +1199,7 @@ static Status RunContinuation(
             static_cast<size_t>(visual_slice.first_feature) * cfg.hs,
         m.d_img_pos, m.d_emb, cfg.hs, rows);
   }
-  s = ExpandTrunk(m.head, m.d_emb, m.d_trunk, T, stream);
+  s = ExpandModelTrunk(m, T, stream);
   if (!s.ok()) return s;
 
   // PLE n-gram history: token t at absolute (base+t); its context spans the
@@ -1300,7 +1323,7 @@ Status ModelDecodeBatchMulti(const Model& m, const int32_t* tokens,
   // 3. emb + trunk (packed [B, ...]).
   Status s = EmbedLookup(m.head, m.d_ids, m.d_emb, B, stream);
   if (!s.ok()) return s;
-  s = ExpandTrunk(m.head, m.d_emb, m.d_trunk, B, stream);
+  s = ExpandModelTrunk(m, B, stream);
   if (!s.ok()) return s;
 
   // 4. Layer loop + head — NO reset, continues from each sequence's current
@@ -1432,7 +1455,7 @@ Status ModelVerifyMulti(const Model& m, const int32_t* tokens,
   // emb + trunk (packed [B*T, ...]).
   Status s = EmbedLookup(m.head, m.d_ids, m.d_emb, Ttot, stream);
   if (!s.ok()) return finish(s);
-  s = ExpandTrunk(m.head, m.d_emb, m.d_trunk, Ttot, stream);
+  s = ExpandModelTrunk(m, Ttot, stream);
   if (!s.ok()) return finish(s);
 
   // Layer loop + head — NO reset; per-token state via d_token_seq_id, and
@@ -1578,7 +1601,7 @@ Status ModelPrefillBatch(const Model& m, const int32_t* tokens,
   // emb + trunk (packed [Ttot, ...]).
   Status s = EmbedLookup(m.head, m.d_ids, m.d_emb, Ttot, stream);
   if (!s.ok()) return s;
-  s = ExpandTrunk(m.head, m.d_emb, m.d_trunk, Ttot, stream);
+  s = ExpandModelTrunk(m, Ttot, stream);
   if (!s.ok()) return s;
 
   // Layer loop + head. Per-token pooled state via d_token_seq_id; variable
@@ -1722,7 +1745,7 @@ Status ModelMixedBatch(const Model& m, const int32_t* tokens, const int* lens,
 
   Status s = EmbedLookup(m.head, m.d_ids, m.d_emb, Ttot, stream);
   if (!s.ok()) return s;
-  s = ExpandTrunk(m.head, m.d_emb, m.d_trunk, Ttot, stream);
+  s = ExpandModelTrunk(m, Ttot, stream);
   if (!s.ok()) return s;
 
   RaggedBatch ragged2;

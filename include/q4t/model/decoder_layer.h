@@ -26,7 +26,6 @@
 #include <cuda_runtime.h>
 
 #include <cstdint>
-#include <span>
 #include <string>
 #include <vector>
 
@@ -185,7 +184,7 @@ Status DecoderLayerForward(const DecoderLayer& layer, const uint16_t* hyper_inpu
                            float* ssm_capture = nullptr,
                            uint16_t* qkv_raw_capture = nullptr,
                            uint16_t* gated_n_capture = nullptr,
-                           std::span<const char> gdn_inputs = {});
+                           const gdn_storage::View* gdn_inputs = nullptr);
 // `max_position`: exact maximum logical position, or -1 for device readback.
 // `ple_conv_ckpt` (MTP verify rollback, PLE layer only): when non-null and
 // num_ckpt > 0, save the per-token PLE short-conv state after each of the

@@ -31,7 +31,6 @@
 #include <cuda_runtime.h>
 
 #include <cstdint>
-#include <span>
 #include <string>
 
 #include "q4t/io/weight_loader.h"
@@ -41,6 +40,10 @@
 
 namespace q4t {
 namespace model {
+
+namespace gdn_storage {
+struct View;
+}
 
 // Device weights of one linear_attention (GatedDeltaNet) block. BF16
 // (uint16) row-major except A_log / dt_bias which the checkpoint stores as
@@ -154,7 +157,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w, const uint16_t* x
                               uint16_t* conv_capture = nullptr,
                               uint16_t* qkv_raw_capture = nullptr,
                               int layer_id = -1,
-                              std::span<const char> gdn_inputs = {});
+                              const gdn_storage::View* gdn_inputs = nullptr);
 
 }  // namespace model
 }  // namespace q4t

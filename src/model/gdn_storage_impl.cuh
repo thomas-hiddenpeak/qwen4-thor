@@ -171,26 +171,22 @@ __global__ void Input(const Pack* x, Projection qkv, Projection z,
 }
 
 constexpr size_t kZOffset = kHeader + kQkvGroups * kGroup;
-constexpr size_t kCompactZOffset = kHeader + kQkvGroups * kCompactGroup;
-static_assert(kZOffset % 256 == 0 && kCompactZOffset % 256 == 0);
+static_assert(kZOffset % 256 == 0 && kCompactQ % 256 == 0);
 static_assert(kGroup == sizeof(unsigned) + sizeof(Body) + 32 * sizeof(unsigned));
 static_assert(kCompactGroup == sizeof(unsigned) + sizeof(Body) +
                                    32 * sizeof(unsigned) / kTailRatio);
 
 }  // namespace
 
-bool Build(void* slot, const uint16_t* qkv, const uint16_t* z,
-           cudaStream_t stream, size_t bytes) {
-  if ((bytes != kSlot && bytes != kCompactSlot) || !slot ||
-      (reinterpret_cast<uintptr_t>(slot) & 15u) ||
-      !ValidInput(qkv) || !ValidInput(z))
-    return false;
-  const int ratio = bytes == kSlot ? 1 : kTailRatio;
-  const size_t offset = bytes == kSlot ? kZOffset : kCompactZOffset;
-  auto* counts = static_cast<unsigned*>(slot);
+bool Build(View view, const uint16_t* qkv, const uint16_t* z,
+           cudaStream_t stream) {
+  if (!view.Valid() || !ValidInput(qkv) || !ValidInput(z)) return false;
+  const int ratio = view.Compact() ? kTailRatio : 1;
+  auto* base = view.qkv.data();
+  auto* table_z = view.Compact() ? view.z.data() : base + kZOffset;
+  auto* counts = reinterpret_cast<unsigned*>(base);
   if (cudaMemsetAsync(counts, 0, 2 * sizeof(unsigned), stream) != cudaSuccess)
     return false;
-  auto* base = static_cast<char*>(slot);
   Store<<<kQkvGroups / 8, 256, 0, stream>>>(
       reinterpret_cast<const uint4*>(qkv),
       reinterpret_cast<unsigned*>(base + kHeader), kQkvGroups, 256, counts,
@@ -198,33 +194,32 @@ bool Build(void* slot, const uint16_t* qkv, const uint16_t* z,
   if (cudaGetLastError() != cudaSuccess) return false;
   Store<<<kZGroups / 8, 256, 0, stream>>>(
       reinterpret_cast<const uint4*>(z),
-      reinterpret_cast<unsigned*>(base + offset), kZGroups, 256, counts + 1,
+      reinterpret_cast<unsigned*>(table_z), kZGroups, 256, counts + 1,
       kZGroups / ratio);
   return cudaGetLastError() == cudaSuccess;
 }
 
-bool InputRow(const uint16_t* x, const void* slot, const uint16_t* a_w,
+bool InputRow(const uint16_t* x, View view, const uint16_t* a_w,
               const uint16_t* b_w, uint16_t* qkv, uint16_t* z, uint16_t* a,
-              uint16_t* b, cudaStream_t stream, size_t bytes,
-              const uint16_t* raw_qkv, const uint16_t* raw_z) {
-  if (!ValidInput(x) || !slot || (reinterpret_cast<uintptr_t>(slot) & 15u) ||
-      !ValidInput(a_w) || !ValidInput(b_w) || !qkv || !z || !a || !b)
+              uint16_t* b, cudaStream_t stream, const uint16_t* raw_qkv,
+              const uint16_t* raw_z) {
+  if (!view.Valid() || !ValidInput(x) || !ValidInput(a_w) || !ValidInput(b_w) ||
+      !qkv || !z || !a || !b)
     return false;
-  const auto* base = static_cast<const char*>(slot);
+  const auto* base = view.qkv.data();
   const auto launch = [&]<bool Compact>() {
-    constexpr size_t offset = Compact ? kCompactZOffset : kZOffset;
+    const auto* table_z = Compact ? view.z.data() : base + kZOffset;
     Input<Compact><<<2 + (8192 + 4096) / 32, 32, 0, stream>>>(
         reinterpret_cast<const Pack*>(x),
         Pair(reinterpret_cast<const uint16_t*>(base + kHeader), qkv),
-        Pair(reinterpret_cast<const uint16_t*>(base + offset), z),
-        Pair(a_w, a), Pair(b_w, b), static_cast<const unsigned*>(slot),
+        Pair(reinterpret_cast<const uint16_t*>(table_z), z),
+        Pair(a_w, a), Pair(b_w, b), reinterpret_cast<const unsigned*>(base),
         reinterpret_cast<const Pack*>(raw_qkv),
         reinterpret_cast<const Pack*>(raw_z));
   };
-  if (bytes == kSlot) {
+  if (!view.Compact()) {
     launch.operator()<false>();
-  } else if (bytes == kCompactSlot && ValidInput(raw_qkv) &&
-             ValidInput(raw_z)) {
+  } else if (ValidInput(raw_qkv) && ValidInput(raw_z)) {
     launch.operator()<true>();
   } else {
     return false;
