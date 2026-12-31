@@ -1,0 +1,68 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/short-35-20261230/rowpair/.q4t-work/cold-rowpair/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/short-35-20261230/rowpair/.q4t-work/cold-rowpair/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/short-35-20261230/rowpair/.q4t-work/cold-rowpair/isolated-home/.local/state",
+    "python3",
+    "-B",
+    "tools/evalscope/run_acceptance.py",
+    "--mode",
+    "performance",
+    "--perf-lengths",
+    "45056",
+    "--request-deadline-ms",
+    "5400000",
+    "--perf-repeats",
+    "3",
+    "--binary",
+    "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t",
+    "--model-dir",
+    "$MODEL",
+    "--qwen4-35b",
+    "--output",
+    ".q4t-work/cold-rowpair/http",
+    "--fixtures",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/fixtures/performance",
+    "--reference",
+    "$ENGINE/.q4t-work/short-35-20261230/kvstride/.q4t-work/cold-kvstride/http/results.json",
+    "--port",
+    "48125"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 368487,
+      "request_id": "dffecad553cd98275c97ffb1b358e2b1",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.004466831684112549
+    },
+    "worker_pid": 368487,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 102,
+    "completed_queries": 102
+  },
+  "finished": {
+    "utc": "2026-12-31T11:49:46.314677+00:00",
+    "monotonic": 6907868.831554279,
+    "pid": 368485
+  },
+  "retained_samples_sha256": "7d0fb8bd84c67388635a9e7b5387b86db8b130a884cf4fdf58d06008c5472d5c",
+  "retained_samples": 102
+}

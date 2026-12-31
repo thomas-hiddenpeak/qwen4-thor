@@ -1,0 +1,68 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/short-35-20261230/rowpair/.q4t-work/pilot-rowpair/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/short-35-20261230/rowpair/.q4t-work/pilot-rowpair/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/short-35-20261230/rowpair/.q4t-work/pilot-rowpair/isolated-home/.local/state",
+    "python3",
+    "-B",
+    "tools/evalscope/run_acceptance.py",
+    "--mode",
+    "performance",
+    "--perf-lengths",
+    "1024,4096",
+    "--request-deadline-ms",
+    "5400000",
+    "--perf-repeats",
+    "3",
+    "--binary",
+    "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t",
+    "--model-dir",
+    "$MODEL",
+    "--qwen4-35b",
+    "--output",
+    ".q4t-work/pilot-rowpair/http",
+    "--fixtures",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/fixtures/performance",
+    "--reference",
+    "$ENGINE/.q4t-work/short-35-20261230/kvstride/.q4t-work/pilot-kvstride/http/results.json",
+    "--port",
+    "33125"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 367050,
+      "request_id": "56d940ce1a29372144fde23027a76cc2",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.003931897692382336
+    },
+    "worker_pid": 367050,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 107,
+    "completed_queries": 107
+  },
+  "finished": {
+    "utc": "2026-12-31T11:47:52.862738+00:00",
+    "monotonic": 6907755.379614933,
+    "pid": 367048
+  },
+  "retained_samples_sha256": "ea47164ef77db27f39e785cd5f60ae1ba8ef7021a741203aecf22b2996f64ebf",
+  "retained_samples": 107
+}
