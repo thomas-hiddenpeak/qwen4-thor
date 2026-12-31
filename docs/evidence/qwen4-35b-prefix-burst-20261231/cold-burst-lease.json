@@ -1,0 +1,68 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/short-35-20261230/burst/.q4t-work/cold-burst/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/short-35-20261230/burst/.q4t-work/cold-burst/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/short-35-20261230/burst/.q4t-work/cold-burst/isolated-home/.local/state",
+    "python3",
+    "-B",
+    "tools/evalscope/run_acceptance.py",
+    "--mode",
+    "performance",
+    "--perf-lengths",
+    "45056",
+    "--request-deadline-ms",
+    "5400000",
+    "--perf-repeats",
+    "3",
+    "--binary",
+    "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t",
+    "--model-dir",
+    "$MODEL",
+    "--qwen4-35b",
+    "--output",
+    ".q4t-work/cold-burst/http",
+    "--fixtures",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/fixtures/performance",
+    "--reference",
+    "$ENGINE/.q4t-work/short-35-20261230/gdnhost/.q4t-work/cold-gdnhost/http/results.json",
+    "--port",
+    "50125"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 13596,
+      "request_id": "324809a23e655155fc68b3bd44875111",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0025848885998129845
+    },
+    "worker_pid": 13596,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 105,
+    "completed_queries": 105
+  },
+  "finished": {
+    "utc": "2026-12-31T00:09:38.838683+00:00",
+    "monotonic": 6865861.355559985,
+    "pid": 13594
+  },
+  "retained_samples_sha256": "d4ef2e0162be4ec4ad8af96e16ed3e22d208ec60c97ada10bd8bcadab970798b",
+  "retained_samples": 105
+}

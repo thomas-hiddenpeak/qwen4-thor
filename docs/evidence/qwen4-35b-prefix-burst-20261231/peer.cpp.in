@@ -1,0 +1,3 @@
+  static auto& Checks(SessionCache& cache, const std::string& key) {
+    return cache.entries_.at(key)->digests;
+  }

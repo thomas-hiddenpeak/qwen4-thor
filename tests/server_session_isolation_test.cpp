@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -11,12 +12,16 @@
 #include <filesystem>
 #include <thread>
 
+#include "../src/server/prefix_hash.h"
 #include "q4t/io/json.h"
 #include "q4t/server/cache_health.h"
 #include "q4t/test.h"
 
 namespace q4t::server {
 struct SessionCacheTestPeer {
+  static auto& Checks(SessionCache& cache, const std::string& key) {
+    return cache.entries_.at(key)->digests;
+  }
   static void Age(SessionCache& cache, const std::string& key,
                   std::chrono::seconds elapsed) {
     const std::lock_guard lock(cache.mutex_);
@@ -554,5 +559,81 @@ Q4T_TEST(session_cache_target_prefix_overlapped_hash_padding_and_cancel) {
   Q4T_CHECK(!cache.Restore("cancelled", f.Ranges(), Copy, Active, nullptr,
                            &pending, SessionLayout::kTarget));
   cache.Release("cancelled", false);
+  return true;
+}
+
+Q4T_TEST(target_prefix_pair_verifies_both_segments_and_cancels) {
+  using namespace q4t;
+  std::vector<uint8_t> data(8 << 20);
+  for (size_t n = 0; n < data.size(); ++n)
+    data[n] = static_cast<uint8_t>((n * 97 + 13) ^ (n >> 15));
+  const auto thread = std::this_thread::get_id();
+  for (bool serial : {true, false}) {
+    PrefixHash pair(!serial);
+    int count = 0;
+    std::atomic<bool> wrong{false};
+    const auto check = [&] {
+      if (thread != std::this_thread::get_id()) wrong = true;
+      return false;
+    };
+    for (size_t n : {size_t{2}, size_t{65537}, size_t{1048576}, data.size()}) {
+      std::span<const uint8_t> block(data.data(), n);
+      trace::Digest first{};
+      const bool result = pair.Compute(block, &first, check);
+      Q4T_CHECK(result && !wrong);
+      Q4T_CHECK(first == trace::Sha256(block.first(n / 2)));
+      Q4T_CHECK(pair.second() == trace::Sha256(block.subspan(n / 2)));
+      Q4T_CHECK(!pair.Compute(block, &first, [] { return true; }));
+      Q4T_CHECK(!pair.Compute(block, &first, [&]() -> bool {
+        ++count;
+        throw 1;
+      }));
+      Q4T_CHECK(pair.Compute(block, &first, check) && !wrong);
+      Q4T_CHECK(pair.second() == trace::Sha256(block.subspan(n / 2)));
+    }
+    Q4T_CHECK(count == 4);
+  }
+  return true;
+}
+
+Q4T_TEST(target_prefix_pair_corruption_is_rejected_before_copy) {
+  Fixture f;
+  SessionCache cache(IsolatedWorkerDomain::kPrefixCache);
+  Q4T_CHECK(cache.Open(f.path, 1, 64 << 20, false, false, true));
+  f.prefix.back() = -1;
+  constexpr auto layout = SessionLayout::kTarget;
+  f.data.resize((1 << 20) - 1);
+  const std::string key = "scope:target-v1:pair";
+  for (const auto index : {0, 1, 2, 3}) {
+    std::fill(f.data.begin(), f.data.end(), 49);
+    f.data[0] = 3;
+    f.data.back() = 71;
+    const auto original = f.data;
+    Q4T_CHECK(cache.Acquire(key));
+    Q4T_CHECK(cache.Save(key, f.prefix, f.Ranges(), Copy, Active, -1, nullptr,
+                         layout));
+    cache.Release(key, true);
+    auto& digests = SessionCacheTestPeer::Checks(cache, key);
+    Q4T_CHECK(digests.size() == 2);
+    auto padded = original;
+    padded.push_back(0);
+    std::span<const uint8_t> input(padded);
+    Q4T_CHECK(digests[0] == q4t::trace::Sha256(input.first(1 << 19)));
+    Q4T_CHECK(digests[1] == q4t::trace::Sha256(input.subspan(1 << 19)));
+    if (index < 2) digests[index][4] ^= 1;
+    if (index == 2) digests.pop_back();
+    Q4T_CHECK(cache.Acquire(key));
+    std::fill(f.data.begin(), f.data.end(), 0);
+    int copies = 0;
+    const auto unpack = [&](void* a, void* b, size_t n, bool restore) {
+      ++copies;
+      return Copy(a, b, n, restore);
+    };
+    const auto status =
+        cache.Restore(key, f.Ranges(), unpack, Active, nullptr, nullptr, layout);
+    Q4T_CHECK(status.ok() == (index == 3) && copies == (index == 3));
+    Q4T_CHECK(index == 3 ? original == f.data : cache.Bytes() == 0);
+    cache.Release(key, false);
+  }
   return true;
 }

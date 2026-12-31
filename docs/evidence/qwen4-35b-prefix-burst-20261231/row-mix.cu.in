@@ -1,0 +1,151 @@
+// Compile against the measured tree, using its CUDA and link flags.
+#include "src/model/hyperconnection.cu"
+#include "q4t/model/ordered_projection.h"
+
+#include <bit>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <random>
+#include <vector>
+
+namespace store_probe {
+using namespace q4t::model;
+
+void Check(cudaError_t result) {
+  if (result != cudaSuccess) {
+    std::fprintf(stderr, "%s\n", cudaGetErrorString(result));
+    std::exit(1);
+  }
+}
+
+struct Storage {
+  uint16_t* p;
+  explicit Storage(int n) {
+    Check(cudaMalloc(&p, 2 * (n + 8)));
+    Check(cudaMemset(p, 0xa5, 2 * (n + 8)));
+  }
+  Storage(const Storage&) = delete;
+  Storage& operator=(const Storage&) = delete;
+  ~Storage() { Check(cudaFree(p)); }
+};
+
+void Fill(Storage& a, int n, int variant, std::mt19937& rng) {
+  std::vector<uint16_t> values(n);
+  for (int i = 0; i < n; ++i) {
+    float v = static_cast<float>(static_cast<int>(rng() % 20001) - 10000);
+    v *= variant == 1 ? 1.e-8f : 1.e-3f;
+    if (variant == 0) v = 0.f;
+    if (variant == 2 && i % 3 == 0) v = i % 2 ? -800.f : 800.f;
+    values[i] = std::bit_cast<uint16_t>(__float2bfloat16_rn(v));
+  }
+  Check(cudaMemcpy(a.p, values.data(), 2 * n, cudaMemcpyHostToDevice));
+}
+
+void Match(const Storage& a, const Storage& b, int n) {
+  std::vector<uint16_t> x(n + 8), y(n + 8);
+  Check(cudaGetLastError());
+  Check(cudaMemcpy(x.data(), a.p, x.size() * 2, cudaMemcpyDeviceToHost));
+  Check(cudaMemcpy(y.data(), b.p, y.size() * 2, cudaMemcpyDeviceToHost));
+  for (int i = 0; i < n + 8; ++i) {
+    if (x[i] != y[i] || (i >= n && x[i] != 0xa5a5) ||
+        (i < n && (x[i] & 0x7f80) == 0x7f80)) {
+      std::fprintf(stderr, "Mismatch or invalid value at %d of %d\n", i, n);
+      std::exit(2);
+    }
+  }
+}
+__global__ void OrderedGold(const uint16_t* x, const uint16_t* w,
+                            uint16_t* gold, int m, int n, int k) {
+  const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (idx >= m * n) return;
+  const int row = idx / n;
+  const int col = idx % n;
+  float accum = 0;
+  for (int i = 0; i < k; ++i) {
+    const float a = __uint_as_float(unsigned(x[row * k + i]) << 16);
+    const float b = __uint_as_float(unsigned(w[col * k + i]) << 16);
+    accum = __fmaf_rn(a, b, accum);
+  }
+  const unsigned v = __float_as_uint(accum);
+  gold[idx] = (v + 0x7fff + ((v >> 16) & 1)) >> 16;
+}
+
+void CheckStore() {
+  struct Shape { int m, n, k; };
+  std::mt19937 rng(1732);
+  int cases = 0, outputs = 0;
+  for (auto [m, n, k] : {Shape{128, 256, 32}, Shape{129, 256, 64},
+                         Shape{255, 384, 96}, Shape{257, 256, 8192},
+                         Shape{131, 8192, 2048}, Shape{256, 2048, 4096}}) {
+    Storage x(m * k), w(n * k), gold(m * n);
+    Fill(x, m * k, 2 + cases % 3, rng);
+    Fill(w, n * k, 3, rng);
+    OrderedGold<<<(m * n + 255) / 256, 256>>>(x.p, w.p, gold.p, m, n, k);
+    Check(cudaGetLastError());
+    std::vector<uint16_t> expected(m * n);
+    Check(cudaMemcpy(expected.data(), gold.p, 2 * m * n, cudaMemcpyDeviceToHost));
+    for (int offset = 4; offset <= 7; ++offset) {
+      Storage actual(m * n + 8);
+      if (!q4t::model::OrderedProjection(x.p, w.p, actual.p + offset,
+                                         m, n, k, nullptr))
+        std::exit(3);
+      std::vector<uint16_t> result(m * n + 16);
+      Check(cudaMemcpy(result.data(), actual.p, result.size() * 2,
+                       cudaMemcpyDeviceToHost));
+      for (int i = 0; i < m * n + 16; ++i) {
+        const bool inside = (i >= offset && i < offset + m * n);
+        if (result[i] != (inside ? expected[i - offset] : 0xa5a5) ||
+            (inside && (result[i] & 0x7f80) == 0x7f80)) {
+          std::fprintf(stderr, "projection mismatch %d %d %d at %d + %d\n",
+                       m, n, k, i, offset);
+          std::exit(4);
+        }
+      }
+      outputs += m * n;
+      ++cases;
+    }
+  }
+  std::printf("projection=pass cases=%d outputs=%d offsets=4 guards=16\n",
+              cases, outputs);
+}
+}  // namespace store_probe
+
+void CheckOrderedMix() {
+  using namespace store_probe;
+  CheckStore();
+  using namespace q4t::model;
+  constexpr int n = 8192;
+  std::mt19937 rng(1732);
+  Storage x(n), w(n), block(2048), old_norm(n), norm(n), old_sum(n), sum(n);
+  Storage old_gate(4), gate(4), old_down(256), down(256);
+  for (int i = 0; i < 64; ++i) {
+    const float eps = i % 2 ? 1.e-6f : 1.e-5f;
+    Fill(x, n, i, rng);
+    Fill(w, n, 3, rng);
+    Fill(block, 2048, i, rng);
+    Fill(old_gate, 4, i, rng);
+    Fill(old_down, 256, i, rng);
+    Check(cudaMemcpy(gate.p, old_gate.p, 8, cudaMemcpyDeviceToDevice));
+    Check(cudaMemcpy(down.p, old_down.p, 512, cudaMemcpyDeviceToDevice));
+    SiluDivKernel<<<1, 256>>>(old_down.p, 256, .25f, true);
+    ApplyInjectGateKernel<<<1, 256>>>(old_gate.p, 4, .25f, true);
+    ActivateRow35<<<1, 256>>>(down.p, gate.p);
+    Match(old_gate, gate, 4);
+    Match(old_down, down, 256);
+    GroupedRmsNormKernel<<<1, 128>>>(x.p, w.p, old_norm.p, 1, 4, 2048, eps,
+                                     true);
+    NormRow35<false><<<4, 128>>>(x.p, w.p, norm.p, eps, nullptr, nullptr,
+                                  nullptr);
+    Match(old_norm, norm, n);
+    CombineWithGateKernel<<<32, 256>>>(block.p, x.p, old_gate.p, old_sum.p,
+                                        1, 4, 2048);
+    GroupedRmsNormKernel<<<1, 128>>>(old_sum.p, w.p, old_norm.p, 1, 4, 2048,
+                                     eps, true);
+    NormRow35<true><<<4, 128>>>(x.p, w.p, norm.p, eps, block.p, gate.p, sum.p);
+    Match(old_sum, sum, n);
+    Match(old_norm, norm, n);
+  }
+  std::printf("{\"cases\":64,\"outputs\":%d,\"mismatches\":0}\n",
+              64 * (3 * n + 260));
+}
