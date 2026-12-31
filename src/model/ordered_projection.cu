@@ -260,23 +260,30 @@ __global__ void ProjectHcRow(const Pack* __restrict__ x,
   }
   // Pad each row by one vector so the four readers use distinct banks.
   constexpr int width = Paired ? kHcWarp : kTile;
-  __shared__ Pack tiles[Paired ? 2 : 1][kColumns + 1][width + 1];
+  constexpr int stages = Paired ? 4 : 1;
+  static_assert(kHcPacks % width == 0 && kHcPacks >= stages * width);
+  __shared__ Pack tiles[stages][kColumns + 1][width + 1];
   const int tid = threadIdx.x;
   float acc = 0;
   w += first * kHcPacks;
-  if constexpr (Paired) FetchHcSlice(tiles[0], x, w);
+  if constexpr (Paired) {
+#pragma unroll
+    for (int i = 0; i < stages - 1; ++i)
+      FetchHcSlice(tiles[i], x + i * width, w + i * width);
+  }
   for (int base = 0; base < kHcPacks; base += width) {
-    const int slot = Paired ? (base / width) & 1 : 0;
+    const int slot = (base / width) % stages;
     auto& tile = tiles[slot];
     if constexpr (Paired) {
-      // One warp stages the next slice while four lanes evaluate every
-      // channel of the current one. No partial results cross lane boundaries.
-      const int next = base + width;
+      // The previous iteration's final warp barrier retires the readers
+      // of the slot reused here. Empty tail groups keep the wait distance
+      // fixed without issuing a read past the last input or weight pack.
+      const int next = base + (stages - 1) * width;
       if (next < kHcPacks)
-        FetchHcSlice(tiles[slot ^ 1], x + next, w + next);
+        FetchHcSlice(tiles[(slot + stages - 1) % stages], x + next, w + next);
       else
-        __pipeline_commit();  // Drain the last actual copy below.
-      __pipeline_wait_prior(1);
+        __pipeline_commit();
+      __pipeline_wait_prior(stages - 1);
       __syncwarp();
     } else {
       tile[0][tid] = x[base + tid];
