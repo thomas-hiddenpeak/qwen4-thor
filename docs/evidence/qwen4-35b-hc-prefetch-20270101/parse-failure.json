@@ -1,0 +1,79 @@
+{
+  "status": "COMMAND_FAILED",
+  "exit": 1,
+  "samples": [
+    {
+      "status": "OK",
+      "pids": [],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 693823,
+      "request_id": "a2c56f1801725ea1a60da553c9cb3220",
+      "api_calls": [
+        "import_pynvml",
+        "init",
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [],
+      "monotonic": 6947338.508819857,
+      "seconds": 0.05754061695188284
+    },
+    {
+      "status": "OK",
+      "pids": [],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 693823,
+      "request_id": "4d5496ece9ad1f3c8c281dd65201b77c",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [],
+      "monotonic": 6947338.526076704,
+      "seconds": 0.00012354552745819092
+    },
+    {
+      "status": "OK",
+      "pids": [],
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 693823,
+      "request_id": "af5e0f3086ca64453b6cce15574fda09",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "device_count": 1,
+      "process_memory": [],
+      "monotonic": 6947339.541860247,
+      "seconds": 0.0001203976571559906
+    }
+  ],
+  "window": [
+    {
+      "utc": "2026-12-31T22:47:35.934094+00:00",
+      "monotonic": 6947338.450972613,
+      "pid": 693821,
+      "event": "lease_acquired"
+    },
+    {
+      "utc": "2026-12-31T22:47:37.104229+00:00",
+      "monotonic": 6947339.621106836,
+      "pid": 693821,
+      "event": "lease_released",
+      "status": "COMMAND_FAILED"
+    }
+  ],
+  "error": "unexpected character after line continuation character",
+  "original": "87fc7239bd415492a2d25ad582aeb788551f1816c66caf2f665c3d45e6be620a",
+  "fixed": "50da0e2656b05afdc25c398ee87365c8afd9aa2f6a8dcc09c7d0b888da632a2c",
+  "log": "70225aab70f6e3c8611a66b65faaff9db61df9bdd3993840e07537eb20d5fe10",
+  "exit_sha256": "b56cf7a82ed598bf5cce7f20fb74db4bc5e5deb7b1c809b6b7eaac239a3914df"
+}
