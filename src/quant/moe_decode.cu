@@ -672,23 +672,31 @@ Status MoEDecodePerRow(const uint16_t* x, const int32_t* expert_ids,
                        const float* router_w, float* y,
                        const MoEWeightLayout& weights, const MoEWorkspace& ws,
                        void* gemm_ws, size_t gemm_ws_bytes, int T, int k,
-                       cudaStream_t stream) {
+                       cudaStream_t stream,
+                       std::span<uint8_t> decode_scratch = {}) {
   // Each independent M=1 group needs a full 128-row scale atom.
   constexpr size_t scale_stride = Hidden / 64 * 512;
   const int R = T * k;
-  uint8_t* scratch = nullptr;
-  if (cudaMallocAsync(
-          &scratch, kBatchBytes + static_cast<size_t>(R) * scale_stride,
-          stream) != cudaSuccess) {
+  const size_t bytes = kBatchBytes + static_cast<size_t>(R) * scale_stride;
+  const auto address = reinterpret_cast<uintptr_t>(decode_scratch.data());
+  const bool borrowed = decode_scratch.size() >= bytes && !(address & 255u);
+  uint8_t* scratch = borrowed ? decode_scratch.data() : nullptr;
+  if (!borrowed && cudaMallocAsync(&scratch, bytes, stream) != cudaSuccess) {
     return Status::Fail("MoE device decode scratch allocation");
   }
   struct Release {
     void* ptr;
     cudaStream_t stream;
-    ~Release() {
-      if (ptr) cudaFreeAsync(ptr, stream);
+    // The success path reports errors. An early return also releases only
+    // an owned allocation. Never retry a failed free from the destructor.
+    cudaError_t Finish() {
+      if (!ptr) return cudaSuccess;
+      void* owned = ptr;
+      ptr = nullptr;
+      return cudaFreeAsync(owned, stream);
     }
-  } release{scratch, stream};
+    ~Release() { Finish(); }
+  } release{borrowed ? nullptr : scratch, stream};
   auto* batch = reinterpret_cast<DeviceBatch*>(scratch);
   uint8_t* scales = scratch + kBatchBytes;
   auto* packed = reinterpret_cast<uint8_t*>(ws.a_packed);
@@ -739,8 +747,7 @@ Status MoEDecodePerRow(const uint16_t* x, const int32_t* expert_ids,
     return Status::Fail("MoE device decode combine");
   }
   if (st) MoESubTiming::Instance().Stop(4, stream);
-  release.ptr = nullptr;
-  if (cudaFreeAsync(scratch, stream) != cudaSuccess)
+  if (release.Finish() != cudaSuccess)
     return Status::Fail("MoE device decode scratch release");
   return {};
 }
@@ -905,11 +912,13 @@ Status MoEDeviceDecodeMulti(const uint16_t* x, const int32_t* expert_ids,
                             const MoEWeightLayout& weights,
                             const MoEWorkspace& ws, void* gemm_ws,
                             size_t gemm_ws_bytes, int T, int k,
-                            cudaStream_t stream) {
+                            cudaStream_t stream,
+                            std::span<uint8_t> decode_scratch) {
   if (T == 1 && k == 8 && weights.E == 256 && weights.hs == 2048 &&
       weights.moe_is == 512) {
     return MoEDecodePerRow<2048, 512>(x, expert_ids, router_w, y, weights, ws,
-                                      gemm_ws, gemm_ws_bytes, T, k, stream);
+                                      gemm_ws, gemm_ws_bytes, T, k, stream,
+                                      decode_scratch);
   }
   // The Flash kernels are generic in E (per-expert strides are the fixed
   // kHidden/kIntermediate constants, not derived from weights.E), so the

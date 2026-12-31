@@ -1564,7 +1564,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   constexpr size_t kGemmMin = 32u * 1024u * 1024u;
   uint16_t* cursor = nullptr;
   size_t remaining = 0;
-  if (OrderedProjectionScope::Enabled() && T >= 128 && T <= 8192 &&
+  if (OrderedProjectionScope::Enabled() && UseLinear35Scratch(T) &&
       hs == 2048 && nkh == 16 && nv == 32 && kd == 128 && vd == 128 &&
       workspace && workspace_bytes >= kGemmMin + Linear35ScratchBytes(T) &&
       ((reinterpret_cast<uintptr_t>(workspace) | workspace_bytes) & 255) == 0) {

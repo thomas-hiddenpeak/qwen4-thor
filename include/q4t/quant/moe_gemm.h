@@ -23,6 +23,8 @@
 
 #include <cuda_runtime.h>
 
+#include <span>
+
 #include "q4t/quant/moe_weights.h"
 #include "q4t/status.h"
 
@@ -79,11 +81,14 @@ MoEStreamRelease ReleaseMoEStreams() noexcept;
 //   stream     : CUDA stream
 //
 // M tokens, k = num_experts_per_tok. Returns a Status.
+// decode_scratch must not alias other arguments or be reused until the
+// queued single-row path finishes. Short or absent buffers use async storage.
 Status MoERoutedForward(const uint16_t* x, const int32_t* expert_ids,
                         const float* router_w, float* y,
                         const MoEWeightLayout& weights, void* workspace,
                         void* gemm_ws, size_t gemm_ws_bytes, int M, int k,
-                        cudaStream_t stream);
+                        cudaStream_t stream,
+                        std::span<uint8_t> decode_scratch = {});
 
 }  // namespace quant
 }  // namespace q4t

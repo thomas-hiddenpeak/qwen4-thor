@@ -351,7 +351,8 @@ Status MoERoutedForward(const uint16_t* x, const int32_t* expert_ids,
                         const float* router_w, float* y,
                         const MoEWeightLayout& weights, void* workspace,
                         void* gemm_ws, size_t gemm_ws_bytes, int M, int k,
-                        cudaStream_t stream) {
+                        cudaStream_t stream,
+                        std::span<uint8_t> decode_scratch) {
   const int E = weights.E;
   const int hs = weights.hs;
   const int moe_is = weights.moe_is;
@@ -397,7 +398,8 @@ Status MoERoutedForward(const uint16_t* x, const int32_t* expert_ids,
   if (!ablate_moe_decode_t1 && M == 1 && k == 8 && E == 256 && hs == 2048 &&
       moe_is == 512) {
     return MoEDeviceDecodeMulti(x, expert_ids, router_w, y, weights, ws,
-                                gemm_ws, gemm_ws_bytes, M, k, stream);
+                                gemm_ws, gemm_ws_bytes, M, k, stream,
+                                decode_scratch);
   }
   if (!ablate_moe_decode_t1 && M == 1 && k == 10 && E == 512 && hs == 2560 &&
       moe_is == 640) {

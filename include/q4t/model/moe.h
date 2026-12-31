@@ -20,6 +20,7 @@
 #include <cuda_runtime.h>
 
 #include <cstdint>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -105,13 +106,15 @@ struct MoEForwardDiagnostics {
 //              resolved to slots (missing experts are loaded on demand,
 //              stream-ordered), and written back before the routed GEMM.
 //              The trace (if any) captures the ORIGINAL expert IDs.
+// decode_scratch is optional, disjoint, and live through the queued decode.
 Status MoEForward(const uint16_t* x, const quant::MoEWeightLayout& routed,
                   const MoEExtraWeights& extra, uint16_t* y, int T, int k,
                   void* workspace, size_t workspace_bytes, void* gemm_ws,
                   size_t gemm_ws_bytes, cudaStream_t stream,
                   trace::RouterCollector* trace = nullptr, int layer_id = -1,
                   const quant::MoEResidency* residency = nullptr,
-                  MoEForwardDiagnostics* diagnostics = nullptr);
+                  MoEForwardDiagnostics* diagnostics = nullptr,
+                  std::span<uint8_t> decode_scratch = {});
 
 }  // namespace model
 }  // namespace q4t
