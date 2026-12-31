@@ -3,7 +3,7 @@
 **通过本轮严格路径本机验收。** 本轮始终关闭全部投机，包含对照、候选和用于比较的 vLLM。
 [计划](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8265191455)在测量前
 [固定身份](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8265294891)。
-目标为单并发普通推理的客户端首词、逐词解码和整段延迟。未修改设备 rev800、Flash、权重或登记。
+目标为单并发普通推理的客户端首词、逐词解码和整段延迟。未修改设备 rev800、权重或登记。Flash 保持原配置，本次未另启 Flash 实机回归。
 
 ## 实现与边界
 
@@ -110,10 +110,29 @@ q4t 的专家为 W4A4，PLE 按需读取。vLLM 为 Marlin W4A16，PLE 常驻。
 
 ## 程序、复核与回退
 
-[两份构建身份](identity.json)分开核对。对照引擎 `b28fda56644a6c7c83fc167cc4e8b0b854c1d6eb`，
-原工具 `d0b3407c114d2a1f2c131a0de3cc35e47ac86632`，配对工作区 `4e26d22566cb39d4e60f3805a0f9f3ca1c521eed`。
-实测提交 `e82de50bbbeba3278ddbdda733b95396cd8c1ee2`，
-程序 SHA-256 `5cccbd5eba927c480ec213329a829fb8c3cef4d5e43414142acfdaedcb05fdeb`。
+本次父提交和源码回退点为引擎 `b28fda56644a6c7c83fc167cc4e8b0b854c1d6eb`、
+工具 `d0b3407c114d2a1f2c131a0de3cc35e47ac86632`。对照使用既有实测。程序与驱动工作区分别列出。
+
+- [先导](../qwen4-35b-view-capacity-20261231/pilot-viewbase.json)和[五档](../qwen4-35b-view-capacity-20261231/control.json)
+  复用严格引擎 `8d2dc842cc49fa1b8289d90a3c2815369e916018`，程序 SHA-256
+  `b610a3b466a40ab699de3ca33cec4d62850b91b83129d82af46afb89434cf715`。
+  [配套工具](../qwen4-35b-view-capacity-20261231/README.md)为
+  `5f36b17aa3ea7b17499de3bba15733fcf618e9c5`。
+  先导工作区 `1638853caed9a1964c35ef441f14d298624d2fc3`，
+  五档驱动工作区 `771d19f2beb19b6b7b96f18dd7f8585e62b64ea8`。
+  实际严格程序的源码在 src、include、CMake、cmake 和 tools/verify 与本次父提交相同。
+  后续驱动加强了 4096 档容量核验，原记录已按新要求[复核](../qwen4-35b-view-capacity-20261231/admission.json)。
+- [自然文本](../qwen4-35b-read-overlap-20261231/natural.json)复用引擎
+  `f7f6b6272cf8d2a98e7932456bce6905ab49fa04`，工具
+  `3f479d4e82696ae59369d62d9f091bc50717e958`，
+  工作区 `9932318c38c2de2aba454159c94ed0fff5eb2f36`，程序 SHA-256
+  `13ccfdfd315e607a1d47706196eca702421fd2aaf464ec79e9de721263216774`。
+  该版到本次父提交的引擎差别为存储测试目标的链接和读取取消时区分超时报错。
+  自然文本逐条成功，未命中共享前缀，未经过该错误路径。
+- [本次候选](identity.json)实测提交 `e82de50bbbeba3278ddbdda733b95396cd8c1ee2`，
+  与上面的回退工具配对，工作区为 `4e26d22566cb39d4e60f3805a0f9f3ca1c521eed`，
+  程序 SHA-256 `5cccbd5eba927c480ec213329a829fb8c3cef4d5e43414142acfdaedcb05fdeb`。
+
 移植时漏了协议输入清单的两份头，原实测程序已编译对应实现。
 修正提交 `266041d827acb48cb6bd892d23dce3f59170af29` 仅补列
 `src/server/prefix_bf16.h` 与 `src/server/prefix_checkpoints.h`，
@@ -134,7 +153,7 @@ q4t 的专家为 W4A4，PLE 按需读取。vLLM 为 Marlin W4A16，PLE 常驻。
 在[独立工作区](../../DEVELOPMENT_WORKSPACE.md)中运行
 `python3 -IB docs/evidence/qwen4-35b-ordered-prefix-20270101/verify.py`。保留历史研究提交时可加
 `--check-sources ENGINE_ROOT`，本机程序目录加 `--programs DIR`。
-回退使用上述对照引擎与原工具。保留原始数据、失败及边界，不改停机登记。
+回退使用本节开头的父提交及其配套工具。保留原始数据、失败及边界，不改停机登记。
 
 ## 结果与下一步
 
