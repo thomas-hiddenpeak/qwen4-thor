@@ -17,6 +17,7 @@
 namespace q4t::server {
 
 class SessionSaveTiming;
+class PrefixHash;
 
 struct CacheFile {
   uint64_t generation = 0;
@@ -65,10 +66,12 @@ class CacheIo {
   Status Write(CacheFile file, uint64_t offset, std::span<const uint8_t> input,
                const Cancel& cancel = {});
   // Hash the caller's original bytes while the worker writes its own copy.
-  // Both must finish successfully before the digest can be returned.
+  // When split is set, the first and second halves have distinct digests.
+  // Both verification and writing must succeed before using either digest.
   Status WriteAndHash(CacheFile file, uint64_t offset,
                       std::span<const uint8_t> input, trace::Digest* digest,
-                      const Cancel& cancel, SessionSaveTiming* timing);
+                      const Cancel& cancel, SessionSaveTiming* timing,
+                      PrefixHash* split = nullptr);
   Status Stat(CacheFile file, CacheFileStat* stat, const Cancel& cancel = {});
   // Cancellation must also bound failure cleanup. If the close cannot be
   // confirmed, retire that generation rather than retain an anonymous file.
@@ -87,7 +90,8 @@ class CacheIo {
                   std::span<const uint8_t> input, std::span<uint8_t> output,
                   CacheFile* created, CacheFileStat* stat,
                   const Cancel& cancel, trace::Digest* digest = nullptr,
-                  SessionSaveTiming* timing = nullptr);
+                  SessionSaveTiming* timing = nullptr,
+                  PrefixHash* split = nullptr);
 };
 
 int MaybeRunCacheWorker(int argc, char** argv);

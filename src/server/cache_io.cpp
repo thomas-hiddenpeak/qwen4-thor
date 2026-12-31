@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "cache_protocol.h"
+#include "prefix_hash.h"
 #include "q4t/server/session_save_timing.h"
 
 namespace q4t::server {
@@ -350,7 +351,8 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
                          std::span<const uint8_t> input,
                          std::span<uint8_t> output, CacheFile* created,
                          CacheFileStat* stat, const Cancel& cancel,
-                         trace::Digest* digest, SessionSaveTiming* timing) {
+                         trace::Digest* digest, SessionSaveTiming* timing,
+                         PrefixHash* split) {
   // A request already cancelled before dispatch has no unknown file mutation.
   try {
     if (cancel && cancel()) return Status::Fail("cache storage cancelled");
@@ -405,10 +407,12 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
     try {
       SessionSaveTiming::Scope span(timing,
                                     SessionSaveTiming::kHashDuringWrite);
-      verified = trace::HashBytes(input, &computed, [&] {
+      const auto cancelled = [&] {
         return state_->stop.load() || Clock::now() >= job->deadline ||
                (cancel && cancel());
-      }).ok();
+      };
+      verified = split ? split->Compute(input, &computed, cancelled)
+                       : trace::HashBytes(input, &computed, cancelled).ok();
     } catch (...) {
       // A throwing checkpoint must take the same cleanup path as cancellation.
     }
@@ -469,10 +473,10 @@ Status CacheIo::Write(CacheFile file, uint64_t offset,
 Status CacheIo::WriteAndHash(CacheFile file, uint64_t offset,
                              std::span<const uint8_t> input,
                              trace::Digest* digest, const Cancel& cancel,
-                             SessionSaveTiming* timing) {
+                             SessionSaveTiming* timing, PrefixHash* split) {
   if (!digest) return Status::Fail("cache storage missing digest");
   return Dispatch(kWrite, file, offset, input, {}, nullptr, nullptr, cancel,
-                  digest, timing);
+                  digest, timing, split);
 }
 Status CacheIo::Stat(CacheFile file, CacheFileStat* stat,
                      const Cancel& cancel) {

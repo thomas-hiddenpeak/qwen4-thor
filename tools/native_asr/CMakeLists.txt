@@ -19,6 +19,7 @@ add_library(q4t_speech_replay_core STATIC
   ${Q4T_ROOT}/src/model/embedding_layout.cpp
   ${Q4T_ROOT}/src/model/embedding_model.cu
   ${Q4T_ROOT}/src/model/gemv.cu
+  ${Q4T_ROOT}/src/model/ordered_projection.cu
   ${Q4T_ROOT}/src/model/gemv_hc_inject.cu
   ${Q4T_ROOT}/src/model/small_m_gemm.cu
   ${Q4T_ROOT}/src/quant/lt_cache.cpp
@@ -27,6 +28,8 @@ add_library(q4t_speech_replay_core STATIC
   ${Q4T_ROOT}/src/io/json.cpp
   ${Q4T_ROOT}/src/trace/sha256.cpp
   ${Q4T_ROOT}/src/runtime/system_memory.cpp)
+set_source_files_properties(${Q4T_ROOT}/src/model/gemv.cu PROPERTIES
+  COMPILE_DEFINITIONS Q4T_SPEECH_REPLAY_ONLY=1)
 target_include_directories(q4t_speech_replay_core PUBLIC
   ${Q4T_ROOT}/include ${Q4T_ROOT}/third_party)
 target_link_libraries(q4t_speech_replay_core PUBLIC
