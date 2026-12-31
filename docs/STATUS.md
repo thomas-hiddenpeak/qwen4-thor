@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[成对预填与普通解码](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8261584251)
+仅在隔离研究分支准备 HTTP 先导。另用严格输出驱动真实 4K 逐层差分。
+推理和对照均关闭 MTP，不变更主线与登记。
+
 [预填卷积与普通解码](evidence/qwen4-35b-conv-window-20270101/README.md)全程关闭 MTP 和其他投机。
 五档普通解码中位提高 2.27%～3.24%，15 条中 14 条整段缩短。
 200K 冷请求首词和整段分别增加 588.718 和 436.787 毫秒，未采用。
