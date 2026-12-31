@@ -1,0 +1,72 @@
+// Host-only ownership probe. Substitute the actual two source slices.
+#include <cassert>
+#include <cstdint>
+#include <cstdio>
+#include <span>
+#include <string_view>
+
+using cudaError_t = int;
+using cudaStream_t = int;
+constexpr int cudaSuccess = 0;
+struct Status {
+  bool ok = true;
+  static Status Fail(std::string_view) { return {false}; }
+};
+alignas(256) uint8_t storage[1024];
+alignas(256) uint8_t fallback[1024];
+int allocs, frees, foreign;
+bool reject_alloc, reject_free;
+
+int cudaMallocAsync(uint8_t** out, size_t n, int stream) {
+  assert(stream == 17 && n == 512);
+  ++allocs;
+  if (reject_alloc) return 1;
+  *out = fallback;
+  return 0;
+}
+
+int cudaFreeAsync(void* ptr, int stream) {
+  assert(stream == 17);
+  ++frees;
+  if (ptr != fallback) ++foreign;
+  return reject_free || ptr != fallback;
+}
+
+Status Trial(std::span<uint8_t> decode_scratch, bool early) {
+  const size_t bytes = 512;
+  const int stream = 17;
+  // BEGIN_ACQUIRE
+  assert(scratch == (allocs ? fallback : storage));
+  if (early) return Status::Fail("kernel failure");
+  // END_RELEASE
+}
+
+int main() {
+  int tested = 0;
+  for (auto input : {std::span<uint8_t>(storage, 512),
+                     std::span<uint8_t>(storage, 1024),
+                     std::span<uint8_t>(storage, 511),
+                     std::span<uint8_t>(storage + 1, 512),
+                     std::span<uint8_t>()}) {
+    const bool owns = input.size() < 512 || input.data() != storage;
+    for (bool early : {false, true}) {
+      for (bool allocation : {false, true}) {
+        for (bool release : {false, true}) {
+          reject_alloc = allocation;
+          reject_free = release;
+          allocs = frees = foreign = 0;
+          const auto result = Trial(input, early);
+          if (foreign) {
+            std::puts("FAIL foreign free");
+            return 2;
+          }
+          assert(result.ok == (!early && !(owns && (allocation || release))));
+          assert(allocs == int(owns));
+          assert(frees == int(owns && !allocation));
+          ++tested;
+        }
+      }
+    }
+  }
+  std::printf("PASS cases=%d foreign=0\n", tested);
+}

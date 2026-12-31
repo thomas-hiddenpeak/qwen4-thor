@@ -1,0 +1,68 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/short-35-20261230/rowunroll/.q4t-work/cold-rowunroll/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/short-35-20261230/rowunroll/.q4t-work/cold-rowunroll/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/short-35-20261230/rowunroll/.q4t-work/cold-rowunroll/isolated-home/.local/state",
+    "python3",
+    "-B",
+    "tools/evalscope/run_acceptance.py",
+    "--mode",
+    "performance",
+    "--perf-lengths",
+    "45056",
+    "--request-deadline-ms",
+    "5400000",
+    "--perf-repeats",
+    "3",
+    "--binary",
+    "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t",
+    "--model-dir",
+    "$MODEL",
+    "--qwen4-35b",
+    "--output",
+    ".q4t-work/cold-rowunroll/http",
+    "--fixtures",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/fixtures/performance",
+    "--reference",
+    "$ENGINE/.q4t-work/short-35-20261230/kvstride/.q4t-work/cold-kvstride/http/results.json",
+    "--port",
+    "50675"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 215890,
+      "request_id": "b7b16e0acc3f4f5dea50d8a40836f045",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0038133105263113976
+    },
+    "worker_pid": 215890,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 105,
+    "completed_queries": 105
+  },
+  "finished": {
+    "utc": "2026-12-31T07:25:17.254742+00:00",
+    "monotonic": 6891999.771619375,
+    "pid": 215888
+  },
+  "retained_samples_sha256": "d75859354bad706030b6194d342c937b866cf97129de3c58bccfa861cb7bf208",
+  "retained_samples": 105
+}
