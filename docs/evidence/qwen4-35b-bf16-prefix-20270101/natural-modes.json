@@ -1,0 +1,62 @@
+{
+  "packed": [
+    "[prefix-bf16] restore=0 rows=4095 blocks=94 logical=161579008 stored=140914688",
+    "[prefix-bf16] restore=0 rows=4095 blocks=94 logical=161579008 stored=140918784",
+    "[prefix-bf16] restore=0 rows=4095 blocks=94 logical=161579008 stored=140914688",
+    "[prefix-bf16] restore=0 rows=4095 blocks=94 logical=161579008 stored=140910592",
+    "[prefix-bf16] restore=0 rows=4095 blocks=94 logical=161579008 stored=140914688",
+    "[prefix-bf16] restore=0 rows=16383 blocks=124 logical=452706304 stored=359604224",
+    "[prefix-bf16] restore=0 rows=16383 blocks=124 logical=452706304 stored=359604224",
+    "[prefix-bf16] restore=0 rows=16383 blocks=124 logical=452706304 stored=359591936",
+    "[prefix-bf16] restore=0 rows=16383 blocks=124 logical=452706304 stored=359591936",
+    "[prefix-bf16] restore=0 rows=16383 blocks=124 logical=452706304 stored=359612416"
+  ],
+  "audit": [],
+  "study": [
+    "[study] gdn_pair=1 k=2048 qkv=8192 z=4096 tile=128x128 sample=16"
+  ],
+  "waves": [
+    "[prefix-waves] request=chatcmpl-auto-d4f14da152c59d7f14d325d41ee30f39 prefix=4095 events=5 early_bytes=151807488 disk_bytes=140914688 wait_ms=1440.602 committed=1 saved=1",
+    "[prefix-waves] request=chatcmpl-auto-658d90bceae59d98145611be44ea15c9 prefix=4095 events=5 early_bytes=151807488 disk_bytes=140918784 wait_ms=1444.185 committed=1 saved=1",
+    "[prefix-waves] request=chatcmpl-auto-295dd2bd29bbd2d15f2e37f353475396 prefix=4095 events=5 early_bytes=151807488 disk_bytes=140914688 wait_ms=1195.158 committed=1 saved=1",
+    "[prefix-waves] request=chatcmpl-auto-4193fe47ac20fd45e2dcfe12ca894c47 prefix=4095 events=5 early_bytes=151807488 disk_bytes=140910592 wait_ms=1386.544 committed=1 saved=1",
+    "[prefix-waves] request=chatcmpl-auto-a792d4feb984d82b2b346b138305c1cd prefix=4095 events=5 early_bytes=151807488 disk_bytes=140914688 wait_ms=1277.340 committed=1 saved=1"
+  ],
+  "early": [],
+  "views": [
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144"
+  ],
+  "layer_save": [],
+  "preallocated": [],
+  "storage": [
+    "[35b] stored_vocab rows=248320 bytes=786929152 dense=1017118720 split=1"
+  ],
+  "source": "5d7acefab99b866bc7c3c4fb3936e1a65eb800bb",
+  "workspace": "ecd2a888b1e3f41cde53ac8a10992333d5623472",
+  "server_log_sha256": "276ba765bc00c78fb7499f263b19dacfcee73d071347de371e2ba8b16a2f4c7f",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "projections": [
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+  ],
+  "server_pid": 592156
+}

@@ -1,0 +1,94 @@
+{
+  "storage": [
+    "[35b] stored_vocab rows=248320 bytes=786929152 dense=1017118720 split=1"
+  ],
+  "views": [
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144"
+  ],
+  "pid": 582801,
+  "source": "5d7acefab99b866bc7c3c4fb3936e1a65eb800bb",
+  "workspace": "ecd2a888b1e3f41cde53ac8a10992333d5623472",
+  "server_log_sha256": "b9e6c78611601366b94c8b1e9bcc1c901d9942755b890321e6e437ea24ddd4bd",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "study": [
+    "[study] gdn_pair=1 k=2048 qkv=8192 z=4096 tile=128x128 sample=16"
+  ],
+  "projections": [
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+  ],
+  "packed": [
+    "[prefix-bf16] restore=0 rows=4074 blocks=94 logical=161087488 stored=140513280"
+  ],
+  "waves": [
+    "[prefix-waves] request=chatcmpl-auto-b26c62e88aaf40d542e380bf734dad8e prefix=4074 events=5 early_bytes=151360512 disk_bytes=140513280 wait_ms=0.017 committed=1 saved=1"
+  ],
+  "early": [],
+  "audit": [
+    "[gdn-pair-check] layer=0 rows=4074 cols=8192 selected=2955719 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=0 rows=4074 cols=4096 selected=770768 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=1 rows=4074 cols=8192 selected=3058988 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=1 rows=4074 cols=4096 selected=727393 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=2 rows=4074 cols=8192 selected=2958751 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=2 rows=4074 cols=4096 selected=802518 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=4 rows=4074 cols=8192 selected=3390235 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=4 rows=4074 cols=4096 selected=825582 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=5 rows=4074 cols=8192 selected=3227683 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=5 rows=4074 cols=4096 selected=844857 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=6 rows=4074 cols=8192 selected=3044944 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=6",
+    "[gdn-pair-check] layer=6 rows=4074 cols=4096 selected=925636 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=8 rows=4074 cols=8192 selected=3004351 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=8 rows=4074 cols=4096 selected=818802 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=9 rows=4074 cols=8192 selected=3109545 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=9 rows=4074 cols=4096 selected=894419 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=10 rows=4074 cols=8192 selected=2936734 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=10 rows=4074 cols=4096 selected=886641 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=12 rows=4074 cols=8192 selected=3156937 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=12 rows=4074 cols=4096 selected=850889 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=13 rows=4074 cols=8192 selected=3276686 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=13 rows=4074 cols=4096 selected=784619 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=14 rows=4074 cols=8192 selected=3171817 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=6",
+    "[gdn-pair-check] layer=14 rows=4074 cols=4096 selected=878158 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=16 rows=4074 cols=8192 selected=3319362 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=16 rows=4074 cols=4096 selected=832845 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=17 rows=4074 cols=8192 selected=3432586 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=17 rows=4074 cols=4096 selected=764949 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=18 rows=4074 cols=8192 selected=3353235 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=18 rows=4074 cols=4096 selected=828715 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=20 rows=4074 cols=8192 selected=3506308 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=20 rows=4074 cols=4096 selected=691041 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=21 rows=4074 cols=8192 selected=3476354 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=21 rows=4074 cols=4096 selected=735233 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=22 rows=4074 cols=8192 selected=3350482 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=22 rows=4074 cols=4096 selected=820753 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=24 rows=4074 cols=8192 selected=3533044 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=24 rows=4074 cols=4096 selected=849913 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=25 rows=4074 cols=8192 selected=3317777 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=25 rows=4074 cols=4096 selected=891649 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=26 rows=4074 cols=8192 selected=3490768 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=26 rows=4074 cols=4096 selected=683081 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=28 rows=4074 cols=8192 selected=3398109 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=6",
+    "[gdn-pair-check] layer=28 rows=4074 cols=4096 selected=763967 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=29 rows=4074 cols=8192 selected=3111121 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=29 rows=4074 cols=4096 selected=855759 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=30 rows=4074 cols=8192 selected=3090223 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=6",
+    "[gdn-pair-check] layer=30 rows=4074 cols=4096 selected=804222 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=32 rows=4074 cols=8192 selected=3445523 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=32 rows=4074 cols=4096 selected=845527 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=33 rows=4074 cols=8192 selected=2881713 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=33 rows=4074 cols=4096 selected=959097 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=34 rows=4074 cols=8192 selected=3425718 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=34 rows=4074 cols=4096 selected=947254 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=36 rows=4074 cols=8192 selected=2586937 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=6",
+    "[gdn-pair-check] layer=36 rows=4074 cols=4096 selected=1001198 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=37 rows=4074 cols=8192 selected=2880477 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=37 rows=4074 cols=4096 selected=702112 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0",
+    "[gdn-pair-check] layer=38 rows=4074 cols=8192 selected=3601295 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=4",
+    "[gdn-pair-check] layer=38 rows=4074 cols=4096 selected=913535 diff=0 selected_diff=0 nonfinite=0 first=-1 witness=0"
+  ]
+}

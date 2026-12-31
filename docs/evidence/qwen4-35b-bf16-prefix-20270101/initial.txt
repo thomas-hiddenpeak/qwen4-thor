@@ -1,0 +1,2 @@
+failure at 108
+timeout: the monitored command dumped core

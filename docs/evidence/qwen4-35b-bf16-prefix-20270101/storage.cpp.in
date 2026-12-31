@@ -1,0 +1,185 @@
+// Thor host-only storage contract. Run in a fresh private directory.
+#include "q4t/server/session_cache.h"
+#include "src/server/prefix_bf16.h"
+
+#include <sys/stat.h>
+
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <numeric>
+#include <vector>
+
+#define CHECK(x)                                         \
+  do {                                                   \
+    if (!(x)) {                                          \
+      std::fprintf(stderr, "failure at %d\n", __LINE__); \
+      std::abort();                                      \
+    }                                                    \
+  } while (false)
+using Bytes = std::vector<uint8_t>;
+namespace storage = q4t::server::detail::prefix_bf16;
+constexpr size_t kBlock = storage::kLimit;
+constexpr size_t kPage = storage::kPage;
+constexpr size_t kMin = storage::kMinimum;
+
+namespace q4t::server {
+struct SessionCacheTestPeer {
+  static void Inspect(SessionCache& c, const std::string& key, int flip) {
+    const auto& e = *c.entries_.at(key);
+    CHECK(e.stored.size() == 4 && e.stored[0] < kBlock &&
+          e.stored[1] == kBlock && e.stored[2] < kMin + kPage &&
+          e.stored[3] == kPage);
+    CHECK(e.digests.size() == 7 && e.bytes == 2 * kBlock + kMin + 2 * kPage);
+    CHECK(std::accumulate(e.stored.begin(), e.stored.end(), size_t{}) ==
+          e.stored_bytes);
+    CHECK(e.disk_charge == e.bytes && !e.published);
+    if (flip < 0) return;
+    Bytes data(e.stored[0]);
+    CHECK(c.io_->Read(e.file, 0, data));
+    data[flip ? data.size() - 1 : 0] ^= 1;
+    CHECK(c.io_->Write(e.file, 0, data));
+  }
+};
+}  // namespace q4t::server
+
+namespace {
+using namespace q4t::server;
+Bytes Values(size_t bytes) {
+  Bytes values(bytes);
+  // Alternate the ordinary band and all pairs of high bytes. Each complete
+  // 2 MiB block visits 65536 distinct escape candidates, one every 8 pairs.
+  for (size_t i = 0; i < bytes; ++i) {
+    const auto pair = i / 4;
+    const auto n = pair / 8;
+    if (i % 2 == 0) {
+      values[i] = (i % 4 == 0 ? n : n >> 8) ^ (pair * 71);
+    } else if (pair % 8 == 0) {
+      values[i] = i % 4 == 1 ? n >> 8 : n;
+    } else {
+      values[i] = 57 + ((pair + i) % 8) + ((pair + i / 2) % 2) * 128;
+    }
+  }
+  return values;
+}
+
+void Direct() {
+  auto data = Values(kMin);
+  auto original = data;
+  bool seen[65536]{};
+  for (size_t i = 0; i < kMin; i += 2) seen[256 * data[i + 1] + data[i]] = true;
+  CHECK(
+      std::all_of(std::begin(seen), std::end(seen), [](bool x) { return x; }));
+  auto n = storage::Pack(data);
+  CHECK(n < kMin && n % kPage == 0);
+  for (size_t p = 0; p < kMin / kPage; ++p) {
+    uint16_t length;
+    std::memcpy(&length, data.data() + n - kMin / kPage * 2 + 2 * p, 2);
+    CHECK(length < kPage);
+  }
+  const auto packed = data;
+  CHECK(storage::Unpack(data, n) && original == data);
+  CHECK(!storage::Unpack(data, kMin) && !storage::Unpack(data, n - 1));
+  for (uint16_t length : {0, 3073, 4097, 60000}) {
+    data = packed;
+    std::memcpy(data.data() + n - 2, &length, 2);
+    CHECK(!storage::Unpack(data, n));
+  }
+  data = packed;
+  // Convert one non-escape to an escape with no extra space.
+  data[5] = 255;
+  CHECK(!storage::Unpack(data, n));
+  std::puts(
+      "PASS 65536 BF16 bit patterns, 65536 high byte pairs, 7 malformed "
+      "records");
+
+  for (size_t length : {kMin - kPage, kMin, kBlock}) {
+    data.assign(length, 0);
+    std::fill_n(data.begin(), kPage, 0x3c);
+    original = data;
+    CHECK(storage::Pack(data) == length && data == original);
+    std::fill_n(data.begin(), length / 2, 0xc0);
+    // 0xc0 and 0xc0 encode the escape itself and must stay literal.
+    original = data;
+    CHECK(storage::Pack(data) == length && data == original);
+    std::fill_n(data.begin(), length / 2, 0xbf);
+    original = data;
+    auto stored = storage::Pack(data);
+    if (length < kMin)
+      CHECK(stored == length);
+    else
+      CHECK(stored < length && storage::Unpack(data, stored));
+    CHECK(data == original);
+  }
+  std::puts(
+      "PASS literal, in-place partial rollback, mixed pages and size limits");
+}
+
+void Worker(int flip, bool cancel) {
+  const std::string key = "check";
+  constexpr auto layout = SessionLayout::kTarget;
+  SessionCache cache(IsolatedWorkerDomain::kPrefixCache);
+  const auto dir = std::filesystem::absolute("cache").string();
+  CHECK(cache.Open(dir, 1, 64 << 20, false, false, true));
+  auto original = Values(2 * kBlock + kMin + 2048);
+  std::fill_n(original.begin() + kBlock, kBlock, 0);
+  auto data = original;
+  Bytes tail(120, 77);
+  SessionRange ranges[] = {{data.data(), data.size(), 2048, true},
+                           {tail.data(), tail.size()}};
+  std::vector<int32_t> prefix(data.size() / 2048 + 1, 17);
+  prefix.back() = -1;
+  CHECK(cache.Acquire(key));
+  int reads = 0, writes = 0;
+  const auto copy = [&](void* host, void* state, size_t n, bool restore) {
+    std::memcpy(restore ? state : host, restore ? host : state, n);
+    if (restore)
+      ++reads;
+    else
+      ++writes;
+    return q4t::Status();
+  };
+  const auto stop = [&] { return cancel && writes >= 2; };
+  SessionSaveTiming timing("check", "shared");
+  auto saved = cache.Save(key, prefix, ranges, copy, stop, -1, &timing, layout);
+  if (cancel) {
+    CHECK(!saved && writes == 2);
+    cache.Release(key, false);
+    CHECK(!cache.Bytes() && cache.Acquire(key) &&
+          !cache.Match(key, prefix, layout));
+    cache.Release(key, false);
+    std::puts("PASS cancelled save, no publication or charge");
+    return;
+  }
+  CHECK(saved && writes == 4 && timing.file_span == timing.disk_bytes &&
+        timing.disk_bytes < cache.Bytes());
+  SessionCacheTestPeer::Inspect(cache, key, flip);
+  cache.Release(key, true);
+  CHECK(cache.Acquire(key));
+  std::fill(data.begin(), data.end(), 3);
+  std::fill(tail.begin(), tail.end(), 0);
+  const auto result =
+      cache.Restore(key, ranges, copy, stop, nullptr, nullptr, layout);
+  if (flip < 0) {
+    CHECK(result && data == original && reads == 4 && tail == Bytes(120, 77));
+    std::puts(
+        "PASS pipeline packed/literal/unaligned tail, full charge and exact "
+        "restore");
+  } else {
+    CHECK(!result && !reads && !cache.Bytes());
+    std::printf("PASS corrupt half %d, no copy or stale charge\n", flip + 1);
+  }
+  cache.Release(key, false);
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+  if (int code = q4t::server::MaybeRunCacheWorker(argc, argv); code >= 0)
+    return code;
+  CHECK(argc == 1 && !mkdir("cache", 0700));
+  Direct();
+  for (int flip : {-1, 0, 1}) Worker(flip, false);
+  Worker(-1, true);
+  CHECK(std::filesystem::is_empty("cache"));
+}
