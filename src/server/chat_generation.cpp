@@ -3325,11 +3325,13 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       if (early)
         std::fprintf(stderr,
                      "[prefix-waves] request=%s prefix=%d events=%zu "
-                     "early_bytes=%zu disk_bytes=%zu wait_ms=%.3f "
+                     "first_layer=%d producer_ms=%.3f early_bytes=%zu "
+                     "disk_bytes=%zu wait_ms=%.3f "
                      "committed=%d saved=%d\n",
-                     request_id.c_str(), boundary, early->waves, early->copied,
-                     timing.disk_bytes, early->wait_ms, early->committed,
-                     saved.ok());
+                     request_id.c_str(), boundary, early->waves,
+                     early->markers.front().layers, early->producer_ms,
+                     early->copied, timing.disk_bytes, early->wait_ms,
+                     early->committed, saved.ok());
       if (finish)
         std::fprintf(stderr,
                      "[prefix-kv] request=%s prefix=%d ready=%d blocks=%zu "
@@ -3728,17 +3730,18 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         const int count = next_cache_boundary(base, std::min(chunk, T - base));
         const int boundary = base + count;
         const bool last = boundary == T;
-        // Only the first cold text chunk can lend entire layers. Ownership
-        // of the model, slot and unpublished lease extends past the drain.
+        // This chunk reaches the one cold write boundary. Earlier chunks
+        // have already committed. Never combine with staged long KV saves.
         detail::PrefixCheckpoints early;
         const auto& cfg = model_.Get().cfg;
-        if (!base && !last && !target && !restored_prefix && !session.cache &&
+        if (!last && !target && !restored_prefix && !session.cache &&
             !mtp_loaded_ && !vptr && media_cache.blocks.empty() &&
-            !prefix_scope.empty() && cache_plan.writes.size() == 1 &&
+            !router_trace_ && !prefix_scope.empty() &&
+            cache_plan.writes.size() == 1 &&
             cache_boundary(boundary) && cfg.IsQwen4Moe35B() &&
             cfg.max_seq == 1 && cfg.num_layers == 40 && count >= 1024 &&
             model_.Get().rope_delta[seq_id] == 0) {
-          if (early.Open(boundary) != cudaSuccess) {
+          if (early.Open(boundary, base > 0) != cudaSuccess) {
             gpu_healthy_.store(false, std::memory_order_relaxed);
             s = Status::Fail("prefill layer event setup");
             break;
@@ -3785,7 +3788,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
             s = Status::Fail("prefill snapshot commit mismatch");
           return s;
         };
-        if (early.prefix && s.ok()) {
+        if (early.prefix && s.ok() && !cancelled() && early.Start() &&
+            !cancelled()) {
           early.finish = finish;
           save_shared(boundary, &early);
         }

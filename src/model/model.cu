@@ -1077,7 +1077,8 @@ static Status RunContinuation(
     bool save_checkpoints, int seq_id, LogitsRows logits_rows,
     float** ssm_captures, uint16_t** qkv_raw_captures,
     uint16_t** gated_n_captures, const VisionPrefillPlan* vision_plan = nullptr,
-    const VisionFeatures* vision = nullptr) {
+    const VisionFeatures* vision = nullptr,
+    std::span<PrefillLayerEvent> markers = {}) {
   InvalidateVerifyCheckpoints(m);
   const ModelConfig& cfg = m.cfg;
   if (T <= 0) return Status::Fail("ModelDecodeBatch: T must be > 0");
@@ -1218,7 +1219,7 @@ static Status RunContinuation(
                 positions.data(), T, logits, stream, trunk_out, ssm_ckpt,
                 conv_ckpt, num_ckpt, seq_id, nullptr, 0, ple_conv_ckpt, nullptr,
                 logits_rows, false, ssm_captures, qkv_raw_captures,
-                gated_n_captures);
+                gated_n_captures, markers);
   if (s.ok() && num_ckpt > 0) {
     m.verify_ckpt_rows = num_ckpt;
     m.verify_ckpt_slots.assign(1, seq_id);
@@ -1946,7 +1947,7 @@ Status ModelPrefillTextChunk(const Model& m, ModelSequence* seq,
     return Status::Fail("ModelPrefillTextChunk: invalid sequence or range");
   int previous = 0;
   for (const auto& point : markers) {
-    if (base || logits || trunk_out || chunk_length == prompt_length ||
+    if (logits || trunk_out || base + chunk_length == prompt_length ||
         completion != SequenceCompletion::kDeferred || !point.event ||
         point.recorded || point.error != cudaSuccess ||
         point.layers <= previous || point.layers >= m.cfg.num_layers)
@@ -1959,11 +1960,15 @@ Status ModelPrefillTextChunk(const Model& m, ModelSequence* seq,
   Status s = seq->Submit({prompt + base, static_cast<size_t>(chunk_length)},
                          next, m.cfg.Capacity(seq->seq_id));
   if (!s.ok()) return s;
-  s = base == 0 ? RunPrefill(m, prompt, chunk_length, logits, stream, trunk_out,
-                             nullptr, seq->seq_id, logits_rows, markers)
-                : ModelPrefillContinuation(m, prompt + base, chunk_length, base,
-                                           seq->history.data(), logits, stream,
-                                           trunk_out, seq->seq_id, logits_rows);
+  if (base == 0) {
+    s = RunPrefill(m, prompt, chunk_length, logits, stream, trunk_out,
+                   nullptr, seq->seq_id, logits_rows, markers);
+  } else {
+    s = RunContinuation(m, LayerPass::kPrefill, prompt + base, chunk_length,
+                        base, seq->history.data(), base, logits, stream,
+                        trunk_out, false, seq->seq_id, logits_rows, nullptr,
+                        nullptr, nullptr, nullptr, nullptr, markers);
+  }
   if (!s.ok()) seq->Fail();
   return completion == SequenceCompletion::kWait
              ? ModelCompleteSequence(seq, stream, s) : s;

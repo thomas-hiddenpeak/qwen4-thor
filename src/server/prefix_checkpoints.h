@@ -27,11 +27,16 @@ class PrefixCheckpoints {
   int prefix = 0;
   size_t waves = 0;
   size_t copied = 0;
+  double producer_ms = 0;
   double wait_ms = 0;
   bool committed = false;
 
   // A clean refusal leaves prefix zero and uses ordinary synchronous saving.
-  cudaError_t Open(int boundary) noexcept {
+  cudaError_t Open(int boundary, bool continuation = false) noexcept {
+    if (continuation) {
+      markers[0].layers = 24;
+      markers[1].layers = 28;
+    }
     for (auto& point : markers) {
       error_ = cudaPeekAtLastError();
       if (error_ != cudaSuccess) return Close();
@@ -50,6 +55,23 @@ class PrefixCheckpoints {
     }
     prefix = boundary;
     return cudaSuccess;
+  }
+
+  // Until the producer has made data available, no cache lock, staging
+  // storage or worker can be used. Do not acquire a lease or evict entries.
+  bool Start() noexcept {
+    const auto& first = markers.front();
+    if (!first.recorded || !first.event || first.error != cudaSuccess) {
+      Note(first.error == cudaSuccess ? cudaErrorInvalidValue : first.error);
+      return false;
+    }
+    const auto begin = std::chrono::steady_clock::now();
+    Note(cudaEventSynchronize(first.event));
+    producer_ms = std::chrono::duration<double, std::milli>(
+                      std::chrono::steady_clock::now() - begin)
+                      .count();
+    started_ = error_ == cudaSuccess;
+    return started_;
   }
 
   cudaError_t Close() noexcept {
@@ -72,11 +94,12 @@ class PrefixCheckpoints {
     for (const auto& point : markers)
       if (!point.recorded || !point.event || point.error != cudaSuccess)
         return false;
-    return finish && previous + 3 == ranges;
+    return started_ && finish && previous + 3 == ranges;
   }
 
   Status Before(size_t index) {
-    if (index != next_++) return Status::Fail("prefix range order");
+    if (!started_ || index != next_++)
+      return Status::Fail("prefix range order");
     if (index < ready_ || committed) return Status();
     if (waves == markers.size()) {
       if (Close() != cudaSuccess) return Status::Fail("prefix event close");
@@ -85,11 +108,13 @@ class PrefixCheckpoints {
       return result;
     }
     const auto& point = markers[waves];
-    const auto begin = std::chrono::steady_clock::now();
-    Note(cudaEventSynchronize(point.event));
-    wait_ms += std::chrono::duration<double, std::milli>(
-                   std::chrono::steady_clock::now() - begin)
-                   .count();
+    if (waves) {
+      const auto begin = std::chrono::steady_clock::now();
+      Note(cudaEventSynchronize(point.event));
+      wait_ms += std::chrono::duration<double, std::milli>(
+                     std::chrono::steady_clock::now() - begin)
+                     .count();
+    }
     if (error_ != cudaSuccess) return Status::Fail("prefix event wait");
     ready_ = ends[point.layers - 1];
     ++waves;
@@ -110,6 +135,7 @@ class PrefixCheckpoints {
   }
 
   PrefixReadback reader_;
+  bool started_ = false;
   cudaError_t error_ = cudaSuccess;
   size_t next_ = 0;
   size_t ready_ = 0;
