@@ -26,6 +26,12 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[短上下文索引](evidence/qwen4-35b-short-index-20261231/README.md)
+在关闭全部投机的 1K、4K 先导中提高普通解码中位 3.25%、2.75%。
+4K 首次保存由 119.473 增至 1052.855 毫秒，冷首词多用 934.060 毫秒，
+首条整段慢 705.533 毫秒。未采用。保留研究版，下一步优先定位
+跨版本反复出现的首次保存等待。日志的 `disk_bytes` 表示缓存池计费。
+
 [#1732](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732)
 优先优化无投机的基础路径，关闭 MTP 分别验收首词、普通解码和整段延迟。
 不计入投机收益。[三种投影宽度的独立试验](evidence/qwen4-35b-prefix-area-20261231/README.md)
