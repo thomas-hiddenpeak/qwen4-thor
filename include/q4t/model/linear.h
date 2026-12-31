@@ -93,6 +93,12 @@ inline quant::LtPlan* GetBf16Plan(int M, int N, int K, size_t workspace_bytes) {
   return &inserted.first->second;
 }
 
+// Research-only estimator. The original ordered implementation stays the
+// default. The optional probe records the estimate and the interval test.
+bool StudyPrefixPeak(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
+                     int n, void* scratch, size_t bytes, cudaStream_t stream,
+                     float4* trace = nullptr);
+
 // y[M, N] = x[M, K] * W[N, K]^T  (BF16 in/out, FP32 accumulate).
 //
 //   x   : device row-major [M, K] uint16 (BF16)
@@ -107,7 +113,17 @@ inline Bf16GemmResult Bf16Gemm(const uint16_t* x, const uint16_t* w,
                                size_t workspace_bytes, cudaStream_t stream) {
   Bf16GemmResult res;
   if (OrderedProjectionScope::Applies(N, K) && alpha == 1.f && beta == 0.f) {
-    res.has_algo = OrderedProjection(x, w, y, M, N, K, stream);
+    static const bool study = [] {
+      const char* s = std::getenv("Q4T_STUDY_PREFIX_PEAK");
+      return s && s[0] == '1' && !s[1];
+    }();
+    if (study && M > 1 && M <= 8192 && K == 2048 &&
+        (N == 8192 || N == 4096 || N == 1024)) {
+      res.has_algo = StudyPrefixPeak(x, w, y, M, N, workspace,
+                                     workspace_bytes, stream);
+    } else {
+      res.has_algo = OrderedProjection(x, w, y, M, N, K, stream);
+    }
     if (!res.has_algo) res.status = CUBLAS_STATUS_EXECUTION_FAILED;
     return res;
   }
