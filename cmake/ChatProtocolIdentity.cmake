@@ -439,6 +439,7 @@ set(protocol_inputs
   include/q4t/server/cache_health.h
   src/server/cache_io.cpp
   src/server/prefix_hash.h
+  src/server/prefix_checkpoints.h
   src/server/prefix_readback.h
   src/server/cache_protocol.h
   src/server/cache_worker.cpp
