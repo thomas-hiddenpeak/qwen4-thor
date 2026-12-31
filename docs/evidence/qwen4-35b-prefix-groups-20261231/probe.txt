@@ -1,0 +1,3 @@
+[prefix-group] blocks=7 writes=6 bytes=34611200 hashes=12
+PASS canonical offsets, split checks, mutable tail, exact restore
+PASS 10 unpublished, mismatched, cancelled and failed writes

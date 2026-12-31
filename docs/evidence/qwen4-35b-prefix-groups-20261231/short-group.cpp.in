@@ -1,0 +1,119 @@
+// CPU-only diagnostic. Link this executable with -Wl,--wrap=pwrite.
+// Run in a fresh private directory. Its own cache workers inherit that cwd.
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include <cstdio>
+#include <cstring>
+#include <filesystem>
+#include <vector>
+
+#include "q4t/server/cache_io.h"
+#include "q4t/server/session_cache.h"
+#include "q4t/test.h"
+
+namespace {
+using namespace q4t::server;
+constexpr size_t kBytes = CacheIo::kBlockBytes;
+constexpr char kMarker[] = "short.receipt";
+bool worker = false;
+struct Receipt {
+  pid_t writer;
+  size_t requested;
+  ssize_t returned;
+  off_t file_size;
+};
+bool CheckReceipt(pid_t pid) {
+  const int fd = open(kMarker, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+  if (fd < 0) return false;
+  Receipt r{};
+  char extra;
+  const bool ok = read(fd, &r, sizeof(r)) == sizeof(r) &&
+                  read(fd, &extra, 1) == 0 && pid > 0 && r.writer == pid &&
+                  r.writer != getpid() && r.requested == kBytes &&
+                  r.returned == kBytes / 2 && r.file_size == r.returned;
+  close(fd);
+  if (!ok || unlink(kMarker)) return false;
+  std::printf("worker_short_count requested=%zu returned=%zd file_size=%ld\n",
+              r.requested, r.returned, static_cast<long>(r.file_size));
+  return true;
+}
+}  // namespace
+
+extern "C" ssize_t __real_pwrite(int, const void*, size_t, off_t);
+extern "C" ssize_t __wrap_pwrite(int fd, const void* buf, size_t n, off_t off) {
+  if (!worker || n != kBytes || off != 0) {
+    return __real_pwrite(fd, buf, n, off);
+  }
+  // Forward a real aligned half-block to the anonymous direct-I/O file.
+  // Deliver its actual count unchanged to Storage::Io.
+  const ssize_t result = __real_pwrite(fd, buf, n / 2, off);
+  struct stat st {};
+  if (result != kBytes / 2 || fstat(fd, &st) || st.st_size != result ||
+      st.st_nlink != 0 || !(fcntl(fd, F_GETFL) & O_DIRECT)) {
+    _exit(70);
+  }
+  const Receipt receipt{getpid(), n, result, st.st_size};
+  const int out = open(kMarker, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC |
+                                    O_NOFOLLOW, 0600);
+  if (out < 0 || write(out, &receipt, sizeof(receipt)) != sizeof(receipt) ||
+      close(out)) {
+    _exit(71);
+  }
+  return result;
+}
+
+Q4T_TEST(prefix_real_short_count_does_not_return_digest) {
+  CacheIoOptions opts;
+  opts.directory = std::filesystem::absolute("private").string();
+  opts.domain = IsolatedWorkerDomain::kPrefixCache;
+  CacheIo io(opts);
+  CacheFile file;
+  Q4T_CHECK(io.Create(&file));
+  const auto pid = io.Health().worker_pid;
+  std::vector<uint8_t> data(kBytes, 71);
+  q4t::trace::Digest digest{};
+  digest.fill(29);
+  const auto sentinel = digest;
+  Q4T_CHECK(!io.WriteAndHash(file, 0, data, &digest, {}, nullptr));
+  Q4T_CHECK(CheckReceipt(pid));
+  Q4T_CHECK(digest == sentinel && !io.Health().available);
+  Q4T_CHECK(!io.Read(file, 0, data));
+  return true;
+}
+
+Q4T_TEST(prefix_real_short_count_does_not_publish_snapshot) {
+  SessionCache cache(IsolatedWorkerDomain::kPrefixCache);
+  Q4T_CHECK(cache.Open(std::filesystem::absolute("private").string(), 1,
+                       64 << 20, false, false, true));
+  const auto pid = cache.Health().worker_pid;
+  std::vector<uint8_t> data(kBytes + 71, 53);
+  std::vector<SessionRange> ranges{{data.data(), kBytes / 4}, {data.data() + kBytes / 4, kBytes * 3 / 4}, {data.data() + kBytes, 71}};
+  std::vector<int32_t> prompt{10, 20, 30, -1};
+  const auto copy = [](void* host, void* state, size_t n, bool restore) {
+    std::memcpy(restore ? state : host, restore ? host : state, n);
+    return q4t::Status();
+  };
+  const auto active = [] { return false; };
+  Q4T_CHECK(cache.Acquire("partial"));
+  Q4T_CHECK(!cache.Save("partial", prompt, ranges, copy, active, -1,
+                        nullptr, SessionLayout::kTarget));
+  Q4T_CHECK(CheckReceipt(pid));
+  cache.Release("partial", true);
+  Q4T_CHECK(cache.Bytes() == 0 && !cache.Health().available);
+  Q4T_CHECK(cache.Acquire("partial"));
+  Q4T_CHECK(cache.Match("partial", prompt, SessionLayout::kTarget) == 0);
+  cache.Release("partial", false);
+  return true;
+}
+
+int main(int argc, char** argv) {
+  worker = argc > 1 && std::string_view(argv[1]) == "--q4t-cache-worker";
+  const int code = MaybeRunCacheWorker(argc, argv);
+  if (code >= 0) return code;
+  if (argc != 1 || mkdir("private", 0700)) return 2;
+  return q4t::test::RunTests({
+      "prefix_real_short_count_does_not_return_digest",
+      "prefix_real_short_count_does_not_publish_snapshot"});
+}
