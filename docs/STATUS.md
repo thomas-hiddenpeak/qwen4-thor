@@ -27,8 +27,8 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 ## Qwen4-35B-A3B NVFP4 源码适配
 
 [#1732 多行投影先导](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8239701230)
-在独立分支研究四行寄存器预读和共享写入。先验 1K、4K 的无投机
-HTTP，尚未采用。主线与设备维持下述状态。
+的寄存器预读版在 1K、4K 的普通 HTTP 首词分别慢 10.13%、6.78%，
+已停止。独立试验恢复异步搬运，保留四行共享写入。主线与设备维持下述状态。
 
 [#1732 普通推理与前缀分段校验](evidence/qwen4-35b-prefix-burst-20261231/README.md)
 通过本轮 L2。35B 源码采用有序投影写回、GDN 列归并、单行超连接和完整

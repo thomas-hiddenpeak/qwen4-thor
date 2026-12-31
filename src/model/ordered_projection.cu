@@ -45,7 +45,7 @@ __device__ __forceinline__ int OutputOffset(int lane, int index) {
 struct TileReader {
   static constexpr int kHalf = kThreads / 2;
   static_assert(kHalf == (kSide / 4) * (kDepth / 8));
-  using Slice = Pack[4];
+  using Slice = Pack[4][kThreads];
 
   const Pack* rows[4];
 
@@ -61,13 +61,20 @@ struct TileReader {
     }
   }
 
-  __device__ __forceinline__ void Fetch(int base, Slice& values) const {
+  __device__ __forceinline__ void Fetch(int base, Slice& slice) const {
 #pragma unroll
-    for (int i = 0; i < 4; ++i) values[i] = rows[i][base];
+    for (int i = 0; i < 4; ++i)
+      __pipeline_memcpy_async(&slice[i][threadIdx.x], rows[i] + base,
+                              sizeof(Pack));
+    __pipeline_commit();
   }
 
-  static __device__ __forceinline__ void Stage(const Slice& values,
+  static __device__ __forceinline__ void Stage(const Slice& slice,
                                                SharedTile& tile) {
+    // Each lane consumes exactly the copies it submitted.
+    Pack values[4];
+#pragma unroll
+    for (int i = 0; i < 4; ++i) values[i] = slice[i][threadIdx.x];
     const int group = threadIdx.x % 4;
     const int quad = QuadIndex((threadIdx.x % kHalf) / 4, group);
 #pragma unroll
@@ -91,7 +98,8 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
     const Pack* __restrict__ x, const Pack* __restrict__ w,
     __nv_bfloat16* __restrict__ out, int m, int n, int packs) {
   __shared__ SharedTile shared[2];
-  static_assert(sizeof(shared) == 32 * 1024);
+  __shared__ TileReader::Slice slice;
+  static_assert(sizeof(shared) + sizeof(slice) == 48 * 1024);
   const int row = blockIdx.x * kSide;
   const int col = blockIdx.y * kSide;
   const int tx = threadIdx.x % 16;
@@ -99,13 +107,13 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
   float accum[kPerThread][kPerThread] = {};
   const TileReader reader(x + static_cast<size_t>(row) * packs,
                           w + static_cast<size_t>(col) * packs, packs, m - row);
-  TileReader::Slice values;
-  reader.Fetch(0, values);
+  reader.Fetch(0, slice);
   for (int base = 0; base < packs; base += kDepth / 8) {
-    TileReader::Stage(values, shared[threadIdx.x / TileReader::kHalf]);
+    __pipeline_wait_prior(0);
+    TileReader::Stage(slice, shared[threadIdx.x / TileReader::kHalf]);
     __syncthreads();
     const int next = base + kDepth / 8;
-    if (next < packs) reader.Fetch(next, values);
+    if (next < packs) reader.Fetch(next, slice);
 #pragma unroll 8
     for (int p = 0; p < kDepth; ++p) {
       Quad a[2], b[2];
