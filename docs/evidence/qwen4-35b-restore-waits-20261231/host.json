@@ -1,0 +1,16 @@
+{
+  "arch": "aarch64",
+  "kernel": "6.8.12-1021-tegra",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "engine": "04fbbf36e140003ebaeecdb2c8150593d4ee9d95",
+  "tools": "a4fb4dc238869efb6713a3960938a0191d57607f",
+  "probe_sha256": "cd51f3f7f03cc09d303a31f121340e0c41f9ce2a475e6dd449c8f7e80c5e069c",
+  "source_sha256": "63d28ea5eac63865ff13d371e78045e4c7fa3d986de3fe4cf59733684538bc4b",
+  "compiler": "14.2.0",
+  "order": [
+    45049,
+    204788
+  ],
+  "empty_after_close": true,
+  "stderr_bytes": 0
+}
