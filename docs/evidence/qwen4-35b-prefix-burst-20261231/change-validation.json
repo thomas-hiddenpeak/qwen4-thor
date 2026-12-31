@@ -93,6 +93,7 @@
     "tools/evalscope/response_identity.py": "2102fb7a401786a55dba5b8845985b69a36b4279c52a6e4d1610a11ccd1b6e7a",
     "tools/evalscope/run_acceptance.py": "88fbb49d525512033909a893d3541f613da3d1d6f02a832d315e83bdc13d4bba",
     "tools/serve_audit/inventory.json": "48d9cc8fbb74463f0aad5978b52d40fba93cea116051aec78cce8f276cc82474",
+    "tools/serve_protocol/build_contract.py": "2f12bfac10d05898542bfc47a10f2d9ae009fa106d966d6438cac5ccd4c733d4",
     "tools/verify/text_capture.cpp": "68fbf58b0a0a1d3cc24703eb924e6e8416e2cfdfe6804004bad69f286cf30b1e"
   },
   "artifacts": {

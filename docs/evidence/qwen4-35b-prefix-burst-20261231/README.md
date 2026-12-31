@@ -183,6 +183,11 @@ q4t 各列为严格版 → 候选。首词中位缩短 2.93%～3.99%，解码中
 ## 源码交付身份
 
 将 `src/server/prefix_hash.h` 加入协议清单后重新构建，清单仅增加该项。
+配套工具的输入语义、请求合同和审计清单检查通过。首次选择器指出回执
+漏列协议生成器，补入实测生成器的摘要后重新核对。复核入口为
+`python3 -IB tools/serve_protocol/build_contract.py --check-semantics`、
+`python3 -IB tools/serve_protocol/build_contract.py --check` 与
+`python3 -IB tools/serve_audit/check_inventory.py`。
 本机重新链接的 q4t 摘要为
 `37873f5e0fe9809baad9f7455a6b58facef745df46b694dba643fc803f8bf7d2`。
 与实测的 `b9eb38ab…` 分别提取并逐字节核对了下列段。
