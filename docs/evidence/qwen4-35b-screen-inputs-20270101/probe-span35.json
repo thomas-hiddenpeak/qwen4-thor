@@ -1,0 +1,823 @@
+{
+  "program": "df114767e532ade24f2dbaef14bbc795c35aab767510a96bcfb27dcbe892e533",
+  "workspace": "2b2c9b0c89a97e95dc904ad93aad511de41723f9",
+  "cases": [
+    {
+      "label": "random",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        8192,
+        4096
+      ],
+      "raw": [
+        948,
+        475
+      ],
+      "redo": [
+        117801,
+        58756
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 124,
+      "multi": 28,
+      "scratch": 246272,
+      "guards": true
+    },
+    {
+      "label": "random",
+      "m": 129,
+      "k": 2048,
+      "widths": [
+        8192,
+        4096
+      ],
+      "raw": [
+        953,
+        483
+      ],
+      "redo": [
+        118735,
+        59217
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 220,
+      "multi": 28,
+      "scratch": 247816,
+      "guards": true
+    },
+    {
+      "label": "random",
+      "m": 257,
+      "k": 2048,
+      "widths": [
+        8192,
+        4096
+      ],
+      "raw": [
+        1926,
+        948
+      ],
+      "redo": [
+        237616,
+        118388
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 365,
+      "multi": 77,
+      "scratch": 444936,
+      "guards": true
+    },
+    {
+      "label": "random",
+      "m": 512,
+      "k": 2048,
+      "widths": [
+        8192,
+        4096
+      ],
+      "raw": [
+        3795,
+        1884
+      ],
+      "redo": [
+        473059,
+        236497
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 538,
+      "multi": 154,
+      "scratch": 837632,
+      "guards": true
+    },
+    {
+      "label": "half_ulp",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        8192,
+        4096
+      ],
+      "raw": [
+        229376,
+        114688
+      ],
+      "redo": [
+        622592,
+        311296
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 480,
+      "multi": 96,
+      "scratch": 246272,
+      "guards": true
+    },
+    {
+      "label": "signed",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        8192,
+        4096
+      ],
+      "raw": [
+        1048576,
+        524288
+      ],
+      "redo": [
+        1048576,
+        524288
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 768,
+      "multi": 96,
+      "scratch": 246272,
+      "guards": true
+    },
+    {
+      "label": "grouped",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        8192,
+        4096
+      ],
+      "raw": [
+        1048576,
+        524288
+      ],
+      "redo": [
+        1048576,
+        524288
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 768,
+      "multi": 96,
+      "scratch": 246272,
+      "guards": true
+    },
+    {
+      "label": "shifted",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        8192,
+        4096
+      ],
+      "raw": [
+        1048576,
+        524288
+      ],
+      "redo": [
+        1048576,
+        524288
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 768,
+      "multi": 96,
+      "scratch": 246272,
+      "guards": true
+    },
+    {
+      "label": "repeated",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        8192,
+        4096
+      ],
+      "raw": [
+        1048576,
+        524288
+      ],
+      "redo": [
+        1048576,
+        524288
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 768,
+      "multi": 96,
+      "scratch": 246272,
+      "guards": true
+    },
+    {
+      "label": "inside",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        8192,
+        4096
+      ],
+      "raw": [
+        573440,
+        286720
+      ],
+      "redo": [
+        1048576,
+        524288
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 768,
+      "multi": 96,
+      "scratch": 246272,
+      "guards": true
+    },
+    {
+      "label": "random",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        8192,
+        0
+      ],
+      "raw": [
+        948,
+        0
+      ],
+      "redo": [
+        117801,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 84,
+      "multi": 20,
+      "scratch": 164352,
+      "guards": true
+    },
+    {
+      "label": "random",
+      "m": 129,
+      "k": 2048,
+      "widths": [
+        8192,
+        0
+      ],
+      "raw": [
+        953,
+        0
+      ],
+      "redo": [
+        118735,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 148,
+      "multi": 20,
+      "scratch": 165384,
+      "guards": true
+    },
+    {
+      "label": "random",
+      "m": 257,
+      "k": 2048,
+      "widths": [
+        8192,
+        0
+      ],
+      "raw": [
+        1926,
+        0
+      ],
+      "redo": [
+        237616,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 248,
+      "multi": 56,
+      "scratch": 296968,
+      "guards": true
+    },
+    {
+      "label": "random",
+      "m": 512,
+      "k": 2048,
+      "widths": [
+        8192,
+        0
+      ],
+      "raw": [
+        3795,
+        0
+      ],
+      "redo": [
+        473059,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 364,
+      "multi": 108,
+      "scratch": 559104,
+      "guards": true
+    },
+    {
+      "label": "half_ulp",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        8192,
+        0
+      ],
+      "raw": [
+        229376,
+        0
+      ],
+      "redo": [
+        622592,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 320,
+      "multi": 64,
+      "scratch": 164352,
+      "guards": true
+    },
+    {
+      "label": "signed",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        8192,
+        0
+      ],
+      "raw": [
+        1048576,
+        0
+      ],
+      "redo": [
+        1048576,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 512,
+      "multi": 64,
+      "scratch": 164352,
+      "guards": true
+    },
+    {
+      "label": "grouped",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        8192,
+        0
+      ],
+      "raw": [
+        1048576,
+        0
+      ],
+      "redo": [
+        1048576,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 512,
+      "multi": 64,
+      "scratch": 164352,
+      "guards": true
+    },
+    {
+      "label": "shifted",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        8192,
+        0
+      ],
+      "raw": [
+        1048576,
+        0
+      ],
+      "redo": [
+        1048576,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 512,
+      "multi": 64,
+      "scratch": 164352,
+      "guards": true
+    },
+    {
+      "label": "repeated",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        8192,
+        0
+      ],
+      "raw": [
+        1048576,
+        0
+      ],
+      "redo": [
+        1048576,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 512,
+      "multi": 64,
+      "scratch": 164352,
+      "guards": true
+    },
+    {
+      "label": "inside",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        8192,
+        0
+      ],
+      "raw": [
+        573440,
+        0
+      ],
+      "redo": [
+        1048576,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 512,
+      "multi": 64,
+      "scratch": 164352,
+      "guards": true
+    },
+    {
+      "label": "random",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        1024,
+        0
+      ],
+      "raw": [
+        121,
+        0
+      ],
+      "redo": [
+        14852,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 12,
+      "multi": 4,
+      "scratch": 20992,
+      "guards": true
+    },
+    {
+      "label": "random",
+      "m": 129,
+      "k": 2048,
+      "widths": [
+        1024,
+        0
+      ],
+      "raw": [
+        121,
+        0
+      ],
+      "redo": [
+        14961,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 20,
+      "multi": 4,
+      "scratch": 21128,
+      "guards": true
+    },
+    {
+      "label": "random",
+      "m": 257,
+      "k": 2048,
+      "widths": [
+        1024,
+        0
+      ],
+      "raw": [
+        258,
+        0
+      ],
+      "redo": [
+        29974,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 34,
+      "multi": 10,
+      "scratch": 38024,
+      "guards": true
+    },
+    {
+      "label": "random",
+      "m": 512,
+      "k": 2048,
+      "widths": [
+        1024,
+        0
+      ],
+      "raw": [
+        476,
+        0
+      ],
+      "redo": [
+        58873,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 44,
+      "multi": 12,
+      "scratch": 71680,
+      "guards": true
+    },
+    {
+      "label": "half_ulp",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        1024,
+        0
+      ],
+      "raw": [
+        28672,
+        0
+      ],
+      "redo": [
+        77824,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 40,
+      "multi": 8,
+      "scratch": 20992,
+      "guards": true
+    },
+    {
+      "label": "signed",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        1024,
+        0
+      ],
+      "raw": [
+        131072,
+        0
+      ],
+      "redo": [
+        131072,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 64,
+      "multi": 8,
+      "scratch": 20992,
+      "guards": true
+    },
+    {
+      "label": "grouped",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        1024,
+        0
+      ],
+      "raw": [
+        131072,
+        0
+      ],
+      "redo": [
+        131072,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 64,
+      "multi": 8,
+      "scratch": 20992,
+      "guards": true
+    },
+    {
+      "label": "shifted",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        1024,
+        0
+      ],
+      "raw": [
+        131072,
+        0
+      ],
+      "redo": [
+        131072,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 64,
+      "multi": 8,
+      "scratch": 20992,
+      "guards": true
+    },
+    {
+      "label": "repeated",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        1024,
+        0
+      ],
+      "raw": [
+        131072,
+        0
+      ],
+      "redo": [
+        131072,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 64,
+      "multi": 8,
+      "scratch": 20992,
+      "guards": true
+    },
+    {
+      "label": "inside",
+      "m": 128,
+      "k": 2048,
+      "widths": [
+        1024,
+        0
+      ],
+      "raw": [
+        71680,
+        0
+      ],
+      "redo": [
+        131072,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "flags": 0,
+      "trace": 0,
+      "batches": 64,
+      "multi": 8,
+      "scratch": 20992,
+      "guards": true
+    }
+  ],
+  "child": {
+    "utc": "2026-12-31T20:05:44.655727+00:00",
+    "monotonic": 6937627.172607182,
+    "pid": 613321,
+    "event": "child_started",
+    "child_pid": 613325
+  }
+}
