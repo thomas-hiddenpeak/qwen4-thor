@@ -392,4 +392,7 @@ bool Fp8SmallMGemm(const uint16_t* x, const Fp8Shadow& w, uint16_t* y, int M,
 }  // namespace model
 }  // namespace q4t
 
+// The standalone audio probes share GEMV but have no language model head.
+#ifndef Q4T_SPEECH_REPLAY_ONLY
 #include "vocab_storage_impl.cuh"
+#endif

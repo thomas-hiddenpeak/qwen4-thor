@@ -65,7 +65,7 @@
     "include/q4t/server/session_state.h": "0eabb5c168e1ffb993f890f7f146908f39d097531930f529de99d29b683c49ba",
     "src/main.cpp": "c00836b15a8d344f9323f955d96d2aabea2df9ede479b97ad88d8bf59b91a984",
     "src/model/decoder_layer.cu": "d477c1c8ecb087af31d0f8e75efc4fbc249843d4be9ada0a1c2f03cc2bf3162e",
-    "src/model/gemv.cu": "ae78ff47f82b5dd62ec494469bdd0933255f1c698d1b9f4167857bd39b2b655f",
+    "src/model/gemv.cu": "0d57403c7fd72d173087da488ace36df9e87c9ce511dd9846acae1ee10d7726e",
     "src/model/hyperconnection.cu": "43f789f408edc9bac5532d58a9b752e46e9f8c7f1cb86972741089de8e418bd0",
     "src/model/linear_attention.cu": "86f6fded29ba10633591912f403c930331c589eaff4fd18bce45e7ce40755088",
     "src/model/model.cu": "cd52f4059248fad8b30a1d312babd87659f374cb1076564d4e9b00feb66de4aa",
@@ -92,6 +92,7 @@
     "tools/evalscope/nvml_process_query.py": "0c7fff41c009a455ebfdfb4b84bae814b553647bea594f0f58e3a92eba5495da",
     "tools/evalscope/response_identity.py": "2102fb7a401786a55dba5b8845985b69a36b4279c52a6e4d1610a11ccd1b6e7a",
     "tools/evalscope/run_acceptance.py": "88fbb49d525512033909a893d3541f613da3d1d6f02a832d315e83bdc13d4bba",
+    "tools/native_asr/CMakeLists.txt": "d5543a1cec17477005d93a9a516b1566c59a2d35a96c78fe14d86fafcb9bafce",
     "tools/serve_audit/inventory.json": "48d9cc8fbb74463f0aad5978b52d40fba93cea116051aec78cce8f276cc82474",
     "tools/serve_protocol/build_contract.py": "2f12bfac10d05898542bfc47a10f2d9ae009fa106d966d6438cac5ccd4c733d4",
     "tools/verify/text_capture.cpp": "68fbf58b0a0a1d3cc24703eb924e6e8416e2cfdfe6804004bad69f286cf30b1e"

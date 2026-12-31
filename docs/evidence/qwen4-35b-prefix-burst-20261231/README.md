@@ -205,6 +205,32 @@ q4t 各列为严格版 → 候选。首词中位缩短 2.93%～3.99%，解码中
 `a0bdcb13e0121333d1a42f7583833e637dedb1717712e74ad4e2eb7836687124`。
 全部实机 HTTP 与性能记录归属实测程序。交付源码还纳入两项常规主机
 回归，连同原有 31 项重新编译执行，33 项通过。
+
+### 独立语音工具的链接复核
+
+独立评审发现 `tools/native_asr` 单独编译共享的 `gemv.cu`，不链接
+语言模型输出头。修正前的 `2df2cb9fd` 在 Thor 复现了两个可执行文件
+链接失败，新增的 `ModelHeadWorkspaceBytes` 引用无法解析，原构建清单
+也漏列了 `OrderedProjection`。只为该独立目标的 `gemv.cu` 排除词表实现，
+并在独立库中加入有序投影。下列两种构建均成功。三个可执行文件的
+符号表均含有序投影的实现，均无输出头工作区或可逆词表的引用。
+
+```bash
+for trace in OFF ON; do
+  dir=".q4t-work/burst-asr-$trace"
+  cmake -G Ninja -S tools/native_asr -B "$dir" -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14 \
+    -DQ4T_ASR_DECODER_TRACE="$trace"
+  cmake --build "$dir" --parallel 8
+done
+```
+
+主程序也重新构建，实得 SHA-256
+`9866c3d8dacbf655cc4d113c03fd6baad2014f9ef19f44db0ef848928289dff6`。
+与上方更新协议后的 `37873f5e…` 逐字节比较，唯一差异为未加载的
+`.strtab` 中 NVCC 的 `gemv.cudafe1.cpp` 临时文件名前缀有四个字符变化。
+GNU Build ID、所有加载段及设备代码保持一致。复用同一数值实现的实机
+结果，未重新运行模型或语音服务。
 ## 复核与回退
 
 所有阶段均经跨会话独占入口，单槽，按 NVML 会话查询记录核对进程顺序、
