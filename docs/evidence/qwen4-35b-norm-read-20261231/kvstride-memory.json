@@ -1,0 +1,29 @@
+{
+  "kernels": {
+    "0": {
+      "instructions": 364,
+      "load_count": 32,
+      "loads_before_barrier": 16,
+      "loads_before_store": 17,
+      "local": 0,
+      "registers": 39,
+      "sha256": "d857ab102597e4961edcbb2d89d25273b2219461ee3a4903f2ad113550a5a74e",
+      "shared": 1536,
+      "stack": 0,
+      "store_count": 16
+    },
+    "1": {
+      "instructions": 501,
+      "load_count": 64,
+      "loads_before_barrier": 48,
+      "loads_before_store": 3,
+      "local": 0,
+      "registers": 40,
+      "sha256": "e7ca7660f2e9abc7340170fca78421554c3d50204498dbfe57a616504fd5f96a",
+      "shared": 1536,
+      "stack": 0,
+      "store_count": 32
+    }
+  },
+  "program": "4feab92d9e0a14b13e51b9d74e1708c77fe04cf53dd8c9df2540d4dd2713d960"
+}
