@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[两组输入行共用重算权重](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8266331095)
+仅作隔离研究。保持原有筛查判据和逐通道重算。先验证无投机首词与普通解码。
+当前没有新的性能结论，主线和设备维持原实现。
+
 [有序投影相邻输出复用](evidence/qwen4-35b-operand-order-20270101/README.md)
 按预定门槛停止。六条普通 HTTP 请求均关闭 MTP，输出逐步一致。
 相对同调度先导，1K 冷首词缩短 1.98%，4K 冷首词增加 36.18%。
