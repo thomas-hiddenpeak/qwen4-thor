@@ -1,8 +1,8 @@
 {
   "level": 2,
   "inputs": {
-    ".github/workflows/change-checks.yml": "9630ea5164c9aba0d47df2d3099b7d8e9c116dfbdd5c72e42962ad642236f609",
-    ".github/workflows/host-checks.yml": "f46baf6d94ba3d331b61711ace584387dff5ff68414b5e7deebe745e532c12e4",
+    ".github/workflows/change-checks.yml": "d558435e24f0a19c9094da70f0859a56479604043343bbdf5cb740c953ff128a",
+    ".github/workflows/host-checks.yml": "6aa582e8496668f6cedea056021426b9d788759267788b6b0aa2dd04f5687fc9",
     "CMakeLists.txt": "6aed5bc766d1ff87ec5d446347eb4ca758888eaaf40aa3beba225af9a266211c",
     "cmake/ChatProtocolIdentity.cmake": "8bc16fc08b90ab645285f4303eccb3e2e5282acee581c2df01211b2889ca376b",
     "docs/evidence/qwen4-35b-arena-20261231/verify.py": "a5650571800f7d487407311f38e162455a16a153ee8b8ee4663e3f0b959d79f4",
