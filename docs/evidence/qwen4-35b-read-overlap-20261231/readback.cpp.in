@@ -1,0 +1,187 @@
+// Host-only. Each invocation uses a private SSD directory and the real worker.
+#include "q4t/server/session_cache.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <cstring>
+#include <stdexcept>
+#include <thread>
+#include <vector>
+
+namespace q4t::server {
+struct SessionCacheTestPeer {
+  static void Damage(SessionCache& cache, size_t digest) {
+    cache.entries_.at("kv")->digests.at(digest).at(0) ^= 1;
+  }
+};
+}  // namespace q4t::server
+
+namespace {
+using namespace q4t::server;
+using q4t::Status;
+
+void Check(bool ok, const char* why) {
+  if (!ok) throw std::runtime_error(why);
+}
+
+void Controller(const char* path) {
+  CacheIo io(CacheIoOptions{.directory = path});
+  CacheFile file;
+  Check(io.Initialize() && io.Create(&file), "start");
+  const auto owner = std::this_thread::get_id();
+  const std::vector<uint8_t> next(4096, 17), previous(4096, 29);
+  auto output = previous;
+  Check(io.Write(file, 0, next).ok(), "write");
+  bool stop = false;
+  int calls = 0;
+  auto cancel = [&] { return stop; };
+  int mode = 0;
+  auto consume = [&](const CacheIo::Cancel& checkpoint) {
+    ++calls;
+    Check(owner == std::this_thread::get_id() && io.Health().available,
+          "wrong owner or lock held");
+    Check(output == previous && !checkpoint(), "early overwrite");
+    if (mode == 0) return Status::Fail("prior copy failed");
+    if (mode == 1) throw std::runtime_error("injected");
+    if (mode == 2) stop = true;
+    return Status();
+  };
+  Check(!io.ReadNext(file, 0, output, cancel, {}), "missing callback");
+  Check(!io.ReadNext(file, 1, output, cancel, consume), "misaligned");
+  Check(!calls && output == previous, "preflight");
+  for (; mode < 2; ++mode) {
+    auto status = io.ReadNext(file, 0, output, cancel, consume);
+    Check(!status && status.message() == (mode == 0 ? "prior copy failed"
+                                                  : "cache storage consume failed"),
+          "callback failure lost");
+    Check(output == previous && calls == mode + 1, "error published");
+    Check(io.Health().generation == file.generation && io.Health().available,
+          "unrelated worker discarded");
+  }
+  mode = 3;
+  Check(io.ReadNext(file, 0, output, cancel, consume) && output == next &&
+            calls == 3,
+        "successful read");
+  output = previous;
+  stop = true;
+  Check(!io.ReadNext(file, 0, output, cancel, consume) && calls == 3,
+        "pre-cancel");
+  stop = false;
+  mode = 2;
+  Check(!io.ReadNext(file, 0, output, cancel, consume) && calls == 4 && stop &&
+            output == previous,
+        "cancelled publication");
+  io.Close(file);
+}
+
+void Late(const char* path, bool truncate) {
+  CacheIo io(CacheIoOptions{.directory = path});
+  CacheFile file;
+  const std::vector<uint8_t> previous(4096, 77), next(4096, 2);
+  auto output = previous;
+  Check(io.Initialize() && io.Create(&file) && io.Write(file, 0, next),
+        "late start");
+  if (truncate) Check(io.TruncateForTesting(file).ok(), "truncate");
+  bool consumed = false;
+  auto consume = [&](const CacheIo::Cancel& checkpoint) {
+    if (!truncate) std::this_thread::sleep_for(std::chrono::milliseconds(2050));
+    consumed = truncate || checkpoint();
+    return Status();
+  };
+  Check(!io.ReadNext(file, 0, output, {}, consume) && output == previous &&
+            consumed,
+        "deadline or short read published");
+  io.Close(file);
+}
+
+enum class Mode { kPass, kDamage, kCopy, kCancel };
+void Transfer(const char* path, size_t tail, Mode mode, int which) {
+  constexpr auto kBlock = SessionCache::kStagingBytes;
+  constexpr auto kTarget = SessionLayout::kTarget;
+  constexpr size_t kRow = 2048;
+  SessionCache cache(IsolatedWorkerDomain::kPrefixCache);
+  std::vector<uint8_t> data(2 * kBlock + tail);
+  for (size_t i = 0; i < data.size(); ++i)
+    data[i] = 1 + (i + 7 * (i / kBlock)) % 197;
+  const auto expected = data;
+  std::vector<int32_t> prompt(data.size() / kRow + 1, 3);
+  std::vector<SessionRange> ranges{{data.data(), data.size(), kRow}};
+  bool cancelled = false;
+  int copies = 0;
+  const auto owner = std::this_thread::get_id();
+  auto cancel = [&] { return cancelled; };
+  auto copy = [&](void* host, void* state, size_t bytes, bool restore) {
+    if (restore) {
+      auto* dst = data.data() + copies * kBlock;
+      if (std::this_thread::get_id() != owner || dst != state ||
+          bytes != (copies < 2 ? kBlock : tail))
+        return Status::Fail("unexpected copy order");
+      if (mode == Mode::kCopy && copies == which)
+        return Status::Fail("injected copy error");
+      if (mode == Mode::kCancel && copies == which) cancelled = true;
+      ++copies;
+    }
+    std::memcpy(restore ? state : host, restore ? host : state, bytes);
+    return Status();
+  };
+  Check(cache.Open(path, 1, 64 << 20, false, false, true) &&
+            cache.AcquireNew("kv") &&
+            cache.Save("kv", prompt, ranges, copy, cancel, -1, nullptr, kTarget),
+        "publish");
+  cache.Release("kv", true);
+  if (mode == Mode::kDamage) SessionCacheTestPeer::Damage(cache, which);
+  std::fill(data.begin(), data.end(), 0);
+  Check(cache.Acquire("kv"), "acquire");
+  int32_t id = 99;
+  auto result = cache.Restore("kv", ranges, copy, cancel, &id, nullptr, kTarget);
+  if (mode == Mode::kPass) {
+    Check(result && copies == 2 + (tail != 0) && data == expected && id == -1,
+          "restored bytes");
+  } else {
+    Check(!result && id == 99 && !cache.Bytes(), "partial publication");
+    if (mode == Mode::kDamage) {
+      Check(result.message() == "session cache checksum mismatch" &&
+                copies == which / 2 && cache.Health().available,
+            "corrupt extent not isolated");
+    } else if (mode == Mode::kCopy) {
+      Check(result.message() == "injected copy error" && copies == which,
+            "copy failure lost");
+    } else {
+      Check(cancelled && copies == which + 1, "cancel ignored");
+    }
+    auto end = data.begin() + copies * kBlock;
+    Check(std::equal(data.begin(), end, expected.begin()) &&
+              std::all_of(end, data.end(), [](uint8_t v) { return !v; }),
+          "unverified destination write");
+    Check(!cache.Restore("kv", ranges, copy, [] { return false; }, &id,
+                         nullptr, kTarget),
+          "failed entry survived");
+  }
+  cache.Release("kv", mode == Mode::kPass);
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+  if (int worker = q4t::server::MaybeRunCacheWorker(argc, argv); worker >= 0)
+    return worker;
+  try {
+    Check(argc == 2, "directory");
+    Controller(argv[1]);
+    Late(argv[1], false);
+    Late(argv[1], true);
+    std::puts("PASS caller ownership, failure, throw, cancel, timeout, short read");
+    for (size_t tail : {0, 2048, (1 << 20) - 2048, (1 << 20) + 2048})
+      Transfer(argv[1], tail, Mode::kPass, 0);
+    for (int i = 0; i < 6; ++i) Transfer(argv[1], 1 << 20, Mode::kDamage, i);
+    Transfer(argv[1], 2048, Mode::kDamage, 4);
+    for (int i = 0; i < 2; ++i) {
+      Transfer(argv[1], 2048, Mode::kCopy, i);
+      Transfer(argv[1], 2048, Mode::kCancel, i);
+    }
+    std::puts("PASS 4 exact layouts, 7 corruptions, 2 copy errors, 2 cancels");
+  } catch (const std::exception& error) {
+    std::fprintf(stderr, "FAIL %s\n", error.what());
+    return 1;
+  }
+}

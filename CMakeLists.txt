@@ -1663,7 +1663,7 @@ find_package(Threads REQUIRED)
 add_executable(q4t_session_storage_contract EXCLUDE_FROM_ALL
   tools/session_cache/storage_contract.cpp src/server/session_cache.cpp
   src/server/cache_io.cpp src/server/cache_worker.cpp
-  src/server/grammar_process.cpp
+  src/server/grammar_process.cpp src/server/worker_io_broker.cpp
   src/trace/sha256.cpp)
 target_compile_definitions(q4t_session_storage_contract PRIVATE
   Q4T_GRAMMAR_PROCESS_TESTS=1)
@@ -1682,19 +1682,20 @@ target_compile_options(q4t_session_target_contract PRIVATE -Wall -Wextra)
 add_executable(q4t_prefix_storage_contract EXCLUDE_FROM_ALL
   tools/prefix_cache/storage_contract.cpp src/server/session_cache.cpp
   src/server/cache_io.cpp src/server/cache_worker.cpp
-  src/server/grammar_process.cpp
-  src/server/server_options.cpp src/server/object_store_options.cpp
+  src/server/grammar_process.cpp src/server/worker_io_broker.cpp
   src/trace/sha256.cpp)
 target_compile_definitions(q4t_prefix_storage_contract PRIVATE
   Q4T_GRAMMAR_PROCESS_TESTS=1)
-target_link_libraries(q4t_prefix_storage_contract PRIVATE Threads::Threads)
+target_link_libraries(q4t_prefix_storage_contract PRIVATE
+  Threads::Threads q4t_server)
 target_include_directories(q4t_prefix_storage_contract PRIVATE include)
 target_compile_options(q4t_prefix_storage_contract PRIVATE -Wall -Wextra)
 
 add_executable(q4t_incremental_storage_contract EXCLUDE_FROM_ALL
   tools/session_incremental/storage_contract.cpp src/server/session_cache.cpp
   src/server/cache_io.cpp src/server/cache_worker.cpp
-  src/server/grammar_process.cpp src/trace/sha256.cpp)
+  src/server/grammar_process.cpp src/server/worker_io_broker.cpp
+  src/trace/sha256.cpp)
 target_include_directories(q4t_incremental_storage_contract PRIVATE include)
 target_compile_definitions(q4t_incremental_storage_contract PRIVATE
   Q4T_GRAMMAR_PROCESS_TESTS=1)

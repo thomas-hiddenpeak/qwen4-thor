@@ -15,7 +15,7 @@
 namespace q4t::server {
 struct SessionCacheTestPeer {
   static void Expire(SessionCache& c, const std::string& key) {
-    c.entries_.at(key)->used -= std::chrono::hours(1);
+    c.entries_.at(key)->expires -= std::chrono::hours(1);
   }
   static void Truncate(SessionCache& c, const std::string& key) {
     if (!c.io_->TruncateForTesting(c.entries_.at(key)->file))
