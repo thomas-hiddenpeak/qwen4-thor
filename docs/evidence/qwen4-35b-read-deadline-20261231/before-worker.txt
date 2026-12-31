@@ -1,0 +1,2 @@
+FAIL shared_checks=0 error=read deadline reported as cache storage cancelled
+PASS checks=49 direct_io=1 staging_bytes=8388608

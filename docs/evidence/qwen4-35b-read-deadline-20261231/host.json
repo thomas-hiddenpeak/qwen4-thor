@@ -1,0 +1,27 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "base": "ff6efbd39140fe24450c6730e7b41b66b595bae1",
+  "target": "q4t_prefix_storage_contract",
+  "timeout_seconds": 60,
+  "deadline_ms": 500,
+  "callback_sleep_ms": 550,
+  "compiler": "14.2.0",
+  "engine_build": "1646bc10ffc0561c3edf8d4de6c48b9066a6d94918cbae18e6dccda124fb1d09",
+  "before": {
+    "source": "b2b77361053393e1f8d86ebd6475f658366adff1e0923d70a281750c46ce2e6b",
+    "test": "1ce10910c7947f0f5da2de7e05e3c7389e8ac870faa0880e4f705f9da36f2c80",
+    "program": "2430ed135083c72ff56042f8beee172360ae647bfba74aa506b149e3ce920bd7",
+    "exit": 1,
+    "output": "bfbb21139a26513862222a6946ab7cd665416e70b4c16a95f392b43881625d2b",
+    "leftovers": 0
+  },
+  "after": {
+    "source": "bafd2399fc05e3447a3bbde768989924d95d1311e2ee63ae26a4276a9774a494",
+    "test": "1ce10910c7947f0f5da2de7e05e3c7389e8ac870faa0880e4f705f9da36f2c80",
+    "program": "ff578d9439bb37d69cba446a97df729a55f39bcb591f5d9ee477ff788482e194",
+    "exit": 0,
+    "output": "bc96952c1e95134da46ef062ea4b5d657b5eb0f3803aef300547045af922fe39",
+    "leftovers": 0
+  }
+}

@@ -764,7 +764,7 @@
     "src/server/batch_state.cpp": "824be75ccc7cdbfebb6d100acf603f304a1cf1c1e2d1476847e82232acdf2361",
     "src/server/batch_usage.cpp": "abf218b785045fe0116bc88ba22fd21087db0989b7a4b50011b1d35d5abbebca",
     "src/server/batch_validation.cpp": "3aca42959f673168432a4e97588bd1a9b83a2aa672b67fde834e961a43867d62",
-    "src/server/cache_io.cpp": "b2b77361053393e1f8d86ebd6475f658366adff1e0923d70a281750c46ce2e6b",
+    "src/server/cache_io.cpp": "bafd2399fc05e3447a3bbde768989924d95d1311e2ee63ae26a4276a9774a494",
     "src/server/cache_protocol.h": "656ec7f5dcca374f441d2374196bbe9785fa6114daedeabdecc2e213e1fe8ab2",
     "src/server/cache_worker.cpp": "17f69350f9b85048ea23bc497a1a99caa1760244de6da14cb9295a2c97155706",
     "src/server/chat_admission.cpp": "f36462262efd36b205117a855d69ad896a228d1b22e0638a3d96440346aef187",

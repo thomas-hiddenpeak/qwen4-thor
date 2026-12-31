@@ -4,6 +4,57 @@
 #undef main
 #include "q4t/server/server_options.h"
 
+namespace {
+void CheckReadDeadline(const char* directory) {
+  using q4t::Status;
+  using namespace q4t::server;
+  constexpr int kTimeoutMs = 500;
+  CacheIo io({.directory = directory,
+              .domain = IsolatedWorkerDomain::kPrefixCache,
+              .timeout_ms = kTimeoutMs});
+  CacheFile file;
+  const std::vector<uint8_t> next(CacheIo::kAlignment, 31);
+  const std::vector<uint8_t> previous(next.size(), 47);
+  if (!io.Initialize() || !io.Create(&file) || !io.Write(file, 0, next))
+    throw std::runtime_error("deadline fixture");
+
+  auto output = previous;
+  const auto late = [](const CacheIo::Cancel& checkpoint) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(kTimeoutMs + 50));
+    if (!checkpoint()) return Status::Fail("missing deadline");
+    return Status();
+  };
+  const auto timeout = io.ReadNext(file, 0, output, {}, late);
+  if (timeout || output != previous)
+    throw std::runtime_error("late read published");
+  if (timeout.message() != "cache storage time limit exceeded")
+    throw std::runtime_error("read deadline reported as " + timeout.message());
+  const auto fail = [](const CacheIo::Cancel&) {
+    return Status::Fail("previous copy failed");
+  };
+  if (io.ReadNext(file, 0, output, {}, fail).message() !=
+          "previous copy failed" ||
+      output != previous)
+    throw std::runtime_error("previous error lost");
+  if (!io.Read(file, 0, output) || output != next ||
+      io.Health().generation != file.generation)
+    throw std::runtime_error("read after timeout");
+
+  output = previous;
+  bool cancelled = false;
+  const auto stop = [&](const CacheIo::Cancel&) {
+    cancelled = true;
+    return Status();
+  };
+  auto result = io.ReadNext(file, 0, output, [&] { return cancelled; }, stop);
+  if (!cancelled || result.message() != "cache storage cancelled" ||
+      output != previous)
+    throw std::runtime_error("cancelled read");
+  io.Close(file);
+  std::puts("PASS read deadline, copy failure, reuse and cancellation");
+}
+}  // namespace
+
 int main(int argc, char** argv) {
   const int worker = q4t::server::MaybeRunCacheWorker(argc, argv);
   if (worker >= 0) return worker;
@@ -16,6 +67,7 @@ int main(int argc, char** argv) {
     if (!ok) throw std::runtime_error(message);
   };
   try {
+    CheckReadDeadline(argv[1]);
     ServerOptions options;
     options.model_dir = "read-only-placeholder";
     options.max_len = 208896;
