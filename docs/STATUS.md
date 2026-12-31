@@ -27,8 +27,8 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 ## Qwen4-35B-A3B NVFP4 源码适配
 
 [单行临时工作区试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8247248619)
-仅对 35B 普通前向复用 GDN、专家和输出头的临时空间。先执行
-无投机 1K、4K HTTP，尚未通过，禁止替换默认程序。
+首版正常返回误释放借用的专家缓冲，首条 1K HTTP 触发清理保护。
+保留失败，统一正常和异常路径的所有权检查。修复版单独验证，尚未采用。
 
 [4K 普通解码时间线](evidence/qwen4-35b-decode-timeline-20261231/README.md)
 复现已通过五档程序的 4075 输入与 256 输出。255 步平均 32.158 毫秒，

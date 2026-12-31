@@ -687,9 +687,15 @@ Status MoEDecodePerRow(const uint16_t* x, const int32_t* expert_ids,
   struct Release {
     void* ptr;
     cudaStream_t stream;
-    ~Release() {
-      if (ptr) cudaFreeAsync(ptr, stream);
+    // The success path reports errors. An early return also releases only
+    // an owned allocation. Never retry a failed free from the destructor.
+    cudaError_t Finish() {
+      if (!ptr) return cudaSuccess;
+      void* owned = ptr;
+      ptr = nullptr;
+      return cudaFreeAsync(owned, stream);
     }
+    ~Release() { Finish(); }
   } release{borrowed ? nullptr : scratch, stream};
   auto* batch = reinterpret_cast<DeviceBatch*>(scratch);
   uint8_t* scales = scratch + kBatchBytes;
@@ -741,8 +747,7 @@ Status MoEDecodePerRow(const uint16_t* x, const int32_t* expert_ids,
     return Status::Fail("MoE device decode combine");
   }
   if (st) MoESubTiming::Instance().Stop(4, stream);
-  release.ptr = nullptr;
-  if (cudaFreeAsync(scratch, stream) != cudaSuccess)
+  if (release.Finish() != cudaSuccess)
     return Status::Fail("MoE device decode scratch release");
   return {};
 }
