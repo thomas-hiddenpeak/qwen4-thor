@@ -197,7 +197,7 @@ Status SessionCache::Transfer(Entry* entry,
                               std::span<const SessionRange> ranges,
                               const Copy& copy, const Cancel& cancel,
                               bool restore, SessionSaveTiming* timing,
-                              KvPreparation kv) {
+                              KvPreparation kv, const BeforeRange& before) {
   size_t offset = 0;
   size_t block = 0;
   size_t digest_index = 0;
@@ -221,7 +221,13 @@ Status SessionCache::Transfer(Entry* entry,
       return Status::Fail("session cache checksum mismatch");
     return copy(staging_, state, size, true);
   };
-  for (const auto& range : ranges) {
+  for (size_t index = 0; index < ranges.size(); ++index) {
+    if (before) {
+      if (cancel()) return Status::Fail("session cache cancelled");
+      auto ready = before(index);
+      if (!ready) return ready;
+    }
+    const auto& range = ranges[index];
     // Never carry a delayed block across ranges. Only the 35B shared target
     // uses this policy, and only for full-width BF16 KV rows.
     const bool pipeline = overlap && range.kv_row_bytes == 2048 &&
@@ -473,11 +479,16 @@ Status SessionCache::Save(const std::string& key,
                           SessionSaveTiming* timing, SessionLayout layout,
                           SessionCacheLifetime lifetime,
                           std::span<const SessionMediaBlock> media,
-                          int rope_delta, KvPreparation kv) {
+                          int rope_delta, KvPreparation kv,
+                          const BeforeRange& before) {
   if (prefix.empty() || prefix.size() > kMaxPrefix + 1)
     return Status::Fail("session cache prefix limits");
   const int boundary = static_cast<int>(prefix.size()) - 1;
   const bool staged = kv.previous || kv.ready;
+  if (before && (staged || !overlap_hash_ || incremental_ ||
+                 layout != SessionLayout::kTarget || !media.empty() ||
+                 rope_delta || d0 != -1 || prefix.back() != -1))
+    return Status::Fail("session cache invalid prefix producer");
   if (staged &&
       (!overlap_hash_ || layout != SessionLayout::kTarget || !media.empty() ||
        rope_delta || d0 != -1 || prefix.back() != -1 || kv.previous < 0 ||
@@ -629,7 +640,7 @@ Status SessionCache::Save(const std::string& key,
   Status s =
       incremental_ ? SaveIncremental(entry.get(), ranges, copy, cancel, timing)
                    : Transfer(entry.get(), ranges, copy, cancel, false, timing,
-                              kv);
+                              kv, before);
   if (s && !incremental_) {
     CacheFileStat stat;
     s = io_->Stat(entry->file, &stat, cancel);
