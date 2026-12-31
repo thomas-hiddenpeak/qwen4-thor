@@ -15,6 +15,8 @@ struct DecoderWorkspaceLayout {
   size_t moe = 0;
   size_t moe_gemm = 0;
   size_t hc_gemm = 0;
+  // Reusable on the same stream after the second HC read. No extra carve.
+  size_t moe_decode_bytes = 0;
   size_t ple = 0;
   size_t mixed = 0;
   size_t block = 0;
