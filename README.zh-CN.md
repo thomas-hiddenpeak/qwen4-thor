@@ -45,7 +45,8 @@ rev798 和 rev796 在本机均无法启动。恢复使用已核准的 rev800 主
 **从源码使用 Qwen4-35B-A3B NVFP4。** [直接文本路径](docs/QWEN4_35B_NVFP4.md)
 使用单独的只读 RadixArk 权重。开发时持有 GPU 租约后运行
 `q4t serve --model-dir "$MODEL" --no-mtp --max-seq 1 --max-len 4096 --max-prefill 512`。
-该模型默认服务名为 `qwen4-35b-a3b`。请保持媒体关闭、专家驻留。
+该模型默认服务名为 `qwen4-35b-a3b`。35B 服务要求显式指定 `--no-mtp`，
+只接收文本，专家常驻，并要求开启内存预算与启动计划。启用 MTP 会在加载权重前被拒绝。
 NVIDIA 导出仅核对元数据兼容。已有发行版和 Flash 托管安装不包含这项源码改动。
 [Thor 文本短验](docs/evidence/qwen4-35b-20261229/README.md)覆盖贪心解码、思考预算、
 流式响应和[工具回填](docs/evidence/qwen4-35b-20261229/tool-return.json)。
@@ -238,7 +239,8 @@ test "$(git -C .q4t-work/qa rev-parse HEAD^)" = "$(git rev-parse HEAD)" &&
 
 在同一验证阶段，从另一终端用 `curl --fail http://127.0.0.1:8000/readyz` 检查就绪，
 用 `curl --fail http://127.0.0.1:8000/v1/models` 查询模型。完成后停止本次启动的进程。
-`serve` 默认加载 MTP，Chat 默认温度为 1。使用推测解码需满足
+使用 Flash 时，`serve` 默认加载 MTP。[35B 服务](docs/QWEN4_35B_NVFP4.md)
+必须指定 `--no-mtp`。Chat 默认温度为 1。Flash 使用推测解码需满足
 [请求条件](docs/SERVE_USAGE.md#使用)。普通解码加 `--no-mtp`。
 `--mtp-subset-head DIR` 的产物与回退见[独立草稿 head](docs/SERVE_USAGE.md#独立草稿-head-与启动校验)。
 
