@@ -1,0 +1,93 @@
+{
+  "area": {
+    "binary": "8db321324e02cbcaf6faa3267f5497991cd71b73469d315215eec9fd447410ca",
+    "kernels": {
+      "2048": {
+        "REG": 118,
+        "STACK": 128,
+        "SHARED": 42500,
+        "LOCAL": 0,
+        "HMMA": 16,
+        "STL": 16,
+        "LDL": 8
+      },
+      "4096": {
+        "REG": 118,
+        "STACK": 128,
+        "SHARED": 42500,
+        "LOCAL": 0,
+        "HMMA": 16,
+        "STL": 16,
+        "LDL": 8
+      },
+      "256": {
+        "REG": 102,
+        "STACK": 64,
+        "SHARED": 36100,
+        "LOCAL": 0,
+        "HMMA": 32,
+        "STL": 4,
+        "LDL": 4
+      }
+    }
+  },
+  "regarea": {
+    "binary": "524bae53eb061c69595a518c83c6ec4930eb9d794430af47d2fa252363991644",
+    "kernels": {
+      "2048": {
+        "REG": 112,
+        "STACK": 0,
+        "SHARED": 42500,
+        "LOCAL": 0,
+        "HMMA": 16,
+        "STL": 0,
+        "LDL": 0
+      },
+      "2048-trace": {
+        "REG": 128,
+        "STACK": 16,
+        "SHARED": 42500,
+        "LOCAL": 0,
+        "HMMA": 16,
+        "STL": 6,
+        "LDL": 3
+      },
+      "4096": {
+        "REG": 112,
+        "STACK": 0,
+        "SHARED": 42500,
+        "LOCAL": 0,
+        "HMMA": 16,
+        "STL": 0,
+        "LDL": 0
+      },
+      "4096-trace": {
+        "REG": 128,
+        "STACK": 16,
+        "SHARED": 42500,
+        "LOCAL": 0,
+        "HMMA": 16,
+        "STL": 6,
+        "LDL": 3
+      },
+      "256": {
+        "REG": 99,
+        "STACK": 0,
+        "SHARED": 36100,
+        "LOCAL": 0,
+        "HMMA": 32,
+        "STL": 0,
+        "LDL": 0
+      },
+      "256-trace": {
+        "REG": 99,
+        "STACK": 0,
+        "SHARED": 36100,
+        "LOCAL": 0,
+        "HMMA": 32,
+        "STL": 0,
+        "LDL": 0
+      }
+    }
+  }
+}
