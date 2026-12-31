@@ -1,0 +1,32 @@
+{
+  "waves": [
+    "[prefix-waves] request=chatcmpl-auto-e619cd85dea71afbe6b23be2acb64815 prefix=4095 events=5 early_bytes=151807488 disk_bytes=161579008 wait_ms=1589.490 committed=1 saved=1",
+    "[prefix-waves] request=chatcmpl-auto-eca48b9f3501863b51b72006ff7a7733 prefix=4095 events=5 early_bytes=151807488 disk_bytes=161579008 wait_ms=1559.191 committed=1 saved=1",
+    "[prefix-waves] request=chatcmpl-auto-efb294cde877c0682517cd4eb28c202a prefix=4095 events=5 early_bytes=151807488 disk_bytes=161579008 wait_ms=1085.210 committed=1 saved=1"
+  ],
+  "early": [],
+  "views": [],
+  "layer_save": [],
+  "preallocated": [],
+  "storage": [
+    "[35b] stored_vocab rows=248320 bytes=786929152 dense=1017118720 split=1"
+  ],
+  "source": "0e3bce827fb2bc3742eadedcc2b7db573591d278",
+  "workspace": "724877b4eb97c77d454902af5589b0c09ac19b9d",
+  "server_log_sha256": "ac82a64e6d5e0a6b5f9c246dcfd4c64a62d115fd8b830faa92f81d3a3d3bf81d",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "projections": [
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+  ],
+  "study": [
+    "[study] gdn_pair=1 k=2048 qkv=8192 z=4096 tile=128x128 sample=16"
+  ],
+  "audit": [],
+  "pid": 562132
+}
