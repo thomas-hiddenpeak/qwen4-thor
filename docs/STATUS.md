@@ -26,6 +26,13 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[GDN 成对投影](evidence/qwen4-35b-gdn-pair-20270101/README.md)
+停在无投机 HTTP 先导。1K、4K 冷首词缩短 6.63%、33.89%，
+4K 保存等待差占首词差约 87%。4K 普通解码中位低 0.059%，整段中位
+增加 12.159 毫秒。十组投影差分逐位一致，仍无普遍等价证明。
+严格版不变。[#1732](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732)
+下一步先定位单行解码，参考对照持续关闭 MTP 和其他投机。
+
 [相邻提示行的 GDN 双点积](evidence/qwen4-35b-known-rows-20270101/README.md)
 通过无投机 HTTP 先导、45 份捕获和 11 题检索。五档普通解码中位提高
 2.43%～2.70%，但 4K 至 200K 四档冷首词变慢，44K 保存超限，
