@@ -1,0 +1,127 @@
+// Add to the CPU-only q4t_session_target_contract test translation unit.
+namespace q4t::server {
+struct SessionCacheTestPeer {
+  static auto& Record(SessionCache& cache, const std::string& key) {
+    return *cache.entries_.at(key);
+  }
+};
+}  // namespace q4t::server
+
+Q4T_TEST(committed_raw_index_with_shared_kv) {
+  constexpr int kRows = 32769;
+  constexpr size_t kBlock = 8 << 20;
+  constexpr auto kTarget = SessionLayout::kTarget;
+  model::Model m;
+  m.cfg.family = io::TextFamily::kQwen4Moe35B;
+  m.cfg.max_seq = 1;
+  m.cfg.max_len = kRows + 1;
+  m.layers.resize(1);
+  auto& layer = m.layers.front();
+  layer.is_full_attention = true;
+  layer.full.nkv = 2;
+  layer.full.hd = 256;
+  layer.full.idx_head_dim = 128;
+  layer.full.idx_compress = 4;
+  layer.max_len = m.cfg.max_len;
+  std::vector<uint16_t> kv(m.cfg.max_len * 1024, 1);
+  std::vector<uint16_t> raw(m.cfg.max_len * 128, 2);
+  std::vector<uint16_t> comp(m.cfg.max_len * 128, 3);
+  std::vector<int> rope(m.cfg.max_len * 3, 4);
+  layer.kv_cache = kv.data();
+  layer.idx_raw = raw.data();
+  layer.idx_comp = comp.data();
+  m.d_rope_pos = rope.data();
+  std::vector<SessionRange> ranges;
+  const auto layout = [&](int stride) {
+    return TargetSessionStateRanges(m, 0, kRows, &ranges) &&
+           ranges.size() == 6 && ranges[0].kv_row_bytes == 2048 &&
+           ranges[1].data == raw.data() && ranges[1].bytes == kRows * 256 &&
+           ranges[1].kv_row_bytes == static_cast<size_t>(stride) &&
+           ranges[2].data == comp.data() && ranges[2].bytes == kRows / 4 * 256 &&
+           !ranges[2].kv_row_bytes && !ranges[3].kv_row_bytes &&
+           !ranges[4].kv_row_bytes && !ranges[5].kv_row_bytes;
+  };
+  Q4T_CHECK(layout(0));
+  char marker;
+  m.head_scratch = {&marker, 1};
+  m.cfg.max_seq = 2;
+  Q4T_CHECK(layout(0));
+  m.cfg.max_seq = 1;
+  m.cfg.family = io::TextFamily::kFlash;
+  Q4T_CHECK(layout(0));
+  m.cfg.family = io::TextFamily::kQwen4Moe35B;
+  Q4T_CHECK(layout(256));
+
+  Directory directory;
+  SessionCache cache{IsolatedWorkerDomain::kPrefixCache};
+  Q4T_CHECK(cache.Open(directory.path, 1, 256 << 20, false, false, true));
+  const std::string key = "shared:compact";
+  std::vector<int32_t> prefix(kRows + 1, 8);
+  prefix.back() = -1;
+  int count = 0;
+  bool cancel = false;
+  std::vector<void*> blocks;
+  auto copy = [&](void* host, void* state, size_t bytes, bool restore) {
+    ++count;
+    blocks.push_back(state);
+    return Copy(host, state, bytes, restore);
+  };
+  auto save = [&](int previous, int ready) {
+    count = 0;
+    blocks.clear();
+    return cache.Save(key, prefix, ranges, copy, [&] { return cancel; }, -1,
+                      nullptr, kTarget, {}, {}, 0, {previous, ready});
+  };
+  auto restore = [&] {
+    count = 0;
+    blocks.clear();
+    return cache.Restore(key, ranges, copy, Active, nullptr, nullptr, kTarget);
+  };
+  using Peer = SessionCacheTestPeer;
+  Q4T_CHECK(cache.AcquireNew(key));
+  for (int n = 1; n <= 8; ++n) {
+    Q4T_CHECK(save(4096 * (n - 1), 4096 * n));
+    Q4T_CHECK(count == (n == 8 ? 2 : 1));
+    Q4T_CHECK(blocks[0] == kv.data() + (n - 1) * (kBlock / 2));
+    if (n == 8) Q4T_CHECK(blocks[1] == raw.data());
+    Q4T_CHECK(!restore() && !count);
+  }
+  Q4T_CHECK(Peer::Record(cache, key).prepared_bytes == 9 * kBlock);
+  kv[kRows * 1024 - 1] = 11;
+  raw[kRows * 128 - 1] = 12;
+  comp[kRows / 4 * 128 - 1] = 13;
+  rope[0] = 14;
+  Q4T_CHECK(save(32768, 0) && count == 6);
+  Q4T_CHECK(blocks[0] == kv.data() + 8 * (kBlock / 2));
+  Q4T_CHECK(blocks[1] == raw.data() + kBlock / 2 && blocks[2] == comp.data());
+  auto digests = Peer::Record(cache, key).digests;
+  Q4T_CHECK(digests.size() > 18);
+  cache.Release(key, true);
+  Q4T_CHECK(cache.Acquire("normal"));
+  Q4T_CHECK(cache.Save("normal", prefix, ranges, Copy, Active, -1, nullptr,
+                        kTarget));
+  Q4T_CHECK(Peer::Record(cache, "normal").digests == digests);
+  cache.Release("normal", false);
+  auto old_kv = kv, old_raw = raw, old_comp = comp;
+  auto old_rope = rope;
+  for (const auto& r : ranges) std::memset(r.data, 0, r.bytes);
+  Q4T_CHECK(cache.Acquire(key));
+  Q4T_CHECK(restore() && count == 15);
+  Q4T_CHECK(old_kv == kv && old_raw == raw && old_comp == comp &&
+            old_rope == rope);
+  cache.Release(key, true);
+  // Eight split KV blocks, one short KV tail, then the two raw digests.
+  Peer::Record(cache, key).digests[18][3] ^= 1;
+  raw[0] = 0;
+  Q4T_CHECK(cache.Acquire(key));
+  Q4T_CHECK(!restore() && count == 9 && raw[0] == 0);
+  cache.Release(key, false);
+  Q4T_CHECK(!cache.Bytes());
+  Q4T_CHECK(cache.AcquireNew(key));
+  Q4T_CHECK(save(0, 32768) && count == 9);
+  cancel = true;
+  Q4T_CHECK(!save(32768, 0));
+  cache.Release(key, true);
+  Q4T_CHECK(!cache.Bytes());
+  return true;
+}

@@ -1,0 +1,15 @@
+PASS caller ownership, failure, throw, cancel, timeout, short read
+PASS 4 exact layouts, 7 corruptions, 2 copy errors, 2 cancels
+PASS canonical offsets, split checks, mutable tail, exact restore
+PASS 10 unpublished, mismatched, cancelled and failed writes
+PASS checks=49 direct_io=1 staging_bytes=8388608
+PASS checks=49 direct_io=1 staging_bytes=8388608
+PASS read deadline, copy failure, reuse and cancellation
+PASS shared_checks=39 disk_budget=32768
+PASS checks=55 direct_io=1 staging_bytes=8388608
+PASS incremental_checks=137 staging_bytes=8388608
+[PASS] target_session_ranges_preserve_effective_state_and_slot_offsets
+[PASS] target_session_layout_is_not_a_shifted_draft_snapshot
+[PASS] target_session_storage_checks_layout_before_copy_and_publication
+[PASS] target_session_shared_selection_and_incremental_layout_switch
+4 tests, 4 passed, 0 failed, 0 skipped
