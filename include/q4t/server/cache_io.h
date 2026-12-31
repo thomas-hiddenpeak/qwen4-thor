@@ -35,6 +35,8 @@ struct CacheIoOptions {
   int restart_window_ms = 60000;
   int restart_limit = 3;
   bool create_directory = false;
+  // Only the 35B shared prefix pool opts into a per-generation write slot.
+  bool prefix_slot = false;
 };
 struct CacheIoHealth {
   std::string_view state = "disabled";
@@ -47,6 +49,8 @@ struct CacheIoHealth {
   uint64_t controller_failures = 0;
   int workers_active = 0;
   int worker_pid = -1;
+  uint64_t slot_writes = 0;
+  uint64_t slot_bytes = 0;
 };
 
 class CacheIo {

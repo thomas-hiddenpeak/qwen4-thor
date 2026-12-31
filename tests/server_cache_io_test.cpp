@@ -2,6 +2,7 @@
 
 #include <fcntl.h>
 #include <signal.h>
+#include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -9,7 +10,9 @@
 #include <chrono>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <future>
+#include <sstream>
 #include <thread>
 #include <vector>
 
@@ -463,9 +466,102 @@ Q4T_TEST(cache_io_prefix_hash_matches_owned_snapshot_and_ignores_stale_file) {
   return true;
 }
 
-Q4T_TEST(cache_io_prefix_hash_cancellation_throw_and_deadline) {
+Q4T_TEST(cache_io_read_only_slot_is_private_to_one_prefix_worker) {
+  Fixture f;
+  f.options.prefix_slot = true;
+  {
+    CacheIo session(f.options);
+    Q4T_CHECK(!session.Initialize());
+  }
+  f.options.domain = IsolatedWorkerDomain::kPrefixCache;
+  CacheIo io(f.options);
+  const auto inode = [](int pid, std::string_view access) {
+    std::ifstream maps("/proc/" + std::to_string(pid) + "/maps");
+    std::string line, value;
+    while (std::getline(maps, line)) {
+      if (!line.contains("/memfd:q4t-prefix ")) continue;
+      std::string range, flags, offset, device, id;
+      std::istringstream data(line);
+      if (!value.empty() || !(data >> range >> flags >> offset >> device >> id)
+          || flags != access || id == "0")
+        return std::string{};
+      value = id;
+    }
+    return value;
+  };
+  std::string prior;
+  CacheFile old;
+  std::vector<uint8_t> data(CacheIo::kBlockBytes), restored(data.size());
+  for (int generation = 0; generation < 2; ++generation) {
+    CacheFile file;
+    Q4T_CHECK(Ready(io) && io.Create(&file));
+    const auto id = inode(io.Health().worker_pid, "r--s");
+    Q4T_CHECK(!id.empty() && id != prior && id == inode(getpid(), "rw-s"));
+    Q4T_CHECK(io.Health().slot_writes == 0 && io.Health().slot_bytes == 0);
+    if (old.id) Q4T_CHECK(!io.Read(old, 0, restored));
+    for (size_t i = 0; i < data.size(); ++i) data[i] = 7 * i + generation;
+    q4t::trace::Digest digest{};
+    Q4T_CHECK(io.WriteAndHash(file, 0, data, &digest, {}, nullptr));
+    Q4T_CHECK(digest == q4t::trace::Sha256(data));
+    Q4T_CHECK(io.Health().slot_writes == 1 &&
+              io.Health().slot_bytes == data.size());
+    Q4T_CHECK(io.Read(file, 0, restored) && data == restored);
+    Q4T_CHECK(io.FailNextWriteForTesting());
+    const auto saved = digest;
+    data[0] ^= 1;
+    Q4T_CHECK(!io.WriteAndHash(file, 0, data, &digest, {}, nullptr));
+    Q4T_CHECK(!io.Health().available && digest == saved);
+    prior = id;
+    old = file;
+  }
+  return true;
+}
+
+Q4T_TEST(cache_io_prefix_slot_rejects_unsealed_writable_or_wrong_size) {
+  Fixture f;
   for (int mode = 0; mode < 3; ++mode) {
+    GrammarControl control;
+    control.domain = IsolatedWorkerDomain::kPrefixCache;
+    std::unique_ptr<detail::GrammarProcess> child;
+    Q4T_CHECK(
+        detail::GrammarProcess::Start("--q4t-cache-worker", control, &child));
+    Frame init;
+    init.sequence = init.generation = 1;
+    init.operation = kInitSlot;
+    init.bytes = f.options.directory.size();
+    const auto end = Clock::now() + 2s;
+    Q4T_CHECK(child->Transfer(&init, sizeof(init), true, end));
+    Q4T_CHECK(child->Transfer(f.options.directory.data(), init.bytes, true,
+                              end));
+    int fd = memfd_create("q4t-test-slot", MFD_ALLOW_SEALING | MFD_CLOEXEC);
+    const size_t length = mode == 2 ? 4096 : CacheIo::kBlockBytes;
+    Q4T_CHECK(fd >= 0 && !ftruncate(fd, length) && !fchmod(fd, 0400));
+    if (mode != 0) {
+      const int seals = F_SEAL_SEAL | F_SEAL_SHRINK | F_SEAL_GROW |
+                        F_SEAL_FUTURE_WRITE;
+      Q4T_CHECK(!fcntl(fd, F_ADD_SEALS, seals));
+    }
+    if (mode != 1) {
+      const std::string path = "/proc/self/fd/" + std::to_string(fd);
+      const int reader = open(path.c_str(), O_RDONLY | O_CLOEXEC);
+      close(fd);
+      fd = reader;
+    }
+    const bool sent = child->SendPrefixSlot(fd);
+    close(fd);
+    Q4T_CHECK(sent);
+    Reply reply;
+    Q4T_CHECK(child->Transfer(&reply, sizeof(reply), false, end) &&
+              reply.code == kIoError);
+  }
+  return true;
+}
+
+Q4T_TEST(cache_io_prefix_hash_cancellation_throw_and_deadline) {
+  for (int example = 0; example < 6; ++example) {
+    const int mode = example % 3;
     Fixture f;
+    f.options.prefix_slot = example >= 3;
     f.options.domain = IsolatedWorkerDomain::kPrefixCache;
     f.options.timeout_ms = 200;
     CacheIo io(f.options);

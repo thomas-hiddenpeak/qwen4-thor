@@ -120,6 +120,8 @@ class GrammarProcess {
   Status Transfer(void* data, size_t bytes, bool write,
                   std::chrono::steady_clock::time_point deadline,
                   const std::function<bool()>& cancelled = {});
+  // One nonblocking ancillary message on the already owned prefix channel.
+  bool SendPrefixSlot(int fd) const;
   // Receive exactly one kernel listener from this owned child. Its resource
   // requests are serviced by Transfer/CollectOutput and confirmed exit waits.
   Status ReceiveIoBudget(const WorkerIoBudget& budget,
@@ -165,6 +167,7 @@ bool TightenWorkerLimit(int resource, uint64_t ceiling,
 // fixed-or-tighter rlimits, no core dumps. False means exit without compiling.
 bool EnterGrammarWorker(int argc, char** argv);
 bool WorkerTransfer(void* data, size_t bytes, bool write);
+int ReceivePrefixSlot();
 // 1=input, 0=idle timeout, -1=closed/error; only in the owned exec child.
 int WaitWorkerInput(int milliseconds);
 

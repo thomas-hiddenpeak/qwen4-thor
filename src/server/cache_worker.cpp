@@ -2,6 +2,7 @@
 
 #include <fcntl.h>
 #include <linux/magic.h>
+#include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/vfs.h>
 #include <unistd.h>
@@ -25,6 +26,7 @@ struct File {
 struct Storage {
   int directory = -1;
   void* buffer = nullptr;
+  void* slot = MAP_FAILED;
   std::array<File, 9> files{};  // Eight entries and one bounded replacement.
   uint64_t next_id = 0;
 #ifdef Q4T_GRAMMAR_PROCESS_TESTS
@@ -34,7 +36,23 @@ struct Storage {
     for (auto& file : files)
       if (file.fd >= 0) close(file.fd);
     if (directory >= 0) close(directory);
+    if (slot != MAP_FAILED) munmap(slot, CacheIo::kBlockBytes);
     std::free(buffer);
+  }
+  bool Attach() {
+    const int fd = detail::ReceivePrefixSlot();
+    if (fd < 0) return false;
+    const int flags = fcntl(fd, F_GETFL);
+    const int seals = fcntl(fd, F_GET_SEALS);
+    constexpr int required = F_SEAL_SEAL | F_SEAL_SHRINK | F_SEAL_GROW |
+                             F_SEAL_FUTURE_WRITE;
+    struct stat st {};
+    if (flags >= 0 && (flags & O_ACCMODE) == O_RDONLY && seals >= 0 &&
+        (seals & required) == required && !fstat(fd, &st) &&
+        S_ISREG(st.st_mode) && st.st_size == CacheIo::kBlockBytes &&
+        st.st_uid == geteuid() && (st.st_mode & 0777) == 0400)
+      slot = mmap(nullptr, CacheIo::kBlockBytes, PROT_READ, MAP_SHARED, fd, 0);
+    return !close(fd) && slot != MAP_FAILED;
   }
   static int OpenOwnedPath(const std::string& path) {
     if (path.empty() || path.front() != '/') return -1;
@@ -85,10 +103,11 @@ struct Storage {
     return openat(directory, ".", O_TMPFILE | O_DIRECT | O_RDWR | O_CLOEXEC,
                   0600);
   }
-  bool Io(int fd, bool write, size_t bytes, uint64_t offset) {
+  bool Io(int fd, bool write, size_t bytes, uint64_t offset,
+          bool mapped = false) {
     ssize_t count;
     do {
-      count = write ? pwrite(fd, buffer, bytes, offset)
+      count = write ? pwrite(fd, mapped ? slot : buffer, bytes, offset)
                     : pread(fd, buffer, bytes, offset);
     } while (count < 0 && errno == EINTR);
     return count == static_cast<ssize_t>(bytes);
@@ -132,14 +151,18 @@ struct Storage {
         return false;
       reply->allocated = static_cast<uint64_t>(st.st_blocks) * 512;
       reply->span = st.st_size;
-    } else if (frame.operation == kRead || frame.operation == kWrite) {
+    } else if (frame.operation == kRead || frame.operation == kWrite ||
+               frame.operation == kSlotWrite) {
+      if (frame.operation == kSlotWrite && slot == MAP_FAILED) return false;
+      if (frame.operation == kWrite && slot != MAP_FAILED) return false;
       if (frame.operation == kWrite &&
           !detail::WorkerTransfer(buffer, frame.bytes, false))
         return false;
 #ifdef Q4T_GRAMMAR_PROCESS_TESTS
-      if (frame.operation == kWrite && short_write) return false;
+      if (frame.operation != kRead && short_write) return false;
 #endif
-      if (!Io(file->fd, frame.operation == kWrite, frame.bytes, frame.offset))
+      if (!Io(file->fd, frame.operation != kRead, frame.bytes, frame.offset,
+              frame.operation == kSlotWrite))
         return false;
       if (frame.operation == kRead) reply->bytes = frame.bytes;
 #ifdef Q4T_GRAMMAR_PROCESS_TESTS
@@ -166,14 +189,15 @@ uint64_t Rss() {
 bool Shape(const Frame& f, bool initialized) {
   if (f.reserved || f.magic != kMagic || !f.generation) return false;
   if (!initialized)
-    return f.operation == kInit && !f.file && f.offset <= 1 && f.bytes > 0 &&
-           f.bytes <= 4096;
+    return (f.operation == kInit || f.operation == kInitSlot) && !f.file &&
+           f.offset <= 1 && f.bytes > 0 && f.bytes <= 4096;
   if (f.operation == kCreate) return !f.file && !f.offset && !f.bytes;
 #ifdef Q4T_GRAMMAR_PROCESS_TESTS
   if (f.operation == kTestShortWrite) return !f.file && !f.offset && !f.bytes;
 #endif
   if (!f.file) return false;
-  if (f.operation == kRead || f.operation == kWrite)
+  if (f.operation == kRead || f.operation == kWrite ||
+      f.operation == kSlotWrite)
     return f.bytes > 0 && f.bytes <= CacheIo::kBlockBytes &&
            f.bytes % CacheIo::kAlignment == 0 &&
            f.offset % CacheIo::kAlignment == 0 &&
@@ -207,7 +231,8 @@ int MaybeRunCacheWorker(int argc, char** argv) {
       if (!generation) {
         std::string path(frame.bytes, '\0');
         if (!detail::WorkerTransfer(path.data(), path.size(), false)) return 3;
-        ok = storage.Open(path, frame.offset == 1);
+        ok = (frame.operation != kInitSlot || storage.Attach()) &&
+             storage.Open(path, frame.offset == 1);
         if (ok) {
           generation = frame.generation;
           reply.code = kOk;

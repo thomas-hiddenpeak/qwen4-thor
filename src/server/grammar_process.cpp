@@ -621,6 +621,49 @@ bool EnterGrammarWorker(int argc, char** argv) {
          pages <= effective / static_cast<uint64_t>(page_size);
 }
 
+bool GrammarProcess::SendPrefixSlot(int fd) const {
+  if (fd < 0 || control_.domain != IsolatedWorkerDomain::kPrefixCache)
+    return false;
+  char marker = 'P';
+  iovec data{&marker, 1};
+  alignas(cmsghdr) char buffer[CMSG_SPACE(sizeof(int))]{};
+  msghdr msg{};
+  msg.msg_iov = &data;
+  msg.msg_iovlen = 1;
+  msg.msg_control = buffer;
+  msg.msg_controllen = sizeof(buffer);
+  auto* control = CMSG_FIRSTHDR(&msg);
+  control->cmsg_level = SOL_SOCKET;
+  control->cmsg_type = SCM_RIGHTS;
+  control->cmsg_len = CMSG_LEN(sizeof(int));
+  std::memcpy(CMSG_DATA(control), &fd, sizeof(fd));
+  return sendmsg(socket_, &msg, MSG_NOSIGNAL | MSG_DONTWAIT) == 1;
+}
+
+int ReceivePrefixSlot() {
+  char marker = 0;
+  iovec data{&marker, 1};
+  alignas(cmsghdr) char buffer[CMSG_SPACE(sizeof(int))]{};
+  msghdr msg{};
+  msg.msg_iov = &data;
+  msg.msg_iovlen = 1;
+  msg.msg_control = buffer;
+  msg.msg_controllen = sizeof(buffer);
+  if (recvmsg(kSocket, &msg, MSG_CMSG_CLOEXEC) != 1) return -1;
+  // Malformed initializers always terminate this worker. In particular,
+  // never continue the protocol after receiving excess descriptors.
+  auto* control = CMSG_FIRSTHDR(&msg);
+  if (marker != 'P' || (msg.msg_flags & (MSG_TRUNC | MSG_CTRUNC)) ||
+      !control || control->cmsg_level != SOL_SOCKET ||
+      control->cmsg_type != SCM_RIGHTS ||
+      control->cmsg_len != CMSG_LEN(sizeof(int)) ||
+      CMSG_NXTHDR(&msg, control))
+    return -1;
+  int fd;
+  std::memcpy(&fd, CMSG_DATA(control), sizeof(fd));
+  return fd;
+}
+
 bool WorkerTransfer(void* data, size_t bytes, bool write) {
   auto* cursor = static_cast<char*>(data);
   while (bytes) {

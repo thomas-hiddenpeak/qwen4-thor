@@ -5,6 +5,8 @@
 namespace q4t::server::cache_detail {
 inline constexpr uint64_t kMagic = 0x31304f4943543451ULL;  // Q4TCIO01
 enum Operation : uint64_t { kInit = 1, kCreate, kRead, kWrite, kStat, kClose };
+inline constexpr uint64_t kInitSlot = 7;
+inline constexpr uint64_t kSlotWrite = 8;
 inline constexpr uint64_t kTestTruncate = 100;
 inline constexpr uint64_t kTestShortWrite = 101;
 enum Code : uint64_t { kOk, kInvalid, kIoError, kFull };

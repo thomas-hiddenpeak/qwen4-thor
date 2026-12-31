@@ -1,5 +1,10 @@
 #include "q4t/server/cache_io.h"
 
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -24,6 +29,46 @@ std::atomic<bool>& ControllerOwned(IsolatedWorkerDomain domain) {
   return domain == IsolatedWorkerDomain::kPrefixCache ? *prefixes : *sessions;
 }
 std::atomic<uint64_t> next_generation{0};
+
+// One replacement for Job::payload, owned by a single controller generation.
+// Only this process gets a writable mapping. Retire it with the worker, even
+// when that worker has to be reaped later. Never expose a caller's buffer.
+struct PrefixSlot {
+  int reader = -1;
+  void* buffer = MAP_FAILED;
+
+  PrefixSlot() = default;
+  PrefixSlot(const PrefixSlot&) = delete;
+  PrefixSlot& operator=(const PrefixSlot&) = delete;
+  ~PrefixSlot() {
+    if (reader >= 0) close(reader);
+    if (buffer != MAP_FAILED) munmap(buffer, CacheIo::kBlockBytes);
+  }
+
+  static std::shared_ptr<PrefixSlot> Create() {
+    constexpr size_t size = CacheIo::kBlockBytes;
+    struct Writer {
+      int fd;
+      ~Writer() {
+        if (fd >= 0) close(fd);
+      }
+    } writer{memfd_create("q4t-prefix", MFD_ALLOW_SEALING | MFD_CLOEXEC)};
+    const int fd = writer.fd;
+    if (fd < 0 || fchmod(fd, 0400) || posix_fallocate(fd, 0, size))
+      return {};
+    auto slot = std::make_shared<PrefixSlot>();
+    slot->buffer =
+        mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    const int seals = F_SEAL_SEAL | F_SEAL_GROW | F_SEAL_SHRINK |
+                      F_SEAL_FUTURE_WRITE;
+    if (slot->buffer == MAP_FAILED || fcntl(fd, F_ADD_SEALS, seals) < 0)
+      return {};
+    const std::string path = "/proc/self/fd/" + std::to_string(fd);
+    slot->reader = open(path.c_str(), O_RDONLY | O_CLOEXEC);
+    if (slot->reader < 0) return {};
+    return slot;
+  }
+};
 #ifdef Q4T_GRAMMAR_PROCESS_TESTS
 std::atomic<bool> defer_spawn{false}, fail_controller{false},
     fail_thread{false};
@@ -45,6 +90,7 @@ bool Valid(const CacheIoOptions& o) {
          o.timeout_ms <= 2000 && o.restart_limit > 0 && o.restart_limit <= 3 &&
          o.restart_window_ms >= 100 && o.backoff_ms >= 0 &&
          o.backoff_ms <= o.restart_window_ms &&
+         (!o.prefix_slot || o.domain == IsolatedWorkerDomain::kPrefixCache) &&
          (o.domain == IsolatedWorkerDomain::kSessionCache ||
           o.domain == IsolatedWorkerDomain::kPrefixCache);
 }
@@ -64,6 +110,12 @@ struct CacheIo::State {
     Frame request;
     Reply reply;
     std::vector<uint8_t> payload;
+    std::shared_ptr<PrefixSlot> slot;
+    std::span<uint8_t> Bytes() {
+      if (slot)
+        return {static_cast<uint8_t*>(slot->buffer), request.bytes};
+      return payload;
+    }
     Clock::time_point deadline;
     std::atomic<bool> abandoned{false};
     bool started = false;
@@ -75,6 +127,8 @@ struct CacheIo::State {
   std::mutex mutex;
   std::condition_variable changed;
   std::shared_ptr<Job> pending;
+  std::shared_ptr<PrefixSlot> slot;
+  uint64_t slot_writes = 0, slot_bytes = 0;
   std::atomic<bool> stop{false}, invalidated{false};
   bool done = false, controller_active = false, owns_controller = false;
   bool available = false;
@@ -88,6 +142,7 @@ struct CacheIo::State {
       std::make_shared<GrammarWorkerCounters>();
 
   void FailPending() noexcept {
+    slot.reset();
     available = false;
     pid = -1;
     if (pending) {
@@ -159,16 +214,22 @@ struct CacheIo::State {
     const std::lock_guard lock(mutex);
     health = value;
     available = ready && !invalidated.load();
+    if (!available) slot.reset();
     pid = child;
   }
   bool Exchange(detail::GrammarProcess& process, Frame frame,
-                std::vector<uint8_t>& payload, const Job& job, Reply* reply) {
+                std::span<uint8_t> payload, const Job& job, Reply* reply,
+                int descriptor = -1) {
     const auto cancelled = [&] { return stop.load() || job.abandoned.load(); };
     if (!process.Transfer(&frame, sizeof(frame), true, job.deadline,
                           cancelled) ||
-        ((frame.operation == kInit || frame.operation == kWrite) &&
+        ((frame.operation == kInit || frame.operation == kInitSlot ||
+          frame.operation == kWrite) &&
          !process.Transfer(payload.data(), payload.size(), true, job.deadline,
                            cancelled)) ||
+        (frame.operation == kInitSlot &&
+         (cancelled() || Clock::now() >= job.deadline ||
+          !process.SendPrefixSlot(descriptor))) ||
         !process.Transfer(reply, sizeof(*reply), false, job.deadline,
                           cancelled))
       return false;
@@ -255,15 +316,19 @@ struct CacheIo::State {
               Frame init;
               init.sequence = ++sequence;
               init.generation = current_generation;
-              init.operation = kInit;
+              auto mapped = options.prefix_slot ? PrefixSlot::Create() : nullptr;
+              init.operation = mapped ? kInitSlot : kInit;
               init.offset = options.create_directory ? 1 : 0;
               init.bytes = options.directory.size();
               std::vector<uint8_t> path(options.directory.begin(),
                                         options.directory.end());
               Reply reply;
-              if (Exchange(*process, init, path, *job, &reply)) {
+              if (Exchange(*process, init, path, *job, &reply,
+                           mapped ? mapped->reader : -1)) {
                 const std::lock_guard lock(mutex);
                 generation = current_generation;
+                slot = std::move(mapped);
+                slot_writes = slot_bytes = 0;
               } else {
                 process.reset();
               }
@@ -284,7 +349,7 @@ struct CacheIo::State {
             auto frame = job->request;
             frame.generation = current_generation;
             frame.sequence = ++sequence;
-            ok = Exchange(*process, frame, job->payload, *job, &job->reply);
+            ok = Exchange(*process, frame, job->Bytes(), *job, &job->reply);
           }
           if (!ok || job->abandoned || stop) {
             ok = false;
@@ -302,6 +367,7 @@ struct CacheIo::State {
         job->ok = ok && !job->abandoned && !invalidated && !stop;
         job->complete = true;
         pending.reset();
+        job.reset();
       }
       changed.notify_all();
     }
@@ -380,7 +446,16 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
   job->request.file = file.id;
   job->request.offset = offset;
   job->request.bytes = bytes;
-  if (digest) {
+  if (bytes && state_->slot) {
+    // A completed read can still be copying its reply. Never recycle its
+    // storage until the caller and controller have both released the job.
+    if (state_->slot.use_count() != 1) return Unavailable();
+    job->slot = state_->slot;
+    if (!input.empty()) {
+      std::memcpy(job->slot->buffer, input.data(), bytes);
+      job->request.operation = kSlotWrite;
+    }
+  } else if (digest) {
     // Keep the controller's private snapshot, without first zeroing a full
     // staging block that the prefix write will immediately overwrite.
     job->payload.assign(input.begin(), input.end());
@@ -447,10 +522,14 @@ Status CacheIo::Dispatch(uint64_t operation, CacheFile file, uint64_t offset,
         state_->generation != file.generation || Clock::now() >= job->deadline)
       return Unavailable();
     *digest = computed;
+    if (job->request.operation == kSlotWrite) {
+      ++state_->slot_writes;
+      state_->slot_bytes += bytes;
+    }
   }
   if (created) *created = {job->reply.generation, job->reply.file};
   if (stat) *stat = {job->reply.allocated, job->reply.span};
-  if (!output.empty()) std::memcpy(output.data(), job->payload.data(), bytes);
+  if (!output.empty()) std::memcpy(output.data(), job->Bytes().data(), bytes);
   return Status();
 }
 
@@ -513,7 +592,9 @@ CacheIoHealth CacheIo::Health() const {
           state_->counters->reported_rss_bytes.load(),
           state_->controller_failures,
           state_->counters->active.load(),
-          state_->pid};
+          state_->pid,
+          state_->slot_writes,
+          state_->slot_bytes};
 }
 #ifdef Q4T_GRAMMAR_PROCESS_TESTS
 Status CacheIo::TruncateForTesting(CacheFile file) {

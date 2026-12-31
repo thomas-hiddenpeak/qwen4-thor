@@ -6,11 +6,18 @@
 
 namespace q4t::server {
 
-// Completed target prefix only: attention, recurrent/PLE and effective RoPE.
+// A shared, target-only 35B snapshot needs raw index rows only for
+// the last unfinished group. Private and draft sessions keep all rows.
+enum class TargetStateUse { kSession, kSharedPrefix };
+
+// Describe a target prefix. Only read completed state. Optional layer_ends
+// gives the exclusive range limit at each layer, excluding the RoPE tail.
 // Media identity and rope_delta are separately bound by SessionCache. No
 // sampler, grammar, draft, scratch or model-owned page table is transferred.
 Status TargetSessionStateRanges(const model::Model& model, int slot, int prefix,
-                                std::vector<SessionRange>* ranges);
+                                std::vector<SessionRange>* ranges,
+                                TargetStateUse use = TargetStateUse::kSession,
+                                std::span<size_t> layer_ends = {});
 
 // Effective state at a completed target+shifted-draft prefix. Page tables and
 // all workspace/checkpoint ownership stay with the destination slot. Text
