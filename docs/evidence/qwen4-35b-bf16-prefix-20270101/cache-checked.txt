@@ -1,0 +1,10 @@
+[prefix-bf16] restore=0 rows=9217 blocks=4 logical=18882560 stored=16924672
+[prefix-bf16] restore=1 rows=9217 blocks=4 logical=18882560 stored=16924672
+[prefix-bf16] restore=0 rows=9217 blocks=4 logical=18882560 stored=16924672
+[prefix-bf16] restore=0 rows=9217 blocks=4 logical=18882560 stored=16924672
+PASS 65536 BF16 bit patterns, 65536 high byte pairs, 7 malformed records
+PASS literal, in-place partial rollback, mixed pages and size limits
+PASS pipeline packed/literal/unaligned tail, full charge and exact restore
+PASS corrupt half 1, no copy or stale charge
+PASS corrupt half 2, no copy or stale charge
+PASS cancelled save, no publication or charge
