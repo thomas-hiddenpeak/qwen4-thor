@@ -123,7 +123,9 @@ inline Bf16GemmResult Bf16Gemm(const uint16_t* x, const uint16_t* w,
       const char* s = std::getenv("Q4T_STUDY_PREFIX_AREA");
       return s && s[0] == '1' && !s[1];
     }();
-    if (study && AreaProjectionShape(M, N, K)) {
+    // The projection back from 4096 needs frequent ordered repairs.
+    // Keep that path and the 256-wide mixer on the strict implementation.
+    if (study && K == 2048 && AreaProjectionShape(M, N, K)) {
       res.has_algo = StudyPrefixArea(x, w, y, M, N, K, workspace,
                                      workspace_bytes, stream);
     } else {
