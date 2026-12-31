@@ -1,0 +1,19 @@
+{
+  "pid": 103736,
+  "source": "4f593df164d4c9684812e2d33b9a0840f0ab8274",
+  "workspace": "ca4795529e1ea03ccf462cb54858ed5ded3cb543",
+  "server_log_sha256": "670f968bce4932f9cac1ed0067ad4486eeb4b3a7e4464109b465fadcbe890e3f",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "study": [
+    "[study] prefix_peak=1 k=2048 sample=16 tile=64 group=4 expand=32"
+  ],
+  "projections": [
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+  ]
+}
