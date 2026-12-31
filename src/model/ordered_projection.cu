@@ -1,10 +1,14 @@
 #include "q4t/model/ordered_projection.h"
 
+#include "gdn_storage.cuh"
+#include "vocab_bits.cuh"
+
 #include <cuda_bf16.h>
 #include <cuda_pipeline.h>
 #include <cuda_runtime.h>
 
 #include <cstdint>
+#include <cstring>
 
 namespace q4t::model {
 namespace {
@@ -57,6 +61,11 @@ struct TileReader {
 
   using Slice = Pack[2][kThreads];
 
+  static __device__ TileReader ForWeights(const Pack* w, int packs, int col,
+                                         int) {
+    return TileReader(w + static_cast<size_t>(col) * packs, packs, kSide);
+  }
+
   __device__ __forceinline__ void Fetch(int base, Slice& slice) const {
 #pragma unroll
     for (int i = 0; i < 2; ++i)
@@ -86,30 +95,32 @@ struct alignas(8) ResultQuad {
 };
 static_assert(sizeof(ResultQuad) == 8 && kPerThread == 8);
 
-template <bool VectorStore>
+template <bool VectorStore, class WeightReader = TileReader>
 __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
     const Pack* __restrict__ x, const Pack* __restrict__ w,
     __nv_bfloat16* __restrict__ out, int m, int n, int packs) {
   __shared__ SharedTile xs;
   __shared__ SharedTile ws;
-  __shared__ TileReader::Slice next_x, next_w;
-  static_assert(2 * (sizeof(xs) + sizeof(next_x)) == 48 * 1024);
+  __shared__ TileReader::Slice next_x;
+  __shared__ typename WeightReader::Slice next_w;
+  static_assert(sizeof(xs) + sizeof(ws) + sizeof(next_x) + sizeof(next_w) <=
+                48 * 1024);
   const int row = blockIdx.x * kSide;
   const int col = blockIdx.y * kSide;
   const int tx = threadIdx.x % 16;
   const int ty = threadIdx.x / 16;
   float accum[kPerThread][kPerThread] = {};
   const TileReader inputs(x + static_cast<size_t>(row) * packs, packs, m - row);
-  const TileReader weights(w + static_cast<size_t>(col) * packs, packs, kSide);
+  auto weights = WeightReader::ForWeights(w, packs, col, n);
   inputs.Fetch(0, next_x);
   weights.Fetch(0, next_w);
   __pipeline_commit();
   for (int base = 0; base < packs; base += kDepth / 8) {
-    // Each thread expands only its own completed copies. The block barrier
+    // Readers coordinate any shared copies internally. The block barrier
     // publishes both FP32 tiles before anyone reuses the packed storage.
     __pipeline_wait_prior(0);
     TileReader::Stage(next_x, xs);
-    TileReader::Stage(next_w, ws);
+    weights.Stage(next_w, ws);
     __syncthreads();
     const int next = base + kDepth / 8;
     if (next < packs) {
@@ -465,6 +476,12 @@ Projection Pair(const uint16_t* w, uint16_t* y) {
   return {reinterpret_cast<const Pack*>(w),
           reinterpret_cast<__nv_bfloat16*>(y)};
 }
+
+}  // namespace
+
+#include "gdn_storage_impl.cuh"
+
+namespace {
 
 // Dispatch the two one-warp projections alongside the wide grids. Keep
 // disjoint output rows and complete each dot in the same lane as before.
