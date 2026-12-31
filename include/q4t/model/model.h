@@ -158,6 +158,17 @@ struct Model {
   int* d_img_pos = nullptr;  // [max_prefill] image-token positions (device)
   void* d_ws = nullptr;  // forward workspace (reused across layers)
   size_t ws_bytes = 0;
+  // While a single-token decode owns the tail, external scratch users
+  // may only use the prefix or must first discard the cached views.
+  size_t token_ws_bytes = 0;
+  struct GdnCache {
+    cudaStream_t stream = nullptr;
+    int ready = 0;
+  };
+  mutable GdnCache gdn_cache;
+  size_t ScratchBytes() const {
+    return gdn_cache.ready ? token_ws_bytes : ws_bytes;
+  }
   // Non-owning tail of the stored vocabulary allocation. When present,
   // d_ws owns the original dense matrix allocation. Its logical decoder
   // budget remains ws_bytes even when the physical block is larger.

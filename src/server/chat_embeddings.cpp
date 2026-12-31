@@ -147,7 +147,7 @@ ObjectReply ChatServer::RunEmbeddingInput(
     if (status && last)
       status = model::HeadHidden(
           model.head, trunk + static_cast<size_t>(count - 1) * model.hc_dim(),
-          hidden, 1, model.d_ws, model.ws_bytes, nullptr);
+          hidden, 1, model.d_ws, model.ScratchBytes(), nullptr);
     cudaError_t copied = cudaSuccess;
     if (status && last)
       copied = cudaMemcpyAsync(result->hidden.data(), hidden,

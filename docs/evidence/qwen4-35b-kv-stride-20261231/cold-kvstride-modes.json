@@ -1,0 +1,27 @@
+{
+  "source": "c28b7c890cb05165d68af79f376fa8be10b3450f",
+  "workspace": "9a8bc55415f7993db083fb53d0ff6e45d406b520",
+  "server_log_sha256": "bd5ffa999cdad105fb505a262e4db025d782f99411fed08d1761e8840f97f489",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "projections": [
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+  ],
+  "server_pid": 168148,
+  "storage": [
+    "[35b] stored_vocab rows=248320 bytes=786929152 dense=1017118720 split=0"
+  ],
+  "preallocated": [],
+  "layer_save": [],
+  "views": [
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=50725120 workspace=1783234560",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=50725120 workspace=1783234560",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=50725120 workspace=1783234560"
+  ],
+  "early": []
+}

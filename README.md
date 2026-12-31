@@ -66,21 +66,21 @@ prompt, full-vocabulary logit errors against an independent CPU trajectory
 were 14.42% and 14.75% relative L2. Both met the 15% limit after correcting
 the FP32 accumulation order. Earlier failures remain in the record.
 
-In the [five-tier Thor comparison](docs/evidence/qwen4-35b-prefix-burst-20261231/README.md),
-the 35B engine kept the FP32 accumulation order, used a lossless layout for
-the full vocabulary and verified large shared prefix blocks in two parts.
-Compared with the [previous engine](docs/evidence/qwen4-35b-balance-20261231/README.md),
-median decode throughput rose by 5.64–6.82%. All 15 requests finished
-sooner and reached their first token earlier. The first 200K request took
-218.37 seconds to reach its first token, down from 229.84. All 11 retrieval
-checks passed. Both builds used
+In the [five-tier Thor comparison](docs/evidence/qwen4-35b-kv-stride-20261231/README.md),
+the 35B engine reused existing workspace for lossless GDN input weights
+and wrote complete KV blocks from earlier chunks of very long prompts
+during prefill. FP32 accumulation order and BF16 KV storage were unchanged.
+Compared with the [previous engine](docs/evidence/qwen4-35b-prefix-burst-20261231/README.md),
+median decode throughput rose by 4.84–5.91%. All 15 requests finished
+sooner. The first 200K request reached its first token in 203.54 seconds,
+down from 218.37. All 11 retrieval checks passed. Both builds used
 `--max-len 208896 --max-prefill 8192 --request-deadline-ms 5400000`.
 Cold prefix save times still varied across runs.
 
 On the same Thor with 1K, 4K and 16K natural prompts and 256 output
-tokens, q4t decoded 29.95–31.22 tokens/s versus 42.45–42.74 for
+tokens, q4t decoded 30.23–32.15 tokens/s versus 42.45–42.74 for
 [vLLM](docs/evidence/qwen4-35b-staging-20261230/README.md).
-Time to first token was 3.78–4.01 times as long for q4t. Both engines
+Time to first token was 3.76–3.95 times as long for q4t. Both engines
 ran with speculation disabled. General long-context quality and sampling
 equivalence remain unverified.
 

@@ -1,0 +1,115 @@
+// Host-only CUDA API doubles. Do not link the CUDA runtime into this probe.
+#include "src/server/prefix_readback.h"
+
+#include <cstdio>
+#include <cstdlib>
+
+namespace {
+constexpr auto kOk = cudaSuccess;
+constexpr auto kOom = cudaErrorMemoryAllocation;
+constexpr auto kAsync = cudaErrorIllegalAddress;
+char stream_owner;
+const auto stream = reinterpret_cast<cudaStream_t>(&stream_owner);
+
+void Require(bool condition) {
+  if (!condition) std::abort();
+}
+
+struct Fault {
+  cudaError_t prior = kOk;
+  cudaError_t creation = kOk;
+  bool handle = true;
+  cudaError_t pending = kOk;
+  cudaError_t clear = kOom;
+  cudaError_t following = kOk;
+  cudaError_t copy = kOk;
+  cudaError_t sync = kOk;
+  cudaError_t destroy = kOk;
+  int creates = 0;
+  int copies = 0;
+  int syncs = 0;
+  int releases = 0;
+  int clears = 0;
+} state;
+}  // namespace
+
+extern "C" cudaError_t cudaPeekAtLastError() {
+  return !state.creates ? state.prior : state.pending;
+}
+extern "C" cudaError_t cudaGetLastError() {
+  Require(state.pending == kOom);
+  ++state.clears;
+  state.pending = state.following;
+  return state.clear;
+}
+extern "C" cudaError_t cudaStreamCreateWithFlags(cudaStream_t* out,
+                                                  unsigned flags) {
+  Require(!*out && flags == cudaStreamNonBlocking);
+  ++state.creates;
+  if (state.handle) *out = stream;
+  return state.creation;
+}
+extern "C" cudaError_t cudaMemcpyAsync(void*, const void*, size_t size,
+                                        cudaMemcpyKind kind, cudaStream_t s) {
+  Require(size == 8 && kind == cudaMemcpyDeviceToHost && s == stream);
+  ++state.copies;
+  return state.copy;
+}
+extern "C" cudaError_t cudaStreamSynchronize(cudaStream_t s) {
+  Require(s == stream);
+  ++state.syncs;
+  return state.sync;
+}
+extern "C" cudaError_t cudaStreamDestroy(cudaStream_t s) {
+  Require(s == stream);
+  ++state.releases;
+  return state.destroy;
+}
+
+namespace {
+void Check(Fault fault, cudaError_t result, int clears, int copies, int syncs,
+           int releases, bool exhausted = false) {
+  state = fault;
+  const bool copied = copies && fault.copy == kOk && fault.sync == kOk;
+  {
+    q4t::server::detail::PrefixReadback reader;
+    for (int i = 0; i < 2; ++i) {
+      Require(reader.Copy(nullptr, nullptr, 8) == copied);
+      Require(reader.exhausted() == exhausted);
+    }
+    Require(reader.Close() == result);
+    Require(reader.Close() == result);
+    Require(!reader.Copy(nullptr, nullptr, 8));
+  }
+  Require(state.creates == (fault.prior == kOk ? 1 : 0));
+  Require(state.copies == copies && state.syncs == syncs);
+  Require(state.releases == releases && state.clears == clears);
+}
+}  // namespace
+
+int main() {
+  Check({.creation = kOom, .handle = false}, kOk, 0, 0, 0, 0, true);
+  Check({.creation = kOom, .handle = false, .pending = kOom}, kOk, 1, 0, 0, 0,
+        true);
+  Check({.prior = kOom}, kOom, 0, 0, 0, 0);
+  Check({.prior = kAsync}, kAsync, 0, 0, 0, 0);
+  Check({.creation = kOom, .handle = false, .pending = kAsync}, kAsync, 0, 0,
+        0, 0);
+  Check({.creation = kOom, .handle = false, .pending = kOom, .clear = kAsync},
+        kAsync, 1, 0, 0, 0);
+  Check({.creation = kOom, .handle = false, .pending = kOom,
+         .following = kAsync},
+        kAsync, 1, 0, 0, 0);
+  Check({.creation = kOom, .handle = false, .pending = kOom,
+         .following = kOom},
+        kOom, 1, 0, 0, 0);
+  Check({.creation = kOom}, kOom, 0, 0, 0, 0);
+  Check({.creation = kAsync, .handle = false}, kAsync, 0, 0, 0, 0);
+  Check({.handle = false}, cudaErrorInvalidValue, 0, 0, 0, 0);
+  Check({.copy = kOom}, kOom, 0, 1, 0, 1);
+  Check({.sync = kOom}, kOom, 0, 1, 1, 1);
+  Check({.destroy = kOom}, kOom, 0, 2, 2, 1);
+  Check({.sync = kAsync, .destroy = kOom}, kAsync, 0, 1, 1, 1);
+  Check({}, kOk, 0, 2, 2, 1);
+  std::puts("PASS 16 cases: 2 optional refusals, 13 fatal, 1 normal");
+}

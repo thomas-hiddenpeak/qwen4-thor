@@ -585,7 +585,7 @@ void ChatServer::SchedulerLoop() {
         // using forward scratch before the reduction on this stream.
         const auto& model = model_.Get();
         s = model::ArgmaxBf16Rows(d_sched_logits_, B, vocab, d_sched_tokens_,
-                                  model.d_ws, model.ws_bytes, nullptr);
+                                  model.d_ws, model.ScratchBytes(), nullptr);
         if (s.ok())
           copy_error = cudaMemcpyAsync(
               h_sched_tokens_.data(), d_sched_tokens_,

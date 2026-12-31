@@ -148,7 +148,8 @@ Status LinearAttentionForward(const LinearAttentionWeights& w, const uint16_t* x
                               float* ssm_capture = nullptr,
                               uint16_t* conv_capture = nullptr,
                               uint16_t* qkv_raw_capture = nullptr,
-                              int layer_id = -1);
+                              int layer_id = -1,
+                              const void* gdn_inputs = nullptr);
 
 }  // namespace model
 }  // namespace q4t
