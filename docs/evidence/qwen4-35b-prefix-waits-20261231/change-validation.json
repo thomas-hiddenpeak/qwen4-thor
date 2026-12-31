@@ -1,0 +1,51 @@
+{
+  "level": 2,
+  "inputs": {
+    ".github/workflows/change-checks.yml": "521c02e7d1dad0cb9688331fca7183b1de89c56277dbc9977f4791f4be780614",
+    ".github/workflows/host-checks.yml": "e450eb08bffc8843688b4bf611590ace708df931e52e2566328118c0813866c6",
+    "CMakeLists.txt": "9afe861a46ec2abc655e2689e3eec06670178e8563e1e3d4b87b25e8834f10a0",
+    "docs/evidence/qwen4-35b-prefix-groups-20261231/control-calls.txt": "c69352d087c3fbed03bd50e1cc64a66980234ac048fcc144b45a46fc6f1c43f7",
+    "docs/evidence/qwen4-35b-prefix-groups-20261231/worker.cpp.in": "37d47b88822c2d18f502bc81e6ff66dd532b83175405a22451f1100979affd89",
+    "include/q4t/io/json.h": "65d9c93b44b2b53d70eac642d60819aae7f29c1c893ac08ca2fad49e51e53072",
+    "include/q4t/server/auxiliary_resources.h": "7a5fe4b1c2520dad7f65ebf7785b5c9ef56383e3543c6dd2f35f9b49f0b5a680",
+    "include/q4t/server/cache_io.h": "627ebfae4ca407e3407b888f0bd8f8ac4ac18a71a1d6279d937c63ef02dfe5f4",
+    "include/q4t/server/grammar_process.h": "a212f9c2dbc4fbd499e3fbc7cc5ddeed12fc567a686ac9c10918c6d69ff105b5",
+    "include/q4t/server/session_cache.h": "354bb7552601ad57d7f03e8bd15969bba568d0af651072114850fef4c82c70ac",
+    "include/q4t/server/session_media.h": "7973093f19264f1860def6b2dc3259b451c242d721cc30ff0eca353f8b46a379",
+    "include/q4t/server/session_save_timing.h": "99db630c8a8c8ebf54907d56ec11fe207e3007e9cd7210ffc9173ba9058d11c0",
+    "include/q4t/server/worker_io_budget.h": "db59148f2608d73023f01de9ff869f21a925787c1fd9ecdaafd4ebedb4970727",
+    "include/q4t/status.h": "2d8b7a3407cf08fb805ba003235b83d6496d53a948d7d20821a4fa1604a97378",
+    "include/q4t/trace/router_trace.h": "4db4b53fe8971cb38faaaf7bb12311823aa0eb8bd3a068472c5c6372a5901a72",
+    "include/q4t/trace/sha256.h": "a6e262942df24aaeb704e6db2c288a9b8babb51efacf8608c6e5a709c5119ba4",
+    "src/io/json.cpp": "76590b316f53c6ad710f4bb2e5e3775298e114983c0e1892e8efb24cec8be8b7",
+    "src/server/cache_io.cpp": "c089747fd28917be770e03ad08f5f2e3f3d71ddc988139735e4eb306852df7d1",
+    "src/server/cache_protocol.h": "656ec7f5dcca374f441d2374196bbe9785fa6114daedeabdecc2e213e1fe8ab2",
+    "src/server/cache_worker.cpp": "17f69350f9b85048ea23bc497a1a99caa1760244de6da14cb9295a2c97155706",
+    "src/server/chat_generation.cpp": "d3b4f6b7b3862ceb533a02a0b7112b18745770cf67cf892a5580c1a09f5dbf07",
+    "src/server/grammar_process.cpp": "f6cd476a9cb74646f76ad205fb8f6670ed51453ab4b45ad88613d69e0ddb2471",
+    "src/server/prefix_hash.h": "d0bd48098d414bebeeeb5f0c6519a4a001631ae696c767ad3df69fc51d5189c5",
+    "src/server/session_cache.cpp": "48d234fafde5ed0892c6a6f4c17331d91f9da2f11f20fa831f63200c129e6b30",
+    "src/server/worker_io_broker.cpp": "bb7ead8d038868af5bdca8148bec08d313eeb685fefaf57c502ee97e0a29830a",
+    "src/server/worker_io_broker.h": "9a0b353822159b61b40899c5fb78b2691f51a66283ae429d7916f83191b41387",
+    "src/trace/sha256.cpp": "6541e093e0e023c16450ae7ce45c37411fbf7fa06cbf9feda44ad51efc599634"
+  },
+  "artifacts": {
+    "docs/evidence/qwen4-35b-prefix-waits-20261231/A1-timing.txt": "8fd1a168d6304e2fb75927d7f6896dd13219fb40a04c83cfe2ec455a192a112f",
+    "docs/evidence/qwen4-35b-prefix-waits-20261231/A1-windows.txt": "9a2469d50f5790ffd87607d731a9257880ed9486b31da1def25f572c33d31f19",
+    "docs/evidence/qwen4-35b-prefix-waits-20261231/A2-timing.txt": "eefefdf647d5540342c87efde5cd38f223d3e5298348f7424c3958d628ab293c",
+    "docs/evidence/qwen4-35b-prefix-waits-20261231/A2-windows.txt": "7c970420c7438d07a389671691965f7d608fc23852f3ae956507518d4bb81842",
+    "docs/evidence/qwen4-35b-prefix-waits-20261231/B1-timing.txt": "98709b20a102332bb802aa469f6b29c4d956592e85ffd46b2efa13c69d10ef18",
+    "docs/evidence/qwen4-35b-prefix-waits-20261231/B1-windows.txt": "a906846c7be96e25b06bf0364ecf750c4a25d6cf4cc0a8d6357b9f221afb6a6e",
+    "docs/evidence/qwen4-35b-prefix-waits-20261231/B2-timing.txt": "fee98c39b39eee602f7e80a83827fe25ef41c8a549d4fef8a462846de5e18909",
+    "docs/evidence/qwen4-35b-prefix-waits-20261231/B2-windows.txt": "999bb9711be68d72df82ff12a88501220bda425b0cf08cf9072c55537e85faef",
+    "docs/evidence/qwen4-35b-prefix-waits-20261231/SHA256SUMS": "984b1600b8d9081a05376be3322d2002711a21859306dcd91d454dfeb65f485e",
+    "docs/evidence/qwen4-35b-prefix-waits-20261231/host.json": "8c4fb3d8953705e32e7ed11f2ed15860ff60080a2752b69403b76e7288fb8a1a",
+    "docs/evidence/qwen4-35b-prefix-waits-20261231/observer.cpp.in": "34ced93aac1f6b3a9b62d8a03d919b010def27760b222b0be6c858343a106ee6",
+    "docs/evidence/qwen4-35b-prefix-waits-20261231/verify.py": "749838c2894cd181a4d12e809e51669890492480ed467756f0e37e72df8ee68e"
+  },
+  "verify": "docs/evidence/qwen4-35b-prefix-waits-20261231/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/qwen4-35b-prefix-waits-20261231/host.json"
+  }
+}

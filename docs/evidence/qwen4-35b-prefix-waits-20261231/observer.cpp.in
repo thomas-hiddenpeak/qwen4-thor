@@ -1,0 +1,144 @@
+// Compile only for this host experiment. Keep the original fixture, checks
+// and process entry, replacing just the linker's pwrite observer.
+#define __wrap_pwrite UnusedFixtureObserver
+#include "../qwen4-35b-prefix-groups-20261231/worker.cpp.in"
+#undef __wrap_pwrite
+
+#include <sys/resource.h>
+#include <sys/sysmacros.h>
+
+#include <atomic>
+#include <cerrno>
+#include <chrono>
+#include <thread>
+
+namespace {
+using Disk = std::array<long, 17>;
+struct Window {
+  long offset, size, leg, before, after, wall, cpu, voluntary, preempt, delay;
+  Disk start, end;
+};
+struct Samples {
+  long polls, active, peak;
+};
+std::array<Window, 188> windows{};
+std::array<Samples, 188> samples{};
+std::atomic<int> current{-1};
+std::string disk_path;
+std::jthread sampler;
+bool paired;
+
+Disk ReadDisk() {
+  FILE* file = fopen(disk_path.c_str(), "re");
+  if (!file) _exit(81);
+  Disk disk{};
+  for (auto& item : disk)
+    if (fscanf(file, "%ld", &item) != 1 || item < 0) _exit(82);
+  if (fclose(file)) _exit(83);
+  return disk;
+}
+
+void Start(int fd) {
+  struct stat st {};
+  const int flags = fcntl(fd, F_GETFL);
+  if (flags < 0 || !(flags & O_DIRECT) || fstat(fd, &st) || st.st_nlink)
+    _exit(84);
+  const std::string dev = "/sys/dev/block/" + std::to_string(major(st.st_dev)) +
+                          ":" + std::to_string(minor(st.st_dev));
+  if (access((dev + "/partition").c_str(), F_OK)) _exit(85);
+  disk_path = dev + "/../stat";
+  paired = access("paired", F_OK) == 0;
+  if (!paired && errno != ENOENT) _exit(86);
+  sampler = std::jthread([](std::stop_token stop) {
+    while (!stop.stop_requested()) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+      const int id = current.load();
+      if (id < 0) continue;
+      const long depth = ReadDisk()[8];
+      if (current.load() != id) continue;
+      auto& s = samples[id];
+      ++s.polls;
+      s.active += depth > 0;
+      s.peak = std::max(depth, s.peak);
+    }
+  });
+}
+
+long Delay() {
+  FILE* file = fopen("/proc/thread-self/schedstat", "re");
+  long runtime, delay;
+  if (!file || fscanf(file, "%ld%ld", &runtime, &delay) != 2 ||
+      fclose(file))
+    _exit(87);
+  return delay;
+}
+
+void Observe(int fd, const void* data, long size, long offset, int leg) {
+  if (count >= windows.size()) _exit(88);
+  auto& w = windows[count];
+  w.offset = offset;
+  w.size = size;
+  w.leg = leg;
+  struct stat st {};
+  rusage begin{}, end{};
+  if (fstat(fd, &st)) _exit(89);
+  w.before = st.st_size;
+  w.start = ReadDisk();
+  const auto delay = Delay();
+  if (getrusage(RUSAGE_THREAD, &begin)) _exit(90);
+  current.store(count);
+  const auto wall = Nanos(CLOCK_MONOTONIC);
+  const auto cpu = Nanos(CLOCK_THREAD_CPUTIME_ID);
+  const auto result = __real_pwrite(fd, data, size, offset);
+  w.cpu = Nanos(CLOCK_THREAD_CPUTIME_ID) - cpu;
+  w.wall = Nanos(CLOCK_MONOTONIC) - wall;
+  current.store(-1);
+  if (result != size || getrusage(RUSAGE_THREAD, &end)) _exit(91);
+  w.delay = Delay() - delay;
+  w.end = ReadDisk();
+  if (fstat(fd, &st)) _exit(92);
+  w.after = st.st_size;
+  w.voluntary = end.ru_nvcsw - begin.ru_nvcsw;
+  w.preempt = end.ru_nivcsw - begin.ru_nivcsw;
+  ++count;
+}
+
+void Report() {
+  sampler.request_stop();
+  sampler.join();
+  if (count != (paired ? 188 : 94)) _exit(93);
+  const int fd = open("windows.txt",
+                      O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW,
+                      0600);
+  FILE* out = fd < 0 ? nullptr : fdopen(fd, "w");
+  if (!out) _exit(94);
+  fprintf(out,
+          "offset size leg before after wall_ns cpu_ns voluntary preempt "
+          "delay_ns polls active peak initial_queue reads rmerge rsect rms "
+          "writes wmerge wsect wms final_queue busy_ms weighted_ms "
+          "discards dmerge dsect dms flushes fms\n");
+  for (size_t i = 0; i < count; ++i) {
+    const auto& w = windows[i];
+    const auto& s = samples[i];
+    fprintf(out, "%ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld",
+            w.offset, w.size, w.leg, w.before, w.after, w.wall, w.cpu,
+            w.voluntary, w.preempt, w.delay, s.polls, s.active, s.peak,
+            w.start[8]);
+    for (size_t j = 0; j < w.start.size(); ++j)
+      fprintf(out, " %ld", j == 8 ? w.end[j] : w.end[j] - w.start[j]);
+    fputc('\n', out);
+  }
+  if (ferror(out) || fclose(out)) _exit(95);
+}
+}  // namespace
+
+extern "C" ssize_t __wrap_pwrite(int fd, const void* data, size_t size,
+                                 off_t offset) {
+  if (!worker || (!offset && size == 4096))
+    return __real_pwrite(fd, data, size, offset);
+  if (!count) Start(fd);
+  Observe(fd, data, size, offset, 0);
+  if (paired) Observe(fd, data, size, offset, 1);
+  if (offset + size == kTotal) Report();
+  return size;
+}
