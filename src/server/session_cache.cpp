@@ -10,6 +10,7 @@
 namespace q4t::server {
 namespace {
 constexpr size_t kAlignment = 4096;
+constexpr size_t kSplitThreshold = 1 << 20;
 size_t Aligned(size_t n) {
   return (n + kAlignment - 1) / kAlignment * kAlignment;
 }
@@ -210,7 +211,7 @@ Status SessionCache::Transfer(Entry* entry,
       const size_t disk_size = Aligned(size);
       // The in-process shared target cache has a fixed transfer policy for
       // its lifetime. Incremental and private layouts keep one digest per I/O.
-      const bool split = overlap && disk_size >= (1 << 20);
+      const bool split = overlap && disk_size >= kSplitThreshold;
       if (staged) {
         const size_t end = start + size;
         // Only full KV blocks below the committed high-water mark can
@@ -476,6 +477,8 @@ Status SessionCache::Save(const std::string& key,
   }
   Refresh();
   size_t bytes = 0;
+  size_t blocks = 0;
+  size_t split_blocks = 0;
   std::unique_ptr<Entry> entry;
   struct PendingCleanup {
     std::unique_ptr<Entry>& entry;
@@ -491,8 +494,6 @@ Status SessionCache::Save(const std::string& key,
       return Status::Fail("session cache save admission");
     if ((incremental_ || staged) && ranges.size() > 1024)
       return Status::Fail("session cache incremental range limit");
-    size_t blocks = 0;
-    size_t split_blocks = 0;
     for (const auto& range : ranges) {
       if (!range.data || !range.bytes || range.bytes > disk_budget_ ||
           Aligned(range.bytes) > disk_budget_ - bytes)
@@ -505,7 +506,8 @@ Status SessionCache::Save(const std::string& key,
              range.bytes / range.kv_row_bytes != size_t(boundary)))
           return Status::Fail("session cache preparation stride");
         split_blocks += range.bytes / kStagingBytes;
-        split_blocks += Aligned(range.bytes % kStagingBytes) >= (1 << 20);
+        split_blocks +=
+            Aligned(range.bytes % kStagingBytes) >= kSplitThreshold;
       }
     }
     if ((incremental_ || staged) && blocks > 8192)
