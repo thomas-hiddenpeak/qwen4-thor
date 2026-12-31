@@ -1,0 +1,226 @@
+// Add to the bounded 35B capture. Only the additional single-slot load
+// below owns this workspace. Compare actual device bytes and logits.
+void CheckGdnViews(const std::string& root) {
+  ModelConfig cfg;
+  Check(runtime::ConfigureTextModel(root, &cfg));
+  cfg.max_len = cfg.max_prefill = 4096;
+  cfg.max_seq = 1;
+  ModelOwner owner;
+  Check(owner.Load(cfg, nullptr));
+  Model& m = owner.Get();
+  const size_t front = m.token_ws_bytes;
+  constexpr size_t slot = gdn_storage::kSlot;
+  if (!front || m.head_scratch.empty() || front > m.ws_bytes ||
+      (m.ws_bytes - front) / slot != 16)
+    throw std::runtime_error("unexpected partial GDN capacity");
+
+  DeviceBuffer buf(slot / 2 + 256);
+  auto* view = buf.data + 128;
+  const gdn_storage::View full{{reinterpret_cast<char*>(view), slot}, {}};
+  const gdn_storage::View bad{{reinterpret_cast<char*>(view + 1), slot}, {}};
+  gdn_storage::SplitViews views;
+  const auto tail = [](uint16_t* ptr) {
+    return std::span<char>(reinterpret_cast<char*>(ptr + 8192),
+                           4095 * 8192 * sizeof(uint16_t));
+  };
+  if (!gdn_storage::PlanSplit(
+          {static_cast<char*>(m.d_ws) + front, vocab::kDenseBytes - front},
+          m.head_scratch, tail(m.d_trunk), tail(m.d_trunk2), views))
+    throw std::runtime_error("cannot partition the model workspace");
+  std::vector<unsigned> bytes(slot / 4 + 128);
+  std::vector<uint16_t> original(8192 * 2048);
+  const auto inspect = [&](const uint16_t* q, const uint16_t* z) {
+    Check(cudaMemset(buf.data, 0xa5, slot + 512));
+    if (!gdn_storage::Build(full, q, z, nullptr))
+      throw std::runtime_error("GDN Build failed");
+    Check(cudaMemcpy(bytes.data(), buf.data, slot + 512,
+                     cudaMemcpyDeviceToHost));
+    for (int i = 0; i < 64; ++i) {
+      if (bytes[i] != 0xa5a5a5a5u || bytes[bytes.size() - 1 - i] != 0xa5a5a5a5u)
+        throw std::runtime_error("GDN slot guard");
+    }
+    const unsigned* counts = bytes.data() + 64;
+    const unsigned* table = counts + 64;
+    for (int part : {0, 1}) {
+      const unsigned groups = 65536u >> part;
+      Check(cudaMemcpy(original.data(), part ? z : q, groups * 512,
+                       cudaMemcpyDeviceToHost));
+      const unsigned* body = table + groups;
+      const unsigned* tail = body + groups * 96;
+      unsigned raw = 0;
+      std::vector<bool> used(groups);
+      for (unsigned g = 0; g < groups; ++g) {
+        const unsigned desc = table[g];
+        const unsigned index = desc & 0x7fffffffu;
+        const bool extra = desc >> 31;
+        if (extra) {
+          if (index >= groups || used[index])
+            throw std::runtime_error("invalid GDN tail");
+          used[index] = true;
+          ++raw;
+        }
+        for (unsigned lane = 0; lane < 32; ++lane) {
+          const unsigned* pack = body + g * 96;
+          const uint3 low = {pack[lane * 2], pack[lane * 2 + 1], pack[64 + lane]};
+          const uint4 value =
+              extra ? uint4{low.x, low.y, low.z, tail[index * 32 + lane]}
+                    : vocab::Decode(low, desc);
+          const size_t pos = ((g / 256 * 32 + lane) * 256 + g % 256) * 8;
+          if (std::memcmp(&value, original.data() + pos, sizeof(value)) != 0)
+            throw std::runtime_error("GDN input bit mismatch");
+        }
+      }
+      if (counts[part] != raw)
+        throw std::runtime_error("GDN counter mismatch");
+      table += groups * 129;
+    }
+    return counts[0] + counts[1];
+  };
+
+  // Force the last raw tail and the opposite, all-short, case.
+  DeviceBuffer edge(original.size());
+  for (size_t i = 0; i < original.size(); ++i)
+    original[i] = (i % 2) ? 0x8000u : 0x3f80u;
+  Check(cudaMemcpy(edge.data, original.data(), original.size() * 2,
+                   cudaMemcpyHostToDevice));
+  if (inspect(edge.data, edge.data) != 98304)
+    throw std::runtime_error("all raw");
+  Check(cudaMemset(edge.data, 0, original.size() * 2));
+  if (inspect(edge.data, edge.data) != 0 ||
+      gdn_storage::Build(bad, edge.data, edge.data, nullptr) ||
+      gdn_storage::Build(full, edge.data + 1, edge.data, nullptr))
+    throw std::runtime_error("all short or alignment");
+
+  constexpr int n = 8192 + 4096 + 64;
+  DeviceBuffer in(2048), a(n), b(n);
+  std::vector<uint16_t> x(2048), first(n), second(n);
+  int layers = 0;
+  unsigned raw_groups = 0, q_fallback = 0, z_fallback = 0;
+  for (const auto& l : m.layers) {
+    if (l.is_full_attention) continue;
+    const auto& w = l.linear;
+    raw_groups += inspect(w.in_proj_qkv, w.in_proj_z);
+    for (int i = 0; i < 2048; ++i)
+      x[i] = ((i + layers) % 3 ? 0x8000 : 0) | (0x3800 + (i * 97 + layers) % 2048);
+    Check(cudaMemcpy(in.data, x.data(), x.size() * 2, cudaMemcpyHostToDevice));
+    if (!OrderedGdnRow(in.data, w.in_proj_qkv, w.in_proj_z, w.in_proj_a,
+                       w.in_proj_b, a.data, a.data + 8192, a.data + 12288,
+                       a.data + 12320, nullptr) ||
+        !gdn_storage::InputRow(in.data, full, w.in_proj_a, w.in_proj_b, b.data,
+                               b.data + 8192, b.data + 12288, b.data + 12320,
+                               nullptr, nullptr, nullptr))
+      throw std::runtime_error("GDN row");
+    Check(cudaMemcpy(first.data(), a.data, n * 2, cudaMemcpyDeviceToHost));
+    Check(cudaMemcpy(second.data(), b.data, n * 2, cudaMemcpyDeviceToHost));
+    if (first != second) throw std::runtime_error("GDN projection");
+    const auto split = views.at(layers);
+    if (!gdn_storage::Build(split, w.in_proj_qkv, w.in_proj_z, nullptr))
+      throw std::runtime_error("GDN split storage");
+    unsigned counts[2];
+    Check(cudaMemcpy(counts, split.qkv.data(), sizeof(counts),
+                     cudaMemcpyDeviceToHost));
+    if (counts[0] != bytes[64] || counts[1] != bytes[65])
+      throw std::runtime_error("GDN split counter mismatch");
+    q_fallback += counts[0] > 4096;
+    z_fallback += counts[1] > 2048;
+    Check(cudaMemset(b.data, 0xff, n * 2));
+    if (!gdn_storage::InputRow(in.data, split, w.in_proj_a, w.in_proj_b,
+                               b.data, b.data + 8192, b.data + 12288,
+                               b.data + 12320, nullptr, w.in_proj_qkv,
+                               w.in_proj_z))
+      throw std::runtime_error("GDN split projection");
+    Check(cudaMemcpy(second.data(), b.data, n * 2, cudaMemcpyDeviceToHost));
+    if (first != second) throw std::runtime_error("split row mismatch");
+    ++layers;
+  }
+  if (layers != 30 || raw_groups != 68565)
+    throw std::runtime_error("GDN coverage");
+
+  // Compare every logit on replay. Cross streams only after synchronous
+  // completion. The trunk-returning forward may reuse all of d_ws.
+  DeviceBuffer logits(cfg.vocab), trunk(m.hc_dim());
+  cudaStream_t other = nullptr;
+  Check(cudaStreamCreateWithFlags(&other, cudaStreamNonBlocking));
+  const int32_t ids[] = {760, 6511, 314, 9338, 369};
+  std::vector<uint16_t> raw, actual;
+  for (bool enabled : {false, true}) {
+    m.token_ws_bytes = enabled ? front : 0;
+    auto& scores = enabled ? actual : raw;
+    ModelSequence seq;
+    Check(ModelBeginSequence(m, &seq, nullptr));
+    Check(ModelPrefill(m, &seq, ids, 5, logits.data, nullptr, nullptr,
+                       nullptr, 0, LogitsRows::kLastRow));
+    if (m.gdn_cache.ready) throw std::runtime_error("prefill left a view");
+    int expected = 0;
+    for (int i = 0; i < 40; ++i) {
+      cudaStream_t stream = i >= 33 ? other : nullptr;
+      if (i == 33 || i == 36) {
+        // A change of stream and a non-borrowing pass each cancel the
+        // previous ownership. Deliberately destroy stale descriptors.
+        Check(cudaMemsetAsync(static_cast<char*>(m.d_ws) + front, 0xff,
+                              slot, stream));
+        Check(cudaMemsetAsync(views[0].z.data(), 0xff, views[0].z.size(),
+                              stream));
+        expected = 0;
+      }
+      Check(ModelDecodeStepSeq(m, &seq, ids[i % 5], logits.data, stream,
+                               i == 36 ? trunk.data : nullptr));
+      if (enabled && i != 36) expected = std::min(30, expected + 1);
+      if (m.gdn_cache.ready != expected ||
+          (expected && m.gdn_cache.stream != stream) ||
+          m.ScratchBytes() != (expected ? front : m.ws_bytes))
+        throw std::runtime_error("stale GDN ownership");
+      scores.resize((i + 1) * cfg.vocab);
+      Check(cudaMemcpy(scores.data() + i * cfg.vocab, logits.data,
+                       cfg.vocab * 2, cudaMemcpyDeviceToHost));
+    }
+    // Borrow the two high-row regions for a multi-token continuation.
+    Check(ModelPrefillContinuation(m, ids, 5, seq.position, seq.history.data(),
+                                   logits.data, other, nullptr, 0,
+                                   LogitsRows::kLastRow));
+    Check(cudaStreamSynchronize(other));
+    if (m.gdn_cache.ready) throw std::runtime_error("multi-row ownership");
+    scores.resize(41 * cfg.vocab);
+    Check(cudaMemcpy(scores.data() + 40 * cfg.vocab, logits.data,
+                     cfg.vocab * 2, cudaMemcpyDeviceToHost));
+    Check(ModelEndSequence(&seq));
+    Check(ModelBeginSequence(m, &seq, nullptr));
+    Check(ModelPrefill(m, &seq, ids, 5, logits.data, nullptr, nullptr,
+                       nullptr, 0, LogitsRows::kLastRow));
+    Check(ModelDecodeStepSeq(m, &seq, ids[0], logits.data, other));
+    if (m.gdn_cache.ready != static_cast<int>(enabled))
+      throw std::runtime_error("post-reset ownership");
+    if (enabled) {
+      // Fail only the next view construction, without changing weights.
+      auto& first_layer = m.layers.front();
+      if (first_layer.is_full_attention) throw std::runtime_error("order");
+      auto& z = first_layer.linear.in_proj_z;
+      auto* saved = z;
+      z = nullptr;
+      const Status fail =
+          ModelDecodeStepSeq(m, &seq, ids[1], logits.data, nullptr);
+      z = saved;
+      if (fail.ok() || std::string(fail.message()) !=
+                           "GDN input view construction failed" ||
+          m.gdn_cache.ready || m.ScratchBytes() != m.ws_bytes ||
+          seq.stage != ModelSequence::Stage::kFailed || seq.HasPending())
+        throw std::runtime_error("failed forward retained ownership");
+    }
+    Check(ModelEndSequence(&seq));
+    Check(ModelBeginSequence(m, &seq, nullptr));
+    if (m.gdn_cache.ready) throw std::runtime_error("reset left a view");
+    Check(ModelPrefill(m, &seq, ids, 5, logits.data, nullptr, nullptr,
+                       nullptr, 0, LogitsRows::kLastRow));
+    Check(ModelDecodeStepSeq(m, &seq, ids[0], logits.data, nullptr));
+    scores.resize(42 * cfg.vocab);
+    Check(cudaMemcpy(scores.data() + 41 * cfg.vocab, logits.data,
+                     cfg.vocab * 2, cudaMemcpyDeviceToHost));
+    Check(ModelEndSequence(&seq));
+  }
+  Check(cudaStreamDestroy(other));
+  if (actual != raw) throw std::runtime_error("partial GDN replay");
+  std::printf("views=pass layers=%d words=%d raw=%u projected=%d "
+              "capacity=30 logit_rows=42 vocab=%d q_raw=%u z_raw=%u\n",
+              layers, layers * 12288 * 2048, raw_groups, layers * n, cfg.vocab,
+              q_fallback, z_fallback);
+}

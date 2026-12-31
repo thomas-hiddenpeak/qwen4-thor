@@ -1,0 +1,43 @@
+{
+  "waves": [],
+  "early": [
+    "[prefix-kv] request=chatcmpl-auto-0e0c3d8fc7554ec413953c8055001c33 prefix=204788 ready=200704 blocks=490 early_bytes=4110417920 tail_bytes=805994496 early_ms=9937.219 tail_ms=1923.847 saved=1"
+  ],
+  "views": [
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144",
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144",
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144",
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144",
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144",
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144",
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144",
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144",
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144",
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144",
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144",
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144",
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144",
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144",
+    "[35b] gdn_decode_views layers=16 front=134435072 slot=50725120 workspace=958726144"
+  ],
+  "layer_save": [],
+  "preallocated": [],
+  "storage": [
+    "[35b] stored_vocab rows=248320 bytes=786929152 dense=1017118720 split=1"
+  ],
+  "source": "8d2dc842cc49fa1b8289d90a3c2815369e916018",
+  "workspace": "771d19f2beb19b6b7b96f18dd7f8585e62b64ea8",
+  "server_log_sha256": "e27a5ddfe52b6fdf7663c25d611f07eb3dab910cb35ba9d89ab785634d54e2db",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "projections": [
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+  ],
+  "study": [],
+  "pid": 465702
+}

@@ -1,0 +1,13 @@
+{
+  "measured": "bfbf9c66ff1d117387a73945d5f3c07d848e71dc2f7b328dff1c9753c1bbdf0b",
+  "replay": "4e568b98e581e27da51afe3d332c4e3c374839336363467ca781088757c348e7",
+  "logs": {
+    "pilot-viewbase": "afa9fb03be27692885b2965592c0ed9ab412209540df3941d179bb78e19b2e81",
+    "pilot-viewcap": "4cadbc55fe0eb52ed1548c2b52febf9f51f8cde4d770229d93a5c795a35f70bd",
+    "pilot-viewall": "1fcf6cd009c66bdd86b38791a7646fa298f31cacd054bbebe11408f9d8a3c39f",
+    "small": "92ebbb5efd13e6e8b48c415f464ba7bd8d52446574102ccc57c5f55ae3e3ac53",
+    "long": "ba6c25eb23e40ad562837e735d37215a3fa23fcb3ef2360bf3172f3a6c3baf15",
+    "control": "e27a5ddfe52b6fdf7663c25d611f07eb3dab910cb35ba9d89ab785634d54e2db",
+    "performance": "60e7a92b20fec6e387d51485ca209c345474edd68c5823efe30d0e92d9f0c474"
+  }
+}

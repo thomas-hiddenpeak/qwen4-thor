@@ -1,0 +1,50 @@
+{
+  "8d2dc842cc49fa1b8289d90a3c2815369e916018": {
+    "CMakeLists.txt": "6aed5bc766d1ff87ec5d446347eb4ca758888eaaf40aa3beba225af9a266211c",
+    "include/q4t/model/decoder_layer.h": "2f42b44002b2eaab146b0c9f69637fe597c8f14697fe79436c158135108552eb",
+    "include/q4t/model/linear_attention.h": "08ec0bb0c97ab52cec37254e3a473259aa9e758f805f863396871f85f14a0335",
+    "include/q4t/model/model.h": "3c7793daebbeb50724a1904da609a335fc653f4f99f611388ca4f215af71f57a",
+    "src/model/decoder_layer.cu": "4e8d3eefac43a3c8fc0afdfb158dc1ac2d01bebb534f4f96feef803a352e0998",
+    "src/model/gdn_storage.cuh": "065ff9514f36e2aaab07c1ad246b58034deb703dbd47e8beef53d5ca9bad8341",
+    "src/model/gdn_storage_impl.cuh": "abe3d61829bddafb0b0246e41030d019652b0ce24f3ce6e0f4e3a1da11805e9e",
+    "src/model/linear_attention.cu": "2ef604d81044060a910abcae18b2faf9c231c602b63241276c12f59a1b2463c8",
+    "src/model/model.cu": "e7b9f71b24f382e71dde79672e64095f08c784b862a204e848aca63ba5811442",
+    "src/model/model_head.cu": "593a31c86b9bd277ba5c26d1ea27d7784664c0660c5222eba52dc331c1aca236",
+    "src/model/ordered_projection.cu": "71864c1b1a0e2bab1244d124e3a215ce57e2013aa69c9bd0177969a659ee9a77",
+    "src/model/vocab_storage_impl.cuh": "5e9c764096b59c78bb4c00b67b2ca7cc994b06fe9cc12437aba12b1e789ae1f0",
+    "src/server/chat_generation.cpp": "d3b4f6b7b3862ceb533a02a0b7112b18745770cf67cf892a5580c1a09f5dbf07",
+    "tools/verify/text_capture.cpp": "b4872a66ff5f876ed67cefcf354ef328e25b70ee426e19ca189643f425d886eb"
+  },
+  "332715593dbad3db749207b202c55ac27a04dabd": {
+    "CMakeLists.txt": "6aed5bc766d1ff87ec5d446347eb4ca758888eaaf40aa3beba225af9a266211c",
+    "include/q4t/model/decoder_layer.h": "f8d7f994e4221711a05610a28c7808fa25253ed8b6bfa472922656cd100a7138",
+    "include/q4t/model/linear_attention.h": "87a2a0fc04024fadfadb8caa04b36ff3d7b92a01fa10607b02e9f286b5086ffd",
+    "include/q4t/model/model.h": "9ddb186853504021369939e15102f074fed3ce1ec62a13ee2a4db13d32c81908",
+    "src/model/decoder_layer.cu": "eb962861b3f7fd0d9c28e6843b616fe1dedba827a7246607442331e1fce293c9",
+    "src/model/gdn_storage.cuh": "b4537688bbca52892eca3b379ebfca467e0ad949596c821f9b86721ac558e3e4",
+    "src/model/gdn_storage_impl.cuh": "e2ee85aa595ddbc574f8a0f245ae78de689498cc9a2125698f0167128acb22b9",
+    "src/model/linear_attention.cu": "c5f4a5525472feb56dea3b897f7e5e148c5bc53672b392dde4c3be90e5c15cbc",
+    "src/model/model.cu": "a488c4aa39afa777ec9341e5b1107c1286dc78bbd5a56b1475a36efb83776120",
+    "src/model/model_head.cu": "593a31c86b9bd277ba5c26d1ea27d7784664c0660c5222eba52dc331c1aca236",
+    "src/model/ordered_projection.cu": "71864c1b1a0e2bab1244d124e3a215ce57e2013aa69c9bd0177969a659ee9a77",
+    "src/model/vocab_storage_impl.cuh": "5e9c764096b59c78bb4c00b67b2ca7cc994b06fe9cc12437aba12b1e789ae1f0",
+    "src/server/chat_generation.cpp": "d3b4f6b7b3862ceb533a02a0b7112b18745770cf67cf892a5580c1a09f5dbf07",
+    "tools/verify/text_capture.cpp": "b4872a66ff5f876ed67cefcf354ef328e25b70ee426e19ca189643f425d886eb"
+  },
+  "4d9b59c8f99a0c11b3e46bf7ac6dd328cf5e719f": {
+    "CMakeLists.txt": "6aed5bc766d1ff87ec5d446347eb4ca758888eaaf40aa3beba225af9a266211c",
+    "include/q4t/model/decoder_layer.h": "2f6343fb8f7772cb6749361b32529b59f903005a1702c6178f91163c5820b661",
+    "include/q4t/model/linear_attention.h": "df27c7096b3d7d82be757b955a1a77e3d751a0204b17a62a545a5abbb7447ab5",
+    "include/q4t/model/model.h": "7423781dffb875262571e67caa54675d8bf8ab3576a68961eb45409906481e65",
+    "src/model/decoder_layer.cu": "f7bb75c1b09507a9e69b2770c772f70095f4944870c756b1e96aaac9207dfa0f",
+    "src/model/gdn_storage.cuh": "45c214aa7a9423708caca9a10e184f6abc75967976e019431477a5f05478fbc9",
+    "src/model/gdn_storage_impl.cuh": "b18fe7f424937139c8f8d1162c4651984632bf50a62449645eedc2116365d8b7",
+    "src/model/linear_attention.cu": "9890f82dec54f9bd271b0def9078598d324bbea9da3dc82510130a510b74ed85",
+    "src/model/model.cu": "0847391c828bc2624dcd1c2a4a049cd4573fd9771713e723654fbea23bc941df",
+    "src/model/model_head.cu": "593a31c86b9bd277ba5c26d1ea27d7784664c0660c5222eba52dc331c1aca236",
+    "src/model/ordered_projection.cu": "71864c1b1a0e2bab1244d124e3a215ce57e2013aa69c9bd0177969a659ee9a77",
+    "src/model/vocab_storage_impl.cuh": "5e9c764096b59c78bb4c00b67b2ca7cc994b06fe9cc12437aba12b1e789ae1f0",
+    "src/server/chat_generation.cpp": "d3b4f6b7b3862ceb533a02a0b7112b18745770cf67cf892a5580c1a09f5dbf07",
+    "tools/verify/text_capture.cpp": "b4872a66ff5f876ed67cefcf354ef328e25b70ee426e19ca189643f425d886eb"
+  }
+}
