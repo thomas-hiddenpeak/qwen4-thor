@@ -22,9 +22,13 @@ static_assert(sizeof(Pack) == 16);
 // output dimensions are parallel; each accumulator still visits K in order.
 constexpr int kSide = 128;
 constexpr int kDepth = 32;
-constexpr int kThreads = 256;
-constexpr int kPerThread = kSide / 16;
-static_assert(kThreads == 16 * 16 && kDepth == 4 * 8);
+constexpr int kRowLanes = 16;
+constexpr int kColumnLanes = 8;
+constexpr int kThreads = kRowLanes * kColumnLanes;
+constexpr int kTileRows = kSide / kRowLanes;
+constexpr int kTileColumns = kSide / kColumnLanes;
+constexpr int kLoads = kSide * kDepth / (8 * kThreads);
+static_assert(kThreads == 128 && kDepth == 4 * 8 && kLoads == 4);
 
 struct alignas(16) Quad {
   float value[4];
@@ -38,32 +42,33 @@ __device__ __forceinline__ int QuadIndex(int quad, int group) {
   return quad ^ (group * 2);
 }
 
-// Each lane owns two groups of four adjacent rows or columns.
+// Interleave groups of four across lanes with the same row or column.
+template <int Lanes>
 __device__ __forceinline__ int OutputOffset(int lane, int index) {
-  return 4 * lane + (index % 4) + (index / 4) * (kSide / 2);
+  return 4 * lane + (index % 4) + (index / 4) * (4 * Lanes);
 }
 
-// Two fixed rows per lane. An unused row in the last tile can read the
+// Four fixed rows per lane. An unused row in the last tile can read the
 // first valid row instead: no dot product mixes rows and only r < m is
 // stored. Choose the source once, outside the loop over channels.
 struct TileReader {
-  const Pack* rows[2];
+  const Pack* rows[kLoads];
 
   __device__ TileReader(const Pack* matrix, int packs, int count) {
-    static_assert(kSide * 4 == kThreads * 2);
+    static_assert(kSide * 4 == kThreads * kLoads);
 #pragma unroll
-    for (int i = 0; i < 2; ++i) {
+    for (int i = 0; i < kLoads; ++i) {
       const int row = threadIdx.x / 4 + i * (kThreads / 4);
       const size_t src = row < count ? row : 0;
       rows[i] = matrix + src * packs + threadIdx.x % 4;
     }
   }
 
-  using Slice = Pack[2][kThreads];
+  using Slice = Pack[kLoads][kThreads];
 
   __device__ __forceinline__ void Fetch(int base, Slice& slice) const {
 #pragma unroll
-    for (int i = 0; i < 2; ++i)
+    for (int i = 0; i < kLoads; ++i)
       __pipeline_memcpy_async(&slice[i][threadIdx.x], rows[i] + base,
                               sizeof(Pack));
   }
@@ -72,7 +77,7 @@ struct TileReader {
                                                SharedTile& tile) {
     const int group = threadIdx.x % 4;
 #pragma unroll
-    for (int i = 0; i < 2; ++i) {
+    for (int i = 0; i < kLoads; ++i) {
       const Pack values = slice[i][threadIdx.x];
       const int row = threadIdx.x / 4 + i * (kThreads / 4);
       const int quad = QuadIndex(row / 4, group);
@@ -88,7 +93,7 @@ struct TileReader {
 struct alignas(8) ResultQuad {
   __nv_bfloat16 value[4];
 };
-static_assert(sizeof(ResultQuad) == 8 && kPerThread == 8);
+static_assert(sizeof(ResultQuad) == 8 && kTileRows == 8 && kTileColumns == 16);
 
 template <bool VectorStore>
 __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
@@ -100,9 +105,9 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
   static_assert(2 * (sizeof(xs) + sizeof(next_x)) == 48 * 1024);
   const int row = blockIdx.x * kSide;
   const int col = blockIdx.y * kSide;
-  const int tx = threadIdx.x % 16;
-  const int ty = threadIdx.x / 16;
-  float accum[kPerThread][kPerThread] = {};
+  const int tx = threadIdx.x % kColumnLanes;
+  const int ty = threadIdx.x / kColumnLanes;
+  float accum[kTileRows][kTileColumns] = {};
   const TileReader inputs(x + static_cast<size_t>(row) * packs, packs, m - row);
   const TileReader weights(w + static_cast<size_t>(col) * packs, packs, kSide);
   inputs.Fetch(0, next_x);
@@ -123,16 +128,17 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
     }
 #pragma unroll 8
     for (int p = 0; p < kDepth; ++p) {
-      Quad a[2], b[2];
+      Quad a[kTileRows / 4], b[kTileColumns / 4];
 #pragma unroll
-      for (int i = 0; i < 2; ++i) {
-        a[i] = xs[p][QuadIndex(ty + i * 16, p / 8)];
-        b[i] = ws[p][QuadIndex(tx + i * 16, p / 8)];
-      }
+      for (int i = 0; i < kTileRows / 4; ++i)
+        a[i] = xs[p][QuadIndex(ty + i * kRowLanes, p / 8)];
 #pragma unroll
-      for (int i = 0; i < kPerThread; ++i) {
+      for (int j = 0; j < kTileColumns / 4; ++j)
+        b[j] = ws[p][QuadIndex(tx + j * kColumnLanes, p / 8)];
 #pragma unroll
-        for (int j = 0; j < kPerThread; ++j)
+      for (int i = 0; i < kTileRows; ++i) {
+#pragma unroll
+        for (int j = 0; j < kTileColumns; ++j)
           accum[i][j] = __fmaf_rn(a[i / 4].value[i % 4],
                                   b[j / 4].value[j % 4], accum[i][j]);
       }
@@ -140,25 +146,27 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
     __syncthreads();
   }
 #pragma unroll
-  for (int i = 0; i < kPerThread; ++i) {
-    const int r = row + OutputOffset(ty, i);
+  for (int i = 0; i < kTileRows; ++i) {
+    const int r = row + OutputOffset<kRowLanes>(ty, i);
     if (r >= m) continue;
     auto* dst = out + static_cast<size_t>(r) * n + col;
     if constexpr (VectorStore) {
-      // Both the row stride and each lane's two groups are multiples of
+      // Both the row stride and each lane's groups are multiples of
       // four BF16 values. Round once per channel before the aligned store.
 #pragma unroll
-      for (int j = 0; j < kPerThread; j += 4) {
+      for (int j = 0; j < kTileColumns; j += 4) {
         ResultQuad packed;
 #pragma unroll
         for (int v = 0; v < 4; ++v)
           packed.value[v] = __float2bfloat16_rn(accum[i][j + v]);
-        *reinterpret_cast<ResultQuad*>(dst + OutputOffset(tx, j)) = packed;
+        const int c = OutputOffset<kColumnLanes>(tx, j);
+        *reinterpret_cast<ResultQuad*>(dst + c) = packed;
       }
     } else {
 #pragma unroll
-      for (int j = 0; j < kPerThread; ++j)
-        dst[OutputOffset(tx, j)] = __float2bfloat16_rn(accum[i][j]);
+      for (int j = 0; j < kTileColumns; ++j)
+        dst[OutputOffset<kColumnLanes>(tx, j)] =
+            __float2bfloat16_rn(accum[i][j]);
     }
   }
 }

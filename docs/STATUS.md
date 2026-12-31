@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[8×16 宽投影试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8248426081)
+仅在研究分支改动普通多行投影。每线程的输入复用加倍，累加顺序保持不变。
+待同机 1K、4K 无投机 HTTP 先导，未替换主线或设备。
+
 [共享前缀写入等待](evidence/qwen4-35b-save-latency-20261231/README.md)
 在原程序上观测到 44K 保存约 1.91 秒，工作进程约 1.40 秒处于写调用。
 新组合把 60 块提前写出，44K 解码提高 4.71%，但保存合计 5.95 秒，
