@@ -46,6 +46,17 @@ __device__ __forceinline__ unsigned Offset(unsigned entry, int g) {
   return (entry & ~3u) + g * (entry & 1 ? kShort : kFull);
 }
 
+// For one compressed half-row the warp consumes four packs per lane.
+// Put each encoded word in its own 512-byte plane. Within each plane
+// the four words for one lane form one aligned uint4, in channel order.
+constexpr int kLanes = 32;
+static_assert(kGroup == 4 * kLanes && kShort == 3 * kLanes * sizeof(uint4));
+static_assert(kHeader % alignof(uint4) == 0 && kFull % alignof(uint4) == 0);
+
+__device__ __forceinline__ int PlaneWord(int i) {
+  return 4 * (i % kLanes) + i / kLanes;
+}
+
 __global__ void Store(const uint4* dense, uint32_t* table) {
   const int row = blockIdx.x;
   const int g = threadIdx.x / kGroup;
@@ -55,8 +66,10 @@ __global__ void Store(const uint4* dense, uint32_t* table) {
   auto* p = reinterpret_cast<char*>(table) + Offset(entry, g);
   if (entry & (1u << g)) {
     const uint3 a = Encode(bits);
-    reinterpret_cast<uint2*>(p)[lane] = {a.x, a.y};
-    reinterpret_cast<uint32_t*>(p + kGroup * sizeof(uint2))[lane] = a.z;
+    auto* words = reinterpret_cast<uint32_t*>(p) + PlaneWord(lane);
+    words[0] = a.x;
+    words[kGroup] = a.y;
+    words[2 * kGroup] = a.z;
   } else {
     reinterpret_cast<uint4*>(p)[lane] = bits;
   }
@@ -64,10 +77,24 @@ __global__ void Store(const uint4* dense, uint32_t* table) {
 
 __device__ __forceinline__ uint4 Read(const char* p, bool small, int i) {
   if (!small) return reinterpret_cast<const uint4*>(p)[i];
-  const uint2 u = reinterpret_cast<const uint2*>(p)[i];
-  const auto* high =
-      reinterpret_cast<const uint32_t*>(p + kGroup * sizeof(uint2));
-  return Decode({u.x, u.y, high[i]});
+  const auto* words = reinterpret_cast<const uint32_t*>(p) + PlaneWord(i);
+  return Decode({words[0], words[kGroup], words[2 * kGroup]});
+}
+
+__device__ __forceinline__ void ReadLane(const uint4* p, bool small, int lane,
+                                         uint4 (&w)[4]) {
+  if (small) {
+    const uint4 a = p[lane];
+    const uint4 b = p[lane + kLanes];
+    const uint4 c = p[lane + 2 * kLanes];
+    w[0] = Decode({a.x, b.x, c.x});
+    w[1] = Decode({a.y, b.y, c.y});
+    w[2] = Decode({a.z, b.z, c.z});
+    w[3] = Decode({a.w, b.w, c.w});
+  } else {
+#pragma unroll
+    for (int i = 0; i < 4; ++i) w[i] = p[lane + i * kLanes];
+  }
 }
 
 __global__ void Restore(const uint32_t* table, uint4* dense) {
@@ -99,11 +126,13 @@ __global__ void ProjectStored(const uint32_t* __restrict__ table,
 #pragma unroll
   for (int g = 0; g < 2; ++g) {
     const auto* p = reinterpret_cast<const char*>(table) + Offset(entry, g);
-    const bool small = entry & (1u << g);
+    uint4 weights[4];
+    ReadLane(reinterpret_cast<const uint4*>(p), entry & (1u << g), lane,
+             weights);
 #pragma unroll
-    for (int i = lane; i < kGroup; i += 32) {
-      const uint4 activation = inputs[g * kGroup + i];
-      const uint4 w = Read(p, small, i);
+    for (int i = 0; i < 4; ++i) {
+      const uint4 activation = inputs[g * kGroup + lane + i * kLanes];
+      const uint4 w = weights[i];
       F32x2Fma(acc, Pair(activation.x), Pair(w.x));
       F32x2Fma(acc, Pair(activation.y), Pair(w.y));
       F32x2Fma(acc, Pair(activation.z), Pair(w.z));
