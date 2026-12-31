@@ -1,0 +1,43 @@
+[PASS] cache_io_creates_private_default_directory_only_in_worker
+[PASS] cache_io_default_directory_rejects_symlinks_and_public_permissions
+[PASS] cache_io_exec_inherits_only_owned_channel
+[PASS] cache_io_private_disk_directory_contract
+[PASS] cache_io_multiblock_bytes_and_actual_sparse_allocation
+[PASS] cache_io_bad_frames_generations_and_bounds_rejected
+[PASS] cache_io_stopped_worker_deadline_and_cancellation_are_bounded
+[PASS] cache_io_unreaped_worker_retains_only_its_own_domain
+[PASS] cache_io_restart_budget_and_stop_intent
+[PASS] cache_io_controller_exception_spawn_stall_and_thread_failure
+  idle=1 stop=1 early_notify=0 owner_released=1
+[PASS] cache_session_stop_cannot_miss_idle_wait_transition
+  idle=1 stop=1 early_notify=0 owner_released=1
+[PASS] cache_prefix_stop_cannot_miss_idle_wait_transition
+[PASS] cache_io_prefix_hash_matches_owned_snapshot_and_ignores_stale_file
+[PASS] cache_io_prefix_hash_cancellation_throw_and_deadline
+[PASS] session_media_restores_identity_and_nonzero_rope_offset
+[PASS] session_media_shared_prefix_allows_append_but_preserves_scope
+[PASS] session_media_partial_layout_and_offset_reject_before_io
+[PASS] session_media_incremental_replacement_never_retains_old_identity
+[PASS] session_cache_long_ttl_survives_short_read_without_restarting_long_ttl
+[PASS] session_cache_read_refresh_cannot_extend_total_retention
+[PASS] session_cache_lookup_only_reuses_requested_boundaries
+[PASS] session_cache_lifetime_upgrade_requires_a_real_committed_replacement
+[PASS] session_cache_unavailable_directory_preserves_session_contract
+[CACHE_PARTIAL_RESTORE] healthy_ms=12.264 fault_ms=2000.064 copies=1 d0=-1 status=cache storage time limit exceeded
+[PASS] session_cache_partial_restore_loss_evicts_generation_and_rebuilds
+[PASS] session_cache_cancelled_write_is_unpublished_and_not_replayed
+[CACHE_CANCEL_BEFORE_WRITE] seconds=0.000066 status=cache storage cancelled
+[PASS] session_cache_cancellation_before_write_never_waits_for_cleanup
+[CACHE_CANCEL_EXISTING] restore=1 seconds=0.000003 status=session cache cancelled
+[PASS] session_cache_cancelled_restore_cleanup_never_waits
+[CACHE_CANCEL_EXISTING] restore=0 seconds=0.000002 status=cache storage cancelled
+[PASS] session_cache_cancelled_replacement_cleanup_never_waits
+[CACHE_CANCEL_EXISTING] restore=0 seconds=0.000010 status=session cache cancelled
+[PASS] session_cache_cancelled_incremental_cleanup_never_waits
+[CACHE_HEALTH]{"configured":false,"available":false,"state":"disabled","readiness_dependency":false,"generation":0,"workers_started":0,"workers_reaped":0,"workers_active":0,"controller_failures":0,"worker_rss_known":false,"worker_rss_observed_bytes":0,"io_timeout_ms":2000,"restart_limit":3,"restart_window_ms":60000,"block_bytes":8388608,"buffer_payload_limit_bytes":25169920,"buffer_limit_excludes_process_overhead":true}
+[CACHE_HEALTH]{"configured":true,"available":true,"state":"ready","readiness_dependency":false,"generation":57,"workers_started":1,"workers_reaped":0,"workers_active":1,"controller_failures":0,"worker_rss_known":true,"worker_rss_observed_bytes":3514368,"io_timeout_ms":2000,"restart_limit":3,"restart_window_ms":60000,"block_bytes":8388608,"buffer_payload_limit_bytes":25169920,"buffer_limit_excludes_process_overhead":true}
+[PASS] session_cache_health_is_optional_and_contains_no_private_content
+[PASS] session_cache_target_prefix_overlapped_hash_padding_and_cancel
+[PASS] target_prefix_pair_verifies_both_segments_and_cancels
+[PASS] target_prefix_pair_corruption_is_rejected_before_copy
+33 tests, 33 passed, 0 failed, 0 skipped
