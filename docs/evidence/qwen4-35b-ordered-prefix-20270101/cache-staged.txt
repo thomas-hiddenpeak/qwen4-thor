@@ -1,0 +1,15 @@
+[prefix-bf16] restore=0 rows=8193 blocks=7 logical=34611200 stored=32518144
+[prefix-bf16] restore=1 rows=8193 blocks=7 logical=34611200 stored=32518144
+[prefix-bf16] restore=0 rows=8193 blocks=7 logical=34611200 stored=32518144
+[prefix-bf16] restore=0 rows=8193 blocks=7 logical=34611200 stored=30425088
+[prefix-bf16] restore=0 rows=8193 blocks=7 logical=34611200 stored=30425088
+[prefix-bf16] restore=0 rows=8193 blocks=7 logical=34611200 stored=30425088
+[prefix-bf16] restore=0 rows=8193 blocks=7 logical=34611200 stored=30425088
+[prefix-bf16] restore=0 rows=8193 blocks=7 logical=34611200 stored=30425088
+[prefix-bf16] restore=0 rows=8193 blocks=7 logical=34611200 stored=30425088
+[prefix-bf16] restore=0 rows=8193 blocks=7 logical=34611200 stored=30425088
+PASS appended early=14684160 stored=32518144 logical=34611200 blocks=7
+PASS canonical digests, partial boundaries, exact restore
+PASS 16 interrupted or mismatched staged writes
+PASS 7 malformed offsets or sizes, no restore copy
+PASS full logical admission before packing

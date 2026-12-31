@@ -1,0 +1,42 @@
+{
+  "waves": [
+    "[prefix-waves] request=chatcmpl-auto-ba89016e4ad908830ee4bd7690c6899c prefix=4095 events=5 early_bytes=151807488 disk_bytes=140898304 wait_ms=1723.029 committed=1 saved=1",
+    "[prefix-waves] request=chatcmpl-auto-90c138207a21fca80ae9426a26a94c40 prefix=4095 events=5 early_bytes=151807488 disk_bytes=140898304 wait_ms=1715.395 committed=1 saved=1",
+    "[prefix-waves] request=chatcmpl-auto-1eee040d045b2a2d9d3f70523b134c95 prefix=4095 events=5 early_bytes=151807488 disk_bytes=140898304 wait_ms=1569.285 committed=1 saved=1"
+  ],
+  "early": [],
+  "views": [],
+  "layer_save": [],
+  "preallocated": [],
+  "storage": [
+    "[35b] stored_vocab rows=248320 bytes=786929152 dense=1017118720 split=1"
+  ],
+  "source": "e82de50bbbeba3278ddbdda733b95396cd8c1ee2",
+  "workspace": "4e26d22566cb39d4e60f3805a0f9f3ca1c521eed",
+  "server_log_sha256": "aef76bbe48e1e896b6731c30c8ff95fdd25fea92b1115551ce229ac6c2b3a952",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "projections": [
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+  ],
+  "study": [],
+  "packed": [
+    "[prefix-bf16] restore=0 rows=4095 blocks=94 logical=161579008 stored=140898304",
+    "[prefix-bf16] restore=0 rows=4095 blocks=94 logical=161579008 stored=140898304",
+    "[prefix-bf16] restore=0 rows=4095 blocks=94 logical=161579008 stored=140898304",
+    "[prefix-bf16] restore=0 rows=8191 blocks=104 logical=258621440 stored=212037632",
+    "[prefix-bf16] restore=0 rows=8191 blocks=104 logical=258621440 stored=212045824",
+    "[prefix-bf16] restore=0 rows=8191 blocks=104 logical=258621440 stored=212045824"
+  ],
+  "single": [],
+  "output": [],
+  "audit": [],
+  "output_check": [],
+  "single_check": [],
+  "pid": 644567
+}

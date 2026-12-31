@@ -8,6 +8,16 @@
 
 namespace q4t::server::detail {
 
+// Only after a clean preflight, a memory allocation error and no handle.
+// A quota may refuse before calling CUDA. Never consume an unrelated fault.
+inline cudaError_t PrefixAllocationFailure() noexcept {
+  auto pending = cudaPeekAtLastError();
+  if (pending == cudaErrorMemoryAllocation) pending = cudaGetLastError();
+  if (pending != cudaSuccess && pending != cudaErrorMemoryAllocation)
+    return pending;
+  return cudaPeekAtLastError();
+}
+
 class PrefixReadback {
  public:
   PrefixReadback() = default;
@@ -54,15 +64,7 @@ class PrefixReadback {
     // A failed create never transfers ownership, even if the driver
     // returned a handle. Do not destroy a potentially aliased stream.
     if (created || error_ != cudaErrorMemoryAllocation) return false;
-    // The stream quota may refuse before calling CUDA. As in
-    // AllocateDeviceMemory, consume only a known allocation error.
-    auto pending = cudaPeekAtLastError();
-    if (pending == cudaErrorMemoryAllocation) pending = cudaGetLastError();
-    if (pending != cudaSuccess && pending != cudaErrorMemoryAllocation) {
-      error_ = pending;
-      return false;
-    }
-    error_ = cudaPeekAtLastError();
+    error_ = PrefixAllocationFailure();
     exhausted_ = error_ == cudaSuccess;
     return false;
   }

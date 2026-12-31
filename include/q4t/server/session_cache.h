@@ -24,6 +24,8 @@ struct SessionRange {
   // Only append-only KV ranges have this stride. Other states (including
   // recurrent state and index buffers) are read at the final boundary.
   size_t kv_row_bytes = 0;
+  // A storage hint only. The destination always receives the original bytes.
+  bool bf16 = false;
 };
 
 // Under the same model/slot lease, save whole blocks below the committed
@@ -58,6 +60,9 @@ class SessionCache {
   using Copy = std::function<Status(void* host, void* state, size_t bytes,
                                     bool restore)>;
   using Cancel = std::function<bool()>;
+  // Under the model and cache locks, wait for each range before copying.
+  // The caller must drain the producer on any early return. No reentrancy.
+  using BeforeRange = std::function<Status(size_t)>;
 
   explicit SessionCache(IsolatedWorkerDomain domain =
                             IsolatedWorkerDomain::kSessionCache)
@@ -96,7 +101,8 @@ class SessionCache {
               SessionLayout layout = SessionLayout::kMtp,
               SessionCacheLifetime lifetime = {},
               std::span<const SessionMediaBlock> media = {},
-              int rope_delta = 0, KvPreparation kv = {});
+              int rope_delta = 0, KvPreparation kv = {},
+              const BeforeRange& before = {});
   size_t Bytes() const;
 
  private:
@@ -108,12 +114,17 @@ class SessionCache {
     size_t disk_charge = 0;
     bool published = false;
     bool restored = false;
-    // Incremental files reserve sparse 8 MiB address slots. Only written
-    // extents consume disk space; slots never alias or move between ranges.
+    // Incremental files reserve sparse 8 MiB slots. A packed staged
+    // target instead appends each complete block once, in readiness order.
+    // In either case offsets are indexed by logical block number.
     size_t next_offset = 0;
     std::vector<size_t> offsets;
-    // Early KV writes use the same offsets and digest order as a normal
-    // snapshot. Pointers are valid only under the caller's slot lease.
+    // For packed shared targets, a zero length marks an unwritten block.
+    // bytes stays the full logical charge, including alignment.
+    std::vector<uint32_t> stored;
+    size_t stored_bytes = 0;
+    // Early writes keep the canonical digest order, even when the physical
+    // order differs. Pointers are valid only under the caller's slot lease.
     int prepared_rows = 0;
     size_t prepared_bytes = 0;
     std::vector<SessionRange> sources;
@@ -145,7 +156,8 @@ class SessionCache {
                          SessionSaveTiming* timing);
   Status Transfer(Entry* entry, std::span<const SessionRange> ranges,
                   const Copy& copy, const Cancel& cancel, bool restore,
-                  SessionSaveTiming* timing = nullptr, KvPreparation kv = {});
+                  SessionSaveTiming* timing = nullptr, KvPreparation kv = {},
+                  const BeforeRange& before = {});
   mutable std::mutex mutex_;
   IsolatedWorkerDomain domain_;
   std::unique_ptr<CacheIo> io_;

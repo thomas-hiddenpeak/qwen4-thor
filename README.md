@@ -80,10 +80,18 @@ fell by 37.52% across the two 200K cache hits. All 11 retrieval checks
 passed. Both builds used
 `--max-len 208896 --max-prefill 8192 --request-deadline-ms 5400000`.
 
+A [second comparison](docs/evidence/qwen4-35b-ordered-prefix-20270101/README.md) used
+`--max-prefill 4096` for both builds. It combined lossless GDN weight
+layouts, ordered hyperconnection projections, prefill convolution and
+lossless prefix storage. Median decode throughput rose by 2.78–3.15%
+across the five tiers. All 15 requests finished sooner. On the eight
+prefix cache hits, time to first token rose by 10–133 ms. The prefill limits
+differ between studies, so the gains cannot be combined.
+
 On the same Thor with 1K, 4K and 16K natural prompts and 256 output
-tokens, q4t decoded 35.43–36.34 tokens/s versus 42.45–42.74 for
+tokens, q4t decoded 36.38–37.39 tokens/s versus 42.45–42.74 for
 [vLLM](docs/evidence/qwen4-35b-staging-20261230/README.md).
-Time to first token was 3.63–3.83 times as long for q4t. Both engines
+Time to first token was 3.59–3.76 times as long for q4t. Both engines
 ran with MTP and all other speculation disabled. General long-context
 quality and sampling equivalence remain unverified.
 
