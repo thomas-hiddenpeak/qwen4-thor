@@ -26,6 +26,11 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[GDN 双点积研究](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8259092588)
+恢复主线多行投影。在 35B 单槽分离词表预填中，让本行输出和下一行
+已知键的点积读取同一更新后的状态。普通解码沿用 30 层无损视图，
+尚待无投机 HTTP 先导，未采用。
+
 [紧凑布局与有序投影](evidence/qwen4-35b-compact-rows-20261231/README.md)
 停在无投机 HTTP 先导。1K 和 4K 普通解码中位提高 2.996%、3.077%，
 六条整段均缩短。1K 冷首词中位增加 0.065 毫秒，按事前条件未采用。

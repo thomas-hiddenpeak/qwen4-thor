@@ -21,8 +21,8 @@ namespace q4t::server {
 struct SessionRange {
   void* data;
   size_t bytes;
-  // Only append-only KV ranges have this stride. Other states (including
-  // recurrent state and index buffers) are read at the final boundary.
+  // Bytes per committed token for append-only KV or raw index rows.
+  // Compressed keys and recurrent state wait for the final boundary.
   size_t kv_row_bytes = 0;
 };
 

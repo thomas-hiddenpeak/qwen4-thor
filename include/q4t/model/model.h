@@ -172,6 +172,9 @@ struct Model {
   // Non-owning tail of the stored vocabulary allocation. When present,
   // d_ws owns the original dense matrix allocation. Its logical decoder
   // budget remains ws_bytes even when the physical block is larger.
+  // The split GDN plan confines the head to the reserved prefix of d_ws
+  // and may borrow this span and the unused rows of both trunks. Invalidate
+  // the views before expanding the trunk for more than one token.
   std::span<char> head_scratch;
 
   // MTP speculative-verify checkpoints (lazy-allocated by

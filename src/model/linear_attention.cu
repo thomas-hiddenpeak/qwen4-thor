@@ -814,6 +814,7 @@ __device__ __forceinline__ float ReduceGdnColumns(float (&x)[8]) {
 
 // Each pair spans independent value columns. Preserve the scalar kernel's
 // four ordered products per lane and its full XOR tree in both dot products.
+template <bool Overlap = false>
 __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
                                  const float2* __restrict__ gates,
                                  float2* __restrict__ state,
@@ -856,15 +857,7 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
     }
   }
 
-  // Only the recurrent state depends on the previous iteration.
-#pragma unroll 1
-  for (int t = 0; t < tokens; ++t) {
-    const Step current = ahead;
-    if (t + 1 < tokens) ahead = read(t + 1);
-    const Four q = current.q;
-    const Four k = current.k;
-    const float2 gate = current.gates;
-    const float2 alpha = BroadcastPair(gate.x);
+  const auto key_sum = [&](const Four& k) {
     float partial[8];
 #pragma unroll
     for (int r = 0; r < 4; ++r) {
@@ -876,17 +869,34 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
       partial[2 * r] = u.x;
       partial[2 * r + 1] = u.y;
     }
+    return ReduceGdnColumns(partial);
+  };
+
+  // K[t] reads S[t-1], the same state that produces Y[t-1]. Compute the
+  // first dot here, then carry just the reduced scalar to the next step.
+  float reduced = 0;
+  if constexpr (Overlap) reduced = key_sum(ahead.k);
+#pragma unroll 1
+  for (int t = 0; t < tokens; ++t) {
+    const Step current = ahead;
+    if (t + 1 < tokens) ahead = read(t + 1);
+    const Four q = current.q;
+    const Four k = current.k;
+    const float2 gate = current.gates;
+    const float2 alpha = BroadcastPair(gate.x);
+    if constexpr (!Overlap) reduced = key_sum(k);
     // The same source lanes (0, 4, ..., 28) provide each column's
     // correction. Compute it there before broadcasting to all lanes.
-    const float reduced = ReduceGdnColumns(partial);
     const float diff = __fmaf_rn(reduced, -gate.x, Bf16ToFloat(current.value));
     const float update = __fmul_rn(diff, gate.y);
+    float partial[8], next[8];
 #pragma unroll
     for (int r = 0; r < 4; ++r) {
       const float2 delta = make_float2(
           __shfl_sync(0xffffffffu, update, owner ^ (8 * r)),
           __shfl_sync(0xffffffffu, update, owner ^ (8 * r + 4)));
       float2 o = BroadcastPair(0.0f);
+      float2 u = BroadcastPair(0.0f);
 #pragma unroll
       for (int p = 0; p < 4; ++p) {
         // Round k * delta before the state FMA, as in the scalar binary.
@@ -894,9 +904,20 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
                                       delta);
         s[r][p] = __ffma2_rn(s[r][p], alpha, add);
         o = __ffma2_rn(s[r][p], BroadcastPair(Bf16ToFloat(q.v[p])), o);
+        // Both products read the newly rounded state. Keep the operand
+        // order of each dot and never load beyond this prompt chunk.
+        if constexpr (Overlap)
+          u = __ffma2_rn(BroadcastPair(Bf16ToFloat(ahead.k.v[p])), s[r][p], u);
       }
       partial[2 * r] = o.x;
       partial[2 * r + 1] = o.y;
+      if constexpr (Overlap) {
+        next[2 * r] = u.x;
+        next[2 * r + 1] = u.y;
+      }
+    }
+    if constexpr (Overlap) {
+      if (t + 1 < tokens) reduced = ReduceGdnColumns(next);
     }
     const float output = ReduceGdnColumns(partial);
     if ((lane & 3) == 0) {
@@ -1527,7 +1548,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
                               float* ssm_capture,
                               uint16_t* conv_capture,
                               uint16_t* qkv_raw_capture, int layer_id,
-                              const void* gdn_inputs) {
+                              const gdn_storage::View* gdn_inputs) {
   const int hs = w.hidden_size;
   const int nkh = w.nkh, nv = w.nv, kd = w.kd, vd = w.vd, conv_k = w.conv_k;
   const int qk = nkh * kd;
@@ -1634,8 +1655,9 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
                        v_dim == 4096 && nv == 32;
   if (gdn_inputs) {
     if (!gdn_row ||
-        !gdn_storage::InputRow(x, gdn_inputs, w.in_proj_a, w.in_proj_b,
-                               d_qkv_raw, d_z, d_a, d_beta, stream))
+        !gdn_storage::InputRow(x, *gdn_inputs, w.in_proj_a, w.in_proj_b,
+                               d_qkv_raw, d_z, d_a, d_beta, stream,
+                               w.in_proj_qkv, w.in_proj_z))
       return Status::Fail("stored GDN input projection launch failed");
   } else if (gdn_row) {
     if (!OrderedGdnRow(x, w.in_proj_qkv, w.in_proj_z, w.in_proj_a, w.in_proj_b,
@@ -1873,9 +1895,14 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
             if (cudaGetLastError() != cudaSuccess) {
               return Status::Fail("gdn prefill gates launch");
             }
-            Gdn35PrefillScan<<<grid, blk, 0, stream>>>(
-                d_qkv, gates, reinterpret_cast<float2*>(ssm_state), d_y_ssm,
-                T);
+            auto* state = reinterpret_cast<float2*>(ssm_state);
+            if (OrderedProjectionScope::Compact()) {
+              Gdn35PrefillScan<true><<<grid, blk, 0, stream>>>(
+                  d_qkv, gates, state, d_y_ssm, T);
+            } else {
+              Gdn35PrefillScan<false><<<grid, blk, 0, stream>>>(
+                  d_qkv, gates, state, d_y_ssm, T);
+            }
             break;
           }
         }
