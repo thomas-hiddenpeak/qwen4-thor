@@ -191,6 +191,21 @@ g++-14 -std=c++23 -Wall -Wextra -Werror -O2 -I. \
 .q4t-work/stream-readback-test
 ```
 
+### 协议身份登记
+
+补验后，服务清单检查发现 `prefix_readback.h` 尚未列入
+`cmake/ChatProtocolIdentity.cmake`。补登并重建，未改运行源码。
+本机重建程序 SHA-256 为
+`7e0401c32e3bc8cd5ca77033cd6325586a69215856ebc62a404e4fbc68b83651`。
+对照上节实测程序，两个文件均为 46,805,200 字节。生成头文件只变更
+`kProtocol`，从 `faccadb7edf058fe1cf7e811c602d207137d7b4184e965d153edaeb8d17b0a41`
+更新为 `fcbd69746c7c76ce0c9930ec9b33967e34e3890306a065c3e5d7da6ca01f3b55`。
+逐字节比较确认，差异仅在这一个 ASCII 值和 GNU build ID。
+分别以 64 个 `x` 和 20 个 ASCII `0` 等长代入各自唯一位置后，
+二者 SHA-256 均为
+`baa1a9a9bbf0da314e613cad9ba8d98bf4c623dd959ab07aaf3574763720bcce`。
+协议身份随代码变更，复用上节业务与性能证据，未重跑 GPU。
+
 ### 复核与边界
 
 在[固定版本的独立工作区](../../DEVELOPMENT_WORKSPACE.md)离线执行。

@@ -4013,7 +4013,7 @@
   },
   "sources_sha256": {
     "CMakeLists.txt": "9afe861a46ec2abc655e2689e3eec06670178e8563e1e3d4b87b25e8834f10a0",
-    "cmake/ChatProtocolIdentity.cmake": "a44958d1ba9621de52e158dad73baba0642b3632486835aabacf8029ea6787dc",
+    "cmake/ChatProtocolIdentity.cmake": "43506f3500616528bb1300ca33ec0979f7556e250a412faf0cba134179a28571",
     "cmake/CudaCleanupBoundary.cmake": "585ceb009c8c1eeb47964ddf89b11c4a0aadbc394a43bf7cf6f218efccd53aec",
     "cmake/GuardianProcess.cmake": "d946f3e12b30db4fae3d7849466a550b1fc28b146442cafd577a10b7fe0ea19a",
     "cmake/NativeCrypto.cmake": "ffe0ce14adb94bbefecd077efff43724051c98e17a2323f720274c302165b765",

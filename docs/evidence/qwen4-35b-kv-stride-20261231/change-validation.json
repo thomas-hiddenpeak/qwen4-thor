@@ -4,6 +4,7 @@
     ".github/workflows/change-checks.yml": "2be7fb26787ae4ac9afb4c48e47bc4f67262df83e7376b6838d0405afd1c191f",
     ".github/workflows/host-checks.yml": "0599b1b55bb4fdb8d6a2302965e0912486e2057a82dcc8ccbc20a513e64958a1",
     "CMakeLists.txt": "9afe861a46ec2abc655e2689e3eec06670178e8563e1e3d4b87b25e8834f10a0",
+    "cmake/ChatProtocolIdentity.cmake": "43506f3500616528bb1300ca33ec0979f7556e250a412faf0cba134179a28571",
     "docs/evidence/qwen4-35b-arena-20261231/verify.py": "a5650571800f7d487407311f38e162455a16a153ee8b8ee4663e3f0b959d79f4",
     "docs/evidence/qwen4-35b-balance-20261231/verify.py": "7ec27a8ffd7a0d6b6944977c1c1e75d3a3abe8ef10d08e2fa54b87805beffb3f",
     "docs/evidence/qwen4-35b-gdn-layout-20261231/verify.py": "7f028cc0ed88cff1cccf1fa44f7909254c7e500b00c1c973f61eb5a205132a5c",
@@ -88,7 +89,7 @@
     "tools/evalscope/nvml_process_query.py": "0c7fff41c009a455ebfdfb4b84bae814b553647bea594f0f58e3a92eba5495da",
     "tools/evalscope/response_identity.py": "2102fb7a401786a55dba5b8845985b69a36b4279c52a6e4d1610a11ccd1b6e7a",
     "tools/evalscope/run_acceptance.py": "88fbb49d525512033909a893d3541f613da3d1d6f02a832d315e83bdc13d4bba",
-    "tools/serve_audit/inventory.json": "f8d7d4ec0466b0772f5bc07c4cbd6658a8fde1b2610df88577ca1b85e2765c49",
+    "tools/serve_audit/inventory.json": "ce6ef8ed0f0ee1794b36765d5ef9a41c6998080a5f1bc5b89347ced931557c38",
     "tools/verify/text_capture.cpp": "b4872a66ff5f876ed67cefcf354ef328e25b70ee426e19ca189643f425d886eb"
   },
   "artifacts": {
