@@ -231,10 +231,24 @@ M下的浮点归约顺序相同。
 
 ## 基线配置
 
-- 单请求并发 1、服务 max_seq=1，greedy decode；MTP 自 2026-10-14 起默认
-  开启（k=3），--no-mtp 回退普通 greedy decode（性能基线侧）。
-- serve 默认开启 MTP；--mtp 显式开启（与默认相同），--no-mtp 明确关闭。
-  MTP 使用独立结果组，不与普通 decode 混算。启动日志必须确认实际模式。
+单请求并发 1，服务 `--max-seq 1`，使用贪心解码。按模型确认投机设置。
+
+| 模型 | 启动与性能对照 |
+|---|---|
+| [Qwen4-35B-A3B](QWEN4_35B_NVFP4.md) | 必须显式指定 `--no-mtp`。对照、候选和同机参考都关闭所有投机。 |
+| Qwen3.8-Flash-Next | `serve` 默认开启 MTP（k=3），`--mtp` 显式开启。普通基线用 `--no-mtp`。MTP 实测单独分组。 |
+
+[35B 速度目标](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732)
+先验收普通推理。启动日志中同时核对请求和生效能力均为 `mtp=0`。
+[服务入口](../src/server/chat_server.cpp)和[启动计划](../src/runtime/startup_plan.cpp)
+都会拒绝开启 MTP 的 35B 配置。保留历史投机结果，但不计入目标。
+使用配套工作区的 `tools/evalscope/run_acceptance.py --qwen4-35b` 时，
+保留评测工具默认的普通模式，它会向服务传入 `--no-mtp`。
+工具为历史研究保留的投机参数不代表当前引擎支持它们。
+五档回归和[同机自然文本](evidence/qwen4-35b-read-overlap-20261231/README.md)
+分别报告。后者按原 1K、4K、16K 输入各生成 256 个词元，逐档对照客户端首词、
+普通解码和整段时间，保留实际缓存等待。下列约束适用于两个模型。
+
 - 保持 checkpoint 和当前精度；禁用 Q4T_FP8_* 实验开关，记录实际环境。
 - 服务容量必须容纳 prompt 加输出；max_prefill 是分块大小，**不是最大上下文**。
   固定分块策略。容量被预算器缩减、输入截断或退化路径变化必须报告。

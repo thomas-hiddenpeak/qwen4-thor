@@ -1,0 +1,13 @@
+#include <cuda_runtime.h>
+
+using Pair = unsigned long long;
+
+// Independent inputs per half and an opaque initial accumulator.
+extern "C" __global__ void Independent(const Pair* a, const Pair* b, Pair* c) {
+  const int tid = threadIdx.x + blockIdx.x * blockDim.x;
+  Pair acc = c[tid];
+  asm volatile("fma.rn.f32x2 %0, %1, %2, %0;"
+               : "+l"(acc)
+               : "l"(a[tid]), "l"(b[tid]));
+  c[tid] = acc;
+}

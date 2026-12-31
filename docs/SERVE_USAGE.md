@@ -51,7 +51,7 @@ OFF 构建遇到需要约束的请求会明确拒绝，不降级为普通生成�
 # 独立 CLI 生成路径；不属于下述 HTTP MTP 验收范围
 ./.q4t-work/dev-build/q4t generate "用一句话解释统一内存。" --max-tokens 32
 
-# 文本单流测试配置。默认加载 MTP k=3
+# Flash 文本单流测试配置。默认加载 MTP k=3
 ./.q4t-work/dev-build/q4t serve --host 127.0.0.1 --port 8000 \
   --max-seq 1 --max-prefill 8192 --max-len 208896
 # 普通 decode 回退：在上述 serve 命令末尾添加 --no-mtp
@@ -76,7 +76,10 @@ OFF 构建遇到需要约束的请求会明确拒绝，不降级为普通生成�
 其他机器需准备与模型及 tokenizer 匹配的产物，并将参数替换为实际目录；
 产物生成方法和固定候选边界见[转换工具说明](../tools/mtp_subset/README.md)。
 
-`serve` 默认加载 MTP。Chat 默认 `temperature=1`，会走采样路径。
+[35B 源码服务](QWEN4_35B_NVFP4.md#普通解码与参考速度)必须传入 `--no-mtp`，
+只接受文本，保留专家驻留和预算、启动检查。以下 MTP 选项与请求条件适用于 Flash。
+
+使用 Flash 时，`serve` 默认加载 MTP。Chat 默认 `temperature=1`，会走采样路径。
 要使用推测解码，选择纯文本、`temperature=0`、无惩罚、无 logit_bias、
 不请求 logprobs 的普通生成。视觉、结构化约束和 prediction 等请求使用目标模型。
 [请求分支](../src/server/chat_generation.cpp)还会检查运行时资源。
@@ -94,7 +97,7 @@ OFF 构建遇到需要约束的请求会明确拒绝，不降级为普通生成�
 | `--max-prefill` | `0` 表示使用模型默认 `2048`；可显式设至 `8192` |
 | `--max-len` | `0`，默认预算开启时自动推导有效长度 |
 | `--max-tokens` | 请求省略输出上限时使用 `256` |
-| `--mtp` / `--no-mtp` / `--mtp-k` | MTP 默认开，k 默认 `3`；serve 接受 k=1..16，验收仅覆盖 k=3 |
+| `--mtp` / `--no-mtp` / `--mtp-k` | Flash 默认开启，k 默认 `3`，可设 1..16，验收仅覆盖 k=3。35B 必须指定 `--no-mtp` |
 | `--mtp-subset-head DIR` | 默认不启用，草稿使用完整 head；指定产物目录启用固定 65536 行 BF16 子集，要求 MTP 开启且 k=3 |
 | `--mtp-suffix` | 默认关闭；要求文本、greedy、MTP k=3、有效max-len≤262144，可配合完整或子集 head；交付覆盖单流及上述4槽布局 |
 | `--session-cache-dir DIR` | 默认关闭。开启后用 `session_id` 选取私有会话，同进程最多 8 项、24 GiB SSD、30 分钟 TTL。显式缓存目录的组合限制见[完整会话缓存](#完整会话缓存) |

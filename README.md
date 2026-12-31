@@ -56,9 +56,11 @@ directory explicitly and use a fresh state directory. See the
 uses a separate read-only RadixArk checkpoint. For development, run
 `q4t serve --model-dir "$MODEL" --no-mtp --max-seq 1 --max-len 4096 --max-prefill 512`
 under the GPU lease. The default served ID for this model is `qwen4-35b-a3b`.
-Keep media disabled and experts resident. The NVIDIA export has only been
-checked for metadata compatibility. The existing release and managed Flash
-installation do not include this source change.
+The 35B server requires `--no-mtp`, text-only input, resident experts and
+the default memory and startup checks. It rejects MTP before model loading.
+The NVIDIA export has only been checked for metadata compatibility. The
+existing release and managed Flash installation do not include this source
+change.
 The [Thor text checks](docs/evidence/qwen4-35b-20261229/README.md) cover
 greedy decoding, reasoning budgets, streamed output and a [tool round
 trip](docs/evidence/qwen4-35b-20261229/tool-return.json). On one five-token
@@ -297,7 +299,8 @@ While that lease is active, run `curl --fail http://127.0.0.1:8000/readyz` in a 
 terminal to check readiness and `curl --fail http://127.0.0.1:8000/v1/models` to list models.
 Stop the process you started when finished.
 
-`serve` loads MTP by default. Chat defaults to temperature 1. Speculative decoding
+For Flash, `serve` loads MTP by default. The [35B server](docs/QWEN4_35B_NVFP4.md)
+requires `--no-mtp`. Chat defaults to temperature 1. Speculative decoding on Flash
 requires an [eligible request](docs/SERVE_USAGE.md#使用). Use `--no-mtp` for ordinary
 decoding. See the [standalone draft head guide](docs/SERVE_USAGE.md#独立草稿-head-与启动校验)
 for `--mtp-subset-head DIR` artifacts and rollback.

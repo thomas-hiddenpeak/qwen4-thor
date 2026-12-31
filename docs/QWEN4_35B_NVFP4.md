@@ -4,6 +4,20 @@
 在 Jetson AGX Thor 上先建立非投机、整套专家驻留的文本路径。直接指定独立的只读目录。
 Flash 的默认配置、设备 rev800 的主备、登记和恢复账本均保持原样。
 
+## 普通解码与参考速度
+
+35B 的 `serve` 要求显式指定 `--no-mtp`。省略该项时，通用服务选项
+保持 MTP 开启，35B 会在加载权重前拒绝启动。单次
+[`generate`](../src/main.cpp) 会为该模型自动关闭 MTP，显式请求 MTP 会报错。
+验证普通贪心 HTTP 时同时检查日志中的 `requested=text-greedy mtp=0` 和
+`effective mtp=0`。
+[基线配置](EVALUATION.md#基线配置)按模型区分启动参数。
+
+[#1732](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732)
+先达到无投机路径的首词、普通解码和整段目标。只有同机、同权重、
+同输入、同输出长度且双方均未投机的对照计入。精度、PLE 驻留方式和
+缓存命中情况另列。历史 MTP 对照不参与当前判定。
+
 ## 权重边界
 
 | 来源 | 已核对 | 适用范围 |
