@@ -153,7 +153,7 @@ __device__ __forceinline__ void AppendRow(unsigned* queue, int* count, int row,
 }
 
 // A warp owns 16 rows and one half of the columns.
-template <int K>
+template <int K, bool Trace>
 __global__ __launch_bounds__(Layout<K>::kThreads, 2) void Project(
     const Pack* x, const Pack* w, const float* xs, const float* ws,
     __nv_bfloat16* y, int m, int n, float4* trace) {
@@ -209,30 +209,39 @@ __global__ __launch_bounds__(Layout<K>::kThreads, 2) void Project(
   // by FP32 unit roundoff and reserve 25% extra. MMA endpoints are not
   // exact and the allowance is empirical, not a correctness guarantee.
   unsigned selected[2] = {};
-#pragma unroll 1
-  for (int j = 0; j < kFragments; ++j) {
+  // Index the register fragments with compile-time constants. Publish both
+  // lanes together. The block barrier before the queue is read orders these
+  // provisional writes before any corrections, including cross-warp pairs.
 #pragma unroll
-    for (int i = 0; i < 4; ++i) {
-      const int r = r0 + lane / 4 + (i / 2) * 8;
-      const int c = c0 + j * 8 + 2 * (lane % 4) + i % 2;
-      const float magnitude = __fmul_rn(xs[first + (r < rows ? r : 0)],
-                                        ws[col + c]);
-      const float v = d[j][i];
-      const float radius = __fmul_rn(
-          1.25f * 0x1p-20f, __fadd_rn(area[j][i], 0.5f * magnitude));
-      const auto lo = __float2bfloat16_rn(__fsub_rd(v, radius));
-      const auto hi = __float2bfloat16_rn(__fadd_ru(v, radius));
-      const bool redo = r < rows &&
-          (!isfinite(v) || !isfinite(magnitude) ||
-           !isfinite(radius) || radius < 0x1p-126f ||
-           __bfloat16_as_ushort(lo) != __bfloat16_as_ushort(hi));
-      if (redo) selected[i / 2] |= 1u << (c % 32);
-      if (r < rows) {
-        const int dst = (first + r) * n + col + c;
-        if (!redo) y[dst] = lo;
-        if (trace)
-          trace[dst] = make_float4(v, area[j][i], radius, redo ? 1.f : 0.f);
+  for (int h = 0; h < 2; ++h) {
+    const int r = r0 + lane / 4 + h * 8;
+    if (r >= rows) continue;
+    const float norm = xs[first + r];
+#pragma unroll
+    for (int j = 0; j < kFragments; ++j) {
+      const int c = c0 + j * 8 + 2 * (lane % 4);
+      const int dst = (first + r) * n + col + c;
+      __nv_bfloat16 pair[2];
+#pragma unroll
+      for (int half = 0; half < 2; ++half) {
+        const int i = 2 * h + half;
+        const float magnitude = __fmul_rn(norm, ws[col + c + half]);
+        const float v = d[j][i];
+        const float radius = __fmul_rn(
+            1.25f * 0x1p-20f, __fadd_rn(area[j][i], 0.5f * magnitude));
+        const auto lo = __float2bfloat16_rn(__fsub_rd(v, radius));
+        const auto hi = __float2bfloat16_rn(__fadd_ru(v, radius));
+        const bool redo = !isfinite(v) || !isfinite(magnitude) ||
+            !isfinite(radius) || radius < 0x1p-126f ||
+            __bfloat16_as_ushort(lo) != __bfloat16_as_ushort(hi);
+        pair[half] = lo;
+        selected[h] |= unsigned(redo) << (c % 32 + half);
+        if constexpr (Trace)
+          trace[dst + half] =
+              make_float4(v, area[j][i], radius, redo ? 1.f : 0.f);
       }
+      *reinterpret_cast<__nv_bfloat162*>(y + dst) =
+          __halves2bfloat162(pair[0], pair[1]);
     }
   }
   // Each four-lane group owns a half-row mask. The last 32-column
@@ -308,8 +317,13 @@ bool Launch(const Pack* inputs, const Pack* weights, __nv_bfloat16* y,
   Measure<K><<<m, kNormThreads, 0, stream>>>(inputs, xs);
   if (cudaGetLastError() != cudaSuccess) return false;
   const dim3 grid(n / kSide, (m + kSide - 1) / kSide);
-  Project<K><<<grid, Layout<K>::kThreads, 0, stream>>>(
-      inputs, weights, xs, ws, y, m, n, trace);
+  if (trace) {
+    Project<K, true><<<grid, Layout<K>::kThreads, 0, stream>>>(
+        inputs, weights, xs, ws, y, m, n, trace);
+  } else {
+    Project<K, false><<<grid, Layout<K>::kThreads, 0, stream>>>(
+        inputs, weights, xs, ws, y, m, n, nullptr);
+  }
   return cudaGetLastError() == cudaSuccess;
 }
 
@@ -324,6 +338,7 @@ bool StudyPrefixArea(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
   if (!x || !w || !y || !scratch || !AreaProjectionShape(m, n, k) ||
       ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(w) |
         reinterpret_cast<uintptr_t>(scratch)) & 15u) ||
+      (reinterpret_cast<uintptr_t>(y) & 3u) ||
       bytes < (m + n) * sizeof(float))
     return false;
   const auto* weights = reinterpret_cast<const Pack*>(w);

@@ -27,7 +27,9 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 ## Qwen4-35B-A3B NVFP4 源码适配
 
 [#1732 三种通道宽度的独立试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8250443928)
-尚待无投机 HTTP 先导和数值反例。仅研究分支显式设置
+第一版未通过无投机 HTTP 先导，4K 首词增加 15.73%。已准备一次
+[寄存器修正](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8250614841)
+复核，保留原有筛查和重算规则。仅研究分支显式设置
 `Q4T_STUDY_PREFIX_AREA=1` 时使用部分和估计，不能保证任意输入等价。
 严格路径仍为默认，不变更已登记的程序。
 
