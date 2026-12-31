@@ -100,6 +100,10 @@ Status LoadHyperConnection(const io::WeightLoader& loader, const std::string& pr
                            bool use_combine, HyperConnectionWeights* out,
                            cudaStream_t stream);
 
+namespace gdn_storage {
+struct RestoreJob;
+}
+
 // Optional caller-owned storage. Both buffers must remain valid until the
 // enqueued mix completes, and must not overlap normed, mixed or GEMM scratch.
 struct HyperConnectionMixScratch {
@@ -107,6 +111,8 @@ struct HyperConnectionMixScratch {
   uint16_t* up = nullptr;
   size_t down_bytes = 0;
   size_t up_bytes = 0;
+  // Non-null only during the read immediately before stored GDN prefill.
+  const gdn_storage::RestoreJob* restore = nullptr;
 };
 
 // Run mix: hyper_input [T, hc*hs] BF16 -> mixed [T, hs] BF16, and the

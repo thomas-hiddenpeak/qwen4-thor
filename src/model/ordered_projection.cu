@@ -1,10 +1,14 @@
 #include "q4t/model/ordered_projection.h"
 
+#include "gdn_storage.cuh"
+#include "vocab_bits.cuh"
+
 #include <cuda_bf16.h>
 #include <cuda_pipeline.h>
 #include <cuda_runtime.h>
 
 #include <cstdint>
+#include <cstring>
 
 namespace q4t::model {
 namespace {
@@ -87,15 +91,14 @@ struct alignas(8) ResultQuad {
 static_assert(sizeof(ResultQuad) == 8 && kPerThread == 8);
 
 template <bool VectorStore>
-__global__ __launch_bounds__(kThreads, 2) void ProjectTile(
+__device__ __forceinline__ void ProjectBlock(
     const Pack* __restrict__ x, const Pack* __restrict__ w,
-    __nv_bfloat16* __restrict__ out, int m, int n, int packs) {
+    __nv_bfloat16* __restrict__ out, int m, int n, int packs, int row,
+    int col, TileReader::Slice& next_w) {
   __shared__ SharedTile xs;
   __shared__ SharedTile ws;
-  __shared__ TileReader::Slice next_x, next_w;
+  __shared__ TileReader::Slice next_x;
   static_assert(2 * (sizeof(xs) + sizeof(next_x)) == 48 * 1024);
-  const int row = blockIdx.x * kSide;
-  const int col = blockIdx.y * kSide;
   const int tx = threadIdx.x % 16;
   const int ty = threadIdx.x / 16;
   float accum[kPerThread][kPerThread] = {};
@@ -157,6 +160,15 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
         dst[OutputOffset(tx, j)] = __float2bfloat16_rn(accum[i][j]);
     }
   }
+}
+
+template <bool VectorStore>
+__global__ __launch_bounds__(kThreads, 2) void ProjectTile(
+    const Pack* __restrict__ x, const Pack* __restrict__ w,
+    __nv_bfloat16* __restrict__ out, int m, int n, int packs) {
+  __shared__ TileReader::Slice next_w;
+  ProjectBlock<VectorStore>(x, w, out, m, n, packs, blockIdx.x * kSide,
+                            blockIdx.y * kSide, next_w);
 }
 
 // The two GDN gates have 32 columns and the index key has 128. Share
@@ -465,6 +477,12 @@ Projection Pair(const uint16_t* w, uint16_t* y) {
   return {reinterpret_cast<const Pack*>(w),
           reinterpret_cast<__nv_bfloat16*>(y)};
 }
+
+}  // namespace
+
+#include "gdn_storage_impl.cuh"
+
+namespace {
 
 // Dispatch the two one-warp projections alongside the wide grids. Keep
 // disjoint output rows and complete each dot in the same lane as before.

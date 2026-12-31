@@ -12,6 +12,7 @@
 //   3. out = R + block_output * inject     [T, hc*hs]        (kernel)
 #include "q4t/model/hyperconnection.h"
 #include "ordered_norm.cuh"
+#include "gdn_storage.cuh"
 
 #include <cuda_bf16.h>
 #include <cuda_runtime.h>
@@ -797,7 +798,16 @@ static Status HyperConnectionMixImpl(
   // 2. down = normed @ W_down^T  ([T, hc_dim] x [lr, hc_dim]^T -> [T, lr]).
   HcT(1, stream, true);
   Status s;
-  if (paired_inject) {
+  if (mix_scratch && mix_scratch->restore) {
+    if (paired_inject || hc != 4 || hs != 2048 || lr != 256 ||
+        !OrderedProjectionScope::Enabled() ||
+        !gdn_storage::DownAndRestore(normed, w.mix_down, d_down, T,
+                                     *mix_scratch->restore, stream)) {
+      s = Status::Fail("HC down projection and GDN restore failed");
+    } else {
+      MaybeCaptureMixDown(normed, w.mix_down, d_down, T, lr, hc_dim);
+    }
+  } else if (paired_inject) {
     if (!OrderedHcPair(normed, w.mix_down, w.block_inject, d_down,
                        paired_inject, stream)) {
       s = Status::Fail("HC paired projection failed");

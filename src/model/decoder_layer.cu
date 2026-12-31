@@ -27,6 +27,8 @@
 #include <vector>
 
 #include "q4t/model/decoder_workspace.h"
+#include "q4t/model/ordered_projection.h"
+#include "gdn_storage.cuh"
 #include "q4t/model/layer_subtiming.h"
 #include "q4t/status.h"
 
@@ -654,8 +656,34 @@ Status DecoderLayerForward(const DecoderLayer& layer,
   mt(1, 0);  // gr_read start
   // GRRead prepares inject before the sublayer; normed is now temporary.
   GatedResidualFrame attn_frame;
+  // The HC read uses the MoE activation region and HC GEMM scratch. Restore
+  // only into two other regions. The attention GEMM prefix is disjoint from
+  // its activation tail and unused by ordered dots until QKV has been read.
+  // MoE GEMM scratch cannot be reused until the attention block has ended.
+  auto attn_mix = hc_mix_scratch;
+  gdn_storage::RestoreJob job{};
+  LinearAttentionWeights restored;
+  const auto& lin = layer.linear;
+  if (!layer.is_full_attention && lin.stored_gdn && T >= 128 && T <= 8192 &&
+      hc == 4 && hs == 2048 && layer.attn_hc.lowrank == 256 &&
+      OrderedProjectionScope::Enabled() && lin.hidden_size == hs &&
+      lin.nkh == 16 && lin.nv == 32 && lin.kd == 128 && lin.vd == 128 &&
+      layout.attention_bytes >= kGemmWs + Linear35ScratchBytes(T)) {
+    static_assert(kGemmWs == 8192 * 2048 * sizeof(uint16_t));
+    job = {lin.in_proj_qkv, lin.in_proj_z, lin.out_proj,
+           static_cast<uint16_t*>(d_attn_ws),
+           static_cast<uint16_t*>(d_moe_gemm)};
+    attn_mix.restore = &job;
+    // This non-owning view expires at the end of the layer. Never change
+    // the stored matrices used by the next single-token call.
+    restored = lin;
+    restored.in_proj_qkv = job.dense_qkv;
+    restored.in_proj_z = job.dense_z_out;
+    restored.out_proj = job.dense_z_out + 4096 * 2048;
+    restored.stored_gdn = false;
+  }
   s = attn_frame.Read(layer.attn_hc, d_trunk, d_mixed, d_normed, T, d_hc_ws,
-                      kGemmWs, stream, &hc_mix_scratch, &gate_storage);
+                      kGemmWs, stream, &attn_mix, &gate_storage);
   if (!s.ok()) {
     return s;
   }
@@ -672,7 +700,8 @@ Status DecoderLayerForward(const DecoderLayer& layer,
                              d_attn_ws, layout.attention_bytes, stream,
                              d_seq_id, max_position, layer_id);
   } else {
-    s = LinearAttentionForward(layer.linear, d_mixed, d_block, ssm_state,
+    const auto& weights = attn_mix.restore ? restored : layer.linear;
+    s = LinearAttentionForward(weights, d_mixed, d_block, ssm_state,
                                conv_state, T, d_attn_ws, layout.attention_bytes,
                                stream, ssm_ckpt, conv_ckpt, num_ckpt, d_seq_id,
                                tokens_per_seq, ragged, ckpt_stride,
