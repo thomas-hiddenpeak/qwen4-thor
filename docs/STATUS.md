@@ -26,6 +26,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[#1732 普通解码](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8257448441)
+正在建立预填上限 4096 的同配置 HTTP 对照。该配置在单槽普通解码中
+仅容纳 16 层 GDN 输入副本，8192 上限可容纳 30 层。暂未采用新布局。
+
 [2048 通道跨列重算](evidence/qwen4-35b-wide-repair-20261231/README.md)
 停在无投机 HTTP 先导。1K 冷首词中位缩短 6.55%，4K 冷首词慢 8.30%，
 其中首次前缀保存多用 550.562 毫秒。两档普通解码中位分别下降 0.184%、
