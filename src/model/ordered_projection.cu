@@ -458,7 +458,7 @@ __device__ __forceinline__ void FetchRows(RowTile& tile, const Pack* w,
 __device__ __forceinline__ __nv_bfloat16 WideDot(const Pack* x, const Pack* w,
                                                 int packs) {
   __shared__ RowTile buffers[2];
-  // All single-row callers use K = 2048 or 4096, in complete bursts.
+  // The shortest row (HC up, K = 256) still has four complete bursts.
   FetchRows(buffers[0], w, packs);
   FetchRows(buffers[1], w + kBurst, packs);
   float acc = 0;
@@ -626,7 +626,7 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
     ProjectHcRow<256><<<n / kColumns, kTile, 0, stream>>>(input, weight,
                                                          output);
   } else if (m == 1 && n >= 2048 && n % 32 == 0 &&
-             (k == 2048 || k == 4096)) {
+             (k == 2048 || k == 4096 || (n == 8192 && k == 256))) {
     ProjectWide<<<tiles, 32, 0, stream>>>(input, weight, output, k / 8);
   } else if (m == 1 && n % 32 == 0 && k % (8 * kBurst) == 0) {
     ProjectRow<<<tiles, 32, 0, stream>>>(input, weight, output, k / 8);

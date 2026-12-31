@@ -291,7 +291,8 @@ void Capture(const std::string& root, const Path& output) {
   CheckProjection(257, 4, 8192);
   CheckProjection(1006, 4, 8192);
   CheckProjection(1, 8192, 2048);
-  std::puts("ordered_projection=pass cases=24");
+  CheckProjection(1, 8192, 256);
+  std::puts("ordered_projection=pass cases=25");
   ModelOwner owner;
   Check(owner.Load(cfg, nullptr));
   auto& model = owner.Get();

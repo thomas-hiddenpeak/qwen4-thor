@@ -26,8 +26,9 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
-[单行超连接上投影权重预取试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8267129370)等待无投机 HTTP 先导。
-保持严格累加顺序，检查普通解码能否利用下投影阶段的剩余读取能力。尚未采用。
+[组合先导](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8267216378)准备中。仅预取下一矩阵的普通解码在 1K、4K 提高
+2.0429% 和 1.8981%，冷首词各多用 0.218 和 39.653 毫秒。单项未通过。
+下一步把 256 通道单行协作读取和先前多行筛查放到独立程序，仍关闭投机。
 
 [严格版 16K 分解和超连接上投影试验](evidence/qwen4-35b-strict-cost-20270101/README.md)
 均关闭 MTP。1K、4K 冷首词比严格版缩短 10.88% 和 12.04%，普通解码中位
