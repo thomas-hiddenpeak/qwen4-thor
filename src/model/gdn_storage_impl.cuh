@@ -13,7 +13,7 @@ struct alignas(16) Body {
 static_assert(sizeof(Body) == 384);
 
 __global__ void Store(const uint4* input, unsigned* table, int groups,
-                      int packs, unsigned* extra) {
+                      int packs, unsigned* extra, int capacity) {
   const int group = blockIdx.x * 8 + threadIdx.x / 32;
   const int lane = threadIdx.x % 32;
   // Load 32 x 64 BF16 with consecutive eight-pack row fragments,
@@ -43,9 +43,11 @@ __global__ void Store(const uint4* input, unsigned* table, int groups,
     data = vocab::Encode(raw, desc);
   } else {
     // The order of these planes is immaterial. Each descriptor owns its
-    // offset. Each slot admits even the all-raw representation.
+    // offset. Count even the excess groups. The consumer checks the
+    // final count before touching any part of this matrix's table.
     unsigned index = lane == 0 ? atomicAdd(extra, 1u) : 0;
     index = __shfl_sync(0xffffffffu, index, 0);
+    if (index >= static_cast<unsigned>(capacity)) return;
     desc = kRaw | index;
     data = {raw.x, raw.y, raw.z};
     reinterpret_cast<unsigned*>(body + groups)[index * 32 + lane] = raw.w;
@@ -137,59 +139,91 @@ __device__ __forceinline__ __nv_bfloat16 Dot(const Pack* x,
   return __float2bfloat16_rn(acc);
 }
 
+template <bool Compact>
 __global__ void Input(const Pack* x, Projection qkv, Projection z,
-                      Projection a, Projection b) {
+                      Projection a, Projection b, const unsigned* counts,
+                      const Pack* raw_qkv, const Pack* raw_z) {
   const int block = blockIdx.x;
-  if (block < 2) {
-    const Projection gate = block == 0 ? a : b;
-    gate.output[threadIdx.x] = WideDot(x, gate.weights, 256);
-    return;
-  }
   const bool first = block < 2 + 8192 / 32;
   const int warp = block - 2 - (first ? 0 : 8192 / 32);
-  const Projection p = first ? qkv : z;
-  p.output[warp * 32 + threadIdx.x] =
-      Dot<256, 2>(x, reinterpret_cast<const unsigned*>(p.weights),
-                  first ? kQkvGroups : kZGroups, warp);
+  if (block >= 2) {
+    const Projection p = first ? qkv : z;
+    const int groups = first ? kQkvGroups : kZGroups;
+    // All lanes own one matrix. The stream orders both stores before
+    // this launch, including the counters on the overflow path.
+    if (!Compact || counts[first ? 0 : 1] <=
+                        static_cast<unsigned>(groups / kTailRatio)) {
+      p.output[warp * 32 + threadIdx.x] =
+          Dot<256, 2>(x, reinterpret_cast<const unsigned*>(p.weights),
+                      groups, warp);
+      return;
+    }
+  }
+  Projection dense = block == 0 ? a : b;
+  if constexpr (Compact) {
+    if (block >= 2) {
+      dense = first ? qkv : z;
+      dense.weights = (first ? raw_qkv : raw_z) + warp * 32 * 256;
+      dense.output += warp * 32;
+    }
+  }
+  dense.output[threadIdx.x] = WideDot(x, dense.weights, 256);
 }
 
 constexpr size_t kZOffset = kHeader + kQkvGroups * kGroup;
-static_assert(kZOffset % 256 == 0);
+static_assert(kZOffset % 256 == 0 && kCompactQ % 256 == 0);
 static_assert(kGroup == sizeof(unsigned) + sizeof(Body) + 32 * sizeof(unsigned));
+static_assert(kCompactGroup == sizeof(unsigned) + sizeof(Body) +
+                                   32 * sizeof(unsigned) / kTailRatio);
 
 }  // namespace
 
-bool Build(void* slot, const uint16_t* qkv, const uint16_t* z,
+bool Build(View view, const uint16_t* qkv, const uint16_t* z,
            cudaStream_t stream) {
-  if (!slot || (reinterpret_cast<uintptr_t>(slot) & 15u) ||
-      !ValidInput(qkv) || !ValidInput(z))
-    return false;
-  auto* counts = static_cast<unsigned*>(slot);
+  if (!view.Valid() || !ValidInput(qkv) || !ValidInput(z)) return false;
+  const int ratio = view.Compact() ? kTailRatio : 1;
+  auto* base = view.qkv.data();
+  auto* table_z = view.Compact() ? view.z.data() : base + kZOffset;
+  auto* counts = reinterpret_cast<unsigned*>(base);
   if (cudaMemsetAsync(counts, 0, 2 * sizeof(unsigned), stream) != cudaSuccess)
     return false;
-  auto* base = static_cast<char*>(slot);
   Store<<<kQkvGroups / 8, 256, 0, stream>>>(
       reinterpret_cast<const uint4*>(qkv),
-      reinterpret_cast<unsigned*>(base + kHeader), kQkvGroups, 256, counts);
+      reinterpret_cast<unsigned*>(base + kHeader), kQkvGroups, 256, counts,
+      kQkvGroups / ratio);
   if (cudaGetLastError() != cudaSuccess) return false;
   Store<<<kZGroups / 8, 256, 0, stream>>>(
       reinterpret_cast<const uint4*>(z),
-      reinterpret_cast<unsigned*>(base + kZOffset), kZGroups, 256, counts + 1);
+      reinterpret_cast<unsigned*>(table_z), kZGroups, 256, counts + 1,
+      kZGroups / ratio);
   return cudaGetLastError() == cudaSuccess;
 }
 
-bool InputRow(const uint16_t* x, const void* slot, const uint16_t* a_w,
+bool InputRow(const uint16_t* x, View view, const uint16_t* a_w,
               const uint16_t* b_w, uint16_t* qkv, uint16_t* z, uint16_t* a,
-              uint16_t* b, cudaStream_t stream) {
-  if (!ValidInput(x) || !slot || (reinterpret_cast<uintptr_t>(slot) & 15u) ||
-      !ValidInput(a_w) || !ValidInput(b_w) || !qkv || !z || !a || !b)
+              uint16_t* b, cudaStream_t stream, const uint16_t* raw_qkv,
+              const uint16_t* raw_z) {
+  if (!view.Valid() || !ValidInput(x) || !ValidInput(a_w) || !ValidInput(b_w) ||
+      !qkv || !z || !a || !b)
     return false;
-  const auto* base = static_cast<const char*>(slot);
-  Input<<<2 + (8192 + 4096) / 32, 32, 0, stream>>>(
-      reinterpret_cast<const Pack*>(x),
-      Pair(reinterpret_cast<const uint16_t*>(base + kHeader), qkv),
-      Pair(reinterpret_cast<const uint16_t*>(base + kZOffset), z),
-      Pair(a_w, a), Pair(b_w, b));
+  const auto* base = view.qkv.data();
+  const auto launch = [&]<bool Compact>() {
+    const auto* table_z = Compact ? view.z.data() : base + kZOffset;
+    Input<Compact><<<2 + (8192 + 4096) / 32, 32, 0, stream>>>(
+        reinterpret_cast<const Pack*>(x),
+        Pair(reinterpret_cast<const uint16_t*>(base + kHeader), qkv),
+        Pair(reinterpret_cast<const uint16_t*>(table_z), z),
+        Pair(a_w, a), Pair(b_w, b), reinterpret_cast<const unsigned*>(base),
+        reinterpret_cast<const Pack*>(raw_qkv),
+        reinterpret_cast<const Pack*>(raw_z));
+  };
+  if (!view.Compact()) {
+    launch.operator()<false>();
+  } else if (ValidInput(raw_qkv) && ValidInput(raw_z)) {
+    launch.operator()<true>();
+  } else {
+    return false;
+  }
   return cudaGetLastError() == cudaSuccess;
 }
 

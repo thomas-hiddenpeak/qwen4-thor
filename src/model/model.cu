@@ -65,6 +65,29 @@ namespace {
 
 constexpr int kBlock = 256;
 
+// An expansion can overwrite the high trunk rows before RunLayers gets
+// control, even if the caller later fails. A single token owns row zero.
+Status ExpandModelTrunk(const Model& m, int rows, cudaStream_t stream) {
+  if (rows != 1) m.gdn_cache = {};
+  return ExpandTrunk(m.head, m.d_emb, m.d_trunk, rows, stream);
+}
+
+bool PlanGdnViews(const Model& m, gdn_storage::SplitViews& views) {
+  if (m.head_scratch.empty() || !m.d_ws || !m.d_trunk || !m.d_trunk2 ||
+      m.cfg.max_prefill < 2 || m.hc_dim() != 8192 ||
+      m.token_ws_bytes > vocab::kDenseBytes)
+    return false;
+  const auto tail = [&](uint16_t* trunk) {
+    const size_t width = m.hc_dim();
+    const size_t rows = m.cfg.max_prefill - 1;
+    return std::span<char>(reinterpret_cast<char*>(trunk + width),
+                           rows * width * sizeof(uint16_t));
+  };
+  auto dense = std::span<char>(static_cast<char*>(m.d_ws), vocab::kDenseBytes);
+  return gdn_storage::PlanSplit(dense.subspan(m.token_ws_bytes), m.head_scratch,
+                                tail(m.d_trunk), tail(m.d_trunk2), views);
+}
+
 void InvalidateVerifyCheckpoints(const Model& m) {
   m.verify_ckpt_rows = 0;
   m.verify_ckpt_slots.clear();
@@ -590,7 +613,8 @@ Status RunLayers(
     LogitsRows logits_rows = LogitsRows::kAllRows,
     bool sequence_last_rows = false, float** ssm_captures = nullptr,
     uint16_t** qkv_raw_captures = nullptr,
-    uint16_t** gated_n_captures = nullptr) {
+    uint16_t** gated_n_captures = nullptr,
+    std::span<PrefillLayerEvent> markers = {}) {
   // Checkpoints describe the most recent successful verify only. Invalidate
   // before any layer mutates recurrent state, including failed forwards.
   InvalidateVerifyCheckpoints(m);
@@ -603,7 +627,15 @@ Status RunLayers(
                       m.token_ws_bytes && logits && !trunk_out &&
                       !runtime::UsePrefillKernels();
   const size_t scratch = borrow ? m.token_ws_bytes : m.ws_bytes;
-  const int capacity = (m.ws_bytes - scratch) / gdn_storage::kSlot;
+  // In the split layout d_ws owns the original dense vocabulary allocation.
+  // One ordinary token never expands that vocabulary. Its head fits in the
+  // reserved prefix. Only use the split layout when every QKV and Z
+  // table fits. Never extend the layer workspace budget.
+  gdn_storage::SplitViews views;
+  const bool compact = borrow && PlanGdnViews(m, views);
+  const size_t slot =
+      compact ? gdn_storage::kCompactSlot : gdn_storage::kSlot;
+  const int capacity = compact ? views.size() : (m.ws_bytes - scratch) / slot;
   const int ready = stream == m.gdn_cache.stream ? m.gdn_cache.ready : 0;
   m.gdn_cache = {};
   // Every model entry point already owns the logical positions copied to
@@ -721,17 +753,20 @@ Status RunLayers(
     if (layer_timing) cudaEventRecord(lt_ev[2 * (l + 1)], stream);
     // Build at most one new layer per step. The original BF16 matrices
     // remain authoritative for prefill, verification and uncached layers.
-    void* gdn_inputs = nullptr;
+    gdn_storage::View gdn_inputs;
     if (!m.layers[l].is_full_attention && lin_idx < capacity &&
         lin_idx <= ready) {
       const auto& w = m.layers[l].linear;
-      gdn_inputs = static_cast<char*>(m.d_ws) + scratch +
-                   lin_idx * gdn_storage::kSlot;
+      if (compact) {
+        gdn_inputs = views[lin_idx];
+      } else {
+        auto* tail = static_cast<char*>(m.d_ws) + scratch;
+        gdn_inputs.qkv = {tail + lin_idx * slot, slot};
+      }
       if (lin_idx == ready &&
           (w.hidden_size != 2048 || w.in_qkv() != 8192 || w.v_dim() != 4096 ||
            w.nv != 32 ||
-           !gdn_storage::Build(gdn_inputs, w.in_proj_qkv, w.in_proj_z,
-                               stream)))
+           !gdn_storage::Build(gdn_inputs, w.in_proj_qkv, w.in_proj_z, stream)))
         return Status::Fail("GDN input view construction failed");
     }
     Status s = DecoderLayerForward(m.layers[l], trunk, ple_emb, next,
@@ -753,8 +788,16 @@ Status RunLayers(
                                    (m.layers[l].has_ple && gated_n_captures)
                                        ? gated_n_captures[ple_idx]
                                        : nullptr,
-                                   gdn_inputs);
+                                   gdn_inputs.qkv.empty() ? nullptr : &gdn_inputs);
     if (!s.ok()) return s;
+    if (!markers.empty() && markers.front().layers == l + 1) {
+      auto& done = markers.front();
+      done.error = cudaEventRecord(done.event, stream);
+      if (done.error != cudaSuccess)
+        return Status::Fail("RunLayers: prefill event record");
+      done.recorded = true;
+      markers = markers.subspan(1);
+    }
     if (layer_timing) cudaEventRecord(lt_ev[2 * (l + 2)], stream);
     if (!m.layers[l].is_full_attention) lin_idx++;
     if (m.layers[l].has_ple) ple_idx++;
@@ -794,7 +837,7 @@ Status RunLayers(
     return FinishLayerTiming(m, layer_timing, lt_ev, T);
   }
   const auto forward_head = [&](const uint16_t* input, int rows) {
-    if (m.head_scratch.empty())
+    if (m.head_scratch.empty() || compact)
       return HeadForward(m.head, input, logits, rows, m.d_ws, scratch,
                          stream);
     if (borrow)
@@ -829,7 +872,7 @@ Status RunLayers(
       std::fprintf(stderr,
                    "[35b] gdn_decode_views layers=%d front=%zu slot=%zu "
                    "workspace=%zu\n",
-                   count, scratch, gdn_storage::kSlot, m.ws_bytes);
+                   count, scratch, slot, m.ws_bytes);
     }
   }
   return result;
@@ -853,7 +896,8 @@ Status RunPrefill(const Model& m, const int32_t* input_ids, int T,
                   uint16_t* logits, cudaStream_t stream,
                   uint16_t* trunk_out = nullptr,
                   const VisionFeatures* vision = nullptr, int seq_id = 0,
-                  LogitsRows logits_rows = LogitsRows::kAllRows) {
+                  LogitsRows logits_rows = LogitsRows::kAllRows,
+                  std::span<PrefillLayerEvent> markers = {}) {
   const ModelConfig& cfg = m.cfg;
   if (T <= 0 || T > cfg.max_prefill || T > cfg.Capacity(seq_id))
     return Status::Fail("RunPrefill: invalid token capacity");
@@ -941,7 +985,7 @@ Status RunPrefill(const Model& m, const int32_t* input_ids, int T,
   if (!upload_status.ok()) return upload_status;
 
   // 3. trunk.
-  s = ExpandTrunk(m.head, m.d_emb, m.d_trunk, T, stream);
+  s = ExpandModelTrunk(m, T, stream);
   if (!s.ok()) return s;
 
   // 4. Build the PLE ngram history (host): for token t, the ngram_size-1
@@ -964,7 +1008,7 @@ Status RunPrefill(const Model& m, const int32_t* input_ids, int T,
   return RunLayers(m, LayerPass::kPrefill, m.d_trunk, m.d_trunk2, ids64.data(),
                    hist.data(), positions.data(), T, logits, stream, trunk_out,
                    nullptr, nullptr, 0, seq_id, nullptr, 0, nullptr, nullptr,
-                   logits_rows);
+                   logits_rows, false, nullptr, nullptr, nullptr, markers);
 }
 
 Status ModelForward(const Model& m, const int32_t* input_ids, int T,
@@ -1033,7 +1077,7 @@ Status ModelDecodeStep(const Model& m, int32_t token_id, int position,
   // 2-3. emb + trunk.
   Status s = EmbedLookup(m.head, m.d_ids, m.d_emb, 1, stream);
   if (!s.ok()) return s;
-  s = ExpandTrunk(m.head, m.d_emb, m.d_trunk, 1, stream);
+  s = ExpandModelTrunk(m, 1, stream);
   if (!s.ok()) return s;
 
   // 4. PLE ngram history for this token: the ngram_size-1 preceding tokens
@@ -1165,7 +1209,7 @@ static Status RunContinuation(
             static_cast<size_t>(visual_slice.first_feature) * cfg.hs,
         m.d_img_pos, m.d_emb, cfg.hs, rows);
   }
-  s = ExpandTrunk(m.head, m.d_emb, m.d_trunk, T, stream);
+  s = ExpandModelTrunk(m, T, stream);
   if (!s.ok()) return s;
 
   // PLE n-gram history: token t at absolute (base+t); its context spans the
@@ -1289,7 +1333,7 @@ Status ModelDecodeBatchMulti(const Model& m, const int32_t* tokens,
   // 3. emb + trunk (packed [B, ...]).
   Status s = EmbedLookup(m.head, m.d_ids, m.d_emb, B, stream);
   if (!s.ok()) return s;
-  s = ExpandTrunk(m.head, m.d_emb, m.d_trunk, B, stream);
+  s = ExpandModelTrunk(m, B, stream);
   if (!s.ok()) return s;
 
   // 4. Layer loop + head — NO reset, continues from each sequence's current
@@ -1421,7 +1465,7 @@ Status ModelVerifyMulti(const Model& m, const int32_t* tokens,
   // emb + trunk (packed [B*T, ...]).
   Status s = EmbedLookup(m.head, m.d_ids, m.d_emb, Ttot, stream);
   if (!s.ok()) return finish(s);
-  s = ExpandTrunk(m.head, m.d_emb, m.d_trunk, Ttot, stream);
+  s = ExpandModelTrunk(m, Ttot, stream);
   if (!s.ok()) return finish(s);
 
   // Layer loop + head — NO reset; per-token state via d_token_seq_id, and
@@ -1567,7 +1611,7 @@ Status ModelPrefillBatch(const Model& m, const int32_t* tokens,
   // emb + trunk (packed [Ttot, ...]).
   Status s = EmbedLookup(m.head, m.d_ids, m.d_emb, Ttot, stream);
   if (!s.ok()) return s;
-  s = ExpandTrunk(m.head, m.d_emb, m.d_trunk, Ttot, stream);
+  s = ExpandModelTrunk(m, Ttot, stream);
   if (!s.ok()) return s;
 
   // Layer loop + head. Per-token pooled state via d_token_seq_id; variable
@@ -1711,7 +1755,7 @@ Status ModelMixedBatch(const Model& m, const int32_t* tokens, const int* lens,
 
   Status s = EmbedLookup(m.head, m.d_ids, m.d_emb, Ttot, stream);
   if (!s.ok()) return s;
-  s = ExpandTrunk(m.head, m.d_emb, m.d_trunk, Ttot, stream);
+  s = ExpandModelTrunk(m, Ttot, stream);
   if (!s.ok()) return s;
 
   RaggedBatch ragged2;
@@ -1923,7 +1967,8 @@ Status ModelPrefillTextChunk(const Model& m, ModelSequence* seq,
                             int chunk_length, uint16_t* logits,
                             cudaStream_t stream, uint16_t* trunk_out,
                             LogitsRows logits_rows,
-                            SequenceCompletion completion) {
+                            SequenceCompletion completion,
+                            std::span<PrefillLayerEvent> markers) {
   if (!seq || !prompt)
     return Status::Fail("ModelPrefillTextChunk: null sequence or prompt");
   const int base = seq->position;
@@ -1933,6 +1978,15 @@ Status ModelPrefillTextChunk(const Model& m, ModelSequence* seq,
       chunk_length > m.cfg.max_prefill || chunk_length > prompt_length - base ||
       seq->seq_id < 0 || seq->seq_id >= m.cfg.max_seq)
     return Status::Fail("ModelPrefillTextChunk: invalid sequence or range");
+  int previous = 0;
+  for (const auto& point : markers) {
+    if (base || logits || trunk_out || chunk_length == prompt_length ||
+        completion != SequenceCompletion::kDeferred || !point.event ||
+        point.recorded || point.error != cudaSuccess ||
+        point.layers <= previous || point.layers >= m.cfg.num_layers)
+      return Status::Fail("ModelPrefillTextChunk: invalid prefix event");
+    previous = point.layers;
+  }
   const auto next = base + chunk_length == prompt_length
                         ? ModelSequence::Stage::kDecode
                         : ModelSequence::Stage::kPrefill;
@@ -1940,7 +1994,7 @@ Status ModelPrefillTextChunk(const Model& m, ModelSequence* seq,
                          next, m.cfg.Capacity(seq->seq_id));
   if (!s.ok()) return s;
   s = base == 0 ? RunPrefill(m, prompt, chunk_length, logits, stream, trunk_out,
-                             nullptr, seq->seq_id, logits_rows)
+                             nullptr, seq->seq_id, logits_rows, markers)
                 : ModelPrefillContinuation(m, prompt + base, chunk_length, base,
                                            seq->history.data(), logits, stream,
                                            trunk_out, seq->seq_id, logits_rows);
