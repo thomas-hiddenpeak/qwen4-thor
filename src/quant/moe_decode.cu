@@ -20,6 +20,8 @@
 
 #include <cublasLt.h>
 #include <cuda_bf16.h>
+#include <cuda_fp4.h>
+#include <cuda_fp8.h>
 
 #include <cstdio>
 #include <cstdlib>
@@ -94,6 +96,45 @@ __device__ __forceinline__ size_t SfOffsetDev(int row, int group,
 // Expressions and BF16 boundary match GatherQuantKernel/SwiGLUQuantKernel.
 // Only the placement of each independent row changes. Row r = token t = r/k,
 // slot r%k; its expert is expert_ids[r].
+// Match FloatToE2m1Code: negative zero maps to positive zero and NaN
+// falls through the magnitude comparisons to positive six. Negative
+// nonzero values that round to zero must retain the sign bit.
+__device__ __forceinline__ float Fp4Input(float x) {
+  return fminf(__fadd_rn(x, 0.0f), 6.0f);
+}
+
+template <bool Native>
+__device__ __forceinline__ uint8_t PackActivation(
+    uint8_t* dst, const float (&a)[16], float gmax, float inv_scale) {
+  const float block_scale = gmax > 0.0f ? gmax / 6.0f : 1.0f;
+  const float scale = block_scale / inv_scale;
+  uint8_t sf_code;
+  float decoded;
+  if constexpr (Native) {
+    sf_code = __nv_cvt_float_to_fp8(fabsf(scale), __NV_SATFINITE, __NV_E4M3);
+    decoded = __half2float(__nv_cvt_fp8_to_halfraw(sf_code, __NV_E4M3));
+  } else {
+    sf_code = FloatToE4m3(scale);
+    decoded = E4m3ToFloat(sf_code);
+  }
+  const float eff = decoded * inv_scale;
+  const float inv = eff > 0.0f ? 1.0f / eff : 0.0f;
+#pragma unroll
+  for (int j = 0; j < 8; ++j) {
+    const float x = a[2 * j] * inv;
+    const float y = a[2 * j + 1] * inv;
+    if constexpr (Native) {
+      dst[j] = __nv_cvt_float2_to_fp4x2(
+          make_float2(Fp4Input(x), Fp4Input(y)), __NV_E2M1, cudaRoundNearest);
+    } else {
+      const int c0 = FloatToE2m1Code(x);
+      const int c1 = FloatToE2m1Code(y);
+      dst[j] = static_cast<uint8_t>((c1 << 4) | (c0 & 0xF));
+    }
+  }
+  return sf_code;
+}
+
 template <bool Down, int Hidden, int Mid>
 __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
                                        const int32_t* expert_ids,
@@ -149,17 +190,9 @@ __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
     }
     gmax = fmaxf(gmax, fabsf(a[j]));
   }
-  const float block_scale = gmax > 0.0f ? gmax / 6.0f : 1.0f;
-  const uint8_t sf_code = FloatToE4m3(block_scale / inv_scale);
-  const float eff = E4m3ToFloat(sf_code) * inv_scale;
-  const float inv = eff > 0.0f ? 1.0f / eff : 0.0f;
   uint8_t* dst = packed + r * packed_stride + g * 8;
-#pragma unroll
-  for (int j = 0; j < 8; ++j) {
-    const int c0 = FloatToE2m1Code(a[2 * j] * inv);
-    const int c1 = FloatToE2m1Code(a[2 * j + 1] * inv);
-    dst[j] = static_cast<uint8_t>((c1 << 4) | (c0 & 0xF));
-  }
+  const uint8_t sf_code =
+      PackActivation<Hidden == 2048 && Mid == 512>(dst, a, gmax, inv_scale);
   // Row zero of a separate full swizzle atom for each row.
   static_assert(g_tiles * 512 <= scale_stride);
   scales[r * scale_stride + (g / 4) * 512 + g % 4] = sf_code;
@@ -296,17 +329,9 @@ __global__ void MoEDecodeGroupGatherKernel(
     }
     gmax = fmaxf(gmax, fabsf(a[j]));
   }
-  const float block_scale = gmax > 0.0f ? gmax / 6.0f : 1.0f;
-  const uint8_t sf_code = FloatToE4m3(block_scale / inv_scale);
-  const float eff = E4m3ToFloat(sf_code) * inv_scale;
-  const float inv = eff > 0.0f ? 1.0f / eff : 0.0f;
   uint8_t* dst_p = packed + static_cast<size_t>(dst) * packed_stride + g * 8;
-#pragma unroll
-  for (int j = 0; j < 8; ++j) {
-    const int c0 = FloatToE2m1Code(a[2 * j] * inv);
-    const int c1 = FloatToE2m1Code(a[2 * j + 1] * inv);
-    dst_p[j] = static_cast<uint8_t>((c1 << 4) | (c0 & 0xF));
-  }
+  const uint8_t sf_code =
+      PackActivation<Prefill35>(dst_p, a, gmax, inv_scale);
   // The prefill plan reserves ceil(rows / 128) swizzle atoms per expert.
   const int first_atom = Prefill35 ? scale_base[e] : offset[e];
   const size_t base = static_cast<size_t>(first_atom) * atom;

@@ -26,6 +26,9 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+研究分支正在验证[无投机专家路径](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8240056082)。
+先比较真实 256 选 8、激活转换组合的 HTTP 延迟。未验收，仍用下方主线。
+
 [#1732 普通推理与前缀分段校验](evidence/qwen4-35b-prefix-burst-20261231/README.md)
 通过本轮 L2。35B 源码采用有序投影写回、GDN 列归并、单行超连接和完整
 词表可逆存储。大块共享前缀分两段校验。相对[上版](evidence/qwen4-35b-balance-20261231/README.md)，

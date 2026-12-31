@@ -212,6 +212,56 @@ __global__ void RouterTopkKernel(const uint16_t* __restrict__ logits,
   }
 }
 
+// A warp sees every resident 35B logit. The upper 16 bits of each key
+// order BF16 numerically. The low byte favors the lowest expert ID on
+// ties, including signed zeros. A zero key retains the generic scan's
+// sentinel value and ID when no logit beats its initial maximum.
+__global__ void RouterTopk35(const uint16_t* __restrict__ logits,
+                             int32_t* __restrict__ ids,
+                             float* __restrict__ weights, int tokens) {
+  constexpr unsigned mask = 0xffffffffu;
+  const int t = blockIdx.x * 4 + threadIdx.x / 32;
+  if (t >= tokens) return;
+  const int lane = threadIdx.x % 32;
+  const uint16_t* row = logits + static_cast<size_t>(t) * 256;
+  unsigned keys[8];
+#pragma unroll
+  for (int i = 0; i < 8; ++i) {
+    const unsigned id = 32 * i + lane;
+    const unsigned bits = row[id];
+    const unsigned raw = bits == 0x8000u ? 0u : bits;
+    const unsigned rank = raw ^ ((raw & 0x8000u) ? 0xffffu : 0x8000u);
+    keys[i] = Bf16ToFloat(bits) > -1e30f ? (rank << 8) | (255u - id) : 0u;
+  }
+
+  unsigned selected = 0;
+#pragma unroll
+  for (int i = 0; i < 8; ++i) {
+    unsigned best = 0;
+#pragma unroll
+    for (int j = 0; j < 8; ++j) best = max(best, keys[j]);
+    const unsigned winner = __reduce_max_sync(mask, best);
+    if (lane == i) selected = winner;
+#pragma unroll
+    for (int j = 0; j < 8; ++j)
+      if (keys[j] == winner) keys[j] = 0;
+  }
+
+  // Use the original BF16 value, then sum the eight exponentials in
+  // slot order. All lanes participate in every shuffle.
+  const int id = selected ? 255 - static_cast<int>(selected & 255) : 0;
+  const float v = selected ? Bf16ToFloat(row[id]) : -1e30f;
+  const float prob = __expf(v - __shfl_sync(mask, v, 0));
+  float sum = 0;
+#pragma unroll
+  for (int i = 0; i < 8; ++i) sum += __shfl_sync(mask, prob, i);
+  if (lane < 8) {
+    const size_t slot = static_cast<size_t>(t) * 8 + lane;
+    ids[slot] = id;
+    weights[slot] = prob * (1.0f / sum);
+  }
+}
+
 #ifdef Q4T_MOE_REPLAY_DIAGNOSTIC
 // Diagnostic-only: IDs have been validated and copied by the owning wrapper.
 // Preserve the production FP32 operation and slot order exactly.
@@ -472,9 +522,10 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
   Status s;
   // 1. The resident 35B single-row path can also produce d_gu here.
   // Its scratch is disjoint from the router and the routed expert workspace.
-  const bool joint = OrderedProjectionScope::Enabled() && !residency &&
-                     T == 1 && hs == 2048 && E == 256 && k == 8 &&
-                     shared_is == 512;
+  const bool resident35 = OrderedProjectionScope::Enabled() && !residency &&
+                          hs == 2048 && E == 256 && k == 8 &&
+                          shared_is == 512;
+  const bool joint = resident35 && T == 1;
   if (joint) {
     if (!OrderedMoeRow(x, extra.gate, extra.shared_gu, d_logits, d_gu, stream))
       return Status::Fail("ordered MoE input projection launch failed");
@@ -490,7 +541,11 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
                                            E, k);
   } else
 #endif
-  RouterTopkKernel<<<T, kBlock, 0, stream>>>(d_logits, d_eid, d_rw, T, E, k);
+  if (resident35) {
+    RouterTopk35<<<(T + 3) / 4, 128, 0, stream>>>(d_logits, d_eid, d_rw, T);
+  } else {
+    RouterTopkKernel<<<T, kBlock, 0, stream>>>(d_logits, d_eid, d_rw, T, E, k);
+  }
   if (cudaGetLastError() != cudaSuccess) return Status::Fail("topk launch");
   if (trace) {
     s = trace->CaptureLayer(layer_id, d_eid, T, k, stream);
