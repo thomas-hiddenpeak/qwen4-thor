@@ -547,7 +547,7 @@ Status DecoderLayerForward(const DecoderLayer& layer,
                            int ckpt_stride, float* ssm_capture,
                            uint16_t* qkv_raw_capture,
                            uint16_t* gated_n_capture,
-                           const void* gdn_inputs) {
+                           std::span<const char> gdn_inputs) {
   const int hs = layer.hs, hc_dim = layer.hc_dim, hc = layer.hc;
   if (T <= 0) return Status();
   // Pooled recurrent-state slices for this sequence (seq_id selects the

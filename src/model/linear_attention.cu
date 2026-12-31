@@ -1527,7 +1527,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
                               float* ssm_capture,
                               uint16_t* conv_capture,
                               uint16_t* qkv_raw_capture, int layer_id,
-                              const void* gdn_inputs) {
+                              std::span<const char> gdn_inputs) {
   const int hs = w.hidden_size;
   const int nkh = w.nkh, nv = w.nv, kd = w.kd, vd = w.vd, conv_k = w.conv_k;
   const int qk = nkh * kd;
@@ -1632,10 +1632,11 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
       w.in_proj_qkv_fp8.w == nullptr && (hs % 8) == 0;
   const bool gdn_row = ordered && T == 1 && hs == 2048 && in_qkv == 8192 &&
                        v_dim == 4096 && nv == 32;
-  if (gdn_inputs) {
+  if (!gdn_inputs.empty()) {
     if (!gdn_row ||
-        !gdn_storage::InputRow(x, gdn_inputs, w.in_proj_a, w.in_proj_b,
-                               d_qkv_raw, d_z, d_a, d_beta, stream))
+        !gdn_storage::InputRow(x, gdn_inputs.data(), w.in_proj_a, w.in_proj_b,
+                               d_qkv_raw, d_z, d_a, d_beta, stream,
+                               gdn_inputs.size(), w.in_proj_qkv, w.in_proj_z))
       return Status::Fail("stored GDN input projection launch failed");
   } else if (gdn_row) {
     if (!OrderedGdnRow(x, w.in_proj_qkv, w.in_proj_z, w.in_proj_a, w.in_proj_b,

@@ -31,6 +31,7 @@
 #include <cuda_runtime.h>
 
 #include <cstdint>
+#include <span>
 #include <string>
 
 #include "q4t/io/weight_loader.h"
@@ -153,7 +154,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w, const uint16_t* x
                               uint16_t* conv_capture = nullptr,
                               uint16_t* qkv_raw_capture = nullptr,
                               int layer_id = -1,
-                              const void* gdn_inputs = nullptr);
+                              std::span<const char> gdn_inputs = {});
 
 }  // namespace model
 }  // namespace q4t

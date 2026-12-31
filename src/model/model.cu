@@ -603,7 +603,17 @@ Status RunLayers(
                       m.token_ws_bytes && logits && !trunk_out &&
                       !runtime::UsePrefillKernels();
   const size_t scratch = borrow ? m.token_ws_bytes : m.ws_bytes;
-  const int capacity = (m.ws_bytes - scratch) / gdn_storage::kSlot;
+  // In the split layout d_ws owns the original dense vocabulary allocation.
+  // One ordinary token never expands that vocabulary. Its head fits in the
+  // reserved prefix, leaving both the dense tail and head_scratch available
+  // for independent whole slots. Never extend the layer workspace budget.
+  const bool compact = borrow && !m.head_scratch.empty();
+  const size_t slot =
+      compact ? gdn_storage::kCompactSlot : gdn_storage::kSlot;
+  const size_t extent = compact ? vocab::kDenseBytes : m.ws_bytes;
+  const int primary = (extent - scratch) / slot;
+  const int extra = compact ? m.head_scratch.size() / slot : 0;
+  const int capacity = primary + extra;
   const int ready = stream == m.gdn_cache.stream ? m.gdn_cache.ready : 0;
   m.gdn_cache = {};
   // Every model entry point already owns the logical positions copied to
@@ -721,17 +731,21 @@ Status RunLayers(
     if (layer_timing) cudaEventRecord(lt_ev[2 * (l + 1)], stream);
     // Build at most one new layer per step. The original BF16 matrices
     // remain authoritative for prefill, verification and uncached layers.
-    void* gdn_inputs = nullptr;
+    std::span<char> gdn_inputs;
     if (!m.layers[l].is_full_attention && lin_idx < capacity &&
         lin_idx <= ready) {
       const auto& w = m.layers[l].linear;
-      gdn_inputs = static_cast<char*>(m.d_ws) + scratch +
-                   lin_idx * gdn_storage::kSlot;
+      if (lin_idx < primary) {
+        auto* tail = static_cast<char*>(m.d_ws) + scratch;
+        gdn_inputs = {tail + lin_idx * slot, slot};
+      } else {
+        gdn_inputs = m.head_scratch.subspan((lin_idx - primary) * slot, slot);
+      }
       if (lin_idx == ready &&
           (w.hidden_size != 2048 || w.in_qkv() != 8192 || w.v_dim() != 4096 ||
            w.nv != 32 ||
-           !gdn_storage::Build(gdn_inputs, w.in_proj_qkv, w.in_proj_z,
-                               stream)))
+           !gdn_storage::Build(gdn_inputs.data(), w.in_proj_qkv, w.in_proj_z,
+                               stream, gdn_inputs.size())))
         return Status::Fail("GDN input view construction failed");
     }
     Status s = DecoderLayerForward(m.layers[l], trunk, ple_emb, next,
@@ -794,12 +808,9 @@ Status RunLayers(
     return FinishLayerTiming(m, layer_timing, lt_ev, T);
   }
   const auto forward_head = [&](const uint16_t* input, int rows) {
-    if (m.head_scratch.empty())
+    if (m.head_scratch.empty() || borrow)
       return HeadForward(m.head, input, logits, rows, m.d_ws, scratch,
                          stream);
-    if (borrow)
-      return HeadForward(m.head, input, logits, rows, m.head_scratch.data(),
-                         m.head_scratch.size(), stream);
     return HeadForward(m.head, input, logits, rows, m.head_scratch.data(),
                        m.head_scratch.size(), stream,
                        {static_cast<uint16_t*>(m.d_ws),
@@ -829,7 +840,7 @@ Status RunLayers(
       std::fprintf(stderr,
                    "[35b] gdn_decode_views layers=%d front=%zu slot=%zu "
                    "workspace=%zu\n",
-                   count, scratch, gdn_storage::kSlot, m.ws_bytes);
+                   count, scratch, slot, m.ws_bytes);
     }
   }
   return result;
