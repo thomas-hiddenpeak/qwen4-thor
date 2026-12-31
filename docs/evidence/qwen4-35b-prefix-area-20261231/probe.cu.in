@@ -1,0 +1,267 @@
+#include <cuda_bf16.h>
+#include <cuda_runtime.h>
+
+#include "q4t/model/linear.h"
+
+#include <bit>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+namespace trial {
+constexpr int kDepth = 2048;
+constexpr int kChunk = 512;
+}  // namespace trial
+
+float Endpoint(double value, bool upper) {
+  const float f = static_cast<float>(value);
+  if (upper && f < value) return std::nextafter(f, INFINITY);
+  if (!upper && f > value) return std::nextafter(f, -INFINITY);
+  return f;
+}
+
+void Check(bool ok) {
+  if (!ok) std::abort();
+}
+
+template <class T>
+T* Device(size_t n) {
+  T* p;
+  Check(cudaMalloc(&p, n * sizeof(T)) == cudaSuccess);
+  return p;
+}
+
+uint16_t Bits(float value) {
+  return __bfloat16_as_ushort(__float2bfloat16_rn(value));
+}
+
+float Native(uint16_t value) {
+  return std::bit_cast<float>(static_cast<uint32_t>(value) << 16);
+}
+
+void Run(const char* label, int m, int n, int constructed,
+         int k = trial::kDepth) {
+  constexpr size_t bytes = 32u << 20;
+  Check(m > 0 && m <= trial::kChunk);
+  std::vector<uint16_t> host_x(m * k), host_w(n * k);
+  uint32_t seed = 0x39298411u;
+  auto sample = [&] {
+    seed ^= seed << 13;
+    seed ^= seed >> 17;
+    seed ^= seed << 5;
+    return Bits((static_cast<int>(seed & 65535) - 32768) * 0x1p-15f);
+  };
+  for (auto& element : host_x) element = sample();
+  for (auto& element : host_w) element = sample();
+  if (constructed) {
+    for (auto& element : host_w) element = Bits(1);
+    if (constructed == 5) {
+      for (int i = 0; i < n * k; ++i) {
+        const int j = i % k;
+        if (j < k - 64 && (j % 64 >= 16 && j % 64 < 48))
+          host_w[i] = Bits(0x1p-10f);
+      }
+    }
+    for (int row = 0; row < m; ++row) {
+      auto* input = host_x.data() + row * k;
+      const float sign = row % 2 == 0 ? 1.f : -1.f;
+      if (constructed == 6) {
+        // Prefix excursions between adjacent 16-channel checkpoints.
+        for (int j = 0; j < k - 16; ++j) {
+          const int t = j % 16;
+          const float tiny[] = {0x1p-22f, 0x1.02p-22f, 0x1.fep-23f};
+          input[j] = Bits(sign * (t < 4 ? 1.f :
+                         (t < 12 ? tiny[(row / 2) % 3] : -1.f)));
+        }
+        for (int j = k - 16; j < k; ++j) input[j] = 0;
+        input[k - 16] = Bits(sign * 0.5f);
+        input[k - 15] = Bits(sign * (128 - row / 6) * 0x1p-16f);
+        continue;
+      }
+      if (constructed == 2) {
+        input[0] = Bits(sign);
+        for (int j = 1; j < k - 1; ++j) input[j] = Bits(sign * 0x1p-24f);
+        input[k - 1] = Bits(-sign);
+        continue;
+      }
+      if (constructed == 5) {
+        const int repeats = 16 + (row / 2) % 16;
+        for (int j = 0; j < k; ++j) {
+          float x = 0.f;
+          if (j < 64 * repeats) {
+            const int t = j % 64;
+            x = t < 16 ? 1.f : (t < 48 ? 0x1p-10f : -1.f);
+          } else if (j == k - 64) {
+            x = 0.5f;
+          } else if (j == k - 63) {
+            x = 0x1p-9f;
+          }
+          input[j] = Bits(sign * x);
+        }
+        continue;
+      }
+      if (constructed == 4) {
+        const int shift = row / 2;
+        for (int j = 0; j < shift; ++j) input[j] = Bits(0.f);
+        for (int j = shift; j < shift + 256; ++j) input[j] = Bits(sign);
+        for (int j = shift + 256; j < k - 240; ++j)
+          input[j] = Bits(sign * 0x1p-16f);
+        for (int j = k - 240; j < k - 1; ++j) input[j] = Bits(-sign);
+        input[k - 1] = Bits(-sign * .9375f);
+        continue;
+      }
+      if (constructed == 3) {
+        for (int j = 0; j < 256; ++j) input[j] = Bits(sign);
+        for (int j = 256; j < k - 240; ++j) {
+          input[j] = Bits(sign * 0x1p-16f);
+        }
+        for (int j = k - 240; j < k - 1; ++j) input[j] = Bits(-sign);
+        input[k - 1] = Bits(-sign * .9375f);
+        continue;
+      }
+      input[0] = Bits(1);
+      input[1] = Bits((256 - row % 32) * 0x1p-16f);
+      const float small[] = {0x1p-24f, 0x1.02p-24f, 0x1.fep-25f, 0x1.1p-24f};
+      for (int j = 2; j < k; ++j) input[j] = Bits(small[row / 32]);
+    }
+  }
+  auto* x = Device<uint16_t>(m * k);
+  auto* w = Device<uint16_t>(n * k);
+  auto* ref = Device<uint16_t>(m * n);
+  auto* y = Device<uint16_t>(m * n);
+  auto* space = Device<unsigned char>(bytes);
+  Check(cudaMemcpy(x, host_x.data(), m * k * 2, cudaMemcpyHostToDevice) ==
+        cudaSuccess);
+  Check(cudaMemcpy(w, host_w.data(), n * k * 2, cudaMemcpyHostToDevice) ==
+        cudaSuccess);
+  // Sentinel for either correction or direct outputs left unwritten.
+  Check(cudaMemset(y, 0xff, m * n * 2) == cudaSuccess);
+  Check(q4t::model::OrderedProjection(x, w, ref, m, n, k, nullptr));
+  q4t::model::OrderedProjectionScope scope(true);
+  const auto result = q4t::model::Bf16Gemm(x, w, y, m, n, k, 1.f, 0.f,
+                                           space, bytes, nullptr);
+  Check(result.has_algo && result.status == CUBLAS_STATUS_SUCCESS);
+  Check(cudaDeviceSynchronize() == cudaSuccess);
+  std::vector<uint16_t> baseline(m * n), screened(m * n);
+  auto* debug = Device<uint16_t>(m * n);
+  auto* trace = Device<float4>(m * n);
+  Check(cudaMemset(debug, 0xff, m * n * 2) == cudaSuccess);
+  Check(cudaMemset(trace, 0xff, m * n * sizeof(float4)) == cudaSuccess);
+  Check(q4t::model::StudyPrefixArea(x, w, debug, m, n, k, space, bytes,
+                                     nullptr,
+                                     trace));
+  Check(cudaDeviceSynchronize() == cudaSuccess);
+  std::vector<uint16_t> diagnostics(m * n);
+  std::vector<float4> stats(m * n);
+  std::vector<float> norms(n + m);
+  auto receive = [](auto& vector, const auto* device) {
+    Check(cudaMemcpy(vector.data(), device, vector.size() * sizeof(*device),
+                     cudaMemcpyDeviceToHost) == cudaSuccess);
+  };
+  receive(baseline, ref);
+  receive(screened, y);
+  receive(stats, trace);
+  receive(diagnostics, debug);
+  receive(norms, reinterpret_cast<const float*>(space));
+  Check(diagnostics == screened);
+  int raw = 0, redo = 0, missed = 0, example = -1;
+  int old_redo = 0, old_miss = 0;
+  for (int i = 0; i < m * n; ++i) {
+    const float value = stats[i].x;
+    const float prefix = stats[i].y;
+    const auto a = norms[n + i / n];
+    const auto b = norms[i % n];
+    const float magnitude = a * b;
+    const float old = 0x1p-14f * std::fmax(
+        std::fabs(value), magnitude * (0.5f / std::sqrt(float(k))));
+    const float radius = 1.25f * 0x1p-20f * (prefix + 0.5f * magnitude);
+    Check(std::isfinite(Native(screened[i])));
+    Check(stats[i].w == 0.f || stats[i].w == 1.f);
+    Check(std::isfinite(value) && std::isfinite(prefix));
+    Check(prefix >= std::fabs(value) && std::isfinite(radius));
+    Check(stats[i].z == radius);
+    const bool changed = Bits(value) != baseline[i];
+    auto crosses = [&](float r) {
+      return r < 0x1p-126f || Bits(Endpoint(double(value) - r, false)) !=
+                           Bits(Endpoint(double(value) + r, true));
+    };
+    const bool ambiguous = crosses(radius);
+    Check(ambiguous == (stats[i].w == 1.f));
+    const bool earlier = crosses(old);
+    old_redo += earlier;
+    old_miss += !earlier && changed;
+    raw += changed;
+    redo += ambiguous;
+    if (screened[i] != baseline[i]) {
+      if (example < 0) example = i;
+      ++missed;
+    }
+    Check(screened[i] == (ambiguous ? baseline[i] : Bits(value)));
+    if (constructed && i % n == 0) {
+      float ordered = 0;
+      for (int j = 0; j < k; ++j) {
+        ordered = std::fma(Native(host_x[(i / n) * k + j]),
+                           Native(host_w[j]), ordered);
+      }
+      Check(Bits(ordered) == baseline[i]);
+    }
+  }
+  std::printf("{\"label\":\"%s\",\"m\":%d,\"n\":%d,\"raw\":%d,"
+              "\"redo\":%d,\"missed\":%d", label, m, n, raw, redo, missed);
+  std::printf(",\"k\":%d,\"end_redo\":%d,\"end_misses\":%d",
+              k, old_redo, old_miss);
+  // Reconstruct both schedules on the host using per-output flags. These
+  // are logical counts, not GPU event timings or measured traffic.
+  std::printf(",\"tiles\":[");
+  int total = 0;
+  const int side = k == 256 ? 32 : 64;
+  for (int row = 0; row < m; row += side) {
+    for (int col = 0; col < n; col += side) {
+      int count = 0;
+      int groups = 0;
+      for (int r = row; r < row + side && r < m; ++r) {
+        int selected = 0;
+        for (int c = col; c < col + side; ++c)
+          selected += stats[r * n + c].w == 1.f;
+        groups += (selected + 3) / 4;
+        count += selected;
+      }
+      total += count;
+      Check(groups <= side * side / 4);
+      std::printf("%s[%d,%d]", row || col ? "," : "", count, groups);
+    }
+  }
+  Check(total == redo);
+  std::printf("]");
+  if (example >= 0) {
+    std::printf(",\"index\":%d,\"estimate\":%.9g,\"expected\":%.9g,"
+                "\"observed\":%.9g", example, stats[example].x,
+                Native(baseline[example]), Native(screened[example]));
+  }
+  std::puts("}");
+  std::fflush(stdout);
+  Check(cudaFree(trace) == cudaSuccess);
+  Check(cudaFree(debug) == cudaSuccess);
+  Check(cudaFree(space) == cudaSuccess);
+  for (auto* p : {x, w, y, ref}) Check(cudaFree(p) == cudaSuccess);
+}
+
+int main() {
+  Run("short", 5, 8192, 0);
+  Run("tail", 257, 4096, 0);
+  Run("tile", 512, 8192, 0);
+  Run("half_ulp", 128, 4096, 1);
+  Run("narrow", 65, 1024, 0);
+  Run("signed", 64, 1024, 2);
+  Run("grouped", 64, 1024, 3);
+  Run("shifted", 128, 1024, 4);
+  Run("repeated", 32, 1024, 5);
+  Run("up_tail", 65, 8192, 0, 256);
+  Run("up_signed", 33, 8192, 2, 256);
+  Run("out_tail", 129, 2048, 0, 4096);
+  Run("out_grouped", 64, 2048, 3, 4096);
+  Run("inside_up", 33, 8192, 6, 256);
+  Run("inside_input", 64, 1024, 6, 2048);
+  Run("inside_out", 64, 2048, 6, 4096);
+}
