@@ -535,6 +535,15 @@ Status ModelPrefill(const Model& m, ModelSequence* seq, const int32_t* input_ids
                     LogitsRows logits_rows = LogitsRows::kAllRows,
                     SequenceCompletion completion = SequenceCompletion::kWait);
 
+// Signals completion of a prefix of the layer stack, not the whole chunk.
+// The caller owns the event and must still commit the sequence.
+struct PrefillLayerEvent {
+  int layers;
+  cudaEvent_t event = nullptr;
+  cudaError_t error = cudaSuccess;
+  bool recorded = false;
+};
+
 // Submit a chunk from the committed prefix. kDeferred requires completion
 // before the next chunk or reuse. The final chunk transitions to kDecode only
 // after successful completion. Failed execution requires reset before reuse.
@@ -546,7 +555,8 @@ Status ModelPrefillTextChunk(const Model& m, ModelSequence* seq,
                             uint16_t* trunk_out = nullptr,
                             LogitsRows logits_rows = LogitsRows::kAllRows,
                             SequenceCompletion completion =
-                                SequenceCompletion::kWait);
+                                SequenceCompletion::kWait,
+                            std::span<PrefillLayerEvent> markers = {});
 
 struct VisionPrefillPlan;
 // Continue a validated full visual prompt with absolute positions and the

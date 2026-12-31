@@ -5,6 +5,7 @@
 #include <sys/stat.h>
 
 #include <algorithm>
+#include <array>
 #include <cstring>
 #include <filesystem>
 #include <stdexcept>
@@ -115,6 +116,75 @@ Q4T_TEST(target_session_ranges_preserve_effective_state_and_slot_offsets) {
                                         &ranges));
     f.model.layers[0].ple_conv_state = nullptr;
     Q4T_CHECK(!TargetSessionStateRanges(f.model, 1, 5, &ranges));
+  }
+  return true;
+}
+
+Q4T_TEST(shared_35b_restores_only_live_raw_rows_and_all_completed_keys) {
+  Directory directory;
+  SessionCache cache(IsolatedWorkerDomain::kPrefixCache);
+  Q4T_CHECK(cache.Open(directory.path, 1, 1 << 20, false, false, true));
+  constexpr auto shared = TargetStateUse::kSharedPrefix;
+  constexpr auto layout = SessionLayout::kTarget;
+  constexpr int width = 128;
+  for (bool ragged : {false, true}) {
+    Fixture f(ragged);
+    auto& layer = f.model.layers[1];
+    layer.full.idx_head_dim = width;
+    f.raw.resize(32 * width);
+    f.comp.resize(32 * width);
+    layer.idx_raw = f.raw.data();
+    layer.idx_comp = f.comp.data();
+    std::vector<SessionRange> ranges;
+    Q4T_CHECK(TargetSessionStateRanges(f.model, 1, 8, &ranges, shared));
+    Q4T_CHECK(ranges.at(4).bytes == 8 * width * 2);
+    f.model.cfg.family = io::TextFamily::kQwen4Moe35B;
+    for (int prefix = 1; prefix < 12; ++prefix) {
+      Q4T_CHECK(TargetSessionStateRanges(f.model, 1, prefix, &ranges));
+      Q4T_CHECK(ranges.at(4).bytes == size_t(prefix) * width * 2);
+      std::array<size_t, 2> ends{};
+      Q4T_CHECK(TargetSessionStateRanges(f.model, 1, prefix, &ranges,
+                                          shared, ends));
+      const int groups = prefix / 4;
+      const int tail = prefix % 4;
+      Q4T_CHECK(ends[0] == 3 && ends[1] == 4u + (tail > 0) + (groups > 0));
+      Q4T_CHECK(ends[1] + 3 == ranges.size());
+      for (size_t i = 0; i < f.raw.size(); ++i) {
+        f.raw[i] = i + 1;
+        f.comp[i] = i + 100;
+      }
+      std::vector<int32_t> tokens(prefix + 1, 17);
+      tokens.back() = -1;
+      Q4T_CHECK(cache.Acquire("live"));
+      Q4T_CHECK(cache.Save("live", tokens, ranges, Copy, Active, -1,
+                           nullptr, layout));
+      cache.Release("live", true);
+      // Reuse a different slot. Poison the entire raw and compressed
+      // buffers so neither stale history nor an offset error can pass.
+      std::fill(f.raw.begin(), f.raw.end(), 0xffff);
+      std::fill(f.comp.begin(), f.comp.end(), 0xffff);
+      Q4T_CHECK(TargetSessionStateRanges(f.model, 0, prefix, &ranges,
+                                          shared));
+      Q4T_CHECK(cache.Acquire("live"));
+      Q4T_CHECK(cache.Restore("live", ranges, Copy, Active, nullptr,
+                              nullptr, layout));
+      cache.Release("live", false);
+      for (int i = 0; i < 32 * width; ++i) {
+        const int row = i / width;
+        const bool live = row >= groups * 4 && row < prefix;
+        const int source = 16 * width + i;
+        Q4T_CHECK(f.raw[i] == (live ? source + 1 : 0xffff));
+        Q4T_CHECK(f.comp[i] == (row < groups ? source + 100 : 0xffff));
+      }
+    }
+    layer.full.idx_compress = 0;
+    Q4T_CHECK(!TargetSessionStateRanges(f.model, 1, 8, &ranges, shared));
+    layer.full.idx_compress = 4;
+    layer.idx_comp = nullptr;
+    Q4T_CHECK(!TargetSessionStateRanges(f.model, 1, 1, &ranges, shared));
+    layer.idx_comp = f.comp.data();
+    layer.idx_raw = nullptr;
+    Q4T_CHECK(!TargetSessionStateRanges(f.model, 1, 8, &ranges, shared));
   }
   return true;
 }

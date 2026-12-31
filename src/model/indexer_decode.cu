@@ -45,6 +45,38 @@ __global__ void IndexerDecodeLogitsKernel(
     logits[static_cast<size_t>(t) * max_blocks + lg] = val;
   }
 }
+
+// Each group of four lanes owns one key and one independent dot per
+// lane. All lanes participate in the shuffle, including masked groups.
+// Use the same runtime divisor as IndexerDecodeLogitsKernel.
+__global__ void ScoreFourHeads35(const u16* __restrict__ iq,
+                                 const u16* __restrict__ ck, f32* logits,
+                                 const int* positions, const int* seq_id,
+                                 IndexerSequenceStride stride, int hd) {
+  const int lane = threadIdx.x;
+  const int head = lane % 4;
+  const int group = (blockIdx.x * blockDim.x + lane) / 4;
+  const bool visible = group < (positions[0] + 1) / 4;
+  float dot = 0.f;
+  if (visible) {
+    const auto* q = iq + head * 128;
+    const auto* k = ck + stride.Offset(seq_id[0]) + group * 128;
+    // Keep scalar addressing valid for explicit per-sequence offsets.
+    // Each dot visits channels in the same order as the general kernel.
+#pragma unroll 32
+    for (int d = 0; d < 128; ++d)
+      dot += Bf16ToFloat(q[d]) * Bf16ToFloat(k[d]);
+  }
+  const float positive = fmaxf(dot, 0.f);
+  float sum = 0.f;
+#pragma unroll
+  for (int h = 0; h < 4; ++h)
+    sum += __shfl_sync(0xffffffffu, positive, h, 4);
+  if (head == 0) {
+    const float inv_sqrt = 1.f / sqrtf(static_cast<float>(hd));
+    logits[group] = visible ? sum * inv_sqrt : -1e30f;
+  }
+}
 }  // namespace
 
 Status IndexerDecodeScores(const uint16_t* iq, const uint16_t* ck,
@@ -58,6 +90,18 @@ Status IndexerDecodeScores(const uint16_t* iq, const uint16_t* ck,
   IndexerDecodeLogitsKernel<<<dim3(8, 1), 256, 0, stream>>>(
       iq, ck, logits, positions, 1, 4, 128, compress, 2048, 0, seq_id,
       idx_seq_stride);
+  const cudaError_t error = cudaGetLastError();
+  if (error != cudaSuccess) return Status::Fail(cudaGetErrorString(error));
+  return {};
+}
+
+Status IndexerDecodeScores35(const uint16_t* iq, const uint16_t* ck,
+                             float* logits, const int* positions,
+                             const int* seq_id, IndexerSequenceStride stride,
+                             cudaStream_t stream) {
+  if (!seq_id) return Status::Fail("missing pooled index sequence");
+  ScoreFourHeads35<<<128, 64, 0, stream>>>(iq, ck, logits, positions, seq_id,
+                                            stride, 128);
   const cudaError_t error = cudaGetLastError();
   if (error != cudaSuccess) return Status::Fail(cudaGetErrorString(error));
   return {};

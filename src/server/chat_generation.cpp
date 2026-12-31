@@ -12,6 +12,7 @@
 #include <new>
 #include <optional>
 #include "cuda_memory_backend.h"
+#include "prefix_checkpoints.h"
 #include "prefix_readback.h"
 #include "q4t/server/cuda_quota_metrics.h"
 
@@ -3202,11 +3203,15 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       Status restored;
       if (prefix > 0) {
         std::vector<SessionRange> ranges;
-        restored = target_cache
-                       ? TargetSessionStateRanges(model_.Get(), seq_id, prefix,
-                                                  &ranges)
-                       : SessionStateRanges(model_.Get(), mtp_, seq_id, prefix,
-                                            d_mtp_g, d_session_trunk, &ranges);
+        const auto use = selected_cache == &prefix_cache_
+                             ? TargetStateUse::kSharedPrefix
+                             : TargetStateUse::kSession;
+        restored =
+            target_cache
+                ? TargetSessionStateRanges(model_.Get(), seq_id, prefix,
+                                           &ranges, use)
+                : SessionStateRanges(model_.Get(), mtp_, seq_id, prefix,
+                                     d_mtp_g, d_session_trunk, &ranges);
         int32_t cached_pending = -1;
         int cached_rope_delta = 0;
         if (restored.ok())
@@ -3268,28 +3273,54 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     } prepared;
     const auto save_target = [&](SessionCache* cache, const std::string& key,
                                  const char* kind,
-                                 SessionCacheLifetime lifetime = {}) {
+                                 SessionCacheLifetime lifetime = {},
+                                 detail::PrefixCheckpoints* early = nullptr) {
       RequestDiagnostics::Scope waiting(diagnostic, Wait::kCache);
       const auto begin = std::chrono::steady_clock::now();
       SessionSaveTiming timing(request_id.c_str(), kind);
       const bool finish = cache == &prefix_cache_ && prepared.rows > 0;
+      const int boundary = early ? early->prefix : seq.position;
       std::vector<SessionRange> ranges;
       Status saved;
       {
         SessionSaveTiming::Scope span(&timing, SessionSaveTiming::kRanges);
-        saved = TargetSessionStateRanges(model_.Get(), seq_id, seq.position,
-                                         &ranges);
+        std::span<size_t> ends;
+        if (early) ends = early->ends;
+        const auto use = cache == &prefix_cache_
+                             ? TargetStateUse::kSharedPrefix
+                             : TargetStateUse::kSession;
+        saved = TargetSessionStateRanges(model_.Get(), seq_id, boundary,
+                                         &ranges, use, ends);
       }
-      if (saved.ok() && !seq.HasPending() &&
-          seq.history.size() == static_cast<size_t>(seq.position) &&
-          SessionMediaPrefix(media_cache.blocks, seq.position) >= 0) {
-        std::vector<int32_t> prefix(seq.history);
+      const bool ready =
+          early ? cache == &prefix_cache_ && !finish && seq.HasPending() &&
+                      seq.SubmittedPosition() == boundary && boundary < T &&
+                      early->Valid(ranges.size())
+                : !seq.HasPending() && seq.history.size() == size_t(boundary);
+      if (saved.ok() && ready &&
+          SessionMediaPrefix(media_cache.blocks, boundary) >= 0) {
+        std::vector<int32_t> prefix;
+        if (early)
+          prefix.assign(ids.begin(), ids.begin() + boundary);
+        else
+          prefix = seq.history;
         prefix.push_back(-1);  // No draft token is part of a target snapshot.
+        SessionCache::BeforeRange before;
+        if (early) before = [early](size_t i) { return early->Before(i); };
+        const auto copy = [&](void* host, void* state, size_t size, bool read) {
+          if (!early || early->committed)
+            return session_copy(host, state, size, read);
+          RequestDiagnostics::ExecutionScope running(diagnostic,
+                                                     ProgressStage::kCache);
+          auto result = early->Copy(host, state, size);
+          if (result) running.Completed();
+          return result;
+        };
         saved =
-            cache->Save(key, prefix, ranges, session_copy, cancelled, -1,
+            cache->Save(key, prefix, ranges, copy, cancelled, -1,
                         &timing, SessionLayout::kTarget, lifetime,
                         media_cache.blocks, model_.Get().rope_delta[seq_id],
-                        {finish ? prepared.rows : 0, 0});
+                        {finish ? prepared.rows : 0, 0}, before);
         if (saved.ok()) detail::ServeSnapshotTokens(request_id.c_str(), prefix);
       } else if (saved.ok()) {
         saved = Status::Fail("incomplete target session boundary");
@@ -3298,6 +3329,16 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       const double tail_ms = std::chrono::duration<double, std::milli>(
                                  std::chrono::steady_clock::now() - begin)
                                  .count();
+      if (early)
+        std::fprintf(stderr,
+                     "[prefix-waves] request=%s prefix=%d events=%zu "
+                     "first_layer=%d producer_ms=%.3f early_bytes=%zu "
+                     "disk_bytes=%zu wait_ms=%.3f "
+                     "committed=%d saved=%d\n",
+                     request_id.c_str(), boundary, early->waves,
+                     early->markers.front().layers, early->producer_ms,
+                     early->copied, timing.disk_bytes, early->wait_ms,
+                     early->committed, saved.ok());
       if (finish)
         std::fprintf(stderr,
                      "[prefix-kv] request=%s prefix=%d ready=%d blocks=%zu "
@@ -3310,7 +3351,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       std::fprintf(stderr,
                    "[session-cache] request=%s event=save prefix=%d "
                    "ms=%.3f disk_bytes=%zu error=%s layout=target source=%s\n",
-                   request_id.c_str(), seq.position,
+                   request_id.c_str(), boundary,
                    tail_ms + (finish ? prepared.ms : 0),
                    cache->Bytes(),
                    saved.ok() ? "none" : saved.message().c_str(), kind);
@@ -3374,7 +3415,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       shared_writes.push_back(std::move(lease));
       return shared_writes.back()->key;
     };
-    const auto save_shared = [&](int boundary) {
+    const auto save_shared = [&](int boundary,
+                                 detail::PrefixCheckpoints* early = nullptr) {
       const auto* point = cache_boundary(boundary);
       if (!point || prefix_scope.empty() || boundary >= T || prepared.disabled)
         return;
@@ -3388,7 +3430,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
               : SessionCacheLifetime{};
       Status saved;
       if (target_cache) {
-        saved = save_target(&prefix_cache_, snapshot_key, "shared", lifetime);
+        saved = save_target(&prefix_cache_, snapshot_key, "shared", lifetime,
+                            early);
       } else {
         RequestDiagnostics::Scope waiting(diagnostic, Wait::kCache);
         SessionSaveTiming timing(request_id.c_str(), "shared");
@@ -3642,8 +3685,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
           return;
         }
         std::vector<SessionRange> ranges;
-        auto saved = TargetSessionStateRanges(model_.Get(), seq_id, target,
-                                               &ranges);
+        auto saved = TargetSessionStateRanges(
+            model_.Get(), seq_id, target, &ranges, TargetStateUse::kSharedPrefix);
         std::vector<int32_t> prefix(ids.begin(), ids.begin() + target);
         prefix.push_back(-1);
         detail::PrefixReadback readback;
@@ -3694,6 +3737,25 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         const int count = next_cache_boundary(base, std::min(chunk, T - base));
         const int boundary = base + count;
         const bool last = boundary == T;
+        // This chunk reaches the one cold write boundary. Earlier chunks
+        // have already committed. Never combine with staged long KV saves.
+        detail::PrefixCheckpoints early;
+        const auto& cfg = model_.Get().cfg;
+        if (!last && !target && !restored_prefix && !session.cache &&
+            !mtp_loaded_ && !vptr && media_cache.blocks.empty() &&
+            !router_trace_ && !prefix_scope.empty() &&
+            cache_plan.writes.size() == 1 &&
+            cache_boundary(boundary) && cfg.IsQwen4Moe35B() &&
+            cfg.max_seq == 1 && cfg.num_layers == 40 && count >= 1024 &&
+            model_.Get().rope_delta[seq_id] == 0) {
+          if (early.Open(boundary, base > 0) != cudaSuccess) {
+            gpu_healthy_.store(false, std::memory_order_relaxed);
+            s = Status::Fail("prefill layer event setup");
+            break;
+          }
+        }
+        std::span<model::PrefillLayerEvent> markers;
+        if (early.prefix) markers = early.markers;
         if (router_trace_)
           router_trace_->BeginForward(trace::RouteStage::kPrefill, base, count);
         s = vptr ? model::ModelPrefillVisionChunk(
@@ -3704,7 +3766,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                        model_.Get(), &seq, ids.data(), T, count,
                        last ? d_prefill_logits_ : nullptr, nullptr, nullptr,
                        model::LogitsRows::kLastRow,
-                       model::SequenceCompletion::kDeferred);
+                       model::SequenceCompletion::kDeferred, markers);
         // For this model each KV row is 2 KiB per full attention layer.
         // Prepare only previously completed 8 MiB blocks. The current
         // submission may still be writing at and beyond base.
@@ -3718,10 +3780,30 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                                        static_cast<size_t>(vocab) * 2,
                                        cudaMemcpyDeviceToHost, nullptr);
         model::ModelSequence* sequence = &seq;
-        s = FinishHostReadback(copy_error, &gpu_healthy_, {&sequence, 1}, s,
-                               router_trace_.get(),
-                               &metrics_.execution_steps_total);
-        if (s.ok() && !last) save_shared(boundary);
+        bool drained = false;
+        const auto finish = [&] {
+          drained = true;
+          if (early.prefix) copy_error = early.Close();
+          s = FinishHostReadback(copy_error, &gpu_healthy_, {&sequence, 1}, s,
+                                 router_trace_.get(),
+                                 &metrics_.execution_steps_total);
+          if (early.prefix && s.ok() &&
+              (seq.HasPending() || seq.position != boundary ||
+               seq.history.size() != size_t(boundary) ||
+               model_.Get().rope_delta[seq_id] ||
+               !std::equal(seq.history.begin(), seq.history.end(), ids.begin())))
+            s = Status::Fail("prefill snapshot commit mismatch");
+          return s;
+        };
+        if (early.prefix && s.ok() && !cancelled() && early.Start() &&
+            !cancelled()) {
+          early.finish = finish;
+          save_shared(boundary, &early);
+        }
+        // Cancellation, storage faults and admission failures can exit
+        // before the final range. Always drain exactly once under model_mu_.
+        if (!drained) finish();
+        if (!early.prefix && s.ok() && !last) save_shared(boundary);
       }
       if (!s.ok()) seq.Fail();
     } else if (scheduled_chunk_prefill) {
