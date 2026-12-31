@@ -104,8 +104,13 @@ BF16 KV、真实 Top-K。Flash、rev800 停机登记及发行版均未变动。
   了三次不同的端口与进程。修正均只涉及复核，没有重跑或改写 HTTP 记录。
 
 在[配套工作区](../../DEVELOPMENT_WORKSPACE.md)运行以下命令。
-默认只读本组及固定对照证据，另加 `--check-sources ENGINE_ROOT` 需要
-本地有上述研究分支及对照提交历史。不加载模型，不占用 GPU。
+默认只读本组及固定对照证据，不加载模型，不占用 GPU。
+另加 `--check-sources ENGINE_ROOT` 时，除 `codex/35b-live-keys`
+及上述对照提交历史外，还需要两份独立的研究代码。单分支或浅克隆请先
+确认以下提交对象在本地可读，两者都不是 `be935d3d7` 的祖先。
+
+* `codex/35b-prefix-waves` 的 `29dde2e1b0b790b6f76f4d9021e6a4d0b6224800`
+* `codex/35b-short-index` 的 `5c74b8b5825591deb3cabc655a25d7d52ee77623`
 
 ```sh
 python3 -IB docs/evidence/qwen4-35b-live-keys-20261231/verify.py
