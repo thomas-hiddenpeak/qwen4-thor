@@ -1,0 +1,38 @@
+{
+  "kernels": {
+    "12-0": {
+      "block_sync": 5,
+      "instructions": 2267,
+      "local": 0,
+      "matrix": 20,
+      "registers": 56,
+      "sha256": "dfb099e252651bbbf201d22a937dc08dfca1cda801801db33ffc96d591538a1d",
+      "shared": 44992,
+      "stack": 0,
+      "warp_sync": 4
+    },
+    "12-1": {
+      "block_sync": 7,
+      "instructions": 2097,
+      "local": 0,
+      "matrix": 20,
+      "registers": 56,
+      "sha256": "8ac61facf6a3f0370e2fd65664c9b0cc03bd9d4e83aa569cc45f0801e76e752f",
+      "shared": 45760,
+      "stack": 0,
+      "warp_sync": 4
+    },
+    "8-1": {
+      "block_sync": 5,
+      "instructions": 1656,
+      "local": 0,
+      "matrix": 18,
+      "registers": 48,
+      "sha256": "0ef4704b433ec5f267fc575c00e427fb1650642098603d09a1c56cde73e0b7c9",
+      "shared": 48976,
+      "stack": 0,
+      "warp_sync": 4
+    }
+  },
+  "program": "4d54dc781d9471a1758a4f5b01409cf19612c8917d8067d3e5e7015833526fc6"
+}
