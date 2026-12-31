@@ -26,6 +26,9 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[宽投影相邻输出试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8265965825)仅调整独立输出的计算次序，
+保留各点积的逐通道 FP32 顺序。隔离候选准备无投机 HTTP 先导，未采用。
+
 [有序解码与共享前缀分段写入](evidence/qwen4-35b-ordered-prefix-20270101/README.md)
 使用同一只读 RadixArk 权重。五档双方预填上限均为 4096，普通解码中位提高 2.78%～3.15%，
 15 条请求整段均缩短。8 次前缀命中首词等待增加约 10～133 毫秒。11 条检索均正确。

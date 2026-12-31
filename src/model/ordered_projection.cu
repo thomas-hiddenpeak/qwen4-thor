@@ -131,12 +131,22 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
         a[i] = xs[p][QuadIndex(ty + i * 16, p / 8)];
         b[i] = ws[p][QuadIndex(tx + i * 16, p / 8)];
       }
+      // Keep two rows and two columns close together for operand reuse.
+      // Only independent outputs move. Each accumulator still sees exactly
+      // one FMA at this depth before the next input channel.
 #pragma unroll
-      for (int i = 0; i < kPerThread; ++i) {
+      for (int i = 0; i < kPerThread; i += 2) {
+        const float x0 = a[i / 4].value[i % 4];
+        const float x1 = a[i / 4].value[i % 4 + 1];
 #pragma unroll
-        for (int j = 0; j < kPerThread; ++j)
-          accum[i][j] = __fmaf_rn(a[i / 4].value[i % 4],
-                                  b[j / 4].value[j % 4], accum[i][j]);
+        for (int j = 0; j < kPerThread; j += 2) {
+          const float w0 = b[j / 4].value[j % 4];
+          const float w1 = b[j / 4].value[j % 4 + 1];
+          accum[i][j] = __fmaf_rn(x0, w0, accum[i][j]);
+          accum[i + 1][j + 1] = __fmaf_rn(x1, w1, accum[i + 1][j + 1]);
+          accum[i][j + 1] = __fmaf_rn(x0, w1, accum[i][j + 1]);
+          accum[i + 1][j] = __fmaf_rn(x1, w0, accum[i + 1][j]);
+        }
       }
     }
     __syncthreads();
