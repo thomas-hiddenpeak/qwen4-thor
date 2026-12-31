@@ -28,7 +28,9 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 [单行临时工作区试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8247248619)
 首版正常返回误释放借用的专家缓冲，首条 1K HTTP 触发清理保护。
-保留失败，统一正常和异常路径的所有权检查。修复版单独验证，尚未采用。
+修复版统一释放归属，40 条主机反例通过。两档解码提高 3.56%、4.09%，
+六条整段更快，4K 冷首词增加 5.59 毫秒，未采用。只试一次与多行
+投影展开的[组合](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8247455245)。
 
 [4K 普通解码时间线](evidence/qwen4-35b-decode-timeline-20261231/README.md)
 复现已通过五档程序的 4075 输入与 256 输出。255 步平均 32.158 毫秒，
