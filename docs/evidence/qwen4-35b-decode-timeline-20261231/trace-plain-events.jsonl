@@ -1,0 +1,46 @@
+{"utc": "2026-12-31T06:52:07.239854+00:00", "monotonic": 6890009.756733188, "pid": 202228, "event": "lease_acquired"}
+{"utc": "2026-12-31T06:52:07.239900+00:00", "monotonic": 6890009.756777355, "pid": 202228, "event": "cleanup_capabilities", "pidfd": true}
+{"utc": "2026-12-31T06:52:07.311597+00:00", "monotonic": 6890009.828487178, "pid": 202228, "event": "preflight", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:07.312115+00:00", "monotonic": 6890009.828998127, "pid": 202228, "event": "child_started", "child_pid": 202232}
+{"utc": "2026-12-31T06:52:07.328488+00:00", "monotonic": 6890009.845374318, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:08.346158+00:00", "monotonic": 6890010.863051254, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:09.364597+00:00", "monotonic": 6890011.88148846, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:10.381857+00:00", "monotonic": 6890012.898749241, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:11.399712+00:00", "monotonic": 6890013.916603915, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:12.417573+00:00", "monotonic": 6890014.934465174, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:13.435778+00:00", "monotonic": 6890015.95267242, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:14.454072+00:00", "monotonic": 6890016.970966261, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:15.473664+00:00", "monotonic": 6890017.990553371, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:16.491796+00:00", "monotonic": 6890019.008691121, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:17.523089+00:00", "monotonic": 6890020.039984333, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:18.541613+00:00", "monotonic": 6890021.05850589, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:19.563476+00:00", "monotonic": 6890022.080370506, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:20.581358+00:00", "monotonic": 6890023.098247639, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:21.599252+00:00", "monotonic": 6890024.116139641, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:22.617174+00:00", "monotonic": 6890025.134065472, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:23.635076+00:00", "monotonic": 6890026.151965381, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:24.653422+00:00", "monotonic": 6890027.170313848, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:25.670943+00:00", "monotonic": 6890028.187833202, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:26.689005+00:00", "monotonic": 6890029.205896878, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:27.707446+00:00", "monotonic": 6890030.224334886, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:28.724045+00:00", "monotonic": 6890031.240930302, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:29.739990+00:00", "monotonic": 6890032.256873464, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:30.758110+00:00", "monotonic": 6890033.275005259, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:31.776727+00:00", "monotonic": 6890034.293625679, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:32.795523+00:00", "monotonic": 6890035.312413664, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:33.814301+00:00", "monotonic": 6890036.331196719, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:34.833029+00:00", "monotonic": 6890037.349918804, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:35.851707+00:00", "monotonic": 6890038.368598549, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:36.870788+00:00", "monotonic": 6890039.387683264, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:37.890387+00:00", "monotonic": 6890040.407279369, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:38.909345+00:00", "monotonic": 6890041.426238276, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:39.928881+00:00", "monotonic": 6890042.445772819, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:40.946922+00:00", "monotonic": 6890043.46381268, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:41.965309+00:00", "monotonic": 6890044.482198657, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:42.983038+00:00", "monotonic": 6890045.499928512, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:44.001229+00:00", "monotonic": 6890046.518118585, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:45.019174+00:00", "monotonic": 6890047.536064198, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:46.037434+00:00", "monotonic": 6890048.554328027, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:47.054740+00:00", "monotonic": 6890049.571625992, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:48.073030+00:00", "monotonic": 6890050.589917271, "pid": 202228, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-31T06:52:48.821556+00:00", "monotonic": 6890051.338435243, "pid": 202228, "event": "lease_released", "status": "COMPLETED"}

@@ -1,0 +1,41 @@
+{
+  "level": 2,
+  "inputs": {
+    ".github/workflows/change-checks.yml": "6ae6ad0ba2b4db14f739b2622504d5a29c6ccc7528636aeb48a09129d2621895",
+    ".github/workflows/host-checks.yml": "cd1d0056480812f99428fbe9f343c0d19dc95b3d480ad62b03219b11a2c8a932",
+    "CMakeLists.txt": "9afe861a46ec2abc655e2689e3eec06670178e8563e1e3d4b87b25e8834f10a0",
+    "cmake/ChatProtocolIdentity.cmake": "43506f3500616528bb1300ca33ec0979f7556e250a412faf0cba134179a28571",
+    "docs/evidence/qwen4-35b-kv-stride-20261231/performance.json": "b7defa48e9e3b14a60e5e6317dcdef94b0e0f646e6ca5e534bfa07e11e6d362e",
+    "include/q4t/model/linear.h": "308cc263385c63a1f6fba023390a5f5cac7f16c8e7c225e0b1048658e6c36ec1",
+    "include/q4t/model/ordered_projection.h": "30aea485931a4ae50c0feb8b31029b5422b131708a9181cae83b7c9acc95bd3f",
+    "src/model/decoder_layer.cu": "b8d452f01c53ff36427fa5758064f9bc858d7dc819ecd766f3e99ad5965ba75b",
+    "src/model/hyperconnection.cu": "43f789f408edc9bac5532d58a9b752e46e9f8c7f1cb86972741089de8e418bd0",
+    "src/model/linear_attention.cu": "e9ebc3a4fbb1226ed993a1d779eee7bff655a970e4610988a8df1039aef909ef",
+    "src/model/model.cu": "e7b9f71b24f382e71dde79672e64095f08c784b862a204e848aca63ba5811442",
+    "src/model/model_head.cu": "cd807578796cb755bd88eb0be4a6608a02725311fc4f8d849b51da7edf850b3d",
+    "src/model/ordered_projection.cu": "152b03864b54de0872e769126c260fc0cf919323521c5463308a85a515dc9efb",
+    "src/quant/moe_decode.cu": "f5d1c917b06cfc0641976afaedd20c54d0868cd389dc413057c848dc24208a7e",
+    "src/server/chat_generation.cpp": "d3b4f6b7b3862ceb533a02a0b7112b18745770cf67cf892a5580c1a09f5dbf07",
+    "src/server/prefix_readback.h": "8ab05607fd134cfcbdbf2289ccdc593f05f4869af8d4fa2194db495da747a662",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "tools/evalscope/nvml_process_query.py": "0c7fff41c009a455ebfdfb4b84bae814b553647bea594f0f58e3a92eba5495da",
+    "tools/evalscope/profile_http.py": "c74797e2989e0db6caaa93eaf9ba712c70bb0b6660733822ac99cedee51e9283",
+    "tools/evalscope/response_identity.py": "2102fb7a401786a55dba5b8845985b69a36b4279c52a6e4d1610a11ccd1b6e7a",
+    "tools/evalscope/run_acceptance.py": "88fbb49d525512033909a893d3541f613da3d1d6f02a832d315e83bdc13d4bba"
+  },
+  "artifacts": {
+    "docs/evidence/qwen4-35b-decode-timeline-20261231/SHA256SUMS": "a5dc995907f0d42fc90e50058c2ec8eae9abd152bb53da213a14b38d72a001d6",
+    "docs/evidence/qwen4-35b-decode-timeline-20261231/run.json": "c8356f4779cb710c28b84c296f81bb90dec9c54203ebdbf48093b68aa4263eed",
+    "docs/evidence/qwen4-35b-decode-timeline-20261231/trace-plain-events.jsonl": "0e95a64a4e299e8e64c39ec123b925c886e69b624094c26abebac1656a71bbb1",
+    "docs/evidence/qwen4-35b-decode-timeline-20261231/trace-plain-lease.json": "ab4c75cdea6c2ebaca83b61ddeab1706119b225a8d72ae96aa5867466c62f078",
+    "docs/evidence/qwen4-35b-decode-timeline-20261231/trace-plain-queries.jsonl": "ed3a8f270b77a27e8e1c984d0c25f17a92179ea222a691de53eb004eceb54917",
+    "docs/evidence/qwen4-35b-decode-timeline-20261231/trace-plain-window.json": "c1cc68aff04f295cb3ad6f4ce07983270006553c34d302322efb33ee354a6c97",
+    "docs/evidence/qwen4-35b-decode-timeline-20261231/trace.json": "dc5492485c91a5e3a527e1790a24b87027c3ae3c2bc022433dd899fac0894081",
+    "docs/evidence/qwen4-35b-decode-timeline-20261231/verify.py": "a3c32d35f767ac476b56da84d1cf9491551bd58c13bf7a261b3d6ea312362e5f"
+  },
+  "verify": "docs/evidence/qwen4-35b-decode-timeline-20261231/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/qwen4-35b-decode-timeline-20261231/trace-plain-lease.json"
+  }
+}
