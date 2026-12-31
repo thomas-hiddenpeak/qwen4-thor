@@ -6,6 +6,7 @@
 // (output_gate_type), and the output projection.
 #include "q4t/model/layer_subtiming.h"
 #include "q4t/model/linear_attention.h"
+#include "gdn_pair_check.cuh"
 #include "gdn_storage.cuh"
 #include "ordered_norm.cuh"
 
@@ -269,16 +270,52 @@ void DumpLinearGatedYssm(const uint16_t* y_ssm_gated, int T, int v_dim) {
   }
 }
 
+// A 35B prompt contains all raw QKV rows before this launch. For one
+// channel, eight adjacent outputs span eleven samples and share all four
+// weights. Only the first tile needs the pre-chunk history. Leave the raw
+// projection untouched for the subsequent state update.
+constexpr int kConv35Rows = 8;
+__global__ void Gdn35PrefillConv(const uint16_t* __restrict__ raw,
+                                 uint16_t* __restrict__ out,
+                                 const uint16_t* __restrict__ history,
+                                 const uint16_t* __restrict__ weight,
+                                 int rows) {
+  constexpr int channels = 8192;
+  const int ch = blockIdx.x * blockDim.x + threadIdx.x;
+  const int first = blockIdx.y * kConv35Rows;
+  float w[4], window[kConv35Rows + 3];
+#pragma unroll
+  for (int i = 0; i < 4; ++i) w[i] = Bf16ToFloat(weight[ch * 4 + i]);
+#pragma unroll
+  for (int i = 0; i < 3; ++i)
+    window[i] = Bf16ToFloat(first == 0 ? history[ch * 3 + i]
+                                       : raw[(first - 3 + i) * channels + ch]);
+#pragma unroll
+  for (int i = 0; i < kConv35Rows; ++i) {
+    const int t = first + i;
+    window[i + 3] = t < rows ? Bf16ToFloat(raw[t * channels + ch]) : 0.0f;
+  }
+#pragma unroll
+  for (int i = 0; i < kConv35Rows; ++i) {
+    const int t = first + i;
+    if (t >= rows) break;
+    float sum = 0.0f;
+#pragma unroll
+    for (int k = 0; k < 4; ++k) sum += window[i + k] * w[k];
+    out[t * channels + ch] = FloatToBf16(Silu(sum, true));
+  }
+}
+
 // Fused causal conv1d (SiLU) + per-token conv checkpoints.
 // Grid: dim3(ch_blocks, T + num_ckpt).
 //   z <  T: compute conv output for token z (SiLU(conv)).
 //   z >= T: write the conv checkpoint for token (z - T).
 // Both branches only READ input + the pre-update conv_state and write different
 // outputs (output / ckpt), so they are race-free in one kernel (saves a launch
-// vs the separate CausalConv1d + ConvCheckpoint). When num_ckpt == 0 the grid is
-// dim3(ch_blocks, T) and this degenerates to the plain causal conv1d.
+// vs the separate CausalConv1d + ConvCheckpoint). When num_ckpt == 0 the grid
+// is dim3(ch_blocks, T) and this degenerates to the plain causal conv1d.
 //   input  : [T, channels] (original, unmodified)
-//   output : [T, channels] (SiLU(conv)); may alias input (per-(t,ch) safe)
+//   output : [T, channels] (SiLU(conv)), disjoint from the raw input
 //   old_state : [channels, conv_k-1] (pre-update history, read-only here)
 //   ckpt   : [num_ckpt, channels, conv_k-1] (may be null when num_ckpt == 0)
 //   w      : [channels, conv_k]
@@ -1399,6 +1436,46 @@ __global__ void NormGateKernel(uint16_t* __restrict__ y_ssm,
 
 }  // namespace
 
+enum class PairMode { kStrict, kStudy, kCheck };
+
+static PairMode PrefillMode() {
+  static const PairMode mode = [] {
+    const char* flag = std::getenv("Q4T_STUDY_GDN_PAIR");
+    if (flag && std::strcmp(flag, "1") == 0) return PairMode::kStudy;
+    if (flag && std::strcmp(flag, "check") == 0) return PairMode::kCheck;
+    return PairMode::kStrict;
+  }();
+  return mode;
+}
+
+bool StudyPrefillEnabled() { return PrefillMode() != PairMode::kStrict; }
+
+bool StudyPrefillInput(const uint16_t* x, const uint16_t* weight, uint16_t* y,
+                       uint16_t* check_temp, int rows, int width,
+                       void* scratch, size_t bytes, cudaStream_t stream,
+                       int layer) {
+  if (!OrderedProjectionScope::Enabled() || !StudyPrefillEnabled())
+    return false;
+  const bool check = PrefillMode() == PairMode::kCheck;
+  if (width == 8192)
+    return gdn_pair::Single<8192>(x, weight, y, check_temp, rows, scratch,
+                                  bytes, stream, layer, check);
+  if (width == 1024)
+    return gdn_pair::Single<1024>(x, weight, y, check_temp, rows, scratch,
+                                  bytes, stream, layer, check);
+  return false;
+}
+
+bool StudyPrefillOutput(const uint16_t* x, const uint16_t* weight, uint16_t* y,
+                        uint16_t* check_temp, int rows, void* scratch,
+                        size_t bytes, cudaStream_t stream, int layer) {
+  if (!OrderedProjectionScope::Enabled() || !StudyPrefillEnabled())
+    return false;
+  return gdn_pair::Single<gdn_pair::kProjection>(
+      x, weight, y, check_temp, rows, scratch, bytes, stream, layer,
+      PrefillMode() == PairMode::kCheck);
+}
+
 void LinearAttentionWeights::Free() {
   if (in_proj_qkv) cudaFree(in_proj_qkv);
   if (in_proj_z) cudaFree(in_proj_z);
@@ -1527,7 +1604,7 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
                               float* ssm_capture,
                               uint16_t* conv_capture,
                               uint16_t* qkv_raw_capture, int layer_id,
-                              const void* gdn_inputs) {
+                              const gdn_storage::View* gdn_inputs) {
   const int hs = w.hidden_size;
   const int nkh = w.nkh, nv = w.nv, kd = w.kd, vd = w.vd, conv_k = w.conv_k;
   const int qk = nkh * kd;
@@ -1632,15 +1709,34 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
       w.in_proj_qkv_fp8.w == nullptr && (hs % 8) == 0;
   const bool gdn_row = ordered && T == 1 && hs == 2048 && in_qkv == 8192 &&
                        v_dim == 4096 && nv == 32;
+  const PairMode mode = PrefillMode();
+  const bool pair = mode != PairMode::kStrict && ordered && T >= 128 &&
+                    T <= 8192 &&
+                    hs == 2048 && nkh == 16 && nv == 32 && kd == 128 &&
+                    vd == 128 && !d_seq_id && !ragged && !num_ckpt &&
+                    !gdn_inputs;
   if (gdn_inputs) {
     if (!gdn_row ||
-        !gdn_storage::InputRow(x, gdn_inputs, w.in_proj_a, w.in_proj_b,
-                               d_qkv_raw, d_z, d_a, d_beta, stream))
+        !gdn_storage::InputRow(x, *gdn_inputs, w.in_proj_a, w.in_proj_b,
+                               d_qkv_raw, d_z, d_a, d_beta, stream,
+                               w.in_proj_qkv, w.in_proj_z))
       return Status::Fail("stored GDN input projection launch failed");
   } else if (gdn_row) {
     if (!OrderedGdnRow(x, w.in_proj_qkv, w.in_proj_z, w.in_proj_a, w.in_proj_b,
                        d_qkv_raw, d_z, d_a, d_beta, stream))
       return Status::Fail("ordered GDN input projection launch failed");
+  } else if (pair) {
+    // The convolution and recurrence outputs are dead until after the
+    // projections. Check writes only the strict results to d_qkv_raw, d_z.
+    if (mode == PairMode::kCheck) {
+      if (!gdn_pair::Check(x, w.in_proj_qkv, w.in_proj_z, d_qkv_raw, d_z,
+                           d_qkv, d_y_ssm, T, workspace, workspace_bytes,
+                           stream, layer_id))
+        return Status::Fail("GDN paired prefill comparison failed");
+    } else if (!gdn_pair::Run(x, w.in_proj_qkv, w.in_proj_z, d_qkv_raw, d_z,
+                              T, workspace, workspace_bytes, stream)) {
+      return Status::Fail("GDN paired prefill study failed");
+    }
   } else if (rowwise_inproj) {
     bool ok = true;
     for (int t = 0; t < T && ok; ++t)
@@ -1692,10 +1788,12 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
       return Status::Fail("qkv_raw_capture D2D");
     }
   }
-  if (!gdn_row) {
+  if (!gdn_row && !pair) {
     s = CheckGemm(ProjGemm(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, T, v_dim, hs,
                            1.0f, 0.0f, workspace, workspace_bytes, stream));
     if (!s.ok()) return s;
+  }
+  if (!gdn_row) {
     s = CheckGemm(Bf16Gemm(x, w.in_proj_a, d_a, T, nv, hs, 1.0f, 0.0f,
                            workspace, workspace_bytes, stream));
     if (!s.ok()) return s;
@@ -1755,10 +1853,22 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
         return Status::Fail("conv1d multi-seq state launch");
       }
     } else {
-      const int z_blocks = T + (conv_ckpt ? num_ckpt : 0);
-      CausalConv1dWithCkptKernel<<<dim3(ch_blocks, z_blocks), kBlock, 0, stream>>>(
-          d_qkv_raw, d_qkv, conv_state, conv_ckpt, w.conv1d, T, in_qkv, conv_k,
-          conv_ckpt ? num_ckpt : 0, conv_capture, ordered);
+      const bool prompt35 = ordered && T >= 128 && T <= 8192 && hs == 2048 &&
+                            nkh == 16 && nv == 32 && kd == 128 && vd == 128 &&
+                            in_qkv == 8192 && conv_k == 4 && !conv_ckpt &&
+                            !conv_capture;
+      if (prompt35) {
+        static_assert(8192 % kBlock == 0);
+        const dim3 grid(ch_blocks, (T + kConv35Rows - 1) / kConv35Rows);
+        Gdn35PrefillConv<<<grid, kBlock, 0, stream>>>(d_qkv_raw, d_qkv,
+                                                      conv_state, w.conv1d, T);
+      } else {
+        const int z_blocks = T + (conv_ckpt ? num_ckpt : 0);
+        const dim3 grid(ch_blocks, z_blocks);
+        CausalConv1dWithCkptKernel<<<grid, kBlock, 0, stream>>>(
+            d_qkv_raw, d_qkv, conv_state, conv_ckpt, w.conv1d, T, in_qkv,
+            conv_k, conv_ckpt ? num_ckpt : 0, conv_capture, ordered);
+      }
       if (cudaGetLastError() != cudaSuccess) {
         return Status::Fail("conv1d launch");
       }
@@ -1947,9 +2057,17 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   mt(7, 1);  // lin_state end
   // 5. Output projection.
   mt(8, 0);  // lin_outproj start
-  s = CheckGemm(ProjGemm(d_y_ssm, w.out_proj, &w.out_proj_fp8, out, T, hs,
-                         v_dim, 1.0f, 0.0f, workspace, workspace_bytes,
-                         stream));
+  if (pair) {
+    // The scan has consumed the convolution output. The comparison uses
+    // its storage on this stream and leaves the strict result in out.
+    if (!StudyPrefillOutput(d_y_ssm, w.out_proj, out, d_qkv, T, workspace,
+                            workspace_bytes, stream, layer_id))
+      s = Status::Fail("GDN prefill output study failed");
+  } else {
+    s = CheckGemm(ProjGemm(d_y_ssm, w.out_proj, &w.out_proj_fp8, out, T, hs,
+                           v_dim, 1.0f, 0.0f, workspace, workspace_bytes,
+                           stream));
+  }
   mt(8, 1);  // lin_outproj end
   if (!s.ok()) return s;
   return Status();

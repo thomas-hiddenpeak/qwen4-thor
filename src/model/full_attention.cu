@@ -1621,14 +1621,26 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
                      hs == 2048 && nq == 16 && hd == 256 && nkv == 2 &&
                      n_iq == 4 && n_ik == 1 && idx_hd == 128;
   mt(9, 0);  // full_qkv includes index projections on the joint path.
+  const bool study = OrderedProjectionScope::Enabled() && T >= 128 &&
+                     T <= 8192 && hs == 2048 && nq == 16 && nkv == 2 &&
+                     hd == 256 && StudyPrefillEnabled();
   if (joint) {
     if (!OrderedQsaRow(x, w.q_proj, w.k_proj, w.v_proj, w.index_qk_proj,
                        d_qg, d_k, d_v, d_iq, d_ik, stream))
       return Status::Fail("ordered QSA input projection launch failed");
   } else {
-    s = CheckGemm(ProjGemm(x, w.q_proj, &w.q_proj_fp8, d_qg, T, qg_dim, hs,
-                           1.f, 0.f, d_gemm_ws, gemm_ws, stream));
-    if (!s.ok()) return s;
+    if (study) {
+      // Q and gate occupy two adjacent, not yet live halves of the
+      // workspace. Use them together only in the untimed comparison.
+      if (d_gate != d_q + static_cast<size_t>(T) * nq * hd ||
+          !StudyPrefillInput(x, w.q_proj, d_qg, d_q, T, qg_dim, d_gemm_ws,
+                             gemm_ws, stream, layer_id))
+        return Status::Fail("QSA prefill input study failed");
+    } else {
+      s = CheckGemm(ProjGemm(x, w.q_proj, &w.q_proj_fp8, d_qg, T, qg_dim, hs,
+                             1.f, 0.f, d_gemm_ws, gemm_ws, stream));
+      if (!s.ok()) return s;
+    }
     s = CheckGemm(ProjGemm(x, w.k_proj, &w.k_proj_fp8, d_k, T, kv_dim, hs,
                            1.f, 0.f, d_gemm_ws, gemm_ws, stream));
     if (!s.ok()) return s;
@@ -1982,8 +1994,15 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
   mt(10, 1);  // full_core end
   // 12. out = attn @ W_o^T
   mt(11, 0);  // full_oproj start
-  s = CheckGemm(ProjGemm(d_attn, w.o_proj, &w.o_proj_fp8, out, T, hs, nq * hd,
-                         1.f, 0.f, d_gemm_ws, gemm_ws, stream));
+  if (study) {
+    // The Q/gate projection is dead after attention finishes.
+    if (!StudyPrefillOutput(d_attn, w.o_proj, out, d_qg, T, d_gemm_ws,
+                            gemm_ws, stream, layer_id))
+      s = Status::Fail("QSA prefill output study failed");
+  } else {
+    s = CheckGemm(ProjGemm(d_attn, w.o_proj, &w.o_proj_fp8, out, T, hs,
+                           nq * hd, 1.f, 0.f, d_gemm_ws, gemm_ws, stream));
+  }
   mt(11, 1);  // full_oproj end
   return s;
 }

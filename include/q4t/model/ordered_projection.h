@@ -2,6 +2,7 @@
 
 #include <cuda_runtime.h>
 
+#include <cstddef>
 #include <cstdint>
 
 namespace q4t::model {
@@ -30,6 +31,19 @@ class OrderedProjectionScope {
   static inline thread_local bool enabled_ = false;
   const bool saved_;
 };
+
+// Explicit experiment for attention, GDN and shared expert projections
+// for the 35B prefill. The normal ordered projection contract stays intact.
+bool StudyPrefillEnabled();
+// Only for [rows,4096] times the transpose of [2048,4096]. The check
+// mode needs at least rows * 2048 dead elements disjoint from x and y.
+bool StudyPrefillOutput(const uint16_t* x, const uint16_t* weight, uint16_t* y,
+                        uint16_t* check_temp, int rows, void* scratch,
+                        size_t bytes, cudaStream_t stream, int layer);
+bool StudyPrefillInput(const uint16_t* x, const uint16_t* weight, uint16_t* y,
+                       uint16_t* check_temp, int rows, int width,
+                       void* scratch, size_t bytes, cudaStream_t stream,
+                       int layer);
 
 // BF16 [m,k] times transposed [n,k]. Each dot uses FP32 RN in increasing
 // channel order with a single BF16 rounding at the destination.

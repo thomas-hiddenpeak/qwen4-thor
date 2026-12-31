@@ -6,15 +6,16 @@ namespace {
 void AttentionRanges(uint16_t* kv, uint16_t* raw, uint16_t* comp,
                      const model::FullAttentionWeights& weights,
                      const std::vector<int>& capacities, int max_len, int slot,
-                     int prefix, std::vector<SessionRange>* ranges) {
+                     int prefix, std::vector<SessionRange>* ranges,
+                     bool pack = false) {
   const size_t offset = runtime::SequenceOffset(capacities, slot, max_len);
   const size_t kv_row = static_cast<size_t>(weights.nkv) * 2 * weights.hd;
   const auto add = [&](void* data, size_t bytes) {
-    if (bytes) ranges->push_back({data, bytes});
+    if (bytes) ranges->push_back({data, bytes, 0, pack});
   };
   if (kv_row)
     ranges->push_back({kv ? kv + offset * kv_row : nullptr,
-                       prefix * kv_row * 2, kv_row * 2});
+                       prefix * kv_row * 2, kv_row * 2, pack});
   add(raw ? raw + offset * weights.idx_head_dim : nullptr,
       static_cast<size_t>(prefix) * weights.idx_head_dim * 2);
   add(comp ? comp + offset * weights.idx_head_dim : nullptr,
@@ -30,8 +31,11 @@ Status CheckBuffers(std::span<const SessionRange> ranges) {
 }  // namespace
 
 Status TargetSessionStateRanges(const model::Model& model, int slot, int prefix,
-                                std::vector<SessionRange>* ranges) {
+                                std::vector<SessionRange>* ranges,
+                                std::span<size_t> layer_ends) {
   ranges->clear();
+  if (!layer_ends.empty() && layer_ends.size() != model.layers.size())
+    return Status::Fail("session state layer count");
   if (slot < 0 || slot >= model.cfg.max_seq || prefix < 1 ||
       prefix >= model.cfg.Capacity(slot))
     return Status::Fail("session state slot/prefix/layout");
@@ -41,11 +45,12 @@ Status TargetSessionStateRanges(const model::Model& model, int slot, int prefix,
   auto recurrent = [&](void* data, size_t bytes) {
     add(data ? static_cast<uint8_t*>(data) + slot * bytes : nullptr, bytes);
   };
+  size_t index = 0;
   for (const auto& layer : model.layers) {
     if (layer.is_full_attention) {
       AttentionRanges(layer.kv_cache, layer.idx_raw, layer.idx_comp, layer.full,
                       layer.seq_capacities, layer.max_len, slot, prefix,
-                      ranges);
+                      ranges, model.cfg.IsQwen4Moe35B());
     } else {
       recurrent(layer.ssm_state, static_cast<size_t>(layer.linear.nv) *
                                      layer.linear.kd * layer.linear.vd * 4);
@@ -56,6 +61,7 @@ Status TargetSessionStateRanges(const model::Model& model, int slot, int prefix,
       recurrent(layer.ple_conv_state, static_cast<size_t>(layer.hc_dim) *
                                           (layer.ple.conv_kernel - 1) *
                                           layer.ple.conv_dilation * 2);
+    if (!layer_ends.empty()) layer_ends[index++] = ranges->size();
   }
   for (int row = 0; row < 3; ++row)
     add(model.d_rope_pos

@@ -172,6 +172,9 @@ struct Model {
   // Non-owning tail of the stored vocabulary allocation. When present,
   // d_ws owns the original dense matrix allocation. Its logical decoder
   // budget remains ws_bytes even when the physical block is larger.
+  // The split GDN plan confines the head to the reserved prefix of d_ws
+  // and may borrow this span and the unused rows of both trunks. Invalidate
+  // the views before expanding the trunk for more than one token.
   std::span<char> head_scratch;
 
   // MTP speculative-verify checkpoints (lazy-allocated by
@@ -535,6 +538,15 @@ Status ModelPrefill(const Model& m, ModelSequence* seq, const int32_t* input_ids
                     LogitsRows logits_rows = LogitsRows::kAllRows,
                     SequenceCompletion completion = SequenceCompletion::kWait);
 
+// Signals completion of a prefix of the layer stack, not the whole chunk.
+// The caller owns the event and must still commit the sequence.
+struct PrefillLayerEvent {
+  int layers;
+  cudaEvent_t event = nullptr;
+  cudaError_t error = cudaSuccess;
+  bool recorded = false;
+};
+
 // Submit a chunk from the committed prefix. kDeferred requires completion
 // before the next chunk or reuse. The final chunk transitions to kDecode only
 // after successful completion. Failed execution requires reset before reuse.
@@ -546,7 +558,8 @@ Status ModelPrefillTextChunk(const Model& m, ModelSequence* seq,
                             uint16_t* trunk_out = nullptr,
                             LogitsRows logits_rows = LogitsRows::kAllRows,
                             SequenceCompletion completion =
-                                SequenceCompletion::kWait);
+                                SequenceCompletion::kWait,
+                            std::span<PrefillLayerEvent> markers = {});
 
 struct VisionPrefillPlan;
 // Continue a validated full visual prompt with absolute positions and the
