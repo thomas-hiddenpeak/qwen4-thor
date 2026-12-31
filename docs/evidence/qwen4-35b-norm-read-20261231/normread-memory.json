@@ -1,0 +1,29 @@
+{
+  "kernels": {
+    "0": {
+      "instructions": 357,
+      "load_count": 32,
+      "loads_before_barrier": 32,
+      "loads_before_store": 32,
+      "local": 0,
+      "registers": 48,
+      "sha256": "c3d3be6459704c1b715c301365c8cc37f20942bdb37395c94c6136acc27690f1",
+      "shared": 1536,
+      "stack": 0,
+      "store_count": 16
+    },
+    "1": {
+      "instructions": 461,
+      "load_count": 49,
+      "loads_before_barrier": 49,
+      "loads_before_store": 49,
+      "local": 0,
+      "registers": 64,
+      "sha256": "545d207c4b77c052ee09f9168858a439226f8cf19173e755f1c756964e86ec06",
+      "shared": 1536,
+      "stack": 0,
+      "store_count": 32
+    }
+  },
+  "program": "d07d9047f5bba9b0e9516d0ab84ac8fdec625813b10208247b0b1d1b1080e7d4"
+}
