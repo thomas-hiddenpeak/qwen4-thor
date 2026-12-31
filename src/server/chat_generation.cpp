@@ -12,6 +12,7 @@
 #include <new>
 #include <optional>
 #include "cuda_memory_backend.h"
+#include "prefix_readback.h"
 #include "q4t/server/cuda_quota_metrics.h"
 
 #include <algorithm>
@@ -3645,25 +3646,14 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                                                &ranges);
         std::vector<int32_t> prefix(ids.begin(), ids.begin() + target);
         prefix.push_back(-1);
-        cudaStream_t stream = nullptr;
-        cudaError_t error = cudaSuccess;
-        ScopeExit destroy([&] {
-          if (stream) {
-            const auto rc = cudaStreamDestroy(stream);
-            if (error == cudaSuccess) error = rc;
-          }
-        });
+        detail::PrefixReadback readback;
         const auto copy = [&](void* host, void* state, size_t size, bool) {
           RequestDiagnostics::ExecutionScope running(diagnostic,
                                                      ProgressStage::kCache);
-          if (!stream)
-            error = cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking);
-          if (error == cudaSuccess)
-            error = cudaMemcpyAsync(host, state, size, cudaMemcpyDeviceToHost,
-                                    stream);
-          if (error == cudaSuccess) error = cudaStreamSynchronize(stream);
-          if (error != cudaSuccess)
-            return Status::Fail("prefix KV readback failed");
+          if (!readback.Copy(host, state, size))
+            return Status::Fail(readback.exhausted()
+                                    ? "prefix KV stream capacity"
+                                    : "prefix KV readback failed");
           running.Completed();
           ++prepared.blocks;
           return Status();
@@ -3672,7 +3662,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
           saved = prefix_cache_.Save(
               prepared.key, prefix, ranges, copy, cancelled, -1, nullptr,
               SessionLayout::kTarget, {}, {}, 0, {prepared.rows, base});
-        destroy.Run();
+        const auto error = readback.Close();
         if (error != cudaSuccess) {
           session_gpu_error = true;
           gpu_healthy_.store(false, std::memory_order_relaxed);
