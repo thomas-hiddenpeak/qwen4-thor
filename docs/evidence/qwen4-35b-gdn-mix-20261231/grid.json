@@ -1,0 +1,23 @@
+{
+  "program": "a29beec4ef46ddcacca3f9231bf4abe2f8fb29cd8edbe60f8b51317f749f8ee9",
+  "kernels": {
+    "dense": {
+      "registers": 127,
+      "stack": 0,
+      "shared": 50176,
+      "local": 0
+    },
+    "mixed": {
+      "registers": 127,
+      "stack": 0,
+      "shared": 50176,
+      "local": 0
+    },
+    "restore": {
+      "registers": 23,
+      "stack": 0,
+      "shared": 5248,
+      "local": 0
+    }
+  }
+}
