@@ -45,13 +45,21 @@ __device__ __forceinline__ int OutputOffset(int lane, int index) {
 struct TileReader {
   const Pack* rows[2];
 
-  __device__ TileReader(const Pack* matrix, int packs, int count) {
+  __device__ TileReader(const Pack* matrix, int packs, int count,
+                        bool striped = false) {
     static_assert(kSide * 4 == kThreads * 2);
 #pragma unroll
     for (int i = 0; i < 2; ++i) {
       const int row = threadIdx.x / 4 + i * (kThreads / 4);
       const size_t src = row < count ? row : 0;
-      rows[i] = matrix + src * packs + threadIdx.x % 4;
+      const int group = threadIdx.x % 4;
+      if (striped) {
+        // Only the global address changes. Preserve the shared tile's
+        // lane mapping, padding, and the FP32 accumulation order.
+        rows[i] = matrix + (src / 8 * packs + group) * 8 + src % 8;
+      } else {
+        rows[i] = matrix + src * packs + group;
+      }
     }
   }
 
@@ -86,7 +94,7 @@ struct alignas(8) ResultQuad {
 };
 static_assert(sizeof(ResultQuad) == 8 && kPerThread == 8);
 
-template <bool VectorStore>
+template <bool VectorStore, bool Striped = false>
 __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
     const Pack* __restrict__ x, const Pack* __restrict__ w,
     __nv_bfloat16* __restrict__ out, int m, int n, int packs) {
@@ -100,7 +108,8 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
   const int ty = threadIdx.x / 16;
   float accum[kPerThread][kPerThread] = {};
   const TileReader inputs(x + static_cast<size_t>(row) * packs, packs, m - row);
-  const TileReader weights(w + static_cast<size_t>(col) * packs, packs, kSide);
+  const TileReader weights(w + static_cast<size_t>(col) * packs, packs, kSide,
+                           Striped);
   inputs.Fetch(0, next_x);
   weights.Fetch(0, next_w);
   __pipeline_commit();
@@ -114,7 +123,7 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
     const int next = base + kDepth / 8;
     if (next < packs) {
       inputs.Fetch(next, next_x);
-      weights.Fetch(next, next_w);
+      weights.Fetch(Striped ? next * 8 : next, next_w);
       __pipeline_commit();
     }
 #pragma unroll 8
@@ -466,8 +475,73 @@ Projection Pair(const uint16_t* w, uint16_t* y) {
           reinterpret_cast<__nv_bfloat16*>(y)};
 }
 
+// One block reads its complete eight-row stripe before overwriting it.
+// Only the device copy changes. No extra matrix or prefill unpack.
+constexpr int kGdnPacks = 2048 / 8;
+constexpr int kLoadThreads = 256;
+__global__ void InterleaveGdn(Pack* matrix) {
+  Pack* group = matrix + blockIdx.x * 8 * kGdnPacks;
+  constexpr int count = 8 * kGdnPacks / kLoadThreads;
+  Pack local[count];
+#pragma unroll
+  for (int i = 0; i < count; ++i) {
+    const int output = threadIdx.x + i * kLoadThreads;
+    local[i] = group[(output % 8) * kGdnPacks + output / 8];
+  }
+  __syncthreads();
+#pragma unroll
+  for (int i = 0; i < count; ++i)
+    group[threadIdx.x + i * kLoadThreads] = local[i];
+}
+
+using StripeBuffer = Pack[kBurst][32];
+
+__device__ __forceinline__ void FetchStripe(StripeBuffer& slot,
+                                            const Pack* w, int stride) {
+#pragma unroll
+  for (int p = 0; p < kBurst; ++p)
+    __pipeline_memcpy_async(&slot[p][threadIdx.x], w + p * stride,
+                            sizeof(Pack));
+  __pipeline_commit();
+}
+
+// Each lane consumes only its own copies, in increasing channel order.
+// The two narrow gates keep a unit stride and use the same two buffers.
+__device__ __forceinline__ __nv_bfloat16 StripeDot(const Pack* x,
+                                                   const Pack* w, int stride) {
+  __shared__ StripeBuffer ring[2];
+  static_assert(kGdnPacks % kBurst == 0 && kGdnPacks >= 2 * kBurst);
+  FetchStripe(ring[0], w, stride);
+  FetchStripe(ring[1], w + kBurst * stride, stride);
+  float acc = 0;
+#pragma unroll 1
+  for (int i = 0; i < kGdnPacks; i += kBurst) {
+    const int slot = (i / kBurst) & 1;
+    Pack a[kBurst], b[kBurst];
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) a[p] = x[i + p];
+    __pipeline_wait_prior(1);
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) b[p] = ring[slot][p][threadIdx.x];
+    const int next = i + 2 * kBurst;
+    if (next < kGdnPacks)
+      FetchStripe(ring[slot], w + next * stride, stride);
+    else
+      __pipeline_commit();
+#pragma unroll
+    for (int p = 0; p < kBurst; ++p) {
+#pragma unroll
+      for (int j = 0; j < 8; ++j)
+        acc = __fmaf_rn(__bfloat162float(a[p].value[j]),
+                        __bfloat162float(b[p].value[j]), acc);
+    }
+  }
+  return __float2bfloat16_rn(acc);
+}
+
 // Dispatch the two one-warp projections alongside the wide grids. Keep
 // disjoint output rows and complete each dot in the same lane as before.
+template <bool Interleaved>
 __global__ void ProjectGdn(const Pack* x, Projection qkv, Projection z,
                            Projection a, Projection b) {
   constexpr int kPacks = 2048 / 8;
@@ -479,8 +553,15 @@ __global__ void ProjectGdn(const Pack* x, Projection qkv, Projection z,
     p = block < kZ ? qkv : z;
     first = (block - (block < kZ ? 2 : kZ)) * 32;
   }
-  p.output[first + threadIdx.x] =
-      WideDot(x, p.weights + first * kPacks, kPacks);
+  const Pack* w = p.weights + first * kPacks;
+  if constexpr (Interleaved) {
+    const int lane = threadIdx.x;
+    const int start = block < 2 ? lane * kPacks
+                                : (lane / 8) * 8 * kPacks + lane % 8;
+    p.output[first + lane] = StripeDot(x, w + start, block < 2 ? 1 : 8);
+  } else {
+    p.output[first + threadIdx.x] = WideDot(x, w, kPacks);
+  }
 }
 
 // The shared expert always runs. Its raw gates are independent of the
@@ -512,7 +593,7 @@ __global__ void ProjectQsa(const Pack* x, Projection qg, Projection k,
 
 // Share each weight load across rows. Splitting K across lanes would
 // introduce another rounding order before the NVFP4 activation quantizer.
-template <int Rows>
+template <int Rows, bool Interleaved = false>
 __global__ void Project(const Pack* __restrict__ x, const Pack* __restrict__ w,
                         __nv_bfloat16* __restrict__ out, int m, int n,
                         int packs) {
@@ -522,7 +603,10 @@ __global__ void Project(const Pack* __restrict__ x, const Pack* __restrict__ w,
   const int first = (blockIdx.x / tiles) * Rows;
   float acc[Rows] = {};
   for (int i = 0; i < packs; ++i) {
-    const Pack weights = w[static_cast<size_t>(column) * packs + i];
+    const size_t offset = Interleaved
+                              ? (column / 8 * packs + i) * 8 + column % 8
+                              : static_cast<size_t>(column) * packs + i;
+    const Pack weights = w[offset];
 #pragma unroll
     for (int r = 0; r < Rows; ++r) {
       if (first + r >= m) continue;
@@ -589,16 +673,56 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
   return cudaGetLastError() == cudaSuccess;
 }
 
+bool InterleaveGdnInputs(uint16_t* weight, int n, cudaStream_t stream) {
+  if (!ValidInput(weight) || (n != 8192 && n != 4096)) return false;
+  InterleaveGdn<<<n / 8, kLoadThreads, 0, stream>>>(
+      reinterpret_cast<Pack*>(weight));
+  return cudaGetLastError() == cudaSuccess;
+}
+
+bool OrderedGdnInterleaved(const uint16_t* x, const uint16_t* weight,
+                           uint16_t* output, int m, int n,
+                           cudaStream_t stream) {
+  if (!ValidInput(x) || !ValidInput(weight) || !output || m < 2 ||
+      (n != 8192 && n != 4096))
+    return false;
+  const auto* a = reinterpret_cast<const Pack*>(x);
+  const auto* b = reinterpret_cast<const Pack*>(weight);
+  auto* y = reinterpret_cast<__nv_bfloat16*>(output);
+  if (m >= kSide) {
+    const dim3 grid((m - 1) / kSide + 1, n / kSide);
+    if (reinterpret_cast<uintptr_t>(y) % alignof(ResultQuad) == 0)
+      ProjectTile<true, true><<<grid, kThreads, 0, stream>>>(
+          a, b, y, m, n, kGdnPacks);
+    else
+      ProjectTile<false, true><<<grid, kThreads, 0, stream>>>(
+          a, b, y, m, n, kGdnPacks);
+  } else {
+    const int blocks = (m + 3) / 4 * (n / 32);
+    Project<4, true><<<blocks, 32, 0, stream>>>(a, b, y, m, n, kGdnPacks);
+  }
+  return cudaGetLastError() == cudaSuccess;
+}
+
 bool OrderedGdnRow(const uint16_t* x, const uint16_t* qkv_weight,
                    const uint16_t* z_weight, const uint16_t* a_weight,
                    const uint16_t* b_weight, uint16_t* qkv, uint16_t* z,
-                   uint16_t* a, uint16_t* b, cudaStream_t stream) {
+                   uint16_t* a, uint16_t* b, cudaStream_t stream,
+                   bool interleaved) {
   if (!ValidInput(x) || !ValidInput(qkv_weight) || !ValidInput(z_weight) ||
       !ValidInput(a_weight) || !ValidInput(b_weight) || !qkv || !z || !a || !b)
     return false;
-  ProjectGdn<<<2 + (8192 + 4096) / 32, 32, 0, stream>>>(
-      reinterpret_cast<const Pack*>(x), Pair(qkv_weight, qkv),
-      Pair(z_weight, z), Pair(a_weight, a), Pair(b_weight, b));
+  constexpr int blocks = 2 + (8192 + 4096) / 32;
+  const auto* input = reinterpret_cast<const Pack*>(x);
+  if (interleaved) {
+    ProjectGdn<true><<<blocks, 32, 0, stream>>>(
+        input, Pair(qkv_weight, qkv), Pair(z_weight, z), Pair(a_weight, a),
+        Pair(b_weight, b));
+  } else {
+    ProjectGdn<false><<<blocks, 32, 0, stream>>>(
+        input, Pair(qkv_weight, qkv), Pair(z_weight, z), Pair(a_weight, a),
+        Pair(b_weight, b));
+  }
   return cudaGetLastError() == cudaSuccess;
 }
 

@@ -42,12 +42,19 @@ bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
                    const uint16_t* inject_weight, uint16_t* down,
                    uint16_t* inject, cudaStream_t stream);
 
+// Reorder one 35B [8192 or 4096, 2048] BF16 device matrix in place at
+// load time. Each stripe spans eight rows of eight-channel packs.
+bool InterleaveGdnInputs(uint16_t* weight, int n, cudaStream_t stream);
+bool OrderedGdnInterleaved(const uint16_t* x, const uint16_t* weight,
+                           uint16_t* output, int m, int n, cudaStream_t stream);
+
 // One 35B GDN token. All four projections share a BF16 [2048] input.
-// Weights are row-major. Outputs hold 8192, 4096, 32 and 32 raw values.
+// Only QKV and Z may be interleaved. A and B always remain row-major.
 bool OrderedGdnRow(const uint16_t* x, const uint16_t* qkv_weight,
                    const uint16_t* z_weight, const uint16_t* a_weight,
                    const uint16_t* b_weight, uint16_t* qkv, uint16_t* z,
-                   uint16_t* a, uint16_t* b, cudaStream_t stream);
+                   uint16_t* a, uint16_t* b, cudaStream_t stream,
+                   bool interleaved = false);
 
 // One 35B MoE input row. Produce all 256 BF16 router logits and the
 // independent 512 + 512 shared expert values before top-k and SwiGLU.

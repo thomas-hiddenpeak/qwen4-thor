@@ -791,22 +791,19 @@ __device__ __forceinline__ float2 BroadcastPair(float value) {
   return make_float2(value, value);
 }
 
-// The warp has eight independent columns. At XOR distances 16, 8 and 4
-// each half of a pair keeps half the columns and sends the other half.
-// After those rounds column j lives on lanes [4*j, 4*j+4). The last two
-// XORs complete the original sum inside that group, with no reassociation.
-__device__ __forceinline__ float ReduceGdnColumns(float (&x)[8], int lane) {
+// Lane L keeps column j ^ (L >> 2) in slot j throughout the recurrence.
+// The XOR partner at distance 4 * width holds the same column in slot
+// j + width for j < width. Neither input needs a per-step select.
+__device__ __forceinline__ float ReduceGdnColumns(float (&x)[8]) {
 #pragma unroll
   for (int width = 4; width > 0; width >>= 1) {
-    const bool high = lane & (4 * width);
 #pragma unroll
     for (int j = 0; j < width; ++j) {
-      const float mine = high ? x[j + width] : x[j];
-      const float send = high ? x[j] : x[j + width];
-      const float peer = __shfl_xor_sync(0xffffffffu, send, 4 * width);
-      x[j] = __fadd_rn(mine, peer);
+      const float peer = __shfl_xor_sync(0xffffffffu, x[j + width], 4 * width);
+      x[j] = __fadd_rn(x[j], peer);
     }
   }
+  // At offsets two and one, both lanes already own column L >> 2.
   float sum = x[0];
 #pragma unroll
   for (int off = 2; off > 0; off >>= 1)
@@ -823,28 +820,49 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
   struct alignas(8) Four {
     uint16_t v[4];
   };
-  struct alignas(16) Eight {
-    uint16_t v[8];
+  struct Step {
+    Four q;
+    Four k;
+    float2 gates;
+    uint16_t value;
   };
   const int lane = threadIdx.x & 31;
   const int head = blockIdx.y;
   const int col = (blockIdx.x * 4 + (threadIdx.x >> 5)) * 8;
   const int k0 = lane * 4;
+  const int q0 = (head / 2) * 128 + k0;
+  auto read = [&](int t) {
+    const uint16_t* row = qkv + static_cast<size_t>(t) * 8192;
+    return Step{*reinterpret_cast<const Four*>(row + q0),
+                *reinterpret_cast<const Four*>(row + 2048 + q0),
+                gates[t * 32 + head],
+                row[4096 + head * 128 + col + lane / 4]};
+  };
+  Step ahead = read(0);
   const int base = (head * 128 + k0) * 64 + col / 2;
+  // Permute pairs and their two components only at the state boundary.
+  // Both operations are self-inverse. Device storage remains row-major.
+  const int pairs = lane >> 3;
+  const bool flip = lane & 4;
+  const int owner = lane & 28;
   float2 s[4][4];
 #pragma unroll
-  for (int r = 0; r < 4; ++r)
+  for (int r = 0; r < 4; ++r) {
 #pragma unroll
-    for (int p = 0; p < 4; ++p) s[r][p] = state[base + p * 64 + r];
+    for (int p = 0; p < 4; ++p) {
+      const float2 v = state[base + p * 64 + (r ^ pairs)];
+      s[r][p] = flip ? make_float2(v.y, v.x) : v;
+    }
+  }
 
+  // Only the recurrent state depends on the previous iteration.
+#pragma unroll 1
   for (int t = 0; t < tokens; ++t) {
-    const uint16_t* row = qkv + static_cast<size_t>(t) * 8192;
-    const int q0 = (head / 2) * 128 + k0;
-    const Four q = *reinterpret_cast<const Four*>(row + q0);
-    const Four k = *reinterpret_cast<const Four*>(row + 2048 + q0);
-    const Eight v =
-        *reinterpret_cast<const Eight*>(row + 4096 + head * 128 + col);
-    const float2 gate = gates[t * 32 + head];
+    const Step current = ahead;
+    if (t + 1 < tokens) ahead = read(t + 1);
+    const Four q = current.q;
+    const Four k = current.k;
+    const float2 gate = current.gates;
     const float2 alpha = BroadcastPair(gate.x);
     float partial[8];
 #pragma unroll
@@ -857,17 +875,16 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
       partial[2 * r] = u.x;
       partial[2 * r + 1] = u.y;
     }
-    // Every lane updates state, but only one lane needs to write each y.
-    const float reduced = ReduceGdnColumns(partial, lane);
+    // The same source lanes (0, 4, ..., 28) provide each column's
+    // correction. Compute it there before broadcasting to all lanes.
+    const float reduced = ReduceGdnColumns(partial);
+    const float diff = __fmaf_rn(reduced, -gate.x, Bf16ToFloat(current.value));
+    const float update = __fmul_rn(diff, gate.y);
 #pragma unroll
     for (int r = 0; r < 4; ++r) {
-      const float2 dot = make_float2(
-          __shfl_sync(0xffffffffu, reduced, 8 * r),
-          __shfl_sync(0xffffffffu, reduced, 8 * r + 4));
-      const float2 value = make_float2(Bf16ToFloat(v.v[2 * r]),
-                                       Bf16ToFloat(v.v[2 * r + 1]));
-      const float2 diff = __ffma2_rn(dot, BroadcastPair(-gate.x), value);
-      const float2 delta = __fmul2_rn(diff, BroadcastPair(gate.y));
+      const float2 delta = make_float2(
+          __shfl_sync(0xffffffffu, update, owner ^ (8 * r)),
+          __shfl_sync(0xffffffffu, update, owner ^ (8 * r + 4)));
       float2 o = BroadcastPair(0.0f);
 #pragma unroll
       for (int p = 0; p < 4; ++p) {
@@ -880,16 +897,20 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
       partial[2 * r] = o.x;
       partial[2 * r + 1] = o.y;
     }
-    const float output = ReduceGdnColumns(partial, lane);
+    const float output = ReduceGdnColumns(partial);
     if ((lane & 3) == 0) {
       const size_t dst = (static_cast<size_t>(t) * 32 + head) * 128 + col;
       y[dst + lane / 4] = FloatToBf16(output);
     }
   }
 #pragma unroll
-  for (int r = 0; r < 4; ++r)
+  for (int r = 0; r < 4; ++r) {
 #pragma unroll
-    for (int p = 0; p < 4; ++p) state[base + p * 64 + r] = s[r][p];
+    for (int p = 0; p < 4; ++p) {
+      const float2 v = s[r][p];
+      state[base + p * 64 + (r ^ pairs)] = flip ? make_float2(v.y, v.x) : v;
+    }
+  }
 }
 
 // ---- Chunked tensor-core Gated DeltaNet prefill (Q4T_GDN_CHUNKED) ----
@@ -1378,6 +1399,7 @@ __global__ void NormGateKernel(uint16_t* __restrict__ y_ssm,
 }  // namespace
 
 void LinearAttentionWeights::Free() {
+  interleaved_inputs = false;
   if (in_proj_qkv) cudaFree(in_proj_qkv);
   if (in_proj_z) cudaFree(in_proj_z);
   if (in_proj_a) cudaFree(in_proj_a);
@@ -1397,7 +1419,8 @@ void LinearAttentionWeights::Free() {
 Status LoadLinearAttention(const io::WeightLoader& loader,
                            const std::string& prefix, int hidden_size, int nkh,
                            int nv, int kd, int vd, int conv_k, float eps,
-                           LinearAttentionWeights* out, cudaStream_t stream) {
+                           LinearAttentionWeights* out, cudaStream_t stream,
+                           bool interleave_inputs) {
   if (hidden_size <= 0 || nkh <= 0 || nv <= 0 || kd <= 0 || vd <= 0 ||
       conv_k <= 1) {
     return Status::Fail("invalid linear attention dims");
@@ -1412,6 +1435,11 @@ Status LoadLinearAttention(const io::WeightLoader& loader,
   const int qk = nkh * kd;
   const int v_dim = nv * vd;
   const int in_qkv = 2 * qk + v_dim;
+
+  if (interleave_inputs &&
+      (hidden_size != 2048 || in_qkv != 8192 || v_dim != 4096 || nv != 32))
+    return Status::Fail("unexpected 35B GDN input dimensions");
+  out->interleaved_inputs = false;
 
   auto alloc = [](uint16_t** p, size_t bytes) -> Status {
     if (cudaMalloc(reinterpret_cast<void**>(p), bytes) != cudaSuccess) {
@@ -1488,7 +1516,17 @@ Status LoadLinearAttention(const io::WeightLoader& loader,
   if (!BuildFp8Shadow(out->out_proj, hidden_size, v_dim, &out->out_proj_fp8,
                       Fp8Part::kGdn, stream))
     return Status::Fail("out_proj FP8 shadow");
-  if (stream != nullptr && cudaStreamSynchronize(stream) != cudaSuccess) {
+  // The loader and any shadow construction consume the checkpoint layout.
+  // Reorder only our device copies, draining even a partially submitted pair.
+  if (interleave_inputs) {
+    const bool submitted =
+        InterleaveGdnInputs(out->in_proj_qkv, in_qkv, stream) &&
+        InterleaveGdnInputs(out->in_proj_z, v_dim, stream);
+    if (cudaStreamSynchronize(stream) != cudaSuccess || !submitted)
+      return Status::Fail("35B GDN input interleave failed");
+    out->interleaved_inputs = true;
+  } else if (stream != nullptr &&
+             cudaStreamSynchronize(stream) != cudaSuccess) {
     return Status::Fail("stream sync failed");
   }
   return Status();
@@ -1603,6 +1641,9 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   // in_proj_qkv only; the FP8 shadow path and all other GEMMs are
   // untouched. Default runtime behavior is unchanged (env var unset).
   const bool ordered = OrderedProjectionScope::Enabled();
+  if (w.interleaved_inputs &&
+      (!ordered || hs != 2048 || in_qkv != 8192 || v_dim != 4096 || nv != 32))
+    return Status::Fail("35B GDN input layout mismatch");
   const bool rowwise_inproj =
       !ordered && !runtime::UsePrefillKernels() &&
       std::getenv("Q4T_INPROJ_ROWWISE_GEMV") != nullptr && T >= 2 && T <= 8 &&
@@ -1611,8 +1652,12 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
                        v_dim == 4096 && nv == 32;
   if (gdn_row) {
     if (!OrderedGdnRow(x, w.in_proj_qkv, w.in_proj_z, w.in_proj_a, w.in_proj_b,
-                       d_qkv_raw, d_z, d_a, d_beta, stream))
+                       d_qkv_raw, d_z, d_a, d_beta, stream,
+                       w.interleaved_inputs))
       return Status::Fail("ordered GDN input projection launch failed");
+  } else if (w.interleaved_inputs) {
+    if (!OrderedGdnInterleaved(x, w.in_proj_qkv, d_qkv_raw, T, in_qkv, stream))
+      return Status::Fail("interleaved GDN QKV launch failed");
   } else if (rowwise_inproj) {
     bool ok = true;
     for (int t = 0; t < T && ok; ++t)
@@ -1641,6 +1686,18 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
         std::string fp = base + "." + nm + ".bin";
         std::vector<uint16_t> h(n);
         cudaMemcpy(h.data(), src, n * sizeof(uint16_t), cudaMemcpyDeviceToHost);
+        if (src == w.in_proj_qkv && w.interleaved_inputs) {
+          // Keep debug captures in checkpoint order, one group at a time.
+          std::vector<uint16_t> group(8 * hs);
+          for (size_t first = 0; first < n; first += group.size()) {
+            for (int row = 0; row < 8; ++row)
+              for (int p = 0; p < hs / 8; ++p)
+                std::memcpy(&group[row * hs + p * 8],
+                            &h[first + (p * 8 + row) * 8], 16);
+            std::memcpy(&h[first], group.data(),
+                        group.size() * sizeof(uint16_t));
+          }
+        }
         FILE* f = std::fopen(fp.c_str(), "wb");
         if (f) {
           std::fwrite(h.data(), sizeof(uint16_t), n, f);
@@ -1665,9 +1722,15 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
     }
   }
   if (!gdn_row) {
-    s = CheckGemm(ProjGemm(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, T, v_dim, hs,
-                           1.0f, 0.0f, workspace, workspace_bytes, stream));
-    if (!s.ok()) return s;
+    if (w.interleaved_inputs) {
+      if (!OrderedGdnInterleaved(x, w.in_proj_z, d_z, T, v_dim, stream))
+        return Status::Fail("interleaved GDN Z launch failed");
+    } else {
+      s = CheckGemm(ProjGemm(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, T, v_dim,
+                             hs, 1.0f, 0.0f, workspace, workspace_bytes,
+                             stream));
+      if (!s.ok()) return s;
+    }
     s = CheckGemm(Bf16Gemm(x, w.in_proj_a, d_a, T, nv, hs, 1.0f, 0.0f,
                            workspace, workspace_bytes, stream));
     if (!s.ok()) return s;
