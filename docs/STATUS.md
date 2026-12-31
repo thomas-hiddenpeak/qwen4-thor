@@ -26,6 +26,11 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+隔离分支尝试在 35B 普通共享前缀中按位存储大块 BF16 KV 和索引。
+[两次主机观测](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8263062223)
+中实际写入等待相差 2.884 秒。当前未验收。按[事前条件](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8263125888)
+先验证关闭投机的 HTTP 和实际写入量。主线和设备不变。
+
 [首块分层读回和普通解码](evidence/qwen4-35b-first-prefix-20270101/README.md)全程关闭 MTP 和其他投机。
 五档普通解码中位提高 2.60%～3.09%，15 条请求整段均缩短。
 44K 首次保存 3.301 秒，超过 1.911 秒上限。停在五档，未补样或复测自然文本。
