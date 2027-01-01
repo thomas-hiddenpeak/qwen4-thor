@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "fuser",
+    "/dev/nvidia0",
+    "/dev/nvidiactl",
+    "/dev/nvidia-uvm"
+  ],
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "",
+  "absent_pid": 735727,
+  "monotonic": 6954299.719405896,
+  "finished": 6954299.77213859
+}
