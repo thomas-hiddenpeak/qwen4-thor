@@ -26,6 +26,9 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 
 ## Qwen4-35B-A3B NVFP4 源码适配
 
+[独立重算试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8269215246)复用第三片共享空间存放队列，
+下一步按普通 HTTP 先导和差分复核。不启用 MTP，主线仍保持严格计算。
+
 [无投机预填试验](evidence/qwen4-35b-prefill-handoff-20270101/README.md)
 双缓冲未过先导。三缓冲对严格版五档冷首词缩短 10.35%～12.86%，普通解码提高
 2.26%～2.48%。对上一研究版，200K 冷首词增加 0.067%，4K～200K 整段中位增加。

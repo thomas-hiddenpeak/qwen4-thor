@@ -6,6 +6,8 @@
 // (output_gate_type), and the output projection.
 #include "q4t/model/layer_subtiming.h"
 #include "q4t/model/linear_attention.h"
+#include "gdn_pair_check.cuh"
+#include "hc_up_resident.cuh"
 #include "gdn_storage.cuh"
 #include "ordered_norm.cuh"
 
@@ -1435,6 +1437,52 @@ __global__ void NormGateKernel(uint16_t* __restrict__ y_ssm,
 
 }  // namespace
 
+enum class PairMode { kStrict, kStudy, kCheck };
+
+static PairMode PrefillMode() {
+  static const PairMode mode = [] {
+    const char* flag = std::getenv("Q4T_STUDY_GDN_PAIR");
+    if (flag && std::strcmp(flag, "1") == 0) return PairMode::kStudy;
+    if (flag && std::strcmp(flag, "check") == 0) return PairMode::kCheck;
+    return PairMode::kStrict;
+  }();
+  return mode;
+}
+
+bool StudyPrefillEnabled() { return PrefillMode() != PairMode::kStrict; }
+
+bool StudyHcUp(const uint16_t* x, const uint16_t* weight, uint16_t* y,
+               int rows, void* scratch, size_t bytes, cudaStream_t stream) {
+  if (!OrderedProjectionScope::Enabled() || !StudyPrefillEnabled())
+    return false;
+  const bool check = PrefillMode() == PairMode::kCheck;
+  const bool ok = check
+                      ? hc_up::Check(x, weight, y, rows, scratch, bytes, stream)
+                      : hc_up::Run(x, weight, y, rows, scratch, bytes, stream);
+  if (!ok) return false;
+  static const bool announced = [] {
+    std::fprintf(stderr, "[hc-up] k=256 width=8192 resident=64x128\n");
+    return true;
+  }();
+  return announced;
+}
+
+bool StudyPrefillInput(const uint16_t* x, const uint16_t* weight, uint16_t* y,
+                       uint16_t* check_temp, int rows, int width,
+                       void* scratch, size_t bytes, cudaStream_t stream,
+                       int layer) {
+  if (!OrderedProjectionScope::Enabled() || !StudyPrefillEnabled())
+    return false;
+  const bool check = PrefillMode() == PairMode::kCheck;
+  if (width == 8192)
+    return gdn_pair::Single<8192>(x, weight, y, check_temp, rows, scratch,
+                                  bytes, stream, layer, check);
+  if (width == 1024)
+    return gdn_pair::Single<1024>(x, weight, y, check_temp, rows, scratch,
+                                  bytes, stream, layer, check);
+  return false;
+}
+
 void LinearAttentionWeights::Free() {
   if (in_proj_qkv) cudaFree(in_proj_qkv);
   if (in_proj_z) cudaFree(in_proj_z);
@@ -1668,6 +1716,12 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
       w.in_proj_qkv_fp8.w == nullptr && (hs % 8) == 0;
   const bool gdn_row = ordered && T == 1 && hs == 2048 && in_qkv == 8192 &&
                        v_dim == 4096 && nv == 32;
+  const PairMode mode = PrefillMode();
+  const bool pair = mode != PairMode::kStrict && ordered && T >= 128 &&
+                    T <= 8192 &&
+                    hs == 2048 && nkh == 16 && nv == 32 && kd == 128 &&
+                    vd == 128 && !d_seq_id && !ragged && !num_ckpt &&
+                    !gdn_inputs;
   if (gdn_inputs) {
     if (!gdn_row ||
         !gdn_storage::InputRow(x, *gdn_inputs, w.in_proj_a, w.in_proj_b,
@@ -1678,6 +1732,18 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
     if (!OrderedGdnRow(x, w.in_proj_qkv, w.in_proj_z, w.in_proj_a, w.in_proj_b,
                        d_qkv_raw, d_z, d_a, d_beta, stream))
       return Status::Fail("ordered GDN input projection launch failed");
+  } else if (pair) {
+    // The convolution and recurrence outputs are dead until after the
+    // projections. Check writes only the strict results to d_qkv_raw, d_z.
+    if (mode == PairMode::kCheck) {
+      if (!gdn_pair::Check(x, w.in_proj_qkv, w.in_proj_z, d_qkv_raw, d_z,
+                           d_qkv, d_y_ssm, T, workspace, workspace_bytes,
+                           stream, layer_id))
+        return Status::Fail("GDN paired prefill comparison failed");
+    } else if (!gdn_pair::Run(x, w.in_proj_qkv, w.in_proj_z, d_qkv_raw, d_z,
+                              T, workspace, workspace_bytes, stream)) {
+      return Status::Fail("GDN paired prefill study failed");
+    }
   } else if (rowwise_inproj) {
     bool ok = true;
     for (int t = 0; t < T && ok; ++t)
@@ -1729,10 +1795,12 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
       return Status::Fail("qkv_raw_capture D2D");
     }
   }
-  if (!gdn_row) {
+  if (!gdn_row && !pair) {
     s = CheckGemm(ProjGemm(x, w.in_proj_z, &w.in_proj_z_fp8, d_z, T, v_dim, hs,
                            1.0f, 0.0f, workspace, workspace_bytes, stream));
     if (!s.ok()) return s;
+  }
+  if (!gdn_row) {
     s = CheckGemm(Bf16Gemm(x, w.in_proj_a, d_a, T, nv, hs, 1.0f, 0.0f,
                            workspace, workspace_bytes, stream));
     if (!s.ok()) return s;

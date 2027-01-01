@@ -967,8 +967,16 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
                                 joint ? decode_scratch : std::span<uint8_t>{});
     if (!s.ok()) return s;
   }
-  // 4. shared gate/up.
-  if (!joint) {
+  // 4. shared gate/up. The down-projection output is dead until
+  // after SwiGLU. It holds twice the width needed by the study audit.
+  if (!residency && T >= 128 && T <= 8192 && hs == 2048 &&
+      shared_is == 512 && E == 256 && k == 8 &&
+      OrderedProjectionScope::Enabled() && StudyPrefillEnabled()) {
+    if (!StudyPrefillInput(x, extra.shared_gu, d_gu, d_shared_down, T,
+                           2 * shared_is, gemm_ws, gemm_ws_bytes, stream,
+                           layer_id))
+      return Status::Fail("shared expert prefill input study failed");
+  } else if (!joint) {
     s = CheckGemm(ProjGemm(x, extra.shared_gu, &extra.shared_gu_fp8, d_gu, T,
                            2 * shared_is, hs, 1.0f, 0.0f, gemm_ws,
                            gemm_ws_bytes, stream));
