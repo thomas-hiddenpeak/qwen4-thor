@@ -1,0 +1,350 @@
+{
+  "onebar": {
+    "repair1024": {
+      "digest": "d4a961f59ea63475f9df409cc37a192ff383f6056ff9378af060accc6db9bef4",
+      "length": 595,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 5,
+        "FFMA": 64,
+        "HMMA.16816.F32.BF16": 0,
+        "LDGDEPBAR": 2
+      },
+      "usage": [
+        63,
+        0,
+        46096,
+        0
+      ],
+      "waits": [
+        "0x0"
+      ]
+    },
+    "repair12288": {
+      "digest": "4c0d345ba99d9127d561ae2dcf5baeebe3f0ece9f38113e7e4af5132678d7224",
+      "length": 587,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 5,
+        "FFMA": 64,
+        "HMMA.16816.F32.BF16": 0,
+        "LDGDEPBAR": 2
+      },
+      "usage": [
+        63,
+        0,
+        46096,
+        0
+      ],
+      "waits": [
+        "0x0"
+      ]
+    },
+    "repair8192": {
+      "digest": "e3bbece70d48475fd5d6d6ff7c09e8402159e26c8d991afa2ca3c17f2724576d",
+      "length": 595,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 5,
+        "FFMA": 64,
+        "HMMA.16816.F32.BF16": 0,
+        "LDGDEPBAR": 2
+      },
+      "usage": [
+        63,
+        0,
+        46096,
+        0
+      ],
+      "waits": [
+        "0x0"
+      ]
+    },
+    "screen1024": {
+      "digest": "8507b5bd7d448405a372965c8279068f7b08aea701fc0c34163f27cc7e45542d",
+      "length": 1016,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 1,
+        "FFMA": 0,
+        "HMMA.16816.F32.BF16": 16,
+        "LDGDEPBAR": 2
+      },
+      "usage": [
+        113,
+        0,
+        41984,
+        0
+      ],
+      "waits": [
+        "0x0"
+      ]
+    },
+    "screen12288": {
+      "digest": "59732869522045dd2c8d58f203095afe767c8d728f5eee542426e1172d8a2a23",
+      "length": 1054,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 1,
+        "FFMA": 0,
+        "HMMA.16816.F32.BF16": 16,
+        "LDGDEPBAR": 2
+      },
+      "usage": [
+        113,
+        0,
+        41984,
+        0
+      ],
+      "waits": [
+        "0x0"
+      ]
+    },
+    "screen8192": {
+      "digest": "8b6c76bbab6c5290107252a673dbbefffb37b02c8e5cfd335215748de3257284",
+      "length": 1015,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 1,
+        "FFMA": 0,
+        "HMMA.16816.F32.BF16": 16,
+        "LDGDEPBAR": 2
+      },
+      "usage": [
+        113,
+        0,
+        41984,
+        0
+      ],
+      "waits": [
+        "0x0"
+      ]
+    }
+  },
+  "tri35": {
+    "repair1024": {
+      "digest": "a6ff85aea99dd979caf867738c6160ceeefadd6a6aecec26f28a90b1b310f221",
+      "length": 597,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 5,
+        "FFMA": 64,
+        "HMMA.16816.F32.BF16": 0,
+        "LDGDEPBAR": 3
+      },
+      "usage": [
+        63,
+        0,
+        46096,
+        0
+      ],
+      "waits": [
+        "0x1"
+      ]
+    },
+    "repair12288": {
+      "digest": "dcdf716166e9295b2cbe83025e7d0d1f586d6967f6bd93528f5d965c39f74057",
+      "length": 589,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 5,
+        "FFMA": 64,
+        "HMMA.16816.F32.BF16": 0,
+        "LDGDEPBAR": 3
+      },
+      "usage": [
+        63,
+        0,
+        46096,
+        0
+      ],
+      "waits": [
+        "0x1"
+      ]
+    },
+    "repair8192": {
+      "digest": "f14e7e1b936631ce803500b8b2fb60bffcf043bc5729e7dde353d8fe406939df",
+      "length": 597,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 5,
+        "FFMA": 64,
+        "HMMA.16816.F32.BF16": 0,
+        "LDGDEPBAR": 3
+      },
+      "usage": [
+        63,
+        0,
+        46096,
+        0
+      ],
+      "waits": [
+        "0x1"
+      ]
+    },
+    "screen1024": {
+      "digest": "a82bccc4cd8875457e8b4b5db859e45d196e9705047d4ef4bc0361fe3e31b430",
+      "length": 1047,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 1,
+        "FFMA": 0,
+        "HMMA.16816.F32.BF16": 16,
+        "LDGDEPBAR": 4
+      },
+      "usage": [
+        111,
+        0,
+        50176,
+        0
+      ],
+      "waits": [
+        "0x1"
+      ]
+    },
+    "screen12288": {
+      "digest": "27d7c16161a2d09ecd70a0f3a0b3244476d5725e5183d6095f6d28dc2b078763",
+      "length": 1085,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 1,
+        "FFMA": 0,
+        "HMMA.16816.F32.BF16": 16,
+        "LDGDEPBAR": 4
+      },
+      "usage": [
+        112,
+        0,
+        50176,
+        0
+      ],
+      "waits": [
+        "0x1"
+      ]
+    },
+    "screen8192": {
+      "digest": "e7f6e4031363aaf6eab0ac2ed0675d63e05f01927235dcadfe1d505416eb3040",
+      "length": 1046,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 1,
+        "FFMA": 0,
+        "HMMA.16816.F32.BF16": 16,
+        "LDGDEPBAR": 4
+      },
+      "usage": [
+        111,
+        0,
+        50176,
+        0
+      ],
+      "waits": [
+        "0x1"
+      ]
+    }
+  },
+  "warmpair": {
+    "repair1024": {
+      "digest": "a6ff85aea99dd979caf867738c6160ceeefadd6a6aecec26f28a90b1b310f221",
+      "length": 597,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 5,
+        "FFMA": 64,
+        "HMMA.16816.F32.BF16": 0,
+        "LDGDEPBAR": 3
+      },
+      "usage": [
+        63,
+        0,
+        46096,
+        0
+      ],
+      "waits": [
+        "0x1"
+      ]
+    },
+    "repair12288": {
+      "digest": "dcdf716166e9295b2cbe83025e7d0d1f586d6967f6bd93528f5d965c39f74057",
+      "length": 589,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 5,
+        "FFMA": 64,
+        "HMMA.16816.F32.BF16": 0,
+        "LDGDEPBAR": 3
+      },
+      "usage": [
+        63,
+        0,
+        46096,
+        0
+      ],
+      "waits": [
+        "0x1"
+      ]
+    },
+    "repair8192": {
+      "digest": "f14e7e1b936631ce803500b8b2fb60bffcf043bc5729e7dde353d8fe406939df",
+      "length": 597,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 5,
+        "FFMA": 64,
+        "HMMA.16816.F32.BF16": 0,
+        "LDGDEPBAR": 3
+      },
+      "usage": [
+        63,
+        0,
+        46096,
+        0
+      ],
+      "waits": [
+        "0x1"
+      ]
+    },
+    "screen1024": {
+      "digest": "3fad76df144e448149467e018ceb9a7aadc3407d119fa55bbbacb0cc69566e58",
+      "length": 1019,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 2,
+        "FFMA": 0,
+        "HMMA.16816.F32.BF16": 16,
+        "LDGDEPBAR": 3
+      },
+      "usage": [
+        113,
+        0,
+        41984,
+        0
+      ],
+      "waits": [
+        "0x1"
+      ]
+    },
+    "screen12288": {
+      "digest": "3af15d6f8ca34afcaef02e695de8010180114db4184228869552d2911538aeba",
+      "length": 1057,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 2,
+        "FFMA": 0,
+        "HMMA.16816.F32.BF16": 16,
+        "LDGDEPBAR": 3
+      },
+      "usage": [
+        113,
+        0,
+        41984,
+        0
+      ],
+      "waits": [
+        "0x1"
+      ]
+    },
+    "screen8192": {
+      "digest": "ab1dc6240c9afb48427cd48a9ec3d4e089142bcfbdc8887bee8fde3b4303bd15",
+      "length": 1018,
+      "opcodes": {
+        "BAR.SYNC.DEFER_BLOCKING": 2,
+        "FFMA": 0,
+        "HMMA.16816.F32.BF16": 16,
+        "LDGDEPBAR": 3
+      },
+      "usage": [
+        113,
+        0,
+        41984,
+        0
+      ],
+      "waits": [
+        "0x1"
+      ]
+    }
+  }
+}
