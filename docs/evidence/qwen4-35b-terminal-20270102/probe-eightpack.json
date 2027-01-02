@@ -1,0 +1,31 @@
+{
+  "source": "e584286f2d1e10587f937842aba0d7f4b01a55f7",
+  "fixture": "2ecee954155ea383e2ec6fa34521f4b04204b179e90903be74a82a6cb6c4c1ab",
+  "program": "63fbe26aa2e7cf26da809a65e6eeb66bfcf65dd5188b69f695268469b90f2a35",
+  "workspace": "efcd82c1fd4977c4cd4880417155fccfa25d4f0a",
+  "cases": [
+    {
+      "lanes": 1,
+      "pack": 24,
+      "rows": 288,
+      "shared": 24,
+      "guards": true,
+      "different": 0
+    },
+    {
+      "lanes": 8,
+      "pack": 24,
+      "rows": 288,
+      "shared": 24,
+      "guards": true,
+      "different": 0
+    }
+  ],
+  "child": {
+    "utc": "2027-01-02T12:54:41.572043+00:00",
+    "monotonic": 7084564.088924019,
+    "pid": 1164108,
+    "event": "child_started",
+    "child_pid": 1164112
+  }
+}
