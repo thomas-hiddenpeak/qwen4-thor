@@ -710,11 +710,14 @@ Status RunLayers(
   const bool layer_timing = std::getenv("Q4T_LAYER_TIMING") != nullptr;
   const bool layer_subtiming = std::getenv("Q4T_LAYER_SUBTIMING") != nullptr;
   // A full-attention grid depends on position. PLE and observers also
-  // require host work per step. Leave all of these on the direct path.
+  // require host work per step. The HTTP scheduler passes the model's
+  // pooled sequence array even for B=1. Its contents are uploaded on the
+  // caller stream before each forward. Never reuse a direct-step graph.
   const auto* study = std::getenv("Q4T_STUDY_GDN_PAIR");
   const bool graph = compact && ready == 30 && cfg.IsQwen4Moe35B() &&
                      cfg.max_seq == 1 && cfg.num_layers == 40 &&
-                     !cfg.moe_resident_slots && !seq_id && !d_seq_id &&
+                     !cfg.moe_resident_slots && !seq_id && d_seq_id &&
+                     d_seq_id == m.d_seq_id &&
                      !tokens_per_seq && !ssm_ckpt && !conv_ckpt && !num_ckpt &&
                      !ple_conv_ckpt && !ragged && !sequence_last_rows &&
                      !ssm_captures && !qkv_raw_captures && !gated_n_captures &&
@@ -838,7 +841,8 @@ Status RunLayers(
       if (!m.decode_graphs) m.decode_graphs.reset(new FixedDecodeGraphs);
       const FixedDecodeGraphs::Key key{
           &layer, trunk, next, m.d_ws, scratch, gdn_inputs.qkv.data(),
-          gdn_inputs.z.data(), layer.ssm_state, layer.conv_state, stream};
+          gdn_inputs.z.data(), layer.ssm_state, layer.conv_state, stream,
+          d_seq_id};
       s = m.decode_graphs->Run(l, key, forward);
     } else {
       s = forward(stream);

@@ -177,7 +177,9 @@ GDN 扫描、稀疏注意力和主机等待。
 保留通道配对也只省 14.66%。停此路线，恢复原研究程序。
 下一步核对普通解码固定子图和预填其余大批投影的时间预算。
 [C22](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8308187435)
-只试验无 PLE 的单行线性层复用 CUDA Graph。待验重放、状态和解码耗时。
+首次六条 HTTP 均未见图执行回执。原入口排除了调度器的单槽序列数组。
+[修正](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8308317471)
+限模型自己的单槽数组，待验实际重放与指针改变。
 
 [普通推理重算试验及 16K 诊断](evidence/qwen4-35b-repair-reuse-20270101/README.md)
 对直接上版，复用队列后 1K 冷首词缩短 0.639%，4K 增加 1.479%，停止晋级。

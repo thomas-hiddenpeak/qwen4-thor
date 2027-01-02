@@ -30,6 +30,7 @@ class FixedDecodeGraphs {
     const void* ssm;
     const void* conv;
     cudaStream_t stream;
+    const int* sequence;
     bool operator==(const Key&) const = default;
   };
 
