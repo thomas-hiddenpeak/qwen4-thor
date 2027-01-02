@@ -253,84 +253,51 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
   }
 }
 
-__device__ __forceinline__ uint2 TakeGroup(Mask& low, Mask& high, int size) {
-  unsigned columns = 0;
-#pragma unroll
-  for (int i = 0; i < kGroup; ++i) {
-    if (i >= size) break;
-    const unsigned c = low ? __ffsll(low) - 1 : __ffsll(high) + 63;
-    if (low)
-      low &= low - 1;
-    else
-      high &= high - 1;
-    columns |= c << (7 * i);
-  }
-  return make_uint2(columns, threadIdx.x | (size << 8));
-}
-
-template <int Columns>
-__device__ __forceinline__ void RepairSlice(const PairTile& tile, int row,
-                                           const int (&c)[kGroup],
-                                           float (&acc)[kGroup]) {
-#pragma unroll 2
-  for (int u = 0; u < kSlice; ++u) {
-    const Pack a = tile[row][u];
-#pragma unroll
-    for (int i = 0; i < Columns; ++i) {
-      const Pack b = tile[kSide + c[i]][u];
-#pragma unroll
-      for (int v = 0; v < 8; ++v)
-        acc[i] = __fmaf_rn(__bfloat162float(a.v[v]),
-                           __bfloat162float(b.v[v]), acc[i]);
-    }
-  }
-}
-
-// Pack full groups first, followed by tails of width three, two and one.
-// Each producer keeps its mask until the batch containing its tail.
+// Each row producer holds the unqueued mask bits across batch boundaries.
+// Accumulate every selected coordinate in ascending channel order.
 template <int Width>
 __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
                                                       const Mask* flags,
                                                       int m) {
   __shared__ PairTile tiles[2];
   __shared__ uint2 queue[kThreads];
-  static_assert(kGroup == 4 && kThreads % 32 == 0);
-  __shared__ int counts[kGroup];
+  __shared__ int count;
   const Panel<Width> panel(a, m);
   const int rows = panel.rows;
   const int tid = threadIdx.x;
   const int first = blockIdx.y * kSide;
-  if (tid < kGroup) counts[tid] = 0;
+  if (tid == 0) count = 0;
   const int index = 2 * blockIdx.x * m + first + tid;
   Mask low = tid < rows ? flags[index] : 0;
   Mask high = tid < rows ? flags[index + m] : 0;
   __syncthreads();
-  const int cells = __popcll(low) + __popcll(high);
-  const int groups = cells / kGroup;
-  const int tail = cells % kGroup;
-  int begin = groups ? atomicAdd(&counts[3], groups) : 0;
+  const int groups = (__popcll(low) + __popcll(high) + 3) / kGroup;
+  int begin = groups ? atomicAdd(&count, groups) : 0;
   const int end = begin + groups;
-  int last = tail ? atomicAdd(&counts[tail - 1], 1) : 0;
   __syncthreads();
-  const int three = counts[3];
-  const int two = three + counts[2];
-  const int one = two + counts[1];
-  const int count = one + counts[0];
-  last += tail == 3 ? three : (tail == 2 ? two : one);
   for (int batch = 0; batch < count; batch += kThreads) {
     const int limit = min(end, batch + kThreads);
-    for (; begin < limit; ++begin)
-      queue[begin - batch] = TakeGroup(low, high, kGroup);
-    if (tail && last >= batch && last < batch + kThreads)
-      queue[last - batch] = TakeGroup(low, high, tail);
+    for (; begin < limit; ++begin) {
+      unsigned columns = 0;
+      int size = 0;
+#pragma unroll
+      for (int i = 0; i < kGroup; ++i) {
+        if (!(low | high)) break;
+        const unsigned c = low ? __ffsll(low) - 1 : __ffsll(high) + 63;
+        if (low)
+          low &= low - 1;
+        else
+          high &= high - 1;
+        columns |= c << (7 * i);
+        ++size;
+      }
+      queue[begin - batch] = make_uint2(columns, tid | (size << 8));
+    }
     __syncthreads();
     const bool active = batch + tid < count;
     const uint2 entry = active ? queue[tid] : make_uint2(0, 0);
     const int row = entry.y & 127;
     const int size = entry.y >> 8;
-    // The first lane owns the widest group. Any extra columns in later
-    // lanes read column zero and are never written back.
-    const int width = __shfl_sync(0xffffffffu, size, 0);
     int c[kGroup];
     float acc[kGroup] = {};
 #pragma unroll
@@ -345,15 +312,21 @@ __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
         __pipeline_commit();
       __pipeline_wait_prior(1);
       __syncthreads();
-      const PairTile& tile = tiles[slot];
-      if (width == 4)
-        RepairSlice<4>(tile, row, c, acc);
-      else if (width == 3)
-        RepairSlice<3>(tile, row, c, acc);
-      else if (width == 2)
-        RepairSlice<2>(tile, row, c, acc);
-      else if (width == 1)
-        RepairSlice<1>(tile, row, c, acc);
+      if (active) {
+        const PairTile& tile = tiles[slot];
+#pragma unroll 2
+        for (int u = 0; u < kSlice; ++u) {
+          const Pack a = tile[row][u];
+#pragma unroll
+          for (int i = 0; i < kGroup; ++i) {
+            const Pack b = tile[kSide + c[i]][u];
+#pragma unroll
+            for (int v = 0; v < 8; ++v)
+              acc[i] = __fmaf_rn(__bfloat162float(a.v[v]),
+                                 __bfloat162float(b.v[v]), acc[i]);
+          }
+        }
+      }
       // Nobody can refill this operand slot, or publish the next queue,
       // before all warps have finished reading from this batch.
       __syncthreads();
@@ -407,8 +380,7 @@ inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
   Repair<Width><<<grid, kThreads, 0, stream>>>(a, flags, m);
   if (cudaGetLastError() != cudaSuccess) return false;
   static const bool announced = [] {
-    std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3 "
-                         "repair=descending\n",
+    std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3\n",
                  Width, kPacks / kSlice);
     if constexpr (Width == kOutputs)
       std::fprintf(stderr,
