@@ -11,7 +11,6 @@
 //   2. 2*sigmoid(inject_raw/hc)           [T, hc]            (kernel)
 //   3. out = R + block_output * inject     [T, hc*hs]        (kernel)
 #include "q4t/model/hyperconnection.h"
-#include "hc_down_storage.cuh"
 #include "ordered_norm.cuh"
 
 #include <cuda_bf16.h>
@@ -595,7 +594,6 @@ void HyperConnectionWeights::Free() {
   if (block_inject) cudaFree(block_inject);
   mix_down_fp8.Free();
   mix_up_fp8.Free();
-  packed_down = false;
   hc_norm = mix_down = mix_up = block_inject = nullptr;
 }
 
@@ -608,7 +606,6 @@ Status LoadHyperConnection(const io::WeightLoader& loader,
     return Status::Fail("invalid HC dims");
   }
   out->hc_count = hc_count;
-  out->packed_down = false;
   out->hidden_size = hidden_size;
   out->lowrank = lowrank;
   out->eps = eps;
@@ -718,19 +715,6 @@ Status MixDownStep(const HyperConnectionWeights& w, const uint16_t* normed,
                    uint16_t* d_down, int T, void* workspace,
                    size_t workspace_bytes, cudaStream_t stream) {
   const int lr = w.lowrank, hc_dim = w.hc_count * w.hidden_size;
-  if (w.packed_down) {
-    // The layer reserves separate HC scratch. Restore before every
-    // unpaired projection, including single-row fallback dispatch.
-    auto* dense = static_cast<uint16_t*>(workspace);
-    if (!OrderedProjectionScope::Enabled() || lr != 256 || hc_dim != 8192 ||
-        workspace_bytes < hc_storage::kBytes || !dense ||
-        !hc_storage::RestoreDown(w.mix_down, {dense, hc_storage::kElements},
-                                 stream) ||
-        !OrderedProjection(normed, dense, d_down, T, lr, hc_dim, stream))
-      return Status::Fail("HC down restore or projection failed");
-    MaybeCaptureMixDown(normed, dense, d_down, T, lr, hc_dim);
-    return Status();
-  }
   // CANDIDATE (revertible, off by default; O2 minimal fix, see
   // docs/STATUS.md 当前阶段): for small verify/prefill batches
   // (2 <= T <= 8, cap8 experiment; cap4 was the original bound) without an
@@ -823,9 +807,9 @@ static Status HyperConnectionMixImpl(
     if (w.mix_up && !w.mix_up_fp8.w)
       up = {w.mix_up, static_cast<size_t>(hc_dim) * lr};
     if (!OrderedHcPair(normed, w.mix_down, w.block_inject, d_down,
-                       paired_inject, stream, up, w.packed_down)) {
+                       paired_inject, stream, up)) {
       s = Status::Fail("HC paired projection failed");
-    } else if (!w.packed_down) {
+    } else {
       MaybeCaptureMixDown(normed, w.mix_down, d_down, T, lr, hc_dim);
     }
   } else {

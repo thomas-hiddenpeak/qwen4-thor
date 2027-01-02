@@ -45,7 +45,7 @@ struct HyperConnectionWeights {
   bool use_combine = true;
 
   uint16_t* hc_norm = nullptr;  // [hc*hs]
-  uint16_t* mix_down = nullptr;  // [lowrank, hc*hs] or packed 35B rows
+  uint16_t* mix_down = nullptr;  // [lowrank, hc*hs]
   uint16_t* mix_up = nullptr;  // [hc*hs, lowrank]
   uint16_t* block_inject = nullptr;  // [hc, hc*hs] (null if !use_combine)
 
@@ -53,7 +53,6 @@ struct HyperConnectionWeights {
   // when Q4T_FP8_PROJ / Q4T_FP8_HC is on). block_inject (N=hc=4) stays BF16.
   Fp8Shadow mix_down_fp8;
   Fp8Shadow mix_up_fp8;
-  bool packed_down = false;
 
   int hc_dim() const { return hc_count * hidden_size; }
   void Free();

@@ -1,0 +1,181 @@
+// Standalone Thor probe. Pass the read-only RadixArk model directory.
+#include "q4t/io/weight_loader.h"
+#include "q4t/model/ordered_projection.h"
+#include "src/model/hc_down_storage.cuh"
+
+#include <cuda_runtime.h>
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <cstdio>
+#include <memory>
+#include <source_location>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace {
+namespace gs = q4t::model::hc_storage;
+using q4t::model::OrderedProjection;
+using q4t::model::OrderedProjectionScope;
+using Words = std::vector<uint16_t>;
+constexpr size_t kCount = gs::kElements;
+constexpr size_t kBytes = gs::kBytes;
+constexpr int kRows = 129;
+constexpr int kGuard = 32;
+
+void Require(bool ok,
+             std::source_location loc = std::source_location::current()) {
+  if (!ok) throw std::runtime_error("check at " + std::to_string(loc.line()));
+}
+
+void Cuda(cudaError_t e) {
+  if (e != cudaSuccess) throw std::runtime_error(cudaGetErrorString(e));
+}
+
+struct Buffer {
+  uint16_t* p = nullptr;
+  size_t words;
+  explicit Buffer(size_t n) : words(n) {
+    Cuda(cudaMalloc(&p, (n + 2 * kGuard) * 2));
+    Cuda(cudaMemset(p, 0xcd, (n + 2 * kGuard) * 2));
+    p += kGuard;
+  }
+  Buffer(const Buffer&) = delete;
+  ~Buffer() { cudaFree(p - kGuard); }
+  void Check() const {
+    std::array<uint16_t, 2 * kGuard> data;
+    Cuda(cudaMemcpy(data.data(), p - kGuard, 2 * kGuard,
+                    cudaMemcpyDeviceToHost));
+    Cuda(cudaMemcpy(data.data() + kGuard, p + words, 2 * kGuard,
+                    cudaMemcpyDeviceToHost));
+    for (auto v : data) Require(v == 0xcdcd);
+  }
+  void Load(const Words& h) {
+    Require(h.size() == words);
+    Cuda(cudaMemcpy(p, h.data(), words * 2, cudaMemcpyHostToDevice));
+  }
+  Words Copy() const {
+    Words h(words);
+    Cuda(cudaMemcpy(h.data(), p, words * 2, cudaMemcpyDeviceToHost));
+    Check();
+    return h;
+  }
+};
+
+void Run(q4t::io::WeightLoader& loader) {
+  Words x(kRows * 8192), w(kCount);
+  uint32_t seed = 123;
+  for (auto& v : x) {
+    seed = 1664525 * seed + 1013904223;
+    v = (seed & 0x8000) | (0x3a00 + (seed >> 21));
+  }
+  Buffer input(x.size()), matrix(kCount), scratch(16u << 20);
+  Buffer original(kCount), dense(kCount);
+  input.Load(x);
+  size_t bytes = 0;
+  auto pack = [&] {
+    return gs::PackDown({matrix.p, kCount}, scratch.p, scratch.words * 2, bytes,
+                        nullptr);
+  };
+  Require(!gs::PackDown({matrix.p, kCount - 1}, scratch.p, scratch.words * 2,
+                        bytes, nullptr));
+  Require(!gs::PackDown({matrix.p, kCount}, matrix.p, scratch.words * 2, bytes,
+                        nullptr));
+  Require(!gs::RestoreDown(matrix.p, {matrix.p, kCount}, nullptr));
+  Require(!gs::RestoreDown(matrix.p, {dense.p, kCount - 1}, nullptr));
+  // Every group spans more than sixteen exponents. The full representation
+  // would grow, so the packed size must be zero and no weight may change.
+  for (size_t i = 0; i < kCount; ++i) w[i] = i % 2 ? 0x7f7fu : 0x8000u;
+  matrix.Load(w);
+  Require(pack() && bytes == 0 && matrix.Copy() == w);
+  // Dense fallback on short scratch. Then force all BF16 bit patterns,
+  // including signed zeros, infinities and NaNs, into only a few raw groups.
+  std::fill(w.begin(), w.end(), 0x3f80u);
+  for (unsigned i = 0; i <= 65535u; ++i) w[i] = i;
+  matrix.Load(w);
+  Require(gs::PackDown({matrix.p, kCount}, scratch.p, kBytes, bytes, nullptr));
+  Require(!bytes && matrix.Copy() == w);
+  Require(pack() && bytes > 0 && bytes < kBytes);
+  Require(gs::RestoreDown(matrix.p, {dense.p, kCount}, nullptr));
+  Require(dense.Copy() == w);
+  using q4t::model::OrderedHcPair;
+  Buffer inject(4 * 8192), inject_ref(4), inject_out(4), single(256);
+  Require(!OrderedHcPair(input.p, matrix.p, inject.p, single.p, inject_out.p,
+                         nullptr, {}, true));
+  OrderedProjectionScope scope(true);
+  Require(!OrderedHcPair(input.p, matrix.p, inject.p, single.p, inject_out.p,
+                         nullptr, {scratch.p, 8}, true));
+  std::printf("fallback guards all_bits pass\n");
+  std::fflush(stdout);
+  for (int layer = 0; layer < 80; ++layer) {
+    const std::string prefix =
+        "model.language_model.layers." + std::to_string(layer / 2) +
+        (layer % 2 ? ".mlp_hyper_connection" : ".attn_hyper_connection");
+    auto read = [&](const char* name, int rows, Words& data) {
+      const std::string key = prefix + name;
+      const auto* info = loader.FindTensor(key);
+      Require(info && info->dtype == q4t::io::Dtype::kBF16 &&
+              info->shape == std::vector<int64_t>{rows, 8192});
+      Require(data.size() == size_t(rows) * 8192);
+      Require(loader.ReadTensor(key, data.data(), data.size() * 2).ok());
+    };
+    read(".input_mix_weight_down.weight", 256, w);
+    Words gate(4 * 8192);
+    read(".block_inject_weight.weight", 4, gate);
+    inject.Load(gate);
+    matrix.Load(w);
+    original.Load(w);
+    Require(pack() && bytes > 0 && bytes < kBytes);
+    Cuda(cudaMemset(dense.p, 0xa5, kBytes));
+    Require(gs::RestoreDown(matrix.p, {dense.p, kCount}, nullptr));
+    Require(dense.Copy() == w);
+    Require(OrderedProjection(input.p, inject.p, inject_ref.p, 1, 4, 8192,
+                              nullptr));
+    for (int m : {1, 2, kRows}) {
+      Buffer out(256 * m), ref(256 * m);
+      Cuda(cudaMemset(out.p, 0x5a, out.words * 2));
+      Require(
+          OrderedProjection(input.p, original.p, ref.p, m, 256, 8192, nullptr));
+      if (m == 1) {
+        // Alternate no prefetch and a separate dense prefetch region.
+        std::span<const uint16_t> hint;
+        if (layer % 2) hint = {original.p, kCount};
+        Cuda(cudaMemset(inject_out.p, 0x5a, 8));
+        Require(OrderedHcPair(input.p, matrix.p, inject.p, out.p, inject_out.p,
+                              nullptr, hint, true));
+        Require(inject_out.Copy() == inject_ref.Copy());
+      } else {
+        Require(
+            OrderedProjection(input.p, dense.p, out.p, m, 256, 8192, nullptr));
+      }
+      Require(out.Copy() == ref.Copy());
+    }
+    matrix.Check();
+    scratch.Check();
+    original.Check();
+    input.Check();
+    inject.Check();
+    dense.Check();
+    std::printf("layer=%d packed=%zu restored=%zu outputs=%d\n", layer, bytes,
+                kCount, 256 * (1 + 2 + kRows) + 4);
+    std::fflush(stdout);
+  }
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+  Require(argc == 2);
+  const std::string dir(argv[1]);
+  q4t::io::WeightIndex* index = nullptr;
+  Require(
+      q4t::io::WeightIndex::Open(dir + "/model.safetensors.index.json", &index)
+          .ok());
+  std::unique_ptr<q4t::io::WeightIndex> owner(index);
+  q4t::io::WeightLoader* loader = nullptr;
+  Require(q4t::io::WeightLoader::Create(dir, *index, 4, &loader).ok());
+  std::unique_ptr<q4t::io::WeightLoader> handle(loader);
+  Run(*loader);
+  Cuda(cudaDeviceSynchronize());
+}

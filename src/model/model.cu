@@ -24,7 +24,6 @@
 #include "q4t/runtime/cleanup_policy.h"
 #include "q4t/runtime/prefill_kernels.h"
 #include "gdn_storage.cuh"
-#include "hc_down_storage.cuh"
 #include "vocab_storage.cuh"
 
 #include <cuda_bf16.h>
@@ -542,28 +541,6 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
   m->ws_bytes = ws;
   if (!(s = alloc(&m->d_ws, ws))) return s;
   if (cfg.IsQwen4Moe35B()) {
-    if (StudyPrefillEnabled() && cfg.max_seq == 1 && !keep_loader &&
-        !std::getenv("Q4T_OP_CAPTURE")) {
-      size_t total = 0;
-      int matrices = 0;
-      for (auto& layer : m->layers) {
-        for (auto* h : {&layer.attn_hc, &layer.mlp_hc}) {
-          if (h->hc_count != 4 || h->lowrank != 256 ||
-              h->hidden_size != 2048 || h->mix_down_fp8.w)
-            continue;
-          size_t bytes = 0;
-          if (!hc_storage::PackDown({h->mix_down, hc_storage::kElements},
-                                    m->d_ws, ws, bytes, stream))
-            return Status::Fail("HC down packing failed");
-          h->packed_down = bytes != 0;
-          matrices += h->packed_down;
-          total += bytes;
-        }
-      }
-      std::fprintf(stderr,
-                   "[35b] packed_hc matrices=%d bytes=%zu dense=%zu\n",
-                   matrices, total, matrices * hc_storage::kBytes);
-    }
     s = vocab::Prepare(m->head, cfg.max_prefill, m->d_ws, ws, m->head_scratch,
                        stream);
     if (!s.ok()) return s;

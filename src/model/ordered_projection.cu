@@ -1,7 +1,6 @@
 #include "q4t/model/ordered_projection.h"
 
 #include "gdn_storage.cuh"
-#include "hc_down_storage.cuh"
 #include "vocab_bits.cuh"
 
 #include <cuda_bf16.h>
@@ -287,10 +286,6 @@ __device__ __forceinline__ void ExpandHc(HcPlane& dst, Pack pack, int lane) {
   }
 }
 
-__device__ __forceinline__ Pack ReadHc(const unsigned* table, int group,
-                                       int lane, unsigned descriptor);
-
-template <bool Packed>
 __global__ __launch_bounds__(kHcFeedThreads, 4) void ProjectHcFeed(
     const Pack* x, const Pack* weight, __nv_bfloat16* output,
     const Pack* inject_weight, __nv_bfloat16* inject, const uint16_t* up) {
@@ -304,29 +299,12 @@ __global__ __launch_bounds__(kHcFeedThreads, 4) void ProjectHcFeed(
   __shared__ HcPlane ring[2][kColumns + 1];
   const Pack* src = nullptr;
   Pack next{};
-  const int row = first + plane - 1;
-  const auto* table = reinterpret_cast<const unsigned*>(weight);
-  unsigned descriptor = 0;
-  auto read = [&](int step) {
-    if constexpr (Packed) {
-      if (plane > 0 && !gate) {
-        // Each of the four weight warps owns one output. Its 32 lanes
-        // retain all 32 descriptors for that row in registers.
-        static_assert(rounds == kHcWarp);
-        return ReadHc(table, row * rounds + step, lane,
-                      __shfl_sync(0xffffffffu, descriptor, step));
-      }
-    }
-    return src[lane + step * kHcWarp];
-  };
   if (plane >= 0) {
-    if (Packed && plane > 0 && !gate)
-      descriptor = table[row * rounds + lane];
-    else
-      src = plane == 0 ? x
-                       : (gate ? inject_weight : weight) + row * kHcPacks;
-    const Pack head = read(0);
-    next = read(1);
+    src = plane == 0 ? x
+                     : (gate ? inject_weight : weight) +
+                           (first + plane - 1) * kHcPacks;
+    const Pack head = src[lane];
+    next = src[lane + kHcWarp];
     ExpandHc(ring[0][plane], head, lane);
   }
   float acc = 0;
@@ -365,7 +343,7 @@ __global__ __launch_bounds__(kHcFeedThreads, 4) void ProjectHcFeed(
       }
     } else if (plane >= 0 && r + 1 < rounds) {
       const Pack ready = next;
-      if (r + 2 < rounds) next = read(r + 2);
+      if (r + 2 < rounds) next = src[lane + (r + 2) * kHcWarp];
       ExpandHc(ring[slot ^ 1][plane], ready, lane);
     }
   }
@@ -538,7 +516,6 @@ Projection Pair(const uint16_t* w, uint16_t* y) {
 }  // namespace
 
 #include "gdn_storage_impl.cuh"
-#include "hc_down_storage_impl.cuh"
 
 namespace {
 
@@ -707,7 +684,7 @@ bool OrderedQsaRow(const uint16_t* x, const uint16_t* qg_weight,
 bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
                    const uint16_t* inject_weight, uint16_t* down,
                    uint16_t* inject, cudaStream_t stream,
-                   std::span<const uint16_t> up, bool packed_down) {
+                   std::span<const uint16_t> up) {
   if (!up.empty() && (up.size() != kHcUpElements || !ValidInput(up.data())))
     return false;
   if (!x || !down_weight || !inject_weight || !down || !inject ||
@@ -715,21 +692,13 @@ bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
         reinterpret_cast<uintptr_t>(down_weight) |
         reinterpret_cast<uintptr_t>(inject_weight)) & 15u))
     return false;
-  auto launch = [&]<bool Packed>() {
-    ProjectHcFeed<Packed><<<256 / kColumns + 1, kHcFeedThreads, 0, stream>>>(
-        reinterpret_cast<const Pack*>(x),
-        reinterpret_cast<const Pack*>(down_weight),
-        reinterpret_cast<__nv_bfloat16*>(down),
-        reinterpret_cast<const Pack*>(inject_weight),
-        reinterpret_cast<__nv_bfloat16*>(inject),
-        up.empty() ? nullptr : up.data());
-  };
-  if (packed_down) {
-    if (!OrderedProjectionScope::Enabled()) return false;
-    launch.operator()<true>();
-  } else {
-    launch.operator()<false>();
-  }
+  ProjectHcFeed<<<256 / kColumns + 1, kHcFeedThreads, 0, stream>>>(
+      reinterpret_cast<const Pack*>(x),
+      reinterpret_cast<const Pack*>(down_weight),
+      reinterpret_cast<__nv_bfloat16*>(down),
+      reinterpret_cast<const Pack*>(inject_weight),
+      reinterpret_cast<__nv_bfloat16*>(inject),
+      up.empty() ? nullptr : up.data());
   return cudaGetLastError() == cudaSuccess;
 }
 
