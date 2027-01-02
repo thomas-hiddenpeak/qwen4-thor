@@ -1,0 +1,413 @@
+{
+  "active_ns": 12267786874,
+  "elapsed_ns": 12716940608,
+  "gaps_ns": {
+    "ApplyInjectGateKernel to Measure": 194400,
+    "ApplyInjectGateKernel to ProjectGdn": 21120,
+    "ApplyInjectGateKernel to ProjectMoe": 32096,
+    "ApplyInjectGateKernel to ProjectQsa": 21952,
+    "ApplyInjectGateKernel to ProjectTile": 148480,
+    "BuildCompressedKKernel to InitRunTopkKernel": 61536,
+    "BuildCompressedKKernel to OnePassScoreKernel": 25920,
+    "BuildCompressedKKernel to nvjet_sm110_tst_128x192_64x7_2x1_2cta_v_bz_TNT": 50473792,
+    "BuildRowOfFlatKernel to GatherQuantKernel": 2415264,
+    "BuildTokenListsKernel to MEMCPY": 149152,
+    "CausalConv1dWithCkptKernel to Conv1dUpdateStateKernel": 12704,
+    "Combine35 to GroupedRmsNormKernel": 290656,
+    "Combine35 to MEMCPY": 101301664,
+    "CombineGroupedKernel to Measure": 194752,
+    "CombineGroupedKernel to SwiGLUKernel": 294048,
+    "CombineWithGateKernel to GroupedRmsNormKernel": 48576,
+    "CombineWithGateKernel to MEMCPY": 74560,
+    "Conv1dUpdateStateKernel to GdnRegPrepNormKernel": 126848,
+    "DecodeFinalTopkExpandKernel to SparseAttentionKernel": 13664,
+    "DecodeSliceLocalTopkKernel to DecodeFinalTopkExpandKernel": 16704,
+    "DepthwiseConvAddKernel to PleConvUpdateStateKernel": 46976,
+    "EmbedLookupKernel to ExpandTrunkKernel": 57152,
+    "ExpandRunTopkKernel to QsaPrefillPipeline": 18144,
+    "ExpandTrunkKernel to GroupedRmsNormKernel": 136320,
+    "Fp8ToBf16Kernel to ScaleBf16Kernel": 92544,
+    "GatedDeltaNetRegKernel to NormGateKernel": 22528,
+    "GatedValueKernel to GroupedRmsNormKernel": 2592,
+    "GatherQuantKernel to nvjet_sm110_ootst_128x128_256x7_4x1_2cta_v_bz_Avec16UE4M3_Bvec16UE4M3_TNT": 3256673,
+    "Gdn35PrefillConv to Conv1dUpdateStateKernel": 154624,
+    "Gdn35PrefillGates to Gdn35PrefillScan": 119616,
+    "Gdn35PrefillScan to NormGateKernel": 154752,
+    "GdnRegPrepNormKernel to GatedDeltaNetRegKernel": 27648,
+    "GdnRegPrepNormKernel to Gdn35PrefillGates": 157408,
+    "GroupedRmsNormKernel to DepthwiseConvAddKernel": 53760,
+    "GroupedRmsNormKernel to GroupedRmsNormKernel": 5120,
+    "GroupedRmsNormKernel to PleGateKernel": 56640,
+    "GroupedRmsNormKernel to ProjectHcRow": 88352,
+    "GroupedRmsNormKernel to ProjectTile": 456448,
+    "IndexerQueryNormRopeKernel to WriteIndexRawKernel": 65440,
+    "IndexerReduceKernel to MergeChunkTopkWarpKernel": 181248,
+    "IndexerReduceKernel to ShortTopkSelectKernel": 106848,
+    "InitRunTopkKernel to nvjet_sm110_tst_128x192_64x7_2x1_2cta_v_bz_TNT": 6816,
+    "MEMCPY to BuildRowOfFlatKernel": 1740832,
+    "MEMCPY to EmbedLookupKernel": 417344,
+    "MEMCPY to Fp8ToBf16Kernel": 189600,
+    "MEMCPY to MEMCPY": 259420224,
+    "MEMSET to BuildTokenListsKernel": 90080,
+    "MEMSET to MEMCPY": 122656,
+    "MEMSET to MEMSET": 4772352,
+    "MEMSET to PlanPrefill35": 311232,
+    "Measure to Screen": 346624,
+    "MergeChunkTopkWarpKernel to ExpandRunTopkKernel": 64640,
+    "MergeChunkTopkWarpKernel to nvjet_sm110_tst_128x192_64x7_2x1_2cta_v_bz_TNT": 6368,
+    "MixGate35 to ProjectHcInject": 344128,
+    "MixGateKernel to ProjectHcRow": 46400,
+    "MixGateKernel to ProjectStored": 16352,
+    "MoECombineKernel to Combine35": 150944,
+    "MoECombineKernel to CombineWithGateKernel": 11712,
+    "MoEDecodeGroupGatherKernel to nvjet_sm110_ootst_256x128_256x4_2x1_2cta_v_abatch_bbatch_bx_Avec16UE4M3_Bvec16UE4M3_ptrGroup_TNT": 12611104,
+    "NormGateKernel to ProjectTile": 110752,
+    "NormGateKernel to ProjectWide": 16032,
+    "Norms to Up": 296928,
+    "OnePassScoreKernel to DecodeSliceLocalTopkKernel": 143840,
+    "PartialRopeKernel to PartialRopeKernel": 76896,
+    "PartialRopeKernel to WriteKVKernel": 51584,
+    "PlanPrefill35 to MoEDecodeGroupGatherKernel": 413024,
+    "PleConvUpdateStateKernel to GroupedRmsNormKernel": 4064,
+    "PleGateKernel to GatedValueKernel": 22464,
+    "ProjectGdn to CausalConv1dWithCkptKernel": 45152,
+    "ProjectHcInject to ApplyInjectGateKernel": 311488,
+    "ProjectHcRow to ApplyInjectGateKernel": 47232,
+    "ProjectHcRow to SiluDivKernel": 35712,
+    "ProjectMoe to RouterTopkKernel": 16800,
+    "ProjectNarrow to Gdn35PrefillConv": 129600,
+    "ProjectNarrow to IndexerQueryNormRopeKernel": 81696,
+    "ProjectNarrow to ProjectNarrow": 111104,
+    "ProjectQsa to QKDeinterleaveNormKernel": 8352,
+    "ProjectRow to MoECombineKernel": 11808,
+    "ProjectTile to Combine35": 198528,
+    "ProjectTile to GroupedRmsNormKernel": 95392,
+    "ProjectTile to MoECombineKernel": 197600,
+    "ProjectTile to ProjectNarrow": 40544,
+    "ProjectTile to ProjectTile": 38560,
+    "ProjectTile to QKDeinterleaveNormKernel": 313216,
+    "ProjectTile to RouterTopkKernel": 248672,
+    "ProjectTile to SiluDivKernel": 377856,
+    "ProjectWide to CombineWithGateKernel": 53344,
+    "ProjectWide to GroupedRmsNormKernel": 928,
+    "ProjectWide to MixGateKernel": 65856,
+    "ProjectWide to ProjectWide": 448,
+    "QKDeinterleaveNormKernel to PartialRopeKernel": 90240,
+    "QsaPrefillPipeline to ProjectTile": 38464,
+    "Repair to ProjectNarrow": 178912,
+    "Repair to ProjectTile": 39616,
+    "Repair to SwiGLUKernel": 263616,
+    "RouterTopkKernel to MEMSET": 164320,
+    "ScaleBf16Kernel to ProjectTile": 1792,
+    "ScaleBf16Kernel to ProjectWide": 7328,
+    "Screen to Repair": 427296,
+    "ShortTopkSelectKernel to QsaPrefillPipeline": 64640,
+    "SiluDivKernel to Norms": 540928,
+    "SiluDivKernel to ProjectWide": 48352,
+    "SparseAttentionKernel to ProjectWide": 4864,
+    "SwiGLUKernel to ProjectRow": 136768,
+    "SwiGLUKernel to ProjectTile": 145152,
+    "SwiGLUQuantKernel to nvjet_sm110_ootst_128x128_256x7_4x1_2cta_v_bz_Avec16UE4M3_Bvec16UE4M3_TNT": 111365,
+    "Up to MixGate35": 347040,
+    "WriteIndexRawKernel to BuildCompressedKKernel": 52352,
+    "WriteKVKernel to IndexerQueryNormRopeKernel": 6304,
+    "WriteKVKernel to ProjectTile": 36992,
+    "nvjet_sm110_ootst_128x128_256x7_4x1_2cta_v_bz_Avec16UE4M3_Bvec16UE4M3_TNT to CombineGroupedKernel": 197632,
+    "nvjet_sm110_ootst_128x128_256x7_4x1_2cta_v_bz_Avec16UE4M3_Bvec16UE4M3_TNT to GatherQuantKernel": 14656,
+    "nvjet_sm110_ootst_128x128_256x7_4x1_2cta_v_bz_Avec16UE4M3_Bvec16UE4M3_TNT to SwiGLUQuantKernel": 119616,
+    "nvjet_sm110_ootst_128x128_256x7_4x1_2cta_v_bz_Avec16UE4M3_Bvec16UE4M3_TNT to nvjet_sm110_ootst_128x128_256x7_4x1_2cta_v_bz_Avec16UE4M3_Bvec16UE4M3_TNT": 34976,
+    "nvjet_sm110_ootst_256x128_256x4_2x1_2cta_v_abatch_bbatch_bx_Avec16UE4M3_Bvec16UE4M3_ptrGroup_TNT to CombineGroupedKernel": 247392,
+    "nvjet_sm110_ootst_256x128_256x4_2x1_2cta_v_abatch_bbatch_bx_Avec16UE4M3_Bvec16UE4M3_ptrGroup_TNT to MoEDecodeGroupGatherKernel": 307712,
+    "nvjet_sm110_tst_128x192_64x7_2x1_2cta_v_bz_TNT to IndexerReduceKernel": 111808
+  },
+  "idle_ns": 449153734,
+  "intersection_ns": 0,
+  "kernels": {
+    "ApplyInjectGateKernel": [
+      400,
+      778176
+    ],
+    "BuildCompressedKKernel": [
+      50,
+      1097472
+    ],
+    "BuildRowOfFlatKernel": [
+      40,
+      101248
+    ],
+    "BuildTokenListsKernel": [
+      40,
+      58400
+    ],
+    "CausalConv1dWithCkptKernel": [
+      30,
+      86848
+    ],
+    "Combine35": [
+      320,
+      191552800
+    ],
+    "CombineGroupedKernel": [
+      200,
+      145507264
+    ],
+    "CombineWithGateKernel": [
+      80,
+      153696
+    ],
+    "Conv1dUpdateStateKernel": [
+      150,
+      372512
+    ],
+    "DecodeFinalTopkExpandKernel": [
+      10,
+      172864
+    ],
+    "DecodeSliceLocalTopkKernel": [
+      10,
+      195392
+    ],
+    "DepthwiseConvAddKernel": [
+      5,
+      10158656
+    ],
+    "EmbedLookupKernel": [
+      5,
+      487936
+    ],
+    "ExpandRunTopkKernel": [
+      20,
+      3469536
+    ],
+    "ExpandTrunkKernel": [
+      5,
+      1446592
+    ],
+    "Fp8ToBf16Kernel": [
+      5,
+      714144
+    ],
+    "GatedDeltaNetRegKernel": [
+      30,
+      2057632
+    ],
+    "GatedValueKernel": [
+      5,
+      4941856
+    ],
+    "GatherQuantKernel": [
+      320,
+      1605919
+    ],
+    "Gdn35PrefillConv": [
+      120,
+      66202944
+    ],
+    "Gdn35PrefillGates": [
+      120,
+      979712
+    ],
+    "Gdn35PrefillScan": [
+      120,
+      802640672
+    ],
+    "GdnRegPrepNormKernel": [
+      150,
+      33246656
+    ],
+    "GroupedRmsNormKernel": [
+      416,
+      188685344
+    ],
+    "IndexerQueryNormRopeKernel": [
+      50,
+      5341088
+    ],
+    "IndexerReduceKernel": [
+      60,
+      29526912
+    ],
+    "InitRunTopkKernel": [
+      20,
+      1019488
+    ],
+    "MEMCPY": [
+      232,
+      20429824
+    ],
+    "MEMSET": [
+      331,
+      20600064
+    ],
+    "Measure": [
+      320,
+      48459808
+    ],
+    "MergeChunkTopkWarpKernel": [
+      40,
+      97651872
+    ],
+    "MixGate35": [
+      320,
+      188659744
+    ],
+    "MixGateKernel": [
+      81,
+      223456
+    ],
+    "MoECombineKernel": [
+      200,
+      66106880
+    ],
+    "MoEDecodeGroupGatherKernel": [
+      320,
+      222364192
+    ],
+    "NormGateKernel": [
+      150,
+      127566432
+    ],
+    "Norms": [
+      320,
+      12175328
+    ],
+    "OnePassScoreKernel": [
+      10,
+      217472
+    ],
+    "PartialRopeKernel": [
+      100,
+      9412928
+    ],
+    "PlanPrefill35": [
+      160,
+      12251680
+    ],
+    "PleConvUpdateStateKernel": [
+      5,
+      21888
+    ],
+    "PleGateKernel": [
+      5,
+      10777792
+    ],
+    "ProjectGdn": [
+      30,
+      6693088
+    ],
+    "ProjectHcInject": [
+      320,
+      108801664
+    ],
+    "ProjectHcRow": [
+      161,
+      7102688
+    ],
+    "ProjectMoe": [
+      40,
+      1277856
+    ],
+    "ProjectNarrow": [
+      280,
+      75350528
+    ],
+    "ProjectQsa": [
+      10,
+      1773120
+    ],
+    "ProjectRow": [
+      40,
+      599072
+    ],
+    "ProjectStored": [
+      1,
+      2948832
+    ],
+    "ProjectTile": [
+      928,
+      3690781056
+    ],
+    "ProjectWide": [
+      123,
+      5000704
+    ],
+    "QKDeinterleaveNormKernel": [
+      50,
+      39014048
+    ],
+    "QsaPrefillPipeline": [
+      40,
+      876127552
+    ],
+    "Repair": [
+      320,
+      2537665568
+    ],
+    "RouterTopkKernel": [
+      200,
+      50951520
+    ],
+    "ScaleBf16Kernel": [
+      5,
+      715584
+    ],
+    "Screen": [
+      320,
+      1442170912
+    ],
+    "ShortTopkSelectKernel": [
+      20,
+      27060576
+    ],
+    "SiluDivKernel": [
+      401,
+      7996768
+    ],
+    "SparseAttentionKernel": [
+      10,
+      2146752
+    ],
+    "SwiGLUKernel": [
+      200,
+      9987456
+    ],
+    "SwiGLUQuantKernel": [
+      320,
+      1881339
+    ],
+    "Up": [
+      320,
+      630110624
+    ],
+    "WriteIndexRawKernel": [
+      50,
+      501632
+    ],
+    "WriteKVKernel": [
+      50,
+      4764576
+    ],
+    "nvjet_sm110_ootst_128x128_256x7_4x1_2cta_v_bz_Avec16UE4M3_Bvec16UE4M3_TNT": [
+      640,
+      4547264
+    ],
+    "nvjet_sm110_ootst_256x128_256x4_2x1_2cta_v_abatch_bbatch_bx_Avec16UE4M3_Bvec16UE4M3_ptrGroup_TNT": [
+      320,
+      386026304
+    ],
+    "nvjet_sm110_tst_128x192_64x7_2x1_2cta_v_bz_TNT": [
+      60,
+      17053120
+    ]
+  },
+  "projection_names": [
+    "Measure",
+    "Norms",
+    "ProjectTile",
+    "Repair",
+    "Screen",
+    "Up"
+  ],
+  "projection_ns": 8361363296,
+  "remaining_ns": 3906423578
+}

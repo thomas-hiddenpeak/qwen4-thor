@@ -2,7 +2,7 @@
 
 [#1732](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732) 和
 [工具 #244](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/244)。
-**共享专家并行通过短档先导，保留研究。两种预填改动均停止。**
+**共享专家并行通过短档先导，保留研究。其余七项未晋级。**
 沿用[三档原始普通推理对照](../qwen4-35b-prefill-handoff-20270101/ordinary.json)，
 仍为 0/9。本批未发布、未切换默认程序。设备登记为 rev800 STOPPED。
 
@@ -165,13 +165,58 @@ C2、C3、C4 除了各自修改的第 3、14、22 份，还有同一个第 7 份
 `784efe36b92217d11f7eee92c2b93d78c9dc1382f1cb9e3e3776c5acd80d9c87`
 也只有该设备映像不同。保留重编原件，已恢复 C 的实测程序并复核摘要。
 
+## 预填时间预算与稀疏注意力
+
+[按活动区间复算](projection-budget.json)得到首个有效词表窗口中六类内核的
+并集 8361.363 毫秒。其余设备活动的并集为 3906.424 毫秒，两个集合
+没有重叠。选取的是实际内核名，包含部分小矩阵，未包含独立的四列注入。
+
+| 内核 | 次数 | 累计毫秒 |
+|---|---:|---:|
+| ProjectTile | 928 | 3690.781 |
+| Repair | 320 | 2537.666 |
+| Screen | 320 | 1442.171 |
+| Up | 320 | 630.111 |
+| Measure | 320 | 48.460 |
+| Norms | 320 | 12.175 |
+
+假设其余活动和重叠不变，把六类内核都按零计，仍比参考窗口多
+556.647 毫秒。即便同时去掉全部空档，仍多 107.493 毫秒。
+这是当前时间线上的预算，换调度、融合算子或改变访存后需要重算。
+449.154 毫秒空档中，处于两次拷贝之间的有 259.420 毫秒，
+处于 Combine35 和拷贝之间的有 101.302 毫秒。相邻事件不能证明等待原因。
+
+其余活动里，稀疏预填 QsaPrefillPipeline 累计 876.128 毫秒，
+Gdn35PrefillScan 累计 802.641 毫秒。先独立验证稀疏预填。
+[B4 条件](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8301877484)
+和 [f8543793f](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/f8543793fa7c1106be9058845a89198c0c39683e)
+保留原位置选择和 16 位置归约次序。用双缓冲让分数、概率和乘值各自
+处理相邻三个块，换成矩阵片段读取。
+
+| [HTTP](pilot-qpipe.json) | 冷首词秒 | 解码词元/秒 | 首条整段秒 | 整段中位秒 |
+|---|---:|---:|---:|---:|
+| 1K | 0.795951 | 38.2973 | 7.541846 | 7.457506 |
+| 4K | 3.065725 | 37.6995 | 9.878738 | 7.000454 |
+
+相对 C，冷首词缩短 0.509%、0.850%，未达到各 1%。两档首条整段增加
+101.137、32.179 毫秒。保留两档首词正向记录，撤下 B4，未补样。
+[六条片段](fragments-qpipe.txt)与严格版相同。
+[运行模式和退出](pilot-qpipe-modes.json)以及[104 次监控](pilot-qpipe-lease.json)
+正常。按事前安排在 HTTP 后独立执行一次[无模型差分](probe-qpipe.json)。
+三种种子，25 种长度，单双槽，错开计算的路径共 150 行、614400 个
+BF16 输出与原始路径逐位相同，保护区通过。核对了[独占回执](probe-qpipe-lease.json)，
+三次采样均成功，未采到短程序的 GPU 进程，不能用采样证明其完整生命周期。
+研究运行时和开发程序均已还原到 C，最后一次还原编译的 36 份设备映像
+与第二批还原编译逐一相同。未进行额外整模型质量、五档或跨参考复测。
+
 ## 离线复算
 
-在[工具提交 bcbf993](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/commit/bcbf9934233af4a9c5b860fc7f6f0a6f89394442)
+在[工具提交 cde85d2](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/commit/cde85d2bae8213c43b7cf9812f949c3b63b9dad4)
 运行下列命令，目录参数指向本页所在目录。私有数据库仅用于原采集机。
 仅有公开数据时可以复核汇总及各窗口，无法独立重建全部内核归类。
 
 ```sh
 python3 -IB tools/qwen4_ordinary_trace.py "$DIRECTORY"
 python3 -IB tools/qwen4_ordinary_trace.py "$DIRECTORY" --exports "$Q4T_DB" "$VLLM_DB"
+python3 -IB tools/qwen4_ordinary_trace.py "$DIRECTORY" --exports "$Q4T_DB" "$VLLM_DB" --budget | cmp - "$DIRECTORY/projection-budget.json"
 ```
