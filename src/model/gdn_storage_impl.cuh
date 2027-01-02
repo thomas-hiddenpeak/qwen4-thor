@@ -70,7 +70,8 @@ __device__ __forceinline__ void Accumulate(float& acc, Pack x, uint4 bits) {
   std::memcpy(&w, &bits, sizeof(w));
 #pragma unroll
   for (int i = 0; i < 8; ++i)
-    acc = __fmaf_rn(x.At(i), w.At(i), acc);
+    acc = __fmaf_rn(__bfloat162float(x.value[i]),
+                    __bfloat162float(w.value[i]), acc);
 }
 
 // Eight adjacent groups occupy exactly six warp-wide 16-byte copies.
@@ -211,7 +212,7 @@ __device__ __forceinline__ Quad ExpandQuad(Pack packed, int half) {
   Quad q;
 #pragma unroll
   for (int i = 0; i < 4; ++i)
-    q.value[i] = packed.At(half * 4 + i);
+    q.value[i] = __bfloat162float(packed.value[half * 4 + i]);
   return q;
 }
 
@@ -273,10 +274,12 @@ __global__ void Output(const Pack* x, const unsigned* w, __nv_bfloat16* y) {
   if (warp == kBurst) y[blockIdx.x * 32 + lane] = __float2bfloat16_rn(acc);
 }
 
-bool Separate(const void* a, const void* b, size_t size) {
+// Only the earlier range has to fit in the gap. The scratch table can be
+// larger than the matrix. Compare distances to avoid end-address overflow.
+bool Separate(const void* a, size_t a_bytes, const void* b, size_t b_bytes) {
   const auto x = reinterpret_cast<uintptr_t>(a);
   const auto y = reinterpret_cast<uintptr_t>(b);
-  return (x < y ? y - x : x - y) >= size;
+  return x < y ? y - x >= a_bytes : x - y >= b_bytes;
 }
 
 constexpr size_t kZOffset = kHeader + kQkvGroups * kGroup;
@@ -295,7 +298,7 @@ bool PackOutput(std::span<uint16_t> matrix, void* scratch, size_t available,
     return false;
   if (available < needed) return true;
   if (!scratch || (reinterpret_cast<uintptr_t>(scratch) & 15u) ||
-      !Separate(matrix.data(), scratch, needed))
+      !Separate(matrix.data(), kOutputBytes, scratch, needed))
     return false;
   auto* count = static_cast<unsigned*>(scratch);
   auto* table = count + kHeader / sizeof(unsigned);
@@ -327,7 +330,7 @@ bool UnpackOutput(const uint16_t* packed, std::span<uint16_t> dense,
                   cudaStream_t stream) {
   if (!ValidInput(packed) || !ValidInput(dense.data()) ||
       dense.size() != kOutputElements ||
-      !Separate(packed, dense.data(), kOutputBytes))
+      !Separate(packed, kOutputBytes, dense.data(), kOutputBytes))
     return false;
   RestoreOutput<<<kOutputGroups / 8, 256, 0, stream>>>(
       reinterpret_cast<const unsigned*>(packed),

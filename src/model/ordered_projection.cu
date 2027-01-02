@@ -16,14 +16,6 @@ namespace {
 
 struct alignas(16) Pack {
   __nv_bfloat16 value[8];
-
-  // Expand a little-endian BF16 pair without a second permutation of its
-  // high lane. Copy the object representation without aliasing the pack.
-  __device__ __forceinline__ float At(int channel) const {
-    uint32_t pair;
-    std::memcpy(&pair, value + (channel & ~1), sizeof(pair));
-    return __uint_as_float(channel % 2 ? pair & 0xffff0000u : pair << 16);
-  }
 };
 static_assert(sizeof(Pack) == 16);
 
@@ -296,7 +288,7 @@ __device__ __forceinline__ void ExpandHc(HcPlane& dst, Pack pack, int lane) {
     Quad q;
 #pragma unroll
     for (int j = 0; j < 4; ++j)
-      q.value[j] = pack.At(h * 4 + j);
+      q.value[j] = __bfloat162float(pack.value[h * 4 + j]);
     dst[h * kFeedPacks + lane] = q;
   }
 }
@@ -461,7 +453,8 @@ __global__ void ProjectRow(const Pack* __restrict__ x,
     for (int p = 0; p < kBurst; ++p) {
 #pragma unroll
       for (int j = 0; j < 8; ++j)
-        acc = __fmaf_rn(a[p].At(j), b[p].At(j), acc);
+        acc = __fmaf_rn(__bfloat162float(a[p].value[j]),
+                        __bfloat162float(b[p].value[j]), acc);
     }
   }
   const auto rounded = __float2bfloat16_rn(acc);
@@ -520,7 +513,8 @@ __device__ __forceinline__ __nv_bfloat16 WideDot(const Pack* x, const Pack* w,
     for (int p = 0; p < kBurst; ++p) {
 #pragma unroll
       for (int j = 0; j < 8; ++j)
-        acc = __fmaf_rn(a[p].At(j), b[p].At(j), acc);
+        acc = __fmaf_rn(__bfloat162float(a[p].value[j]),
+                        __bfloat162float(b[p].value[j]), acc);
     }
   }
   return __float2bfloat16_rn(acc);
@@ -739,8 +733,7 @@ bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
         reinterpret_cast<uintptr_t>(inject_weight)) & 15u))
     return false;
   static const bool announced = [] {
-    std::fprintf(stderr,
-                 "[hc-feed] blocks=%d columns=%d packs=%d shared=%d pair32=1\n",
+    std::fprintf(stderr, "[hc-feed] blocks=%d columns=%d packs=%d shared=%d\n",
                  kFeedBlocks, kFeedCols, kFeedPacks, kFeedBytes);
     return true;
   }();

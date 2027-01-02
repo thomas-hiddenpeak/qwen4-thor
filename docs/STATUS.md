@@ -136,7 +136,9 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 重算内循环从 203 条指令降到 163 条。1K、4K 冷首词相对 C17 分别
 变化 −0.43%、+0.23%，未晋级。累计 35 项先导。
 [C18](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8306272552)
-从 C17 独立核对单行投影的成对展开，保留逐通道有序累加和完整回退。
+两档解码提高 2.41% 和 2.51%，4K 冷首词未过保护，未晋级。无模型
+差分暴露了 C17 已有的[打包区间误拒](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8306389906)。
+仅在 C17 研究路径修正相邻矩阵与工作区的判断，准备双向边界验证。
 
 [普通推理重算试验及 16K 诊断](evidence/qwen4-35b-repair-reuse-20270101/README.md)
 对直接上版，复用队列后 1K 冷首词缩短 0.639%，4K 增加 1.479%，停止晋级。
