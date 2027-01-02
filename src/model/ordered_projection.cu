@@ -8,7 +8,6 @@
 #include <cuda_runtime.h>
 
 #include <cstdint>
-#include <cstdio>
 #include <cstring>
 
 namespace q4t::model {
@@ -268,19 +267,13 @@ __global__ void ProjectHcRow(const Pack* __restrict__ x,
   if (tid < kColumns) out[first + tid] = __float2bfloat16_rn(acc);
 }
 
-// Treat the 256 down and four inject rows as a logical 260-row matrix.
-// Twenty blocks own thirteen rows each. The last block straddles the
-// physical allocations. Two warps supply 512 channels per operand per step.
-constexpr int kFeedCols = 13;
-constexpr int kFeedBlocks = (256 + kColumns) / kFeedCols;
-constexpr int kFeedPacks = 2 * kHcWarp;
-constexpr int kHcFeedThreads = kHcWarp + (1 + kFeedCols) * kFeedPacks;
+// For one 35B HC row, five producer warps expand the normalized input
+// and four consecutive weights. One other warp runs four ordered dots.
+// Separate the low and high quads so producers write contiguous vectors.
+// The extra quad lets the four readers use distinct banks.
+constexpr int kHcFeedThreads = (kColumns + 2) * kHcWarp;
 constexpr int kHcUpElements = 8192 * 256;
-using HcPlane = Quad[2 * kFeedPacks + 1];
-using HcSlot = HcPlane[kFeedCols + 1];
-constexpr int kFeedBytes = 2 * sizeof(HcSlot);
-static_assert(kFeedBlocks * kFeedCols == 256 + kColumns);
-static_assert(kHcFeedThreads == 928 && kFeedBytes == 57792);
+using HcPlane = Quad[2 * kHcWarp + 1];
 
 __device__ __forceinline__ void ExpandHc(HcPlane& dst, Pack pack, int lane) {
 #pragma unroll
@@ -289,45 +282,43 @@ __device__ __forceinline__ void ExpandHc(HcPlane& dst, Pack pack, int lane) {
 #pragma unroll
     for (int j = 0; j < 4; ++j)
       q.value[j] = __bfloat162float(pack.value[h * 4 + j]);
-    dst[h * kFeedPacks + lane] = q;
+    dst[h * kHcWarp + lane] = q;
   }
 }
 
-template <bool Activate>
-__global__ __launch_bounds__(kHcFeedThreads) void ProjectHcFeed(
+__global__ __launch_bounds__(kHcFeedThreads, 4) void ProjectHcFeed(
     const Pack* x, const Pack* weight, __nv_bfloat16* output,
     const Pack* inject_weight, __nv_bfloat16* inject, const uint16_t* up) {
-  constexpr int rounds = kHcPacks / kFeedPacks;
-  static_assert(rounds == 16 && kHcPacks % kFeedPacks == 0);
-  const int first = blockIdx.x * kFeedCols;
+  constexpr int rounds = kHcPacks / kHcWarp;
+  static_assert(kHcWarp == 32 && rounds >= 2 && kColumns == 4);
+  const bool gate = blockIdx.x == 256 / kColumns;
+  const int first = gate ? 0 : blockIdx.x * kColumns;
   const int tid = threadIdx.x;
-  const int producer = tid - kHcWarp;
-  const int lane = producer % kFeedPacks;
-  const int plane = producer / kFeedPacks;
-  extern __shared__ HcSlot hc_ring[];
+  const int lane = tid % kHcWarp;
+  const int plane = tid / kHcWarp - 1;
+  __shared__ HcPlane ring[2][kColumns + 1];
   const Pack* src = nullptr;
   Pack next{};
-  if (producer >= 0) {
-    const int row = first + plane - 1;
+  if (plane >= 0) {
     src = plane == 0 ? x
-          : row < 256 ? weight + row * kHcPacks
-                      : inject_weight + (row - 256) * kHcPacks;
+                     : (gate ? inject_weight : weight) +
+                           (first + plane - 1) * kHcPacks;
     const Pack head = src[lane];
-    next = src[lane + kFeedPacks];
-    ExpandHc(hc_ring[0][plane], head, lane);
+    next = src[lane + kHcWarp];
+    ExpandHc(ring[0][plane], head, lane);
   }
   float acc = 0;
 #pragma unroll 1
   for (int r = 0; r < rounds; ++r) {
-    // The first input warp distributes 128 disjoint 2 KiB hints per round.
+    // Spread the next fixed matrix over the ordered dots. Only the first
+    // lane of the input producer issues a hint. The gate block has no tile.
 #if __CUDA_ARCH__ >= 900
-    constexpr int slice = 2048 / sizeof(uint16_t);
-    constexpr int hints = kHcUpElements / (rounds * slice);
-    static_assert(hints * rounds * slice == kHcUpElements);
-    static_assert(hints <= kHcWarp * kFeedBlocks);
-    const int hint = producer * kFeedBlocks + static_cast<int>(blockIdx.x);
-    if (up && hint >= 0 && hint < hints) {
-      const auto* ptr = up + (r * hints + hint) * slice;
+    if (up && !gate && tid == kHcWarp) {
+      constexpr int blocks = 256 / kColumns;
+      constexpr int slice = kHcUpElements / (blocks * rounds);
+      static_assert(slice * blocks * rounds == kHcUpElements);
+      static_assert(slice * sizeof(uint16_t) == 2048);
+      const auto* ptr = up + (r * blocks + blockIdx.x) * slice;
       asm volatile("cp.async.bulk.prefetch.L2.global [%0], %1;"
                    :
                    : "l"(__cvta_generic_to_global(ptr)),
@@ -340,35 +331,24 @@ __global__ __launch_bounds__(kHcFeedThreads) void ProjectHcFeed(
     // readers before its storage can be reused for the next round.
     __syncthreads();
     const int slot = r & 1;
-    if (tid < kFeedCols) {
+    if (tid < kColumns) {
 #pragma unroll
-      for (int i = 0; i < 2 * kFeedPacks; ++i) {
-        const int col = i / 2 + (i % 2) * kFeedPacks;
-        const Quad a = hc_ring[slot][0][col];
-        const Quad b = hc_ring[slot][1 + tid][col];
+      for (int i = 0; i < 2 * kHcWarp; ++i) {
+        const int col = i / 2 + (i % 2) * kHcWarp;
+        const Quad a = ring[slot][0][col];
+        const Quad b = ring[slot][1 + tid][col];
 #pragma unroll
         for (int j = 0; j < 4; ++j)
           acc = __fmaf_rn(a.value[j], b.value[j], acc);
       }
-    } else if (producer >= 0 && r + 1 < rounds) {
+    } else if (plane >= 0 && r + 1 < rounds) {
       const Pack ready = next;
-      if (r + 2 < rounds) next = src[lane + (r + 2) * kFeedPacks];
-      ExpandHc(hc_ring[slot ^ 1][plane], ready, lane);
+      if (r + 2 < rounds) next = src[lane + (r + 2) * kHcWarp];
+      ExpandHc(ring[slot ^ 1][plane], ready, lane);
     }
   }
-  if (tid < kFeedCols) {
-    const int row = first + tid;
-    auto value = __float2bfloat16_rn(acc);
-    if constexpr (Activate) {
-      // Preserve both roundings of the separate BF16 projection and gate.
-      const float v = __bfloat162float(value) * 0.25f;
-      value = __float2bfloat16_rn((row < 256 ? v : 2.f) / (1.f + expf(-v)));
-    }
-    if (row < 256)
-      output[row] = value;
-    else
-      inject[row - 256] = value;
-  }
+  if (tid < kColumns)
+    (gate ? inject : output)[first + tid] = __float2bfloat16_rn(acc);
 }
 
 // Issue consecutive 128-byte spans ahead of the dependent FP32 chain.
@@ -704,7 +684,7 @@ bool OrderedQsaRow(const uint16_t* x, const uint16_t* qg_weight,
 bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
                    const uint16_t* inject_weight, uint16_t* down,
                    uint16_t* inject, cudaStream_t stream,
-                   std::span<const uint16_t> up, HcPairOutput result) {
+                   std::span<const uint16_t> up) {
   if (!up.empty() && (up.size() != kHcUpElements || !ValidInput(up.data())))
     return false;
   if (!x || !down_weight || !inject_weight || !down || !inject ||
@@ -712,28 +692,14 @@ bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
         reinterpret_cast<uintptr_t>(down_weight) |
         reinterpret_cast<uintptr_t>(inject_weight)) & 15u))
     return false;
-  static const bool announced = [] {
-    std::fprintf(stderr, "[hc-feed] blocks=%d columns=%d packs=%d shared=%d\n",
-                 kFeedBlocks, kFeedCols, kFeedPacks, kFeedBytes);
-    return true;
-  }();
-  (void)announced;
-  auto project = [&]<bool activate>() {
-    if (cudaFuncSetAttribute(ProjectHcFeed<activate>,
-                             cudaFuncAttributeMaxDynamicSharedMemorySize,
-                             kFeedBytes) != cudaSuccess)
-      return false;
-    ProjectHcFeed<activate><<<kFeedBlocks, kHcFeedThreads, kFeedBytes, stream>>>(
-        reinterpret_cast<const Pack*>(x),
-        reinterpret_cast<const Pack*>(down_weight),
-        reinterpret_cast<__nv_bfloat16*>(down),
-        reinterpret_cast<const Pack*>(inject_weight),
-        reinterpret_cast<__nv_bfloat16*>(inject),
-        up.empty() ? nullptr : up.data());
-    return cudaGetLastError() == cudaSuccess;
-  };
-  return result == HcPairOutput::kActivated ? project.operator()<true>()
-                                             : project.operator()<false>();
+  ProjectHcFeed<<<256 / kColumns + 1, kHcFeedThreads, 0, stream>>>(
+      reinterpret_cast<const Pack*>(x),
+      reinterpret_cast<const Pack*>(down_weight),
+      reinterpret_cast<__nv_bfloat16*>(down),
+      reinterpret_cast<const Pack*>(inject_weight),
+      reinterpret_cast<__nv_bfloat16*>(inject),
+      up.empty() ? nullptr : up.data());
+  return cudaGetLastError() == cudaSuccess;
 }
 
 }  // namespace q4t::model
