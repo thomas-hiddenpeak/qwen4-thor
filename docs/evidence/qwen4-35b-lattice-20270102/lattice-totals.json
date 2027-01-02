@@ -1,0 +1,47 @@
+{
+  "all": {
+    "changed": 0,
+    "dots": 11796480,
+    "grid": 457847,
+    "half": 401168,
+    "invalid": 0,
+    "misses": 0,
+    "off_grid": 5674262528,
+    "raw": 10962,
+    "residual": 839452,
+    "rounded": 3383688514,
+    "selected": 954899,
+    "separated": 11577486128,
+    "split": 141457
+  },
+  "qkv": {
+    "changed": 0,
+    "dots": 7864320,
+    "grid": 384937,
+    "half": 326294,
+    "invalid": 0,
+    "misses": 0,
+    "off_grid": 3318881797,
+    "raw": 8713,
+    "residual": 672292,
+    "rounded": 1932437178,
+    "selected": 757654,
+    "separated": 7037287163,
+    "split": 123736
+  },
+  "z": {
+    "changed": 0,
+    "dots": 3932160,
+    "grid": 72910,
+    "half": 74874,
+    "invalid": 0,
+    "misses": 0,
+    "off_grid": 2355380731,
+    "raw": 2249,
+    "residual": 167160,
+    "rounded": 1451251336,
+    "selected": 197245,
+    "separated": 4540198965,
+    "split": 17721
+  }
+}
