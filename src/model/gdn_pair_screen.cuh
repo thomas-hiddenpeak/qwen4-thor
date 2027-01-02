@@ -6,6 +6,7 @@
 #include <cuda_pipeline.h>
 #include <cuda_runtime.h>
 
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -155,24 +156,27 @@ __device__ __forceinline__ void Mma(float (&d)[4], uint4 a, unsigned b0,
       : "r"(a.x), "r"(a.y), "r"(a.z), "r"(a.w), "r"(b0), "r"(b1));
 }
 
-// One block covers 128 rows by 128 columns. Each warp holds 16 by 64
-// partial sums. Adjacent groups of 64 input rows use the same weight panel.
+// One block covers 128 rows by 128 columns. Each warp holds two groups of
+// 16 rows and two groups of 16 columns, reusing both input fragments for
+// both weights. The two 32-bit halves of each repair mask have unique writers.
 template <bool Trace, int Width>
 __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
                                                    const float* norms,
-                                                   Mask* flags, int m,
+                                                   uint2* flags, int m,
                                                    float4* trace) {
+  static_assert(sizeof(uint2) == sizeof(Mask));
+  static_assert(std::endian::native == std::endian::little);
   const Panel<Width> panel(a, m);
   const int tid = threadIdx.x;
   const int lane = tid % 32;
   const int first = blockIdx.y * kSide;
   const int col = blockIdx.x * kSide;
-  const int r0 = tid / 64 * 16;
-  const int c0 = tid / 32 % 2 * 64;
-  constexpr int kFragments = 8;
+  const int r0 = tid / 128 * 32;
+  const int c0 = tid / 32 % 4 * 32;
+  constexpr int kFragments = 4;
   __shared__ ScreenTile tiles[3];
-  float d[kFragments][4] = {};
-  float area[kFragments][4] = {};
+  float d[2][kFragments][4] = {};
+  float area[2][kFragments][4] = {};
   FetchScreen(tiles[0], panel, 0);
   FetchScreen(tiles[1], panel, kSlice);
 #pragma unroll 1
@@ -189,16 +193,19 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
     const ScreenTile& tile = tiles[slot];
 #pragma unroll
     for (int u = 0; u < kSlice; u += 2) {
-      const uint4 a = Fragment(tile, r0, u);
+      const uint4 x[2] = {Fragment(tile, r0, u), Fragment(tile, r0 + 16, u)};
 #pragma unroll
       for (int j = 0; j < kFragments; j += 2) {
         const uint4 b = Fragment(tile, kSide + c0 + j * 8, u);
-        Mma(d[j], a, b.x, b.z);
-        Mma(d[j + 1], a, b.y, b.w);
 #pragma unroll
-        for (int t = j; t < j + 2; ++t)
+        for (int g = 0; g < 2; ++g) {
+          Mma(d[g][j], x[g], b.x, b.z);
+          Mma(d[g][j + 1], x[g], b.y, b.w);
 #pragma unroll
-          for (int i = 0; i < 4; ++i) area[t][i] += fabsf(d[t][i]);
+          for (int t = j; t < j + 2; ++t)
+#pragma unroll
+            for (int i = 0; i < 4; ++i) area[g][t][i] += fabsf(d[g][t][i]);
+        }
       }
     }
   }
@@ -207,11 +214,11 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
   // Cauchy bounds the sum of those products by ||x|| * ||w||. Multiply
   // by FP32 unit roundoff and reserve 25% extra. MMA endpoints are not
   // exact and the allowance is empirical, not a correctness guarantee.
-  Mask selected[2] = {};
-  // Four lanes own one 64-bit flag word per valid row. Always write
-  // even empty words. The repair launch follows on the same stream.
+  unsigned selected[4] = {};
+  // Always write even empty halves. Repair reads the complete 64-bit
+  // words only after this kernel has finished on the same stream.
 #pragma unroll
-  for (int h = 0; h < 2; ++h) {
+  for (int h = 0; h < 4; ++h) {
     const int r = r0 + lane / 4 + h * 8;
     if (r >= panel.rows) continue;
     const float norm = norms[Width + first + r];
@@ -222,34 +229,40 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
       __nv_bfloat16 pair[2];
 #pragma unroll
       for (int half = 0; half < 2; ++half) {
-        const int i = 2 * h + half;
+        const int i = 2 * (h % 2) + half;
         const float magnitude = __fmul_rn(norm, norms[col + c + half]);
-        const float v = d[j][i];
+        const float v = d[h / 2][j][i];
+        const float sum = area[h / 2][j][i];
         const float radius = __fmul_rn(1.25f * 0x1p-20f,
-                                       __fadd_rn(area[j][i], 0.5f * magnitude));
+                                       __fadd_rn(sum, 0.5f * magnitude));
         const auto lo = __float2bfloat16_rn(__fsub_rd(v, radius));
         const auto hi = __float2bfloat16_rn(__fadd_ru(v, radius));
         const bool redo = !isfinite(v) || !isfinite(magnitude) ||
                           !isfinite(radius) || radius < 0x1p-126f ||
                           __bfloat16_as_ushort(lo) != __bfloat16_as_ushort(hi);
         pair[half] = lo;
-        selected[h] |= Mask(redo) << (c - c0 + half);
+        selected[h] |= unsigned(redo) << (c - c0 + half);
         if constexpr (Trace)
           trace[(first + r) * Width + col + c + half] =
-              make_float4(v, area[j][i], radius, redo ? 1.f : 0.f);
+              make_float4(v, sum, radius, redo ? 1.f : 0.f);
       }
       *reinterpret_cast<__nv_bfloat162*>(panel.out + dst) =
           __halves2bfloat162(pair[0], pair[1]);
     }
   }
 #pragma unroll
-  for (int i = 0; i < 2; ++i) {
-    Mask bits = selected[i];
+  for (int i = 0; i < 4; ++i) {
+    unsigned bits = selected[i];
     bits |= __shfl_xor_sync(0xffffffffu, bits, 1);
     bits |= __shfl_xor_sync(0xffffffffu, bits, 2);
     const int r = r0 + lane / 4 + 8 * i;
-    if (lane % 4 == 0 && r < panel.rows)
-      flags[((col + c0) / 64) * m + first + r] = bits;
+    if (lane % 4 == 0 && r < panel.rows) {
+      uint2& pair = flags[((col + c0) / 64) * m + first + r];
+      if (c0 & 32)
+        pair.y = bits;
+      else
+        pair.x = bits;
+    }
   }
 }
 
@@ -372,16 +385,20 @@ inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
   const dim3 grid(Width / kSide, (m + kSide - 1) / kSide);
   Measure<Width><<<Width + m, kPacks, 0, stream>>>(a, norms);
   if (cudaGetLastError() != cudaSuccess) return false;
+  auto* halves = reinterpret_cast<uint2*>(flags);
   if (trace)
-    Screen<true, Width><<<grid, kThreads, 0, stream>>>(a, norms, flags, m, trace);
+    Screen<true, Width><<<grid, kThreads, 0, stream>>>(a, norms, halves, m,
+                                                      trace);
   else
-    Screen<false, Width><<<grid, kThreads, 0, stream>>>(a, norms, flags, m, nullptr);
+    Screen<false, Width><<<grid, kThreads, 0, stream>>>(a, norms, halves, m,
+                                                       nullptr);
   if (cudaGetLastError() != cudaSuccess) return false;
   Repair<Width><<<grid, kThreads, 0, stream>>>(a, flags, m);
   if (cudaGetLastError() != cudaSuccess) return false;
   static const bool announced = [] {
     std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3\n",
                  Width, kPacks / kSlice);
+    std::fprintf(stderr, "[gdn-screen] width=%d warp=32x32\n", Width);
     if constexpr (Width == kOutputs)
       std::fprintf(stderr,
                    "[study] gdn_pair=1 k=2048 qkv=8192 z=4096 "
