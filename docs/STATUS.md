@@ -165,6 +165,9 @@ GDN 扫描、稀疏注意力和主机等待。
 [同输入掩码复算](evidence/qwen4-35b-terminal-20270102/README.md#16k-既有筛查的计算量)
 表明沿用旧筛查，即使免去超连接、筛查自身及填充，重算和三类小投影仍约需
 1.015 秒。下一步评估能同时降低选中率和重算成本的独立试验。
+[B23](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8307842222)
+在严格轨迹旁比较分段对齐和中间峰值的四种估计，待验 4K 输入。
+仅诊断，估计不参与模型输出。
 
 [普通推理重算试验及 16K 诊断](evidence/qwen4-35b-repair-reuse-20270101/README.md)
 对直接上版，复用队列后 1K 冷首词缩短 0.639%，4K 增加 1.479%，停止晋级。
