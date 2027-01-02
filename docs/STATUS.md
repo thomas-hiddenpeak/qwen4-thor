@@ -138,6 +138,8 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 [研究版打包修正](evidence/qwen4-35b-terminal-20270102/README.md#打包时两个相邻区间的判定)
 在 C17 上七组通过，保留两次原始断言失败。以后用该布局须携带
 `1803801bf` 的区间修正。已恢复原研究对照。累计 36 项先导，三档仍为 0/9。
+[C19](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8306514382)
+在研究分支把单行 QSA 选块与单行展开组合，先核对编译后同步点和溢出。
 
 [普通推理重算试验及 16K 诊断](evidence/qwen4-35b-repair-reuse-20270101/README.md)
 对直接上版，复用队列后 1K 冷首词缩短 0.639%，4K 增加 1.479%，停止晋级。

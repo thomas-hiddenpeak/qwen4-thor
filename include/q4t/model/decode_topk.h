@@ -9,5 +9,5 @@ Status SelectDecodeTopk(const float* logits, int groups, int tokens,
                         const int* positions, int compress, int max_topk,
                         float* values0, int* indices0, float* values1,
                         int* indices1, int* topk, int* topk_len,
-                        cudaStream_t stream);
+                        cudaStream_t stream, bool ordered_row = false);
 }  // namespace q4t::model
