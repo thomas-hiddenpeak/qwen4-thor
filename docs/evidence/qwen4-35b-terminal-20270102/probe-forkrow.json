@@ -1,0 +1,16 @@
+{
+  "program": "4a6ec43cdf0faa57eded7c3ddfe962519a19fd99e3f43d2b8d29d5b29e0095c8",
+  "fixture": "fab416077b0cd78336aa7d5d08958bb4b50e08a73a63d342a8451dfa06065905",
+  "source": "9ebbf8ba254e9c67980e75c85e5bd5929e1604bd",
+  "workspace": "b93a9840598e335ddda9b4f8a2be614f01933f16",
+  "messages": [
+    "joint 1280, split 5120, two stream joins, guards and partial failure drain OK"
+  ],
+  "child": {
+    "utc": "2027-01-02T10:25:37.537981+00:00",
+    "monotonic": 7075620.054861397,
+    "pid": 1078318,
+    "event": "child_started",
+    "child_pid": 1078322
+  }
+}
