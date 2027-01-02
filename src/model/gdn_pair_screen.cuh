@@ -198,15 +198,19 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
 #pragma unroll
         for (int t = j; t < j + 2; ++t)
 #pragma unroll
-          for (int i = 0; i < 4; ++i) area[t][i] += fabsf(d[t][i]);
+          for (int i = 0; i < 4; ++i) {
+            // For normal FP32, this magnitude times 2^-24 is half an
+            // ULP. Masking the sign and mantissa maps NaNs to infinity,
+            // so a nonfinite sample cannot pass the screen.
+            area[t][i] +=
+                __uint_as_float(__float_as_uint(d[t][i]) & 0x7f800000u);
+          }
       }
     }
   }
-  // For each K=16 interval use the nearer endpoint as a proxy for each
-  // prefix, plus up to eight times the absolute products for excursions.
-  // Cauchy bounds the sum of those products by ||x|| * ||w||. Multiply
-  // by FP32 unit roundoff and reserve 25% extra. MMA endpoints are not
-  // exact and the allowance is empirical, not a correctness guarantee.
+  // Use the last sampled spacing for each group of 16 additions. The
+  // norm allowance and 25% reserve stay unchanged. Crossings between
+  // checkpoints and MMA error make this an empirical estimate only.
   Mask selected[2] = {};
   // Four lanes own one 64-bit flag word per valid row. Always write
   // even empty words. The repair launch follows on the same stream.
