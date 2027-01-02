@@ -487,6 +487,10 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
   if (joint) {
     if (!OrderedMoeRow(x, extra.gate, extra.shared_gu, d_logits, d_gu, stream))
       return Status::Fail("ordered MoE input projection launch failed");
+    // d_gu is complete here. Routing only consumes d_logits. Record the
+    // dependency early but submit no side work until router checks succeed.
+    if (side && cudaEventRecord(side->input, stream) != cudaSuccess)
+      return Status::Fail("shared expert input record failed");
   } else {
     s = CheckGemm(Bf16Gemm(x, extra.gate, d_logits, T, E, hs, 1.0f, 0.0f,
                            gemm_ws, gemm_ws_bytes, stream));
@@ -976,8 +980,7 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
       }
     } pending;
     if (side) {
-      if (cudaEventRecord(side->input, stream) != cudaSuccess ||
-          cudaStreamWaitEvent(side->stream, side->input, 0) != cudaSuccess)
+      if (cudaStreamWaitEvent(side->stream, side->input, 0) != cudaSuccess)
         return Status::Fail("shared expert input fence failed");
       pending.stream = side->stream;
       SwiGLUKernel<<<(shared_is + kBlock - 1) / kBlock, kBlock, 0,
@@ -987,21 +990,23 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
                              hs, shared_is, side->stream) ||
           cudaEventRecord(side->output, side->stream) != cudaSuccess)
         return Status::Fail("shared expert submission failed");
+      // Overlap the router and the clear, but keep both grouped
+      // projections from running alongside the shared down projection.
+      if (cudaStreamWaitEvent(stream, side->output, 0) != cudaSuccess)
+        return Status::Fail("shared expert output fence failed");
+      pending.stream = nullptr;
+      static const bool announced = [] {
+        std::fprintf(stderr,
+                     "[shared-expert] single-row ordered side stream "
+                     "input=projection join=before-routed\n");
+        return true;
+      }();
+      (void)announced;
     }
     s = quant::MoERoutedForward(x, d_eid, d_rw, d_routed, routed, routed_ws,
                                 gemm_ws, gemm_ws_bytes, T, k, stream,
                                 joint ? decode_scratch : std::span<uint8_t>{});
     if (!s.ok()) return s;
-    if (side) {
-      if (cudaStreamWaitEvent(stream, side->output, 0) != cudaSuccess)
-        return Status::Fail("shared expert output fence failed");
-      pending.stream = nullptr;
-      static const bool announced = [] {
-        std::fprintf(stderr, "[shared-expert] single-row ordered side stream\n");
-        return true;
-      }();
-      (void)announced;
-    }
   }
   // 4. shared gate/up. The down-projection output is dead until
   // after SwiGLU. It holds twice the width needed by the study audit.
