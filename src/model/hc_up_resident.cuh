@@ -51,24 +51,73 @@ __device__ __forceinline__ uint4 Load(const Pack* tile, int row, int p) {
   return v;
 }
 
-template <bool Trace>
+// Place the four branches for 32 adjacent channels in the same CTA.
+// Compact the last tile so that even the spill path fits in m * kWidth.
+__device__ __forceinline__ int BranchColumn(int c) {
+  return c / 32 * 2048 + c % 32;
+}
+
+__device__ __forceinline__ int TilePair(int row, int c, int rows) {
+  return (c / 32 * rows + row) * 16 + c % 32 / 2;
+}
+
+using Provisional = __nv_bfloat162[2][4];
+
+__device__ __forceinline__ void StoreTile(__nv_bfloat162* tile, int rows,
+                                          int r0, int c0, int lane,
+                                          const Provisional& values) {
+#pragma unroll
+  for (int h = 0; h < 2; ++h) {
+    const int row = r0 + lane / 4 + 8 * h;
+    if (row >= rows) continue;
+#pragma unroll
+    for (int j = 0; j < 4; ++j)
+      tile[TilePair(row, c0, rows) + 4 * j + lane % 4] = values[h][j];
+  }
+}
+
+__device__ __forceinline__ void MixTile(const __nv_bfloat162* tile, int rows,
+                                        int start, int col,
+                                        const __nv_bfloat162* normed,
+                                        __nv_bfloat162* mixed) {
+  for (int i = threadIdx.x; i < rows * 16; i += kThreads) {
+    const int row = start + i / 16;
+    const int channel = col / 2 + i % 16;
+    float2 sum = make_float2(0.f, 0.f);
+#pragma unroll
+    for (int b = 0; b < 4; ++b) {
+      const float2 u = __bfloat1622float2(tile[b * rows * 16 + i]);
+      const float2 h =
+          __bfloat1622float2(normed[row * 4096 + b * 1024 + channel]);
+      const float2 g = make_float2(1.f / (1.f + expf(-u.x)),
+                                   1.f / (1.f + expf(-u.y)));
+      sum = __fadd2_rn(sum, __fmul2_rn(g, h));
+    }
+    mixed[row * 1024 + channel] =
+        __floats2bfloat162_rn(sum.x / 4, sum.y / 4);
+  }
+}
+
+template <bool Trace, bool Mix = false>
 __global__ __launch_bounds__(kThreads) void Up(
     const Pack* x, const Pack* w, __nv_bfloat16* y, const float* norms,
-    int m, float4* trace) {
+    int m, float4* trace, const __nv_bfloat162* normed,
+    __nv_bfloat162* mixed) {
   extern __shared__ Pack resident[];
   __shared__ unsigned short queue[kThreads];
   __shared__ int count;
   const int tid = threadIdx.x;
   const int start = blockIdx.y * kRows;
-  const int col = blockIdx.x * kCols;
+  const int col = blockIdx.x * (Mix ? 32 : kCols);
   const int rows = min(kRows, m - start);
   if (!tid) count = 0;
 #pragma unroll
   for (int i = tid; i < kElements; i += kThreads) {
     const int r = i / kPacks;
     const int p = i % kPacks;
+    const int wc = Mix ? BranchColumn(r - kRows) : r - kRows;
     const Pack* src = r < kRows ? x + (start + (r < rows ? r : 0)) * kPacks
-                                : w + (col + r - kRows) * kPacks;
+                                : w + (col + wc) * kPacks;
     __pipeline_memcpy_async(resident + Offset(r, p), src + p, sizeof(Pack));
   }
   __pipeline_commit();
@@ -96,6 +145,7 @@ __global__ __launch_bounds__(kThreads) void Up(
     }
   }
   unsigned mask = 0;
+  Provisional values;
 #pragma unroll
   for (int h = 0; h < 2; ++h) {
     const int row = r0 + lane / 4 + 8 * h;
@@ -103,7 +153,8 @@ __global__ __launch_bounds__(kThreads) void Up(
     const float norm = norms[kWidth + start + row];
 #pragma unroll
     for (int j = 0; j < 4; ++j) {
-      const int c = col + c0 + 8 * j + 2 * (lane % 4);
+      const int c = col + (Mix ? BranchColumn(c0) : c0) + 8 * j +
+                    2 * (lane % 4);
       const int dst = (start + row) * kWidth + c;
       __nv_bfloat16 pair[2];
 #pragma unroll
@@ -123,8 +174,11 @@ __global__ __launch_bounds__(kThreads) void Up(
         if constexpr (Trace)
           trace[dst + half] = make_float4(v, area[j][i], radius, redo ? 1 : 0);
       }
-      *reinterpret_cast<__nv_bfloat162*>(y + dst) =
-          __halves2bfloat162(pair[0], pair[1]);
+      const auto result = __halves2bfloat162(pair[0], pair[1]);
+      if constexpr (Mix)
+        values[h][j] = result;
+      else
+        *reinterpret_cast<__nv_bfloat162*>(y + dst) = result;
     }
   }
 
@@ -132,6 +186,19 @@ __global__ __launch_bounds__(kThreads) void Up(
   // The first barrier also orders the provisional stores before correction.
   int next = mask ? atomicAdd(&count, __popc(mask)) : 0;
   __syncthreads();
+  // Keep one patch per worker in registers until all operand reads finish.
+  // A CTA needing refills uses its own region of the old output instead.
+  const bool local = count <= kThreads;
+  auto* tile = reinterpret_cast<__nv_bfloat162*>(resident);
+  int patch_index = -1;
+  __nv_bfloat16 patch;
+  if constexpr (Mix) {
+    if (!local) {
+      tile = reinterpret_cast<__nv_bfloat162*>(
+          y + start * kWidth + blockIdx.x * rows * kCols);
+      StoreTile(tile, rows, r0, c0, lane, values);
+    }
+  }
   for (int base = 0; base < count; base += kThreads) {
     while (mask && next < base + kThreads) {
       const int bit = __ffs(mask) - 1;
@@ -155,39 +222,62 @@ __global__ __launch_bounds__(kThreads) void Up(
           acc = __fmaf_rn(__bfloat162float(a.v[i]), __bfloat162float(b.v[i]),
                           acc);
       }
-      y[(start + row) * kWidth + col + c] = __float2bfloat16_rn(acc);
+      const auto fixed = __float2bfloat16_rn(acc);
+      if constexpr (Mix) {
+        const int idx = 2 * TilePair(row, c, rows) + c % 2;
+        if (local) {
+          patch_index = idx;
+          patch = fixed;
+        } else {
+          reinterpret_cast<__nv_bfloat16*>(tile)[idx] = fixed;
+        }
+      } else {
+        y[(start + row) * kWidth + col + c] = fixed;
+      }
     }
     __syncthreads();
+  }
+  if constexpr (Mix) {
+    if (local) {
+      StoreTile(tile, rows, r0, c0, lane, values);
+      __syncthreads();
+      if (patch_index >= 0)
+        reinterpret_cast<__nv_bfloat16*>(tile)[patch_index] = patch;
+      __syncthreads();
+    }
+    MixTile(tile, rows, start, col, normed, mixed);
   }
 }
 
 inline bool Run(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
                 void* scratch, size_t bytes, cudaStream_t stream,
-                float4* trace = nullptr) {
+                float4* trace = nullptr, const uint16_t* normed = nullptr,
+                uint16_t* mixed = nullptr) {
   if (m < 128 || m > 8192 || !x || !w || !y || !scratch ||
+      (bool(normed) != bool(mixed)) || (trace && mixed) ||
       bytes < (kWidth + m) * sizeof(float) ||
       ((reinterpret_cast<uintptr_t>(x) | reinterpret_cast<uintptr_t>(w) |
         reinterpret_cast<uintptr_t>(trace)) & 15) ||
-      ((reinterpret_cast<uintptr_t>(y) | reinterpret_cast<uintptr_t>(scratch)) &
-       3))
+      ((reinterpret_cast<uintptr_t>(y) | reinterpret_cast<uintptr_t>(scratch) |
+        reinterpret_cast<uintptr_t>(normed) |
+        reinterpret_cast<uintptr_t>(mixed)) & 3))
     return false;
   auto* norms = static_cast<float*>(scratch);
   const auto* inputs = reinterpret_cast<const Pack*>(x);
   const auto* weights = reinterpret_cast<const Pack*>(w);
   auto* out = reinterpret_cast<__nv_bfloat16*>(y);
-  if (cudaFuncSetAttribute(trace ? Up<true> : Up<false>,
+  auto kernel = mixed ? Up<false, true> : (trace ? Up<true> : Up<false>);
+  if (cudaFuncSetAttribute(kernel,
                            cudaFuncAttributeMaxDynamicSharedMemorySize,
                            kBytes) != cudaSuccess)
     return false;
   Norms<<<kWidth + m, 32, 0, stream>>>(inputs, weights, norms);
   if (cudaGetLastError() != cudaSuccess) return false;
   const dim3 grid(kWidth / kCols, (m + kRows - 1) / kRows);
-  if (trace)
-    Up<true><<<grid, kThreads, kBytes, stream>>>(inputs, weights, out, norms,
-                                                 m, trace);
-  else
-    Up<false><<<grid, kThreads, kBytes, stream>>>(inputs, weights, out, norms,
-                                                  m, nullptr);
+  kernel<<<grid, kThreads, kBytes, stream>>>(
+      inputs, weights, out, norms, m, trace,
+      reinterpret_cast<const __nv_bfloat162*>(normed),
+      reinterpret_cast<__nv_bfloat162*>(mixed));
   return cudaGetLastError() == cudaSuccess;
 }
 
