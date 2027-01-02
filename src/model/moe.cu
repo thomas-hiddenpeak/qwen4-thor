@@ -132,10 +132,9 @@ __device__ __forceinline__ uint16_t FloatToBf16(float f) {
 // downstream ScatterAdd atomicAdd accumulation order differs. This only
 // changes floating-point rounding order of the same (expert, weight) sum —
 // well within the test's l2_rel tolerance.
-__global__ void RouterTopkKernel(const uint16_t* __restrict__ logits,
-                                 int32_t* __restrict__ expert_ids,
-                                 float* __restrict__ router_w, int T, int E,
-                                 int k) {
+__device__ __forceinline__ void RouteRow(const uint16_t* logits,
+                                         int32_t* expert_ids, float* router_w,
+                                         int T, int E, int k) {
   const int t = blockIdx.x;
   if (t >= T) return;
   const uint16_t* row = logits + static_cast<size_t>(t) * E;
@@ -212,6 +211,13 @@ __global__ void RouterTopkKernel(const uint16_t* __restrict__ logits,
   }
 }
 
+__global__ void RouterTopkKernel(const uint16_t* __restrict__ logits,
+                                 int32_t* __restrict__ expert_ids,
+                                 float* __restrict__ router_w, int T, int E,
+                                 int k) {
+  RouteRow(logits, expert_ids, router_w, T, E, k);
+}
+
 #ifdef Q4T_MOE_REPLAY_DIAGNOSTIC
 // Diagnostic-only: IDs have been validated and copied by the owning wrapper.
 // Preserve the production FP32 operation and slot order exactly.
@@ -273,6 +279,13 @@ void DumpRouterTopk(const int32_t* eid, const float* rw, int T, int k) {
   }
 }
 
+__device__ __forceinline__ uint16_t ActivatePair(uint16_t gate, uint16_t up) {
+  const float g = Bf16ToFloat(gate);
+  const float u = Bf16ToFloat(up);
+  const float sig = 1.0f / (1.0f + __expf(-g));
+  return FloatToBf16((g * sig) * u);
+}
+
 // shared_swiglu[t, c] = silu(gu[t, c]) * gu[t, shared_is + c].
 __global__ void SwiGLUKernel(const uint16_t* __restrict__ gu,
                              uint16_t* __restrict__ out, int T, int shared_is) {
@@ -281,10 +294,40 @@ __global__ void SwiGLUKernel(const uint16_t* __restrict__ gu,
   const int t = idx / shared_is;
   const int c = idx % shared_is;
   const uint16_t* row = gu + static_cast<size_t>(t) * (2 * shared_is);
-  const float g = Bf16ToFloat(row[c]);
-  const float u = Bf16ToFloat(row[shared_is + c]);
-  const float sig = 1.0f / (1.0f + __expf(-g));
-  out[idx] = FloatToBf16((g * sig) * u);
+  out[idx] = ActivatePair(row[c], row[shared_is + c]);
+}
+
+__device__ __forceinline__ float GateDot(const uint16_t* xrow,
+                                         const uint16_t* grow, int hs) {
+  __shared__ float s_part[kBlock];
+  float acc = 0.0f;
+  for (int i = threadIdx.x; i < hs; i += blockDim.x)
+    acc += Bf16ToFloat(xrow[i]) * Bf16ToFloat(grow[i]);
+  s_part[threadIdx.x] = acc;
+  __syncthreads();
+  for (int off = blockDim.x / 2; off > 0; off >>= 1) {
+    if (threadIdx.x < off) s_part[threadIdx.x] += s_part[threadIdx.x + off];
+    __syncthreads();
+  }
+  return s_part[0];
+}
+
+// Each block is independent. All four consume the same input row and
+// finish before the routed dispatch reuses its part of the workspace.
+__global__ void RouteAndActivate(const uint16_t* logits, int32_t* ids,
+                                 float* weights, const uint16_t* gu,
+                                 uint16_t* active, const uint16_t* x,
+                                 const uint16_t* scalar, float* gate) {
+  static_assert(kBlock == 256);
+  if (blockIdx.x == 0) {
+    RouteRow(logits, ids, weights, 1, 256, 8);
+  } else if (blockIdx.x < 3) {
+    const int i = (blockIdx.x - 1) * kBlock + threadIdx.x;
+    active[i] = ActivatePair(gu[i], gu[512 + i]);
+  } else {
+    const float dot = GateDot(x, scalar, 2048);
+    if (threadIdx.x == 0) *gate = 1.0f / (1.0f + __expf(-dot));
+  }
 }
 
 // y[t, c] = routed[t, c] + sigmoid(dot(x[t], gate_scalar)) * shared_down[t, c].
@@ -296,20 +339,9 @@ __global__ void MoECombineKernel(const float* __restrict__ routed,
                                  uint16_t* __restrict__ y, int T, int hs) {
   const int t = blockIdx.x;
   if (t >= T) return;
-  __shared__ float s_part[kBlock];
   __shared__ float s_gate;
-  const uint16_t* xrow = x + static_cast<size_t>(t) * hs;
-  const uint16_t* grow = gate_scalar;  // [1, hs]
-  float acc = 0.0f;
-  for (int i = threadIdx.x; i < hs; i += blockDim.x)
-    acc += Bf16ToFloat(xrow[i]) * Bf16ToFloat(grow[i]);
-  s_part[threadIdx.x] = acc;
-  __syncthreads();
-  for (int off = blockDim.x / 2; off > 0; off >>= 1) {
-    if (threadIdx.x < off) s_part[threadIdx.x] += s_part[threadIdx.x + off];
-    __syncthreads();
-  }
-  if (threadIdx.x == 0) s_gate = 1.0f / (1.0f + __expf(-s_part[0]));
+  const float dot = GateDot(x + static_cast<size_t>(t) * hs, gate_scalar, hs);
+  if (threadIdx.x == 0) s_gate = 1.0f / (1.0f + __expf(-dot));
   __syncthreads();
   const float gate = s_gate;
   const float* rrow = routed + static_cast<size_t>(t) * hs;
@@ -333,7 +365,6 @@ Status CheckGemm(const Bf16GemmResult& r) {
 
 #ifndef Q4T_MOE_REPLAY_DIAGNOSTIC
 void MoEExtraWeights::Free() {
-  shared_stream.reset();
   if (gate) cudaFree(gate);
   if (shared_gu) cudaFree(shared_gu);
   if (shared_down) cudaFree(shared_down);
@@ -481,9 +512,6 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
   const bool joint = OrderedProjectionScope::Enabled() && !residency &&
                      T == 1 && hs == 2048 && E == 256 && k == 8 &&
                      shared_is == 512;
-  const auto* side = joint && !trace && !diagnostics && !decode_scratch.empty()
-                         ? extra.shared_stream.get()
-                         : nullptr;
   if (joint) {
     if (!OrderedMoeRow(x, extra.gate, extra.shared_gu, d_logits, d_gu, stream))
       return Status::Fail("ordered MoE input projection launch failed");
@@ -493,13 +521,22 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
     if (!s.ok()) return s;
   }
   // 2. top-k + softmax.
+  // The fused down projection never stores a shared vector. Keep its gate
+  // in the otherwise unused aligned shared-down scratch through step 3.
+  const bool finish = joint && !trace && !diagnostics && !decode_scratch.empty();
+  auto* gate = reinterpret_cast<float*>(d_shared_down);
 #ifdef Q4T_MOE_REPLAY_DIAGNOSTIC
   if (replay_ids) {
     RouterReplayKernel<<<T, 1, 0, stream>>>(d_logits, replay_ids, d_eid, d_rw,
                                            E, k);
   } else
 #endif
-  RouterTopkKernel<<<T, kBlock, 0, stream>>>(d_logits, d_eid, d_rw, T, E, k);
+  if (finish) {
+    RouteAndActivate<<<4, kBlock, 0, stream>>>(
+        d_logits, d_eid, d_rw, d_gu, d_swiglu, x, extra.shared_gate_scalar, gate);
+  } else {
+    RouterTopkKernel<<<T, kBlock, 0, stream>>>(d_logits, d_eid, d_rw, T, E, k);
+  }
   if (cudaGetLastError() != cudaSuccess) return Status::Fail("topk launch");
   if (trace) {
     s = trace->CaptureLayer(layer_id, d_eid, T, k, stream);
@@ -966,42 +1003,21 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
                         static_cast<size_t>(T) * hs * sizeof(float),
                         stream) != cudaSuccess)
       return Status::Fail("memset routed");
-    // Only read d_gu and shared weights on this stream. The single-row
-    // ordered projection needs no GEMM workspace. Return every dependency
-    // to the caller's stream before it can reuse the layer scratch.
-    struct Drain {
-      cudaStream_t stream = nullptr;
-      ~Drain() {
-        if (stream) cudaStreamSynchronize(stream);
-      }
-    } pending;
-    if (side) {
-      if (cudaEventRecord(side->input, stream) != cudaSuccess ||
-          cudaStreamWaitEvent(side->stream, side->input, 0) != cudaSuccess)
-        return Status::Fail("shared expert input fence failed");
-      pending.stream = side->stream;
-      SwiGLUKernel<<<(shared_is + kBlock - 1) / kBlock, kBlock, 0,
-                     side->stream>>>(d_gu, d_swiglu, 1, shared_is);
-      if (cudaGetLastError() != cudaSuccess ||
-          !OrderedProjection(d_swiglu, extra.shared_down, d_shared_down, 1,
-                             hs, shared_is, side->stream) ||
-          cudaEventRecord(side->output, side->stream) != cudaSuccess)
-        return Status::Fail("shared expert submission failed");
-    }
     s = quant::MoERoutedForward(x, d_eid, d_rw, d_routed, routed, routed_ws,
                                 gemm_ws, gemm_ws_bytes, T, k, stream,
                                 joint ? decode_scratch : std::span<uint8_t>{});
     if (!s.ok()) return s;
-    if (side) {
-      if (cudaStreamWaitEvent(stream, side->output, 0) != cudaSuccess)
-        return Status::Fail("shared expert output fence failed");
-      pending.stream = nullptr;
-      static const bool announced = [] {
-        std::fprintf(stderr, "[shared-expert] single-row ordered side stream\n");
-        return true;
-      }();
-      (void)announced;
-    }
+  }
+  if (finish) {
+    if (!OrderedMoeFinish(d_swiglu, extra.shared_down, d_routed, gate, y,
+                          stream))
+      return Status::Fail("ordered shared expert combine launch failed");
+    static const bool announced = [] {
+      std::fprintf(stderr, "[expert-row] route=4 shared=rounded-bf16\n");
+      return true;
+    }();
+    (void)announced;
+    return {};
   }
   // 4. shared gate/up. The down-projection output is dead until
   // after SwiGLU. It holds twice the width needed by the study audit.
@@ -1018,16 +1034,17 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
                            gemm_ws_bytes, stream));
     if (!s.ok()) return s;
   }
-  // 5 and 6. Serial SwiGLU and shared down unless already joined.
-  if (!side) {
+  // 5. SwiGLU.
+  {
     const int total = T * shared_is;
     SwiGLUKernel<<<(total + kBlock - 1) / kBlock, kBlock, 0, stream>>>(
         d_gu, d_swiglu, T, shared_is);
-    s = CheckGemm(ProjGemm(d_swiglu, extra.shared_down, &extra.shared_down_fp8,
-                           d_shared_down, T, hs, shared_is, 1.0f, 0.0f, gemm_ws,
-                           gemm_ws_bytes, stream));
-    if (!s.ok()) return s;
   }
+  // 6. shared down.
+  s = CheckGemm(ProjGemm(d_swiglu, extra.shared_down, &extra.shared_down_fp8,
+                         d_shared_down, T, hs, shared_is, 1.0f, 0.0f, gemm_ws,
+                         gemm_ws_bytes, stream));
+  if (!s.ok()) return s;
   // 7. combine.
   MoECombineKernel<<<T, kBlock, 0, stream>>>(d_routed, d_shared_down, x,
                                              extra.shared_gate_scalar, y, T,

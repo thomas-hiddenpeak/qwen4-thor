@@ -1498,6 +1498,7 @@ void LinearAttentionWeights::Free() {
   out_proj_fp8.Free();
   in_proj_qkv = in_proj_z = in_proj_a = in_proj_b = conv1d = nullptr;
   out_proj = norm = A_log = dt_bias = nullptr;
+  packed_output = false;
 }
 
 Status LoadLinearAttention(const io::WeightLoader& loader,
@@ -2064,9 +2065,16 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   mt(7, 1);  // lin_state end
   // 5. Output projection.
   mt(8, 0);  // lin_outproj start
-  s = CheckGemm(ProjGemm(d_y_ssm, w.out_proj, &w.out_proj_fp8, out, T, hs,
-                         v_dim, 1.0f, 0.0f, workspace, workspace_bytes,
-                         stream));
+  if (w.packed_output) {
+    if (hs != 2048 || v_dim != 4096 || w.out_proj_fp8.w ||
+        !gdn_storage::ProjectOutput(d_y_ssm, w.out_proj, out, T, workspace,
+                                    workspace_bytes, stream))
+      return Status::Fail("packed GDN output projection failed");
+  } else {
+    s = CheckGemm(ProjGemm(d_y_ssm, w.out_proj, &w.out_proj_fp8, out, T, hs,
+                           v_dim, 1.0f, 0.0f, workspace, workspace_bytes,
+                           stream));
+  }
   mt(8, 1);  // lin_outproj end
   if (!s.ok()) return s;
   return Status();
