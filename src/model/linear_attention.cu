@@ -852,12 +852,10 @@ __device__ __forceinline__ float ReduceGdnColumns(float (&x)[8]) {
 
 // Each pair spans independent value columns. Preserve the scalar kernel's
 // four ordered products per lane and its full XOR tree in both dot products.
-template <int Groups>
 __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
                                  const float2* __restrict__ gates,
                                  float2* __restrict__ state,
                                  uint16_t* __restrict__ y, int tokens) {
-  static_assert(Groups == 1 || Groups == 2);
   struct alignas(8) Four {
     uint16_t v[4];
   };
@@ -865,25 +863,19 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
     Four q;
     Four k;
     float2 gates;
-    uint16_t value[Groups];
+    uint16_t value;
   };
   const int lane = threadIdx.x & 31;
   const int head = blockIdx.y;
-  // The second group shares Q, K and gates, never the recurrence.
-  // Both shapes still own 32 contiguous columns per block.
-  const int col = blockIdx.x * 32 + (threadIdx.x >> 5) * (Groups * 8);
+  const int col = (blockIdx.x * 4 + (threadIdx.x >> 5)) * 8;
   const int k0 = lane * 4;
   const int q0 = (head / 2) * 128 + k0;
   auto read = [&](int t) {
     const uint16_t* row = qkv + static_cast<size_t>(t) * 8192;
-    Step step;
-    step.q = *reinterpret_cast<const Four*>(row + q0);
-    step.k = *reinterpret_cast<const Four*>(row + 2048 + q0);
-    step.gates = gates[t * 32 + head];
-#pragma unroll
-    for (int g = 0; g < Groups; ++g)
-      step.value[g] = row[4096 + head * 128 + col + g * 8 + lane / 4];
-    return step;
+    return Step{*reinterpret_cast<const Four*>(row + q0),
+                *reinterpret_cast<const Four*>(row + 2048 + q0),
+                gates[t * 32 + head],
+                row[4096 + head * 128 + col + lane / 4]};
   };
   Step ahead = read(0);
   const int base = (head * 128 + k0) * 64 + col / 2;
@@ -892,16 +884,13 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
   const int pairs = lane >> 3;
   const bool flip = lane & 4;
   const int owner = lane & 28;
-  float2 s[Groups][4][4];
+  float2 s[4][4];
 #pragma unroll
-  for (int g = 0; g < Groups; ++g) {
+  for (int r = 0; r < 4; ++r) {
 #pragma unroll
-    for (int r = 0; r < 4; ++r) {
-#pragma unroll
-      for (int p = 0; p < 4; ++p) {
-        const float2 v = state[base + p * 64 + g * 4 + (r ^ pairs)];
-        s[g][r][p] = flip ? make_float2(v.y, v.x) : v;
-      }
+    for (int p = 0; p < 4; ++p) {
+      const float2 v = state[base + p * 64 + (r ^ pairs)];
+      s[r][p] = flip ? make_float2(v.y, v.x) : v;
     }
   }
 
@@ -914,65 +903,51 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
     const Four k = current.k;
     const float2 gate = current.gates;
     const float2 alpha = BroadcastPair(gate.x);
-    float update[Groups];
+    float partial[8];
 #pragma unroll
-    for (int g = 0; g < Groups; ++g) {
-      float partial[8];
+    for (int r = 0; r < 4; ++r) {
+      float2 u = BroadcastPair(0.0f);
 #pragma unroll
-      for (int r = 0; r < 4; ++r) {
-        float2 u = BroadcastPair(0.0f);
-#pragma unroll
-        for (int p = 0; p < 4; ++p) {
-          const float2 key = BroadcastPair(Bf16ToFloat(k.v[p]));
-          u = __ffma2_rn(key, s[g][r][p], u);
-        }
-        partial[2 * r] = u.x;
-        partial[2 * r + 1] = u.y;
+      for (int p = 0; p < 4; ++p) {
+        u = __ffma2_rn(BroadcastPair(Bf16ToFloat(k.v[p])), s[r][p], u);
       }
-      // The same source lanes (0, 4, ..., 28) provide each column's
-      // correction. Compute it there before broadcasting to all lanes.
-      const float reduced = ReduceGdnColumns(partial);
-      const float diff =
-          __fmaf_rn(reduced, -gate.x, Bf16ToFloat(current.value[g]));
-      update[g] = __fmul_rn(diff, gate.y);
+      partial[2 * r] = u.x;
+      partial[2 * r + 1] = u.y;
     }
+    // The same source lanes (0, 4, ..., 28) provide each column's
+    // correction. Compute it there before broadcasting to all lanes.
+    const float reduced = ReduceGdnColumns(partial);
+    const float diff = __fmaf_rn(reduced, -gate.x, Bf16ToFloat(current.value));
+    const float update = __fmul_rn(diff, gate.y);
 #pragma unroll
-    for (int g = 0; g < Groups; ++g) {
-      float partial[8];
+    for (int r = 0; r < 4; ++r) {
+      const float2 delta = make_float2(
+          __shfl_sync(0xffffffffu, update, owner ^ (8 * r)),
+          __shfl_sync(0xffffffffu, update, owner ^ (8 * r + 4)));
+      float2 o = BroadcastPair(0.0f);
 #pragma unroll
-      for (int r = 0; r < 4; ++r) {
-        const float2 delta = make_float2(
-            __shfl_sync(0xffffffffu, update[g], owner ^ (8 * r)),
-            __shfl_sync(0xffffffffu, update[g], owner ^ (8 * r + 4)));
-        float2 o = BroadcastPair(0.0f);
-#pragma unroll
-        for (int p = 0; p < 4; ++p) {
-          // Round k * delta before the state FMA, as in the scalar binary.
-          const float2 add = __fmul2_rn(BroadcastPair(Bf16ToFloat(k.v[p])),
-                                        delta);
-          s[g][r][p] = __ffma2_rn(s[g][r][p], alpha, add);
-          o = __ffma2_rn(s[g][r][p], BroadcastPair(Bf16ToFloat(q.v[p])), o);
-        }
-        partial[2 * r] = o.x;
-        partial[2 * r + 1] = o.y;
+      for (int p = 0; p < 4; ++p) {
+        // Round k * delta before the state FMA, as in the scalar binary.
+        const float2 add = __fmul2_rn(BroadcastPair(Bf16ToFloat(k.v[p])),
+                                      delta);
+        s[r][p] = __ffma2_rn(s[r][p], alpha, add);
+        o = __ffma2_rn(s[r][p], BroadcastPair(Bf16ToFloat(q.v[p])), o);
       }
-      const float output = ReduceGdnColumns(partial);
-      if ((lane & 3) == 0) {
-        const size_t dst = (static_cast<size_t>(t) * 32 + head) * 128 + col;
-        y[dst + g * 8 + lane / 4] = FloatToBf16(output);
-      }
+      partial[2 * r] = o.x;
+      partial[2 * r + 1] = o.y;
+    }
+    const float output = ReduceGdnColumns(partial);
+    if ((lane & 3) == 0) {
+      const size_t dst = (static_cast<size_t>(t) * 32 + head) * 128 + col;
+      y[dst + lane / 4] = FloatToBf16(output);
     }
   }
 #pragma unroll
-  for (int g = 0; g < Groups; ++g) {
+  for (int r = 0; r < 4; ++r) {
 #pragma unroll
-    for (int r = 0; r < 4; ++r) {
-#pragma unroll
-      for (int p = 0; p < 4; ++p) {
-        const float2 v = s[g][r][p];
-        state[base + p * 64 + g * 4 + (r ^ pairs)] =
-            flip ? make_float2(v.y, v.x) : v;
-      }
+    for (int p = 0; p < 4; ++p) {
+      const float2 v = s[r][p];
+      state[base + p * 64 + (r ^ pairs)] = flip ? make_float2(v.y, v.x) : v;
     }
   }
 }
@@ -1523,7 +1498,6 @@ void LinearAttentionWeights::Free() {
   out_proj_fp8.Free();
   in_proj_qkv = in_proj_z = in_proj_a = in_proj_b = conv1d = nullptr;
   out_proj = norm = A_log = dt_bias = nullptr;
-  packed_output = false;
 }
 
 Status LoadLinearAttention(const io::WeightLoader& loader,
@@ -2016,19 +1990,9 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
             if (cudaGetLastError() != cudaSuccess) {
               return Status::Fail("gdn prefill gates launch");
             }
-            auto* state = reinterpret_cast<float2*>(ssm_state);
-            if (pair) {
-              static const bool announced = [] {
-                std::fprintf(stderr, "[gdn-scan] columns=16 warps=2\n");
-                return true;
-              }();
-              (void)announced;
-              Gdn35PrefillScan<2><<<grid, blk / 2, 0, stream>>>(
-                  d_qkv, gates, state, d_y_ssm, T);
-            } else {
-              Gdn35PrefillScan<1><<<grid, blk, 0, stream>>>(
-                  d_qkv, gates, state, d_y_ssm, T);
-            }
+            Gdn35PrefillScan<<<grid, blk, 0, stream>>>(
+                d_qkv, gates, reinterpret_cast<float2*>(ssm_state), d_y_ssm,
+                T);
             break;
           }
         }
@@ -2100,16 +2064,9 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   mt(7, 1);  // lin_state end
   // 5. Output projection.
   mt(8, 0);  // lin_outproj start
-  if (w.packed_output) {
-    if (hs != 2048 || v_dim != 4096 || w.out_proj_fp8.w ||
-        !gdn_storage::ProjectOutput(d_y_ssm, w.out_proj, out, T, workspace,
-                                    workspace_bytes, stream))
-      return Status::Fail("packed GDN output projection failed");
-  } else {
-    s = CheckGemm(ProjGemm(d_y_ssm, w.out_proj, &w.out_proj_fp8, out, T, hs,
-                           v_dim, 1.0f, 0.0f, workspace, workspace_bytes,
-                           stream));
-  }
+  s = CheckGemm(ProjGemm(d_y_ssm, w.out_proj, &w.out_proj_fp8, out, T, hs,
+                         v_dim, 1.0f, 0.0f, workspace, workspace_bytes,
+                         stream));
   mt(8, 1);  // lin_outproj end
   if (!s.ok()) return s;
   return Status();

@@ -1,0 +1,118 @@
+{
+  "vllm": {
+    "trace": "5a5a980948904560c4d50ab61e310e444df2bb1d20a533cb6ed14b6de7d74708",
+    "first_window_ns": 3798930144,
+    "first_busy_ns": 3790646062,
+    "groups": {
+      "unmodified": {
+        "count": 0,
+        "exclusive_ns": 0,
+        "overlap_ns": 0,
+        "residual_ns": 3798930144
+      },
+      "projection": {
+        "count": 2503,
+        "exclusive_ns": 594672220,
+        "overlap_ns": 7054464,
+        "residual_ns": 3204257924
+      },
+      "projection+gdn.core": {
+        "count": 3919,
+        "exclusive_ns": 1005013177,
+        "overlap_ns": 7020128,
+        "residual_ns": 2793916967
+      },
+      "projection+qsa.core": {
+        "count": 2753,
+        "exclusive_ns": 1172542907,
+        "overlap_ns": 7025984,
+        "residual_ns": 2626387237
+      },
+      "projection+gdn.core+qsa.core": {
+        "count": 4169,
+        "exclusive_ns": 1582883864,
+        "overlap_ns": 6991648,
+        "residual_ns": 2216046280
+      }
+    }
+  },
+  "C17": {
+    "trace": "81439d2d4dec9f46dceeb4a4e52394dac893fa92d22f3510f09dadaa8b4c241d",
+    "first_window_ns": 12781159200,
+    "first_busy_ns": 12299762713,
+    "groups": {
+      "unmodified": {
+        "count": 0,
+        "exclusive_ns": 0,
+        "overlap_ns": 0,
+        "residual_ns": 12781159200
+      },
+      "projection": {
+        "count": 2528,
+        "exclusive_ns": 8369351648,
+        "overlap_ns": 0,
+        "residual_ns": 4411807552
+      },
+      "projection+gdn.core": {
+        "count": 3398,
+        "exclusive_ns": 9401126816,
+        "overlap_ns": 0,
+        "residual_ns": 3380032384
+      },
+      "projection+qsa.core": {
+        "count": 3118,
+        "exclusive_ns": 9465635392,
+        "overlap_ns": 53312,
+        "residual_ns": 3315523808
+      },
+      "projection+gdn.core+qsa.core": {
+        "count": 3988,
+        "exclusive_ns": 10497410560,
+        "overlap_ns": 53312,
+        "residual_ns": 2283748640
+      }
+    }
+  },
+  "substitution": {
+    "unmodified": {
+      "window_ns": 12781159200,
+      "difference_ns": 8982229056,
+      "with_reference_gaps_ns": 12308046795
+    },
+    "projection": {
+      "window_ns": 5006479772,
+      "difference_ns": 1207549628,
+      "with_reference_gaps_ns": 4533367367
+    },
+    "projection+gdn.core": {
+      "window_ns": 4385045561,
+      "difference_ns": 586115417,
+      "with_reference_gaps_ns": 3911933156
+    },
+    "projection+qsa.core": {
+      "window_ns": 4488066715,
+      "difference_ns": 689136571,
+      "with_reference_gaps_ns": 4014954310
+    },
+    "projection+gdn.core+qsa.core": {
+      "window_ns": 3866632504,
+      "difference_ns": 67702360,
+      "with_reference_gaps_ns": 3393520099
+    }
+  },
+  "scalar_envelope": {
+    "prefix_rows": 16383,
+    "ideal_fma_per_ns": 4032,
+    "projection_ns": 1000082265,
+    "max_scalar_fma_per_row_if_other_projections_free": 246129017,
+    "ordered_fma_per_row": {
+      "gdn.out": 251658240,
+      "qsa.out": 83886080,
+      "hc.down": 167772160,
+      "hc.up": 167772160
+    },
+    "retained_block_fma": 10994445189120,
+    "minimum_nonserial_fraction_numerator": 6962113496640,
+    "minimum_nonserial_fraction_denominator": 10994445189120
+  }
+}
