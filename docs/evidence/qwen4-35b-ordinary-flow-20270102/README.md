@@ -2,7 +2,7 @@
 
 [#1732](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732) 和
 [工具 #244](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/244)。
-**共享专家并行通过短档先导，保留研究。其余八项未晋级。**
+**共享专家并行与筛查组合通过短档先导，保留研究。其余九项未晋级。**
 沿用[三档原始普通推理对照](../qwen4-35b-prefill-handoff-20270101/ordinary.json)，
 仍为 0/9。本批未发布、未切换默认程序。设备登记为 rev800 STOPPED。
 
@@ -229,6 +229,26 @@ BF16 输出与原始路径逐位相同，保护区通过。核对了[独占回�
 输出。[1535744 个结果](probe-tiles.json)逐位一致，两端保护区未变。
 [四次监控](probe-tiles-lease.json)均成功。还原构建与 B4 后的还原构建
 逐一核对 36 个设备映像，一致。恢复 C 的实测程序并核对其摘要。
+
+## C5 · 关闭投影筛查的普通解码
+
+[事前条件](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8302177432)
+沿用独立单行试验。[4a7e55217](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/4a7e552177e0fe54b41d183dd4057fc7911d3ab0)
+允许单独启用 `Q4T_STUDY_SHARED_EXPERT=1`。本次只设置这一个研究开关，
+未设置 `Q4T_STUDY_GDN_PAIR`。[服务日志](pilot-orderedx-modes.json)确认共享
+流执行，未见预填筛查或重算。对照严格版，单行还包括超连接权重预取
+和协作读取，不能将各项差异全部归给并行。
+
+| [HTTP](pilot-orderedx.json) | 冷首词秒 | 解码中位词元/秒 | 相对严格版 | 首条整段变化毫秒 | 整段中位变化毫秒 |
+|---|---:|---:|---:|---:|---:|
+| 1K | 0.912362 | 38.229701 | +1.989279% | −122.043 | −134.908 |
+| 4K | 3.537884 | 37.847262 | +2.635338% | −124.524 | −189.176 |
+
+1K、4K 冷首词分别减少 0.130、31.485 毫秒。4K 两次命中为
+228.693、228.188 毫秒。[六条片段](fragments-orderedx.txt)与严格版一致，
+峰值 30456303904 字节，退出清零。[105 次监控](pilot-orderedx-lease.json)
+通过。1K 解码增幅低于 2%，按原值停止，未追加样本。两组变化值得保留，
+单次独立先导不能确认增幅与门槛之间的微小差别有统计意义。
 
 ## 首词前的两组主机等待
 
