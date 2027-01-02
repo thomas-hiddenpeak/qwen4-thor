@@ -894,41 +894,37 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
     }
   }
 
-  // Seed the first key dot. Each later key and the current query
-  // consume the same updated state. No output feeds back into the state.
-  float partial[8];
-#pragma unroll
-  for (int r = 0; r < 4; ++r) {
-    float2 u = BroadcastPair(0.0f);
-#pragma unroll
-    for (int p = 0; p < 4; ++p)
-      u = __ffma2_rn(BroadcastPair(Bf16ToFloat(ahead.k.v[p])), s[r][p], u);
-    partial[2 * r] = u.x;
-    partial[2 * r + 1] = u.y;
-  }
-  Step pending = tokens > 1 ? read(1) : ahead;
+  // Only the recurrent state depends on the previous iteration.
 #pragma unroll 1
   for (int t = 0; t < tokens; ++t) {
     const Step current = ahead;
-    ahead = pending;
-    if (t + 2 < tokens) pending = read(t + 2);
+    if (t + 1 < tokens) ahead = read(t + 1);
     const Four q = current.q;
     const Four k = current.k;
     const float2 gate = current.gates;
     const float2 alpha = BroadcastPair(gate.x);
+    float partial[8];
+#pragma unroll
+    for (int r = 0; r < 4; ++r) {
+      float2 u = BroadcastPair(0.0f);
+#pragma unroll
+      for (int p = 0; p < 4; ++p) {
+        u = __ffma2_rn(BroadcastPair(Bf16ToFloat(k.v[p])), s[r][p], u);
+      }
+      partial[2 * r] = u.x;
+      partial[2 * r + 1] = u.y;
+    }
     // The same source lanes (0, 4, ..., 28) provide each column's
     // correction. Compute it there before broadcasting to all lanes.
     const float reduced = ReduceGdnColumns(partial);
     const float diff = __fmaf_rn(reduced, -gate.x, Bf16ToFloat(current.value));
     const float update = __fmul_rn(diff, gate.y);
-    float values[8];
 #pragma unroll
     for (int r = 0; r < 4; ++r) {
       const float2 delta = make_float2(
           __shfl_sync(0xffffffffu, update, owner ^ (8 * r)),
           __shfl_sync(0xffffffffu, update, owner ^ (8 * r + 4)));
       float2 o = BroadcastPair(0.0f);
-      float2 next_dot = BroadcastPair(0.0f);
 #pragma unroll
       for (int p = 0; p < 4; ++p) {
         // Round k * delta before the state FMA, as in the scalar binary.
@@ -936,16 +932,11 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
                                       delta);
         s[r][p] = __ffma2_rn(s[r][p], alpha, add);
         o = __ffma2_rn(s[r][p], BroadcastPair(Bf16ToFloat(q.v[p])), o);
-        // The unused final dot reads a valid, already loaded key.
-        next_dot = __ffma2_rn(BroadcastPair(Bf16ToFloat(ahead.k.v[p])),
-                               s[r][p], next_dot);
       }
-      values[2 * r] = o.x;
-      values[2 * r + 1] = o.y;
-      partial[2 * r] = next_dot.x;
-      partial[2 * r + 1] = next_dot.y;
+      partial[2 * r] = o.x;
+      partial[2 * r + 1] = o.y;
     }
-    const float output = ReduceGdnColumns(values);
+    const float output = ReduceGdnColumns(partial);
     if ((lane & 3) == 0) {
       const size_t dst = (static_cast<size_t>(t) * 32 + head) * 128 + col;
       y[dst + lane / 4] = FloatToBf16(output);

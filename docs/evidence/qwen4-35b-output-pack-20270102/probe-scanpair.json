@@ -1,0 +1,23 @@
+{
+  "fixture": "f8df714814834a589856145a3e00ed053e98b4a236bf443b0a98a0c2edcbe946",
+  "program": "1414fc4222ec4e81393fdb0d44ca5e868d623962227a3f4821502541a20ac20b",
+  "source": "649f783c5015a7d4dbf6ff085047f12f8070400e",
+  "workspace": "4e59d6ca3dd93b7807fda63933773cc3c5473ed2",
+  "messages": [
+    "t=1 bf16=4096 fp32=524288 guards=pass split=0",
+    "t=2 bf16=8192 fp32=524288 guards=pass split=0",
+    "t=127 bf16=520192 fp32=524288 guards=pass split=0",
+    "t=128 bf16=524288 fp32=524288 guards=pass split=0",
+    "t=129 bf16=528384 fp32=524288 guards=pass split=0",
+    "t=257 bf16=1052672 fp32=524288 guards=pass split=1",
+    "t=1006 bf16=4120576 fp32=524288 guards=pass split=0",
+    "t=4075 bf16=16691200 fp32=524288 guards=pass split=0"
+  ],
+  "child": {
+    "utc": "2027-01-02T08:41:25.715006+00:00",
+    "monotonic": 7069368.231887415,
+    "pid": 1020989,
+    "event": "child_started",
+    "child_pid": 1020993
+  }
+}
