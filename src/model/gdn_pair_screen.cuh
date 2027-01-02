@@ -253,51 +253,55 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
   }
 }
 
-// Each producer retains the unqueued mask bits between batches. All
-// threads of a block agree on the width before they use shared storage.
-template <int Columns, int Width>
-__device__ __forceinline__ void RepairRows(
-    const Panel<Width>& panel, PairTile (&tiles)[2], uint2* queue,
-    Mask low, Mask high, int begin, int groups, int count) {
-  static_assert(Columns == 4 || Columns == 5);
+// Each row producer holds the unqueued mask bits across batch boundaries.
+// Accumulate every selected coordinate in ascending channel order.
+template <int Width>
+__global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
+                                                      const Mask* flags,
+                                                      int m) {
+  __shared__ PairTile tiles[2];
+  __shared__ uint2 queue[kThreads];
+  __shared__ int count;
+  const Panel<Width> panel(a, m);
   const int rows = panel.rows;
   const int tid = threadIdx.x;
+  const int first = blockIdx.y * kSide;
+  if (tid == 0) count = 0;
+  const int index = 2 * blockIdx.x * m + first + tid;
+  Mask low = tid < rows ? flags[index] : 0;
+  Mask high = tid < rows ? flags[index + m] : 0;
+  __syncthreads();
+  const int groups = (__popcll(low) + __popcll(high) + 3) / kGroup;
+  int begin = groups ? atomicAdd(&count, groups) : 0;
   const int end = begin + groups;
+  __syncthreads();
   for (int batch = 0; batch < count; batch += kThreads) {
     const int limit = min(end, batch + kThreads);
     for (; begin < limit; ++begin) {
       unsigned columns = 0;
-      unsigned fifth = 0;
       int size = 0;
 #pragma unroll
-      for (int i = 0; i < Columns; ++i) {
+      for (int i = 0; i < kGroup; ++i) {
         if (!(low | high)) break;
         const unsigned c = low ? __ffsll(low) - 1 : __ffsll(high) + 63;
         if (low)
           low &= low - 1;
         else
           high &= high - 1;
-        if (i < 4)
-          columns |= c << (7 * i);
-        else
-          fifth = c;
+        columns |= c << (7 * i);
         ++size;
       }
-      // Four 7-bit columns in x. Row, valid count and optional last
-      // column occupy disjoint fields in y.
-      queue[begin - batch] =
-          make_uint2(columns, tid | (size << 8) | (fifth << 16));
+      queue[begin - batch] = make_uint2(columns, tid | (size << 8));
     }
     __syncthreads();
     const bool active = batch + tid < count;
     const uint2 entry = active ? queue[tid] : make_uint2(0, 0);
     const int row = entry.y & 127;
-    const int size = (entry.y >> 8) & 7;
-    int c[Columns];
-    float acc[Columns] = {};
+    const int size = entry.y >> 8;
+    int c[kGroup];
+    float acc[kGroup] = {};
 #pragma unroll
-    for (int i = 0; i < 4; ++i) c[i] = (entry.x >> (7 * i)) & 127;
-    if constexpr (Columns == 5) c[4] = entry.y >> 16;
+    for (int i = 0; i < kGroup; ++i) c[i] = (entry.x >> (7 * i)) & 127;
     FetchPair(tiles[0], panel.x, panel.w, rows, 0);
 #pragma unroll 1
     for (int p = 0; p < kPacks; p += kSlice) {
@@ -314,7 +318,7 @@ __device__ __forceinline__ void RepairRows(
         for (int u = 0; u < kSlice; ++u) {
           const Pack a = tile[row][u];
 #pragma unroll
-          for (int i = 0; i < Columns; ++i) {
+          for (int i = 0; i < kGroup; ++i) {
             const Pack b = tile[kSide + c[i]][u];
 #pragma unroll
             for (int v = 0; v < 8; ++v)
@@ -328,46 +332,10 @@ __device__ __forceinline__ void RepairRows(
       __syncthreads();
     }
 #pragma unroll
-    for (int i = 0; i < Columns; ++i)
+    for (int i = 0; i < kGroup; ++i)
       if (i < size)
         panel.out[row * panel.stride + c[i]] = __float2bfloat16_rn(acc[i]);
   }
-}
-
-template <int Width>
-__global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
-                                                      const Mask* flags,
-                                                      int m) {
-  __shared__ PairTile tiles[2];
-  __shared__ uint2 queue[kThreads];
-  __shared__ unsigned count;
-  const Panel<Width> panel(a, m);
-  const int tid = threadIdx.x;
-  const int first = blockIdx.y * kSide;
-  if (tid == 0) count = 0;
-  const int index = 2 * blockIdx.x * m + first + tid;
-  const Mask low = tid < panel.rows ? flags[index] : 0;
-  const Mask high = tid < panel.rows ? flags[index + m] : 0;
-  __syncthreads();
-
-  // Reserve both layouts in a single atomic. The low half cannot carry
-  // even when all 128 x 128 coordinates need ordered repair.
-  static_assert(kGroup == 4 && kSide * (kSide / kGroup) < 65536);
-  const unsigned bits = __popcll(low) + __popcll(high);
-  const unsigned four = (bits + 3) / 4;
-  const unsigned five = Width == 8192 ? 0 : (bits + 4) / 5;
-  const unsigned offset = bits ? atomicAdd(&count, four | (five << 16)) : 0;
-  __syncthreads();
-  const unsigned n4 = count & 65535;
-  if constexpr (Width != 8192) {
-    const unsigned n5 = count >> 16;
-    const bool eligible = Width == 1024 || blockIdx.x < kQkv / kSide;
-    if (eligible && (n5 + 511) / 512 < (n4 + 511) / 512) {
-      RepairRows<5>(panel, tiles, queue, low, high, offset >> 16, five, n5);
-      return;
-    }
-  }
-  RepairRows<4>(panel, tiles, queue, low, high, offset & 65535, four, n4);
 }
 
 // The original width denotes two physical matrices. Other supported
