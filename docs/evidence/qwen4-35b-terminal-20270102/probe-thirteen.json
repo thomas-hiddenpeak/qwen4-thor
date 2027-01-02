@@ -1,0 +1,17 @@
+{
+  "program": "ba419398a6d0c70fdc3f8ccde5329a2904db89e89ce72aa08799f66d505233f0",
+  "fixture": "b4bad97aad40038b96b40e61e145a2a144219c9f6612392ed07ccd54c2081087",
+  "source": "d5ab5b5ae98c44bd0ec68ea519cce554325d9f2c",
+  "workspace": "7da7a1fd852551c64f070cc0b8d6df3a1d349864",
+  "messages": [
+    "[hc-feed] blocks=20 columns=13 packs=64 shared=57792",
+    "ordered 3120, separate weights, hints, boundary rows and guards OK"
+  ],
+  "child": {
+    "utc": "2027-01-02T10:38:35.830109+00:00",
+    "monotonic": 7076398.346990684,
+    "pid": 1084092,
+    "event": "child_started",
+    "child_pid": 1084096
+  }
+}
