@@ -1,0 +1,22 @@
+{
+  "index_sha256": "d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c",
+  "bf16_sha256": "563edb7a7a117972d172b9e69782dccda6f094a8061bd81f183b6d401c931081",
+  "counts": {
+    "block_inject_weight": {
+      "matrices": 80,
+      "entries": 2621440,
+      "zeros": 0,
+      "subnormals": 0,
+      "zero_packs": 0,
+      "all_zero_input_columns": 0
+    },
+    "input_mix_weight_down": {
+      "matrices": 80,
+      "entries": 167772160,
+      "zeros": 0,
+      "subnormals": 0,
+      "zero_packs": 0,
+      "all_zero_input_columns": 0
+    }
+  }
+}

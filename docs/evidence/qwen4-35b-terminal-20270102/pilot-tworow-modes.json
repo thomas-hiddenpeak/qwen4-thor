@@ -1,0 +1,80 @@
+{
+  "storage": [
+    "[35b] stored_vocab rows=248320 bytes=786929152 dense=1017118720 split=1"
+  ],
+  "views": [
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144"
+  ],
+  "pid": 1124780,
+  "source": "a286d669ce735b1ac32725659f569b90bb626f27",
+  "workspace": "5192b1f480c6c1100a9b9fc0472f67837c98fcb3",
+  "server_log_sha256": "0f33975ec93947ab0f95be7d27b614fbefea413343d268bf3d2c495024f8bf59",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "study": [
+    "[study] gdn_pair=1 k=2048 qkv=8192 z=4096 tile=128x128 sample=16"
+  ],
+  "projections": [
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+  ],
+  "row": [
+    "[expert-row] route=4 shared=rounded-bf16"
+  ],
+  "share": [
+    "[expert-pack] groups=8 compare=scale-bits"
+  ],
+  "queues": [],
+  "feed": [
+    "[hc-feed] blocks=20 columns=13 packs=64 shared=57792"
+  ],
+  "activation": [
+    "[hc-pair] activation=rounded-bf16"
+  ],
+  "overlap": [],
+  "outs": [
+    "[35b] packed_output layers=40 bytes=512782208 dense=671088640"
+  ],
+  "plane": [],
+  "single": [
+    "[single-screen] k=2048 width=1024 tile=128x128",
+    "[single-screen] k=2048 width=8192 tile=128x128"
+  ],
+  "single_check": [],
+  "packed": [
+    "[prefix-bf16] restore=0 rows=4074 blocks=94 logical=161087488 stored=140513280",
+    "[prefix-bf16] restore=1 rows=4074 blocks=94 logical=161087488 stored=140513280",
+    "[prefix-bf16] restore=1 rows=4074 blocks=94 logical=161087488 stored=140513280"
+  ],
+  "waves": [
+    "[prefix-waves] request=chatcmpl-auto-25f89fb574594d0f68e6cea2a4cce16b prefix=4074 events=5 early_bytes=151360512 disk_bytes=140513280 wait_ms=680.427 committed=1 saved=1"
+  ],
+  "early": [],
+  "audit": [],
+  "handoff": [
+    "[gdn-handoff] width=12288 slices=64 buffers=3 repair_rows=256",
+    "[gdn-handoff] width=1024 slices=64 buffers=3 repair_rows=256",
+    "[gdn-handoff] width=8192 slices=64 buffers=3 repair_rows=256"
+  ],
+  "up": [
+    "[hc-up] k=256 width=8192 resident=64x128"
+  ],
+  "up_check": [],
+  "counts": {
+    "mtp_workspace=0 ": 1,
+    "[prediction]": 0,
+    "[mtp-accept]": 0
+  },
+  "destroyed": [
+    "[q4t][cuda-quota] {\"event\":\"server_destroyed\",\"enabled\":true,\"limit_bytes\":118728574156,\"charged_bytes\":0,\"live_bytes\":0,\"pending_bytes\":0,\"unknown_bytes\":0,\"peak_bytes\":30456303904,\"entries\":0,\"poisoned\":false,\"byte_rejections\":0,\"entry_rejections\":0,\"stream_rejections\":0,\"contract_failures\":0,\"backend_failures\":0,\"scope\":\"process_requested_cuda_bytes\",\"physical_ram_limit\":false}"
+  ]
+}

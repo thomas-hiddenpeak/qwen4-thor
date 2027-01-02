@@ -91,22 +91,6 @@ __device__ __forceinline__ size_t SfOffsetDev(int row, int group,
              512;
 }
 
-// A routed gate/up projection uses the same token in all eight groups.
-// Only slot zero writes its packed row. Other slots may read it after the
-// kernel if their calibration is identical. Down inputs differ by slot.
-template <bool Down, int Hidden, int Mid>
-__device__ __forceinline__ int InputRow(const int32_t* ids,
-                                        const float* input_scale, int r,
-                                        int rows, int k) {
-  if constexpr (!Down && Hidden == 2048 && Mid == 512) {
-    if (rows == 8 && k == 8 && r != 0 &&
-        __float_as_uint(input_scale[ids[r]]) ==
-            __float_as_uint(input_scale[ids[0]]))
-      return 0;
-  }
-  return r;
-}
-
 // Expressions and BF16 boundary match GatherQuantKernel/SwiGLUQuantKernel.
 // Only the placement of each independent row changes. Row r = token t = r/k,
 // slot r%k; its expert is expert_ids[r].
@@ -126,12 +110,10 @@ __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
   const int idx = blockIdx.x * blockDim.x + threadIdx.x;
   if (idx < R) {
     const int e = expert_ids[idx];
-    const int src =
-        InputRow<Down, Hidden, Mid>(expert_ids, weights.input_scale, idx, R, k);
     batch->weights[idx] = weights.packed + e * weights.packed_stride;
     batch->weight_scales[idx] = weights.scales + e * weights.scale_stride;
-    batch->activations[idx] = packed + src * packed_stride;
-    batch->activation_scales[idx] = scales + src * scale_stride;
+    batch->activations[idx] = packed + idx * packed_stride;
+    batch->activation_scales[idx] = scales + idx * scale_stride;
     batch->outputs[idx] = output + idx * n;
     batch->alpha[idx] = weights.global_scale[e] * weights.input_scale[e];
     batch->beta[idx] = 0.0f;
@@ -143,8 +125,6 @@ __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
   }
   if (idx >= R * groups) return;
   const int r = idx / groups;
-  if (InputRow<Down, Hidden, Mid>(expert_ids, weights.input_scale, r, R, k) != r)
-    return;
   const int g = idx % groups;
   const int e = expert_ids[r];
   const int t = r / k;
@@ -739,15 +719,6 @@ Status MoEDecodePerRow(const uint16_t* x, const int32_t* expert_ids,
           x, expert_ids, gu, batch, packed, scales, ws.gu_out, R, k);
   if (cudaGetLastError() != cudaSuccess) {
     return Status::Fail("MoE device decode GU preparation");
-  }
-  if constexpr (Hidden == 2048 && Mid == 512) {
-    if (R == 8 && k == 8) {
-      static const bool announced = [] {
-        std::fprintf(stderr, "[expert-pack] groups=8 compare=scale-bits\n");
-        return true;
-      }();
-      (void)announced;
-    }
   }
   if (st) MoESubTiming::Instance().Stop(0, stream);
   if (st) MoESubTiming::Instance().Start(1, stream);

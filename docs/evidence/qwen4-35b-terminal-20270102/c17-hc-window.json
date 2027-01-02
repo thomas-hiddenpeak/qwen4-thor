@@ -1,0 +1,218 @@
+{
+  "vllm": {
+    "trace": "5a5a980948904560c4d50ab61e310e444df2bb1d20a533cb6ed14b6de7d74708",
+    "worker": 963215,
+    "phase": "steady",
+    "windows": 225,
+    "feed": [
+      "kernel_cutlass_kernel_vllmmodelsqwen4_expnvidiaopscute_dsl_hc_down_silu_fmaHcDownSiluFma_object_at__tensorptrbf16gmemalign16o18192i64div81_tensorptrbf16gmemalign16o8192i64div81_tensorptrb_0",
+      260,
+      128,
+      18000
+    ],
+    "total_ns": 891756256,
+    "union_ns": 707198784,
+    "alone_ns": 695377120,
+    "same_stream_pairs": 55119,
+    "other_stream_pairs": 0,
+    "times": {
+      "hc.other": [
+        36675,
+        225753728,
+        225753728
+      ],
+      "hc.down": [
+        18675,
+        332455904,
+        331642240
+      ],
+      "hc.up": [
+        18225,
+        333546624,
+        333546624
+      ]
+    },
+    "details": [
+      [
+        "hc.down",
+        "_hc_silu_kernel",
+        1,
+        1,
+        1,
+        225,
+        329984
+      ],
+      [
+        "hc.down",
+        "kernel_cutlass_kernel_vllmmodelsqwen4_expnvidiaopscute_dsl_hc_down_silu_fmaHcDownSiluFma_object_at__tensorptrbf16gmemalign16o18192i64div81_tensorptrbf16gmemalign16o8192i64div81_tensorptrb_0",
+        260,
+        1,
+        1,
+        18000,
+        326640864
+      ],
+      [
+        "hc.down",
+        "nvjet_sm110_tst_64x8_64x16_2x1_v_bz_splitK_TNT",
+        20,
+        1,
+        1,
+        225,
+        4569920
+      ],
+      [
+        "hc.down",
+        "splitKreduce_kernel",
+        8,
+        1,
+        1,
+        225,
+        915136
+      ],
+      [
+        "hc.other",
+        "_grouped_gemma_rmsnorm_kernel",
+        4,
+        1,
+        1,
+        450,
+        1692896
+      ],
+      [
+        "hc.other",
+        "_hc_combine_kernel",
+        1,
+        4,
+        1,
+        225,
+        332544
+      ],
+      [
+        "hc.other",
+        "_hc_combine_norm_kernel",
+        4,
+        1,
+        1,
+        17775,
+        159436256
+      ],
+      [
+        "hc.other",
+        "_hc_gate_mix_kernel",
+        1,
+        4,
+        1,
+        18225,
+        64292032
+      ],
+      [
+        "hc.up",
+        "nvjet_sm110_tst_64x8_64x16_2x1_v_bz_TNT",
+        128,
+        1,
+        1,
+        18225,
+        333546624
+      ]
+    ]
+  },
+  "C17": {
+    "trace": "81439d2d4dec9f46dceeb4a4e52394dac893fa92d22f3510f09dadaa8b4c241d",
+    "worker": 1119362,
+    "phase": "steady",
+    "windows": 225,
+    "feed": [
+      "ProjectHcFeed",
+      20,
+      928,
+      18000
+    ],
+    "total_ns": 973763424,
+    "union_ns": 973762976,
+    "alone_ns": 973762976,
+    "same_stream_pairs": 1,
+    "other_stream_pairs": 0,
+    "times": {
+      "hc.other": [
+        45225,
+        109688960,
+        109688960
+      ],
+      "hc.down": [
+        18225,
+        674262400,
+        674262400
+      ],
+      "hc.up": [
+        18450,
+        189812064,
+        189812064
+      ]
+    },
+    "details": [
+      [
+        "hc.down",
+        "ProjectHcFeed",
+        20,
+        1,
+        1,
+        18000,
+        663784512
+      ],
+      [
+        "hc.down",
+        "ProjectHcRow",
+        64,
+        1,
+        1,
+        225,
+        10477888
+      ],
+      [
+        "hc.other",
+        "CombineWithGateKernel",
+        32,
+        1,
+        1,
+        9000,
+        16226272
+      ],
+      [
+        "hc.other",
+        "MixGateKernel",
+        8,
+        1,
+        1,
+        18225,
+        49743520
+      ],
+      [
+        "hc.other",
+        "NormRow35",
+        4,
+        1,
+        1,
+        18000,
+        43719168
+      ],
+      [
+        "hc.up",
+        "ProjectWide",
+        256,
+        1,
+        1,
+        18225,
+        189530208
+      ],
+      [
+        "hc.up",
+        "SiluDivKernel",
+        1,
+        1,
+        1,
+        225,
+        281856
+      ]
+    ]
+  }
+}
