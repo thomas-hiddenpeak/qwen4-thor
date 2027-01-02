@@ -1,0 +1,106 @@
+{
+  "graphs": [
+    "[fixed-graph] released layers=7777777775 nodes=667 launches=97875 reuse=97846 bypass=0 failed=0"
+  ],
+  "selector": [
+    "[qsa-row] sort=8x256"
+  ],
+  "row": [
+    "[expert-row] route=4 shared=rounded-bf16"
+  ],
+  "share": [
+    "[expert-pack] groups=8 compare=scale-bits lanes=8"
+  ],
+  "feed": [
+    "[hc-feed] blocks=20 columns=13 packs=64 shared=57792 pair32=1"
+  ],
+  "activation": [
+    "[hc-pair] activation=rounded-bf16"
+  ],
+  "outputs": [
+    "[35b] packed_output layers=40 bytes=512782208 dense=671088640"
+  ],
+  "overlap": [],
+  "handoff": [
+    "[gdn-handoff] width=12288 slices=64 buffers=3",
+    "[gdn-handoff] width=1024 slices=64 buffers=3",
+    "[gdn-handoff] width=8192 slices=64 buffers=3"
+  ],
+  "counts": {
+    "mtp_workspace=0 ": 1,
+    "[prediction]": 0,
+    "[mtp-accept]": 0
+  },
+  "destroyed": [
+    "[q4t][cuda-quota] {\"event\":\"server_destroyed\",\"enabled\":true,\"limit_bytes\":118728574156,\"charged_bytes\":0,\"live_bytes\":0,\"pending_bytes\":0,\"unknown_bytes\":0,\"peak_bytes\":25550820640,\"entries\":0,\"poisoned\":false,\"byte_rejections\":0,\"entry_rejections\":0,\"stream_rejections\":0,\"contract_failures\":0,\"backend_failures\":0,\"scope\":\"process_requested_cuda_bytes\",\"physical_ram_limit\":false}"
+  ],
+  "up": [
+    "[hc-up] k=256 width=8192 resident=64x128 mix=4x32"
+  ],
+  "up_check": [],
+  "single": [
+    "[single-screen] k=2048 width=1024 tile=128x128",
+    "[single-screen] k=2048 width=8192 tile=128x128"
+  ],
+  "single_check": [],
+  "packed": [
+    "[prefix-bf16] restore=0 rows=4095 blocks=94 logical=161579008 stored=140914688",
+    "[prefix-bf16] restore=0 rows=4095 blocks=94 logical=161579008 stored=140918784",
+    "[prefix-bf16] restore=0 rows=4095 blocks=94 logical=161579008 stored=140914688",
+    "[prefix-bf16] restore=0 rows=4095 blocks=94 logical=161579008 stored=140910592",
+    "[prefix-bf16] restore=0 rows=4095 blocks=94 logical=161579008 stored=140914688",
+    "[prefix-bf16] restore=0 rows=16383 blocks=124 logical=452706304 stored=359604224",
+    "[prefix-bf16] restore=0 rows=16383 blocks=124 logical=452706304 stored=359604224",
+    "[prefix-bf16] restore=0 rows=16383 blocks=124 logical=452706304 stored=359591936",
+    "[prefix-bf16] restore=0 rows=16383 blocks=124 logical=452706304 stored=359591936",
+    "[prefix-bf16] restore=0 rows=16383 blocks=124 logical=452706304 stored=359612416"
+  ],
+  "audit": [],
+  "study": [
+    "[study] gdn_pair=1 k=2048 qkv=8192 z=4096 tile=128x128 sample=16"
+  ],
+  "waves": [
+    "[prefix-waves] request=chatcmpl-auto-55c1e22e3eb4b8fc012e4ec226aada80 prefix=4095 events=5 early_bytes=151807488 disk_bytes=140914688 wait_ms=1228.571 committed=1 saved=1",
+    "[prefix-waves] request=chatcmpl-auto-352ca15a04b3371c3caf15c6b25c6574 prefix=4095 events=5 early_bytes=151807488 disk_bytes=140918784 wait_ms=839.106 committed=1 saved=1",
+    "[prefix-waves] request=chatcmpl-auto-83ccd7c32d2640f6c110a2b38ec74323 prefix=4095 events=5 early_bytes=151807488 disk_bytes=140914688 wait_ms=1309.446 committed=1 saved=1",
+    "[prefix-waves] request=chatcmpl-auto-ebf33480953571785ae48d345c29d650 prefix=4095 events=5 early_bytes=151807488 disk_bytes=140910592 wait_ms=1315.568 committed=1 saved=1",
+    "[prefix-waves] request=chatcmpl-auto-d23d581c623466c93be4b3f17c57e924 prefix=4095 events=5 early_bytes=151807488 disk_bytes=140914688 wait_ms=1306.429 committed=1 saved=1"
+  ],
+  "early": [],
+  "views": [
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144"
+  ],
+  "layer_save": [],
+  "preallocated": [],
+  "storage": [
+    "[35b] stored_vocab rows=248320 bytes=786929152 dense=1017118720 split=1"
+  ],
+  "source": "0a6008bbfd54b688b9998f8e74e433c5be868125",
+  "workspace": "8badeb627d230fa540c99aa8c5fceb8ca2f0ed62",
+  "server_log_sha256": "4137a69bc28adb9ee618e3bc591232cc262f00958eadd1dbdd367e478255d348",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "projections": [
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+  ],
+  "server_pid": 1218041
+}

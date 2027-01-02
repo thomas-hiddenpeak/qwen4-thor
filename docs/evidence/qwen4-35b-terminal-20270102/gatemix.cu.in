@@ -1,0 +1,214 @@
+// Build with the engine headers, src/model on the include path and the
+// original hc_up_resident.cuh from a8df1392c saved as gatemix-c23.cuh.
+#define hc_up c23_hc_up
+#include "gatemix-c23.cuh"
+#undef hc_up
+#define hc_up fixture_hc_up
+#include "src/model/hc_up_resident.cuh"
+#undef hc_up
+
+#include <algorithm>
+#include <bit>
+#include <cstdlib>
+#include <random>
+#include <vector>
+
+#define CHECK(expr)                                                          \
+  do {                                                                       \
+    auto rc = (expr);                                                        \
+    if (rc != cudaSuccess) {                                                 \
+      std::fprintf(stderr, "CUDA error %d %s\n", __LINE__,                   \
+                   cudaGetErrorString(rc));                                  \
+      std::exit(2);                                                          \
+    }                                                                        \
+  } while (false)
+
+namespace {
+using namespace q4t::model;
+constexpr int kGuard = 128;
+constexpr uint16_t kPoison = 0xa5a5;
+
+void Require(bool condition) {
+  if (!condition) {
+    std::fprintf(stderr, "condition failed\n");
+    std::exit(3);
+  }
+}
+
+// Original two-step gate from C23.
+__global__ void MixGate35(const __nv_bfloat162* up,
+                          const __nv_bfloat162* normed,
+                          __nv_bfloat162* mixed) {
+  const int pair = blockIdx.x * blockDim.x + threadIdx.x;
+  const int base = (pair / 1024) * 4096 + pair % 1024;
+  float2 sum = make_float2(0.0f, 0.0f);
+#pragma unroll
+  for (int b = 0; b < 4; ++b) {
+    const float2 u = __bfloat1622float2(up[base + b * 1024]);
+    const float2 h = __bfloat1622float2(normed[base + b * 1024]);
+    const float2 g = make_float2(1.f / (1.f + expf(-u.x)),
+                                 1.f / (1.f + expf(-u.y)));
+    sum = __fadd2_rn(sum, __fmul2_rn(g, h));
+  }
+  mixed[pair] = __floats2bfloat162_rn(sum.x / 4, sum.y / 4);
+}
+
+struct Buffer {
+  uint16_t* data;
+  int n;
+  explicit Buffer(int size) : n(size) {
+    CHECK(cudaMalloc(&data, (n + 2 * kGuard) * 2));
+    CHECK(cudaMemset(data, 0xa5, (n + 2 * kGuard) * 2));
+  }
+  ~Buffer() { CHECK(cudaFree(data)); }
+  uint16_t* Ptr() { return data + kGuard; }
+  void Copy(const std::vector<uint16_t>& v) {
+    Require(n == int(v.size()));
+    CHECK(cudaMemcpy(Ptr(), v.data(), n * 2, cudaMemcpyHostToDevice));
+  }
+  std::vector<uint16_t> Read() {
+    std::vector<uint16_t> v(n + 2 * kGuard);
+    CHECK(cudaMemcpy(v.data(), data, v.size() * 2, cudaMemcpyDeviceToHost));
+    for (int i = 0; i < kGuard; ++i)
+      Require(v[i] == kPoison && v[kGuard + n + i] == kPoison);
+    return {v.begin() + kGuard, v.end() - kGuard};
+  }
+};
+
+void Gate(int m, Buffer& up, Buffer& h, Buffer& y) {
+  MixGate35<<<m * 4, 256>>>(
+      reinterpret_cast<__nv_bfloat162*>(up.Ptr()),
+      reinterpret_cast<__nv_bfloat162*>(h.Ptr()),
+      reinterpret_cast<__nv_bfloat162*>(y.Ptr()));
+  CHECK(cudaGetLastError());
+}
+
+uint16_t Bits(float v) { return std::bit_cast<uint32_t>(v) >> 16; }
+
+int Trial(int m, int mode) {
+  constexpr int width = 8192;
+  constexpr int depth = 256;
+  const int out = m * 2048;
+  const int cells = width * m;
+  const size_t bytes = (width + m) * sizeof(float);
+  Buffer x(m * depth), w(width * depth), h(cells), old(cells), exact(cells);
+  Buffer temp(cells), norms(bytes / 2), y(out), baseline(out), strict(out);
+  std::vector<uint16_t> a(x.n), b(w.n), c(h.n);
+  std::mt19937 rng(30145 + m + mode);
+  auto sample = [&] {
+    return uint16_t(((rng() & 1) << 15) | ((121 + rng() % 4) << 7) |
+                    (rng() & 127));
+  };
+  for (auto& v : a) v = sample();
+  for (auto& v : b) v = sample();
+  for (auto& v : c) v = sample();
+  if (mode == 1) {
+    std::fill(a.begin(), a.end(), 0);
+  } else if (mode == 2) {
+    std::fill(a.begin(), a.end(), Bits(1.f));
+    for (int i = 0; i < w.n; ++i)
+      b[i] = Bits(i % 2 ? 1.f : -1.f);
+  } else if (mode == 3 || mode == 4) {
+    // BF16 half-way values and an exact 512/513 patch transition.
+    std::fill(a.begin(), a.end(), Bits(1.f));
+    std::fill(b.begin(), b.end(), 0);
+    for (int i = 0; i < width; ++i) {
+      b[i * depth] = Bits(1.f);
+      if (mode == 3 || (i < 2048 && i % 32 < 8))
+        b[i * depth + 1] = Bits((i & 1 ? 1.f : 3.f) / 256);
+      else if (i < 2048 && i % 32 == 8)
+        b[i * depth + 2] = Bits(1.f / 256);
+    }
+    if (mode == 4) {
+      for (int r = 0; r < m; ++r)
+        if (r != 64) a[r * depth + 2] = 0;
+    }
+  }
+  x.Copy(a);
+  w.Copy(b);
+  h.Copy(c);
+  float4* trace;
+  CHECK(cudaMalloc(&trace, cells * sizeof(float4)));
+  Require(c23_hc_up::Run(x.Ptr(), w.Ptr(), old.Ptr(), m, norms.Ptr(),
+                         bytes, nullptr, trace));
+  Gate(m, old, h, baseline);
+  Require(OrderedProjection(x.Ptr(), w.Ptr(), exact.Ptr(), m, width, depth,
+                            nullptr));
+  Gate(m, exact, h, strict);
+  auto run = [&](int rows, size_t space, const uint16_t* normed,
+                 uint16_t* dst, float4* diag = nullptr) {
+    return fixture_hc_up::Run(x.Ptr(), w.Ptr(), temp.Ptr(), rows, norms.Ptr(),
+                               space, nullptr, diag, normed, dst);
+  };
+  Require(!run(127, bytes, h.Ptr(), y.Ptr()));
+  Require(!run(8193, bytes, h.Ptr(), y.Ptr()));
+  Require(!run(m, bytes - 1, h.Ptr(), y.Ptr()));
+  Require(!run(m, bytes, nullptr, y.Ptr()));
+  Require(!run(m, bytes, h.Ptr(), nullptr));
+  Require(!run(m, bytes, h.Ptr() + 1, y.Ptr()));
+  Require(!run(m, bytes, h.Ptr(), y.Ptr() + 1));
+  Require(!run(m, bytes, h.Ptr(), y.Ptr(), trace));
+  Require(run(m, bytes, h.Ptr(), y.Ptr()));
+  CHECK(cudaDeviceSynchronize());
+  std::vector<float4> diag(cells);
+  CHECK(cudaMemcpy(diag.data(), trace, cells * sizeof(float4),
+                   cudaMemcpyDeviceToHost));
+  CHECK(cudaFree(trace));
+  const auto spill = temp.Read();
+  const auto prev = baseline.Read();
+  const auto ref = strict.Read();
+  const auto result = y.Read();
+  int vs_prev = 0, vs_ref = 0;
+  for (int i = 0; i < out; ++i) {
+    vs_prev += result[i] != prev[i];
+    vs_ref += result[i] != ref[i];
+  }
+  const auto up = old.Read();
+  const auto ordered = exact.Read();
+  int up_diff = 0;
+  for (int i = 0; i < cells; ++i) up_diff += up[i] != ordered[i];
+  int local = 0, slow = 0, max_count = 0, scratch_diff = 0;
+  for (int row = 0; row < m; row += 64) {
+    const int rows = std::min(64, m - row);
+    for (int tile = 0; tile < 64; ++tile) {
+      int count = 0;
+      const int offset = row * width + tile * rows * 128;
+      for (int i = 0; i < rows * 128; ++i) {
+        const int src = (row + i / 32 % rows) * width +
+                        i / (32 * rows) * 2048 + tile * 32 + i % 32;
+        count += diag[src].w != 0;
+      }
+      max_count = std::max(max_count, count);
+      local += count <= 512;
+      slow += count > 512;
+      if (mode == 4)
+        Require(count == (row == 64 ? 513 : 8 * rows));
+      for (int i = 0; i < rows * 128; ++i) {
+        const int src = (row + i / 32 % rows) * width +
+                        i / (32 * rows) * 2048 + tile * 32 + i % 32;
+        const uint16_t expected = count <= 512 ? kPoison : up[src];
+        scratch_diff += spill[offset + i] != expected;
+      }
+    }
+  }
+  Require(x.Read() == a && w.Read() == b && h.Read() == c);
+  norms.Read();
+  Require(mode || (local > 0 && slow == 0));
+  Require(!mode || slow > 0);
+  std::printf("{\"rows\":%d,\"case\":%d,\"local\":%d,\"slow\":%d,"
+              "\"max_patches\":%d,\"up_diff\":%d,\"vs_c23\":%d,"
+              "\"vs_strict\":%d,\"scratch_diff\":%d,\"guards\":true,"
+              "\"rejected\":8}\n", m, mode, local, slow, max_count, up_diff,
+              vs_prev, vs_ref, scratch_diff);
+  return up_diff + vs_prev + vs_ref + scratch_diff;
+}
+}  // namespace
+
+int main() {
+  int mismatch = 0;
+  for (int m : {128, 129, 191, 192, 257, 1006})
+    mismatch += Trial(m, 0);
+  for (int mode = 1; mode <= 4; ++mode)
+    mismatch += Trial(191 + mode, mode);
+  return mismatch ? 1 : 0;
+}

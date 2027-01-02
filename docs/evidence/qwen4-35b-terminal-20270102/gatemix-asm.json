@@ -1,0 +1,14 @@
+{
+  "C23": {
+    "binary": "fcf1e3e1a2c52971d68f9a10fce9512f36d7acb3ffda011df0ace34330f7044c",
+    "kernel": "_ZN3q4t5model5hc_up2UpILb0EEEvPKNS0_8gdn_pair4PackES6_P13__nv_bfloat16PKfiP6float4",
+    "header": "REG:66 STACK:0 SHARED:2064 LOCAL:0 CONSTANT[0]:944 TEXTURE:0 SURFACE:0 SAMPLER:0",
+    "dynamic_bytes": 98304
+  },
+  "B25": {
+    "binary": "220e33ec81fcee244a2a492debefc77d626ad511d78400297dbc3e220501b934",
+    "kernel": "_ZN3q4t5model5hc_up2UpILb0ELb1EEEvPKNS0_8gdn_pair4PackES6_P13__nv_bfloat16PKfiP6float4PK14__nv_bfloat162PSD_",
+    "header": "REG:64 STACK:0 SHARED:2064 LOCAL:0 CONSTANT[0]:960 TEXTURE:0 SURFACE:0 SAMPLER:0",
+    "dynamic_bytes": 98304
+  }
+}
