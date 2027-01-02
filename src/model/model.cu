@@ -151,6 +151,13 @@ __global__ void InjectVisionKernel(const uint16_t* __restrict__ vision_src,
 
 }  // namespace
 
+SharedExpertStream::~SharedExpertStream() {
+  if (stream) cudaStreamSynchronize(stream);
+  if (output) cudaEventDestroy(output);
+  if (input) cudaEventDestroy(input);
+  if (stream) cudaStreamDestroy(stream);
+}
+
 void Model::Free() {
   const runtime::CleanupPhase phase("model.release");
   metadata_upload.reset();
@@ -384,6 +391,18 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
                          cfg.max_seq, &m->layers[l], stream, c_layer[l], hot,
                          cfg.moe_hot_protect, cfg.seq_capacities, cfg.family);
     if (!s.ok()) return s;
+  }
+  if (cfg.IsQwen4Moe35B() && cfg.max_seq == 1 && !keep_loader &&
+      StudyPrefillEnabled() && !Fp8ProjEnabled(Fp8Part::kMoeShared)) {
+    auto side = std::make_shared<SharedExpertStream>();
+    if (cudaStreamCreateWithFlags(&side->stream, cudaStreamNonBlocking) !=
+            cudaSuccess ||
+        cudaEventCreateWithFlags(&side->input, cudaEventDisableTiming) !=
+            cudaSuccess ||
+        cudaEventCreateWithFlags(&side->output, cudaEventDisableTiming) !=
+            cudaSuccess)
+      return Status::Fail("shared expert stream initialization failed");
+    for (auto& layer : m->layers) layer.mlp.shared_stream = side;
   }
   if (lt) t_layers = NowMs() - t0;
 

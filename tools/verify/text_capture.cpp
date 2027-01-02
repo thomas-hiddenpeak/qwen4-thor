@@ -147,6 +147,24 @@ void CheckProjection(int m, int n, int k,
         OrderedHcPair(a.data, b.data, inject, out.data, nullptr, nullptr) ||
         !OrderedHcPair(a.data, b.data, inject, out.data, gate, nullptr))
       throw std::runtime_error("ordered HC pair validation failed");
+    auto read = [&] {
+      Check(cudaMemcpy(result.data(), out.data, result.size() * 2,
+                       cudaMemcpyDeviceToHost));
+      return result;
+    };
+    const auto plain = read();
+    // The first 256 rows have exactly the size of an up matrix. Hints
+    // cannot change the dot results or the guard after the injection.
+    const size_t count = size_t{256} * k;
+    auto hinted = [&](const uint16_t* ptr, size_t size) {
+      return OrderedHcPair(a.data, b.data, inject, out.data, gate, nullptr,
+                           {ptr, size});
+    };
+    Check(cudaMemset(out.data, 0xa5, result.size() * 2));
+    if (hinted(b.data, count - 1) || hinted(b.data, count + 1) ||
+        hinted(b.data + 1, count) || !hinted(b.data, count) ||
+        read() != plain)
+      throw std::runtime_error("ordered HC up hint validation failed");
   } else {
     if (OrderedProjection(a.data + 1, b.data, out.data, m, n, k, nullptr) ||
         OrderedProjection(a.data, b.data, out.data, m, n, k - 1, nullptr) ||
@@ -273,7 +291,8 @@ void Capture(const std::string& root, const Path& output) {
   CheckProjection(257, 4, 8192);
   CheckProjection(1006, 4, 8192);
   CheckProjection(1, 8192, 2048);
-  std::puts("ordered_projection=pass cases=24");
+  CheckProjection(1, 8192, 256);
+  std::puts("ordered_projection=pass cases=25");
   ModelOwner owner;
   Check(owner.Load(cfg, nullptr));
   auto& model = owner.Get();
