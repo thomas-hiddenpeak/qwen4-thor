@@ -549,6 +549,14 @@ __global__ void ProjectMoe(const Pack* x, Projection router, Projection gu) {
       WideDot(x, p.weights + first * kPacks, kPacks);
 }
 
+// The two independent grids use the same 32-column tile and K traversal.
+__global__ void ProjectMoePart(const Pack* x, Projection p) {
+  constexpr int kPacks = 2048 / 8;
+  const int first = blockIdx.x * 32;
+  p.output[first + threadIdx.x] =
+      WideDot(x, p.weights + first * kPacks, kPacks);
+}
+
 // Keep all five output intervals separate. The early blocks handle the
 // four smaller projections alongside the 256 blocks of the query and gate.
 __global__ void ProjectQsa(const Pack* x, Projection qg, Projection k,
@@ -656,13 +664,21 @@ bool OrderedGdnRow(const uint16_t* x, const uint16_t* qkv_weight,
 
 bool OrderedMoeRow(const uint16_t* x, const uint16_t* router,
                    const uint16_t* shared_gu, uint16_t* logits,
-                   uint16_t* gate_up, cudaStream_t stream) {
+                   uint16_t* gate_up, cudaStream_t stream,
+                   cudaStream_t shared_stream) {
   if (!ValidInput(x) || !ValidInput(router) || !ValidInput(shared_gu) ||
       !logits || !gate_up)
     return false;
-  ProjectMoe<<<(256 + 2 * 512) / 32, 32, 0, stream>>>(
-      reinterpret_cast<const Pack*>(x), Pair(router, logits),
-      Pair(shared_gu, gate_up));
+  const auto* input = reinterpret_cast<const Pack*>(x);
+  if (shared_stream) {
+    ProjectMoePart<<<256 / 32, 32, 0, stream>>>(input, Pair(router, logits));
+    if (cudaGetLastError() != cudaSuccess) return false;
+    ProjectMoePart<<<2 * 512 / 32, 32, 0, shared_stream>>>(
+        input, Pair(shared_gu, gate_up));
+  } else {
+    ProjectMoe<<<(256 + 2 * 512) / 32, 32, 0, stream>>>(
+        input, Pair(router, logits), Pair(shared_gu, gate_up));
+  }
   return cudaGetLastError() == cudaSuccess;
 }
 

@@ -484,13 +484,39 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
   const auto* side = joint && !trace && !diagnostics && !decode_scratch.empty()
                          ? extra.shared_stream.get()
                          : nullptr;
+  // From the first fork through the merge, an early return must drain the
+  // second stream. The caller already owns completion of the primary stream.
+  struct Drain {
+    cudaStream_t stream = nullptr;
+    ~Drain() {
+      if (stream) cudaStreamSynchronize(stream);
+    }
+  } pending;
+  if (side) {
+    // Publish the HC mixture before either branch reads it. The shared
+    // expert never consumes router logits, selected IDs or routed scratch.
+    if (cudaEventRecord(side->input, stream) != cudaSuccess ||
+        cudaStreamWaitEvent(side->stream, side->input, 0) != cudaSuccess)
+      return Status::Fail("shared expert input fence failed");
+    pending.stream = side->stream;
+  }
   if (joint) {
-    if (!OrderedMoeRow(x, extra.gate, extra.shared_gu, d_logits, d_gu, stream))
+    if (!OrderedMoeRow(x, extra.gate, extra.shared_gu, d_logits, d_gu, stream,
+                       pending.stream))
       return Status::Fail("ordered MoE input projection launch failed");
   } else {
     s = CheckGemm(Bf16Gemm(x, extra.gate, d_logits, T, E, hs, 1.0f, 0.0f,
                            gemm_ws, gemm_ws_bytes, stream));
     if (!s.ok()) return s;
+  }
+  if (side) {
+    SwiGLUKernel<<<(shared_is + kBlock - 1) / kBlock, kBlock, 0,
+                   side->stream>>>(d_gu, d_swiglu, 1, shared_is);
+    if (cudaGetLastError() != cudaSuccess ||
+        !OrderedProjection(d_swiglu, extra.shared_down, d_shared_down, 1,
+                           hs, shared_is, side->stream) ||
+        cudaEventRecord(side->output, side->stream) != cudaSuccess)
+      return Status::Fail("shared expert submission failed");
   }
   // 2. top-k + softmax.
 #ifdef Q4T_MOE_REPLAY_DIAGNOSTIC
@@ -966,28 +992,6 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
                         static_cast<size_t>(T) * hs * sizeof(float),
                         stream) != cudaSuccess)
       return Status::Fail("memset routed");
-    // Only read d_gu and shared weights on this stream. The single-row
-    // ordered projection needs no GEMM workspace. Return every dependency
-    // to the caller's stream before it can reuse the layer scratch.
-    struct Drain {
-      cudaStream_t stream = nullptr;
-      ~Drain() {
-        if (stream) cudaStreamSynchronize(stream);
-      }
-    } pending;
-    if (side) {
-      if (cudaEventRecord(side->input, stream) != cudaSuccess ||
-          cudaStreamWaitEvent(side->stream, side->input, 0) != cudaSuccess)
-        return Status::Fail("shared expert input fence failed");
-      pending.stream = side->stream;
-      SwiGLUKernel<<<(shared_is + kBlock - 1) / kBlock, kBlock, 0,
-                     side->stream>>>(d_gu, d_swiglu, 1, shared_is);
-      if (cudaGetLastError() != cudaSuccess ||
-          !OrderedProjection(d_swiglu, extra.shared_down, d_shared_down, 1,
-                             hs, shared_is, side->stream) ||
-          cudaEventRecord(side->output, side->stream) != cudaSuccess)
-        return Status::Fail("shared expert submission failed");
-    }
     s = quant::MoERoutedForward(x, d_eid, d_rw, d_routed, routed, routed_ws,
                                 gemm_ws, gemm_ws_bytes, T, k, stream,
                                 joint ? decode_scratch : std::span<uint8_t>{});
@@ -997,7 +1001,8 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
         return Status::Fail("shared expert output fence failed");
       pending.stream = nullptr;
       static const bool announced = [] {
-        std::fprintf(stderr, "[shared-expert] single-row ordered side stream\n");
+        std::fprintf(stderr, "[shared-expert] single-row ordered side stream "
+                             "input=mixture\n");
         return true;
       }();
       (void)announced;
