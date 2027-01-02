@@ -33,8 +33,6 @@
 #include "q4t/model/indexer_decode.h"
 #include "q4t/model/linear.h"
 #include "q4t/model/ordered_projection.h"
-#include "gdn_storage.cuh"
-#include "qsa_graph_shape.cuh"
 #include "q4t/model/qsa_decode.h"
 #include "q4t/model/short_topk.h"
 #include "q4t/model/streaming_topk.h"
@@ -1358,7 +1356,6 @@ void FullAttentionWeights::Free() {
   freep(index_qk_proj); freep(index_q_norm); freep(index_k_norm);
   q_proj_fp8.Free(); k_proj_fp8.Free(); v_proj_fp8.Free(); o_proj_fp8.Free();
   q_proj = k_proj = v_proj = o_proj = nullptr;
-  packed_output = false;
   q_norm = k_norm = nullptr;
   index_qk_proj = index_q_norm = index_k_norm = nullptr;
 }
@@ -1512,8 +1509,7 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
                             void* workspace, size_t workspace_bytes,
                             cudaStream_t stream, const int* d_seq_id,
                             int max_position, int layer_id,
-                            const uint16_t* single_sequence_scores,
-                            int qsa_graph_groups) {
+                            const uint16_t* single_sequence_scores) {
   if (T <= 0 || T > kMaxT)
     return Status::Fail("FullAttentionForward: T out of range [1, " +
                         std::to_string(kMaxT) + "]");
@@ -1624,18 +1620,6 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
   const bool joint = OrderedProjectionScope::Enabled() && T == 1 &&
                      hs == 2048 && nq == 16 && hd == 256 && nkv == 2 &&
                      n_iq == 4 && n_ik == 1 && idx_hd == 128;
-  const bool ordered_row = joint && !runtime::UsePrefillKernels();
-  if (qsa_graph_groups &&
-      (!ordered_row || !d_seq_id ||
-       qsa_graph_groups != QsaGraphGroups(w, max_position)))
-    return Status::Fail("invalid QSA capture shape");
-  if (ordered_row) {
-    static const bool announced = [] {
-      std::fprintf(stderr, "[qsa-row] sort=8x256\n");
-      return true;
-    }();
-    (void)announced;
-  }
   mt(9, 0);  // full_qkv includes index projections on the joint path.
   if (joint) {
     if (!OrderedQsaRow(x, w.q_proj, w.k_proj, w.v_proj, w.index_qk_proj,
@@ -1796,7 +1780,7 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
     }
     if (max_blocks == 2048 && block_topk == 512) {
       s = SelectShortTopk(d_logits, d_topk, d_topk_len, d_positions, T,
-                          w.idx_compress, max_topk, stream, ordered_row);
+                          w.idx_compress, max_topk, stream);
       if (!s) return s;
     } else {
       TopkSelectKernel<<<T, 256, 0, stream>>>(d_logits, d_topk, d_topk_len,
@@ -1817,17 +1801,13 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
       return Status::Fail(
           "FullAttentionForward: block_topk exceeds kMaxBlockTopk "
           "(one-pass top-k shared buffer)");
-    // The scorer fills invisible entries with the selector's own sentinel.
-    // Padding cannot add a slice or change the order of equal scores.
-    const int extent = qsa_graph_groups ? qsa_graph_groups : n_groups_max;
-    OnePassScoreKernel<<<dim3((extent + 7) / 8, T), 256, 0, stream>>>(
+    OnePassScoreKernel<<<dim3((n_groups_max + 7) / 8, T), 256, 0, stream>>>(
         d_iq, idx_comp, d_op_logits, d_positions, T, n_iq, idx_hd,
-        w.idx_compress, extent, d_seq_id, idx_seq_stride);
+        w.idx_compress, n_groups_max, d_seq_id, idx_seq_stride);
     if (max_blocks == 2048 && block_topk == 512 && n_groups_max <= 65536) {
-      s = SelectDecodeTopk(d_op_logits, extent, T, d_positions,
+      s = SelectDecodeTopk(d_op_logits, n_groups_max, T, d_positions,
                           w.idx_compress, max_topk, d_cand_val0, d_cand_idx0,
-                          d_cand_val1, d_cand_idx1, d_topk, d_topk_len, stream,
-                          ordered_row);
+                          d_cand_val1, d_cand_idx1, d_topk, d_topk_len, stream);
       if (!s) return s;
     } else {
       // Multi-level reduction: each level takes the local top-block_topk of every
@@ -2013,15 +1993,8 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
   mt(10, 1);  // full_core end
   // 12. out = attn @ W_o^T
   mt(11, 0);  // full_oproj start
-  if (w.packed_output) {
-    if (hs != 2048 || nq * hd != 4096 || w.o_proj_fp8.w ||
-        !gdn_storage::ProjectOutput(d_attn, w.o_proj, out, T, d_gemm_ws,
-                                    gemm_ws, stream))
-      return Status::Fail("packed QSA output projection failed");
-  } else {
-    s = CheckGemm(ProjGemm(d_attn, w.o_proj, &w.o_proj_fp8, out, T, hs,
-                           nq * hd, 1.f, 0.f, d_gemm_ws, gemm_ws, stream));
-  }
+  s = CheckGemm(ProjGemm(d_attn, w.o_proj, &w.o_proj_fp8, out, T, hs, nq * hd,
+                         1.f, 0.f, d_gemm_ws, gemm_ws, stream));
   mt(11, 1);  // full_oproj end
   return s;
 }

@@ -1,0 +1,39 @@
+{
+  "source": "05fd03e3732bc0b66b82afad37031f33fdc173b9",
+  "fixture": "ac21b91f5f54d9ae64d31a339ade7ae4aa2d242f923716fd8fa110d487de9747",
+  "program": "046cb7180f43c718bd77a16b9f39a45d639c8f4e76ce6e7853d85329a845184e",
+  "workspace": "d4cc174892bb170816e069f6f4eb301cdf007732",
+  "cases": [
+    {
+      "layers": 29,
+      "steps": 225,
+      "changed": 19,
+      "rejected": 4,
+      "guards": true,
+      "same": true
+    },
+    {
+      "qsa": 29,
+      "shapes": 17664,
+      "captures": 5,
+      "bypass": 3,
+      "distinct_adjacent": 28,
+      "packed": 12713984,
+      "guards": true,
+      "equal": true
+    }
+  ],
+  "graphs": [
+    "[fixed-graph] released layers=7777777775 nodes=29 launches=6525 reuse=6496 bypass=19 failed=0",
+    "[fixed-graph] released layers=0 nodes=0 launches=0 reuse=0 bypass=0 failed=1",
+    "[fixed-graph] released layers=0 nodes=0 launches=0 reuse=0 bypass=0 failed=1",
+    "[fixed-graph] released layers=888 nodes=72 launches=26 reuse=21 bypass=3 failed=0"
+  ],
+  "child": {
+    "utc": "2027-01-02T14:34:06.417182+00:00",
+    "monotonic": 7090528.934064206,
+    "pid": 1223616,
+    "event": "child_started",
+    "child_pid": 1223620
+  }
+}
