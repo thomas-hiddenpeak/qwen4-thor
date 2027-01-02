@@ -12,19 +12,11 @@ struct alignas(16) Body {
 };
 static_assert(sizeof(Body) == 384);
 
-__global__ void Store(const uint4* input, unsigned* table, int groups,
-                      int packs, unsigned* extra, int capacity) {
-  const int group = blockIdx.x * 8 + threadIdx.x / 32;
-  const int lane = threadIdx.x % 32;
-  // Load 32 x 64 BF16 with consecutive eight-pack row fragments,
-  // then let each warp choose the exponent window for one column.
-  __shared__ uint4 tile[8][33];
-  const int column = threadIdx.x % 8;
-  const int row = (group / packs) * 32 + threadIdx.x / 8;
-  tile[column][threadIdx.x / 8] =
-      input[row * packs + (blockIdx.x * 8) % packs + column];
-  __syncthreads();
-  const uint4 raw = tile[threadIdx.x / 32][lane];
+// One warp, eight adjacent BF16 values per lane. HC down uses the same
+// encoding with a different mapping of channels to lanes.
+__device__ __forceinline__ void StoreGroup(
+    uint4 raw, unsigned* table, int groups, int group, int lane,
+    unsigned* extra, int capacity) {
   const unsigned pairs[4] = {raw.x, raw.y, raw.z, raw.w};
   unsigned lo = 255, hi = 0;
 #pragma unroll
@@ -55,6 +47,22 @@ __global__ void Store(const uint4* input, unsigned* table, int groups,
   if (lane == 0) table[group] = desc;
   body[group].low[lane] = make_uint2(data.x, data.y);
   body[group].high[lane] = data.z;
+}
+
+__global__ void Store(const uint4* input, unsigned* table, int groups,
+                      int packs, unsigned* extra, int capacity) {
+  const int group = blockIdx.x * 8 + threadIdx.x / 32;
+  const int lane = threadIdx.x % 32;
+  // Load 32 x 64 BF16 with consecutive eight-pack row fragments,
+  // then let each warp choose the exponent window for one column.
+  __shared__ uint4 tile[8][33];
+  const int column = threadIdx.x % 8;
+  const int row = (group / packs) * 32 + threadIdx.x / 8;
+  tile[column][threadIdx.x / 8] =
+      input[row * packs + (blockIdx.x * 8) % packs + column];
+  __syncthreads();
+  const uint4 raw = tile[threadIdx.x / 32][lane];
+  StoreGroup(raw, table, groups, group, lane, extra, capacity);
 }
 
 __device__ __forceinline__ uint4 Decode(uint2 low, unsigned high,

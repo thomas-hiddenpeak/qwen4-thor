@@ -50,10 +50,12 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
 // One normalized 35B HC row, shared by [256,8192] down and [4,8192]
 // injection. Both destinations hold raw BF16 projections, before gating.
 // An optional read-only [8192,256] up matrix can be hinted into L2.
+// packed_down selects a complete, lossless PackDown device copy.
 bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
                    const uint16_t* inject_weight, uint16_t* down,
                    uint16_t* inject, cudaStream_t stream,
-                   std::span<const uint16_t> up = {});
+                   std::span<const uint16_t> up = {},
+                   bool packed_down = false);
 
 // One 35B GDN token. All four projections share a BF16 [2048] input.
 // Weights are row-major. Outputs hold 8192, 4096, 32 and 32 raw values.
