@@ -21,15 +21,18 @@ constexpr int kSide = 128;
 constexpr int kSlice = 4;
 constexpr int kThreads = kSide * kSlice;
 constexpr int kGroup = 4;
+constexpr int kRepairRows = 2 * kSide;
+constexpr int kRepairThreads = kRepairRows * kSlice;
 
 struct alignas(16) Pack {
   __nv_bfloat16 v[8];
 };
 using Mask = unsigned long long;
-using PairTile = Pack[2 * kSide][kSlice + 1];
+using PairTile = Pack[kRepairRows + kSide][kSlice + 1];
+constexpr int kRepairBytes = 2 * sizeof(PairTile);
 static_assert(sizeof(Mask) == 8 && sizeof(Pack) == 16);
-static_assert(2 * sizeof(PairTile) + kThreads * sizeof(uint2) + sizeof(int) <=
-              48 * 1024);
+static_assert(kRepairRows == 256 && kRepairThreads == 1024);
+static_assert(kRepairBytes == 60 * 1024);
 
 struct Matrices {
   const Pack* x;
@@ -41,7 +44,7 @@ struct Matrices {
 
 // Keep the two physical matrices separate. Each tile falls entirely on
 // one side of the boundary. Only the norms and flag arrays are contiguous.
-template <int Width>
+template <int Width, int Height = kSide>
 struct Panel {
   const Pack* x;
   const Pack* w;
@@ -51,12 +54,12 @@ struct Panel {
 
   __device__ explicit Panel(const Matrices& a, int m) {
     static_assert(kQkv % kSide == 0 && kZ % kSide == 0);
-    const int start = blockIdx.y * kSide;
+    const int start = blockIdx.y * Height;
     const int column = blockIdx.x * kSide;
     const bool z = Width == kOutputs && column >= kQkv;
     const int offset = z ? column - kQkv : column;
     stride = Width == kOutputs ? (z ? kZ : kQkv) : Width;
-    rows = min(kSide, m - start);
+    rows = min(Height, m - start);
     x = a.x + start * kPacks;
     w = (z ? a.z : a.qkv) + offset * kPacks;
     out = (z ? a.gate : a.y) + start * stride + offset;
@@ -97,13 +100,15 @@ __global__ void Measure(Matrices a, float* norms) {
 
 __device__ __forceinline__ void FetchPair(PairTile& tile, const Pack* x,
                                           const Pack* w, int rows, int p) {
-  static_assert(kThreads == kSide * kSlice);
   const int r = threadIdx.x / kSlice;
   const int lane = threadIdx.x % kSlice;
   const int offset = p + lane;
   __pipeline_memcpy_async(&tile[r][lane],
                           x + (r < rows ? r : 0) * kPacks + offset, 16);
-  __pipeline_memcpy_async(&tile[kSide + r][lane], w + r * kPacks + offset, 16);
+  // Both sets of 128 input rows use the first set's weight reads.
+  if (r < kSide)
+    __pipeline_memcpy_async(&tile[kRepairRows + r][lane],
+                            w + r * kPacks + offset, 16);
   __pipeline_commit();
 }
 
@@ -256,16 +261,16 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
 // Each row producer holds the unqueued mask bits across batch boundaries.
 // Accumulate every selected coordinate in ascending channel order.
 template <int Width>
-__global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
-                                                      const Mask* flags,
-                                                      int m) {
-  __shared__ PairTile tiles[2];
-  __shared__ uint2 queue[kThreads];
+__global__ __launch_bounds__(kRepairThreads) void Repair(Matrices a,
+                                                         const Mask* flags,
+                                                         int m) {
+  extern __shared__ PairTile tiles[];
+  __shared__ uint2 queue[kRepairThreads];
   __shared__ int count;
-  const Panel<Width> panel(a, m);
+  const Panel<Width, kRepairRows> panel(a, m);
   const int rows = panel.rows;
   const int tid = threadIdx.x;
-  const int first = blockIdx.y * kSide;
+  const int first = blockIdx.y * kRepairRows;
   if (tid == 0) count = 0;
   const int index = 2 * blockIdx.x * m + first + tid;
   Mask low = tid < rows ? flags[index] : 0;
@@ -275,8 +280,8 @@ __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
   int begin = groups ? atomicAdd(&count, groups) : 0;
   const int end = begin + groups;
   __syncthreads();
-  for (int batch = 0; batch < count; batch += kThreads) {
-    const int limit = min(end, batch + kThreads);
+  for (int batch = 0; batch < count; batch += kRepairThreads) {
+    const int limit = min(end, batch + kRepairThreads);
     for (; begin < limit; ++begin) {
       unsigned columns = 0;
       int size = 0;
@@ -296,7 +301,7 @@ __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
     __syncthreads();
     const bool active = batch + tid < count;
     const uint2 entry = active ? queue[tid] : make_uint2(0, 0);
-    const int row = entry.y & 127;
+    const int row = entry.y & 255;
     const int size = entry.y >> 8;
     int c[kGroup];
     float acc[kGroup] = {};
@@ -319,7 +324,7 @@ __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
           const Pack a = tile[row][u];
 #pragma unroll
           for (int i = 0; i < kGroup; ++i) {
-            const Pack b = tile[kSide + c[i]][u];
+            const Pack b = tile[kRepairRows + c[i]][u];
 #pragma unroll
             for (int v = 0; v < 8; ++v)
               acc[i] = __fmaf_rn(__bfloat162float(a.v[v]),
@@ -377,11 +382,18 @@ inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
   else
     Screen<false, Width><<<grid, kThreads, 0, stream>>>(a, norms, flags, m, nullptr);
   if (cudaGetLastError() != cudaSuccess) return false;
-  Repair<Width><<<grid, kThreads, 0, stream>>>(a, flags, m);
+  if (cudaFuncSetAttribute(Repair<Width>,
+                           cudaFuncAttributeMaxDynamicSharedMemorySize,
+                           kRepairBytes) != cudaSuccess)
+    return false;
+  const dim3 repair_grid(Width / kSide, (m + kRepairRows - 1) / kRepairRows);
+  Repair<Width><<<repair_grid, kRepairThreads, kRepairBytes, stream>>>(
+      a, flags, m);
   if (cudaGetLastError() != cudaSuccess) return false;
   static const bool announced = [] {
-    std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3\n",
-                 Width, kPacks / kSlice);
+    std::fprintf(stderr,
+                 "[gdn-handoff] width=%d slices=%d buffers=3 repair_rows=%d\n",
+                 Width, kPacks / kSlice, kRepairRows);
     if constexpr (Width == kOutputs)
       std::fprintf(stderr,
                    "[study] gdn_pair=1 k=2048 qkv=8192 z=4096 "

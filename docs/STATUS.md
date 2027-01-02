@@ -126,6 +126,8 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 [C17 时间线](evidence/qwen4-35b-terminal-20270102/README.md#c17-的-16k-执行时间线)
 中 GDN 输入和输出占首窗差距 47.06%。下一步优先削减投影整块重复读取，
 普通解码关注超连接、专家和 QSA 核心（每步分别多 1.24、1.16、0.74 毫秒）。
+[B18](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8306045005)
+在 C17 上试用 256 行重算队列，让相邻两块输入共用一份权重。待短先导及差分。
 本批只在研究分支试验，严格主线和设备登记保持不变。
 
 [普通推理重算试验及 16K 诊断](evidence/qwen4-35b-repair-reuse-20270101/README.md)

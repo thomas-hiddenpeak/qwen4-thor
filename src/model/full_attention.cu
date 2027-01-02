@@ -33,6 +33,7 @@
 #include "q4t/model/indexer_decode.h"
 #include "q4t/model/linear.h"
 #include "q4t/model/ordered_projection.h"
+#include "gdn_storage.cuh"
 #include "q4t/model/qsa_decode.h"
 #include "q4t/model/short_topk.h"
 #include "q4t/model/streaming_topk.h"
@@ -1356,6 +1357,7 @@ void FullAttentionWeights::Free() {
   freep(index_qk_proj); freep(index_q_norm); freep(index_k_norm);
   q_proj_fp8.Free(); k_proj_fp8.Free(); v_proj_fp8.Free(); o_proj_fp8.Free();
   q_proj = k_proj = v_proj = o_proj = nullptr;
+  packed_output = false;
   q_norm = k_norm = nullptr;
   index_qk_proj = index_q_norm = index_k_norm = nullptr;
 }
@@ -1993,8 +1995,15 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
   mt(10, 1);  // full_core end
   // 12. out = attn @ W_o^T
   mt(11, 0);  // full_oproj start
-  s = CheckGemm(ProjGemm(d_attn, w.o_proj, &w.o_proj_fp8, out, T, hs, nq * hd,
-                         1.f, 0.f, d_gemm_ws, gemm_ws, stream));
+  if (w.packed_output) {
+    if (hs != 2048 || nq * hd != 4096 || w.o_proj_fp8.w ||
+        !gdn_storage::ProjectOutput(d_attn, w.o_proj, out, T, d_gemm_ws,
+                                    gemm_ws, stream))
+      return Status::Fail("packed QSA output projection failed");
+  } else {
+    s = CheckGemm(ProjGemm(d_attn, w.o_proj, &w.o_proj_fp8, out, T, hs,
+                           nq * hd, 1.f, 0.f, d_gemm_ws, gemm_ws, stream));
+  }
   mt(11, 1);  // full_oproj end
   return s;
 }
