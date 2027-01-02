@@ -23,6 +23,7 @@
 #include "q4t/runtime/residency_config.h"
 #include "q4t/runtime/cleanup_policy.h"
 #include "q4t/runtime/prefill_kernels.h"
+#include "fixed_decode_graphs.cuh"
 #include "gdn_storage.cuh"
 #include "vocab_storage.cuh"
 
@@ -151,15 +152,13 @@ __global__ void InjectVisionKernel(const uint16_t* __restrict__ vision_src,
 
 }  // namespace
 
-SharedExpertStream::~SharedExpertStream() {
-  if (stream) cudaStreamSynchronize(stream);
-  if (output) cudaEventDestroy(output);
-  if (input) cudaEventDestroy(input);
-  if (stream) cudaStreamDestroy(stream);
+void DropDecodeGraphs::operator()(FixedDecodeGraphs* cache) const noexcept {
+  delete cache;
 }
 
 void Model::Free() {
   const runtime::CleanupPhase phase("model.release");
+  decode_graphs.reset();
   metadata_upload.reset();
   decode_metadata_upload.reset();
   head_scratch = {};
@@ -392,18 +391,6 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
                          cfg.moe_hot_protect, cfg.seq_capacities, cfg.family);
     if (!s.ok()) return s;
   }
-  if (cfg.IsQwen4Moe35B() && cfg.max_seq == 1 && !keep_loader &&
-      StudyPrefillEnabled() && !Fp8ProjEnabled(Fp8Part::kMoeShared)) {
-    auto side = std::make_shared<SharedExpertStream>();
-    if (cudaStreamCreateWithFlags(&side->stream, cudaStreamNonBlocking) !=
-            cudaSuccess ||
-        cudaEventCreateWithFlags(&side->input, cudaEventDisableTiming) !=
-            cudaSuccess ||
-        cudaEventCreateWithFlags(&side->output, cudaEventDisableTiming) !=
-            cudaSuccess)
-      return Status::Fail("shared expert stream initialization failed");
-    for (auto& layer : m->layers) layer.mlp.shared_stream = side;
-  }
   if (lt) t_layers = NowMs() - t0;
 
   // 3. PLE embedding (only if a PLE layer is in range).
@@ -541,6 +528,31 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
   m->ws_bytes = ws;
   if (!(s = alloc(&m->d_ws, ws))) return s;
   if (cfg.IsQwen4Moe35B()) {
+    if (StudyPrefillEnabled() && cfg.max_seq == 1 && !keep_loader) {
+      size_t stored = 0;
+      int layers = 0;
+      for (auto& layer : m->layers) {
+        const bool full = layer.is_full_attention;
+        auto& a = layer.full;
+        auto& g = layer.linear;
+        if (full ? (a.hidden_size != 2048 || a.nq * a.hd != 4096 ||
+                    a.o_proj_fp8.w)
+                 : (g.hidden_size != 2048 || g.v_dim() != 4096 ||
+                    g.out_proj_fp8.w))
+          continue;
+        size_t bytes = 0;
+        auto* weight = full ? a.o_proj : g.out_proj;
+        if (!gdn_storage::PackOutput({weight, gdn_storage::kOutputElements},
+                                     m->d_ws, ws, bytes, stream))
+          return Status::Fail("attention output packing failed");
+        (full ? a.packed_output : g.packed_output) = bytes != 0;
+        layers += bytes != 0;
+        stored += bytes;
+      }
+      std::fprintf(stderr,
+                   "[35b] packed_output layers=%d bytes=%zu dense=%zu\n",
+                   layers, stored, layers * gdn_storage::kOutputBytes);
+    }
     s = vocab::Prepare(m->head, cfg.max_prefill, m->d_ws, ws, m->head_scratch,
                        stream);
     if (!s.ok()) return s;
@@ -697,6 +709,24 @@ Status RunLayers(
   // default.
   const bool layer_timing = std::getenv("Q4T_LAYER_TIMING") != nullptr;
   const bool layer_subtiming = std::getenv("Q4T_LAYER_SUBTIMING") != nullptr;
+  // A full-attention grid depends on position. PLE and observers also
+  // require host work per step. Leave all of these on the direct path.
+  const auto* study = std::getenv("Q4T_STUDY_GDN_PAIR");
+  const bool graph = compact && ready == 30 && cfg.IsQwen4Moe35B() &&
+                     cfg.max_seq == 1 && cfg.num_layers == 40 &&
+                     !cfg.moe_resident_slots && !seq_id && !d_seq_id &&
+                     !tokens_per_seq && !ssm_ckpt && !conv_ckpt && !num_ckpt &&
+                     !ple_conv_ckpt && !ragged && !sequence_last_rows &&
+                     !ssm_captures && !qkv_raw_captures && !gated_n_captures &&
+                     markers.empty() && !diag && !layer_timing &&
+                     !layer_subtiming && !m.router_trace && study &&
+                     std::strcmp(study, "1") == 0 && StudyPrefillEnabled() &&
+                     !std::getenv("Q4T_OP_CAPTURE") &&
+                     !std::getenv("Q4T_INPROJ_CAPTURE") &&
+                     !std::getenv("Q4T_LIN_DUMP") &&
+                     !std::getenv("Q4T_MLP_DUMP") &&
+                     !std::getenv("Q4T_MOE_DUMP") &&
+                     !std::getenv("Q4T_ABLATE_HC_T1");
   int qsa_layers = 0;
   if (layer_subtiming && T > 8) {
     const char* detail = std::getenv("Q4T_QSA_SUBTIMING");
@@ -788,26 +818,31 @@ Status RunLayers(
            !gdn_storage::Build(gdn_inputs, w.in_proj_qkv, w.in_proj_z, stream)))
         return Status::Fail("GDN input view construction failed");
     }
-    Status s = DecoderLayerForward(m.layers[l], trunk, ple_emb, next,
-                                   m.d_positions, seq_rope_pos, T, m.d_ws,
-                                   scratch, stream, layer_ssm_ckpt,
-                                   layer_conv_ckpt, num_ckpt, seq_id, d_seq_id,
-                                   m.d_rope_pos, tokens_per_seq,
-                                   layer_ple_conv_ckpt, ragged, max_position,
-                                   m.router_trace, l,
-                                   static_cast<int>(ckpt_stride),
-                                   (!m.layers[l].is_full_attention &&
-                                    ssm_captures)
-                                       ? ssm_captures[lin_idx]
-                                       : nullptr,
-                                   (!m.layers[l].is_full_attention &&
-                                    qkv_raw_captures)
-                                       ? qkv_raw_captures[lin_idx]
-                                       : nullptr,
-                                   (m.layers[l].has_ple && gated_n_captures)
-                                       ? gated_n_captures[ple_idx]
-                                       : nullptr,
-                                   gdn_inputs.qkv.empty() ? nullptr : &gdn_inputs);
+    const auto& layer = m.layers[l];
+    const bool linear = !layer.is_full_attention;
+    auto forward = [&](cudaStream_t queue) {
+      return DecoderLayerForward(
+          layer, trunk, ple_emb, next, m.d_positions, seq_rope_pos, T, m.d_ws,
+          scratch, queue, layer_ssm_ckpt, layer_conv_ckpt, num_ckpt, seq_id,
+          d_seq_id, m.d_rope_pos, tokens_per_seq, layer_ple_conv_ckpt, ragged,
+          max_position, m.router_trace, l, static_cast<int>(ckpt_stride),
+          linear && ssm_captures ? ssm_captures[lin_idx] : nullptr,
+          linear && qkv_raw_captures ? qkv_raw_captures[lin_idx] : nullptr,
+          layer.has_ple && gated_n_captures ? gated_n_captures[ple_idx]
+                                           : nullptr,
+          gdn_inputs.qkv.empty() ? nullptr : &gdn_inputs);
+    };
+    Status s;
+    if (graph && linear && !layer.has_ple && !layer.moe_residency.Slots() &&
+        gdn_inputs.Compact() && gdn_inputs.Valid()) {
+      if (!m.decode_graphs) m.decode_graphs.reset(new FixedDecodeGraphs);
+      const FixedDecodeGraphs::Key key{
+          &layer, trunk, next, m.d_ws, scratch, gdn_inputs.qkv.data(),
+          gdn_inputs.z.data(), layer.ssm_state, layer.conv_state, stream};
+      s = m.decode_graphs->Run(l, key, forward);
+    } else {
+      s = forward(stream);
+    }
     if (!s.ok()) return s;
     if (!markers.empty() && markers.front().layers == l + 1) {
       auto& done = markers.front();

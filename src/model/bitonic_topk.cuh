@@ -5,6 +5,78 @@
 
 namespace q4t::model::detail {
 
+// A lane owns eight adjacent entries in the original 2048-element network.
+// For a cross-warp exchange store those entries in eight planes. Lanes in
+// either warp then access consecutive words, including at distance 1024.
+__device__ __forceinline__ void BitonicRow(float* values, int* indices) {
+  const int first = threadIdx.x * 8;
+  float v[8];
+  int id[8];
+#pragma unroll
+  for (int r = 0; r < 8; ++r) {
+    v[r] = values[first + r];
+    id[r] = indices[first + r];
+  }
+#pragma unroll
+  for (int k = 2; k <= 2048; k <<= 1) {
+#pragma unroll
+    for (int j = k / 2; j >= 8; j >>= 1) {
+      // At these distances every entry of the lane has the same direction.
+      // Equal scores (including opposite signed zeros) keep their own IDs.
+      const bool smaller = ((first & j) == 0) == ((first & k) == 0);
+      if (j >= 256) {
+        __syncthreads();
+#pragma unroll
+        for (int r = 0; r < 8; ++r) {
+          values[r * 256 + threadIdx.x] = v[r];
+          indices[r * 256 + threadIdx.x] = id[r];
+        }
+        __syncthreads();
+      }
+#pragma unroll
+      for (int r = 0; r < 8; ++r) {
+        float other;
+        int index;
+        if (j >= 256) {
+          const int i = r * 256 + (threadIdx.x ^ (j / 8));
+          other = values[i];
+          index = indices[i];
+        } else {
+          other = __shfl_xor_sync(0xffffffffu, v[r], j / 8);
+          index = __shfl_xor_sync(0xffffffffu, id[r], j / 8);
+        }
+        if (smaller ? v[r] > other : v[r] < other) {
+          v[r] = other;
+          id[r] = index;
+        }
+      }
+    }
+#pragma unroll
+    for (int j = min(4, k / 2); j; j >>= 1) {
+#pragma unroll
+      for (int r = 0; r < 8; ++r) {
+        const int p = r ^ j;
+        const bool asc = ((first + r) & k) == 0;
+        if (r < p && (asc ? v[r] > v[p] : v[r] < v[p])) {
+          const float value = v[r];
+          v[r] = v[p];
+          v[p] = value;
+          const int index = id[r];
+          id[r] = id[p];
+          id[p] = index;
+        }
+      }
+    }
+  }
+  __syncthreads();
+#pragma unroll
+  for (int r = 0; r < 8; ++r) {
+    values[first + r] = v[r];
+    indices[first + r] = id[r];
+  }
+  __syncthreads();
+}
+
 // The same sorting network, with warp-local stages kept in registers. Each
 // comparator keeps its original strict comparison: equal scores retain the
 // same IDs as BitonicSortAsc, including ties at the selection boundary.
