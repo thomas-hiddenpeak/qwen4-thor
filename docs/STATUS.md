@@ -144,7 +144,9 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 毫秒，首词均略慢。仅保留研究候选，已恢复原实测程序。累计 37 项先导。
 [旧时间线复算](evidence/qwen4-35b-terminal-20270102/README.md#预填剩余时间和四列重算空位)
 显示 16K 预填差距的 78.74% 在 GDN、QSA 输入输出和超连接。
-下一步优先减少这些路径的多行投影开销。
+[B20](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8306840393)
+在 C19 上把相同有效列数的重算组连续排放。先检查编译后溢出和两档 HTTP，
+再按逐项差分、首词和整段决定是否保留。
 
 [普通推理重算试验及 16K 诊断](evidence/qwen4-35b-repair-reuse-20270101/README.md)
 对直接上版，复用队列后 1K 冷首词缩短 0.639%，4K 增加 1.479%，停止晋级。
