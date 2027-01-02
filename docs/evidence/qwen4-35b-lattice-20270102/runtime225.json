@@ -1,0 +1,470 @@
+{
+  "bce75f7a2": {
+    "events": 278775,
+    "gap_ns": {
+      "across": 5848864,
+      "events": 235889,
+      "gap": 145215629,
+      "host": 27517440,
+      "preissued": 111849325,
+      "wait": 23567571
+    },
+    "longest_gaps": [
+      [
+        "MEMCPY-2/4",
+        "MEMCPY-1/4",
+        {
+          "events": 225,
+          "gap": 25486400,
+          "host": 25486400,
+          "wait": 23250845
+        }
+      ],
+      [
+        "ProjectRow",
+        "MoECombineKernel",
+        {
+          "events": 5436,
+          "gap": 12755776,
+          "preissued": 12755776,
+          "wait": 0
+        }
+      ],
+      [
+        "CombineMoEDecodeKernel",
+        "MoECombineKernel",
+        {
+          "events": 3564,
+          "gap": 9924992,
+          "preissued": 9924992,
+          "wait": 0
+        }
+      ],
+      [
+        "ProjectWide",
+        "MixGateKernel",
+        {
+          "events": 18225,
+          "gap": 7916000,
+          "preissued": 7916000,
+          "wait": 0
+        }
+      ],
+      [
+        "NormRow35",
+        "ProjectHcFeed",
+        {
+          "across": 701536,
+          "events": 18000,
+          "gap": 7738112,
+          "preissued": 7036576,
+          "wait": 0
+        }
+      ],
+      [
+        "ActivateRow35",
+        "ProjectWide",
+        {
+          "events": 17996,
+          "gap": 6628704,
+          "preissued": 6628704,
+          "wait": 0
+        }
+      ],
+      [
+        "ProjectHcFeed",
+        "ActivateRow35",
+        {
+          "events": 18000,
+          "gap": 6031296,
+          "preissued": 6031296,
+          "wait": 0
+        }
+      ],
+      [
+        "Output",
+        "NormRow35",
+        {
+          "events": 9000,
+          "gap": 4254496,
+          "preissued": 4254496,
+          "wait": 0
+        }
+      ],
+      [
+        "ProjectMoe",
+        "RouterTopkKernel",
+        {
+          "events": 9000,
+          "gap": 3898432,
+          "preissued": 3898432,
+          "wait": 0
+        }
+      ],
+      [
+        "RouterTopkKernel",
+        "MEMSET-8192",
+        {
+          "events": 9000,
+          "gap": 3651488,
+          "preissued": 3651488,
+          "wait": 0
+        }
+      ]
+    ],
+    "ordered_within_stream": 8,
+    "signature_counts": [
+      5,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      28
+    ],
+    "signatures": 225,
+    "steps": 225,
+    "varying": {
+      "OnePassScoreKernel": [
+        [
+          513,
+          1,
+          1
+        ],
+        [
+          514,
+          1,
+          1
+        ],
+        [
+          515,
+          1,
+          1
+        ],
+        [
+          516,
+          1,
+          1
+        ],
+        [
+          517,
+          1,
+          1
+        ],
+        [
+          518,
+          1,
+          1
+        ],
+        [
+          519,
+          1,
+          1
+        ],
+        [
+          520,
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "f7f859a88": {
+    "events": 278775,
+    "gap_ns": {
+      "across": 6472416,
+      "events": 274547,
+      "gap": 149208300,
+      "host": 35253920,
+      "preissued": 107481964,
+      "wait": 30750980
+    },
+    "longest_gaps": [
+      [
+        "MEMCPY-2/4",
+        "MEMCPY-1/4",
+        {
+          "events": 225,
+          "gap": 32515616,
+          "host": 32515616,
+          "wait": 30227145
+        }
+      ],
+      [
+        "nvjet_sm110_ootst_256x128_256x4_2x1_2cta_v_abatch_bbatch_bx_Avec16UE4M3_Bvec16UE4M3_ptrGroup_TNT",
+        "PrepareMoEDecodeKernel",
+        {
+          "events": 9000,
+          "gap": 9596992,
+          "preissued": 9596992,
+          "wait": 0
+        }
+      ],
+      [
+        "NormRow35",
+        "ProjectHcFeed",
+        {
+          "across": 748608,
+          "events": 18000,
+          "gap": 7802816,
+          "preissued": 7054208,
+          "wait": 0
+        }
+      ],
+      [
+        "ProjectWide",
+        "MixGateKernel",
+        {
+          "events": 18225,
+          "gap": 6949728,
+          "preissued": 6949728,
+          "wait": 0
+        }
+      ],
+      [
+        "ActivateRow35",
+        "ProjectWide",
+        {
+          "events": 17997,
+          "gap": 6873344,
+          "preissued": 6873344,
+          "wait": 0
+        }
+      ],
+      [
+        "ProjectHcFeed",
+        "ActivateRow35",
+        {
+          "events": 18000,
+          "gap": 6280096,
+          "preissued": 6280096,
+          "wait": 0
+        }
+      ],
+      [
+        "MEMCPY-1/4",
+        "MEMCPY-1/4",
+        {
+          "across": 3819584,
+          "events": 1125,
+          "gap": 4047200,
+          "host": 12288,
+          "preissued": 215328,
+          "wait": 1469
+        }
+      ],
+      [
+        "ProjectMoe",
+        "RouterTopkKernel",
+        {
+          "events": 9000,
+          "gap": 3816704,
+          "preissued": 3816704,
+          "wait": 0
+        }
+      ],
+      [
+        "MEMSET-8192",
+        "PrepareMoEDecodeKernel",
+        {
+          "events": 9000,
+          "gap": 3627328,
+          "preissued": 3627328,
+          "wait": 0
+        }
+      ],
+      [
+        "CombineMoEDecodeKernel",
+        "SwiGLUKernel",
+        {
+          "events": 9000,
+          "gap": 3599936,
+          "preissued": 3599936,
+          "wait": 0
+        }
+      ]
+    ],
+    "ordered_within_stream": 8,
+    "signature_counts": [
+      5,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      28
+    ],
+    "signatures": 8,
+    "steps": 225,
+    "varying": {
+      "OnePassScoreKernel": [
+        [
+          513,
+          1,
+          1
+        ],
+        [
+          514,
+          1,
+          1
+        ],
+        [
+          515,
+          1,
+          1
+        ],
+        [
+          516,
+          1,
+          1
+        ],
+        [
+          517,
+          1,
+          1
+        ],
+        [
+          518,
+          1,
+          1
+        ],
+        [
+          519,
+          1,
+          1
+        ],
+        [
+          520,
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "vllm": {
+    "events": 279000,
+    "gap_ns": {
+      "across": 121569,
+      "events": 65871,
+      "gap": 38134163,
+      "host": 0,
+      "preissued": 38012594,
+      "wait": 0
+    },
+    "longest_gaps": [
+      [
+        "MEMSET-3088",
+        "persistent_topk_kernel",
+        {
+          "events": 2250,
+          "gap": 18785568,
+          "preissued": 18785568,
+          "wait": 0
+        }
+      ],
+      [
+        "_qsa_mqa_paged_uniform_kernel",
+        "MEMSET-3088",
+        {
+          "events": 2250,
+          "gap": 7032832,
+          "preissued": 7032832,
+          "wait": 0
+        }
+      ],
+      [
+        "vectorized_elementwise_kernel",
+        "MEMCPY-1/8",
+        {
+          "events": 433,
+          "gap": 2528800,
+          "preissued": 2528800,
+          "wait": 0
+        }
+      ],
+      [
+        "MEMCPY-8/8",
+        "unrolled_elementwise_kernel",
+        {
+          "across": 120224,
+          "events": 225,
+          "gap": 2383584,
+          "preissued": 2263360,
+          "wait": 0
+        }
+      ],
+      [
+        "MEMCPY-1/8",
+        "elementwise_kernel_with_index",
+        {
+          "events": 225,
+          "gap": 680800,
+          "preissued": 680800,
+          "wait": 0
+        }
+      ],
+      [
+        "MEMCPY-1/8",
+        "_prepare_pos_seq_lens_kernel",
+        {
+          "events": 225,
+          "gap": 678304,
+          "preissued": 678304,
+          "wait": 0
+        }
+      ],
+      [
+        "MEMCPY-8/4096",
+        "index_elementwise_kernel",
+        {
+          "events": 225,
+          "gap": 521408,
+          "preissued": 521408,
+          "wait": 0
+        }
+      ],
+      [
+        "Marlin",
+        "moe_sum_vec_kernel",
+        {
+          "across": 96,
+          "events": 8998,
+          "gap": 375891,
+          "preissued": 375795,
+          "wait": 0
+        }
+      ],
+      [
+        "Marlin",
+        "act_and_mul_kernel",
+        {
+          "across": 96,
+          "events": 8841,
+          "gap": 362905,
+          "preissued": 362809,
+          "wait": 0
+        }
+      ],
+      [
+        "act_and_mul_kernel",
+        "Marlin",
+        {
+          "across": 64,
+          "events": 8841,
+          "gap": 356166,
+          "preissued": 356102,
+          "wait": 0
+        }
+      ]
+    ],
+    "ordered_within_stream": 1,
+    "signature_counts": [
+      225
+    ],
+    "signatures": 225,
+    "steps": 225,
+    "varying": {}
+  }
+}
