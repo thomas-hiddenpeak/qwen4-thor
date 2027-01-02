@@ -70,8 +70,7 @@ __device__ __forceinline__ void Accumulate(float& acc, Pack x, uint4 bits) {
   std::memcpy(&w, &bits, sizeof(w));
 #pragma unroll
   for (int i = 0; i < 8; ++i)
-    acc = __fmaf_rn(__bfloat162float(x.value[i]),
-                    __bfloat162float(w.value[i]), acc);
+    acc = __fmaf_rn(x.At(i), w.At(i), acc);
 }
 
 // Eight adjacent groups occupy exactly six warp-wide 16-byte copies.
@@ -170,6 +169,118 @@ __global__ void Input(const Pack* x, Projection qkv, Projection z,
   dense.output[threadIdx.x] = WideDot(x, dense.weights, 256);
 }
 
+constexpr int kOutputGroups = kOutputElements / 256;
+constexpr int kOutputPacks = 4096 / 8;
+
+__global__ void RestoreOutput(const unsigned* table, uint4* out) {
+  __shared__ uint4 tile[8][33];
+  const int i = threadIdx.x;
+  const int group = blockIdx.x * 8 + i / 32;
+  const int lane = i % 32;
+  const auto* body = reinterpret_cast<const Body*>(table + kOutputGroups);
+  const auto* tail = reinterpret_cast<const unsigned*>(body + kOutputGroups);
+  tile[i / 32][lane] = Decode(body[group].low[lane], body[group].high[lane],
+                              table[group], tail, lane);
+  __syncthreads();
+  const int row = (blockIdx.x * 8 / kOutputPacks) * 32 + i / 8;
+  const int pack = blockIdx.x * 8 % kOutputPacks + i % 8;
+  out[row * kOutputPacks + pack] = tile[i % 8][i / 8];
+}
+
+// Each producer warp decodes one pack for the 32 consecutive output
+// columns. Lane i of the last warp owns the complete dot for column i.
+constexpr int kFeedThreads = (kBurst + 1) * 32;
+
+struct Pending {
+  uint2 low;
+  unsigned high;
+  unsigned desc;
+  unsigned extra;
+};
+
+__device__ __forceinline__ Pending ReadPack(const Body* body,
+                                           const unsigned* tail,
+                                           const unsigned* index, int p,
+                                           int lane) {
+  const unsigned d = index[p];
+  return {body[p].low[lane], body[p].high[lane], d,
+          (d & kRaw) ? tail[(d ^ kRaw) * 32 + lane] : 0u};
+}
+
+__device__ __forceinline__ Quad ExpandQuad(Pack packed, int half) {
+  Quad q;
+#pragma unroll
+  for (int i = 0; i < 4; ++i)
+    q.value[i] = packed.At(half * 4 + i);
+  return q;
+}
+
+__global__ void Output(const Pack* x, const unsigned* w, __nv_bfloat16* y) {
+  static_assert(kOutputPacks % kBurst == 0 && kBurst == 8);
+  constexpr int rounds = kOutputPacks / kBurst;
+  __shared__ Quad input[kOutputPacks * 2];
+  __shared__ unsigned index[kOutputPacks];
+  __shared__ Quad weights[2][kBurst * 2][32];
+  const int base = blockIdx.x * kOutputPacks;
+  const int warp = threadIdx.x / 32;
+  const int lane = threadIdx.x % 32;
+  for (int p = threadIdx.x; p < kOutputPacks; p += kFeedThreads) {
+    const Pack a = x[p];
+    index[p] = w[base + p];
+    input[2 * p] = ExpandQuad(a, 0);
+    input[2 * p + 1] = ExpandQuad(a, 1);
+  }
+  __syncthreads();
+  const auto* all = reinterpret_cast<const Body*>(w + kOutputGroups);
+  const auto* tail = reinterpret_cast<const unsigned*>(all + kOutputGroups);
+  const Body* body = all + base;
+  Pending ready{}, next{};
+  if (warp < kBurst) {
+    ready = ReadPack(body, tail, index, warp, lane);
+    next = ReadPack(body, tail, index, warp + kBurst, lane);
+  }
+  float acc = 0;
+#pragma unroll 1
+  for (int s = 0; s < rounds; ++s) {
+    const int slot = s & 1;
+    if (warp < kBurst) {
+      const auto [low, high, desc, extra] = ready;
+      const uint4 bits = desc & kRaw
+                             ? make_uint4(low.x, low.y, high, extra)
+                             : vocab::Decode({low.x, low.y, high}, desc);
+      Pack pack;
+      std::memcpy(&pack, &bits, sizeof(pack));
+      weights[slot][warp * 2][lane] = ExpandQuad(pack, 0);
+      weights[slot][warp * 2 + 1][lane] = ExpandQuad(pack, 1);
+      ready = next;
+      if (s + 2 < rounds)
+        next = ReadPack(body, tail, index, (s + 2) * kBurst + warp, lane);
+    }
+    // All nine warps publish this slice and retire the preceding one.
+    // The next producer writes the other slot while this dot advances.
+    __syncthreads();
+    if (warp == kBurst) {
+#pragma unroll
+      for (int q = 0; q < kBurst * 2; ++q) {
+        const Quad a = input[s * kBurst * 2 + q];
+        const Quad b = weights[slot][q][lane];
+#pragma unroll
+        for (int i = 0; i < 4; ++i)
+          acc = __fmaf_rn(a.value[i], b.value[i], acc);
+      }
+    }
+  }
+  if (warp == kBurst) y[blockIdx.x * 32 + lane] = __float2bfloat16_rn(acc);
+}
+
+// Only the earlier range has to fit in the gap. The scratch table can be
+// larger than the matrix. Compare distances to avoid end-address overflow.
+bool Separate(const void* a, size_t a_bytes, const void* b, size_t b_bytes) {
+  const auto x = reinterpret_cast<uintptr_t>(a);
+  const auto y = reinterpret_cast<uintptr_t>(b);
+  return x < y ? y - x >= a_bytes : x - y >= b_bytes;
+}
+
 constexpr size_t kZOffset = kHeader + kQkvGroups * kGroup;
 static_assert(kZOffset % 256 == 0 && kCompactQ % 256 == 0);
 static_assert(kGroup == sizeof(unsigned) + sizeof(Body) + 32 * sizeof(unsigned));
@@ -177,6 +288,72 @@ static_assert(kCompactGroup == sizeof(unsigned) + sizeof(Body) +
                                    32 * sizeof(unsigned) / kTailRatio);
 
 }  // namespace
+
+bool PackOutput(std::span<uint16_t> matrix, void* scratch, size_t available,
+                size_t& stored, cudaStream_t stream) {
+  stored = 0;
+  constexpr size_t needed = kHeader + kOutputGroups * kGroup;
+  if (matrix.size() != kOutputElements || !ValidInput(matrix.data()))
+    return false;
+  if (available < needed) return true;
+  if (!scratch || (reinterpret_cast<uintptr_t>(scratch) & 15u) ||
+      !Separate(matrix.data(), kOutputBytes, scratch, needed))
+    return false;
+  auto* count = static_cast<unsigned*>(scratch);
+  auto* table = count + kHeader / sizeof(unsigned);
+  if (cudaMemsetAsync(count, 0, sizeof(*count), stream) != cudaSuccess)
+    return false;
+  Store<<<kOutputGroups / 8, 256, 0, stream>>>(
+      reinterpret_cast<const uint4*>(matrix.data()), table, kOutputGroups,
+      kOutputPacks, count, kOutputGroups);
+  // Loading only. The host must know the final layout before exposing the
+  // layer. No per-token readback or device-global layout state is needed.
+  unsigned extra = 0;
+  if (cudaGetLastError() != cudaSuccess ||
+      cudaStreamSynchronize(stream) != cudaSuccess ||
+      cudaMemcpy(&extra, count, sizeof(extra), cudaMemcpyDeviceToHost) !=
+          cudaSuccess ||
+      extra > kOutputGroups)
+    return false;
+  const size_t bytes = kOutputGroups * (sizeof(unsigned) + sizeof(Body)) +
+                       extra * 32 * sizeof(unsigned);
+  if (bytes >= kOutputBytes) return true;
+  if (cudaMemcpyAsync(matrix.data(), table, bytes, cudaMemcpyDeviceToDevice,
+                      stream) != cudaSuccess)
+    return false;
+  stored = bytes;
+  return true;
+}
+
+bool UnpackOutput(const uint16_t* packed, std::span<uint16_t> dense,
+                  cudaStream_t stream) {
+  if (!ValidInput(packed) || !ValidInput(dense.data()) ||
+      dense.size() != kOutputElements ||
+      !Separate(packed, kOutputBytes, dense.data(), kOutputBytes))
+    return false;
+  RestoreOutput<<<kOutputGroups / 8, 256, 0, stream>>>(
+      reinterpret_cast<const unsigned*>(packed),
+      reinterpret_cast<uint4*>(dense.data()));
+  return cudaGetLastError() == cudaSuccess;
+}
+
+bool ProjectOutput(const uint16_t* x, const uint16_t* packed, uint16_t* y,
+                   int rows, void* scratch, size_t bytes, cudaStream_t stream) {
+  if (!OrderedProjectionScope::Enabled() || !ValidInput(x) ||
+      !ValidInput(packed) || !y || rows <= 0)
+    return false;
+  if (rows == 1) {
+    Output<<<2048 / 32, kFeedThreads, 0, stream>>>(
+        reinterpret_cast<const Pack*>(x),
+        reinterpret_cast<const unsigned*>(packed),
+        reinterpret_cast<__nv_bfloat16*>(y));
+    return cudaGetLastError() == cudaSuccess;
+  }
+  auto* dense = static_cast<uint16_t*>(scratch);
+  return bytes >= kOutputBytes && dense &&
+         UnpackOutput(packed, {dense, kOutputElements}, stream) &&
+         OrderedProjection(x, dense, y, rows, 2048, 4096, stream);
+}
 
 bool Build(View view, const uint16_t* qkv, const uint16_t* z,
            cudaStream_t stream) {

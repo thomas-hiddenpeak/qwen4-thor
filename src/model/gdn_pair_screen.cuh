@@ -22,6 +22,20 @@ constexpr int kSlice = 4;
 constexpr int kThreads = kSide * kSlice;
 constexpr int kGroup = 4;
 
+// A plane spans 1024 columns (4 MiB of weights). Both passes use the
+// same mapping. No scheduling or residency assumption is needed.
+constexpr int kPlaneColumns = 8;
+__host__ __device__ constexpr int ColumnTile(int x, int z) {
+  return z * kPlaneColumns + x;
+}
+
+template <int Width>
+inline dim3 Grid(int m) {
+  static_assert(Width % (kSide * kPlaneColumns) == 0);
+  return dim3(kPlaneColumns, (m + kSide - 1) / kSide,
+              Width / (kSide * kPlaneColumns));
+}
+
 struct alignas(16) Pack {
   __nv_bfloat16 v[8];
 };
@@ -52,7 +66,7 @@ struct Panel {
   __device__ explicit Panel(const Matrices& a, int m) {
     static_assert(kQkv % kSide == 0 && kZ % kSide == 0);
     const int start = blockIdx.y * kSide;
-    const int column = blockIdx.x * kSide;
+    const int column = ColumnTile(blockIdx.x, blockIdx.z) * kSide;
     const bool z = Width == kOutputs && column >= kQkv;
     const int offset = z ? column - kQkv : column;
     stride = Width == kOutputs ? (z ? kZ : kQkv) : Width;
@@ -63,8 +77,10 @@ struct Panel {
   }
 };
 
-// The normalized activation is shared by both projections. Each norm is
-// reduced with the same 256-thread order as the separate screens.
+// For exact prefixes within a 16-product interval, bound positions 1..7
+// from the left, 9..16 from the right, and average both bounds at 8.
+// A product at j (one-based) occurs |j - 8.5| times in these excursions.
+// Divide by eight to match the existing coefficient on the norm product.
 template <int Width>
 __global__ void Measure(Matrices a, float* norms) {
   const int r = blockIdx.x;
@@ -81,17 +97,20 @@ __global__ void Measure(Matrices a, float* norms) {
   const Pack row = matrix[tid];
 #pragma unroll
   for (int i = 0; i < 8; ++i) {
-    const float f = __bfloat162float(row.v[i]);
-    sum = __fmaf_rn(f, f, sum);
+    const float f = fabsf(__bfloat162float(row.v[i]));
+    const float weight = (tid & 1) ? 2 * i + 1 : 15 - 2 * i;
+    sum = __fmaf_ru(f, __fmul_ru(weight, f), sum);
   }
-  for (int s = 16; s; s /= 2) sum += __shfl_down_sync(0xffffffffu, sum, s);
+  for (int s = 16; s; s /= 2)
+    sum = __fadd_ru(sum, __shfl_down_sync(0xffffffffu, sum, s));
   if (tid % 32 == 0) warps[tid / 32] = sum;
   __syncthreads();
   if (tid == 0) {
     float energy = 0;
 #pragma unroll
-    for (int i = 0; i < kPacks / 32; ++i) energy += warps[i];
-    norms[blockIdx.x] = sqrtf(energy);
+    for (int i = 0; i < kPacks / 32; ++i)
+      energy = __fadd_ru(energy, warps[i]);
+    norms[blockIdx.x] = __fsqrt_ru(__fmul_ru(energy, 0.0625f));
   }
 }
 
@@ -166,7 +185,7 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
   const int tid = threadIdx.x;
   const int lane = tid % 32;
   const int first = blockIdx.y * kSide;
-  const int col = blockIdx.x * kSide;
+  const int col = ColumnTile(blockIdx.x, blockIdx.z) * kSide;
   const int r0 = tid / 64 * 16;
   const int c0 = tid / 32 % 2 * 64;
   constexpr int kFragments = 8;
@@ -202,9 +221,9 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
       }
     }
   }
-  // For each K=16 interval use the nearer endpoint as a proxy for each
-  // prefix, plus up to eight times the absolute products for excursions.
-  // Cauchy bounds the sum of those products by ||x|| * ||w||. Multiply
+  // For exact endpoints the absolute prefix sum is bounded by 16 times
+  // their total magnitude plus eight times the weighted norm product
+  // (Cauchy-Schwarz). The first left endpoint is zero. Multiply
   // by FP32 unit roundoff and reserve 25% extra. MMA endpoints are not
   // exact and the allowance is empirical, not a correctness guarantee.
   Mask selected[2] = {};
@@ -267,7 +286,7 @@ __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
   const int tid = threadIdx.x;
   const int first = blockIdx.y * kSide;
   if (tid == 0) count = 0;
-  const int index = 2 * blockIdx.x * m + first + tid;
+  const int index = 2 * ColumnTile(blockIdx.x, blockIdx.z) * m + first + tid;
   Mask low = tid < rows ? flags[index] : 0;
   Mask high = tid < rows ? flags[index + m] : 0;
   __syncthreads();
@@ -293,6 +312,8 @@ __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
       }
       queue[begin - batch] = make_uint2(columns, tid | (size << 8));
     }
+    // All threads have read the previous queue before its first slice
+    // barrier. Finish its last tile reads before fetching a new batch.
     __syncthreads();
     const bool active = batch + tid < count;
     const uint2 entry = active ? queue[tid] : make_uint2(0, 0);
@@ -306,12 +327,12 @@ __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
 #pragma unroll 1
     for (int p = 0; p < kPacks; p += kSlice) {
       const int slot = p / kSlice % 2;
+      // Publish this slot and retire the other slot in one barrier.
+      // Inactive lanes also stage data and must participate in the wait.
+      __pipeline_wait_prior(0);
+      __syncthreads();
       if (p + kSlice < kPacks)
         FetchPair(tiles[slot ^ 1], panel.x, panel.w, rows, p + kSlice);
-      else
-        __pipeline_commit();
-      __pipeline_wait_prior(1);
-      __syncthreads();
       if (active) {
         const PairTile& tile = tiles[slot];
 #pragma unroll 2
@@ -327,9 +348,6 @@ __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
           }
         }
       }
-      // Nobody can refill this operand slot, or publish the next queue,
-      // before all warps have finished reading from this batch.
-      __syncthreads();
     }
 #pragma unroll
     for (int i = 0; i < kGroup; ++i)
@@ -369,7 +387,7 @@ inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
       reinterpret_cast<__nv_bfloat16*>(gate)};
   auto* norms = static_cast<float*>(scratch);
   auto* flags = reinterpret_cast<Mask*>(norms + ((Width + m + 1) & ~1));
-  const dim3 grid(Width / kSide, (m + kSide - 1) / kSide);
+  const dim3 grid = Grid<Width>(m);
   Measure<Width><<<Width + m, kPacks, 0, stream>>>(a, norms);
   if (cudaGetLastError() != cudaSuccess) return false;
   if (trace)
@@ -380,8 +398,10 @@ inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
   Repair<Width><<<grid, kThreads, 0, stream>>>(a, flags, m);
   if (cudaGetLastError() != cudaSuccess) return false;
   static const bool announced = [] {
-    std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3\n",
-                 Width, kPacks / kSlice);
+    std::fprintf(stderr,
+                 "[gdn-handoff] width=%d slices=%d buffers=3 span=16 "
+                 "repair_sync=1 plane=%d\n",
+                 Width, kPacks / kSlice, kPlaneColumns);
     if constexpr (Width == kOutputs)
       std::fprintf(stderr,
                    "[study] gdn_pair=1 k=2048 qkv=8192 z=4096 "

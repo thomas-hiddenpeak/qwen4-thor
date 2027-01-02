@@ -36,7 +36,8 @@ class OrderedProjectionScope {
 // Explicit 35B prefill experiment. The default ordered path stays intact.
 bool StudyPrefillEnabled();
 bool StudyHcUp(const uint16_t* x, const uint16_t* weight, uint16_t* y,
-               int rows, void* scratch, size_t bytes, cudaStream_t stream);
+               int rows, void* scratch, size_t bytes, cudaStream_t stream,
+               const uint16_t* normed, uint16_t* mixed, bool* fused);
 bool StudyPrefillInput(const uint16_t* x, const uint16_t* weight, uint16_t* y,
                        uint16_t* check_temp, int rows, int width,
                        void* scratch, size_t bytes, cudaStream_t stream,
@@ -47,13 +48,17 @@ bool StudyPrefillInput(const uint16_t* x, const uint16_t* weight, uint16_t* y,
 bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
                        int n, int k, cudaStream_t stream);
 
+enum class HcPairOutput { kRaw, kActivated };
+
 // One normalized 35B HC row, shared by [256,8192] down and [4,8192]
-// injection. Both destinations hold raw BF16 projections, before gating.
+// injection. Optional SiLU and 2 * sigmoid follow BF16 projection rounding
+// and division by the four branches. Diagnostics need both raw outputs.
 // An optional read-only [8192,256] up matrix can be hinted into L2.
 bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
                    const uint16_t* inject_weight, uint16_t* down,
                    uint16_t* inject, cudaStream_t stream,
-                   std::span<const uint16_t> up = {});
+                   std::span<const uint16_t> up = {},
+                   HcPairOutput result = HcPairOutput::kRaw);
 
 // One 35B GDN token. All four projections share a BF16 [2048] input.
 // Weights are row-major. Outputs hold 8192, 4096, 32 and 32 raw values.
@@ -67,6 +72,12 @@ bool OrderedGdnRow(const uint16_t* x, const uint16_t* qkv_weight,
 bool OrderedMoeRow(const uint16_t* x, const uint16_t* router,
                    const uint16_t* shared_gu, uint16_t* logits,
                    uint16_t* gate_up, cudaStream_t stream);
+
+// One 35B shared down projection [2048,512]. Round each ordered dot to
+// BF16 before combining it with the scalar gate and the routed FP32 row.
+bool OrderedMoeFinish(const uint16_t* x, const uint16_t* w,
+                      const float* routed, const float* gate, uint16_t* y,
+                      cudaStream_t stream);
 
 // One 35B attention token. The index weights contain 512 query rows
 // followed by 128 key rows. All five outputs are independent BF16 ranges.
