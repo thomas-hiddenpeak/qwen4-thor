@@ -1,0 +1,23 @@
+{
+  "source": "d24e8efec34f8178db639c881e7649724a2e8f55",
+  "fixture": "d26d107ef837a5d10845930bea57650d70ecac259d2ca38fa0a39c3d2342b13f",
+  "program": "43a3772ae10f082f851f4dd10a3b174e2a571bc238618836382765325fb3c4d3",
+  "workspace": "374c3b64004ad753e8a7989d6db59f7719bed522",
+  "cases": [
+    {
+      "layers": 29,
+      "steps": 225,
+      "changed": 11,
+      "rejected": 4,
+      "guards": true,
+      "same": true
+    }
+  ],
+  "child": {
+    "utc": "2027-01-02T13:53:28.915792+00:00",
+    "monotonic": 7088091.43267257,
+    "pid": 1194590,
+    "event": "child_started",
+    "child_pid": 1194594
+  }
+}

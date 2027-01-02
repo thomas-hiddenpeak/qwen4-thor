@@ -1,0 +1,135 @@
+// Compile as CUDA in 999b5923d with the q4t_text_capture link line.
+#include "src/model/fixed_decode_graphs.cuh"
+#include "src/model/moe.cu"
+
+#include <bit>
+
+namespace q4t::model {
+namespace {
+
+// Original 15ce29401 kernel. All invoked device helpers are unchanged.
+__global__ void PriorRoute(const uint16_t* logits, int32_t* ids,
+                                 float* weights, const uint16_t* gu,
+                                 uint16_t* active, const uint16_t* x,
+                                 const uint16_t* scalar, float* gate) {
+  static_assert(kBlock == 256);
+  if (blockIdx.x == 0) {
+    RouteRow(logits, ids, weights, 1, 256, 8);
+  } else if (blockIdx.x < 3) {
+    const int i = (blockIdx.x - 1) * kBlock + threadIdx.x;
+    active[i] = ActivatePair(gu[i], gu[512 + i]);
+  } else {
+    const float dot = GateDot(x, scalar, 2048);
+    if (threadIdx.x == 0) *gate = 1.0f / (1.0f + __expf(-dot));
+  }
+}
+
+}  // namespace
+}  // namespace q4t::model
+
+namespace {
+using Cache = q4t::model::FixedDecodeGraphs;
+
+struct Input {
+  uint16_t logits[256], gu[1024], x[2048], scalar[2048];
+};
+struct Output {
+  unsigned before[4];
+  int ids[8];
+  float weights[8];
+  unsigned low[4];
+  float routed[2048];
+  unsigned high[4];
+  uint16_t active[512];
+  float gate;
+  unsigned after[4];
+};
+
+void Require(bool v, int line = __builtin_LINE()) {
+  if (!v) {
+    std::fprintf(stderr, "assertion at %d\n", line);
+    std::abort();
+  }
+}
+
+void Cuda(cudaError_t e) { Require(e == cudaSuccess); }
+
+}  // namespace
+
+int main() {
+  Input* in;
+  Output *prior, *direct, *captured;
+  Cuda(cudaMalloc(&in, sizeof(Input)));
+  Cuda(cudaMalloc(&prior, sizeof(Output)));
+  Cuda(cudaMalloc(&direct, sizeof(Output)));
+  Cuda(cudaMalloc(&captured, sizeof(Output)));
+  const int slot = 0;
+  const Cache::Key key{in, in, captured, captured, sizeof(Output), in,
+                       in, captured, captured, nullptr, &slot};
+  unsigned seed = 123, recordings = 0;
+  auto bf = [&](float v) {
+    return static_cast<uint16_t>(std::bit_cast<unsigned>(v) >> 16);
+  };
+  auto value = [&] {
+    seed = 1664525u * seed + 1013904223u;
+    return bf((static_cast<int>(seed >> 16) - 32768) / 4096.f);
+  };
+  {
+    Cache graphs;
+    for (int t = 0; t < 64; ++t) {
+      Input row;
+      for (auto& v : row.gu) v = value();
+      for (auto& v : row.x) v = value();
+      for (auto& v : row.scalar) v = value();
+      for (auto& v : row.logits) v = value();
+      if (t % 4 == 0)
+        for (auto& v : row.logits) v = bf(0.f);
+      if (t % 4 == 1)
+        for (int i = 0; i < 256; ++i)
+          row.logits[i] = bf(i % 13 == 0 ? -128.f : 128.f);
+      if (t % 4 == 2)
+        for (int i = 0; i < 256; ++i)
+          row.logits[i] = bf(1.f + ((i + t) % 9) / 128.f);
+      Cuda(cudaMemcpy(in, &row, sizeof(row), cudaMemcpyHostToDevice));
+      for (Output* p : {prior, direct, captured})
+        Cuda(cudaMemset(p, 0xa5, sizeof(Output)));
+      q4t::model::PriorRoute<<<4, 256>>>(
+          in->logits, prior->ids, prior->weights, in->gu, prior->active, in->x,
+          in->scalar, &prior->gate);
+      Cuda(cudaGetLastError());
+      q4t::model::RouteAndActivate<<<4, 256>>>(
+          in->logits, direct->ids, direct->weights, in->gu, direct->active,
+          in->x, in->scalar, &direct->gate, nullptr);
+      Cuda(cudaGetLastError());
+      Require(graphs.Run(0, key, [&](cudaStream_t stream) -> q4t::Status {
+        ++recordings;
+        q4t::model::RouteAndActivate<<<4, 256, 0, stream>>>(
+            in->logits, captured->ids, captured->weights, in->gu,
+            captured->active, in->x, in->scalar, &captured->gate,
+            captured->routed);
+        Cuda(cudaGetLastError());
+        return {};
+      }).ok());
+      Output expected, got;
+      Cuda(cudaMemcpy(&expected, prior, sizeof(got), cudaMemcpyDeviceToHost));
+      Cuda(cudaMemcpy(&got, direct, sizeof(got), cudaMemcpyDeviceToHost));
+      Require(std::memcmp(&expected, &got, sizeof(got)) == 0);
+      for (float v : got.routed)
+        Require(std::bit_cast<unsigned>(v) == 0xa5a5a5a5u);
+      if (t % 4 == 0)
+        for (int i = 0; i < 8; ++i) Require(got.ids[i] == i);
+      std::memset(expected.routed, 0, sizeof(expected.routed));
+      Cuda(cudaMemcpy(&got, captured, sizeof(got), cudaMemcpyDeviceToHost));
+      Require(std::memcmp(&expected, &got, sizeof(got)) == 0);
+      for (float v : got.routed) Require(std::bit_cast<unsigned>(v) == 0);
+      for (auto* side : {got.before, got.low, got.high, got.after})
+        for (int i = 0; i < 4; ++i) Require(side[i] == 0xa5a5a5a5u);
+    }
+    Require(recordings == 1);
+  }
+  Cuda(cudaFree(in));
+  Cuda(cudaFree(prior));
+  Cuda(cudaFree(direct));
+  Cuda(cudaFree(captured));
+  std::puts(R"({"rows":64,"recordings":1,"same":true,"zero":131072,"guards":true,"direct":true})");
+}

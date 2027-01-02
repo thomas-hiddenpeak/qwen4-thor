@@ -176,13 +176,10 @@ GDN 扫描、稀疏注意力和主机等待。
 改用实际 MMA 端点和输入分位数只能免去 206 项重算（0.0216%）。
 保留通道配对也只省 14.66%。停此路线，恢复原研究程序。
 下一步核对普通解码固定子图和预填其余大批投影的时间预算。
-[C22](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8308187435)
-首次六条 HTTP 均未见图执行回执。原入口排除了调度器的单槽序列数组。
-[修正](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8308317471)
-限模型自己的单槽数组。C22b 已进入图路径，首条在 31/256 中止。
-11 种键变化与拒绝行为通过独立验证。录图保护会拒绝专家累加前的
-显式清零。[C22c](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8308393587)
-将同样的正零写入并入路由内核，待核实服务实际重放、吞吐与逐位差分。
+[C22 固定层 CUDA 图](evidence/qwen4-35b-terminal-20270102/README.md#c22-单槽普通解码的固定层-cuda-图)
+首轮未触发，第二轮在 31/256 中止。修正后 29 层共 39150 次提交，
+六条分片一致，64 组路由差分通过。解码对 C19 提高 1.350%、0.743%，
+4K 增量未过门槛，已撤下。下一步优先处理 16K 投影的有序计算成本。
 
 [普通推理重算试验及 16K 诊断](evidence/qwen4-35b-repair-reuse-20270101/README.md)
 对直接上版，复用队列后 1K 冷首词缩短 0.639%，4K 增加 1.479%，停止晋级。

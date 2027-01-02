@@ -1,0 +1,86 @@
+{
+  "warpsort": {
+    "server_log_sha256": "5e471279745d3804d6267dfea326f95f69dee2ab5c6e78cbd107b1a21fe86a48",
+    "end": [
+      {
+        "response": "chatcmpl-auto-08e0718bb83a44e9b115a7acd8740936",
+        "device_free": 36183269376,
+        "device_total": 131920637952,
+        "rss_mb": 766.6
+      },
+      {
+        "response": "chatcmpl-auto-116682442180392d7ac9c0bfb3d44715",
+        "device_free": 36172230656,
+        "device_total": 131920637952,
+        "rss_mb": 767.4
+      },
+      {
+        "response": "chatcmpl-auto-b9cceb492e675b88b607480cf0793dc1",
+        "device_free": 36171608064,
+        "device_total": 131920637952,
+        "rss_mb": 767.4
+      },
+      {
+        "response": "chatcmpl-auto-a2294d1ca653419729d2334e71b2246a",
+        "device_free": 35971719168,
+        "device_total": 131920637952,
+        "rss_mb": 792.6
+      },
+      {
+        "response": "chatcmpl-auto-e25f20b928c22452c40a352991c7f756",
+        "device_free": 35974529024,
+        "device_total": 131920637952,
+        "rss_mb": 798.2
+      },
+      {
+        "response": "chatcmpl-auto-02a6de002bf5f2313708a31a6fe8c84b",
+        "device_free": 36015591424,
+        "device_total": 131920637952,
+        "rss_mb": 798.2
+      }
+    ],
+    "freed": 1289
+  },
+  "fixedgraph": {
+    "server_log_sha256": "b0c2872e2a9249bc117c9dd3571399a73ef6f8c4b4db63bf08d0788608ec453f",
+    "end": [
+      {
+        "response": "chatcmpl-auto-bb46c211960f8fb1a84a66f942b3cbda",
+        "device_free": 35213152256,
+        "device_total": 131920637952,
+        "rss_mb": 766.2
+      },
+      {
+        "response": "chatcmpl-auto-7666c1a3c1038ac2beca6cbcd34fcc36",
+        "device_free": 35413319680,
+        "device_total": 131920637952,
+        "rss_mb": 767.0
+      },
+      {
+        "response": "chatcmpl-auto-ec5861024c6580bb050ccda59b49f248",
+        "device_free": 35445731328,
+        "device_total": 131920637952,
+        "rss_mb": 767.0
+      },
+      {
+        "response": "chatcmpl-auto-c93ade75adc53089a28de411a7a04374",
+        "device_free": 35600855040,
+        "device_total": 131920637952,
+        "rss_mb": 792.2
+      },
+      {
+        "response": "chatcmpl-auto-06be194ebbf9e07bc17f310b9daec701",
+        "device_free": 35697012736,
+        "device_total": 131920637952,
+        "rss_mb": 797.8
+      },
+      {
+        "response": "chatcmpl-auto-b3eb3903e3d0c88fa968483ce5b9ba9b",
+        "device_free": 35761086464,
+        "device_total": 131920637952,
+        "rss_mb": 797.8
+      }
+    ],
+    "freed": 1289
+  }
+}

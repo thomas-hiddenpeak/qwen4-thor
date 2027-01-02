@@ -1,0 +1,23 @@
+{
+  "source": "999b5923d82e7c34e71ead1a667c6dfe85e4a33f",
+  "fixture": "ba5d9b3810b90a1a8263932b81b5596943e13e9b493785c0ed440eafa9e546fe",
+  "program": "837784d1aee244192c064a037c1a55809c0027a25b49e1e540d411c43badb6b9",
+  "workspace": "9f55bd5a78599b7a7a28232e99ecca361718ee06",
+  "cases": [
+    {
+      "rows": 64,
+      "recordings": 1,
+      "same": true,
+      "zero": 131072,
+      "guards": true,
+      "direct": true
+    }
+  ],
+  "child": {
+    "utc": "2027-01-02T13:57:17.376756+00:00",
+    "monotonic": 7088319.893637934,
+    "pid": 1199137,
+    "event": "child_started",
+    "child_pid": 1199141
+  }
+}

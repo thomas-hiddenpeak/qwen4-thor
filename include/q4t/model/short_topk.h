@@ -10,6 +10,5 @@ namespace q4t::model {
 // logits[tokens,2048], topk[tokens,max_topk], positions/topk_len[tokens].
 Status SelectShortTopk(const float* logits, int* topk, int* topk_len,
                        const int* positions, int tokens, int compress,
-                       int max_topk, cudaStream_t stream,
-                       bool ordered_row = false);
+                       int max_topk, cudaStream_t stream);
 }  // namespace q4t::model

@@ -1249,3 +1249,61 @@ M 是两侧整行二范数之积。每 128 通道保留两端和中间七个 MMA
 [42.91 秒](audit-rankgrid-window.json)，[44 次监控](audit-rankgrid-queries.jsonl)
 正常，仅观测到目标进程。C21 和 B24 撤下后分别重编无警告，36 份设备
 映像各自与对照相同。重编件单列，开发目录放回按摘要核对的实测程序。
+
+## C22 单槽普通解码的固定层 CUDA 图
+
+[计划](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8308187435)
+用 C19 作直接对照，限单槽 4096/208896、无投机、研究开关及 30 份
+GDN 视图已就绪。动态长度的全注意力、含 PLE 的线性层、预填和诊断
+均不进入录图。与 C19 相同的短先导，每档三条，各 256 输出，4K
+后两条有命中。此处的整段中位不能用于无命中九项判定。
+
+| 源码与 HTTP | 服务实际路径 | 处理 |
+|---|---|---|
+| [305d50dda](pilot-fixedgraph.json) | [无图记录](pilot-fixedgraph-modes.json)，[六条分片匹配](fragments-fixedgraph.txt) | 单槽调度仍传入设备序列数组，入口未触发，不计收益 |
+| [d24e8efec](entry-slotgraph.json) | 只允许模型自有的单槽数组，录图失败，提交数 0 | [合同失败](entry-slotgraph-lease.json)，首条 31/256 片段与严格版相同，无结束帧，停止 |
+| [999b5923d](pilot-routegraph.json) | [实际回执](pilot-routegraph-modes.json)为 29 层、667 个节点，39150 次提交 | [六条分片匹配](fragments-routegraph.txt)，4K 解码增量未过门槛，停止晋级 |
+
+C22b 的原日志只有失败计数。服务记录 handler_error，传输层 success=1
+不能证明生成完整。对照源码，路由之后的 8192 字节清零会产生被拒的
+非计算节点。[原版夹具](fixedgraph.cu.in)与[补验夹具](slotgraph.cu.in)
+各执行 29 层 × 225 步，核对状态递推、替换输入、地址改变、录图拒绝、
+注入失败和禁止重新提交。分别覆盖 [10](probe-fixedgraph.json) 和
+[11](probe-slotgraph.json) 种键变化。补验复现内核之后相同长度的
+清零被拒，但无法从原日志确定它是否为唯一原因。
+
+[修正](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8308393587)
+在路由内核中对独立累加区写入 2048 个正零，不改变归约或允许节点
+类型。重放路径六条各 225 次，29 个图各首次提交一次，其余 39121
+次复用，没有旁路和失败。预填与头 30 个解码步骤保留原路径。
+
+| 相对 C19 | 冷首词秒 | 解码词元/秒 | 增量 | 首条整段秒 | 整段中位秒 | 中位变化 |
+|---|---:|---:|---:|---:|---:|---:|
+| 1K | 0.804654 | 42.2675 | +1.350% | 6.91446 | 6.84220 | −76.65 毫秒 |
+| 4K | 3.156675 | 41.4923 | +0.743% | 9.32990 | 6.38178 | −45.95 毫秒 |
+
+相对严格版两档冷首词缩短 11.82%、11.56%，解码提高 12.76%、12.52%，
+首条和整段中位均缩短。对 C19 冷首词各增加 2.05、62.56 毫秒。
+两档解码必须各提高至少 1%，不按舍入后的数字判断。未运行自然三档。
+
+[路由差分](routegraph.cu.in)在 999b5923d 用研究构建的 CUDA 选项编译，
+增加引擎根目录头文件搜索路径，使用 q4t_text_capture 链接参数。
+每步重新污染目标缓冲区，64 组输入覆盖全等、正负大值、相邻 BF16
+和固定种子混合行。原内核与直接路径、重放路径的专家编号、概率、激活
+和门值逐位相同。[一次录制](probe-routegraph.json)检查了 131072 个
+正零和两侧保护区。显式不清零时保留原填充值。
+
+[设备可用量与 RSS](routegraph-memory.json)按请求结束记录。C22c 对
+C19 的 RSS 增加约 3.1 至 4.9 MB。二者计费峰值均为 30456303904 字节，
+1289 项预留均释放，退出清零。图驱动用量未单独归属，跨次启动的整机
+可用量之差不全归于图。未触发录图的[首轮资源](fixedgraph-memory.json)
+单列。
+
+三轮 HTTP 及其夹具的独占窗口不重叠，查询分别为
+[101](pilot-fixedgraph-queries.jsonl) 与 [3](probe-fixedgraph-queries.jsonl)、
+[25](entry-slotgraph-queries.jsonl) 与 [3](probe-slotgraph-queries.jsonl)、
+[100](pilot-routegraph-queries.jsonl) 与 [3](probe-routegraph-queries.jsonl)。
+查询均正常，三个短夹具未采到进程。采样不能排除间隔内的干扰。
+本目录 56 个独占窗口共 3286 次查询。累计 44 项已收集先导 261 条，
+258 条逐片匹配，保留 B2 三条不同。包含 C22a 入口未触发的六条。
+C22b 中断的首条单列，不并入 261 条。

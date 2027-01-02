@@ -1,0 +1,122 @@
+// Compile with the study CUDA flags and q4t_text_capture link line.
+#include "src/model/fixed_decode_graphs.cuh"
+
+#include <array>
+#include <cstdlib>
+#include <cstdio>
+
+namespace {
+
+using Cache = q4t::model::FixedDecodeGraphs;
+using q4t::Status;
+
+void Require(bool v, int line = __builtin_LINE()) {
+  if (!v) {
+    std::fprintf(stderr, "assertion at %d\n", line);
+    std::abort();
+  }
+}
+
+void Cuda(cudaError_t e) { Require(e == cudaSuccess); }
+
+__global__ void Advance(unsigned* state, const unsigned* input, unsigned i) {
+  *state = *state * 1664525u + *input + i;
+}
+
+__global__ void Change(unsigned* input, unsigned value) {
+  *input = value;
+}
+
+}  // namespace
+
+int main() {
+  std::array<unsigned, 42> host;
+  host.fill(0x55aa55aau);
+  unsigned* state;
+  unsigned* input;
+  Cuda(cudaMalloc(&state, sizeof(host)));
+  Cuda(cudaMalloc(&input, sizeof(unsigned)));
+  Cuda(cudaMemcpy(state, host.data(), sizeof(host), cudaMemcpyHostToDevice));
+  auto key = [&](int i) {
+    return Cache::Key{state + i, input, state + i + 1, state, sizeof(host),
+                      input, input, state + i + 1, state + i + 1, nullptr};
+  };
+  auto verify = [&] {
+    auto copy = host;
+    Cuda(cudaMemcpy(copy.data(), state, sizeof(host), cudaMemcpyDeviceToHost));
+    Require(copy == host);
+  };
+  int submitted = 0;
+  auto forward = [&](int i, cudaStream_t queue) -> Status {
+    ++submitted;
+    Advance<<<1, 1, 0, queue>>>(state + 1 + i, input, i);
+    Cuda(cudaGetLastError());
+    return {};
+  };
+  {
+    Cache cache;
+    for (unsigned step = 0; step < 225; ++step) {
+      Change<<<1, 1>>>(input, step);
+      Cuda(cudaGetLastError());
+      for (int i = 0; i < 40; ++i) {
+        if (i == 1 || i % 4 == 3) continue;
+        auto run = [&](cudaStream_t s) { return forward(i, s); };
+        Require(cache.Run(i, key(i), run).ok());
+        host[1 + i] = host[1 + i] * 1664525u + step + i;
+      }
+      if (step == 0 || step == 127 || step == 224) verify();
+    }
+    Require(submitted == 29);
+    cudaStream_t other;
+    Cuda(cudaStreamCreateWithFlags(&other, cudaStreamNonBlocking));
+    for (int i = 0; i < 10; ++i) {
+      auto k = key(0);
+      switch (i) {
+        case 0: k.layer = nullptr; break;
+        case 1: k.input = state; break;
+        case 2: k.output = state + 10; break;
+        case 3: k.workspace = input; break;
+        case 4: --k.bytes; break;
+        case 5: k.qkv = state; break;
+        case 6: k.z = state; break;
+        case 7: k.ssm = state; break;
+        case 8: k.conv = state; break;
+        case 9: k.stream = other; break;
+      }
+      Require(cache.Run(0, k, [&](cudaStream_t q) {
+        Require(q == k.stream);
+        return forward(0, q);
+      }).ok());
+      Cuda(cudaStreamSynchronize(k.stream));
+      host[1] = host[1] * 1664525u + 224u;
+      Require(submitted == 30 + i);
+      verify();
+    }
+    Cuda(cudaStreamDestroy(other));
+    auto reject = [](cudaStream_t) -> Status { std::abort(); };
+    Require(!cache.Run(-1, key(0), reject).ok());
+    Require(!cache.Run(40, key(0), reject).ok());
+  }
+  for (bool fail : {false, true}) {
+    Cache cache;
+    auto run = [&](cudaStream_t stream) -> Status {
+      if (fail) {
+        forward(0, stream);
+        return Status::Fail("injected after recording work");
+      }
+      Cuda(cudaMemsetAsync(state, 0, sizeof(host), stream));
+      return {};
+    };
+    auto s = cache.Run(0, key(0), run);
+    Require(!s.ok());
+    Require(s.message() == (fail ? "injected after recording work"
+                                 : "non-kernel fixed graph node"));
+    Require(!cache.Run(0, key(0), [](cudaStream_t) -> Status {
+      std::abort();
+    }).ok());
+  }
+  verify();
+  Cuda(cudaFree(input));
+  Cuda(cudaFree(state));
+  std::puts(R"({"layers":29,"steps":225,"changed":10,"rejected":4,"guards":true,"same":true})");
+}

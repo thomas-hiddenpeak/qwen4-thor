@@ -1,0 +1,94 @@
+{
+  "storage": [
+    "[35b] stored_vocab rows=248320 bytes=786929152 dense=1017118720 split=1"
+  ],
+  "views": [
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144"
+  ],
+  "pid": 1197307,
+  "source": "999b5923d82e7c34e71ead1a667c6dfe85e4a33f",
+  "workspace": "9f55bd5a78599b7a7a28232e99ecca361718ee06",
+  "server_log_sha256": "2c4331230b7a3b5c61bf2525261fa636e331515471b27a554920aa359065dc42",
+  "lines": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1"
+  ],
+  "study": [
+    "[study] gdn_pair=1 k=2048 qkv=8192 z=4096 tile=128x128 sample=16"
+  ],
+  "projections": [
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=1024 K=2048 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device prefill grouped NVFP4 enabled: groups=256 N=2048 K=512 mode=expert-grouped cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=1024 K=2048 mode=per-row cuBLASLt=130501",
+    "[q4t] MoE device decode grouped NVFP4 enabled: groups=8 N=2048 K=512 mode=per-row cuBLASLt=130501"
+  ],
+  "graphs": [
+    "[fixed-graph] released layers=7777777775 nodes=667 launches=39150 reuse=39121 bypass=0 failed=0"
+  ],
+  "memory": [
+    "[q4t][mem] phase=request_end id=chatcmpl-auto-ac7bf40add64ae3cb2c093253fd4f4b3 dev_used_gb=97.248 dev_total_gb=131.921 cuda_memory_scope=device cuda_free_bytes=34672320512 cuda_total_bytes=131920637952 rss_mb=769.7 mem_free_gb=23.233 mem_avail_gb=88.818 cached_gb=32.700",
+    "[q4t][mem] phase=request_end id=chatcmpl-auto-326e255a4d1bc1cb0904eb8614be9774 dev_used_gb=97.098 dev_total_gb=131.921 cuda_memory_scope=device cuda_free_bytes=34823057408 cuda_total_bytes=131920637952 rss_mb=772.3 mem_free_gb=23.384 mem_avail_gb=88.972 cached_gb=32.701",
+    "[q4t][mem] phase=request_end id=chatcmpl-auto-bf848c33ec3496e8dc9832ebfba04dea dev_used_gb=97.040 dev_total_gb=131.921 cuda_memory_scope=device cuda_free_bytes=34880241664 cuda_total_bytes=131920637952 rss_mb=772.3 mem_free_gb=23.441 mem_avail_gb=89.031 cached_gb=32.704",
+    "[q4t][mem] phase=request_end id=chatcmpl-auto-995a58c54778e33af8f10ebb1b0ec236 dev_used_gb=97.041 dev_total_gb=131.921 cuda_memory_scope=device cuda_free_bytes=34879455232 cuda_total_bytes=131920637952 rss_mb=797.4 mem_free_gb=23.547 mem_avail_gb=89.036 cached_gb=32.710",
+    "[q4t][mem] phase=request_end id=chatcmpl-auto-0c3bf98644bc1e53e2eb6574420d7a50 dev_used_gb=96.902 dev_total_gb=131.921 cuda_memory_scope=device cuda_free_bytes=35018723328 cuda_total_bytes=131920637952 rss_mb=803.0 mem_free_gb=23.686 mem_avail_gb=89.178 cached_gb=32.712",
+    "[q4t][mem] phase=request_end id=chatcmpl-auto-a97ef4f78a316acad0c2e4fb5af8a3af dev_used_gb=96.860 dev_total_gb=131.921 cuda_memory_scope=device cuda_free_bytes=35060211712 cuda_total_bytes=131920637952 rss_mb=803.0 mem_free_gb=23.728 mem_avail_gb=89.229 cached_gb=32.722"
+  ],
+  "row": [
+    "[expert-row] route=4 shared=rounded-bf16"
+  ],
+  "share": [
+    "[expert-pack] groups=8 compare=scale-bits"
+  ],
+  "queues": [],
+  "selector": [
+    "[qsa-row] sort=8x256"
+  ],
+  "feed": [
+    "[hc-feed] blocks=20 columns=13 packs=64 shared=57792 pair32=1"
+  ],
+  "activation": [
+    "[hc-pair] activation=rounded-bf16"
+  ],
+  "overlap": [],
+  "outs": [
+    "[35b] packed_output layers=40 bytes=512782208 dense=671088640"
+  ],
+  "plane": [],
+  "single": [
+    "[single-screen] k=2048 width=1024 tile=128x128",
+    "[single-screen] k=2048 width=8192 tile=128x128"
+  ],
+  "single_check": [],
+  "packed": [
+    "[prefix-bf16] restore=0 rows=4074 blocks=94 logical=161087488 stored=140513280",
+    "[prefix-bf16] restore=1 rows=4074 blocks=94 logical=161087488 stored=140513280",
+    "[prefix-bf16] restore=1 rows=4074 blocks=94 logical=161087488 stored=140513280"
+  ],
+  "waves": [
+    "[prefix-waves] request=chatcmpl-auto-995a58c54778e33af8f10ebb1b0ec236 prefix=4074 events=5 early_bytes=151360512 disk_bytes=140513280 wait_ms=161.456 committed=1 saved=1"
+  ],
+  "early": [],
+  "audit": [],
+  "handoff": [
+    "[gdn-handoff] width=12288 slices=64 buffers=3",
+    "[gdn-handoff] width=1024 slices=64 buffers=3",
+    "[gdn-handoff] width=8192 slices=64 buffers=3"
+  ],
+  "up": [
+    "[hc-up] k=256 width=8192 resident=64x128"
+  ],
+  "up_check": [],
+  "counts": {
+    "mtp_workspace=0 ": 1,
+    "[prediction]": 0,
+    "[mtp-accept]": 0
+  },
+  "destroyed": [
+    "[q4t][cuda-quota] {\"event\":\"server_destroyed\",\"enabled\":true,\"limit_bytes\":118728574156,\"charged_bytes\":0,\"live_bytes\":0,\"pending_bytes\":0,\"unknown_bytes\":0,\"peak_bytes\":30456303904,\"entries\":0,\"poisoned\":false,\"byte_rejections\":0,\"entry_rejections\":0,\"stream_rejections\":0,\"contract_failures\":0,\"backend_failures\":0,\"scope\":\"process_requested_cuda_bytes\",\"physical_ram_limit\":false}"
+  ]
+}
