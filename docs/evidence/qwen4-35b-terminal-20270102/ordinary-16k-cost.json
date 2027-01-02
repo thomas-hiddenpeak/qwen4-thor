@@ -1,0 +1,84 @@
+{
+  "sources": {
+    "profile-splitmask.json": "837a18ca0c0bf1d3de9a66dfe9fc1c08d83e79c714c38e235ba4ac81d3feddde",
+    "samples.txt": "6b5ebd42627ba8a9654ad0917d46a217589ec62b27f90b3c8272b518b6b85b04",
+    "projection-totals.json": "73e08e01531a5c102025cfd6a20da3d24bf23d1c16ba88b4d6a3f48e524696c1",
+    "singlepack-trace.json": "705b013d022836192c28a7475608468ed6772042608921c07ff50528fa6b8948",
+    "c17-budget-sets.json": "929165d811a56f7e9d9fd9bf247933a4115fd3d10f9b54600611461dc08f13c3"
+  },
+  "input_sha256": "47e5cdee6662b73fac35e8560d940ea6b398a9c6631e45a9dd864b93092ed8fb",
+  "output_sha256": "94784ab719c068906f6b0d7e74bb90fa9879590778139b198b4a0a74edb7b4a5",
+  "families": {
+    "hc.up": {
+      "calls": 320,
+      "coordinates": 10736762880
+    },
+    "gdn.qkv": {
+      "calls": 120,
+      "coordinates": 4026286080,
+      "selected": 383582148,
+      "exact_fma": 785576239104,
+      "four_slot_fma": 978938052608
+    },
+    "gdn.z": {
+      "calls": 120,
+      "coordinates": 2013143040,
+      "selected": 100342107,
+      "exact_fma": 205500635136,
+      "four_slot_fma": 306411929600
+    },
+    "gdn.out": {
+      "calls": 120,
+      "coordinates": 1006571520,
+      "selected": 198340571,
+      "exact_fma": 812402978816,
+      "four_slot_fma": 909032669184
+    },
+    "moe.gu": {
+      "calls": 160,
+      "coordinates": 671047680,
+      "selected": 61538593,
+      "exact_fma": 126031038464,
+      "four_slot_fma": 158177157120
+    },
+    "ple.key": {
+      "calls": 4,
+      "coordinates": 134209536,
+      "selected": 13275158,
+      "exact_fma": 27187523584,
+      "four_slot_fma": 33620541440
+    },
+    "qsa.qg": {
+      "calls": 40,
+      "coordinates": 1342095360,
+      "selected": 97246350,
+      "exact_fma": 199160524800,
+      "four_slot_fma": 265645572096
+    },
+    "qsa.out": {
+      "calls": 40,
+      "coordinates": 335523840,
+      "selected": 94899316,
+      "exact_fma": 388707598336,
+      "four_slot_fma": 420929880064
+    }
+  },
+  "by_shape_fma": {
+    "input": 1343455961088,
+    "four_slot": 3072755802112,
+    "output": 1201110577152
+  },
+  "small_fma_per_row": {
+    "qsa_k_v_iq": 31457280,
+    "router": 20971520,
+    "moe_down": 41943040
+  },
+  "hc_down_fma": 2748611297280,
+  "projection_budget_fma": 4032331692480,
+  "scenario_fma": {
+    "free_up_down_and_small": 2544566538240,
+    "free_up_down": 4090660392960,
+    "free_up": 6839271690240,
+    "free_up_four": 7367460954112
+  }
+}
