@@ -172,6 +172,8 @@ GDN 扫描、稀疏注意力和主机等待。
 [C21](evidence/qwen4-35b-terminal-20270102/README.md#c21-合并超连接权重提示)
 配合 C20 的专家准备。解码比 C19 快 0.813%、0.557%，未达增量门槛，
 比 C20 慢 0.176%、0.059%。6240 项差分通过，撤下。累计 42 项先导。
+[B24](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8308059786)
+在有序轨迹旁记录 MMA 端点和输入分位数，待核对三档判据和中心误差。
 
 [普通推理重算试验及 16K 诊断](evidence/qwen4-35b-repair-reuse-20270101/README.md)
 对直接上版，复用队列后 1K 冷首词缩短 0.639%，4K 增加 1.479%，停止晋级。

@@ -155,9 +155,17 @@ __device__ __forceinline__ void Mma(float (&d)[4], uint4 a, unsigned b0,
       : "r"(a.x), "r"(a.y), "r"(a.z), "r"(a.w), "r"(b0), "r"(b1));
 }
 
+__device__ __forceinline__ int TraceRow(int tile, int rows) {
+  return ((tile * 17 + 127) % kSide) % rows;
+}
+
+constexpr int kInterval = 128;
+constexpr int kIntervals = kInputs / kInterval;
+static_assert(kInputs % kInterval == 0 && kInterval % 16 == 0);
+
 // One block covers 128 rows by 128 columns. Each warp holds 16 by 64
 // partial sums. Adjacent groups of 64 input rows use the same weight panel.
-template <bool Trace, int Width>
+template <bool Trace, int Width, bool Sample = false>
 __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
                                                    const float* norms,
                                                    Mask* flags, int m,
@@ -173,6 +181,7 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
   __shared__ ScreenTile tiles[3];
   float d[kFragments][4] = {};
   float area[kFragments][4] = {};
+  float high[kFragments][2] = {};
   FetchScreen(tiles[0], panel, 0);
   FetchScreen(tiles[1], panel, kSlice);
 #pragma unroll 1
@@ -199,6 +208,31 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
         for (int t = j; t < j + 2; ++t)
 #pragma unroll
           for (int i = 0; i < 4; ++i) area[t][i] += fabsf(d[t][i]);
+        if constexpr (Sample) {
+          const int row = TraceRow(blockIdx.y, panel.rows);
+          const int h = (row % 16) / 8;
+          if (row == r0 + lane / 4 + h * 8) {
+            const int id = (p + u) * 8;
+            const int panels = (m + kSide - 1) / kSide;
+            auto* peaks = reinterpret_cast<__nv_bfloat16*>(
+                trace + panels * Width);
+#pragma unroll
+            for (int t = j; t < j + 2; ++t) {
+#pragma unroll
+              for (int b = 0; b < 2; ++b) {
+                const float endpoint = fabsf(d[t][2 * h + b]);
+                high[t][b] = fmaxf(high[t][b], endpoint);
+                if ((id + 16) % kInterval == 0) {
+                  const int c = col + c0 + t * 8 + 2 * (lane % 4) + b;
+                  const int slot = blockIdx.y * kIntervals + id / kInterval;
+                  peaks[slot * Width + c] = __float2bfloat16_ru(high[t][b]);
+                  // The end of this interval also starts the next one.
+                  high[t][b] = endpoint;
+                }
+              }
+            }
+          }
+        }
       }
     }
   }
@@ -234,9 +268,14 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
                           __bfloat16_as_ushort(lo) != __bfloat16_as_ushort(hi);
         pair[half] = lo;
         selected[h] |= Mask(redo) << (c - c0 + half);
-        if constexpr (Trace)
+        if constexpr (Sample) {
+          if (r == TraceRow(blockIdx.y, panel.rows))
+            trace[blockIdx.y * Width + col + c + half] =
+                make_float4(v, area[j][i], radius, redo ? 1.f : 0.f);
+        } else if constexpr (Trace) {
           trace[(first + r) * Width + col + c + half] =
               make_float4(v, area[j][i], radius, redo ? 1.f : 0.f);
+        }
       }
       *reinterpret_cast<__nv_bfloat162*>(panel.out + dst) =
           __halves2bfloat162(pair[0], pair[1]);
@@ -347,7 +386,7 @@ constexpr size_t Scratch(int rows) {
 }
 static_assert(Scratch(8192) <= (32u << 20));
 
-template <int Width = kOutputs>
+template <int Width = kOutputs, bool Sample = false>
 inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
                 uint16_t* out, uint16_t* gate, int m, void* scratch,
                 size_t bytes, cudaStream_t stream, float4* trace = nullptr) {
@@ -372,7 +411,12 @@ inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
   const dim3 grid(Width / kSide, (m + kSide - 1) / kSide);
   Measure<Width><<<Width + m, kPacks, 0, stream>>>(a, norms);
   if (cudaGetLastError() != cudaSuccess) return false;
-  if (trace)
+  if constexpr (Sample) {
+    static_assert(Width == kOutputs);
+    if (!trace) return false;
+    Screen<true, Width, true><<<grid, kThreads, 0, stream>>>(
+        a, norms, flags, m, trace);
+  } else if (trace)
     Screen<true, Width><<<grid, kThreads, 0, stream>>>(a, norms, flags, m, trace);
   else
     Screen<false, Width><<<grid, kThreads, 0, stream>>>(a, norms, flags, m, nullptr);
