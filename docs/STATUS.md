@@ -132,6 +132,8 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 [超连接降维](evidence/qwen4-35b-terminal-20270102/README.md#c17-单行超连接的差距)
 占主要解码差距。vLLM 使用并行归约。原序路径不能直接套用，160 张
 权重中也没有零值可跳过。下轮比较有序供数与专家、稀疏注意力的实际空间。
+[B19](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8306219828)
+在原 128 行队列中直接展开成对 BF16，先查重算内循环的机器指令。
 本批只在研究分支试验，严格主线和设备登记保持不变。
 
 [普通推理重算试验及 16K 诊断](evidence/qwen4-35b-repair-reuse-20270101/README.md)

@@ -25,8 +25,22 @@ constexpr int kGroup = 4;
 struct alignas(16) Pack {
   __nv_bfloat16 v[8];
 };
+
+// The asynchronous copy writes the original little-endian BF16 bytes.
+// Both lanes expand to the high half of an FP32 word. The odd lane is
+// already there, so clear the low half instead of shifting it twice.
+struct alignas(16) RepairPack {
+  uint32_t words[4];
+
+  __device__ __forceinline__ float At(int channel) const {
+    const uint32_t pair = words[channel / 2];
+    return __uint_as_float(channel % 2 ? pair & 0xffff0000u : pair << 16);
+  }
+};
+static_assert(sizeof(RepairPack) == sizeof(Pack));
+
 using Mask = unsigned long long;
-using PairTile = Pack[2 * kSide][kSlice + 1];
+using PairTile = RepairPack[2 * kSide][kSlice + 1];
 static_assert(sizeof(Mask) == 8 && sizeof(Pack) == 16);
 static_assert(2 * sizeof(PairTile) + kThreads * sizeof(uint2) + sizeof(int) <=
               48 * 1024);
@@ -316,14 +330,13 @@ __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
         const PairTile& tile = tiles[slot];
 #pragma unroll 2
         for (int u = 0; u < kSlice; ++u) {
-          const Pack a = tile[row][u];
+          const RepairPack a = tile[row][u];
 #pragma unroll
           for (int i = 0; i < kGroup; ++i) {
-            const Pack b = tile[kSide + c[i]][u];
+            const RepairPack b = tile[kSide + c[i]][u];
 #pragma unroll
             for (int v = 0; v < 8; ++v)
-              acc[i] = __fmaf_rn(__bfloat162float(a.v[v]),
-                                 __bfloat162float(b.v[v]), acc[i]);
+              acc[i] = __fmaf_rn(a.At(v), b.At(v), acc[i]);
           }
         }
       }
@@ -380,7 +393,8 @@ inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
   Repair<Width><<<grid, kThreads, 0, stream>>>(a, flags, m);
   if (cudaGetLastError() != cudaSuccess) return false;
   static const bool announced = [] {
-    std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3\n",
+    std::fprintf(stderr,
+                 "[gdn-handoff] width=%d slices=%d buffers=3 repair=pair32\n",
                  Width, kPacks / kSlice);
     if constexpr (Width == kOutputs)
       std::fprintf(stderr,
