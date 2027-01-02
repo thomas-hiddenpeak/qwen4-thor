@@ -1,0 +1,267 @@
+{
+  "vllm": {
+    "trace": "5a5a980948904560c4d50ab61e310e444df2bb1d20a533cb6ed14b6de7d74708",
+    "worker": 963215,
+    "phase": "steady",
+    "windows": 225,
+    "total_ns": 126558811,
+    "union_ns": 115795483,
+    "alone_ns": 104548283,
+    "same_stream_pairs": 5215,
+    "other_stream_pairs": 0,
+    "times": {
+      "qsa.core": [
+        11250,
+        126558811,
+        115795483
+      ]
+    },
+    "details": [
+      [
+        "qsa.core",
+        "_qsa_merge_splitk_kernel",
+        1,
+        16,
+        1,
+        2250,
+        8338176
+      ],
+      [
+        "qsa.core",
+        "_qsa_mqa_paged_uniform_kernel",
+        1,
+        77,
+        1,
+        2250,
+        25814720
+      ],
+      [
+        "qsa.core",
+        "_qsa_prepare_kernel",
+        21,
+        1,
+        1,
+        2250,
+        18536640
+      ],
+      [
+        "qsa.core",
+        "_qsa_sparse_paged_gqa_splitk_kernel",
+        1,
+        2,
+        64,
+        2250,
+        48115392
+      ],
+      [
+        "qsa.core",
+        "persistent_topk_kernel",
+        1,
+        1,
+        1,
+        2250,
+        25753883
+      ]
+    ]
+  },
+  "C17": {
+    "trace": "81439d2d4dec9f46dceeb4a4e52394dac893fa92d22f3510f09dadaa8b4c241d",
+    "worker": 1119362,
+    "phase": "steady",
+    "windows": 225,
+    "total_ns": 271556768,
+    "union_ns": 271556768,
+    "alone_ns": 271556768,
+    "same_stream_pairs": 0,
+    "other_stream_pairs": 0,
+    "times": {
+      "qsa.core": [
+        29250,
+        271556768,
+        271556768
+      ]
+    },
+    "details": [
+      [
+        "qsa.core",
+        "BuildCompressedKKernel",
+        1,
+        1,
+        1,
+        2250,
+        4983808
+      ],
+      [
+        "qsa.core",
+        "DecodeFinalTopkExpandKernel",
+        1,
+        1,
+        1,
+        2250,
+        41948128
+      ],
+      [
+        "qsa.core",
+        "DecodeSliceLocalTopkKernel",
+        3,
+        1,
+        1,
+        2250,
+        43719744
+      ],
+      [
+        "qsa.core",
+        "Finish",
+        16,
+        1,
+        1,
+        2250,
+        27777088
+      ],
+      [
+        "qsa.core",
+        "IndexerQueryNormRopeKernel",
+        4,
+        1,
+        1,
+        2250,
+        7169536
+      ],
+      [
+        "qsa.core",
+        "OnePassScoreKernel",
+        513,
+        1,
+        1,
+        50,
+        1098880
+      ],
+      [
+        "qsa.core",
+        "OnePassScoreKernel",
+        514,
+        1,
+        1,
+        320,
+        6988320
+      ],
+      [
+        "qsa.core",
+        "OnePassScoreKernel",
+        515,
+        1,
+        1,
+        320,
+        6983648
+      ],
+      [
+        "qsa.core",
+        "OnePassScoreKernel",
+        516,
+        1,
+        1,
+        320,
+        6992288
+      ],
+      [
+        "qsa.core",
+        "OnePassScoreKernel",
+        517,
+        1,
+        1,
+        320,
+        7006816
+      ],
+      [
+        "qsa.core",
+        "OnePassScoreKernel",
+        518,
+        1,
+        1,
+        320,
+        6996128
+      ],
+      [
+        "qsa.core",
+        "OnePassScoreKernel",
+        519,
+        1,
+        1,
+        320,
+        6994112
+      ],
+      [
+        "qsa.core",
+        "OnePassScoreKernel",
+        520,
+        1,
+        1,
+        280,
+        6134752
+      ],
+      [
+        "qsa.core",
+        "PartialRopeKernel",
+        1,
+        1,
+        1,
+        2250,
+        5172704
+      ],
+      [
+        "qsa.core",
+        "PartialRopeKernel",
+        2,
+        1,
+        1,
+        2250,
+        7173760
+      ],
+      [
+        "qsa.core",
+        "Products",
+        129,
+        2,
+        1,
+        2250,
+        40506304
+      ],
+      [
+        "qsa.core",
+        "QKDeinterleaveNormKernel",
+        18,
+        1,
+        1,
+        2250,
+        5509728
+      ],
+      [
+        "qsa.core",
+        "Scores",
+        129,
+        2,
+        1,
+        2250,
+        30638240
+      ],
+      [
+        "qsa.core",
+        "WriteIndexRawKernel",
+        1,
+        1,
+        1,
+        2250,
+        3337568
+      ],
+      [
+        "qsa.core",
+        "WriteKVKernel",
+        2,
+        1,
+        1,
+        2250,
+        4425216
+      ]
+    ]
+  }
+}

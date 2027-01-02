@@ -1,0 +1,90 @@
+{
+  "inputs": {
+    "queue-totals.json": "8c1362c77939b57d26710517c97c2be96956406a2ba40e9a284e92d3009f4c2a",
+    "singlepack-intervals.json": "bf0c883ee20e32b7272e01040929da034ce1bd3f9c4af103d4ba713e8def6689",
+    "exclusive-terms.json": "5344125631c5705e40fd336326b369b88ade619dfc74ee8929b490e5aa8ac208"
+  },
+  "queue_4074": {
+    "qkv": {
+      "panels": 61440,
+      "groups": 27054267,
+      "batches": 70987,
+      "warps": 875234,
+      "selected": 96493422,
+      "old": 112029952,
+      "new_min": 97446656,
+      "new_max": 103160544
+    },
+    "qsa": {
+      "panels": 20480,
+      "groups": 7246905,
+      "batches": 21073,
+      "warps": 236343,
+      "selected": 25083104,
+      "old": 30251904,
+      "new_min": 25399200,
+      "new_max": 27303808
+    },
+    "shared": {
+      "panels": 10240,
+      "groups": 4315082,
+      "batches": 10852,
+      "warps": 139832,
+      "selected": 15305618,
+      "old": 17898496,
+      "new_min": 15465184,
+      "new_max": 16417472
+    },
+    "z": {
+      "panels": 30720,
+      "groups": 7687730,
+      "batches": 30734,
+      "warps": 255074,
+      "selected": 24901132,
+      "old": 32649472,
+      "new_min": 25375776,
+      "new_max": 28232704
+    },
+    "all": {
+      "panels": 122880,
+      "groups": 46303984,
+      "batches": 133646,
+      "warps": 1506483,
+      "selected": 161783276,
+      "old": 192829824,
+      "new_min": 163686752,
+      "new_max": 175114560
+    }
+  },
+  "timeline_ns": {
+    "C17": 12781159200,
+    "vllm": 3798930144,
+    "exclusive_difference": {
+      "gap": 473112405,
+      "gdn.core": 621468547,
+      "gdn.core+gdn.out": -34336,
+      "gdn.in": 2898316608,
+      "gdn.in+hc": -86592,
+      "gdn.out": 1328681376,
+      "gdn.out+hc": -475296,
+      "hc": 1598471399,
+      "hc+moe": -174208,
+      "hc+other": -27360,
+      "hc+ple": -1536,
+      "hc+qsa.in": -20704,
+      "hc+qsa.out": -139424,
+      "moe": -32930018,
+      "moe+other": -1873120,
+      "other": 208282881,
+      "other+ple": -576,
+      "other+qsa.core": 53312,
+      "ple": 125675648,
+      "qsa.core": 518441537,
+      "qsa.core+qsa.in": -23104,
+      "qsa.core+qsa.out": -5376,
+      "qsa.in": 804061056,
+      "qsa.out": 443322145,
+      "vocab": -1866208
+    }
+  }
+}

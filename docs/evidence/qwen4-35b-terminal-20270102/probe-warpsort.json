@@ -1,0 +1,19 @@
+{
+  "source": "15ce2940142cbd25c3e6c87291856eba6260453c",
+  "fixture": "d7e131f57875929df07b684d439866d4f8c334e9262da8f8188ce941db289339",
+  "program": "5b24468ec64a02135b270d3cbd6d16abb1a77a183beef16c86d294e33e51a502",
+  "workspace": "65733a677c487888c78ee49e48555f43987fec35",
+  "child": {
+    "utc": "2027-01-02T12:15:22.828726+00:00",
+    "monotonic": 7082205.345606292,
+    "pid": 1143459,
+    "event": "child_started",
+    "child_pid": 1143463
+  },
+  "library": "9b9821df651f33dc663251824677d96ee1e94ce835f9af6825988011625122c5",
+  "log": [
+    "network rows=256 checked=1048576",
+    "short cases=175 checked=359275",
+    "long cases=52, 655620 values/IDs/positions bit-exact"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "after30": {
+    "pairs": 39,
+    "matched": 606686,
+    "bytes": 3431309312,
+    "retained": 6655
+  },
+  "after35": {
+    "pairs": 5,
+    "matched": 93055,
+    "bytes": 1039532032,
+    "retained": 521
+  }
+}
