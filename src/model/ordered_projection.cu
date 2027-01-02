@@ -22,6 +22,7 @@ static_assert(sizeof(Pack) == 16);
 // output dimensions are parallel; each accumulator still visits K in order.
 constexpr int kSide = 128;
 constexpr int kDepth = 32;
+constexpr int kHalf = kDepth / 2;
 constexpr int kThreads = 256;
 constexpr int kPerThread = kSide / 16;
 static_assert(kThreads == 16 * 16 && kDepth == 4 * 8);
@@ -29,13 +30,13 @@ static_assert(kThreads == 16 * 16 && kDepth == 4 * 8);
 struct alignas(16) Quad {
   float value[4];
 };
-using SharedTile = Quad[kDepth][kSide / 4];
-static_assert(kSide == 128 && sizeof(SharedTile) == 16384);
+using SharedTile = Quad[kHalf][kSide / 4];
+static_assert(kSide == 128 && sizeof(SharedTile) == 8192);
 
-// Four lanes stage different K groups for the same row. Give each group
-// its own eight banks without breaking the alignment of a four-row read.
+// Two lanes stage adjacent packs of a row. Their 16-row spans occupy
+// disjoint banks and still allow aligned four-row reads.
 __device__ __forceinline__ int QuadIndex(int quad, int group) {
-  return quad ^ (group * 2);
+  return quad ^ (group * 4);
 }
 
 // Each lane owns two groups of four adjacent rows or columns.
@@ -43,45 +44,35 @@ __device__ __forceinline__ int OutputOffset(int lane, int index) {
   return 4 * lane + (index % 4) + (index / 4) * (kSide / 2);
 }
 
-// Two fixed rows per lane. An unused row in the last tile can read the
+// One fixed row per lane. An unused row in the last tile can read the
 // first valid row instead: no dot product mixes rows and only r < m is
 // stored. Choose the source once, outside the loop over channels.
 struct TileReader {
-  const Pack* rows[2];
+  const Pack* row;
 
   __device__ TileReader(const Pack* matrix, int packs, int count) {
-    static_assert(kSide * 4 == kThreads * 2);
-#pragma unroll
-    for (int i = 0; i < 2; ++i) {
-      const int row = threadIdx.x / 4 + i * (kThreads / 4);
-      const size_t src = row < count ? row : 0;
-      rows[i] = matrix + src * packs + threadIdx.x % 4;
-    }
+    static_assert(kSide * 2 == kThreads && kHalf == 16);
+    const int r = threadIdx.x / 2;
+    const size_t src = r < count ? r : 0;
+    row = matrix + src * packs + threadIdx.x % 2;
   }
 
-  using Slice = Pack[2][kThreads];
+  using Slice = Pack[kThreads];
 
   __device__ __forceinline__ void Fetch(int base, Slice& slice) const {
-#pragma unroll
-    for (int i = 0; i < 2; ++i)
-      __pipeline_memcpy_async(&slice[i][threadIdx.x], rows[i] + base,
-                              sizeof(Pack));
+    __pipeline_memcpy_async(&slice[threadIdx.x], row + base, sizeof(Pack));
   }
 
   static __device__ __forceinline__ void Stage(const Slice& slice,
                                                SharedTile& tile) {
-    const int group = threadIdx.x % 4;
+    const int group = threadIdx.x % 2;
+    const Pack values = slice[threadIdx.x];
+    const int row = threadIdx.x / 2;
+    const int quad = QuadIndex(row / 4, group);
 #pragma unroll
-    for (int i = 0; i < 2; ++i) {
-      const Pack values = slice[i][threadIdx.x];
-      const int row = threadIdx.x / 4 + i * (kThreads / 4);
-      const int quad = QuadIndex(row / 4, group);
-#pragma unroll
-      for (int j = 0; j < 8; ++j) {
-        tile[group * 8 + j][quad].value[row % 4] =
-            __bfloat162float(values.value[j]);
-      }
-    }
+    for (int j = 0; j < 8; ++j)
+      tile[group * 8 + j][quad].value[row % 4] =
+          __bfloat162float(values.value[j]);
   }
 };
 
@@ -94,9 +85,8 @@ template <bool VectorStore>
 __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
     const Pack* __restrict__ x, const Pack* __restrict__ w,
     __nv_bfloat16* __restrict__ out, int m, int n, int packs) {
-  __shared__ SharedTile xs;
-  __shared__ SharedTile ws;
-  __shared__ TileReader::Slice next_x, next_w;
+  __shared__ SharedTile xs[2], ws[2];
+  __shared__ TileReader::Slice next_x[2], next_w[2];
   static_assert(2 * (sizeof(xs) + sizeof(next_x)) == 48 * 1024);
   const int row = blockIdx.x * kSide;
   const int col = blockIdx.y * kSide;
@@ -105,31 +95,38 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
   float accum[kPerThread][kPerThread] = {};
   const TileReader inputs(x + static_cast<size_t>(row) * packs, packs, m - row);
   const TileReader weights(w + static_cast<size_t>(col) * packs, packs, kSide);
-  inputs.Fetch(0, next_x);
-  weights.Fetch(0, next_w);
-  __pipeline_commit();
-  for (int base = 0; base < packs; base += kDepth / 8) {
-    // Each thread expands only its own completed copies. The block barrier
-    // publishes both FP32 tiles before anyone reuses the packed storage.
-    __pipeline_wait_prior(0);
-    TileReader::Stage(next_x, xs);
-    TileReader::Stage(next_w, ws);
+  // Dispatch guarantees at least two complete halves. Each thread expands
+  // only its own packed data. Publishing an expanded half also retires all
+  // reads from the other half before the next iteration can replace it.
+  constexpr int step = kHalf / 8;
+#pragma unroll
+  for (int slot = 0; slot < 2; ++slot) {
+    inputs.Fetch(slot * step, next_x[slot]);
+    weights.Fetch(slot * step, next_w[slot]);
+    __pipeline_commit();
+  }
+#pragma unroll 2
+  for (int base = 0; base < packs; base += step) {
+    const int slot = base / step % 2;
+    __pipeline_wait_prior(1);
+    TileReader::Stage(next_x[slot], xs[slot]);
+    TileReader::Stage(next_w[slot], ws[slot]);
     __syncthreads();
-    const int next = base + kDepth / 8;
+    const int next = base + 2 * step;
     if (next < packs) {
-      inputs.Fetch(next, next_x);
-      weights.Fetch(next, next_w);
-      __pipeline_commit();
+      inputs.Fetch(next, next_x[slot]);
+      weights.Fetch(next, next_w[slot]);
     }
+    __pipeline_commit();  // Keep a younger group even for the last wait.
     // Keep each shared-memory address within the slice a compile-time
     // offset. The dependent FMA chain for each output still runs in order.
 #pragma unroll
-    for (int p = 0; p < kDepth; ++p) {
+    for (int p = 0; p < kHalf; ++p) {
       Quad a[2], b[2];
 #pragma unroll
       for (int i = 0; i < 2; ++i) {
-        a[i] = xs[p][QuadIndex(ty + i * 16, p / 8)];
-        b[i] = ws[p][QuadIndex(tx + i * 16, p / 8)];
+        a[i] = xs[slot][p][QuadIndex(ty + i * 16, p / 8)];
+        b[i] = ws[slot][p][QuadIndex(tx + i * 16, p / 8)];
       }
 #pragma unroll
       for (int i = 0; i < kPerThread; ++i) {
@@ -139,7 +136,6 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
                                   b[j / 4].value[j % 4], accum[i][j]);
       }
     }
-    __syncthreads();
   }
 #pragma unroll
   for (int i = 0; i < kPerThread; ++i) {
