@@ -802,24 +802,13 @@ static Status HyperConnectionMixImpl(
   // 2. down = normed @ W_down^T  ([T, hc_dim] x [lr, hc_dim]^T -> [T, lr]).
   HcT(1, stream, true);
   Status s;
-  const bool activate = paired_inject && StudyPrefillEnabled() &&
-                        !HcMixSubTiming::Instance().active() &&
-                        !std::getenv("Q4T_OP_CAPTURE");
   if (paired_inject) {
     std::span<const uint16_t> up;
     if (w.mix_up && !w.mix_up_fp8.w)
       up = {w.mix_up, static_cast<size_t>(hc_dim) * lr};
     if (!OrderedHcPair(normed, w.mix_down, w.block_inject, d_down,
-                       paired_inject, stream, up,
-                       activate ? HcPairOutput::kActivated
-                                : HcPairOutput::kRaw)) {
+                       paired_inject, stream, up)) {
       s = Status::Fail("HC paired projection failed");
-    } else if (activate) {
-      static const bool announced = [] {
-        std::fprintf(stderr, "[hc-pair] activation=rounded-bf16\n");
-        return true;
-      }();
-      (void)announced;
     } else {
       MaybeCaptureMixDown(normed, w.mix_down, d_down, T, lr, hc_dim);
     }
@@ -832,7 +821,7 @@ static Status HyperConnectionMixImpl(
     return s;
   }
   // 3. silu(down/hc) in place, with BF16 output.
-  if (!activate) {
+  {
     const int total = T * lr;
     HcT(2, stream, true);
     if (paired_inject) {
@@ -851,25 +840,11 @@ static Status HyperConnectionMixImpl(
     }
   }
   // 4. up = silu_down @ W_up^T  ([T, lr] x [hc_dim, lr]^T -> [T, hc_dim]).
-  bool mixed_in_up = false;
   HcT(3, stream, true);
-  if (activate && mix_scratch && !w.mix_up_fp8.w && T == 1 && hc == 4 &&
-      hs == 2048 && lr == 256 && OrderedProjectionScope::Enabled()) {
-    if (!StudyHcRowMix(d_down, w.mix_up, normed, mixed, stream)) {
-      s = Status::Fail("HC single-row mix failed");
-    } else {
-      mixed_in_up = true;
-      static const bool announced = [] {
-        std::fprintf(stderr, "[hc-row-mix] channels=8 branches=4\n");
-        return true;
-      }();
-      (void)announced;
-    }
-  } else if (hc == 4 && hs == 2048 && lr == 256 && T >= 128 && T <= 8192 &&
+  if (hc == 4 && hs == 2048 && lr == 256 && T >= 128 && T <= 8192 &&
       OrderedProjectionScope::Enabled() && StudyPrefillEnabled()) {
     if (!StudyHcUp(d_down, w.mix_up, d_up, T, workspace, workspace_bytes,
-                   stream, mix_scratch ? normed : nullptr, mixed,
-                   &mixed_in_up))
+                   stream))
       s = Status::Fail("HC up study failed");
   } else {
     s = CheckGemm(ProjGemm(d_down, w.mix_up, &w.mix_up_fp8, d_up, T, hc_dim,
@@ -881,7 +856,7 @@ static Status HyperConnectionMixImpl(
     return s;
   }
   // 5. gate + mean.
-  if (!mixed_in_up) {
+  {
     HcT(4, stream, true);
     const int total = T * hs;
     const bool paired = hc == 4 && hs == 2560 &&

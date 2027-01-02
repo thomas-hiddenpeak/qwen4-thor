@@ -1,0 +1,48 @@
+{
+  "source": "c03b5c06863651cfa222bee4faeedf22468c6352",
+  "fixture": "36e69da4df468dedb3eff6e946faa74ff84a6e15cb1d2d29a7bfa6b7a048bef1",
+  "program": "31e9e21b254f7c15f3bc9f9025bf7fba3504a2dc8f846b527e9e5985dd4587d7",
+  "workspace": "cc162615a85697bb47228b7284b7c608e97fe97e",
+  "cases": [
+    {
+      "layers": 29,
+      "steps": 225,
+      "changed": 19,
+      "rejected": 4,
+      "guards": true,
+      "same": true
+    },
+    {
+      "qsa": 29,
+      "shapes": 17664,
+      "captures": 5,
+      "bypass": 3,
+      "distinct_adjacent": 28,
+      "packed": 12713984,
+      "score_words": 67279,
+      "guards": true,
+      "equal": true
+    },
+    {
+      "hc_mix": 12,
+      "outputs": 24576,
+      "separate": 24576,
+      "rejected": 6,
+      "guards": true,
+      "equal": true
+    }
+  ],
+  "graphs": [
+    "[fixed-graph] released layers=7777777775 nodes=29 launches=6525 reuse=6496 bypass=19 failed=0",
+    "[fixed-graph] released layers=0 nodes=0 launches=0 reuse=0 bypass=0 failed=1",
+    "[fixed-graph] released layers=0 nodes=0 launches=0 reuse=0 bypass=0 failed=1",
+    "[fixed-graph] released layers=888 nodes=47 launches=26 reuse=21 bypass=3 failed=0"
+  ],
+  "child": {
+    "utc": "2027-01-02T15:05:37.506576+00:00",
+    "monotonic": 7092420.023457167,
+    "pid": 1249103,
+    "event": "child_started",
+    "child_pid": 1249107
+  }
+}

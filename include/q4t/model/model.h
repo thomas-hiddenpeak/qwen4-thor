@@ -22,7 +22,6 @@
 
 #include <array>
 #include <cstdint>
-#include <memory>
 #include <span>
 #include <string>
 #include <vector>
@@ -49,11 +48,6 @@ enum class LogitsRows { kAllRows, kLastRow };
 
 // Packed prefill output order follows the input sequence order, not slot IDs.
 enum class PrefillBatchLogitsRows { kAllRows, kSequenceLastRows };
-
-class FixedDecodeGraphs;
-struct DropDecodeGraphs {
-  void operator()(FixedDecodeGraphs*) const noexcept;
-};
 
 // Static configuration of the model (all from config.json / the checkpoint).
 struct ModelConfig {
@@ -172,8 +166,6 @@ struct Model {
     int ready = 0;
   };
   mutable GdnCache gdn_cache;
-  // Ordinary 35B research path only. Never share graphs between models.
-  mutable std::unique_ptr<FixedDecodeGraphs, DropDecodeGraphs> decode_graphs;
   size_t ScratchBytes() const {
     return gdn_cache.ready ? token_ws_bytes : ws_bytes;
   }

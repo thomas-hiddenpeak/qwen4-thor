@@ -1,0 +1,50 @@
+[
+  {
+    "tag": "branchmix-repeat",
+    "server_log": "fec326b96b76be2b25727e27e3aca29ab2d26f7db001dc01c990abd751c2bc95",
+    "events": [
+      {
+        "index": 0,
+        "kind": "warmup",
+        "save_ms": 275.599,
+        "client_first_s": 11.86065520066768
+      },
+      {
+        "index": 1,
+        "kind": "warmup",
+        "save_ms": 356.882,
+        "client_first_s": 11.954081556759775
+      },
+      {
+        "index": 2,
+        "kind": "measure",
+        "save_ms": 276.075,
+        "client_first_s": 11.851547158323228
+      },
+      {
+        "index": 3,
+        "kind": "measure",
+        "save_ms": 1663.045,
+        "client_first_s": 13.249631966464221
+      },
+      {
+        "index": 4,
+        "kind": "measure",
+        "save_ms": 267.966,
+        "client_first_s": 11.857810000889003
+      }
+    ]
+  },
+  {
+    "tag": "profile-branchmix",
+    "server_log": "88d4fe9060e316b90249fa203ea3889a461b582e086142811950c209e056168c",
+    "events": [
+      {
+        "index": 2,
+        "kind": "measure",
+        "save_ms": 2741.992,
+        "client_first_s": 14.49084554798901
+      }
+    ]
+  }
+]

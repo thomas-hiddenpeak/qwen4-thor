@@ -1,0 +1,223 @@
+{
+  "binary": "9c9afc8f2b0ab5bc9de4d6a0908492f23e20ffefb1aa78d876c64b5985a60bcf",
+  "server_log": "88d4fe9060e316b90249fa203ea3889a461b582e086142811950c209e056168c",
+  "tool": "62d8719cee3bd4e5f978dcdb4a153ad9a0d83b9f00754090e2395e31f531e3b3",
+  "options": [
+    "--max-prefill",
+    "4096",
+    "--max-len",
+    "17664",
+    "--max-seq",
+    "1",
+    "--no-mtp",
+    "--max-tokens",
+    "256",
+    "--startup-plan",
+    "required"
+  ],
+  "quota": {
+    "event": "server_destroyed",
+    "enabled": true,
+    "limit_bytes": 118728574156,
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "peak_bytes": 25550820640,
+    "entries": 0,
+    "poisoned": false,
+    "byte_rejections": 0,
+    "entry_rejections": 0,
+    "stream_rejections": 0,
+    "contract_failures": 0,
+    "backend_failures": 0,
+    "scope": "process_requested_cuda_bytes",
+    "physical_ram_limit": false
+  },
+  "reservation": [
+    {
+      "schema": 1,
+      "event": "prepared",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 25432266000,
+      "allocated": 1289,
+      "consumed": 0,
+      "freed": 0,
+      "unhanded_remaining": 1289,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": false,
+      "finalized": false,
+      "active": true,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "ddbd8d3242c564c5e747f4c18a616b636e430efb35899062633ce3f9adb7a72f"
+    },
+    {
+      "schema": 1,
+      "event": "startup_complete",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 25432266000,
+      "allocated": 1289,
+      "consumed": 1289,
+      "freed": 0,
+      "unhanded_remaining": 0,
+      "handed_live": 1289,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": false,
+      "active": true,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "ddbd8d3242c564c5e747f4c18a616b636e430efb35899062633ce3f9adb7a72f"
+    },
+    {
+      "schema": 1,
+      "event": "finalized",
+      "status": "PASS",
+      "count": 1289,
+      "device_bytes": 25432266000,
+      "allocated": 1289,
+      "consumed": 1289,
+      "freed": 1289,
+      "unhanded_remaining": 0,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "error": "none",
+      "backend_rc": 0,
+      "error_index": 0,
+      "prepared": true,
+      "startup_complete": true,
+      "finalized": true,
+      "active": false,
+      "strategy": "stable_descending_bytes",
+      "plan_sha256": "ddbd8d3242c564c5e747f4c18a616b636e430efb35899062633ce3f9adb7a72f"
+    }
+  ],
+  "cache": [
+    {
+      "request": "chatcmpl-auto-0a34f1055e6aa98645aa51a90f274cdb",
+      "event": "restore",
+      "prefix": "0",
+      "ms": "0.002",
+      "error": "none",
+      "source": "session",
+      "layout": "target"
+    },
+    {
+      "request": "chatcmpl-auto-0a34f1055e6aa98645aa51a90f274cdb",
+      "event": "save",
+      "prefix": "16383",
+      "ms": "2741.992",
+      "disk_bytes": "452706304",
+      "error": "none",
+      "layout": "target",
+      "source": "shared"
+    }
+  ],
+  "requests": [
+    {
+      "id": "chatcmpl-auto-0a34f1055e6aa98645aa51a90f274cdb",
+      "elapsed_ms": "20635.688",
+      "released": "1",
+      "outcome": "success"
+    }
+  ],
+  "exit": 0,
+  "rows": [
+    {
+      "length": 16384,
+      "index": 2,
+      "kind": "measure",
+      "source_sha256": "3f6bb9d6f78e0293b56acd4714dd68cb7d6d1d293402031ce9d5a216bcaf9d75",
+      "input_sha256": "47e5cdee6662b73fac35e8560d940ea6b398a9c6631e45a9dd864b93092ed8fb",
+      "entry": "prompt",
+      "q4t": {
+        "first_s": 14.49084554798901,
+        "last_s": 20.636167482472956,
+        "elapsed_s": 20.63642669469118,
+        "decode_tps": 41.49497824826547,
+        "request_id": "chatcmpl-auto-0a34f1055e6aa98645aa51a90f274cdb",
+        "output_sha256": "94784ab719c068906f6b0d7e74bb90fa9879590778139b198b4a0a74edb7b4a5",
+        "chunks": 256,
+        "prompt_tokens": 16384,
+        "completion_tokens": 256,
+        "finish": "length",
+        "input_sha256": "47e5cdee6662b73fac35e8560d940ea6b398a9c6631e45a9dd864b93092ed8fb"
+      }
+    }
+  ],
+  "shutdown": {
+    "launcher": 0,
+    "shutdown": 0
+  },
+  "trace": "6b1a0e589380c3309918fcc34610cc342c91c864f03095c7434202da0c7131c4",
+  "capture": "8dc276529d186e7c18afa047d668078e3bc1af85c7d15de79277fa90cf5bc14f",
+  "driver": "b7e3cc25d99fddf4adea2c7a1ac743c72e81eaf3dc7c0cead0521234e91b6066",
+  "modes": [
+    "[q4t][capabilities] requested=text-greedy mtp=0 media=0 max_seq=1",
+    "[q4t][capabilities] effective mtp=0 media_allowed=0 vision_loaded=0 max_seq=1",
+    "[study] gdn_pair=1 k=2048 qkv=8192 z=4096 tile=128x128 sample=16",
+    "[prefix-bf16] restore=0 rows=16383 blocks=124 logical=452706304 stored=359591936",
+    "[35b] gdn_decode_views layers=30 front=134435072 slot=38928640 workspace=958726144"
+  ],
+  "workspace": "cc162615a85697bb47228b7284b7c608e97fe97e",
+  "source": "c03b5c06863651cfa222bee4faeedf22468c6352",
+  "pid": 1250578,
+  "counts": {
+    "mtp_workspace=0 ": 1,
+    "[prediction]": 0,
+    "[mtp-accept]": 0,
+    "[study]": 1,
+    "[gdn-pair-check]": 0
+  },
+  "wrapper": "54a82d66646da2167d0ad6a9c7af9fedd7f8d5520b3419c48cf374baa6f5fa82",
+  "mix_row": [
+    "[hc-row-mix] channels=8 branches=4"
+  ],
+  "graphs": [
+    "[fixed-graph] released layers=fffffffffd nodes=859 launches=8775 reuse=8736 bypass=0 failed=0"
+  ],
+  "stagger": [
+    "[qsa-study] stages=3 heads=8"
+  ],
+  "row": [
+    "[expert-row] route=4 shared=rounded-bf16"
+  ],
+  "share": [
+    "[expert-pack] groups=8 compare=scale-bits lanes=8"
+  ],
+  "feed": [
+    "[hc-feed] blocks=20 columns=13 packs=64 shared=57792 pair32=1"
+  ],
+  "activation": [
+    "[hc-pair] activation=rounded-bf16"
+  ],
+  "outs": [
+    "[35b] packed_output layers=40 bytes=512782208 dense=671088640"
+  ],
+  "overlap": [],
+  "handoff": [
+    "[gdn-handoff] width=12288 slices=64 buffers=3 span=16 repair_sync=1 plane=8",
+    "[gdn-handoff] width=1024 slices=64 buffers=3 span=16 repair_sync=1 plane=8",
+    "[gdn-handoff] width=8192 slices=64 buffers=3 span=16 repair_sync=1 plane=8"
+  ],
+  "study": [
+    "[study] gdn_pair=1 k=2048 qkv=8192 z=4096 tile=128x128 sample=16"
+  ],
+  "single": [
+    "[single-screen] k=2048 width=1024 tile=128x128",
+    "[single-screen] k=2048 width=8192 tile=128x128"
+  ],
+  "up": [
+    "[hc-up] k=256 width=8192 resident=64x128 mix=4x32"
+  ]
+}

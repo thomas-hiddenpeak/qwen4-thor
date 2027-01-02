@@ -79,7 +79,6 @@ struct FullAttentionWeights {
   uint16_t* k_proj = nullptr;  // [nkv*hd, hs]
   uint16_t* v_proj = nullptr;  // [nkv*hd, hs]
   uint16_t* o_proj = nullptr;  // [hs, nq*hd]
-  bool packed_output = false;  // 35B study only, reversible BF16 device layout.
   uint16_t* q_norm = nullptr;  // [hd] (centered)
   uint16_t* k_norm = nullptr;  // [hd] (centered)
   // QSA indexer
@@ -163,8 +162,6 @@ Status LoadFullAttention(const io::WeightLoader& loader, const std::string& pref
 // prefill batch (T > 4, d_seq_id non-null). Only index scoring uses this view;
 // all persistent state still uses the pooled pointers and per-token slot IDs.
 // This selects the existing BF16 GEMM scoring arithmetic, not SIMT FP32 dots.
-// qsa_graph_groups is a checked dispatch bound for single-row capture.
-// Positions and visibility remain exact. Zero requests the ordinary launch.
 Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
                             uint16_t* out, const int* positions,
                             const int* rope_pos,
@@ -173,8 +170,7 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
                             void* workspace, size_t workspace_bytes,
                             cudaStream_t stream, const int* d_seq_id = nullptr,
                             int max_position = -1, int layer_id = -1,
-                            const uint16_t* single_sequence_scores = nullptr,
-                            int qsa_graph_groups = 0);
+                            const uint16_t* single_sequence_scores = nullptr);
 
 // Exact workspace bytes FullAttentionForward carves for `T` tokens: the
 // projection/logits/topk intermediates (256-byte aligned each, sized from the

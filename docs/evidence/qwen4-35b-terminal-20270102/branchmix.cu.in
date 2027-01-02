@@ -1,0 +1,485 @@
+// Compile with the study CUDA flags and q4t_text_capture link line.
+#include "src/model/fixed_decode_graphs.cuh"
+
+#include "src/model/qsa_graph_shape.cuh"
+#include "src/model/gdn_storage.cuh"
+#include "q4t/model/ordered_projection.h"
+
+#include <cuda_bf16.h>
+#include <algorithm>
+#include <vector>
+#include <array>
+#include <cstdlib>
+#include <cstdio>
+
+namespace {
+
+using Cache = q4t::model::FixedDecodeGraphs;
+using q4t::Status;
+
+void Require(bool v, int line = __builtin_LINE()) {
+  if (!v) {
+    std::fprintf(stderr, "assertion at %d\n", line);
+    std::abort();
+  }
+}
+
+void Cuda(cudaError_t e) { Require(e == cudaSuccess); }
+
+__global__ void Advance(unsigned* state, const unsigned* input, unsigned i) {
+  *state = *state * 1664525u + *input + i;
+}
+
+__global__ void Change(unsigned* input, unsigned value) {
+  *input = value;
+}
+
+}  // namespace
+
+void CacheCheck() {
+  std::array<unsigned, 2056> host;
+  host.fill(0x55aa55aau);
+  unsigned* state;
+  unsigned* input;
+  Cuda(cudaMalloc(&state, sizeof(host)));
+  Cuda(cudaMalloc(&input, sizeof(unsigned)));
+  Cuda(cudaMemcpy(state, host.data(), sizeof(host), cudaMemcpyHostToDevice));
+  const int slot = 0;
+  auto key = [&](int i) {
+    return Cache::Key{state + i, input, state + i + 1, state, sizeof(host),
+                      input, input, state + i + 1, state + i + 1, nullptr, &slot};
+  };
+  auto verify = [&] {
+    auto copy = host;
+    Cuda(cudaMemcpy(copy.data(), state, sizeof(host), cudaMemcpyDeviceToHost));
+    Require(copy == host);
+  };
+  int submitted = 0;
+  auto forward = [&](int i, cudaStream_t queue) -> Status {
+    ++submitted;
+    Advance<<<1, 1, 0, queue>>>(state + 1 + i, input, i);
+    Cuda(cudaGetLastError());
+    return {};
+  };
+  {
+    Cache cache;
+    for (unsigned step = 0; step < 225; ++step) {
+      Change<<<1, 1>>>(input, step);
+      Cuda(cudaGetLastError());
+      for (int i = 0; i < 40; ++i) {
+        if (i == 1 || i % 4 == 3) continue;
+        auto run = [&](cudaStream_t s) { return forward(i, s); };
+        Require(cache.Run(i, key(i), run).ok());
+        host[1 + i] = host[1 + i] * 1664525u + step + i;
+      }
+      if (step == 0 || step == 127 || step == 224) verify();
+    }
+    Require(submitted == 29);
+    cudaStream_t other;
+    Cuda(cudaStreamCreateWithFlags(&other, cudaStreamNonBlocking));
+    for (int i = 0; i < 19; ++i) {
+      auto k = key(0);
+      switch (i) {
+        case 0: k.layer = nullptr; break;
+        case 1: k.input = state; break;
+        case 2: k.output = state + 10; break;
+        case 3: k.workspace = input; break;
+        case 4: --k.bytes; break;
+        case 5: k.qkv = state; break;
+        case 6: k.z = state; break;
+        case 7: k.ssm = state; break;
+        case 8: k.conv = state; break;
+        case 9: k.stream = other; break;
+        case 10: k.sequence = nullptr; break;
+        case 11: k.groups = 512; break;
+        case 12: k.positions = &slot; break;
+        case 13: k.rope = &slot; break;
+        case 14: k.kv = state; break;
+        case 15: k.pages = &slot; break;
+        case 16: k.raw = input; break;
+        case 17: k.compressed = input; break;
+        case 18: k.offsets = reinterpret_cast<const size_t*>(state); break;
+      }
+      Require(cache.Run(0, k, [&](cudaStream_t q) {
+        Require(q == k.stream);
+        return forward(0, q);
+      }).ok());
+      Cuda(cudaStreamSynchronize(k.stream));
+      host[1] = host[1] * 1664525u + 224u;
+      Require(submitted == 30 + i);
+      verify();
+    }
+    Cuda(cudaStreamDestroy(other));
+    auto reject = [](cudaStream_t) -> Status { std::abort(); };
+    Require(!cache.Run(-1, key(0), reject).ok());
+    Require(!cache.Run(40, key(0), reject).ok());
+  }
+  for (bool fail : {false, true}) {
+    Cache cache;
+    auto run = [&](cudaStream_t stream) -> Status {
+      if (fail) {
+        forward(0, stream);
+        return Status::Fail("injected after recording work");
+      }
+      Require(forward(0, stream).ok());
+      Cuda(cudaMemsetAsync(state + 4, 0, 2048 * sizeof(float), stream));
+      return {};
+    };
+    auto s = cache.Run(0, key(0), run);
+    Require(!s.ok());
+    Require(s.message() == (fail ? "injected after recording work"
+                                 : "non-kernel fixed graph node"));
+    Require(!cache.Run(0, key(0), [](cudaStream_t) -> Status {
+      std::abort();
+    }).ok());
+  }
+  verify();
+  Cuda(cudaFree(input));
+  Cuda(cudaFree(state));
+  std::puts(R"({"layers":29,"steps":225,"changed":19,"rejected":4,"guards":true,"same":true})");
+}
+
+namespace {
+
+using namespace q4t::model;
+
+// Deterministic, finite samples. Leave the source model unopened.
+__global__ void Fill(uint16_t* p, int n, unsigned salt) {
+  const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
+  if (i >= unsigned(n)) return;
+  unsigned x = i + salt;
+  x ^= x >> 16;
+  x *= 0x7feb352du;
+  x ^= x >> 15;
+  x *= 0x846ca68bu;
+  x ^= x >> 16;
+  p[i] = 0x3b00u | (x & 0x81ffu);
+}
+
+struct Arena {
+  std::vector<void*> owned;
+  ~Arena() {
+    for (auto* p : owned) Cuda(cudaFree(p));
+  }
+  template <class T>
+  T* Get(int n) {
+    T* p;
+    Cuda(cudaMalloc(&p, n * sizeof(T)));
+    owned.push_back(p);
+    Cuda(cudaMemset(p, 0, n * sizeof(T)));
+    return p;
+  }
+  uint16_t* Random(int n, unsigned salt) {
+    auto* p = Get<uint16_t>(n);
+    Fill<<<(n + 255) / 256, 256>>>(p, n, salt);
+    Cuda(cudaGetLastError());
+    return p;
+  }
+};
+
+template <class T>
+std::vector<T> Read(T* p, int n) {
+  std::vector<T> v(n);
+  Cuda(cudaMemcpy(v.data(), p, n * sizeof(T), cudaMemcpyDeviceToHost));
+  return v;
+}
+
+constexpr int kCapacity = 17664;
+constexpr int kKv = kCapacity * 1024;
+constexpr int kIndex = kCapacity * 128 + 1;
+constexpr int kGuard = 128;
+
+struct State {
+  uint16_t* kv;
+  uint16_t* raw;
+  uint16_t* comp;
+  uint16_t* y;
+  char* workspace;
+  State(Arena& a, int bytes)
+      : kv(a.Random(kKv + kGuard, 22)),
+        raw(a.Random(kIndex + kGuard, 23)),
+        comp(a.Random(kIndex + kGuard, 24)),
+        y(a.Get<uint16_t>(2048 + kGuard)),
+        workspace(a.Get<char>(bytes + 256)) {}
+  void Clear(int bytes) const {
+    Cuda(cudaMemset(y, 0xa5, (2048 + kGuard) * 2));
+    Cuda(cudaMemset(workspace, 0xa5, bytes + 256));
+  }
+
+  // Carve the same single-row view as FullAttentionForward through top-k.
+  std::vector<int> Selected(int n) const {
+    constexpr int start =
+        (8192 + 512 + 512 + 4096 + 4096 + 512 + 128) * 2 + 2048 * 4;
+    auto* top = reinterpret_cast<int*>(workspace + start);
+    const int count = Read(top + (2052 + 63) / 64 * 64, 1)[0];
+    Require(count == std::min(n / 4, 512) * 4 + n % 4);
+    auto v = Read(top, 2052);
+    std::vector<bool> seen(n);
+    for (int i = 0; i < count; ++i) {
+      Require(v[i] >= 0 && v[i] < n && !seen[v[i]]);
+      seen[v[i]] = true;
+    }
+    for (int i = count; i < 2052; ++i) Require(v[i] == -1);
+    return v;
+  }
+};
+
+void QsaCheck() {
+  Arena a;
+  OrderedProjectionScope ordered(true);
+  FullAttentionWeights w;
+  w.hidden_size = 2048;
+  w.nq = 16;
+  w.max_len = kCapacity;
+  w.min_slot_capacity = kCapacity;
+  w.idx_seq_offsets = a.Get<size_t>(1);
+  w.q_proj = a.Random(8192 * 2048, 10);
+  w.k_proj = a.Random(512 * 2048, 11);
+  w.v_proj = a.Random(512 * 2048, 12);
+  w.o_proj = a.Random(4096 * 2048, 13);
+  w.q_norm = a.Random(256, 14);
+  w.k_norm = a.Random(256, 15);
+  w.index_qk_proj = a.Random(640 * 2048, 16);
+  w.index_q_norm = a.Random(128, 17);
+  w.index_k_norm = a.Random(128, 18);
+  const int bytes = int(FullAttentionWorkspaceBytes(w, 1));
+  State ref(a, bytes), trial(a, bytes);
+  size_t packed = 0;
+  Require(gdn_storage::PackOutput({w.o_proj, gdn_storage::kOutputElements},
+                                  ref.workspace, bytes, packed, nullptr));
+  Require(packed > 0 && packed < gdn_storage::kOutputBytes);
+  w.packed_output = true;
+  auto* x = a.Get<uint16_t>(2048);
+  auto* pos = a.Get<int>(1);
+  auto* slot = a.Get<int>(1);
+  auto* pages = a.Get<int>(kCapacity);
+  auto* rope = a.Get<int>(kCapacity * 3);
+  std::vector<int> host(kCapacity);
+  for (int i = 0; i < kCapacity; ++i)
+    host[i] = (kCapacity - i - 1) / kKvPageSize;
+  Cuda(cudaMemcpy(pages, host.data(), kCapacity * 4, cudaMemcpyHostToDevice));
+  for (int j = 0; j < 3; ++j) {
+    for (int i = 0; i < kCapacity; ++i)
+      host[i] = (i * (2 * j + 1) + j * 7) % kCapacity;
+    Cuda(cudaMemcpy(rope + j * kCapacity, host.data(), kCapacity * 4,
+                    cudaMemcpyHostToDevice));
+  }
+  int words = 0;
+  const auto guard = Read(trial.kv + kKv, kGuard);
+  const auto raw_guard = Read(trial.raw + kIndex, kGuard);
+  const auto comp_guard = Read(trial.comp + kIndex, kGuard);
+  Require(!QsaGraphGroups(w, -1) && !QsaGraphGroups(w, kCapacity));
+  for (int p = 0; p < kCapacity; ++p) {
+    const int groups = (p + 1) / 4;
+    const int bound = QsaGraphGroups(w, p);
+    if (groups <= 512) {
+      Require(bound == 512);
+    } else if (groups <= 2048) {
+      Require(bound == 2048);
+    } else {
+      Require(bound >= groups && bound <= w.max_len / 4);
+      Require((bound - 1) / 2048 == (groups - 1) / 2048);
+      Require(bound - groups < 128);
+    }
+  }
+  Cache cache;
+  int captured = 0, direct = 0, checks = 0;
+  int previous = -1, changed = 0;
+  std::vector<uint16_t> last;
+  // Exercise different addresses via the separate cache-key test. Keep
+  // addresses fixed here and change state contents before every replay.
+  for (int n : {1, 4, 1007, 2048, 2051, 2052, 2053, 4095, 4096, 8192, 8195,
+                8196, 8197, 8200, 8704, 8707, 8708, 8710, 16384, 16388,
+                16390, 16416, 16896, 16899, 17660, 17661, 17664, 8196, 1024}) {
+    const int p = n - 1;
+    const int groups = QsaGraphGroups(w, p);
+    const int layer = n >= 17600 ? 11 : n >= 16388 ? 7 : 3;
+    Cuda(cudaMemcpy(pos, &p, sizeof(p), cudaMemcpyHostToDevice));
+    const size_t offset = (n == 4095 || n == 4096) ? 1 : 0;
+    Cuda(cudaMemcpy(w.idx_seq_offsets, &offset, sizeof(offset),
+                    cudaMemcpyHostToDevice));
+    Fill<<<8, 256>>>(x, 2048, 103 + 73 * checks);
+    Cuda(cudaGetLastError());
+    if (n == 16390) {
+      Cuda(cudaMemset(ref.comp, 0, kIndex * 2));
+      Cuda(cudaMemset(trial.comp, 0, kIndex * 2));
+    }
+    ref.Clear(bytes);
+    trial.Clear(bytes);
+    auto run = [&](State& s, cudaStream_t stream, int bound) {
+      return FullAttentionForward(
+          w, x, s.y, pos, rope, s.kv, pages, s.raw, s.comp, 1, s.workspace,
+          bytes, stream, slot, p, layer, nullptr, bound);
+    };
+    Require(!run(trial, nullptr, groups - 1).ok());
+    Require(run(ref, nullptr, 0).ok());
+    const Cache::Key key{&w, x, trial.y, trial.workspace, size_t(bytes),
+                         nullptr, nullptr, nullptr, nullptr, nullptr, slot,
+                         groups, pos, rope, trial.kv, pages, trial.raw,
+                         trial.comp, w.idx_seq_offsets};
+    auto status = cache.Run(layer, key, [&](cudaStream_t stream) {
+      if (stream) ++captured;
+      else ++direct;
+      return run(trial, stream, stream ? groups : 0);
+    });
+    if (!status.ok()) std::fprintf(stderr, "%s\n", status.message().c_str());
+    Require(status.ok());
+    Cuda(cudaDeviceSynchronize());
+    const auto y = Read(trial.y, 2048);
+    Require(y == Read(ref.y, 2048));
+    Require(std::none_of(y.begin(), y.end(), [](uint16_t v) {
+      return (v & 0x7f80) == 0x7f80;
+    }));
+    Require(Read(trial.y + 2048, kGuard) ==
+            std::vector<uint16_t>(kGuard, 0xa5a5));
+    Require(Read(trial.workspace + bytes, 256) ==
+            std::vector<char>(256, char(0xa5)));
+    Require(trial.Selected(n) == ref.Selected(n));
+    // Compare the original BF16 query, gate, transformed index queries,
+    // short or long FP32 scores (including the short path's sentinel).
+    constexpr int q_offset = (8192 + 512 + 512) * 2;
+    constexpr int l_offset = q_offset + (4096 + 4096 + 512 + 128) * 2;
+    constexpr int op_offset = l_offset + (2048 + 2112) * 4 + 256 +
+                              4096 * 2 + 8192 * 2 + 512 * 4 * 2;
+    Require(Read(trial.workspace + q_offset, l_offset - q_offset) ==
+            Read(ref.workspace + q_offset, l_offset - q_offset));
+    if (n / 4 > 512) {
+      const bool one_pass = n / 4 > 2048;
+      const int count = one_pass ? n / 4 : 2048;
+      const int start = one_pass ? op_offset : l_offset;
+      const auto a1 = Read(trial.workspace + start, count * 4);
+      const auto a2 = Read(ref.workspace + start, count * 4);
+      Require(a1 == a2);
+      Require(std::any_of(a1.begin(), a1.end(),
+                          [](char c) { return c != char(0xa5); }));
+      words += count;
+      if (one_pass && count < groups && (n <= 8707 || n >= 16388)) {
+        const auto pad = Read(reinterpret_cast<float*>(trial.workspace + start)
+                                  + count, groups - count);
+        for (int j = 0; j < groups - count; ++j) Require(pad[j] == -1e30f);
+      }
+    }
+    Require(Read(trial.kv, kKv) == Read(ref.kv, kKv));
+    Require(Read(trial.raw, kIndex) == Read(ref.raw, kIndex));
+    Require(Read(trial.comp, kIndex) == Read(ref.comp, kIndex));
+    Require(Read(trial.kv + kKv, kGuard) == guard);
+    Require(Read(trial.raw + kIndex, kGuard) == raw_guard);
+    Require(Read(trial.comp + kIndex, kGuard) == comp_guard);
+    if (previous != -1 && last != y) ++changed;
+    last = y;
+    previous = n;
+    ++checks;
+  }
+  std::printf("{\"qsa\":%d,\"shapes\":%d,\"captures\":%d,"
+              "\"bypass\":%d,\"distinct_adjacent\":%d,\"packed\":%zu,"
+              "\"score_words\":%d,\"guards\":true,\"equal\":true}\n",
+              checks, kCapacity, captured, direct, changed, packed, words);
+  Require(captured == 5 && direct == 3 && changed == checks - 1);
+}
+
+}  // namespace
+
+
+namespace {
+
+// Independent row-major dot. Use the original ordered gate as a second
+// kernel, and compare with the previous standalone projection as well.
+__global__ void HcDot(const uint16_t* x, const uint16_t* w, uint16_t* y) {
+  const int row = blockIdx.x * blockDim.x + threadIdx.x;
+  float v = 0.f;
+#pragma unroll 1
+  for (int i = 0; i < 256; ++i)
+    v = __fmaf_rn(__uint_as_float(unsigned(x[i]) << 16),
+                  __uint_as_float(unsigned(w[row * 256 + i]) << 16), v);
+  y[row] = __bfloat16_as_ushort(__float2bfloat16_rn(v));
+}
+
+__global__ void HcGate(const uint16_t* up, const uint16_t* h, uint16_t* y) {
+  const int c = blockIdx.x * blockDim.x + threadIdx.x;
+  float total = 0.f;
+  for (int b = 0; b < 4; ++b) {
+    int row = b * 2048 + c;
+    const float v = __uint_as_float(unsigned(up[row]) << 16);
+    const float g = 1.f / (1.f + expf(-v));
+    total += __fmul_rn(g, __uint_as_float(unsigned(h[row]) << 16));
+  }
+  y[c] = __bfloat16_as_ushort(__float2bfloat16_rn(total / 4.f));
+}
+
+__global__ void HcPattern(uint16_t* x, uint16_t* w, uint16_t* h, int n) {
+  const int r = blockIdx.x * blockDim.x + threadIdx.x;
+  const float s = (r & 1) ? -1.f : 1.f;
+  const int b = r / 2048;
+  if (r < 256)
+    x[r] = __bfloat16_as_ushort(__float2bfloat16_rn(1.f));
+  const float z = n == 0 ? 0.f : n == 1 ? -0.f :
+                  n == 2 ? (b == 1 ? -1.f : b == 3 ? 1.f : 0x1p-25f) :
+                  n == 3 ? (b == 1 ? -0x1p10f : b == 0 ? 0x1p10f : 0.5f) :
+                  n == 4 ? (b == 2 ? 0x1p-120f : float(b - 2)) :
+                           float(1 + r % 23) / 8;
+  h[r] = __bfloat16_as_ushort(__float2bfloat16_rn(s * z));
+  for (int k = 0; k < 256; ++k) {
+    float t = 0;
+    if (n == 1) t = (k & 1) ? 1.f : -1.f;
+    if (n == 2) t = (k == 0) ? 256.f : (k == 255 ? -256.f : 0x1p-16f);
+    if (n == 3) t = k == 0 ? 1.f : k == 254 ? 0x1p-8f :
+                     k == 255 ? ((r & 2) ? 0x1p-23f : -0x1p-23f) : 0.f;
+    if (n == 4) t = (b & 1) ? 1.f : -1.f;
+    if (n == 5 && k == r % 256) t = float((r / 8) % 127 - 63) / 8.f;
+    w[r * 256 + k] = __bfloat16_as_ushort(__float2bfloat16_rn(s * t));
+  }
+}
+
+void HcCheck() {
+  constexpr int n = 8192;
+  Arena a;
+  auto* x = a.Get<uint16_t>(256);
+  auto* w = a.Get<uint16_t>(n * 256);
+  auto* h = a.Get<uint16_t>(n);
+  auto* raw = a.Get<uint16_t>(n);
+  auto* fast = a.Get<uint16_t>(n);
+  auto* ref = a.Get<uint16_t>(2048);
+  auto* compound = a.Get<uint16_t>(2048 + 2 * kGuard);
+  auto* mixed = compound + kGuard;
+  const std::vector<uint16_t> guard(kGuard, 0xa5a5);
+  Require(!StudyHcRowMix(nullptr, w, h, mixed, nullptr));
+  Require(!StudyHcRowMix(x, nullptr, h, mixed, nullptr));
+  Require(!StudyHcRowMix(x, w, nullptr, mixed, nullptr));
+  Require(!StudyHcRowMix(x, w, h, nullptr, nullptr));
+  Require(!StudyHcRowMix(x + 1, w, h, mixed, nullptr));
+  Require(!StudyHcRowMix(x, w + 1, h, mixed, nullptr));
+  std::vector<uint16_t> old;
+  for (int i = 0; i < 12; ++i) {
+    if (i < 6) {
+      HcPattern<<<32, 256>>>(x, w, h, i);
+    } else {
+      Fill<<<1, 256>>>(x, 256, i * 127);
+      Fill<<<8192, 256>>>(w, n * 256, i * 29);
+      Fill<<<32, 256>>>(h, n, i * 17);
+    }
+    Cuda(cudaGetLastError());
+    Cuda(cudaMemset(compound, 0xa5, 2 * (2048 + 2 * kGuard)));
+    Require(OrderedProjection(x, w, fast, 1, n, 256, nullptr));
+    HcDot<<<32, 256>>>(x, w, raw);
+    Cuda(cudaGetLastError());
+    Require(Read(raw, n) == Read(fast, n));
+    HcGate<<<8, 256>>>(fast, h, ref);
+    Cuda(cudaGetLastError());
+    Require(StudyHcRowMix(x, w, h, mixed, nullptr));
+    const auto result = Read(mixed, 2048);
+    Require(result == Read(ref, 2048));
+    if (i >= 6) Require(old != result);
+    old = result;
+    Require(Read(compound, kGuard) == guard);
+    Require(Read(mixed + 2048, kGuard) == guard);
+  }
+  std::puts("{\"hc_mix\":12,\"outputs\":24576,\"separate\":24576,"
+            "\"rejected\":6,\"guards\":true,\"equal\":true}");
+}
+}  // namespace
+
+int main() {
+  CacheCheck();
+  QsaCheck();
+  HcCheck();
+}
