@@ -151,6 +151,13 @@ __global__ void InjectVisionKernel(const uint16_t* __restrict__ vision_src,
 
 }  // namespace
 
+SharedExpertStream::~SharedExpertStream() {
+  if (stream) cudaStreamSynchronize(stream);
+  if (output) cudaEventDestroy(output);
+  if (input) cudaEventDestroy(input);
+  if (stream) cudaStreamDestroy(stream);
+}
+
 void Model::Free() {
   const runtime::CleanupPhase phase("model.release");
   metadata_upload.reset();
@@ -385,6 +392,18 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
                          cfg.moe_hot_protect, cfg.seq_capacities, cfg.family);
     if (!s.ok()) return s;
   }
+  if (cfg.IsQwen4Moe35B() && cfg.max_seq == 1 && !keep_loader &&
+      StudyPrefillEnabled() && !Fp8ProjEnabled(Fp8Part::kMoeShared)) {
+    auto side = std::make_shared<SharedExpertStream>();
+    if (cudaStreamCreateWithFlags(&side->stream, cudaStreamNonBlocking) !=
+            cudaSuccess ||
+        cudaEventCreateWithFlags(&side->input, cudaEventDisableTiming) !=
+            cudaSuccess ||
+        cudaEventCreateWithFlags(&side->output, cudaEventDisableTiming) !=
+            cudaSuccess)
+      return Status::Fail("shared expert stream initialization failed");
+    for (auto& layer : m->layers) layer.mlp.shared_stream = side;
+  }
   if (lt) t_layers = NowMs() - t0;
 
   // 3. PLE embedding (only if a PLE layer is in range).
@@ -522,31 +541,6 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
   m->ws_bytes = ws;
   if (!(s = alloc(&m->d_ws, ws))) return s;
   if (cfg.IsQwen4Moe35B()) {
-    if (StudyPrefillEnabled() && cfg.max_seq == 1 && !keep_loader) {
-      size_t stored = 0;
-      int layers = 0;
-      for (auto& layer : m->layers) {
-        const bool full = layer.is_full_attention;
-        auto& a = layer.full;
-        auto& g = layer.linear;
-        if (full ? (a.hidden_size != 2048 || a.nq * a.hd != 4096 ||
-                    a.o_proj_fp8.w)
-                 : (g.hidden_size != 2048 || g.v_dim() != 4096 ||
-                    g.out_proj_fp8.w))
-          continue;
-        size_t bytes = 0;
-        auto* weight = full ? a.o_proj : g.out_proj;
-        if (!gdn_storage::PackOutput({weight, gdn_storage::kOutputElements},
-                                     m->d_ws, ws, bytes, stream))
-          return Status::Fail("attention output packing failed");
-        (full ? a.packed_output : g.packed_output) = bytes != 0;
-        layers += bytes != 0;
-        stored += bytes;
-      }
-      std::fprintf(stderr,
-                   "[35b] packed_output layers=%d bytes=%zu dense=%zu\n",
-                   layers, stored, layers * gdn_storage::kOutputBytes);
-    }
     s = vocab::Prepare(m->head, cfg.max_prefill, m->d_ws, ws, m->head_scratch,
                        stream);
     if (!s.ok()) return s;

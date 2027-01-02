@@ -1,0 +1,15 @@
+[
+  {
+    "utc": "2027-01-02T13:34:34.043487+00:00",
+    "monotonic": 7086956.560365781,
+    "pid": 1182810,
+    "event": "lease_acquired"
+  },
+  {
+    "utc": "2027-01-02T13:34:35.212874+00:00",
+    "monotonic": 7086957.729752249,
+    "pid": 1182810,
+    "event": "lease_released",
+    "status": "COMPLETED"
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "source": "15a424bbc34a9982044e62af5a06f53d16c01319",
+  "fixture": "0eca0fc3a27ba8e4c328d174b35c07bb60b739e27571ffb86d3fe0f3afb2d107",
+  "program": "fa1cfc21fc66319bc9e92c2dd5c2e3fd706f9f345f40b23d4769d40468ba1921",
+  "workspace": "eb9a17f0fefa5e64bb4b5a493ea288f61033f116",
+  "cases": [
+    {
+      "ordered": 3120,
+      "activated": 3120,
+      "guards": true,
+      "spans": 320,
+      "covered": 4194304
+    }
+  ],
+  "child": {
+    "utc": "2027-01-02T13:34:34.117972+00:00",
+    "monotonic": 7086956.634853506,
+    "pid": 1182810,
+    "event": "child_started",
+    "child_pid": 1182814
+  }
+}

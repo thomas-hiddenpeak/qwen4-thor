@@ -1,0 +1,196 @@
+// Compile with the candidate's CUDA flags and link as q4t_text_capture.
+#include "q4t/model/ordered_projection.h"
+
+#include <cuda_bf16.h>
+#include <cuda_runtime.h>
+
+#include <bit>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <span>
+#include <vector>
+
+namespace hc {
+__device__ __forceinline__ float Bf16ToFloat(uint16_t b) {
+  uint32_t bits = static_cast<uint32_t>(b) << 16;
+  float f;
+  std::memcpy(&f, &bits, sizeof(f));
+  return f;
+}
+__device__ __forceinline__ uint16_t FloatToBf16(float f) {
+  const __nv_bfloat16 b = __float2bfloat16_rn(f);
+  return *reinterpret_cast<const uint16_t*>(&b);
+}
+
+__global__ void ActivateRow35(uint16_t* down, uint16_t* inject) {
+  const int i = threadIdx.x;
+  const float x = Bf16ToFloat(down[i]) * 0.25f;
+  down[i] = FloatToBf16(x / (1.f + expf(-x)));
+  if (i < 4) {
+    const float v = Bf16ToFloat(inject[i]) * 0.25f;
+    inject[i] = FloatToBf16(2.f / (1.f + expf(-v)));
+  }
+}
+
+using q4t::model::HcPairOutput;
+
+
+using q4t::model::OrderedHcPair;
+
+void Require(bool pass, int line = __builtin_LINE()) {
+  if (!pass) {
+    std::fprintf(stderr, "hc assertion %d\n", line);
+    std::abort();
+  }
+}
+
+using Data = std::vector<uint16_t>;
+
+struct Buffer {
+  uint16_t* data;
+  explicit Buffer(int n) {
+    Require(cudaMalloc(&data, n * 2) == cudaSuccess);
+  }
+  void Load(const Data& v) {
+    Require(cudaMemcpy(data, v.data(), v.size() * 2, cudaMemcpyHostToDevice) ==
+            cudaSuccess);
+  }
+  void Compare(const Data& v) {
+    Data copy(v.size());
+    Require(cudaMemcpy(copy.data(), data, v.size() * 2, cudaMemcpyDeviceToHost)
+            == cudaSuccess);
+    Require(copy == v);
+  }
+  ~Buffer() { Require(cudaFree(data) == cudaSuccess); }
+};
+
+uint16_t Bits(float f) {
+  const uint32_t b = std::bit_cast<uint32_t>(f);
+  return (b + 0x7fffu + ((b >> 16) & 1)) >> 16;
+}
+
+float Value(uint16_t b) {
+  return std::bit_cast<float>(static_cast<uint32_t>(b) << 16);
+}
+
+void Compare(int scenario) {
+  constexpr int k = 8192, down = 256, gate = 4, pad = 32;
+  Data a(k, Bits(1)), b(k * (down + gate));
+  Data d(down + pad * 2, 0xabba), g(gate + pad * 2, 0xabba);
+  Buffer x(k), w(k * down), inject(k * gate), up(k * down);
+  Buffer y(d.size()), h(g.size());
+  uint32_t seed = 0x243e03d5;
+  auto random = [&] {
+    seed = 1664525u * seed + 1013904223u;
+    return Bits((static_cast<int>(seed >> 16) - 32768) * 0x1p-16f);
+  };
+  if (scenario == 0) {
+    for (auto& v : a) v = random();
+    for (auto& v : b) v = random();
+  } else {
+    for (int i = 0; i < down + gate; ++i) {
+      auto* row = b.data() + k * i;
+      const float sign = (i & 1) ? -1.f : 1.f;
+      if (scenario == 1) {
+        row[0] = Bits(sign * 0x1p24f);
+        row[4095] = Bits(sign);
+        row[k - 1] = Bits(-sign * 0x1p24f);
+      } else if (scenario == 2) {
+        row[0] = Bits(sign * (1.f + (i % 128) / 128.f));
+        row[k - 1] = Bits(sign * 0x1p-8f);
+      } else if (scenario == 3) {
+        row[k - 1] = Bits(sign * (i % 3 == 0 ? 512.f : 1024.f));
+      } else if (scenario == 5) {
+        // Make every 512-element round observable. Give the four gate
+        // rows and the last nine down rows distinct values.
+        for (int r = 0; r < k; r += 512) {
+          row[r] = Bits(sign * (i % 13 + 1));
+          row[r + 255] = Bits(sign * 0.25f);
+          row[r + 256] = Bits(-sign * 0.125f);
+          row[r + 511] = Bits(sign * (r / 512 + 1));
+        }
+      } else {
+        row[(i * 31) % k] = Bits(sign * 0.25f);
+        row[k - 1] = Bits(-sign * 0x1p-14f);
+      }
+    }
+  }
+  x.Load(a);
+  w.Load(Data(b.begin(), b.begin() + k * down));
+  inject.Load(Data(b.begin() + k * down, b.end()));
+  up.Load(Data(k * down));
+  y.Load(d);
+  h.Load(g);
+  for (int i = 0; i < down + gate; ++i) {
+    float v = 0;
+    for (int j = 0; j < k; ++j)
+      v = std::fma(Value(a[j]), Value(b[k * i + j]), v);
+    (i < down ? d[pad + i] : g[pad + i - down]) = Bits(v);
+  }
+  auto* inj = inject.data;
+  auto* out = y.data + pad;
+  auto* dst = h.data + pad;
+  const std::span<const uint16_t> full(up.data, k * down);
+  Require(!OrderedHcPair(x.data + 1, w.data, inj, out, dst, nullptr));
+  Require(!OrderedHcPair(x.data, w.data + 1, inj, out, dst, nullptr));
+  Require(!OrderedHcPair(x.data, w.data, inj + 1, out, dst, nullptr));
+  Require(!OrderedHcPair(x.data, w.data, inj, out, dst, nullptr,
+                         full.first(full.size() - 1)));
+  Require(!OrderedHcPair(x.data, w.data, inj, out, nullptr, nullptr));
+  y.Compare(Data(d.size(), 0xabba));
+  h.Compare(Data(g.size(), 0xabba));
+  for (bool hint : {false, true}) {
+    auto span = hint ? full : std::span<const uint16_t>();
+    y.Load(Data(d.size(), 0xabba));
+    h.Load(Data(g.size(), 0xabba));
+    Require(OrderedHcPair(x.data, w.data, inj, out, dst, nullptr, span));
+    y.Compare(d);
+    h.Compare(g);
+    Buffer ay(d.size()), ah(g.size());
+    ay.Load(Data(d.size(), 0xabba));
+    ah.Load(Data(g.size(), 0xabba));
+    ActivateRow35<<<1, 256>>>(out, dst);
+    Require(cudaGetLastError() == cudaSuccess);
+    Require(OrderedHcPair(x.data, w.data, inj, ay.data + pad, ah.data + pad,
+                          nullptr, span, HcPairOutput::kActivated));
+    auto verify = [](Buffer& actual, Buffer& reference, int n) {
+      Data v(n);
+      Require(cudaMemcpy(v.data(), reference.data, n * 2, cudaMemcpyDeviceToHost)
+              == cudaSuccess);
+      for (int p = 0; p < pad; ++p)
+        Require(v[p] == 0xabba && v[n - 1 - p] == 0xabba);
+      actual.Compare(v);
+    };
+    verify(ay, y, d.size());
+    verify(ah, h, g.size());
+  }
+}
+
+void CheckOutputs() {
+  // Check every 16-byte quantum at the hardware alignment.
+  std::vector<int> covered(4194304 / 16);
+  int spans = 0;
+  for (int r = 0; r < 16; ++r) {
+    for (int block = 0; block < 20; ++block) {
+      int first = (r * 128 + block * 6 + (block < 8 ? block : 8)) * 2048;
+      int bytes = (6 + (block < 8)) * 2048;
+      Require(first >= 0 && first + bytes <= 4194304);
+      ++spans;
+      for (int off = 0; off < bytes; off += 16)
+        ++covered[(first + off) / 16];
+    }
+  }
+  Require(spans == 320);
+  for (int count : covered) Require(count == 1);
+  for (int i = 0; i < 6; ++i) Compare(i);
+}
+
+}  // namespace hc
+
+int main() {
+  hc::CheckOutputs();
+  std::puts(R"({"ordered":3120,"activated":3120,"guards":true,"spans":320,"covered":4194304})");
+}

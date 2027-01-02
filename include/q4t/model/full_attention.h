@@ -79,7 +79,6 @@ struct FullAttentionWeights {
   uint16_t* k_proj = nullptr;  // [nkv*hd, hs]
   uint16_t* v_proj = nullptr;  // [nkv*hd, hs]
   uint16_t* o_proj = nullptr;  // [hs, nq*hd]
-  bool packed_output = false;  // 35B study only, reversible BF16 device layout.
   uint16_t* q_norm = nullptr;  // [hd] (centered)
   uint16_t* k_norm = nullptr;  // [hd] (centered)
   // QSA indexer
