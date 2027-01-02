@@ -188,9 +188,90 @@ __global__ void RestoreOutput(const unsigned* table, uint4* out) {
   out[row * kOutputPacks + pack] = tile[i % 8][i / 8];
 }
 
+// Each producer warp decodes one pack for the 32 consecutive output
+// columns. Lane i of the last warp owns the complete dot for column i.
+constexpr int kFeedThreads = (kBurst + 1) * 32;
+
+struct Pending {
+  uint2 low;
+  unsigned high;
+  unsigned desc;
+  unsigned extra;
+};
+
+__device__ __forceinline__ Pending ReadPack(const Body* body,
+                                           const unsigned* tail,
+                                           const unsigned* index, int p,
+                                           int lane) {
+  const unsigned d = index[p];
+  return {body[p].low[lane], body[p].high[lane], d,
+          (d & kRaw) ? tail[(d ^ kRaw) * 32 + lane] : 0u};
+}
+
+__device__ __forceinline__ Quad ExpandQuad(Pack packed, int half) {
+  Quad q;
+#pragma unroll
+  for (int i = 0; i < 4; ++i)
+    q.value[i] = __bfloat162float(packed.value[half * 4 + i]);
+  return q;
+}
+
 __global__ void Output(const Pack* x, const unsigned* w, __nv_bfloat16* y) {
-  y[blockIdx.x * 32 + threadIdx.x] =
-      Dot<kOutputPacks, 4>(x, w, kOutputGroups, blockIdx.x);
+  static_assert(kOutputPacks % kBurst == 0 && kBurst == 8);
+  constexpr int rounds = kOutputPacks / kBurst;
+  __shared__ Quad input[kOutputPacks * 2];
+  __shared__ unsigned index[kOutputPacks];
+  __shared__ Quad weights[2][kBurst * 2][32];
+  const int base = blockIdx.x * kOutputPacks;
+  const int warp = threadIdx.x / 32;
+  const int lane = threadIdx.x % 32;
+  for (int p = threadIdx.x; p < kOutputPacks; p += kFeedThreads) {
+    const Pack a = x[p];
+    index[p] = w[base + p];
+    input[2 * p] = ExpandQuad(a, 0);
+    input[2 * p + 1] = ExpandQuad(a, 1);
+  }
+  __syncthreads();
+  const auto* all = reinterpret_cast<const Body*>(w + kOutputGroups);
+  const auto* tail = reinterpret_cast<const unsigned*>(all + kOutputGroups);
+  const Body* body = all + base;
+  Pending ready{}, next{};
+  if (warp < kBurst) {
+    ready = ReadPack(body, tail, index, warp, lane);
+    next = ReadPack(body, tail, index, warp + kBurst, lane);
+  }
+  float acc = 0;
+#pragma unroll 1
+  for (int s = 0; s < rounds; ++s) {
+    const int slot = s & 1;
+    if (warp < kBurst) {
+      const auto [low, high, desc, extra] = ready;
+      const uint4 bits = desc & kRaw
+                             ? make_uint4(low.x, low.y, high, extra)
+                             : vocab::Decode({low.x, low.y, high}, desc);
+      Pack pack;
+      std::memcpy(&pack, &bits, sizeof(pack));
+      weights[slot][warp * 2][lane] = ExpandQuad(pack, 0);
+      weights[slot][warp * 2 + 1][lane] = ExpandQuad(pack, 1);
+      ready = next;
+      if (s + 2 < rounds)
+        next = ReadPack(body, tail, index, (s + 2) * kBurst + warp, lane);
+    }
+    // All nine warps publish this slice and retire the preceding one.
+    // The next producer writes the other slot while this dot advances.
+    __syncthreads();
+    if (warp == kBurst) {
+#pragma unroll
+      for (int q = 0; q < kBurst * 2; ++q) {
+        const Quad a = input[s * kBurst * 2 + q];
+        const Quad b = weights[slot][q][lane];
+#pragma unroll
+        for (int i = 0; i < 4; ++i)
+          acc = __fmaf_rn(a.value[i], b.value[i], acc);
+      }
+    }
+  }
+  if (warp == kBurst) y[blockIdx.x * 32 + lane] = __float2bfloat16_rn(acc);
 }
 
 bool Separate(const void* a, const void* b, size_t size) {
@@ -261,7 +342,7 @@ bool ProjectOutput(const uint16_t* x, const uint16_t* packed, uint16_t* y,
       !ValidInput(packed) || !y || rows <= 0)
     return false;
   if (rows == 1) {
-    Output<<<2048 / 32, 32, 0, stream>>>(
+    Output<<<2048 / 32, kFeedThreads, 0, stream>>>(
         reinterpret_cast<const Pack*>(x),
         reinterpret_cast<const unsigned*>(packed),
         reinterpret_cast<__nv_bfloat16*>(y));
