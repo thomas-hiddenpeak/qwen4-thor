@@ -1,0 +1,162 @@
+// Compile with the candidate's CUDA flags and link as q4t_text_capture.
+// Reference conversion and activation kernels from d130d9d38.
+#include "q4t/model/ordered_projection.h"
+
+#include <cuda_bf16.h>
+#include <cuda_runtime.h>
+
+#include <bit>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <span>
+#include <vector>
+
+namespace {
+
+__device__ __forceinline__ float Bf16ToFloat(uint16_t b) {
+  uint32_t bits = static_cast<uint32_t>(b) << 16;
+  float f;
+  std::memcpy(&f, &bits, sizeof(f));
+  return f;
+}
+__device__ __forceinline__ uint16_t FloatToBf16(float f) {
+  const __nv_bfloat16 b = __float2bfloat16_rn(f);
+  return *reinterpret_cast<const uint16_t*>(&b);
+}
+
+__global__ void ActivateRow35(uint16_t* down, uint16_t* inject) {
+  const int i = threadIdx.x;
+  const float x = Bf16ToFloat(down[i]) * 0.25f;
+  down[i] = FloatToBf16(x / (1.f + expf(-x)));
+  if (i < 4) {
+    const float v = Bf16ToFloat(inject[i]) * 0.25f;
+    inject[i] = FloatToBf16(2.f / (1.f + expf(-v)));
+  }
+}
+
+using q4t::model::HcPairOutput;
+using q4t::model::OrderedHcPair;
+
+void Require(bool pass) {
+  if (!pass) std::abort();
+}
+
+using Data = std::vector<uint16_t>;
+
+struct Buffer {
+  uint16_t* data;
+  explicit Buffer(int n) {
+    Require(cudaMalloc(&data, n * 2) == cudaSuccess);
+  }
+  void Load(const Data& v) {
+    Require(cudaMemcpy(data, v.data(), v.size() * 2, cudaMemcpyHostToDevice) ==
+            cudaSuccess);
+  }
+  void Compare(const Data& v) {
+    Data copy(v.size());
+    Require(cudaMemcpy(copy.data(), data, v.size() * 2, cudaMemcpyDeviceToHost)
+            == cudaSuccess);
+    Require(copy == v);
+  }
+  ~Buffer() { Require(cudaFree(data) == cudaSuccess); }
+};
+
+uint16_t Bits(float f) {
+  const uint32_t b = std::bit_cast<uint32_t>(f);
+  return (b + 0x7fffu + ((b >> 16) & 1)) >> 16;
+}
+
+float Value(uint16_t b) {
+  return std::bit_cast<float>(static_cast<uint32_t>(b) << 16);
+}
+
+void Compare(int scenario) {
+  constexpr int k = 8192, down = 256, gate = 4, pad = 32;
+  Data a(k, Bits(1)), b(k * (down + gate));
+  Data d(down + pad * 2, 0xabba), g(gate + pad * 2, 0xabba);
+  Buffer x(k), w(b.size()), up(k * down), y(d.size()), h(g.size());
+  Buffer ry(d.size()), rh(g.size());
+  uint32_t seed = 0x243e03d5;
+  auto random = [&] {
+    seed = 1664525u * seed + 1013904223u;
+    return Bits((static_cast<int>(seed >> 16) - 32768) * 0x1p-16f);
+  };
+  if (scenario == 0) {
+    for (auto& v : a) v = random();
+    for (auto& v : b) v = random();
+  } else {
+    for (int i = 0; i < down + gate; ++i) {
+      auto* row = b.data() + k * i;
+      const float sign = (i & 1) ? -1.f : 1.f;
+      if (scenario == 1) {
+        row[0] = Bits(sign * 0x1p24f);
+        row[4095] = Bits(sign);
+        row[k - 1] = Bits(-sign * 0x1p24f);
+      } else if (scenario == 2) {
+        row[0] = Bits(sign * (1.f + (i % 128) / 128.f));
+        row[k - 1] = Bits(sign * 0x1p-8f);
+      } else if (scenario == 3) {
+        row[k - 1] = Bits(sign * (i % 3 == 0 ? 512.f : 1024.f));
+      } else {
+        row[(i * 31) % k] = Bits(sign * 0.25f);
+        row[k - 1] = Bits(-sign * 0x1p-14f);
+      }
+    }
+  }
+  x.Load(a);
+  w.Load(b);
+  up.Load(Data(k * down));
+  y.Load(d);
+  h.Load(g);
+  for (int i = 0; i < down + gate; ++i) {
+    float v = 0;
+    for (int j = 0; j < k; ++j)
+      v = std::fma(Value(a[j]), Value(b[k * i + j]), v);
+    (i < down ? d[pad + i] : g[pad + i - down]) = Bits(v);
+  }
+  auto* inj = w.data + k * down;
+  auto* out = y.data + pad;
+  auto* dst = h.data + pad;
+  auto mode = HcPairOutput::kActivated;
+  const std::span<const uint16_t> full(up.data, k * down);
+  Require(!OrderedHcPair(x.data + 1, w.data, inj, out, dst, nullptr, {}, mode));
+  Require(!OrderedHcPair(x.data, w.data + 1, inj, out, dst, nullptr, {}, mode));
+  Require(!OrderedHcPair(x.data, w.data, inj + 1, out, dst, nullptr, {}, mode));
+  Require(!OrderedHcPair(x.data, w.data, inj, out, dst, nullptr,
+                         full.first(full.size() - 1), mode));
+  for (bool hint : {false, true}) {
+    auto span = hint ? full : std::span<const uint16_t>();
+    ry.Load(Data(d.size(), 0xabba));
+    rh.Load(Data(g.size(), 0xabba));
+    Require(OrderedHcPair(x.data, w.data, inj, ry.data + pad, rh.data + pad,
+                          nullptr, span));
+    ry.Compare(d);
+    rh.Compare(g);
+    ActivateRow35<<<1, 256>>>(ry.data + pad, rh.data + pad);
+    Require(cudaGetLastError() == cudaSuccess);
+    y.Load(Data(d.size(), 0xabba));
+    h.Load(Data(g.size(), 0xabba));
+    Require(OrderedHcPair(x.data, w.data, inj, out, dst, nullptr, span, mode));
+    auto verify = [](Buffer& v, Buffer& ref, int n) {
+      Data expected(n);
+      Require(cudaMemcpy(expected.data(), ref.data, n * 2,
+                         cudaMemcpyDeviceToHost) == cudaSuccess);
+      for (int i = 0; i < pad; ++i)
+        Require(expected[i] == 0xabba && expected[n - 1 - i] == 0xabba);
+      v.Compare(expected);
+    };
+    verify(y, ry, d.size());
+    verify(h, rh, g.size());
+  }
+}
+
+}  // namespace
+
+int main() {
+  for (int i = 0; i < 5; ++i) Compare(i);
+  std::puts("ordered 2600, activated 2600, rounding witnesses and independent "
+            "guards OK");
+}

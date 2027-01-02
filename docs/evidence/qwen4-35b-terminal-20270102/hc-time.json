@@ -1,0 +1,58 @@
+[
+  {
+    "version": "f7f859a88",
+    "steps": 225,
+    "timing": [
+      {
+        "kernel": "ProjectHcFeed",
+        "grid": [
+          65,
+          1,
+          1
+        ],
+        "stream": 7,
+        "count": 18000,
+        "ns": 769275520
+      },
+      {
+        "kernel": "ActivateRow35",
+        "grid": [
+          1,
+          1,
+          1
+        ],
+        "stream": 7,
+        "count": 18000,
+        "ns": 27146048
+      }
+    ]
+  },
+  {
+    "version": "bce75f7a2",
+    "steps": 225,
+    "timing": [
+      {
+        "kernel": "ProjectHcFeed",
+        "grid": [
+          65,
+          1,
+          1
+        ],
+        "stream": 7,
+        "count": 18000,
+        "ns": 758034176
+      },
+      {
+        "kernel": "ActivateRow35",
+        "grid": [
+          1,
+          1,
+          1
+        ],
+        "stream": 7,
+        "count": 18000,
+        "ns": 28181056
+      }
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "program": "23519c5c67a082d911f5b79197128c09bcb514cd3f0f7aeb1f6ca8477428b469",
+  "fixture": "a68edaecaa4952999b08c02da2d25e2a756076c5d9fee6c53e4be01a27d1174c",
+  "source": "90b9850c00462722ed164247a4819036a62f25af",
+  "workspace": "5f43e9686b23aadaa9def90f55fc0c481ed27364",
+  "messages": [
+    "ordered 2600, activated 2600, rounding witnesses and independent guards OK"
+  ],
+  "child": {
+    "utc": "2027-01-02T10:09:25.823654+00:00",
+    "monotonic": 7074648.340534683,
+    "pid": 1068172,
+    "event": "child_started",
+    "child_pid": 1068176
+  }
+}
