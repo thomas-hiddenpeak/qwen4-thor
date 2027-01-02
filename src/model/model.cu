@@ -633,7 +633,7 @@ Status RunLayers(
     bool sequence_last_rows = false, float** ssm_captures = nullptr,
     uint16_t** qkv_raw_captures = nullptr,
     uint16_t** gated_n_captures = nullptr,
-    std::span<PrefillLayerEvent> markers = {}, bool text_prefill = false) {
+    std::span<PrefillLayerEvent> markers = {}) {
   // Checkpoints describe the most recent successful verify only. Invalidate
   // before any layer mutates recurrent state, including failed forwards.
   InvalidateVerifyCheckpoints(m);
@@ -710,20 +710,6 @@ Status RunLayers(
   if (!lt_ev.Begin(cfg.num_layers, layer_timing, layer_subtiming, qsa_layers))
     return Status::Fail("Q4T_LAYER_TIMING: cudaEventCreate");
   if (layer_timing) cudaEventRecord(lt_ev[0], stream);
-  // The last layer only feeds the head and the optional trunk consumer.
-  // A state-only text chunk can finish as soon as its last attention cache
-  // is complete. Never cut a layer that also owns recurrent or trace state.
-  const char* study = std::getenv("Q4T_STUDY_GDN_PAIR");
-  const bool terminal_cache =
-      text_prefill && pass == LayerPass::kPrefill && !logits && !trunk_out &&
-      cfg.IsQwen4Moe35B() && cfg.num_layers == 40 && cfg.max_seq == 1 &&
-      T >= 128 && !d_seq_id && !ragged && !sequence_last_rows &&
-      !ssm_ckpt && !conv_ckpt && !ple_conv_ckpt && !num_ckpt &&
-      !ssm_captures && !qkv_raw_captures && !gated_n_captures &&
-      !m.router_trace && !diag && !layer_timing && !layer_subtiming &&
-      study && std::strcmp(study, "1") == 0 &&
-      !std::getenv("Q4T_MLP_DUMP") && !std::getenv("Q4T_MOE_DUMP") &&
-      !std::getenv("Q4T_DUMP_TOPK") && !std::getenv("Q4T_OP_CAPTURE");
   for (int l = 0; l < cfg.num_layers; ++l) {
     // End the scope before HeadForward: its final single-row projection keeps
     // the existing head contract, independently of the prompt chunk size.
@@ -802,10 +788,6 @@ Status RunLayers(
            !gdn_storage::Build(gdn_inputs, w.in_proj_qkv, w.in_proj_z, stream)))
         return Status::Fail("GDN input view construction failed");
     }
-    const bool cache_only = terminal_cache && l + 1 == cfg.num_layers &&
-                            m.layers[l].is_full_attention &&
-                            !m.layers[l].has_ple &&
-                            !m.layers[l].moe_residency.Slots();
     Status s = DecoderLayerForward(m.layers[l], trunk, ple_emb, next,
                                    m.d_positions, seq_rope_pos, T, m.d_ws,
                                    scratch, stream, layer_ssm_ckpt,
@@ -825,10 +807,7 @@ Status RunLayers(
                                    (m.layers[l].has_ple && gated_n_captures)
                                        ? gated_n_captures[ple_idx]
                                        : nullptr,
-                                   gdn_inputs.qkv.empty() ? nullptr
-                                                          : &gdn_inputs,
-                                   cache_only ? AttentionOutput::kCacheOnly
-                                              : AttentionOutput::kFull);
+                                   gdn_inputs.qkv.empty() ? nullptr : &gdn_inputs);
     if (!s.ok()) return s;
     if (!markers.empty() && markers.front().layers == l + 1) {
       auto& done = markers.front();
@@ -852,7 +831,6 @@ Status RunLayers(
                             std::to_string(l) + ": " + cudaGetErrorString(e));
       }
     }
-    if (cache_only) break;  // No new trunk was produced.
     const uint16_t* t = trunk;
     trunk = next;
     next = const_cast<uint16_t*>(t);
@@ -1049,8 +1027,7 @@ Status RunPrefill(const Model& m, const int32_t* input_ids, int T,
   return RunLayers(m, LayerPass::kPrefill, m.d_trunk, m.d_trunk2, ids64.data(),
                    hist.data(), positions.data(), T, logits, stream, trunk_out,
                    nullptr, nullptr, 0, seq_id, nullptr, 0, nullptr, nullptr,
-                   logits_rows, false, nullptr, nullptr, nullptr, markers,
-                   !vision);
+                   logits_rows, false, nullptr, nullptr, nullptr, markers);
 }
 
 Status ModelForward(const Model& m, const int32_t* input_ids, int T,
@@ -1294,8 +1271,7 @@ static Status RunContinuation(
                 positions.data(), T, logits, stream, trunk_out, ssm_ckpt,
                 conv_ckpt, num_ckpt, seq_id, nullptr, 0, ple_conv_ckpt, nullptr,
                 logits_rows, false, ssm_captures, qkv_raw_captures,
-                gated_n_captures, {}, pass == LayerPass::kPrefill &&
-                                           !vision_plan && !vision);
+                gated_n_captures);
   if (s.ok() && num_ckpt > 0) {
     m.verify_ckpt_rows = num_ckpt;
     m.verify_ckpt_slots.assign(1, seq_id);

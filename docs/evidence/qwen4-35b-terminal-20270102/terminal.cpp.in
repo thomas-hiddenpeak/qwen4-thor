@@ -1,0 +1,174 @@
+// Build and link with q4t_text_capture flags at the tested commit.
+#include "q4t/model/full_attention.h"
+#include "q4t/model/ordered_projection.h"
+#include "q4t/runtime/prefill_kernels.h"
+
+#include <cuda_runtime.h>
+
+#include <algorithm>
+#include <bit>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <numeric>
+#include <vector>
+
+namespace {
+using namespace q4t::model;
+using Values = std::vector<uint16_t>;
+constexpr int kMax = 8448, kWidth = 2048, kRows = 4095, kPad = 128;
+constexpr uint16_t kGuard = 0x5a5a;
+
+void Check(bool ok) {
+  if (!ok) std::abort();
+}
+void Cuda(cudaError_t status) {
+  if (status != cudaSuccess)
+    std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
+  Check(status == cudaSuccess);
+}
+
+template <class T>
+T* Copy(const std::vector<T>& v) {
+  T* p;
+  Cuda(cudaMalloc(&p, sizeof(T) * v.size()));
+  Cuda(cudaMemcpy(p, v.data(), sizeof(T) * v.size(), cudaMemcpyHostToDevice));
+  return p;
+}
+
+uint16_t* Weights(size_t n) {
+  static uint32_t s = 0x639ef9aa;
+  Values v(n);
+  for (auto& x : v) {
+    s = 1664525u * s + 1013904223u;
+    const float f = (static_cast<int>(s >> 16) - 32768) * 0x1p-20f;
+    x = std::bit_cast<uint32_t>(f) >> 16;
+  }
+  return Copy(v);
+}
+
+struct Buffer {
+  explicit Buffer(size_t n) : count(n) {
+    Values v(n + 2 * kPad, kGuard);
+    std::fill_n(v.begin() + kPad, n, 0);
+    base = Copy(v);
+    payload = base + kPad;
+  }
+
+  Values Read() const {
+    Values result(count + 2 * kPad);
+    Cuda(cudaMemcpy(result.data(), base, 2 * result.size(),
+                    cudaMemcpyDeviceToHost));
+    for (int i = 0; i < kPad; ++i) {
+      Check(result[i] == kGuard);
+      Check(result[kPad + count + i] == kGuard);
+    }
+    return result;
+  }
+
+  ~Buffer() { Cuda(cudaFree(base)); }
+  size_t count;
+  uint16_t *base, *payload;
+};
+
+struct State {
+  Buffer kv{kMax * 1024}, raw{kMax * 128}, comp{kMax * 128};
+  void Compare(const State& other) const {
+    Check(kv.Read() == other.kv.Read());
+    Check(raw.Read() == other.raw.Read());
+    Check(comp.Read() == other.comp.Read());
+  }
+};
+
+void Run() {
+  FullAttentionWeights w;
+  w.max_len = kMax;
+  w.nq = 16;
+  w.hidden_size = kWidth;
+  w.q_proj = Weights(8192 * kWidth);
+  w.k_proj = Weights(512 * kWidth);
+  w.v_proj = Weights(512 * kWidth);
+  w.o_proj = Weights(4096 * kWidth);
+  w.index_qk_proj = Weights(640 * kWidth);
+  w.index_q_norm = Weights(128);
+  w.index_k_norm = Weights(128);
+  w.q_norm = Weights(256);
+  w.k_norm = Weights(256);
+  std::vector<int> pos(kMax), rope(3 * kMax), pages(kMax);
+  std::iota(pos.begin(), pos.end(), 0);
+  for (int i = 0; i < kMax; ++i) {
+    for (int j = 0; j < 3; ++j) rope[j * kMax + i] = i;
+    pages[i] = (kMax - 1 - i) / kKvPageSize;
+  }
+  int* positions = Copy(pos);
+  int* table = Copy(pages);
+  int* angles = Copy(rope);
+  State full, reduced;
+  uint16_t* x = Weights(kMax * kWidth);
+  Buffer out(kRows * kWidth);
+  Buffer scratch(FullAttentionWorkspaceBytes(w, kRows) / 2);
+  int start = 0;
+  auto step = [&](State& state, int n, AttentionOutput mode, int layer = 39,
+                  bool space = true, const int* seq = nullptr) {
+    auto status = FullAttentionForward(
+        w, x + start * kWidth, out.payload, positions + start, angles,
+        state.kv.payload, table, state.raw.payload, state.comp.payload, n,
+        scratch.payload, space ? FullAttentionWorkspaceBytes(w, n) : 0, nullptr,
+        seq, start + n - 1, layer, nullptr, mode);
+    return status.ok();
+  };
+
+  constexpr auto keep = AttentionOutput::kCacheOnly;
+  constexpr auto all = AttentionOutput::kFull;
+  OrderedProjectionScope ordered(true);
+  q4t::runtime::PrefillKernelScope prefill(true);
+  Check(!step(reduced, 127, keep));
+  Check(!step(reduced, 128, keep, 38));
+  Check(!step(reduced, 128, keep, 39, false));
+  Check(!step(reduced, 128, keep, 39, true, positions));
+  {
+    OrderedProjectionScope unordered(false);
+    Check(!step(reduced, 128, keep));
+  }
+  {
+    q4t::runtime::PrefillKernelScope decode(false);
+    Check(!step(reduced, 128, keep));
+  }
+  full.Compare(reduced);
+  for (int n : {128, 129, 4074, 4095}) {
+    Check(step(full, n, all));
+    Cuda(cudaMemset(out.payload, 0x5a, out.count * 2));
+    Cuda(cudaMemset(scratch.payload, 0xba, scratch.count * 2));
+    Check(step(reduced, n, keep));
+    full.Compare(reduced);
+    Check(out.Read() == Values(out.count + 2 * kPad, kGuard));
+    start += n;
+    Check(step(full, 1, all));
+    const auto expected = out.Read();
+    Cuda(cudaMemset(out.payload, 0, 2 * kWidth));
+    Check(step(reduced, 1, all));
+    Check(out.Read() == expected);
+    Check(std::any_of(expected.begin() + kPad, expected.begin() + kPad + kWidth,
+                      [](uint16_t b) { return b != 0 && b != kGuard; }));
+    for (int i = 0; i < kWidth; ++i)
+      Check((expected[kPad + i] & 0x7f80) != 0x7f80);
+    full.Compare(reduced);
+    ++start;
+  }
+  Check(start == 8430);
+  scratch.Read();
+  w.Free();
+  Cuda(cudaFree(x));
+  Cuda(cudaFree(positions));
+  Cuda(cudaFree(angles));
+  Cuda(cudaFree(table));
+}
+}  // namespace
+
+int main() {
+  Run();
+  std::puts(
+      "KV and both index arrays match after 8 writes, 8192 continuation "
+      "values, 6 rejections and guards OK");
+}

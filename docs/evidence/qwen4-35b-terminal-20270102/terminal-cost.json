@@ -1,0 +1,58 @@
+{
+  "trace_sha256": "c35071a8d022b18aed55e6271fb45767c4e3a79588719c4503ca8c84e6fd86b2",
+  "pid": 735727,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first": 1934,
+      "final": 1977,
+      "rows": 4096,
+      "cost_ns": {
+        "qg": 16018912,
+        "query_rope": 214176,
+        "query_index": 1705408,
+        "post_cache": 49287744
+      },
+      "total_ns": 67226240
+    },
+    {
+      "chunk": 1,
+      "first": 3823,
+      "final": 3866,
+      "rows": 4096,
+      "cost_ns": {
+        "qg": 15941088,
+        "query_rope": 206208,
+        "query_index": 1707488,
+        "post_cache": 56112512
+      },
+      "total_ns": 73967296
+    },
+    {
+      "chunk": 2,
+      "first": 5757,
+      "final": 5805,
+      "rows": 4096,
+      "cost_ns": {
+        "qg": 15974432,
+        "query_rope": 206624,
+        "query_index": 1703808,
+        "post_cache": 59925760
+      },
+      "total_ns": 77810624
+    },
+    {
+      "chunk": 3,
+      "first": 7696,
+      "final": 7744,
+      "rows": 4095,
+      "cost_ns": {
+        "qg": 15993184,
+        "query_rope": 211232,
+        "query_index": 1711648,
+        "post_cache": 60355520
+      },
+      "total_ns": 78271584
+    }
+  ]
+}

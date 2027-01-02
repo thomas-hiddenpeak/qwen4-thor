@@ -1,0 +1,22 @@
+{
+  "program": "ee6b5557199682ab79d68b2e50603544aeace679fdd919771e46157ffa73b10b",
+  "fixture": "7fb50509fd39e0829e30f9e1423ea77d6c294c4d6b642d68c5f71ca4b82e4e34",
+  "source": "71f59c9de248995fb1584851c8cfc9abf2a4bd73",
+  "workspace": "8af9cd5db58db8fa4790410a90b433f93cbdb02a",
+  "messages": [
+    "[gdn-handoff] width=8192 slices=64 buffers=3",
+    "[single-screen] k=2048 width=8192 tile=128x128",
+    "[terminal-kv] layer=39 rows=128 last=127",
+    "[terminal-kv] layer=39 rows=129 last=257",
+    "[terminal-kv] layer=39 rows=4074 last=4332",
+    "[terminal-kv] layer=39 rows=4095 last=8428",
+    "KV and both index arrays match after 8 writes, 8192 continuation values, 6 rejections and guards OK"
+  ],
+  "child": {
+    "utc": "2027-01-02T10:18:18.942473+00:00",
+    "monotonic": 7075181.459353474,
+    "pid": 1072745,
+    "event": "child_started",
+    "child_pid": 1072749
+  }
+}
