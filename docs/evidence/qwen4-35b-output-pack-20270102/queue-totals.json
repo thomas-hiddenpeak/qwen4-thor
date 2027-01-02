@@ -1,0 +1,238 @@
+{
+  "qkv": {
+    "3": {
+      "batches": 107096,
+      "calls": 30,
+      "coordinates": 1001226240,
+      "groups": 34772515,
+      "panels": 61440,
+      "peak": 1096,
+      "selected": 96493422,
+      "warp_columns": 3349098,
+      "warps": 1116366
+    },
+    "4": {
+      "batches": 70987,
+      "calls": 30,
+      "coordinates": 1001226240,
+      "groups": 27054267,
+      "panels": 61440,
+      "peak": 844,
+      "selected": 96493422,
+      "warp_columns": 3500936,
+      "warps": 875234
+    },
+    "5": {
+      "batches": 62232,
+      "calls": 30,
+      "coordinates": 1001226240,
+      "eligible": true,
+      "groups": 22426971,
+      "panels": 61440,
+      "peak": 689,
+      "selected": 96493422,
+      "warp_columns": 3652370,
+      "warps": 730474
+    },
+    "6": {
+      "batches": 61510,
+      "calls": 30,
+      "coordinates": 1001226240,
+      "eligible": false,
+      "groups": 19337578,
+      "panels": 61440,
+      "peak": 587,
+      "selected": 96493422,
+      "warp_columns": 3805848,
+      "warps": 634308
+    },
+    "8": {
+      "batches": 61440,
+      "calls": 30,
+      "coordinates": 1001226240,
+      "groups": 15519032,
+      "panels": 61440,
+      "peak": 454,
+      "selected": 96493422,
+      "warp_columns": 4121760,
+      "warps": 515220
+    }
+  },
+  "qsa": {
+    "3": {
+      "batches": 29534,
+      "calls": 10,
+      "coordinates": 333742080,
+      "groups": 9230585,
+      "panels": 20480,
+      "peak": 744,
+      "selected": 25083104,
+      "warp_columns": 894951,
+      "warps": 298317
+    },
+    "4": {
+      "batches": 21073,
+      "calls": 10,
+      "coordinates": 333742080,
+      "groups": 7246905,
+      "panels": 20480,
+      "peak": 577,
+      "selected": 25083104,
+      "warp_columns": 945372,
+      "warps": 236343
+    },
+    "5": {
+      "batches": 20480,
+      "calls": 10,
+      "coordinates": 333742080,
+      "eligible": false,
+      "groups": 6055036,
+      "panels": 20480,
+      "peak": 472,
+      "selected": 25083104,
+      "warp_columns": 995525,
+      "warps": 199105
+    },
+    "6": {
+      "batches": 20480,
+      "calls": 10,
+      "coordinates": 333742080,
+      "eligible": false,
+      "groups": 5258602,
+      "panels": 20480,
+      "peak": 406,
+      "selected": 25083104,
+      "warp_columns": 1044972,
+      "warps": 174162
+    },
+    "8": {
+      "batches": 20480,
+      "calls": 10,
+      "coordinates": 333742080,
+      "groups": 4290103,
+      "panels": 20480,
+      "peak": 319,
+      "selected": 25083104,
+      "warp_columns": 1154360,
+      "warps": 144295
+    }
+  },
+  "shared": {
+    "3": {
+      "batches": 16570,
+      "calls": 40,
+      "coordinates": 166871040,
+      "groups": 5536217,
+      "panels": 10240,
+      "peak": 748,
+      "selected": 15305618,
+      "warp_columns": 533859,
+      "warps": 177953
+    },
+    "4": {
+      "batches": 10852,
+      "calls": 40,
+      "coordinates": 166871040,
+      "groups": 4315082,
+      "panels": 10240,
+      "peak": 579,
+      "selected": 15305618,
+      "warp_columns": 559328,
+      "warps": 139832
+    },
+    "5": {
+      "batches": 10240,
+      "calls": 40,
+      "coordinates": 166871040,
+      "eligible": true,
+      "groups": 3582850,
+      "panels": 10240,
+      "peak": 476,
+      "selected": 15305618,
+      "warp_columns": 584865,
+      "warps": 116973
+    },
+    "6": {
+      "batches": 10240,
+      "calls": 40,
+      "coordinates": 166871040,
+      "eligible": false,
+      "groups": 3094875,
+      "panels": 10240,
+      "peak": 412,
+      "selected": 15305618,
+      "warp_columns": 609678,
+      "warps": 101613
+    },
+    "8": {
+      "batches": 10240,
+      "calls": 40,
+      "coordinates": 166871040,
+      "groups": 2486637,
+      "panels": 10240,
+      "peak": 323,
+      "selected": 15305618,
+      "warp_columns": 661896,
+      "warps": 82737
+    }
+  },
+  "z": {
+    "3": {
+      "batches": 31378,
+      "calls": 30,
+      "coordinates": 500613120,
+      "groups": 9605442,
+      "panels": 30720,
+      "peak": 773,
+      "selected": 24901132,
+      "warp_columns": 945177,
+      "warps": 315059
+    },
+    "4": {
+      "batches": 30734,
+      "calls": 30,
+      "coordinates": 500613120,
+      "groups": 7687730,
+      "panels": 30720,
+      "peak": 598,
+      "selected": 24901132,
+      "warp_columns": 1020296,
+      "warps": 255074
+    },
+    "5": {
+      "batches": 30720,
+      "calls": 30,
+      "coordinates": 500613120,
+      "eligible": false,
+      "groups": 6529352,
+      "panels": 30720,
+      "peak": 493,
+      "selected": 24901132,
+      "warp_columns": 1095025,
+      "warps": 219005
+    },
+    "6": {
+      "batches": 30720,
+      "calls": 30,
+      "coordinates": 500613120,
+      "eligible": false,
+      "groups": 5749598,
+      "panels": 30720,
+      "peak": 419,
+      "selected": 24901132,
+      "warp_columns": 1166094,
+      "warps": 194349
+    },
+    "8": {
+      "batches": 30720,
+      "calls": 30,
+      "coordinates": 500613120,
+      "groups": 4801021,
+      "panels": 30720,
+      "peak": 327,
+      "selected": 24901132,
+      "warp_columns": 1332464,
+      "warps": 166558
+    }
+  }
+}
