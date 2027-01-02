@@ -506,8 +506,6 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
     if (!s.ok()) return s;
   }
   DumpRouterTopk(d_eid, d_rw, T, k);
-  if (!drift::Experts(d_eid, T, k, stream))
-    return Status::Fail("drift: expert selection");
   // 2b/3. Routed experts (NVFP4). In slot mode the router's full E expert
   //     IDs must be mapped to the layer's C resident slots; missing experts
   //     load on demand, stream-ordered after every earlier GEMM that read the

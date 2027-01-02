@@ -29,7 +29,6 @@
 
 #include "q4t/model/decoder_workspace.h"
 #include "q4t/model/layer_subtiming.h"
-#include "q4t/model/projection_drift.h"
 #include "q4t/status.h"
 
 namespace q4t {
@@ -666,8 +665,6 @@ Status DecoderLayerForward(const DecoderLayer& layer,
     return s;
   }
   mt(1, 1);  // gr_read end
-  if (!drift::Sample(drift::kAttentionInput, d_mixed, T, hs, stream))
-    return Status::Fail("drift: attention input");
   mt(2, 0);  // attention start
   // 2. attention block.
   if (layer.is_full_attention) {
@@ -692,8 +689,6 @@ Status DecoderLayerForward(const DecoderLayer& layer,
     return s;
   }
   DumpAttnOut(d_block, T, hs);
-  if (!drift::Sample(drift::kAttention, d_block, T, hs, stream))
-    return Status::Fail("drift: attention output");
   // Combined is still materialized for the MLP residual. The next norm can
   // consume the BF16-rounded Write result before it leaves shared staging.
   mt(2, 1);  // attention end
@@ -712,8 +707,6 @@ Status DecoderLayerForward(const DecoderLayer& layer,
   const quant::MoEResidency* residency =
       layer.moe_residency.Slots() > 0 ? &layer.moe_residency : nullptr;
   mt(3, 1);  // write_and_read end
-  if (!drift::Sample(drift::kMoeInput, d_mixed, T, hs, stream))
-    return Status::Fail("drift: expert input");
   mt(4, 0);  // moe start
   // HC finishes before routing. Its saved gate lives outside this scratch.
   const std::span<uint8_t> decode_scratch(
@@ -725,13 +718,9 @@ Status DecoderLayerForward(const DecoderLayer& layer,
     return s;
   }
   DumpMoeBoundary(d_mixed, d_block, T, hs);
-  if (!drift::Sample(drift::kMoe, d_block, T, hs, stream))
-    return Status::Fail("drift: expert output");
   mt(4, 1);  // moe end
   mt(5, 0);  // write start
   s = mlp_frame.Write(d_block, out);
-  if (s.ok() && !drift::Sample(drift::kResidual, out, T, hc_dim, stream))
-    return Status::Fail("drift: residual");
   mt(5, 1);  // write end
   DumpLayerOut(out, T, hc_dim);
   return s;
