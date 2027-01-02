@@ -293,8 +293,6 @@ __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
       }
       queue[begin - batch] = make_uint2(columns, tid | (size << 8));
     }
-    // All threads have read the previous queue before its first slice
-    // barrier. Finish its last tile reads before fetching a new batch.
     __syncthreads();
     const bool active = batch + tid < count;
     const uint2 entry = active ? queue[tid] : make_uint2(0, 0);
@@ -308,12 +306,12 @@ __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
 #pragma unroll 1
     for (int p = 0; p < kPacks; p += kSlice) {
       const int slot = p / kSlice % 2;
-      // Publish this slot and retire the other slot in one barrier.
-      // Inactive lanes also stage data and must participate in the wait.
-      __pipeline_wait_prior(0);
-      __syncthreads();
       if (p + kSlice < kPacks)
         FetchPair(tiles[slot ^ 1], panel.x, panel.w, rows, p + kSlice);
+      else
+        __pipeline_commit();
+      __pipeline_wait_prior(1);
+      __syncthreads();
       if (active) {
         const PairTile& tile = tiles[slot];
 #pragma unroll 2
@@ -329,6 +327,9 @@ __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
           }
         }
       }
+      // Nobody can refill this operand slot, or publish the next queue,
+      // before all warps have finished reading from this batch.
+      __syncthreads();
     }
 #pragma unroll
     for (int i = 0; i < kGroup; ++i)
@@ -379,8 +380,7 @@ inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
   Repair<Width><<<grid, kThreads, 0, stream>>>(a, flags, m);
   if (cudaGetLastError() != cudaSuccess) return false;
   static const bool announced = [] {
-    std::fprintf(stderr,
-                 "[gdn-handoff] width=%d slices=%d buffers=3 repair_sync=1\n",
+    std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3\n",
                  Width, kPacks / kSlice);
     if constexpr (Width == kOutputs)
       std::fprintf(stderr,

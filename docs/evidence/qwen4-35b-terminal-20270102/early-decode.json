@@ -1,0 +1,111 @@
+{
+  "C8": {
+    "first30_ns": {
+      "busy": 829497491,
+      "elapsed": 861176704,
+      "idle": 31679213,
+      "large_idle": 9175712,
+      "moe_union": 196461555
+    },
+    "gdn_in_ns": [
+      175981888,
+      1121644128
+    ],
+    "gdn_out_ns": [
+      61134112,
+      457463360
+    ],
+    "remaining225_ns": {
+      "busy": 5971191411,
+      "elapsed": 6116407040,
+      "idle": 145215629,
+      "large_idle": 26523808,
+      "moe_union": 1491044275
+    }
+  },
+  "f7f859a88": {
+    "first30_ns": {
+      "busy": 825310800,
+      "elapsed": 859453664,
+      "idle": 34142864,
+      "large_idle": 9449376,
+      "moe_union": 181182512
+    },
+    "gdn_in_ns": [
+      174841376,
+      1130737632
+    ],
+    "gdn_out_ns": [
+      69892224,
+      533599520
+    ],
+    "remaining225_ns": {
+      "busy": 5968728084,
+      "elapsed": 6117936384,
+      "idle": 149208300,
+      "large_idle": 34468672,
+      "moe_union": 1363438260
+    }
+  },
+  "repair_4074": {
+    "all": {
+      "batch_slots": 273707008,
+      "group_slots": 185215936,
+      "selected": 161783276,
+      "warp_slots": 192829824
+    },
+    "qkv": {
+      "batch_slots": 145381376,
+      "group_slots": 108217068,
+      "selected": 96493422,
+      "warp_slots": 112029952
+    },
+    "qsa": {
+      "batch_slots": 43157504,
+      "group_slots": 28987620,
+      "selected": 25083104,
+      "warp_slots": 30251904
+    },
+    "shared": {
+      "batch_slots": 22224896,
+      "group_slots": 17260328,
+      "selected": 15305618,
+      "warp_slots": 17898496
+    },
+    "z": {
+      "batch_slots": 62943232,
+      "group_slots": 30750920,
+      "selected": 24901132,
+      "warp_slots": 32649472
+    }
+  },
+  "sha256": {
+    "qwen4-35b-ordinary-flow-20270102/timeline.json": "20d5a7ad86e2057c87bb244d7f4626d383566084e7b6b38759a65582c3441344",
+    "qwen4-35b-output-pack-20270102/queue-totals.json": "8c1362c77939b57d26710517c97c2be96956406a2ba40e9a284e92d3009f4c2a",
+    "qwen4-35b-output-pack-20270102/timeline.json": "900f298ae18e1952a16c35b6f20b0d4d7c666c3332e1d3a7c932dca0a37b6c49"
+  },
+  "vllm": {
+    "first30_ns": {
+      "busy": 710592041,
+      "elapsed": 715820800,
+      "idle": 5228759,
+      "large_idle": 459840,
+      "moe_union": 131861003
+    },
+    "gdn_in_ns": [
+      191766452,
+      1471099079
+    ],
+    "gdn_out_ns": [
+      73537632,
+      526132864
+    ],
+    "remaining225_ns": {
+      "busy": 5386647149,
+      "elapsed": 5424781312,
+      "idle": 38134163,
+      "large_idle": 3042752,
+      "moe_union": 1026966702
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "base": {
+    "1024": {
+      "resources": {
+        "REG": 63,
+        "STACK": 0,
+        "SHARED": 46096,
+        "LOCAL": 0
+      },
+      "ffma": 64,
+      "sync": 5
+    },
+    "8192": {
+      "resources": {
+        "REG": 63,
+        "STACK": 0,
+        "SHARED": 46096,
+        "LOCAL": 0
+      },
+      "ffma": 64,
+      "sync": 5
+    },
+    "12288": {
+      "resources": {
+        "REG": 63,
+        "STACK": 0,
+        "SHARED": 46096,
+        "LOCAL": 0
+      },
+      "ffma": 64,
+      "sync": 5
+    },
+    "sha256": "0e2da9517d05c1de08fa18037bb3457c70b049020eda33c42f9a93bf78c10702"
+  },
+  "retire": {
+    "1024": {
+      "resources": {
+        "REG": 63,
+        "STACK": 0,
+        "SHARED": 46096,
+        "LOCAL": 0
+      },
+      "ffma": 64,
+      "sync": 4
+    },
+    "8192": {
+      "resources": {
+        "REG": 63,
+        "STACK": 0,
+        "SHARED": 46096,
+        "LOCAL": 0
+      },
+      "ffma": 64,
+      "sync": 4
+    },
+    "12288": {
+      "resources": {
+        "REG": 63,
+        "STACK": 0,
+        "SHARED": 46096,
+        "LOCAL": 0
+      },
+      "ffma": 64,
+      "sync": 4
+    },
+    "sha256": "d1633b2296f31809267e3c96ab973d4872025d0fe8cea2686074225ab6cd9678"
+  }
+}
