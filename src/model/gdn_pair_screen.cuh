@@ -9,7 +9,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
-#include <new>
 
 namespace q4t::model::gdn_pair {
 
@@ -159,9 +158,10 @@ __device__ __forceinline__ void Mma(float (&d)[4], uint4 a, unsigned b0,
 // One block covers 128 rows by 128 columns. Each warp holds 16 by 64
 // partial sums. Adjacent groups of 64 input rows use the same weight panel.
 template <bool Trace, int Width>
-__device__ __forceinline__ void Screen(Matrices a, const float* norms,
-                                       Mask* flags, int m, float4* trace,
-                                       ScreenTile (&tiles)[3]) {
+__global__ __launch_bounds__(kThreads) void Screen(Matrices a,
+                                                   const float* norms,
+                                                   Mask* flags, int m,
+                                                   float4* trace) {
   const Panel<Width> panel(a, m);
   const int tid = threadIdx.x;
   const int lane = tid % 32;
@@ -170,6 +170,7 @@ __device__ __forceinline__ void Screen(Matrices a, const float* norms,
   const int r0 = tid / 64 * 16;
   const int c0 = tid / 32 % 2 * 64;
   constexpr int kFragments = 8;
+  __shared__ ScreenTile tiles[3];
   float d[kFragments][4] = {};
   float area[kFragments][4] = {};
   FetchScreen(tiles[0], panel, 0);
@@ -208,7 +209,7 @@ __device__ __forceinline__ void Screen(Matrices a, const float* norms,
   // exact and the allowance is empirical, not a correctness guarantee.
   Mask selected[2] = {};
   // Four lanes own one 64-bit flag word per valid row. Always write
-  // even empty words. Only threads of this block consume these flags.
+  // even empty words. The repair launch follows on the same stream.
 #pragma unroll
   for (int h = 0; h < 2; ++h) {
     const int r = r0 + lane / 4 + h * 8;
@@ -252,18 +253,15 @@ __device__ __forceinline__ void Screen(Matrices a, const float* norms,
   }
 }
 
-struct RepairWork {
-  PairTile tiles[2];
-  uint2 queue[kThreads];
-  int count;
-};
-
 // Each row producer holds the unqueued mask bits across batch boundaries.
 // Accumulate every selected coordinate in ascending channel order.
 template <int Width>
-__device__ __forceinline__ void Repair(Matrices a, const Mask* flags, int m,
-                                       RepairWork& work) {
-  auto& [tiles, queue, count] = work;
+__global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
+                                                      const Mask* flags,
+                                                      int m) {
+  __shared__ PairTile tiles[2];
+  __shared__ uint2 queue[kThreads];
+  __shared__ int count;
   const Panel<Width> panel(a, m);
   const int rows = panel.rows;
   const int tid = threadIdx.x;
@@ -340,31 +338,6 @@ __device__ __forceinline__ void Repair(Matrices a, const Mask* flags, int m,
   }
 }
 
-// Both passes visit the same 128 rows and columns. Reuse the staging area
-// after draining the copy pipeline. The block barrier publishes both the
-// global flag words and the provisional outputs before any repair store.
-template <bool Trace, int Width>
-__global__ __launch_bounds__(kThreads) void ProjectPanel(
-    Matrices a, const float* norms, Mask* flags, int m, float4* trace) {
-  struct ScreenWork {
-    ScreenTile tiles[3];
-  };
-  union Workspace {
-    ScreenWork screen;
-    RepairWork repair;
-  };
-  static_assert(sizeof(Workspace) == 48 * 1024);
-  __shared__ Workspace scratch;
-  if (!threadIdx.x) ::new (&scratch.screen) ScreenWork;
-  __syncthreads();
-  Screen<Trace, Width>(a, norms, flags, m, trace, scratch.screen.tiles);
-  __pipeline_wait_prior(0);
-  __syncthreads();
-  if (!threadIdx.x) ::new (&scratch.repair) RepairWork;
-  __syncthreads();
-  Repair<Width>(a, flags, m, scratch.repair);
-}
-
 // The original width denotes two physical matrices. Other supported
 // widths use only the first matrix and its own leading dimension.
 template <int Width = kOutputs>
@@ -400,14 +373,14 @@ inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
   Measure<Width><<<Width + m, kPacks, 0, stream>>>(a, norms);
   if (cudaGetLastError() != cudaSuccess) return false;
   if (trace)
-    ProjectPanel<true, Width><<<grid, kThreads, 0, stream>>>(
-        a, norms, flags, m, trace);
+    Screen<true, Width><<<grid, kThreads, 0, stream>>>(a, norms, flags, m, trace);
   else
-    ProjectPanel<false, Width><<<grid, kThreads, 0, stream>>>(
-        a, norms, flags, m, nullptr);
+    Screen<false, Width><<<grid, kThreads, 0, stream>>>(a, norms, flags, m, nullptr);
+  if (cudaGetLastError() != cudaSuccess) return false;
+  Repair<Width><<<grid, kThreads, 0, stream>>>(a, flags, m);
   if (cudaGetLastError() != cudaSuccess) return false;
   static const bool announced = [] {
-    std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3 block=1\n",
+    std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3\n",
                  Width, kPacks / kSlice);
     if constexpr (Width == kOutputs)
       std::fprintf(stderr,
