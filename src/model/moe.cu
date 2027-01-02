@@ -487,6 +487,11 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
   if (joint) {
     if (!OrderedMoeRow(x, extra.gate, extra.shared_gu, d_logits, d_gu, stream))
       return Status::Fail("ordered MoE input projection launch failed");
+    // Only d_gu feeds the shared branch. Top-k reads d_logits and writes
+    // separate routing slots. The following clear only touches d_routed.
+    // Keep the actual side submission below the fallible router work.
+    if (side && cudaEventRecord(side->input, stream) != cudaSuccess)
+      return Status::Fail("shared expert input record failed");
   } else {
     s = CheckGemm(Bf16Gemm(x, extra.gate, d_logits, T, E, hs, 1.0f, 0.0f,
                            gemm_ws, gemm_ws_bytes, stream));
@@ -976,8 +981,7 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
       }
     } pending;
     if (side) {
-      if (cudaEventRecord(side->input, stream) != cudaSuccess ||
-          cudaStreamWaitEvent(side->stream, side->input, 0) != cudaSuccess)
+      if (cudaStreamWaitEvent(side->stream, side->input, 0) != cudaSuccess)
         return Status::Fail("shared expert input fence failed");
       pending.stream = side->stream;
       SwiGLUKernel<<<(shared_is + kBlock - 1) / kBlock, kBlock, 0,
@@ -997,7 +1001,9 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
         return Status::Fail("shared expert output fence failed");
       pending.stream = nullptr;
       static const bool announced = [] {
-        std::fprintf(stderr, "[shared-expert] single-row ordered side stream\n");
+        std::fprintf(stderr,
+                     "[shared-expert] single-row ordered side stream "
+                     "input=projection\n");
         return true;
       }();
       (void)announced;

@@ -286,6 +286,7 @@ __device__ __forceinline__ void ExpandHc(HcPlane& dst, Pack pack, int lane) {
   }
 }
 
+template <bool Activate>
 __global__ __launch_bounds__(kHcFeedThreads, 4) void ProjectHcFeed(
     const Pack* x, const Pack* weight, __nv_bfloat16* output,
     const Pack* inject_weight, __nv_bfloat16* inject, const uint16_t* up) {
@@ -347,8 +348,15 @@ __global__ __launch_bounds__(kHcFeedThreads, 4) void ProjectHcFeed(
       ExpandHc(ring[slot ^ 1][plane], ready, lane);
     }
   }
-  if (tid < kColumns)
-    (gate ? inject : output)[first + tid] = __float2bfloat16_rn(acc);
+  if (tid < kColumns) {
+    auto value = __float2bfloat16_rn(acc);
+    if constexpr (Activate) {
+      // Match the old BF16 store and reload before either activation.
+      const float v = __bfloat162float(value) * 0.25f;
+      value = __float2bfloat16_rn((gate ? 2.f : v) / (1.f + expf(-v)));
+    }
+    (gate ? inject : output)[first + tid] = value;
+  }
 }
 
 // Issue consecutive 128-byte spans ahead of the dependent FP32 chain.
@@ -684,7 +692,7 @@ bool OrderedQsaRow(const uint16_t* x, const uint16_t* qg_weight,
 bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
                    const uint16_t* inject_weight, uint16_t* down,
                    uint16_t* inject, cudaStream_t stream,
-                   std::span<const uint16_t> up) {
+                   std::span<const uint16_t> up, HcPairOutput result) {
   if (!up.empty() && (up.size() != kHcUpElements || !ValidInput(up.data())))
     return false;
   if (!x || !down_weight || !inject_weight || !down || !inject ||
@@ -692,13 +700,19 @@ bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
         reinterpret_cast<uintptr_t>(down_weight) |
         reinterpret_cast<uintptr_t>(inject_weight)) & 15u))
     return false;
-  ProjectHcFeed<<<256 / kColumns + 1, kHcFeedThreads, 0, stream>>>(
-      reinterpret_cast<const Pack*>(x),
-      reinterpret_cast<const Pack*>(down_weight),
-      reinterpret_cast<__nv_bfloat16*>(down),
-      reinterpret_cast<const Pack*>(inject_weight),
-      reinterpret_cast<__nv_bfloat16*>(inject),
-      up.empty() ? nullptr : up.data());
+  auto project = [&]<bool activate>() {
+    ProjectHcFeed<activate><<<256 / kColumns + 1, kHcFeedThreads, 0, stream>>>(
+        reinterpret_cast<const Pack*>(x),
+        reinterpret_cast<const Pack*>(down_weight),
+        reinterpret_cast<__nv_bfloat16*>(down),
+        reinterpret_cast<const Pack*>(inject_weight),
+        reinterpret_cast<__nv_bfloat16*>(inject),
+        up.empty() ? nullptr : up.data());
+  };
+  if (result == HcPairOutput::kActivated)
+    project.operator()<true>();
+  else
+    project.operator()<false>();
   return cudaGetLastError() == cudaSuccess;
 }
 
