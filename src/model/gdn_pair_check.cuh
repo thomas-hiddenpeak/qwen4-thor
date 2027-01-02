@@ -8,7 +8,6 @@
 #include <cstdio>
 
 #include "gdn_pair_screen.cuh"
-#include "gdn_lattice.cuh"
 #include "q4t/model/ordered_projection.h"
 
 namespace q4t::model::gdn_pair {
@@ -60,25 +59,7 @@ inline bool Check(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
                   uint16_t* strict_qkv, uint16_t* strict_z, uint16_t* fast_qkv,
                   uint16_t* fast_z, int m, void* scratch, size_t bytes,
                   cudaStream_t stream, int layer) {
-  if (m < 128 || m > 8192 || !scratch) return false;
-  const int panels = (m + kSide - 1) / kSide;
-  const size_t offset = (Scratch(m) + 255) & ~size_t(255);
-  const int points = panels * kOutputs;
-  const int summaries = (kOutputs + m) * kIntervals;
-  static_assert(kOutputs % 256 == 0 && kIntervals % 8 == 0);
-  if (bytes < offset + points * sizeof(float4) +
-                  points * kIntervals * sizeof(__nv_bfloat16) +
-                  summaries * sizeof(Profile) + 2 * sizeof(LatticeStats))
-    return false;
-  auto* trace = reinterpret_cast<float4*>(static_cast<char*>(scratch) + offset);
-  auto* peaks = reinterpret_cast<__nv_bfloat16*>(trace + points);
-  auto* profiles = reinterpret_cast<Profile*>(peaks + points * kIntervals);
-  auto* stats = reinterpret_cast<LatticeStats*>(profiles + summaries);
-  if (cudaMemsetAsync(peaks, 0xff, points * kIntervals * sizeof(*peaks),
-                      stream) != cudaSuccess)
-    return false;
-  if (!Run<kOutputs, true>(x, qkv, z, fast_qkv, fast_z, m, scratch, bytes,
-                           stream, trace) ||
+  if (!Run(x, qkv, z, fast_qkv, fast_z, m, scratch, bytes, stream) ||
       !OrderedProjection(x, qkv, strict_qkv, m, kQkv, kInputs, stream) ||
       !OrderedProjection(x, z, strict_z, m, kZ, kInputs, stream))
     return false;
@@ -92,22 +73,6 @@ inline bool Check(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
       static_cast<const float*>(scratch) + ((kOutputs + m + 1) & ~1));
   Counts result[2]{};
   if (cudaMemsetAsync(counters, 0, sizeof(result), stream) != cudaSuccess)
-    return false;
-  LatticeStats sums[2]{};
-  if (cudaMemsetAsync(stats, 0, sizeof(sums), stream) != cudaSuccess)
-    return false;
-  Profiles<<<summaries, kInterval, 0, stream>>>(
-      reinterpret_cast<const __nv_bfloat16*>(x),
-      reinterpret_cast<const __nv_bfloat16*>(qkv),
-      reinterpret_cast<const __nv_bfloat16*>(z), profiles);
-  if (cudaGetLastError() != cudaSuccess) return false;
-  Lattice<<<dim3(kOutputs / block, panels), block, 0, stream>>>(
-      reinterpret_cast<const Pack*>(x), reinterpret_cast<const Pack*>(qkv),
-      reinterpret_cast<const Pack*>(z), strict_qkv, strict_z, flags, trace, m,
-      stats, profiles, peaks);
-  if (cudaGetLastError() != cudaSuccess ||
-      cudaMemcpyAsync(sums, stats, sizeof(sums), cudaMemcpyDeviceToHost,
-                      stream) != cudaSuccess)
     return false;
   Count<kQkv><<<m * kQkv / block, block, 0, stream>>>(
       strict_qkv, fast_qkv, flags, m, counters);
@@ -128,30 +93,6 @@ inline bool Check(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
                  "diff=%u selected_diff=%u nonfinite=%u first=%d witness=%u\n",
                  layer, m, n, c.selected, c.different, c.selected_different,
                  c.nonfinite, first, c.witness);
-    const auto& s = sums[i];
-    std::fprintf(stderr,
-                 "[lattice] layer=%d rows=%d cols=%d dots=%u selected=%u "
-                 "raw=%u invalid=%u changed=%u half=%u residual=%u grid=%u "
-                 "split=%u misses=%u witness=%u rounded=%llu off_grid=%llu "
-                 "separated=%llu\n",
-                 layer, m, n, s.dots, s.selected, s.raw, s.invalid, s.changed,
-                 s.half, s.residual, s.grid, s.split, s.misses, s.witness,
-                 s.rounded, s.off_grid, s.separated);
-    std::fprintf(stderr,
-                 "[slicegrid] layer=%d rows=%d cols=%d local=%u "
-                 "independent=%u three=%u enclosed=%u escaped=%u faults=%u "
-                 "products=%llu split_terms=%llu three_terms=%llu "
-                 "enclosed_terms=%llu\n",
-                 layer, m, n, s.local, s.independent, s.three, s.enclosed,
-                 s.escaped, s.faults, s.products, s.split_terms, s.three_terms,
-                 s.enclosed_terms);
-    std::fprintf(stderr,
-                 "[rankgrid] layer=%d rows=%d cols=%d rank1=%u rank2=%u "
-                 "rank3=%u live=%u perfect=%u old_bound=%u center_only=%u "
-                 "slips=%u unbounded=%u outside=%u errors=%u\n",
-                 layer, m, n, s.rank1, s.rank2, s.rank3, s.live, s.perfect,
-                 s.old_bound, s.center_only, s.slips, s.unbounded, s.outside,
-                 s.errors);
   }
   return true;
 }
