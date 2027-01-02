@@ -894,37 +894,41 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
     }
   }
 
-  // Only the recurrent state depends on the previous iteration.
+  // Seed the first key dot. Each later key and the current query
+  // consume the same updated state. No output feeds back into the state.
+  float partial[8];
+#pragma unroll
+  for (int r = 0; r < 4; ++r) {
+    float2 u = BroadcastPair(0.0f);
+#pragma unroll
+    for (int p = 0; p < 4; ++p)
+      u = __ffma2_rn(BroadcastPair(Bf16ToFloat(ahead.k.v[p])), s[r][p], u);
+    partial[2 * r] = u.x;
+    partial[2 * r + 1] = u.y;
+  }
+  Step pending = tokens > 1 ? read(1) : ahead;
 #pragma unroll 1
   for (int t = 0; t < tokens; ++t) {
     const Step current = ahead;
-    if (t + 1 < tokens) ahead = read(t + 1);
+    ahead = pending;
+    if (t + 2 < tokens) pending = read(t + 2);
     const Four q = current.q;
     const Four k = current.k;
     const float2 gate = current.gates;
     const float2 alpha = BroadcastPair(gate.x);
-    float partial[8];
-#pragma unroll
-    for (int r = 0; r < 4; ++r) {
-      float2 u = BroadcastPair(0.0f);
-#pragma unroll
-      for (int p = 0; p < 4; ++p) {
-        u = __ffma2_rn(BroadcastPair(Bf16ToFloat(k.v[p])), s[r][p], u);
-      }
-      partial[2 * r] = u.x;
-      partial[2 * r + 1] = u.y;
-    }
     // The same source lanes (0, 4, ..., 28) provide each column's
     // correction. Compute it there before broadcasting to all lanes.
     const float reduced = ReduceGdnColumns(partial);
     const float diff = __fmaf_rn(reduced, -gate.x, Bf16ToFloat(current.value));
     const float update = __fmul_rn(diff, gate.y);
+    float values[8];
 #pragma unroll
     for (int r = 0; r < 4; ++r) {
       const float2 delta = make_float2(
           __shfl_sync(0xffffffffu, update, owner ^ (8 * r)),
           __shfl_sync(0xffffffffu, update, owner ^ (8 * r + 4)));
       float2 o = BroadcastPair(0.0f);
+      float2 next_dot = BroadcastPair(0.0f);
 #pragma unroll
       for (int p = 0; p < 4; ++p) {
         // Round k * delta before the state FMA, as in the scalar binary.
@@ -932,11 +936,16 @@ __global__ void Gdn35PrefillScan(const uint16_t* __restrict__ qkv,
                                       delta);
         s[r][p] = __ffma2_rn(s[r][p], alpha, add);
         o = __ffma2_rn(s[r][p], BroadcastPair(Bf16ToFloat(q.v[p])), o);
+        // The unused final dot reads a valid, already loaded key.
+        next_dot = __ffma2_rn(BroadcastPair(Bf16ToFloat(ahead.k.v[p])),
+                               s[r][p], next_dot);
       }
-      partial[2 * r] = o.x;
-      partial[2 * r + 1] = o.y;
+      values[2 * r] = o.x;
+      values[2 * r + 1] = o.y;
+      partial[2 * r] = next_dot.x;
+      partial[2 * r + 1] = next_dot.y;
     }
-    const float output = ReduceGdnColumns(partial);
+    const float output = ReduceGdnColumns(values);
     if ((lane & 3) == 0) {
       const size_t dst = (static_cast<size_t>(t) * 32 + head) * 128 + col;
       y[dst + lane / 4] = FloatToBf16(output);
@@ -1498,7 +1507,6 @@ void LinearAttentionWeights::Free() {
   out_proj_fp8.Free();
   in_proj_qkv = in_proj_z = in_proj_a = in_proj_b = conv1d = nullptr;
   out_proj = norm = A_log = dt_bias = nullptr;
-  packed_output = false;
 }
 
 Status LoadLinearAttention(const io::WeightLoader& loader,
@@ -2065,16 +2073,9 @@ Status LinearAttentionForward(const LinearAttentionWeights& w,
   mt(7, 1);  // lin_state end
   // 5. Output projection.
   mt(8, 0);  // lin_outproj start
-  if (w.packed_output) {
-    if (hs != 2048 || v_dim != 4096 || w.out_proj_fp8.w ||
-        !gdn_storage::ProjectOutput(d_y_ssm, w.out_proj, out, T, workspace,
-                                    workspace_bytes, stream))
-      return Status::Fail("packed GDN output projection failed");
-  } else {
-    s = CheckGemm(ProjGemm(d_y_ssm, w.out_proj, &w.out_proj_fp8, out, T, hs,
-                           v_dim, 1.0f, 0.0f, workspace, workspace_bytes,
-                           stream));
-  }
+  s = CheckGemm(ProjGemm(d_y_ssm, w.out_proj, &w.out_proj_fp8, out, T, hs,
+                         v_dim, 1.0f, 0.0f, workspace, workspace_bytes,
+                         stream));
   mt(8, 1);  // lin_outproj end
   if (!s.ok()) return s;
   return Status();
