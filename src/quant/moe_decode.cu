@@ -110,7 +110,7 @@ __device__ __forceinline__ int InputRow(const int32_t* ids,
 // Expressions and BF16 boundary match GatherQuantKernel/SwiGLUQuantKernel.
 // Only the placement of each independent row changes. Row r = token t = r/k,
 // slot r%k; its expert is expert_ids[r].
-template <bool Down, int Hidden, int Mid>
+template <bool Down, int Hidden, int Mid, int Lanes = 1>
 __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
                                        const int32_t* expert_ids,
                                        StageWeights weights, DeviceBatch* batch,
@@ -123,6 +123,8 @@ __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
   constexpr int n = Down ? Hidden : 2 * Mid;
   constexpr int groups = kdim / 16;
   constexpr int g_tiles = (groups + 3) / 4;
+  static_assert(Lanes == 1 || (Lanes == 8 && Hidden == 2048 && Mid == 512));
+  constexpr int items = 16 / Lanes;
   const int idx = blockIdx.x * blockDim.x + threadIdx.x;
   if (idx < R) {
     const int e = expert_ids[idx];
@@ -141,11 +143,13 @@ __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
     batch->dim_n[idx] = n;
     batch->dim_one[idx] = 1;
   }
-  if (idx >= R * groups) return;
-  const int r = idx / groups;
+  const int group = idx / Lanes;
+  if (group >= R * groups) return;
+  const int r = group / groups;
   if (InputRow<Down, Hidden, Mid>(expert_ids, weights.input_scale, r, R, k) != r)
     return;
-  const int g = idx % groups;
+  const int g = group % groups;
+  const int lane = idx % Lanes;
   const int e = expert_ids[r];
   const int t = r / k;
   const float inv_scale = weights.input_scale[e];
@@ -155,10 +159,11 @@ __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
   const uint16_t* row = Down
                             ? input + static_cast<size_t>(r) * 2 * Mid
                             : input + static_cast<size_t>(t) * Hidden;
-  float a[16];
+  row += lane * items;
+  float a[items];
   float gmax = 0.0f;
 #pragma unroll
-  for (int j = 0; j < 16; ++j) {
+  for (int j = 0; j < items; ++j) {
     if constexpr (Down) {
       const float gv = Bf16ToFloat(row[g * 16 + j]);
       const float uv = Bf16ToFloat(row[Mid + g * 16 + j]);
@@ -169,20 +174,28 @@ __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
     }
     gmax = fmaxf(gmax, fabsf(a[j]));
   }
+  if constexpr (Lanes == 8) {
+    // A warp stays inside one expert row. The bounds and scale-reuse
+    // checks above therefore retire either all lanes or none of them.
+    static_assert(groups * Lanes % 32 == 0);
+#pragma unroll
+    for (int d = Lanes / 2; d; d >>= 1)
+      gmax = fmaxf(gmax, __shfl_xor_sync(0xffffffffu, gmax, d, Lanes));
+  }
   const float block_scale = gmax > 0.0f ? gmax / 6.0f : 1.0f;
   const uint8_t sf_code = FloatToE4m3(block_scale / inv_scale);
   const float eff = E4m3ToFloat(sf_code) * inv_scale;
   const float inv = eff > 0.0f ? 1.0f / eff : 0.0f;
-  uint8_t* dst = packed + r * packed_stride + g * 8;
+  uint8_t* dst = packed + r * packed_stride + g * 8 + lane * (items / 2);
 #pragma unroll
-  for (int j = 0; j < 8; ++j) {
+  for (int j = 0; j < items / 2; ++j) {
     const int c0 = FloatToE2m1Code(a[2 * j] * inv);
     const int c1 = FloatToE2m1Code(a[2 * j + 1] * inv);
     dst[j] = static_cast<uint8_t>((c1 << 4) | (c0 & 0xF));
   }
   // Row zero of a separate full swizzle atom for each row.
   static_assert(g_tiles * 512 <= scale_stride);
-  scales[r * scale_stride + (g / 4) * 512 + g % 4] = sf_code;
+  if (!lane) scales[r * scale_stride + (g / 4) * 512 + g % 4] = sf_code;
 }
 
 template <int Hidden>
@@ -734,8 +747,12 @@ Status MoEDecodePerRow(const uint16_t* x, const int32_t* expert_ids,
                         weights.dn_sf_block()};
   const bool st = MoESubTiming::Instance().active();
   if (st) MoESubTiming::Instance().Start(0, stream);
-  PrepareMoEDecodeKernel<false, Hidden, Mid>
-      <<<(R * (Hidden / 16) + 255) / 256, 256, 0, stream>>>(
+  constexpr int lanes = Hidden == 2048 && Mid == 512 ? 8 : 1;
+  constexpr int threads = lanes == 8 ? 128 : 256;
+  constexpr int up_threads = Hidden / 16 * lanes;
+  constexpr int down_threads = Mid / 16 * lanes;
+  PrepareMoEDecodeKernel<false, Hidden, Mid, lanes>
+      <<<(R * up_threads + threads - 1) / threads, threads, 0, stream>>>(
           x, expert_ids, gu, batch, packed, scales, ws.gu_out, R, k);
   if (cudaGetLastError() != cudaSuccess) {
     return Status::Fail("MoE device decode GU preparation");
@@ -743,7 +760,8 @@ Status MoEDecodePerRow(const uint16_t* x, const int32_t* expert_ids,
   if constexpr (Hidden == 2048 && Mid == 512) {
     if (R == 8 && k == 8) {
       static const bool announced = [] {
-        std::fprintf(stderr, "[expert-pack] groups=8 compare=scale-bits\n");
+        std::fprintf(stderr,
+                     "[expert-pack] groups=8 compare=scale-bits lanes=8\n");
         return true;
       }();
       (void)announced;
@@ -756,8 +774,8 @@ Status MoEDecodePerRow(const uint16_t* x, const int32_t* expert_ids,
   if (!s) return s;
   if (st) MoESubTiming::Instance().Stop(1, stream);
   if (st) MoESubTiming::Instance().Start(2, stream);
-  PrepareMoEDecodeKernel<true, Hidden, Mid>
-      <<<(R * (Mid / 16) + 255) / 256, 256, 0, stream>>>(
+  PrepareMoEDecodeKernel<true, Hidden, Mid, lanes>
+      <<<(R * down_threads + threads - 1) / threads, threads, 0, stream>>>(
           ws.gu_out, expert_ids, dn, batch, packed, scales, ws.dn_out, R, k);
   if (cudaGetLastError() != cudaSuccess) {
     return Status::Fail("MoE device decode DN preparation");

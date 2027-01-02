@@ -151,8 +151,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 显示只优化六类投影仍不够。暂停重算队列微调，后续同时处理投影、
 GDN 扫描、稀疏注意力和主机等待。
 [B21](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8307044036)
-试验以 16 个位置和 8 个查询头计算稀疏预填。待核对两档 HTTP、极值和
-跨页的逐位差分。单行路径仍为 C19。
+按位置和头计算稀疏预填，819200 个输出逐位一致，两档冷首词多
+4.303、22.194 毫秒，撤下。恢复 C19 后，
+[C20](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8307132529)
+试验每组 16 个激活由 8 个线程协作量化。待验两档 HTTP 和逐字节差分。
 
 [普通推理重算试验及 16K 诊断](evidence/qwen4-35b-repair-reuse-20270101/README.md)
 对直接上版，复用队列后 1K 冷首词缩短 0.639%，4K 增加 1.479%，停止晋级。
