@@ -1,0 +1,742 @@
+// Rebuild with the candidate q4t_model and q4t_quant libraries. The
+// independent baseline kernels are taken from f0c308650, adding a scalar tap.
+#include "q4t/model/ordered_projection.h"
+#include "q4t/quant/format.h"
+
+#include <vector>
+#include <algorithm>
+#include <bit>
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <cstdio>
+#include <cstring>
+#include <random>
+#include <cuda_bf16.h>
+#include <cuda_runtime.h>
+
+namespace test {
+constexpr int kBlock = 256;
+__device__ float reference_gate;
+__device__ __forceinline__ float Bf16ToFloat(uint16_t b) {
+  uint32_t bits = static_cast<uint32_t>(b) << 16;
+  float f;
+  std::memcpy(&f, &bits, sizeof(f));
+  return f;
+}
+
+__device__ __forceinline__ uint16_t FloatToBf16(float f) {
+  const __nv_bfloat16 b = __float2bfloat16_rn(f);
+  return *reinterpret_cast<const uint16_t*>(&b);
+}
+
+__global__ void RouterTopkKernel(const uint16_t* __restrict__ logits,
+                                 int32_t* __restrict__ expert_ids,
+                                 float* __restrict__ router_w, int T, int E,
+                                 int k) {
+  const int t = blockIdx.x;
+  if (t >= T) return;
+  const uint16_t* row = logits + static_cast<size_t>(t) * E;
+  __shared__ float s_vals[512];
+  __shared__ float s_wv[8];
+  __shared__ int s_wi[8];
+  __shared__ float s_sel_v[16];
+  __shared__ int s_sel_i[16];
+  constexpr int kWarp = 32;
+  const int warp = threadIdx.x / kWarp;
+  const int lane = threadIdx.x % kWarp;
+  const int nwarps = kBlock / kWarp;  // 8
+
+  for (int e = threadIdx.x; e < E; e += kBlock)
+    s_vals[e] = Bf16ToFloat(row[e]);
+  __syncthreads();
+
+  for (int i = 0; i < k; ++i) {
+    // Strided scan: each thread finds max over its strided subset.
+    float m = -1e30f;
+    int mid = 0;
+    for (int e = threadIdx.x; e < E; e += kBlock) {
+      const float v = s_vals[e];
+      if (v > m || (v == m && e < mid)) {
+        m = v;
+        mid = e;
+      }
+    }
+    // Warp reduce (max by value, tie-break by id asc).
+#pragma unroll
+    for (int off = 16; off > 0; off >>= 1) {
+      const float om = __shfl_xor_sync(0xffffffffu, m, off);
+      const int oid = __shfl_xor_sync(0xffffffffu, mid, off);
+      if (om > m || (om == m && oid < mid)) {
+        m = om;
+        mid = oid;
+      }
+    }
+    if (lane == 0) {
+      s_wv[warp] = m;
+      s_wi[warp] = mid;
+    }
+    __syncthreads();
+    if (threadIdx.x == 0) {
+      float bv = s_wv[0];
+      int bi = s_wi[0];
+      for (int w = 1; w < nwarps; ++w) {
+        if (s_wv[w] > bv || (s_wv[w] == bv && s_wi[w] < bi)) {
+          bv = s_wv[w];
+          bi = s_wi[w];
+        }
+      }
+      s_sel_v[i] = bv;
+      s_sel_i[i] = bi;
+      s_vals[bi] = -1e30f;  // mask so it is not re-selected
+    }
+    __syncthreads();
+  }
+  // Thread 0: softmax over selected k (from shared memory).
+  if (threadIdx.x != 0) return;
+  float max_val = s_sel_v[0];
+  for (int i = 1; i < k; ++i) max_val = fmaxf(max_val, s_sel_v[i]);
+  float sum = 0.0f;
+  for (int i = 0; i < k; ++i) {
+    s_sel_v[i] = __expf(s_sel_v[i] - max_val);
+    sum += s_sel_v[i];
+  }
+  const float inv = 1.0f / sum;
+  int32_t* out_ids = expert_ids + static_cast<size_t>(t) * k;
+  float* out_w = router_w + static_cast<size_t>(t) * k;
+  for (int i = 0; i < k; ++i) {
+    out_ids[i] = s_sel_i[i];
+    out_w[i] = s_sel_v[i] * inv;
+  }
+}
+
+__global__ void SwiGLUKernel(const uint16_t* __restrict__ gu,
+                             uint16_t* __restrict__ out, int T, int shared_is) {
+  const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (idx >= T * shared_is) return;
+  const int t = idx / shared_is;
+  const int c = idx % shared_is;
+  const uint16_t* row = gu + static_cast<size_t>(t) * (2 * shared_is);
+  const float g = Bf16ToFloat(row[c]);
+  const float u = Bf16ToFloat(row[shared_is + c]);
+  const float sig = 1.0f / (1.0f + __expf(-g));
+  out[idx] = FloatToBf16((g * sig) * u);
+}
+
+__global__ void MoECombineKernel(const float* __restrict__ routed,
+                                 const uint16_t* __restrict__ shared_down,
+                                 const uint16_t* __restrict__ x,
+                                 const uint16_t* __restrict__ gate_scalar,
+                                 uint16_t* __restrict__ y, int T, int hs) {
+  const int t = blockIdx.x;
+  if (t >= T) return;
+  __shared__ float s_part[kBlock];
+  __shared__ float s_gate;
+  const uint16_t* xrow = x + static_cast<size_t>(t) * hs;
+  const uint16_t* grow = gate_scalar;  // [1, hs]
+  float acc = 0.0f;
+  for (int i = threadIdx.x; i < hs; i += blockDim.x)
+    acc += Bf16ToFloat(xrow[i]) * Bf16ToFloat(grow[i]);
+  s_part[threadIdx.x] = acc;
+  __syncthreads();
+  for (int off = blockDim.x / 2; off > 0; off >>= 1) {
+    if (threadIdx.x < off) s_part[threadIdx.x] += s_part[threadIdx.x + off];
+    __syncthreads();
+  }
+  if (threadIdx.x == 0) s_gate = 1.0f / (1.0f + __expf(-s_part[0]));
+  __syncthreads();
+  const float gate = s_gate;
+  if (threadIdx.x == 0) reference_gate = gate;
+  const float* rrow = routed + static_cast<size_t>(t) * hs;
+  const uint16_t* sdrow = shared_down + static_cast<size_t>(t) * hs;
+  uint16_t* yrow = y + static_cast<size_t>(t) * hs;
+  for (int c = threadIdx.x; c < hs; c += blockDim.x) {
+    const float v = rrow[c] + gate * Bf16ToFloat(sdrow[c]);
+    yrow[c] = FloatToBf16(v);
+  }
+}
+
+__device__ __forceinline__ void RouteRow(const uint16_t* logits,
+                                         int32_t* expert_ids, float* router_w,
+                                         int T, int E, int k) {
+  const int t = blockIdx.x;
+  if (t >= T) return;
+  const uint16_t* row = logits + static_cast<size_t>(t) * E;
+  __shared__ float s_vals[512];
+  __shared__ float s_wv[8];
+  __shared__ int s_wi[8];
+  __shared__ float s_sel_v[16];
+  __shared__ int s_sel_i[16];
+  constexpr int kWarp = 32;
+  const int warp = threadIdx.x / kWarp;
+  const int lane = threadIdx.x % kWarp;
+  const int nwarps = kBlock / kWarp;  // 8
+
+  for (int e = threadIdx.x; e < E; e += kBlock)
+    s_vals[e] = Bf16ToFloat(row[e]);
+  __syncthreads();
+
+  for (int i = 0; i < k; ++i) {
+    // Strided scan: each thread finds max over its strided subset.
+    float m = -1e30f;
+    int mid = 0;
+    for (int e = threadIdx.x; e < E; e += kBlock) {
+      const float v = s_vals[e];
+      if (v > m || (v == m && e < mid)) {
+        m = v;
+        mid = e;
+      }
+    }
+    // Warp reduce (max by value, tie-break by id asc).
+#pragma unroll
+    for (int off = 16; off > 0; off >>= 1) {
+      const float om = __shfl_xor_sync(0xffffffffu, m, off);
+      const int oid = __shfl_xor_sync(0xffffffffu, mid, off);
+      if (om > m || (om == m && oid < mid)) {
+        m = om;
+        mid = oid;
+      }
+    }
+    if (lane == 0) {
+      s_wv[warp] = m;
+      s_wi[warp] = mid;
+    }
+    __syncthreads();
+    if (threadIdx.x == 0) {
+      float bv = s_wv[0];
+      int bi = s_wi[0];
+      for (int w = 1; w < nwarps; ++w) {
+        if (s_wv[w] > bv || (s_wv[w] == bv && s_wi[w] < bi)) {
+          bv = s_wv[w];
+          bi = s_wi[w];
+        }
+      }
+      s_sel_v[i] = bv;
+      s_sel_i[i] = bi;
+      s_vals[bi] = -1e30f;  // mask so it is not re-selected
+    }
+    __syncthreads();
+  }
+  // Thread 0: softmax over selected k (from shared memory).
+  if (threadIdx.x != 0) return;
+  float max_val = s_sel_v[0];
+  for (int i = 1; i < k; ++i) max_val = fmaxf(max_val, s_sel_v[i]);
+  float sum = 0.0f;
+  for (int i = 0; i < k; ++i) {
+    s_sel_v[i] = __expf(s_sel_v[i] - max_val);
+    sum += s_sel_v[i];
+  }
+  const float inv = 1.0f / sum;
+  int32_t* out_ids = expert_ids + static_cast<size_t>(t) * k;
+  float* out_w = router_w + static_cast<size_t>(t) * k;
+  for (int i = 0; i < k; ++i) {
+    out_ids[i] = s_sel_i[i];
+    out_w[i] = s_sel_v[i] * inv;
+  }
+}
+
+__device__ __forceinline__ float GateDot(const uint16_t* xrow,
+                                         const uint16_t* grow, int hs) {
+  __shared__ float s_part[kBlock];
+  float acc = 0.0f;
+  for (int i = threadIdx.x; i < hs; i += blockDim.x)
+    acc += Bf16ToFloat(xrow[i]) * Bf16ToFloat(grow[i]);
+  s_part[threadIdx.x] = acc;
+  __syncthreads();
+  for (int off = blockDim.x / 2; off > 0; off >>= 1) {
+    if (threadIdx.x < off) s_part[threadIdx.x] += s_part[threadIdx.x + off];
+    __syncthreads();
+  }
+  return s_part[0];
+}
+
+__device__ __forceinline__ uint16_t ActivatePair(uint16_t gate, uint16_t up) {
+  const float g = Bf16ToFloat(gate);
+  const float u = Bf16ToFloat(up);
+  const float sig = 1.0f / (1.0f + __expf(-g));
+  return FloatToBf16((g * sig) * u);
+}
+
+__global__ void RouteAndActivate(const uint16_t* logits, int32_t* ids,
+                                 float* weights, const uint16_t* gu,
+                                 uint16_t* active, const uint16_t* x,
+                                 const uint16_t* scalar, float* gate) {
+  static_assert(kBlock == 256);
+  if (blockIdx.x == 0) {
+    RouteRow(logits, ids, weights, 1, 256, 8);
+  } else if (blockIdx.x < 3) {
+    const int i = (blockIdx.x - 1) * kBlock + threadIdx.x;
+    active[i] = ActivatePair(gu[i], gu[512 + i]);
+  } else {
+    const float dot = GateDot(x, scalar, 2048);
+    if (threadIdx.x == 0) *gate = 1.0f / (1.0f + __expf(-dot));
+  }
+}
+
+#define CHECK(expr)                                                          \
+  do {                                                                       \
+    auto rc = (expr);                                                        \
+    if (rc != cudaSuccess) {                                                 \
+      std::fprintf(stderr, "CUDA error %d %s\n", __LINE__,                   \
+                   cudaGetErrorString(rc));                                  \
+      std::exit(2);                                                          \
+    }                                                                        \
+  } while (false)
+
+struct Input {
+  alignas(8) uint16_t logits[256], gu[1024], x[2048], gate[2048], down[2048];
+  float routed[2048];
+};
+
+struct alignas(16) Output {
+  int32_t ids[8];
+  float weights[8];
+  uint16_t swiglu[512], mixture[2048];
+  float scalar;
+  uint32_t spare[3];
+};
+
+void Run() {
+  Input in{};
+  Output out[2]{};
+  Input* p = nullptr;
+  Output* r = nullptr;
+  CHECK(cudaMalloc(&p, sizeof(in)));
+  CHECK(cudaMalloc(&r, sizeof(out)));
+  cudaStream_t main;
+  CHECK(cudaStreamCreateWithFlags(&main, cudaStreamNonBlocking));
+  constexpr unsigned seed = 173203;
+  std::mt19937 rnd(seed);
+  auto sample = [&] { return (int(rnd() % 65536) - 32768) * 0x1p-13f; };
+  auto bf = [](float v) { return uint16_t(std::bit_cast<uint32_t>(v) >> 16); };
+  std::vector<uint16_t> w(2048 * 512);
+  for (auto& x : w) x = bf(sample() * 0x1p-6f);
+  uint16_t* matrix = nullptr;
+  CHECK(cudaMalloc(&matrix, w.size() * 2));
+  CHECK(cudaMemcpyAsync(matrix, w.data(), w.size() * 2,
+                        cudaMemcpyHostToDevice, main));
+  if (q4t::model::OrderedMoeFinish(r->swiglu + 1, matrix, p->routed,
+                                    &r->scalar, r->mixture, main))
+    std::exit(4);
+  constexpr int cases = 1024;
+  for (int n = 0; n < cases; ++n) {
+    for (auto& x : in.logits) x = bf(sample());
+    for (auto& x : in.x) x = bf(sample());
+    for (auto& x : in.gate) x = bf(sample() * 0x1p-8f);
+    for (auto& x : in.down) x = bf(sample());
+    for (auto& x : in.routed) x = sample();
+    for (auto& x : in.gu) x = bf(sample());
+    for (int j = 0; j < 256; ++j) {
+      auto& x = in.logits[j];
+      switch (n % 16) {
+        case 0: x = bf(-1.0f); break;
+        case 1: x = uint16_t((j & 1) << 15); break;
+        case 2: x = bf(float(j % 4)); break;
+        case 3: x = bf(256.f - j); break;
+        case 4: x = bf(float(j)); break;
+        case 5: x = j < 3 ? bf(-1.f) : 0xff80; break;
+        case 6: x = j % 13 ? 0x7fc1 : x; break;
+        case 7: x = j == 255 ? 0x7f80 : x; break;
+        case 8: x = uint16_t(0xf149 + (j & 7)); break;
+        case 9: x = uint16_t((rnd() & 0x807f)); break;
+        case 10: x = uint16_t(rnd()); break;
+        case 11: x = (j % 32 == 31) ? bf(30.f) : x; break;
+        default: break;
+      }
+    }
+    if (n % 5 == 0) std::fill_n(in.gate, 2048, uint16_t(0));
+    if (n % 5 == 1) std::copy_n(in.x, 2048, in.gate);
+    if (n % 5 == 2)
+      for (int i = 0; i < 2048; ++i) in.gate[i] = in.x[i] ^ 0x8000u;
+    CHECK(cudaMemcpyAsync(p, &in, sizeof(in), cudaMemcpyHostToDevice, main));
+    CHECK(cudaMemsetAsync(r, 0x55, sizeof(Output), main));
+    CHECK(cudaMemsetAsync(r + 1, 0xaa, sizeof(Output), main));
+    RouterTopkKernel<<<1, 256, 0, main>>>(p->logits, r->ids, r->weights,
+                                         1, 256, 8);
+    SwiGLUKernel<<<2, 256, 0, main>>>(p->gu, r->swiglu, 1, 512);
+    if (!q4t::model::OrderedProjection(r->swiglu, matrix, p->down, 1, 2048,
+                                        512, main))
+      std::exit(5);
+    MoECombineKernel<<<1, 256, 0, main>>>(p->routed, p->down, p->x, p->gate,
+                                         r->mixture, 1, 2048);
+    CHECK(cudaMemcpyFromSymbolAsync(&r->scalar, reference_gate, sizeof(float),
+                                    0, cudaMemcpyDeviceToDevice, main));
+    RouteAndActivate<<<4, 256, 0, main>>>(
+        p->logits, r[1].ids, r[1].weights, p->gu, r[1].swiglu, p->x,
+        p->gate, &r[1].scalar);
+    CHECK(cudaGetLastError());
+    if (!q4t::model::OrderedMoeFinish(r[1].swiglu, matrix, p->routed,
+                                       &r[1].scalar, r[1].mixture, main))
+      std::exit(6);
+    CHECK(cudaMemcpyAsync(out, r, sizeof(out), cudaMemcpyDeviceToHost, main));
+    CHECK(cudaStreamSynchronize(main));
+    auto compare = [&](const auto& a, const auto& b, const char* field) {
+      if (std::memcmp(&a, &b, sizeof(a))) {
+        std::fprintf(stderr, "mismatch case %d %s\n", n, field);
+        std::exit(3);
+      }
+    };
+    compare(out[0].ids, out[1].ids, "id");
+    compare(out[0].weights, out[1].weights, "softmax");
+    compare(out[0].scalar, out[1].scalar, "gate");
+    compare(out[0].swiglu, out[1].swiglu, "swiglu");
+    compare(out[0].mixture, out[1].mixture, "mixture");
+    for (auto x : out[0].spare)
+      if (x != 0x55555555u) std::exit(7);
+    for (auto x : out[1].spare)
+      if (x != 0xaaaaaaaau) std::exit(8);
+  }
+  CHECK(cudaFree(matrix));
+  CHECK(cudaStreamDestroy(main));
+  CHECK(cudaFree(p));
+  CHECK(cudaFree(r));
+  std::printf("{\"cases\":%d,\"seed\":%u,\"different\":0}\n", cases, seed);
+}
+}  // namespace test
+
+namespace q4t::quant::trial {
+constexpr int kSlots = 10;
+constexpr int kMaxT = 8;
+constexpr int kMaxRows = kMaxT * kSlots;  // 80
+template <int kArraySize>
+struct alignas(16) DeviceGroups {
+  static_assert(kArraySize % 4 == 0);  // 16-byte aligned pointer/shape arrays.
+  const void* weights[kArraySize];
+  const void* activations[kArraySize];
+  void* outputs[kArraySize];
+  const void* weight_scales[kArraySize];
+  const void* activation_scales[kArraySize];
+  const float* alpha_ptrs[kArraySize];
+  const float* beta_ptrs[kArraySize];
+  float alpha[kArraySize];
+  float beta[kArraySize];
+  int dim_k[kArraySize];
+  int dim_n[kArraySize];
+  int dim_one[kArraySize];
+  int dim_m[kArraySize];  // Grouped mode: per-group row count (0 = skip).
+};
+using DeviceBatch = DeviceGroups<kMaxRows>;
+
+struct StageWeights {
+  const uint8_t* packed;
+  const uint8_t* scales;
+  const float* global_scale;
+  const float* input_scale;
+  size_t packed_stride;
+  size_t scale_stride;
+};
+
+__device__ float Bf16ToFloat(uint16_t bits) {
+  return __bfloat162float(*reinterpret_cast<const __nv_bfloat16*>(&bits));
+}
+
+
+// A routed gate/up projection uses the same token in all eight groups.
+// Only slot zero writes its packed row. Other slots may read it after the
+// kernel if their calibration is identical. Down inputs differ by slot.
+template <bool Down, int Hidden, int Mid>
+__device__ __forceinline__ int InputRow(const int32_t* ids,
+                                        const float* input_scale, int r,
+                                        int rows, int k) {
+  if constexpr (!Down && Hidden == 2048 && Mid == 512) {
+    if (rows == 8 && k == 8 && r != 0 &&
+        __float_as_uint(input_scale[ids[r]]) ==
+            __float_as_uint(input_scale[ids[0]]))
+      return 0;
+  }
+  return r;
+}
+
+// Expressions and BF16 boundary match GatherQuantKernel/SwiGLUQuantKernel.
+// Only the placement of each independent row changes. Row r = token t = r/k,
+// slot r%k; its expert is expert_ids[r].
+template <bool Down, int Hidden, int Mid>
+__global__ void PrepareMoEDecodeKernel(const uint16_t* input,
+                                       const int32_t* expert_ids,
+                                       StageWeights weights, DeviceBatch* batch,
+                                       uint8_t* packed, uint8_t* scales,
+                                       uint16_t* output, int R, int k) {
+  static_assert(Hidden % 64 == 0 && Mid % 64 == 0 && Mid <= Hidden);
+  constexpr int packed_stride = Hidden / 2;
+  constexpr int scale_stride = Hidden / 64 * 512;
+  constexpr int kdim = Down ? Mid : Hidden;
+  constexpr int n = Down ? Hidden : 2 * Mid;
+  constexpr int groups = kdim / 16;
+  constexpr int g_tiles = (groups + 3) / 4;
+  const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (idx < R) {
+    const int e = expert_ids[idx];
+    const int src =
+        InputRow<Down, Hidden, Mid>(expert_ids, weights.input_scale, idx, R, k);
+    batch->weights[idx] = weights.packed + e * weights.packed_stride;
+    batch->weight_scales[idx] = weights.scales + e * weights.scale_stride;
+    batch->activations[idx] = packed + src * packed_stride;
+    batch->activation_scales[idx] = scales + src * scale_stride;
+    batch->outputs[idx] = output + idx * n;
+    batch->alpha[idx] = weights.global_scale[e] * weights.input_scale[e];
+    batch->beta[idx] = 0.0f;
+    batch->alpha_ptrs[idx] = &batch->alpha[idx];
+    batch->beta_ptrs[idx] = &batch->beta[idx];
+    batch->dim_k[idx] = kdim;
+    batch->dim_n[idx] = n;
+    batch->dim_one[idx] = 1;
+  }
+  if (idx >= R * groups) return;
+  const int r = idx / groups;
+  if (InputRow<Down, Hidden, Mid>(expert_ids, weights.input_scale, r, R, k) != r)
+    return;
+  const int g = idx % groups;
+  const int e = expert_ids[r];
+  const int t = r / k;
+  const float inv_scale = weights.input_scale[e];
+  // Down reads the gate/up GEMM output, laid out row-major over the R
+  // independent rows (row r at r * 2 * Mid); Up reads the hidden
+  // state, laid out per token (token t at t * Hidden).
+  const uint16_t* row = Down
+                            ? input + static_cast<size_t>(r) * 2 * Mid
+                            : input + static_cast<size_t>(t) * Hidden;
+  float a[16];
+  float gmax = 0.0f;
+#pragma unroll
+  for (int j = 0; j < 16; ++j) {
+    if constexpr (Down) {
+      const float gv = Bf16ToFloat(row[g * 16 + j]);
+      const float uv = Bf16ToFloat(row[Mid + g * 16 + j]);
+      const float s = 1.0f / (1.0f + __expf(-gv));
+      a[j] = gv * s * uv;
+    } else {
+      a[j] = Bf16ToFloat(row[g * 16 + j]);
+    }
+    gmax = fmaxf(gmax, fabsf(a[j]));
+  }
+  const float block_scale = gmax > 0.0f ? gmax / 6.0f : 1.0f;
+  const uint8_t sf_code = FloatToE4m3(block_scale / inv_scale);
+  const float eff = E4m3ToFloat(sf_code) * inv_scale;
+  const float inv = eff > 0.0f ? 1.0f / eff : 0.0f;
+  uint8_t* dst = packed + r * packed_stride + g * 8;
+#pragma unroll
+  for (int j = 0; j < 8; ++j) {
+    const int c0 = FloatToE2m1Code(a[2 * j] * inv);
+    const int c1 = FloatToE2m1Code(a[2 * j + 1] * inv);
+    dst[j] = static_cast<uint8_t>((c1 << 4) | (c0 & 0xF));
+  }
+  // Row zero of a separate full swizzle atom for each row.
+  static_assert(g_tiles * 512 <= scale_stride);
+  scales[r * scale_stride + (g / 4) * 512 + g % 4] = sf_code;
+}
+
+template <bool Down, int Hidden, int Mid>
+__global__ void ReferencePack(const uint16_t* input,
+                                       const int32_t* expert_ids,
+                                       StageWeights weights, DeviceBatch* batch,
+                                       uint8_t* packed, uint8_t* scales,
+                                       uint16_t* output, int R, int k) {
+  static_assert(Hidden % 64 == 0 && Mid % 64 == 0 && Mid <= Hidden);
+  constexpr int packed_stride = Hidden / 2;
+  constexpr int scale_stride = Hidden / 64 * 512;
+  constexpr int kdim = Down ? Mid : Hidden;
+  constexpr int n = Down ? Hidden : 2 * Mid;
+  constexpr int groups = kdim / 16;
+  constexpr int g_tiles = (groups + 3) / 4;
+  const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (idx < R) {
+    const int e = expert_ids[idx];
+    batch->weights[idx] = weights.packed + e * weights.packed_stride;
+    batch->weight_scales[idx] = weights.scales + e * weights.scale_stride;
+    batch->activations[idx] = packed + idx * packed_stride;
+    batch->activation_scales[idx] = scales + idx * scale_stride;
+    batch->outputs[idx] = output + idx * n;
+    batch->alpha[idx] = weights.global_scale[e] * weights.input_scale[e];
+    batch->beta[idx] = 0.0f;
+    batch->alpha_ptrs[idx] = &batch->alpha[idx];
+    batch->beta_ptrs[idx] = &batch->beta[idx];
+    batch->dim_k[idx] = kdim;
+    batch->dim_n[idx] = n;
+    batch->dim_one[idx] = 1;
+  }
+  if (idx >= R * groups) return;
+  const int r = idx / groups;
+  const int g = idx % groups;
+  const int e = expert_ids[r];
+  const int t = r / k;
+  const float inv_scale = weights.input_scale[e];
+  // Down reads the gate/up GEMM output, laid out row-major over the R
+  // independent rows (row r at r * 2 * Mid); Up reads the hidden
+  // state, laid out per token (token t at t * Hidden).
+  const uint16_t* row = Down
+                            ? input + static_cast<size_t>(r) * 2 * Mid
+                            : input + static_cast<size_t>(t) * Hidden;
+  float a[16];
+  float gmax = 0.0f;
+#pragma unroll
+  for (int j = 0; j < 16; ++j) {
+    if constexpr (Down) {
+      const float gv = Bf16ToFloat(row[g * 16 + j]);
+      const float uv = Bf16ToFloat(row[Mid + g * 16 + j]);
+      const float s = 1.0f / (1.0f + __expf(-gv));
+      a[j] = gv * s * uv;
+    } else {
+      a[j] = Bf16ToFloat(row[g * 16 + j]);
+    }
+    gmax = fmaxf(gmax, fabsf(a[j]));
+  }
+  const float block_scale = gmax > 0.0f ? gmax / 6.0f : 1.0f;
+  const uint8_t sf_code = FloatToE4m3(block_scale / inv_scale);
+  const float eff = E4m3ToFloat(sf_code) * inv_scale;
+  const float inv = eff > 0.0f ? 1.0f / eff : 0.0f;
+  uint8_t* dst = packed + r * packed_stride + g * 8;
+#pragma unroll
+  for (int j = 0; j < 8; ++j) {
+    const int c0 = FloatToE2m1Code(a[2 * j] * inv);
+    const int c1 = FloatToE2m1Code(a[2 * j + 1] * inv);
+    dst[j] = static_cast<uint8_t>((c1 << 4) | (c0 & 0xF));
+  }
+  // Row zero of a separate full swizzle atom for each row.
+  static_assert(g_tiles * 512 <= scale_stride);
+  scales[r * scale_stride + (g / 4) * 512 + g % 4] = sf_code;
+}
+
+void Require(bool ok, int line) {
+  if (!ok) {
+    std::fprintf(stderr, "pack failed at %d\n", line);
+    std::exit(9);
+  }
+}
+
+#define REQUIRE(expr) Require((expr), __LINE__)
+
+template <class T>
+struct Mirror {
+  std::vector<T> h;
+  T* d = nullptr;
+  explicit Mirror(size_t n) : h(n) {
+    CHECK(cudaMalloc(&d, n * sizeof(T)));
+    std::memset(h.data(), 0xa5, n * sizeof(T));
+    Put();
+  }
+  ~Mirror() { CHECK(cudaFree(d)); }
+  void Put() {
+    CHECK(cudaMemcpy(d, h.data(), h.size() * sizeof(T),
+                     cudaMemcpyHostToDevice));
+  }
+  void Get() {
+    CHECK(cudaMemcpy(h.data(), d, h.size() * sizeof(T),
+                     cudaMemcpyDeviceToHost));
+  }
+};
+
+void Guard(const void* p, size_t bytes) {
+  const auto* b = static_cast<const uint8_t*>(p);
+  REQUIRE(std::all_of(b, b + bytes, [](auto x) { return x == 0xa5; }));
+}
+
+template <bool Down, int Rows>
+int Pack(int pattern) {
+  constexpr int width = Down ? 2048 : 1024;
+  constexpr int channels = Down ? 512 : 2048;
+  constexpr int atom = 16384;
+  constexpr int pstride = 1024;
+  constexpr int left = 32;
+  constexpr int bytes = Rows * pstride + left * 2;
+  constexpr int sb = Rows * atom + left * 2;
+  Mirror<uint16_t> input(Rows * 1024), output(Rows * 2048);
+  Mirror<int32_t> ids(Rows);
+  Mirror<float> inv(8), global(8);
+  Mirror<uint8_t> packed(bytes * 2), sf(sb * 2), wt(8 * 16), ws(8 * 8);
+  Mirror<DeviceBatch> batch(4);
+  std::mt19937 rng(173217 + pattern);
+  for (auto& x : input.h) {
+    float v = (int(rng() & 65535) - 32768) * 0x1p-11f;
+    x = std::bit_cast<uint32_t>(v) >> 16;
+  }
+  std::fill_n(input.h.begin(), 16, 0);
+  for (int i = 0; i < Rows; ++i) ids.h[i] = (6 + i * 5 + i / 8) % 8;
+  for (int e = 0; e < 8; ++e) {
+    float base = 0x1p-6f;
+    if (pattern == 1 && (e & 1)) base = std::nextafter(base, 1.0f);
+    if (pattern == 2) base *= e + 1;
+    if (pattern == 3 && e == 6) base *= 8;
+    inv.h[e] = base;
+    global.h[e] = float(e + 1) / 4;
+  }
+  input.Put();
+  ids.Put();
+  inv.Put();
+  global.Put();
+  const StageWeights stage{wt.d, ws.d, global.d, inv.d, 16, 8};
+  constexpr int blocks = (Rows * (channels / 16) + 255) / 256;
+  ReferencePack<Down, 2048, 512><<<blocks, 256>>>(
+      input.d, ids.d, stage, batch.d + 1, packed.d + left, sf.d + left,
+      output.d, Rows, 8);
+  CHECK(cudaGetLastError());
+  PrepareMoEDecodeKernel<Down, 2048, 512><<<blocks, 256>>>(
+      input.d, ids.d, stage, batch.d + 2, packed.d + left + bytes,
+      sf.d + left + sb, output.d, Rows, 8);
+  CHECK(cudaGetLastError());
+  batch.Get();
+  packed.Get();
+  sf.Get();
+  output.Get();
+  Guard(output.h.data(), output.h.size() * sizeof(uint16_t));
+  Guard(&batch.h[0], sizeof(DeviceBatch));
+  Guard(&batch.h[3], sizeof(DeviceBatch));
+  int shared = 0;
+  for (int side = 0; side < 2; ++side) {
+    const auto& b = batch.h[1 + side];
+    auto* p = packed.h.data() + side * bytes + left;
+    auto* s = sf.h.data() + side * sb + left;
+    Guard(p - left, left);
+    Guard(s - left, left);
+    Guard(p + Rows * pstride, left);
+    Guard(s + Rows * atom, left);
+    for (int r = 0; r < Rows; ++r) {
+      int e = ids.h[r];
+      int src = r;
+      if (side && !Down && Rows == 8 && inv.h[e] == inv.h[ids.h[0]])
+        src = 0;
+      REQUIRE(b.weights[r] == wt.d + e * 16);
+      REQUIRE(b.weight_scales[r] == ws.d + e * 8);
+      REQUIRE(b.activations[r] ==
+              packed.d + left + side * bytes + src * pstride);
+      REQUIRE(b.activation_scales[r] == sf.d + left + side * sb + src * atom);
+      REQUIRE(b.outputs[r] == output.d + r * width);
+      REQUIRE(b.alpha[r] == global.h[e] * inv.h[e] && b.beta[r] == 0);
+      REQUIRE(b.alpha_ptrs[r] == &batch.d[side + 1].alpha[r]);
+      REQUIRE(b.beta_ptrs[r] == &batch.d[side + 1].beta[r]);
+      REQUIRE(b.dim_k[r] == channels && b.dim_n[r] == width &&
+              b.dim_one[r] == 1);
+      REQUIRE(std::memcmp(packed.h.data() + left + r * pstride,
+                          p + src * pstride, pstride) == 0);
+      REQUIRE(std::memcmp(sf.h.data() + left + r * atom, s + src * atom,
+                          atom) == 0);
+      if (src != r) {
+        Guard(p + r * pstride, pstride);
+        Guard(s + r * atom, atom);
+        ++shared;
+      }
+    }
+  }
+  return shared;
+}
+
+void Run() {
+  constexpr int expected[] = {7, 3, 0, 0};
+  int shared = 0;
+  for (int p = 0; p < 4; ++p) {
+    const int n = Pack<false, 8>(p);
+    REQUIRE(n == expected[p]);
+    shared += n;
+    REQUIRE((Pack<true, 8>(p) == 0));
+    REQUIRE((Pack<false, 16>(p) == 0));
+    REQUIRE((Pack<true, 16>(p) == 0));
+  }
+  std::printf("{\"pack\":16,\"rows\":192,\"shared\":%d,"
+              "\"guards\":true,\"different\":0}\n", shared);
+}
+}  // namespace q4t::quant::trial
+
+int main() {
+  test::Run();
+  q4t::quant::trial::Run();
+  return 0;
+}

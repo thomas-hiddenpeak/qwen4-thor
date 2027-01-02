@@ -1,0 +1,27 @@
+{
+  "source": "8e1368f35b44cf3c9def45fe8d9b30def060c309",
+  "fixture": "e95643816d9a77668175cb74934ecf44d24402b06652421869ae18414fab802c",
+  "program": "03ec96c46aa1408763fd88cfe702fbb45ddb0d1a7d68f0cf5d473929faeb764d",
+  "workspace": "ade8ce70153c63926c85898d86abb5e3f9bbdc92",
+  "cases": [
+    {
+      "cases": 1024,
+      "seed": 173203,
+      "different": 0
+    },
+    {
+      "pack": 16,
+      "rows": 192,
+      "shared": 10,
+      "guards": true,
+      "different": 0
+    }
+  ],
+  "child": {
+    "utc": "2027-01-02T11:18:06.605802+00:00",
+    "monotonic": 7078769.122682563,
+    "pid": 1108675,
+    "event": "child_started",
+    "child_pid": 1108679
+  }
+}
