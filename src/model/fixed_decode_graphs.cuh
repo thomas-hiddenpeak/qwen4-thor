@@ -1,4 +1,4 @@
-// Fixed-shape, single-token GDN layers in the opt-in 35B study.
+// Fixed-shape, single-token GDN and QSA layers in the opt-in 35B study.
 #pragma once
 
 #include <cuda_runtime.h>
@@ -31,6 +31,14 @@ class FixedDecodeGraphs {
     const void* conv;
     cudaStream_t stream;
     const int* sequence;
+    int groups = 0;
+    const int* positions = nullptr;
+    const int* rope = nullptr;
+    const void* kv = nullptr;
+    const int* pages = nullptr;
+    const void* raw = nullptr;
+    const void* compressed = nullptr;
+    const size_t* offsets = nullptr;
     bool operator==(const Key&) const = default;
   };
 
@@ -39,10 +47,11 @@ class FixedDecodeGraphs {
   FixedDecodeGraphs& operator=(const FixedDecodeGraphs&) = delete;
 
   ~FixedDecodeGraphs() {
-    for (auto& item : cache_)
-      if (item.exec)
-        runtime::RequireCleanupSuccess(cudaGraphExecDestroy(item.exec),
-                                       "cudaGraphExecDestroy");
+    for (auto& layer : cache_)
+      for (auto& item : layer)
+        if (item.exec)
+          runtime::RequireCleanupSuccess(cudaGraphExecDestroy(item.exec),
+                                         "cudaGraphExecDestroy");
     if (record_)
       runtime::RequireCleanupSuccess(cudaStreamDestroy(record_),
                                      "cudaStreamDestroy");
@@ -56,7 +65,10 @@ class FixedDecodeGraphs {
   Status Run(int index, const Key& key, Submit&& submit) {
     if (index < 0 || size_t(index) >= cache_.size() || failed_)
       return Status::Fail("invalid or failed fixed graph");
-    auto& item = cache_[index];
+    // A layer is either linear or full for its entire lifetime. Retain
+    // only one long-context shape. A different bound falls back to eager.
+    const int slot = key.groups > 2048 ? 2 : int(key.groups > 512);
+    auto& item = cache_[index][slot];
     const bool reuse = item.exec != nullptr;
     if (reuse && item.key != key) {
       ++bypass_;
@@ -130,7 +142,7 @@ class FixedDecodeGraphs {
     }
   };
 
-  std::array<Entry, 40> cache_{};
+  std::array<std::array<Entry, 3>, 40> cache_{};
   cudaStream_t record_ = nullptr;
   unsigned long long mask_ = 0, launches_ = 0, reuse_ = 0, bypass_ = 0;
   size_t nodes_ = 0;

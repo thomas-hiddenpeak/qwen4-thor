@@ -34,6 +34,7 @@
 #include "q4t/model/linear.h"
 #include "q4t/model/ordered_projection.h"
 #include "gdn_storage.cuh"
+#include "qsa_graph_shape.cuh"
 #include "q4t/model/qsa_decode.h"
 #include "q4t/model/short_topk.h"
 #include "q4t/model/streaming_topk.h"
@@ -1511,7 +1512,8 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
                             void* workspace, size_t workspace_bytes,
                             cudaStream_t stream, const int* d_seq_id,
                             int max_position, int layer_id,
-                            const uint16_t* single_sequence_scores) {
+                            const uint16_t* single_sequence_scores,
+                            int qsa_graph_groups) {
   if (T <= 0 || T > kMaxT)
     return Status::Fail("FullAttentionForward: T out of range [1, " +
                         std::to_string(kMaxT) + "]");
@@ -1623,6 +1625,10 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
                      hs == 2048 && nq == 16 && hd == 256 && nkv == 2 &&
                      n_iq == 4 && n_ik == 1 && idx_hd == 128;
   const bool ordered_row = joint && !runtime::UsePrefillKernels();
+  if (qsa_graph_groups &&
+      (!ordered_row || !d_seq_id ||
+       qsa_graph_groups != QsaGraphGroups(w, max_position)))
+    return Status::Fail("invalid QSA capture shape");
   if (ordered_row) {
     static const bool announced = [] {
       std::fprintf(stderr, "[qsa-row] sort=8x256\n");
@@ -1811,11 +1817,14 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
       return Status::Fail(
           "FullAttentionForward: block_topk exceeds kMaxBlockTopk "
           "(one-pass top-k shared buffer)");
-    OnePassScoreKernel<<<dim3((n_groups_max + 7) / 8, T), 256, 0, stream>>>(
+    // The scorer fills invisible entries with the selector's own sentinel.
+    // Padding cannot add a slice or change the order of equal scores.
+    const int extent = qsa_graph_groups ? qsa_graph_groups : n_groups_max;
+    OnePassScoreKernel<<<dim3((extent + 7) / 8, T), 256, 0, stream>>>(
         d_iq, idx_comp, d_op_logits, d_positions, T, n_iq, idx_hd,
-        w.idx_compress, n_groups_max, d_seq_id, idx_seq_stride);
+        w.idx_compress, extent, d_seq_id, idx_seq_stride);
     if (max_blocks == 2048 && block_topk == 512 && n_groups_max <= 65536) {
-      s = SelectDecodeTopk(d_op_logits, n_groups_max, T, d_positions,
+      s = SelectDecodeTopk(d_op_logits, extent, T, d_positions,
                           w.idx_compress, max_topk, d_cand_val0, d_cand_idx0,
                           d_cand_val1, d_cand_idx1, d_topk, d_topk_len, stream,
                           ordered_row);

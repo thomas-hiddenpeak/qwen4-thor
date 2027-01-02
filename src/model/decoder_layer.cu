@@ -547,7 +547,8 @@ Status DecoderLayerForward(const DecoderLayer& layer,
                            int ckpt_stride, float* ssm_capture,
                            uint16_t* qkv_raw_capture,
                            uint16_t* gated_n_capture,
-                           const gdn_storage::View* gdn_inputs) {
+                           const gdn_storage::View* gdn_inputs,
+                           int qsa_graph_groups) {
   const int hs = layer.hs, hc_dim = layer.hc_dim, hc = layer.hc;
   if (T <= 0) return Status();
   // Pooled recurrent-state slices for this sequence (seq_id selects the
@@ -675,7 +676,8 @@ Status DecoderLayerForward(const DecoderLayer& layer,
     s = FullAttentionForward(layer.full, d_mixed, d_block, positions, fa_rope,
                              kv_cache, page_table, idx_raw, idx_comp, T,
                              d_attn_ws, layout.attention_bytes, stream,
-                             d_seq_id, max_position, layer_id);
+                             d_seq_id, max_position, layer_id, nullptr,
+                             qsa_graph_groups);
   } else {
     s = LinearAttentionForward(layer.linear, d_mixed, d_block, ssm_state,
                                conv_state, T, d_attn_ws, layout.attention_bytes,
