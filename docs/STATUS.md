@@ -36,6 +36,8 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 [16K 分解](evidence/qwen4-35b-terminal-20270102/README.md#c26-的-16k-时间线)
 显示 GDN 输入、输出共差 3.93 秒。优先处理大批投影，解码核查前
 30 步的准备成本和超连接降维，前缀保存的长尾独立记录。
+[C27 试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8310035954)
+将单槽 GDN 视图准备从每步一层改为十层。等待 HTTP 增量和保护项核对。
 
 [B26 三档](evidence/qwen4-35b-terminal-20270102/README.md#b26-组合多行投影和稀疏预填)
 的预填组合 `903711c89` 较
