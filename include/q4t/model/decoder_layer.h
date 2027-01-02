@@ -156,7 +156,8 @@ Status LoadDecoderLayer(const io::WeightLoader& loader, int layer_id, int hs,
 //   hyper_input    : device [T, hc*hs] uint16 (BF16) — the trunk residual
 //   ple_embeddings : device [T, ple_embed_dim] uint16 (BF16) gathered n-gram
 //                    embeddings; must be non-null when layer.has_ple
-//   out            : device [T, hc*hs] uint16 (BF16) — updated trunk residual
+//   out            : device [T, hc*hs] uint16 (BF16) — updated trunk residual.
+//                    Untouched for a cache-only final prefill layer.
 //   positions      : device int [T] logical positions (full attention only;
 //                    KV paging, indexer grouping, causal mask)
 //   rope_pos       : device int [3, max_len] 3D MRoPE (t,h,w) for RoPE angles
@@ -184,7 +185,8 @@ Status DecoderLayerForward(const DecoderLayer& layer, const uint16_t* hyper_inpu
                            float* ssm_capture = nullptr,
                            uint16_t* qkv_raw_capture = nullptr,
                            uint16_t* gated_n_capture = nullptr,
-                           const gdn_storage::View* gdn_inputs = nullptr);
+                           const gdn_storage::View* gdn_inputs = nullptr,
+                           AttentionOutput output = AttentionOutput::kFull);
 // `max_position`: exact maximum logical position, or -1 for device readback.
 // `ple_conv_ckpt` (MTP verify rollback, PLE layer only): when non-null and
 // num_ckpt > 0, save the per-token PLE short-conv state after each of the

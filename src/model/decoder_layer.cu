@@ -547,9 +547,17 @@ Status DecoderLayerForward(const DecoderLayer& layer,
                            int ckpt_stride, float* ssm_capture,
                            uint16_t* qkv_raw_capture,
                            uint16_t* gated_n_capture,
-                           const gdn_storage::View* gdn_inputs) {
+                           const gdn_storage::View* gdn_inputs,
+                           AttentionOutput output) {
   const int hs = layer.hs, hc_dim = layer.hc_dim, hc = layer.hc;
   if (T <= 0) return Status();
+  const bool cache_only = output == AttentionOutput::kCacheOnly;
+  if (cache_only && (!layer.is_full_attention || layer.has_ple || trace ||
+                     d_seq_id || ragged || num_ckpt || ssm_ckpt || conv_ckpt ||
+                     ple_conv_ckpt || ssm_capture || qkv_raw_capture ||
+                     gated_n_capture || gdn_inputs || layer_id != 39 ||
+                     layer.moe_residency.Slots()))
+    return Status::Fail("invalid cache-only decoder layer");
   // Pooled recurrent-state slices for this sequence (seq_id selects the
   // [max_seq, ...] slice; 0 = legacy single-sequence layout). In B2
   // multi-sequence decode (d_seq_id != null) ALL persistent state (linear
@@ -659,8 +667,15 @@ Status DecoderLayerForward(const DecoderLayer& layer,
   mt(1, 0);  // gr_read start
   // GRRead prepares inject before the sublayer; normed is now temporary.
   GatedResidualFrame attn_frame;
-  s = attn_frame.Read(layer.attn_hc, d_trunk, d_mixed, d_normed, T, d_hc_ws,
-                      kGemmWs, stream, &hc_mix_scratch, &gate_storage);
+  if (cache_only) {
+    // Only the normalized mixture feeds the key and value projections.
+    // The residual injection gate is needed only for the discarded output.
+    s = HyperConnectionMix(layer.attn_hc, d_trunk, d_mixed, d_normed, T,
+                           d_hc_ws, kGemmWs, stream, &hc_mix_scratch);
+  } else {
+    s = attn_frame.Read(layer.attn_hc, d_trunk, d_mixed, d_normed, T, d_hc_ws,
+                        kGemmWs, stream, &hc_mix_scratch, &gate_storage);
+  }
   if (!s.ok()) {
     return s;
   }
@@ -675,7 +690,8 @@ Status DecoderLayerForward(const DecoderLayer& layer,
     s = FullAttentionForward(layer.full, d_mixed, d_block, positions, fa_rope,
                              kv_cache, page_table, idx_raw, idx_comp, T,
                              d_attn_ws, layout.attention_bytes, stream,
-                             d_seq_id, max_position, layer_id);
+                             d_seq_id, max_position, layer_id, nullptr, output);
+    if (cache_only) return s;
   } else {
     s = LinearAttentionForward(layer.linear, d_mixed, d_block, ssm_state,
                                conv_state, T, d_attn_ws, layout.attention_bytes,

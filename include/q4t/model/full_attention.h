@@ -123,6 +123,10 @@ Status LoadFullAttention(const io::WeightLoader& loader, const std::string& pref
                          int idx_compress, FullAttentionWeights* out,
                          cudaStream_t stream);
 
+// A terminal prefill block with no consumer for its hidden rows still owns
+// the complete paged KV, raw index and compressed index updates.
+enum class AttentionOutput { kFull, kCacheOnly };
+
 // Run one full_attention (QSA) block forward for a single sequence (prefill).
 //
 //   x        : device row-major [T, hs] uint16 (BF16)
@@ -170,7 +174,8 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
                             void* workspace, size_t workspace_bytes,
                             cudaStream_t stream, const int* d_seq_id = nullptr,
                             int max_position = -1, int layer_id = -1,
-                            const uint16_t* single_sequence_scores = nullptr);
+                            const uint16_t* single_sequence_scores = nullptr,
+                            AttentionOutput output = AttentionOutput::kFull);
 
 // Exact workspace bytes FullAttentionForward carves for `T` tokens: the
 // projection/logits/topk intermediates (256-byte aligned each, sized from the

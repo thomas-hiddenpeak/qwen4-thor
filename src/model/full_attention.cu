@@ -1509,7 +1509,8 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
                             void* workspace, size_t workspace_bytes,
                             cudaStream_t stream, const int* d_seq_id,
                             int max_position, int layer_id,
-                            const uint16_t* single_sequence_scores) {
+                            const uint16_t* single_sequence_scores,
+                            AttentionOutput output) {
   if (T <= 0 || T > kMaxT)
     return Status::Fail("FullAttentionForward: T out of range [1, " +
                         std::to_string(kMaxT) + "]");
@@ -1523,6 +1524,12 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
   const int kv_dim = nkv * hd;
   const int idx_hd = w.idx_head_dim;
   const int n_iq = w.idx_n_heads, n_ik = w.idx_kv_heads;
+  const bool cache_only = output == AttentionOutput::kCacheOnly;
+  if (cache_only && (!OrderedProjectionScope::Enabled() ||
+                     !runtime::UsePrefillKernels() || d_seq_id || T < 128 ||
+                     layer_id != 39 || hs != 2048 || nq != 16 || nkv != 2 ||
+                     hd != 256 || n_iq != 4 || n_ik != 1 || idx_hd != 128))
+    return Status::Fail("invalid cache-only attention");
   // Cap to one sequence's idx_comp slice (max_len rows). The single-seq
   // indexer GEMM reads idx_comp as [max_blocks, idx_hd]; a fixed kMaxBlocks
   // (2048) overruns the seq-0 slice when max_seq*max_len < 2048 (e.g. serve
@@ -1626,8 +1633,8 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
                        d_qg, d_k, d_v, d_iq, d_ik, stream))
       return Status::Fail("ordered QSA input projection launch failed");
   } else {
-    if (OrderedProjectionScope::Enabled() && T >= 128 && T <= 8192 &&
-        hs == 2048 && nq == 16 && nkv == 2 && hd == 256 &&
+    if (!cache_only && OrderedProjectionScope::Enabled() && T >= 128 &&
+        T <= 8192 && hs == 2048 && nq == 16 && nkv == 2 && hd == 256 &&
         StudyPrefillEnabled()) {
       // Q and gate occupy two adjacent, not yet live halves of the
       // workspace. Use them together only in the untimed comparison.
@@ -1635,7 +1642,7 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
           !StudyPrefillInput(x, w.q_proj, d_qg, d_q, T, qg_dim, d_gemm_ws,
                              gemm_ws, stream, layer_id))
         return Status::Fail("QSA prefill input study failed");
-    } else {
+    } else if (!cache_only) {
       s = CheckGemm(ProjGemm(x, w.q_proj, &w.q_proj_fp8, d_qg, T, qg_dim, hs,
                              1.f, 0.f, d_gemm_ws, gemm_ws, stream));
       if (!s.ok()) return s;
@@ -1653,18 +1660,21 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
   mt(12, 0);  // optional QSA main prepare
   // 2. Fused q/k preprocessing: deinterleave qg -> q + gate + centered
   //    RMSNorm(q) AND centered RMSNorm(k) in one launch (disjoint heads).
-  QKDeinterleaveNormKernel<<<T * (nq + nkv), hd, 0, stream>>>(
-      d_qg, w.q_norm, d_q, d_gate, nq, d_k, w.k_norm, T, nkv, hd, w.eps);
+  // K heads start at block T * queries. Zero queries runs the same K branch
+  // over every row without reading the uninitialized query buffers.
+  const int queries = cache_only ? 0 : nq;
+  QKDeinterleaveNormKernel<<<T * (queries + nkv), hd, 0, stream>>>(
+      d_qg, w.q_norm, d_q, d_gate, queries, d_k, w.k_norm, T, nkv, hd, w.eps);
   // 3. partial RoPE on q (nq heads) and k (nkv heads), first rot_d dims
   //    (3D MRoPE: rope_pos [3, max_len], row chosen by i % 3).
   const int half = w.rot_d / 2;
   if (nkv != 2 || hd != 256 || (nq != 16 && nq != 24))
     return Status::Fail("unsupported QSA head geometry");
-  if (nq == 16) {
+  if (queries == 16) {
     PartialRopeKernel<16><<<(T * nq * half + 255) / 256, 256, 0, stream>>>(
         d_q, nq, hd, w.rot_d, d_positions, rope_pos, w.max_len, w.rope_theta, T,
         d_seq_id, rope_seq_stride);
-  } else {
+  } else if (queries == 24) {
     PartialRopeKernel<24><<<(T * nq * half + 255) / 256, 256, 0, stream>>>(
         d_q, nq, hd, w.rot_d, d_positions, rope_pos, w.max_len, w.rope_theta, T,
         d_seq_id, rope_seq_stride);
@@ -1680,9 +1690,11 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
   // 6. indexer projections: iq = x @ W_iq^T [T,512], ik = x @ W_ik^T [T,128]
   mt(13, 0);
   if (!joint) {
-    s = CheckGemm(Bf16Gemm(x, w.index_qk_proj, d_iq, T, iq_dim, hs, 1.f, 0.f,
-                           d_gemm_ws, gemm_ws, stream));
-    if (!s.ok()) return s;
+    if (!cache_only) {
+      s = CheckGemm(Bf16Gemm(x, w.index_qk_proj, d_iq, T, iq_dim, hs, 1.f,
+                             0.f, d_gemm_ws, gemm_ws, stream));
+      if (!s.ok()) return s;
+    }
     const auto* ik_weight = w.index_qk_proj + static_cast<size_t>(iq_dim) * hs;
     s = CheckGemm(Bf16Gemm(x, ik_weight, d_ik, T, ik_dim, hs, 1.f, 0.f,
                            d_gemm_ws, gemm_ws, stream));
@@ -1692,9 +1704,10 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
   // 7. Normalize and rotate queries only. Keys remain the raw projection
   //    until BuildCompressedKKernel pools and transforms each complete group.
   mt(14, 0);
-  IndexerQueryNormRopeKernel<<<T * n_iq, idx_hd, 0, stream>>>(
-      d_iq, w.index_q_norm, d_positions, rope_pos, w.max_len, n_iq, idx_hd,
-      w.rot_d, w.rope_theta, w.eps, d_seq_id, rope_seq_stride);
+  if (!cache_only)
+    IndexerQueryNormRopeKernel<<<T * n_iq, idx_hd, 0, stream>>>(
+        d_iq, w.index_q_norm, d_positions, rope_pos, w.max_len, n_iq, idx_hd,
+        w.rot_d, w.rope_theta, w.eps, d_seq_id, rope_seq_stride);
   // 8a. Store the raw projection directly; no transformed key copy is needed.
   WriteIndexRawKernel<<<T, idx_hd, 0, stream>>>(
       d_ik, idx_raw, d_positions, T, idx_hd, d_seq_id, idx_seq_stride);
@@ -1706,6 +1719,13 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
       w.max_len, idx_hd, w.idx_compress, w.rope_theta, w.eps, d_seq_id,
       idx_seq_stride, rope_seq_stride);
   mt(14, 1);
+  if (cache_only) {
+    const cudaError_t error = cudaGetLastError();
+    if (error != cudaSuccess) return Status::Fail(cudaGetErrorString(error));
+    std::fprintf(stderr, "[terminal-kv] layer=%d rows=%d last=%d\n",
+                 layer_id, T, max_position);
+    return Status();
+  }
   // 9-10. Block scoring + top-k selection.
   mt(15, 0);
   //
