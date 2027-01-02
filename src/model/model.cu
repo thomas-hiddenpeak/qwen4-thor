@@ -57,6 +57,7 @@ inline double NowMs() {
 }  // namespace
 
 #include "q4t/model/linear.h"
+#include "projection_drift.cuh"
 
 namespace q4t {
 namespace model {
@@ -393,7 +394,8 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
     if (!s.ok()) return s;
   }
   if (cfg.IsQwen4Moe35B() && cfg.max_seq == 1 && !keep_loader &&
-      StudyPrefillEnabled() && !Fp8ProjEnabled(Fp8Part::kMoeShared)) {
+      (StudyPrefillEnabled() || StudyDensePrefill()) &&
+      !Fp8ProjEnabled(Fp8Part::kMoeShared)) {
     auto side = std::make_shared<SharedExpertStream>();
     if (cudaStreamCreateWithFlags(&side->stream, cudaStreamNonBlocking) !=
             cudaSuccess ||
@@ -639,6 +641,11 @@ Status RunLayers(
   InvalidateVerifyCheckpoints(m);
   const ModelConfig& cfg = m.cfg;
   const OrderedProjectionScope projection_scope(cfg.IsQwen4Moe35B());
+  drift::Scope audit;
+  if (T >= 128 && cfg.IsQwen4Moe35B() && StudyDensePrefill() &&
+      (cfg.max_seq != 1 || cfg.num_layers != 40 ||
+       !audit.Begin(ids64, host_positions, T)))
+    return Status::Fail("drift: cannot pair inputs");
   // The caller serializes model workspace use. Retain only immutable weight
   // views, only between consecutive ordinary forwards on the same stream.
   // Invalidate before any borrower (including a failed forward) can write.
@@ -711,6 +718,7 @@ Status RunLayers(
     return Status::Fail("Q4T_LAYER_TIMING: cudaEventCreate");
   if (layer_timing) cudaEventRecord(lt_ev[0], stream);
   for (int l = 0; l < cfg.num_layers; ++l) {
+    drift::Layer(l);
     // End the scope before HeadForward: its final single-row projection keeps
     // the existing head contract, independently of the prompt chunk size.
     const runtime::PrefillKernelScope kernel_scope(pass == LayerPass::kPrefill);
