@@ -1,0 +1,406 @@
+// 35B expert quantization inside a fixed graph versus per-row preparation.
+#include "src/model/fixed_decode_graphs.cuh"
+// Compile against the matching q4t_quant headers and CUDA build flags.
+#include "q4t/quant/format.h"
+
+#include <vector>
+#include <algorithm>
+#include <bit>
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <cstdio>
+#include <cstring>
+#include <random>
+#include <cuda_bf16.h>
+#include <cuda_runtime.h>
+
+#define CHECK(expr)                                                          \
+  do {                                                                       \
+    auto rc = (expr);                                                        \
+    if (rc != cudaSuccess) {                                                 \
+      std::fprintf(stderr, "CUDA error %d %s\n", __LINE__,                   \
+                   cudaGetErrorString(rc));                                  \
+      std::exit(2);                                                          \
+    }                                                                        \
+  } while (false)
+
+namespace q4t::quant::trial {
+constexpr int kSlots = 10;
+constexpr int kMaxT = 8;
+constexpr int kMaxRows = kMaxT * kSlots;  // 80
+template <int kArraySize>
+struct alignas(16) DeviceGroups {
+  static_assert(kArraySize % 4 == 0);  // 16-byte aligned pointer/shape arrays.
+  const void* weights[kArraySize];
+  const void* activations[kArraySize];
+  void* outputs[kArraySize];
+  const void* weight_scales[kArraySize];
+  const void* activation_scales[kArraySize];
+  const float* alpha_ptrs[kArraySize];
+  const float* beta_ptrs[kArraySize];
+  float alpha[kArraySize];
+  float beta[kArraySize];
+  int dim_k[kArraySize];
+  int dim_n[kArraySize];
+  int dim_one[kArraySize];
+  int dim_m[kArraySize];  // Grouped mode: per-group row count (0 = skip).
+};
+using DeviceBatch = DeviceGroups<kMaxRows>;
+
+struct StageWeights {
+  const uint8_t* packed;
+  const uint8_t* scales;
+  const float* global_scale;
+  const float* input_scale;
+  size_t packed_stride;
+  size_t scale_stride;
+};
+
+__device__ float Bf16ToFloat(uint16_t bits) {
+  return __bfloat162float(*reinterpret_cast<const __nv_bfloat16*>(&bits));
+}
+
+
+// A routed gate/up projection uses the same token in all eight groups.
+// Only slot zero writes its packed row. Other slots may read it after the
+// kernel if their calibration is identical. Down inputs differ by slot.
+template <bool Down, int Hidden, int Mid>
+__device__ __forceinline__ int InputRow(const int32_t* ids,
+                                        const float* input_scale, int r,
+                                        int rows, int k) {
+  if constexpr (!Down && Hidden == 2048 && Mid == 512) {
+    if (rows == 8 && k == 8 && r != 0 &&
+        __float_as_uint(input_scale[ids[r]]) ==
+            __float_as_uint(input_scale[ids[0]]))
+      return 0;
+  }
+  return r;
+}
+
+// Expressions and BF16 boundary match GatherQuantKernel/SwiGLUQuantKernel.
+// Only the placement of each independent row changes. Row r = token t = r/k,
+// slot r%k; its expert is expert_ids[r].
+template <bool Down, int Hidden, int Mid, int Lanes = 1>
+__global__ void PrepareMoEDecodeKernel(const uint16_t* input,
+                                       const int32_t* expert_ids,
+                                       StageWeights weights, DeviceBatch* batch,
+                                       uint8_t* packed, uint8_t* scales,
+                                       uint16_t* output, int R, int k) {
+  static_assert(Hidden % 64 == 0 && Mid % 64 == 0 && Mid <= Hidden);
+  constexpr int packed_stride = Hidden / 2;
+  constexpr int scale_stride = Hidden / 64 * 512;
+  constexpr int kdim = Down ? Mid : Hidden;
+  constexpr int n = Down ? Hidden : 2 * Mid;
+  constexpr int groups = kdim / 16;
+  constexpr int g_tiles = (groups + 3) / 4;
+  static_assert(Lanes == 1 || (Lanes == 8 && Hidden == 2048 && Mid == 512));
+  constexpr int items = 16 / Lanes;
+  const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (idx < R) {
+    const int e = expert_ids[idx];
+    const int src =
+        InputRow<Down, Hidden, Mid>(expert_ids, weights.input_scale, idx, R, k);
+    batch->weights[idx] = weights.packed + e * weights.packed_stride;
+    batch->weight_scales[idx] = weights.scales + e * weights.scale_stride;
+    batch->activations[idx] = packed + src * packed_stride;
+    batch->activation_scales[idx] = scales + src * scale_stride;
+    batch->outputs[idx] = output + idx * n;
+    batch->alpha[idx] = weights.global_scale[e] * weights.input_scale[e];
+    batch->beta[idx] = 0.0f;
+    batch->alpha_ptrs[idx] = &batch->alpha[idx];
+    batch->beta_ptrs[idx] = &batch->beta[idx];
+    batch->dim_k[idx] = kdim;
+    batch->dim_n[idx] = n;
+    batch->dim_one[idx] = 1;
+  }
+  const int group = idx / Lanes;
+  if (group >= R * groups) return;
+  const int r = group / groups;
+  if (InputRow<Down, Hidden, Mid>(expert_ids, weights.input_scale, r, R, k) != r)
+    return;
+  const int g = group % groups;
+  const int lane = idx % Lanes;
+  const int e = expert_ids[r];
+  const int t = r / k;
+  const float inv_scale = weights.input_scale[e];
+  // Down reads the gate/up GEMM output, laid out row-major over the R
+  // independent rows (row r at r * 2 * Mid); Up reads the hidden
+  // state, laid out per token (token t at t * Hidden).
+  const uint16_t* row = Down
+                            ? input + static_cast<size_t>(r) * 2 * Mid
+                            : input + static_cast<size_t>(t) * Hidden;
+  row += lane * items;
+  float a[items];
+  float gmax = 0.0f;
+#pragma unroll
+  for (int j = 0; j < items; ++j) {
+    if constexpr (Down) {
+      const float gv = Bf16ToFloat(row[g * 16 + j]);
+      const float uv = Bf16ToFloat(row[Mid + g * 16 + j]);
+      const float s = 1.0f / (1.0f + __expf(-gv));
+      a[j] = gv * s * uv;
+    } else {
+      a[j] = Bf16ToFloat(row[g * 16 + j]);
+    }
+    gmax = fmaxf(gmax, fabsf(a[j]));
+  }
+  if constexpr (Lanes == 8) {
+    // A warp stays inside one expert row. The bounds and scale-reuse
+    // checks above therefore retire either all lanes or none of them.
+    static_assert(groups * Lanes % 32 == 0);
+#pragma unroll
+    for (int d = Lanes / 2; d; d >>= 1)
+      gmax = fmaxf(gmax, __shfl_xor_sync(0xffffffffu, gmax, d, Lanes));
+  }
+  const float block_scale = gmax > 0.0f ? gmax / 6.0f : 1.0f;
+  const uint8_t sf_code = FloatToE4m3(block_scale / inv_scale);
+  const float eff = E4m3ToFloat(sf_code) * inv_scale;
+  const float inv = eff > 0.0f ? 1.0f / eff : 0.0f;
+  uint8_t* dst = packed + r * packed_stride + g * 8 + lane * (items / 2);
+#pragma unroll
+  for (int j = 0; j < items / 2; ++j) {
+    const int c0 = FloatToE2m1Code(a[2 * j] * inv);
+    const int c1 = FloatToE2m1Code(a[2 * j + 1] * inv);
+    dst[j] = static_cast<uint8_t>((c1 << 4) | (c0 & 0xF));
+  }
+  // Row zero of a separate full swizzle atom for each row.
+  static_assert(g_tiles * 512 <= scale_stride);
+  if (!lane) scales[r * scale_stride + (g / 4) * 512 + g % 4] = sf_code;
+}
+
+template <bool Down, int Hidden, int Mid>
+__global__ void ReferencePack(const uint16_t* input,
+                                       const int32_t* expert_ids,
+                                       StageWeights weights, DeviceBatch* batch,
+                                       uint8_t* packed, uint8_t* scales,
+                                       uint16_t* output, int R, int k) {
+  static_assert(Hidden % 64 == 0 && Mid % 64 == 0 && Mid <= Hidden);
+  constexpr int packed_stride = Hidden / 2;
+  constexpr int scale_stride = Hidden / 64 * 512;
+  constexpr int kdim = Down ? Mid : Hidden;
+  constexpr int n = Down ? Hidden : 2 * Mid;
+  constexpr int groups = kdim / 16;
+  constexpr int g_tiles = (groups + 3) / 4;
+  const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (idx < R) {
+    const int e = expert_ids[idx];
+    batch->weights[idx] = weights.packed + e * weights.packed_stride;
+    batch->weight_scales[idx] = weights.scales + e * weights.scale_stride;
+    batch->activations[idx] = packed + idx * packed_stride;
+    batch->activation_scales[idx] = scales + idx * scale_stride;
+    batch->outputs[idx] = output + idx * n;
+    batch->alpha[idx] = weights.global_scale[e] * weights.input_scale[e];
+    batch->beta[idx] = 0.0f;
+    batch->alpha_ptrs[idx] = &batch->alpha[idx];
+    batch->beta_ptrs[idx] = &batch->beta[idx];
+    batch->dim_k[idx] = kdim;
+    batch->dim_n[idx] = n;
+    batch->dim_one[idx] = 1;
+  }
+  if (idx >= R * groups) return;
+  const int r = idx / groups;
+  const int g = idx % groups;
+  const int e = expert_ids[r];
+  const int t = r / k;
+  const float inv_scale = weights.input_scale[e];
+  // Down reads the gate/up GEMM output, laid out row-major over the R
+  // independent rows (row r at r * 2 * Mid); Up reads the hidden
+  // state, laid out per token (token t at t * Hidden).
+  const uint16_t* row = Down
+                            ? input + static_cast<size_t>(r) * 2 * Mid
+                            : input + static_cast<size_t>(t) * Hidden;
+  float a[16];
+  float gmax = 0.0f;
+#pragma unroll
+  for (int j = 0; j < 16; ++j) {
+    if constexpr (Down) {
+      const float gv = Bf16ToFloat(row[g * 16 + j]);
+      const float uv = Bf16ToFloat(row[Mid + g * 16 + j]);
+      const float s = 1.0f / (1.0f + __expf(-gv));
+      a[j] = gv * s * uv;
+    } else {
+      a[j] = Bf16ToFloat(row[g * 16 + j]);
+    }
+    gmax = fmaxf(gmax, fabsf(a[j]));
+  }
+  const float block_scale = gmax > 0.0f ? gmax / 6.0f : 1.0f;
+  const uint8_t sf_code = FloatToE4m3(block_scale / inv_scale);
+  const float eff = E4m3ToFloat(sf_code) * inv_scale;
+  const float inv = eff > 0.0f ? 1.0f / eff : 0.0f;
+  uint8_t* dst = packed + r * packed_stride + g * 8;
+#pragma unroll
+  for (int j = 0; j < 8; ++j) {
+    const int c0 = FloatToE2m1Code(a[2 * j] * inv);
+    const int c1 = FloatToE2m1Code(a[2 * j + 1] * inv);
+    dst[j] = static_cast<uint8_t>((c1 << 4) | (c0 & 0xF));
+  }
+  // Row zero of a separate full swizzle atom for each row.
+  static_assert(g_tiles * 512 <= scale_stride);
+  scales[r * scale_stride + (g / 4) * 512 + g % 4] = sf_code;
+}
+
+void Require(bool ok, int line) {
+  if (!ok) {
+    std::fprintf(stderr, "pack failed at %d\n", line);
+    std::exit(9);
+  }
+}
+
+#define REQUIRE(expr) Require((expr), __LINE__)
+
+template <class T>
+struct Mirror {
+  std::vector<T> h;
+  T* d = nullptr;
+  explicit Mirror(size_t n) : h(n) {
+    CHECK(cudaMalloc(&d, n * sizeof(T)));
+    std::memset(h.data(), 0xa5, n * sizeof(T));
+    Put();
+  }
+  ~Mirror() { CHECK(cudaFree(d)); }
+  void Put() {
+    CHECK(cudaMemcpy(d, h.data(), h.size() * sizeof(T),
+                     cudaMemcpyHostToDevice));
+  }
+  void Get() {
+    CHECK(cudaMemcpy(h.data(), d, h.size() * sizeof(T),
+                     cudaMemcpyDeviceToHost));
+  }
+};
+
+void Guard(const void* p, size_t bytes) {
+  const auto* b = static_cast<const uint8_t*>(p);
+  REQUIRE(std::all_of(b, b + bytes, [](auto x) { return x == 0xa5; }));
+}
+
+template <bool Down, int Rows>
+int Pack() {
+  constexpr int width = Down ? 2048 : 1024;
+  constexpr int channels = Down ? 512 : 2048;
+  constexpr int atom = 16384;
+  constexpr int pstride = 1024;
+  constexpr int left = 32;
+  constexpr int bytes = Rows * pstride + left * 2;
+  constexpr int sb = Rows * atom + left * 2;
+  Mirror<uint16_t> input(Rows * 1024), output(Rows * 2048);
+  Mirror<int32_t> ids(Rows);
+  Mirror<float> inv(8), global(8);
+  Mirror<uint8_t> packed(bytes * 2), sf(sb * 2), wt(8 * 16), ws(8 * 8);
+  Mirror<DeviceBatch> batch(4);
+  int shared = 0;
+  int recordings = 0;
+  model::FixedDecodeGraphs graph;
+  const model::FixedDecodeGraphs::Key key{
+      wt.d, input.d, output.d, batch.d, sizeof(DeviceBatch), inv.d, global.d,
+      packed.d, sf.d, nullptr, ids.d};
+  for (int pattern = 0; pattern < 6; ++pattern) {
+    auto reset = [](auto& mirror) {
+      std::memset(mirror.h.data(), 0xa5,
+                  mirror.h.size() * sizeof(mirror.h[0]));
+      mirror.Put();
+    };
+    reset(packed);
+    reset(sf);
+    reset(batch);
+    std::mt19937 rng(173217 + pattern);
+    for (auto& x : input.h) {
+      float v = (int(rng() & 65535) - 32768) * 0x1p-11f;
+      x = std::bit_cast<uint32_t>(v) >> 16;
+    }
+    std::fill_n(input.h.begin(), 16, 0);
+    if (pattern == 4) std::fill(input.h.begin(), input.h.end(), 0);
+    if (pattern == 5) {
+      constexpr uint16_t extrema[16] = {
+          0,      0x8000, 0x3f80, 0xbf80, 0x4000, 0xc000, 0x3e80, 0xbe80,
+          0x3f00, 0xbf00, 0x3880, 0xb880, 0x0080, 0x8080, 0x4600, 0xc600};
+      for (size_t i = 0; i < input.h.size(); ++i)
+        input.h[i] = extrema[(i + i / 16) % 16];
+    }
+    for (int i = 0; i < Rows; ++i) ids.h[i] = (6 + i * 5 + i / 8 + 2 * pattern) % 8;
+    for (int e = 0; e < 8; ++e) {
+      float base = 0x1p-6f;
+      if (pattern == 1 && (e & 1)) base = std::nextafter(base, 1.0f);
+      if (pattern == 2) base *= e + 1;
+      if (pattern == 3 && e == ids.h[0]) base *= 8;
+      inv.h[e] = base;
+      global.h[e] = float(e + 1) / 4;
+    }
+    input.Put();
+    ids.Put();
+    inv.Put();
+    global.Put();
+    const StageWeights stage{wt.d, ws.d, global.d, inv.d, 16, 8};
+    constexpr int blocks = (Rows * (channels / 16) + 255) / 256;
+    ReferencePack<Down, 2048, 512><<<blocks, 256>>>(
+        input.d, ids.d, stage, batch.d + 1, packed.d + left, sf.d + left,
+        output.d, Rows, 8);
+    CHECK(cudaGetLastError());
+    REQUIRE(graph.Run(0, key, [&](cudaStream_t stream) -> Status {
+      ++recordings;
+      constexpr int coop = (Rows * (channels / 16) * 8 + 127) / 128;
+      PrepareMoEDecodeKernel<Down, 2048, 512, 8><<<coop, 128, 0, stream>>>(
+          input.d, ids.d, stage, batch.d + 2, packed.d + left + bytes,
+          sf.d + left + sb, output.d, Rows, 8);
+      CHECK(cudaGetLastError());
+      return {};
+    }).ok());
+    batch.Get();
+    packed.Get();
+    sf.Get();
+    output.Get();
+    Guard(output.h.data(), output.h.size() * sizeof(uint16_t));
+    Guard(&batch.h[0], sizeof(DeviceBatch));
+    Guard(&batch.h[3], sizeof(DeviceBatch));
+    const int prior = shared;
+    for (int side = 0; side < 2; ++side) {
+      const auto& b = batch.h[1 + side];
+      auto* p = packed.h.data() + side * bytes + left;
+      auto* s = sf.h.data() + side * sb + left;
+      Guard(p - left, left);
+      Guard(s - left, left);
+      Guard(p + Rows * pstride, left);
+      Guard(s + Rows * atom, left);
+      for (int r = 0; r < Rows; ++r) {
+        int e = ids.h[r];
+        int src = r;
+        if (side && !Down && Rows == 8 && inv.h[e] == inv.h[ids.h[0]])
+          src = 0;
+        REQUIRE(b.weights[r] == wt.d + e * 16);
+        REQUIRE(b.weight_scales[r] == ws.d + e * 8);
+        REQUIRE(b.activations[r] ==
+                packed.d + left + side * bytes + src * pstride);
+        REQUIRE(b.activation_scales[r] == sf.d + left + side * sb + src * atom);
+        REQUIRE(b.outputs[r] == output.d + r * width);
+        REQUIRE(b.alpha[r] == global.h[e] * inv.h[e] && b.beta[r] == 0);
+        REQUIRE(b.alpha_ptrs[r] == &batch.d[side + 1].alpha[r]);
+        REQUIRE(b.beta_ptrs[r] == &batch.d[side + 1].beta[r]);
+        REQUIRE(b.dim_k[r] == channels && b.dim_n[r] == width &&
+                b.dim_one[r] == 1);
+        REQUIRE(std::memcmp(packed.h.data() + left + r * pstride,
+                            p + src * pstride, pstride) == 0);
+        REQUIRE(std::memcmp(sf.h.data() + left + r * atom, s + src * atom,
+                            atom) == 0);
+        if (src != r) {
+          Guard(p + r * pstride, pstride);
+          Guard(s + r * atom, atom);
+          ++shared;
+        }
+      }
+    }
+    constexpr int expected[] = {7, 3, 0, 0, 7, 7};
+    REQUIRE(shared - prior == ((!Down && Rows == 8) ? expected[pattern] : 0));
+  }
+  REQUIRE(recordings == 1);
+  return shared;
+}
+}  // namespace q4t::quant::trial
+
+int main() {
+  using namespace q4t::quant::trial;
+  REQUIRE((Pack<false, 8>() == 24));
+  REQUIRE((Pack<true, 8>() == 0));
+  REQUIRE((Pack<false, 16>() == 0));
+  REQUIRE((Pack<true, 16>() == 0));
+  std::puts(R"({"lanes":8,"pack":24,"rows":288,"shared":24,"guards":true,"different":0,"graphs":4,"reuse":20})");
+}

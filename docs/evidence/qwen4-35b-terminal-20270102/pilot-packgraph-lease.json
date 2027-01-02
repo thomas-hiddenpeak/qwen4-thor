@@ -1,0 +1,71 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "env",
+    "HOME=$ENGINE/.q4t-work/ordinary-35-20270102/packgraph/.q4t-work/pilot-packgraph/isolated-home",
+    "XDG_CACHE_HOME=$ENGINE/.q4t-work/ordinary-35-20270102/packgraph/.q4t-work/pilot-packgraph/isolated-home/.cache",
+    "XDG_STATE_HOME=$ENGINE/.q4t-work/ordinary-35-20270102/packgraph/.q4t-work/pilot-packgraph/isolated-home/.local/state",
+    "Q4T_STUDY_GDN_PAIR=1",
+    "python3",
+    "-B",
+    "tools/evalscope/run_acceptance.py",
+    "--mode",
+    "performance",
+    "--perf-lengths",
+    "1024,4096",
+    "--request-deadline-ms",
+    "5400000",
+    "--perf-repeats",
+    "3",
+    "--binary",
+    "$ENGINE/.q4t-work/q4-35b-20261229/build/q4t",
+    "--model-dir",
+    "$MODEL",
+    "--qwen4-35b",
+    "--max-prefill",
+    "4096",
+    "--output",
+    ".q4t-work/pilot-packgraph/http",
+    "--fixtures",
+    "$ENGINE/.q4t-work/q4-35b-perf-20261229/fixtures/performance",
+    "--reference",
+    "$ENGINE/.q4t-work/short-35-20261230/ordered35/.q4t-work/pilot-ordered35/http/results.json",
+    "--port",
+    "35169"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 1206382,
+      "request_id": "e8287a4c6e8aeb486f5d78f18d1c14ea",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0019414713606238365
+    },
+    "worker_pid": 1206382,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 100,
+    "completed_queries": 100
+  },
+  "finished": {
+    "utc": "2027-01-02T14:06:41.919796+00:00",
+    "monotonic": 7088884.436673404,
+    "pid": 1206380
+  },
+  "retained_samples_sha256": "74ed98f280c52dd3933b6f30d1abeac8ed6fc1295336e988d5730aecaa9bd77e",
+  "retained_samples": 100
+}

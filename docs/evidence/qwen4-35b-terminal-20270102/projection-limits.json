@@ -1,0 +1,95 @@
+{
+  "sources": {
+    "c17-structural-window.json": "ec8c78e150875863d315d510b4bce3cb40d1c81f81593339ea1705b80f935880",
+    "c17-budget-sets.json": "929165d811a56f7e9d9fd9bf247933a4115fd3d10f9b54600611461dc08f13c3",
+    "ordinary-16k-cost.json": "8df03b7290ff75a43da954d9c02e4bc70073884fba6601fe0f8f113b516bdc74",
+    "rankgrid-totals.json": "2b65c858c2dd7cade576a86b26a15bccc783023daaa0094681098228ea311664"
+  },
+  "scope": "conditional_only_no_candidate_or_speed_claim",
+  "family_ns": {
+    "gdn.in": {
+      "Measure": 28007264,
+      "Repair": 1902919648,
+      "Screen": 1090336768
+    },
+    "gdn.out": {
+      "ProjectTile": 1392380288
+    },
+    "hc.down": {
+      "ProjectTile": 1148089920
+    },
+    "hc.up": {
+      "Norms": 12165280,
+      "Up": 630175584
+    },
+    "moe.in": {
+      "Measure": 13275008,
+      "ProjectTile": 144321888,
+      "Repair": 243561056,
+      "Screen": 119230304
+    },
+    "moe.out": {
+      "ProjectTile": 235790272
+    },
+    "ple": {
+      "ProjectTile": 115554720
+    },
+    "qsa.in": {
+      "Measure": 6846368,
+      "ProjectTile": 188990112,
+      "Repair": 391878400,
+      "Screen": 241388736
+    },
+    "qsa.out": {
+      "ProjectTile": 464440032
+    }
+  },
+  "mask_fma_proxy": {
+    "gdn.in": {
+      "selected_fma": 991076874240,
+      "padded_fma": 1285349982208,
+      "repair_ns": 1902919648,
+      "screen_and_norm_ns": 1118344032
+    },
+    "qsa.in": {
+      "selected_fma": 199160524800,
+      "padded_fma": 265645572096,
+      "repair_ns": 391878400,
+      "screen_and_norm_ns": 248235104
+    },
+    "moe.in": {
+      "selected_fma": 126031038464,
+      "padded_fma": 158177157120,
+      "repair_ns": 243561056,
+      "screen_and_norm_ns": 132505312
+    }
+  },
+  "input_selected_fma": 1316268437504,
+  "input_repair_ns": 2538359104,
+  "input_screen_and_norm_ns": 1499084448,
+  "projection_budget_ns": 1000082265,
+  "reference_projection_ns": 594672220,
+  "remainder_ns": 405410045,
+  "limits": [
+    {
+      "evaluation": "peak",
+      "capacity_fma": 1634613301440,
+      "base_fma": 2544566538240,
+      "required_reduction_fma": 909953236800
+    },
+    {
+      "evaluation": "measured_repair_ratio",
+      "capacity_fma": 210225750028,
+      "base_fma": 2544566538240,
+      "required_reduction_fma": 2334340788212
+    }
+  ],
+  "center_only_sensitivity": {
+    "sample_selected": 954899,
+    "max_skipped": 589540,
+    "minimum_left": 365359,
+    "conditional_gdn_repair_ns": 728086237,
+    "conditional_gdn_required_drop": 1497509603,
+    "conditional_input_required_drop": 2132949059
+  }
+}

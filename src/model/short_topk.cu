@@ -5,7 +5,6 @@
 namespace q4t::model {
 namespace {
 using f32 = float;
-template <bool OrderedRow>
 __global__ void ShortTopkSelectKernel(const f32* __restrict__ logits,
                                       int* __restrict__ topk,
                                       int* __restrict__ topk_len,
@@ -34,10 +33,7 @@ __global__ void ShortTopkSelectKernel(const f32* __restrict__ logits,
       s_idx[g] = g;
     }
     __syncthreads();
-    if constexpr (OrderedRow)
-      detail::BitonicRow(s_val, s_idx);
-    else
-      detail::BitonicSortAscWarp<2048>(s_val, s_idx);
+    detail::BitonicSortAscWarp<2048>(s_val, s_idx);
     // Expand in sorted-block order. Atomic slot allocation changes the
     // floating-point reduction order in SparseAttentionKernel across runs.
     for (int c = threadIdx.x; c < block_topk; c += 256) {
@@ -63,18 +59,13 @@ __global__ void ShortTopkSelectKernel(const f32* __restrict__ logits,
 
 Status SelectShortTopk(const float* logits, int* topk, int* topk_len,
                        const int* positions, int tokens, int compress,
-                       int max_topk, cudaStream_t stream, bool ordered_row) {
+                       int max_topk, cudaStream_t stream) {
   if (tokens < 1 || tokens > 8192 || compress <= 0 ||
       max_topk < 512 * compress + compress - 1) {
     return Status::Fail("unsupported short top-k shape");
   }
-  if (ordered_row && tokens == 1 && compress == 4)
-    ShortTopkSelectKernel<true><<<1, 256, 0, stream>>>(
-        logits, topk, topk_len, positions, 1, 4, 512, 2048, max_topk);
-  else
-    ShortTopkSelectKernel<false><<<tokens, 256, 0, stream>>>(
-        logits, topk, topk_len, positions, tokens, compress, 512, 2048,
-        max_topk);
+  ShortTopkSelectKernel<<<tokens, 256, 0, stream>>>(
+      logits, topk, topk_len, positions, tokens, compress, 512, 2048, max_topk);
   const cudaError_t error = cudaGetLastError();
   if (error != cudaSuccess) return Status::Fail(cudaGetErrorString(error));
   return {};
