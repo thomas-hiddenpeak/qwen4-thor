@@ -26,7 +26,11 @@ struct alignas(16) Pack {
   __nv_bfloat16 v[8];
 };
 using Mask = unsigned long long;
-using PairTile = Pack[2 * kSide][kSlice + 1];
+// One producer pair fetches a full 32-byte sector for a row. The two
+// lanes write planes eight channels apart. A pitch of 258 shifts the
+// second write by 16 banks, so all 32 producers use different banks.
+using PairTile = float[16][2 * kSide + 2];
+static_assert(kThreads == 4 * kSide && kPacks % 2 == 0);
 static_assert(sizeof(Mask) == 8 && sizeof(Pack) == 16);
 static_assert(2 * sizeof(PairTile) + kThreads * sizeof(uint2) + sizeof(int) <=
               48 * 1024);
@@ -93,18 +97,6 @@ __global__ void Measure(Matrices a, float* norms) {
     for (int i = 0; i < kPacks / 32; ++i) energy += warps[i];
     norms[blockIdx.x] = sqrtf(energy);
   }
-}
-
-__device__ __forceinline__ void FetchPair(PairTile& tile, const Pack* x,
-                                          const Pack* w, int rows, int p) {
-  static_assert(kThreads == kSide * kSlice);
-  const int r = threadIdx.x / kSlice;
-  const int lane = threadIdx.x % kSlice;
-  const int offset = p + lane;
-  __pipeline_memcpy_async(&tile[r][lane],
-                          x + (r < rows ? r : 0) * kPacks + offset, 16);
-  __pipeline_memcpy_async(&tile[kSide + r][lane], w + r * kPacks + offset, 16);
-  __pipeline_commit();
 }
 
 // Keep three packed slices within the static shared memory limit.
@@ -302,35 +294,38 @@ __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
     float acc[kGroup] = {};
 #pragma unroll
     for (int i = 0; i < kGroup; ++i) c[i] = (entry.x >> (7 * i)) & 127;
-    FetchPair(tiles[0], panel.x, panel.w, rows, 0);
+    // Expand each input and weight once per slice and batch. An inactive
+    // consumer still produces its eight channels for other readers.
+    const int producer = tid / 2;
+    const int local = producer % kSide;
+    const bool weight = producer >= kSide;
+    const int src = weight || local < rows ? local : 0;
+    const Pack* data =
+        (weight ? panel.w : panel.x) + src * kPacks + tid % 2;
+    Pack next = data[0];
 #pragma unroll 1
-    for (int p = 0; p < kPacks; p += kSlice) {
-      const int slot = p / kSlice % 2;
-      if (p + kSlice < kPacks)
-        FetchPair(tiles[slot ^ 1], panel.x, panel.w, rows, p + kSlice);
-      else
-        __pipeline_commit();
-      __pipeline_wait_prior(1);
+    for (int p = 0; p < kPacks; p += 2) {
+      const Pack ready = next;
+      if (p + 2 < kPacks) next = data[p + 2];
+      PairTile& tile = tiles[(p / 2) & 1];
+#pragma unroll
+      for (int i = 0; i < 8; ++i)
+        tile[8 * (tid % 2) + i][producer] = __bfloat162float(ready.v[i]);
+      // Publish this slot and retire all reads of the other slot before
+      // it can be reused. The first iteration has no previous readers.
       __syncthreads();
       if (active) {
-        const PairTile& tile = tiles[slot];
-#pragma unroll 2
-        for (int u = 0; u < kSlice; ++u) {
-          const Pack a = tile[row][u];
 #pragma unroll
-          for (int i = 0; i < kGroup; ++i) {
-            const Pack b = tile[kSide + c[i]][u];
+        for (int k = 0; k < 16; ++k) {
+          const float x = tile[k][row];
 #pragma unroll
-            for (int v = 0; v < 8; ++v)
-              acc[i] = __fmaf_rn(__bfloat162float(a.v[v]),
-                                 __bfloat162float(b.v[v]), acc[i]);
-          }
+          for (int i = 0; i < kGroup; ++i)
+            acc[i] = __fmaf_rn(x, tile[k][kSide + c[i]], acc[i]);
         }
       }
-      // Nobody can refill this operand slot, or publish the next queue,
-      // before all warps have finished reading from this batch.
-      __syncthreads();
     }
+    // The next batch can now overwrite both the queue and the first slot.
+    __syncthreads();
 #pragma unroll
     for (int i = 0; i < kGroup; ++i)
       if (i < size)
@@ -382,6 +377,8 @@ inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
   static const bool announced = [] {
     std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3\n",
                  Width, kPacks / kSlice);
+    std::fprintf(stderr, "[repair-plane] width=%d depth=16 pitch=258\n",
+                 Width);
     if constexpr (Width == kOutputs)
       std::fprintf(stderr,
                    "[study] gdn_pair=1 k=2048 qkv=8192 z=4096 "
