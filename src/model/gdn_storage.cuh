@@ -71,6 +71,19 @@ inline bool PlanSplit(std::span<char> dense, std::span<char> head,
 
 bool Build(View view, const uint16_t* qkv, const uint16_t* z,
            cudaStream_t stream);
+
+// 35B attention outputs share the same [2048,4096] BF16 weight shape.
+// At load time, replace only a whole device matrix that shrinks. A zero
+// byte count on success leaves the original row-major matrix in place.
+constexpr size_t kOutputElements = 2048 * 4096;
+constexpr size_t kOutputBytes = kOutputElements * sizeof(uint16_t);
+bool PackOutput(std::span<uint16_t> matrix, void* scratch, size_t available,
+                size_t& stored, cudaStream_t stream);
+bool UnpackOutput(const uint16_t* packed, std::span<uint16_t> dense,
+                  cudaStream_t stream);
+bool ProjectOutput(const uint16_t* x, const uint16_t* packed, uint16_t* y,
+                   int rows, void* scratch, size_t bytes, cudaStream_t stream);
+
 bool InputRow(const uint16_t* x, View view, const uint16_t* a_w,
               const uint16_t* b_w, uint16_t* qkv, uint16_t* z, uint16_t* a,
               uint16_t* b, cudaStream_t stream, const uint16_t* raw_qkv,
