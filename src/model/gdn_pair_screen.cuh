@@ -63,8 +63,10 @@ struct Panel {
   }
 };
 
-// The normalized activation is shared by both projections. Each norm is
-// reduced with the same 256-thread order as the separate screens.
+// For exact prefixes within a 16-product interval, bound positions 1..7
+// from the left, 9..16 from the right, and average both bounds at 8.
+// A product at j (one-based) occurs |j - 8.5| times in these excursions.
+// Divide by eight to match the existing coefficient on the norm product.
 template <int Width>
 __global__ void Measure(Matrices a, float* norms) {
   const int r = blockIdx.x;
@@ -81,17 +83,20 @@ __global__ void Measure(Matrices a, float* norms) {
   const Pack row = matrix[tid];
 #pragma unroll
   for (int i = 0; i < 8; ++i) {
-    const float f = __bfloat162float(row.v[i]);
-    sum = __fmaf_rn(f, f, sum);
+    const float f = fabsf(__bfloat162float(row.v[i]));
+    const float weight = (tid & 1) ? 2 * i + 1 : 15 - 2 * i;
+    sum = __fmaf_ru(f, __fmul_ru(weight, f), sum);
   }
-  for (int s = 16; s; s /= 2) sum += __shfl_down_sync(0xffffffffu, sum, s);
+  for (int s = 16; s; s /= 2)
+    sum = __fadd_ru(sum, __shfl_down_sync(0xffffffffu, sum, s));
   if (tid % 32 == 0) warps[tid / 32] = sum;
   __syncthreads();
   if (tid == 0) {
     float energy = 0;
 #pragma unroll
-    for (int i = 0; i < kPacks / 32; ++i) energy += warps[i];
-    norms[blockIdx.x] = sqrtf(energy);
+    for (int i = 0; i < kPacks / 32; ++i)
+      energy = __fadd_ru(energy, warps[i]);
+    norms[blockIdx.x] = __fsqrt_ru(__fmul_ru(energy, 0.0625f));
   }
 }
 
@@ -202,9 +207,9 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
       }
     }
   }
-  // For each K=16 interval use the nearer endpoint as a proxy for each
-  // prefix, plus up to eight times the absolute products for excursions.
-  // Cauchy bounds the sum of those products by ||x|| * ||w||. Multiply
+  // For exact endpoints the absolute prefix sum is bounded by 16 times
+  // their total magnitude plus eight times the weighted norm product
+  // (Cauchy-Schwarz). The first left endpoint is zero. Multiply
   // by FP32 unit roundoff and reserve 25% extra. MMA endpoints are not
   // exact and the allowance is empirical, not a correctness guarantee.
   Mask selected[2] = {};
@@ -380,7 +385,7 @@ inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
   Repair<Width><<<grid, kThreads, 0, stream>>>(a, flags, m);
   if (cudaGetLastError() != cudaSuccess) return false;
   static const bool announced = [] {
-    std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3\n",
+    std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3 span=16\n",
                  Width, kPacks / kSlice);
     if constexpr (Width == kOutputs)
       std::fprintf(stderr,
