@@ -393,8 +393,7 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
     if (!s.ok()) return s;
   }
   if (cfg.IsQwen4Moe35B() && cfg.max_seq == 1 && !keep_loader &&
-      (StudyPrefillEnabled() || StudyDensePrefill()) &&
-      !Fp8ProjEnabled(Fp8Part::kMoeShared)) {
+      StudyPrefillEnabled() && !Fp8ProjEnabled(Fp8Part::kMoeShared)) {
     auto side = std::make_shared<SharedExpertStream>();
     if (cudaStreamCreateWithFlags(&side->stream, cudaStreamNonBlocking) !=
             cudaSuccess ||
