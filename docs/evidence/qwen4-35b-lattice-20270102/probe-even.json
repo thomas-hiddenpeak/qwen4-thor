@@ -1,0 +1,26 @@
+{
+  "fixture": "ec264e4a418c5889a1a5b1c48ed50b1e7030ca27c60a0c5116f0b3add9092857",
+  "program": "750166ea5d1cbda2ea9854ad549ff6744cac4e24c792d04c0191568d76d48e77",
+  "source": "16e029400e629078d030df918c40a3f27834b4d7",
+  "workspace": "cd7422ef4f7fec8daa72a06eae45f02629c8e6b6",
+  "messages": [
+    "m=128 n=256 k=32 bf16=65536 writes=aligned,shifted guards=pass",
+    "m=129 n=384 k=64 bf16=99072 writes=aligned,shifted guards=pass",
+    "m=255 n=256 k=96 bf16=130560 writes=aligned,shifted guards=pass",
+    "m=257 n=256 k=2048 bf16=131584 writes=aligned,shifted guards=pass",
+    "m=129 n=2048 k=4096 bf16=528384 writes=aligned,shifted guards=pass",
+    "m=128 n=256 k=8192 bf16=65536 writes=aligned,shifted guards=pass",
+    "m=127 n=256 k=8192 bf16=65024 writes=aligned,shifted guards=pass",
+    "m=208 n=256 k=8192 bf16=106496 writes=aligned,shifted guards=pass",
+    "m=209 n=256 k=8192 bf16=107008 writes=aligned,shifted guards=pass",
+    "m=1006 n=256 k=8192 bf16=515072 writes=aligned,shifted guards=pass",
+    "m=4074 n=256 k=8192 bf16=2085888 writes=aligned,shifted guards=pass"
+  ],
+  "child": {
+    "utc": "2027-01-02T09:34:23.882305+00:00",
+    "monotonic": 7072546.39918488,
+    "pid": 1052267,
+    "event": "child_started",
+    "child_pid": 1052271
+  }
+}

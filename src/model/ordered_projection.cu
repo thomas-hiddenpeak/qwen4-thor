@@ -165,86 +165,6 @@ __global__ __launch_bounds__(kThreads, 2) void ProjectTile(
   }
 }
 
-// With only 256 output columns the square layout launches 16 blocks
-// for 1024 rows and 64 for 4096. Use 20 and 80 respectively on Thor.
-// Each warp owns three groups of four rows and a final singleton.
-constexpr int kDownRows = 104;
-constexpr int kDownPerWarp = 13;
-static_assert(kThreads == 8 * 32 && kDownRows == 8 * kDownPerWarp);
-
-__device__ __forceinline__ int DownOffset(int warp, int i) {
-  return i == 12 ? 96 + warp : 32 * (i / 4) + warp * 4 + i % 4;
-}
-
-template <bool VectorStore>
-__global__ __launch_bounds__(kThreads, 2) void ProjectDown(
-    const Pack* __restrict__ x, const Pack* __restrict__ w,
-    __nv_bfloat16* __restrict__ out, int m) {
-  constexpr int packs = 8192 / 8;
-  const int row = blockIdx.x * kDownRows;
-  const int col = blockIdx.y * kSide;
-  const int lane = threadIdx.x % 32;
-  const int warp = threadIdx.x / 32;
-  // The existing reader pads its unused input rows with row zero. They
-  // are never consumed here. All 128 weight rows are needed.
-  const TileReader inputs(x + static_cast<size_t>(row) * packs, packs,
-                          min(kDownRows, m - row));
-  const TileReader weights(w + col * packs, packs, kSide);
-  __shared__ SharedTile xs;
-  __shared__ SharedTile ws;
-  __shared__ TileReader::Slice next_x, next_w;
-  float accum[kDownPerWarp][4] = {};
-  inputs.Fetch(0, next_x);
-  weights.Fetch(0, next_w);
-  __pipeline_commit();
-#pragma unroll 1
-  for (int base = 0; base < packs; base += kDepth / 8) {
-    __pipeline_wait_prior(0);
-    TileReader::Stage(next_x, xs);
-    TileReader::Stage(next_w, ws);
-    __syncthreads();
-    const int next = base + kDepth / 8;
-    if (next < packs) {
-      inputs.Fetch(next, next_x);
-      weights.Fetch(next, next_w);
-      __pipeline_commit();
-    }
-#pragma unroll
-    for (int p = 0; p < kDepth; ++p) {
-      const Quad b = ws[p][QuadIndex(lane, p / 8)];
-      Quad groups[3];
-#pragma unroll
-      for (int i = 0; i < 3; ++i)
-        groups[i] = xs[p][QuadIndex(8 * i + warp, p / 8)];
-      const float last = xs[p][QuadIndex(24 + warp / 4, p / 8)].value[warp % 4];
-#pragma unroll
-      for (int i = 0; i < kDownPerWarp; ++i) {
-        const float a = i == 12 ? last : groups[i / 4].value[i % 4];
-#pragma unroll
-        for (int j = 0; j < 4; ++j)
-          accum[i][j] = __fmaf_rn(a, b.value[j], accum[i][j]);
-      }
-    }
-    __syncthreads();
-  }
-#pragma unroll
-  for (int i = 0; i < kDownPerWarp; ++i) {
-    const int r = row + DownOffset(warp, i);
-    if (r >= m) continue;
-    auto* dst = out + static_cast<size_t>(r) * 256 + col + lane * 4;
-    ResultQuad packed;
-#pragma unroll
-    for (int j = 0; j < 4; ++j)
-      packed.value[j] = __float2bfloat16_rn(accum[i][j]);
-    if constexpr (VectorStore) {
-      *reinterpret_cast<ResultQuad*>(dst) = packed;
-    } else {
-#pragma unroll
-      for (int j = 0; j < 4; ++j) dst[j] = packed.value[j];
-    }
-  }
-}
-
 // The two GDN gates have 32 columns and the index key has 128. Share
 // weights across 32 inputs instead of loading them every four rows.
 // Each thread stages eight elements from each matrix and owns 4x4 dots.
@@ -686,13 +606,7 @@ bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
   const auto* input = reinterpret_cast<const Pack*>(x);
   const auto* weight = reinterpret_cast<const Pack*>(w);
   auto* output = reinterpret_cast<__nv_bfloat16*>(y);
-  if (m >= kSide && m <= 8192 && k == 8192 && n == 256) {
-    const dim3 grid((m - 1) / kDownRows + 1, 2);
-    if (reinterpret_cast<uintptr_t>(y) % alignof(ResultQuad) == 0)
-      ProjectDown<true><<<grid, kThreads, 0, stream>>>(input, weight, output, m);
-    else
-      ProjectDown<false><<<grid, kThreads, 0, stream>>>(input, weight, output, m);
-  } else if (m >= kSide && n >= 256 && n % kSide == 0 && k % kDepth == 0) {
+  if (m >= kSide && n >= 256 && n % kSide == 0 && k % kDepth == 0) {
     const dim3 grid((m - 1) / kSide + 1, n / kSide);
     if (reinterpret_cast<uintptr_t>(y) % alignof(ResultQuad) == 0)
       ProjectTile<true><<<grid, kThreads, 0, stream>>>(
