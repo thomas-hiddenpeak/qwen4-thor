@@ -317,8 +317,18 @@ __device__ __forceinline__ float GateDot(const uint16_t* xrow,
 __global__ void RouteAndActivate(const uint16_t* logits, int32_t* ids,
                                  float* weights, const uint16_t* gu,
                                  uint16_t* active, const uint16_t* x,
-                                 const uint16_t* scalar, float* gate) {
+                                 const uint16_t* scalar, float* gate,
+                                 float* clear_row) {
   static_assert(kBlock == 256);
+  // The eight-expert reduction adds to a disjoint FP32 scratch row.
+  // Initialize it before any lane can return, without a graph memset node.
+  if (clear_row) {
+    constexpr int kStride = 4 * kBlock;
+    static_assert(2 * kStride == 2048);
+    const int i = blockIdx.x * kBlock + threadIdx.x;
+    clear_row[i] = 0.0f;
+    clear_row[i + kStride] = 0.0f;
+  }
   if (blockIdx.x == 0) {
     RouteRow(logits, ids, weights, 1, 256, 8);
   } else if (blockIdx.x < 3) {
@@ -524,6 +534,7 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
   // The fused down projection never stores a shared vector. Keep its gate
   // in the otherwise unused aligned shared-down scratch through step 3.
   const bool finish = joint && !trace && !diagnostics && !decode_scratch.empty();
+  const bool clear_in_route = finish && StudyPrefillEnabled();
   auto* gate = reinterpret_cast<float*>(d_shared_down);
 #ifdef Q4T_MOE_REPLAY_DIAGNOSTIC
   if (replay_ids) {
@@ -533,7 +544,8 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
 #endif
   if (finish) {
     RouteAndActivate<<<4, kBlock, 0, stream>>>(
-        d_logits, d_eid, d_rw, d_gu, d_swiglu, x, extra.shared_gate_scalar, gate);
+        d_logits, d_eid, d_rw, d_gu, d_swiglu, x, extra.shared_gate_scalar,
+        gate, clear_in_route ? d_routed : nullptr);
   } else {
     RouterTopkKernel<<<T, kBlock, 0, stream>>>(d_logits, d_eid, d_rw, T, E, k);
   }
@@ -999,8 +1011,8 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
     }
   } else {
     // 3. routed experts (NVFP4).
-    if (cudaMemsetAsync(d_routed, 0,
-                        static_cast<size_t>(T) * hs * sizeof(float),
+    if (!clear_in_route &&
+        cudaMemsetAsync(d_routed, 0, static_cast<size_t>(T) * hs * sizeof(float),
                         stream) != cudaSuccess)
       return Status::Fail("memset routed");
     s = quant::MoERoutedForward(x, d_eid, d_rw, d_routed, routed, routed_ws,

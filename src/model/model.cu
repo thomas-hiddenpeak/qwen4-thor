@@ -844,6 +844,9 @@ Status RunLayers(
           gdn_inputs.z.data(), layer.ssm_state, layer.conv_state, stream,
           d_seq_id};
       s = m.decode_graphs->Run(l, key, forward);
+      if (!s.ok())
+        std::fprintf(stderr, "[fixed-graph] failure layer=%d reason=%s\n", l,
+                     s.message().c_str());
     } else {
       s = forward(stream);
     }

@@ -179,7 +179,10 @@ GDN 扫描、稀疏注意力和主机等待。
 [C22](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8308187435)
 首次六条 HTTP 均未见图执行回执。原入口排除了调度器的单槽序列数组。
 [修正](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8308317471)
-限模型自己的单槽数组，待验实际重放与指针改变。
+限模型自己的单槽数组。C22b 已进入图路径，首条在 31/256 中止。
+11 种键变化与拒绝行为通过独立验证。录图保护会拒绝专家累加前的
+显式清零。[C22c](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8308393587)
+将同样的正零写入并入路由内核，待核实服务实际重放、吞吐与逐位差分。
 
 [普通推理重算试验及 16K 诊断](evidence/qwen4-35b-repair-reuse-20270101/README.md)
 对直接上版，复用队列后 1K 冷首词缩短 0.639%，4K 增加 1.479%，停止晋级。
