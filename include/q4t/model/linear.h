@@ -13,7 +13,9 @@
 #include <cublasLt.h>
 
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 #include "q4t/model/gemv.h"
 #include "q4t/model/ordered_projection.h"
@@ -22,6 +24,23 @@
 
 namespace q4t {
 namespace model {
+
+// Isolated cost experiment. Keep small matrices, router logits and the
+// single-row path on the existing ordered implementation.
+inline bool StudyDensePrefill() {
+  static const bool enabled = [] {
+    const char* flag = std::getenv("Q4T_STUDY_GDN_PAIR");
+    return flag && std::strcmp(flag, "dense") == 0;
+  }();
+  return enabled;
+}
+
+inline bool UseStudyPlan(int rows, int n, int k) {
+  if (rows < 128 || rows > 8192 || !StudyDensePrefill()) return false;
+  if (k == 2048) return n == 8192 || n == 4096 || n == 1024;
+  if (k == 4096 || k == 512) return n == 2048;
+  return (k == 8192 && n == 256) || (k == 256 && n == 8192);
+}
 
 // Result of a BF16 GEMM.
 struct Bf16GemmResult {
@@ -106,10 +125,19 @@ inline Bf16GemmResult Bf16Gemm(const uint16_t* x, const uint16_t* w,
                                float beta, void* workspace,
                                size_t workspace_bytes, cudaStream_t stream) {
   Bf16GemmResult res;
-  if (OrderedProjectionScope::Applies(N, K) && alpha == 1.f && beta == 0.f) {
+  const bool ordered = OrderedProjectionScope::Applies(N, K) &&
+                       alpha == 1.f && beta == 0.f;
+  if (ordered && !UseStudyPlan(M, N, K)) {
     res.has_algo = OrderedProjection(x, w, y, M, N, K, stream);
     if (!res.has_algo) res.status = CUBLAS_STATUS_EXECUTION_FAILED;
     return res;
+  }
+  if (ordered) {
+    static const bool announced = [] {
+      std::fprintf(stderr, "[dense-study] BF16 plan FP32 no split-K\n");
+      return true;
+    }();
+    (void)announced;
   }
   const bool prefill = runtime::UsePrefillKernels();
   // ABLATION (test-only, off by default): force the M=1 path to use the
