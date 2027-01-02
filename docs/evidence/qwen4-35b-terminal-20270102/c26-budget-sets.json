@@ -1,0 +1,104 @@
+{
+  "vllm": {
+    "trace": "5a5a980948904560c4d50ab61e310e444df2bb1d20a533cb6ed14b6de7d74708",
+    "first_window_ns": 3798930144,
+    "first_busy_ns": 3790646062,
+    "groups": {
+      "unmodified": {
+        "count": 0,
+        "exclusive_ns": 0,
+        "overlap_ns": 0,
+        "residual_ns": 3798930144
+      },
+      "projection": {
+        "count": 2503,
+        "exclusive_ns": 594672220,
+        "overlap_ns": 7054464,
+        "residual_ns": 3204257924
+      },
+      "projection+gdn.core": {
+        "count": 3919,
+        "exclusive_ns": 1005013177,
+        "overlap_ns": 7020128,
+        "residual_ns": 2793916967
+      },
+      "projection+qsa.core": {
+        "count": 2753,
+        "exclusive_ns": 1172542907,
+        "overlap_ns": 7025984,
+        "residual_ns": 2626387237
+      },
+      "projection+gdn.core+qsa.core": {
+        "count": 4169,
+        "exclusive_ns": 1582883864,
+        "overlap_ns": 6991648,
+        "residual_ns": 2216046280
+      }
+    }
+  },
+  "C26": {
+    "trace": "6b1a0e589380c3309918fcc34610cc342c91c864f03095c7434202da0c7131c4",
+    "first_window_ns": 14468323552,
+    "first_busy_ns": 11551755450,
+    "groups": {
+      "unmodified": {
+        "count": 0,
+        "exclusive_ns": 0,
+        "overlap_ns": 0,
+        "residual_ns": 14468323552
+      },
+      "projection": {
+        "count": 2528,
+        "exclusive_ns": 7980435584,
+        "overlap_ns": 0,
+        "residual_ns": 6487887968
+      },
+      "projection+gdn.core": {
+        "count": 3398,
+        "exclusive_ns": 9011594720,
+        "overlap_ns": 0,
+        "residual_ns": 5456728832
+      },
+      "projection+qsa.core": {
+        "count": 3118,
+        "exclusive_ns": 8915662431,
+        "overlap_ns": 32064,
+        "residual_ns": 5552661121
+      },
+      "projection+gdn.core+qsa.core": {
+        "count": 3988,
+        "exclusive_ns": 9946821567,
+        "overlap_ns": 32064,
+        "residual_ns": 4521501985
+      }
+    }
+  },
+  "substitution": {
+    "unmodified": {
+      "window_ns": 14468323552,
+      "difference_ns": 10669393408,
+      "with_reference_gaps_ns": 11560039532
+    },
+    "projection": {
+      "window_ns": 7082560188,
+      "difference_ns": 3283630044,
+      "with_reference_gaps_ns": 4174276168
+    },
+    "projection+gdn.core": {
+      "window_ns": 6461742009,
+      "difference_ns": 2662811865,
+      "with_reference_gaps_ns": 3553457989
+    },
+    "projection+qsa.core": {
+      "window_ns": 6725204028,
+      "difference_ns": 2926273884,
+      "with_reference_gaps_ns": 3816920008
+    },
+    "projection+gdn.core+qsa.core": {
+      "window_ns": 6104385849,
+      "difference_ns": 2305455705,
+      "with_reference_gaps_ns": 3196101829
+    }
+  },
+  "projection_budget_ns": 1197500535
+}

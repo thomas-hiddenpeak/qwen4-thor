@@ -36,8 +36,10 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 [16K 分解](evidence/qwen4-35b-terminal-20270102/README.md#c26-的-16k-时间线)
 显示 GDN 输入、输出共差 3.93 秒。优先处理大批投影，解码核查前
 30 步的准备成本和超连接降维，前缀保存的长尾独立记录。
-[C27 试验](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8310035954)
-将单槽 GDN 视图准备从每步一层改为十层。等待 HTTP 增量和保护项核对。
+[C27 三步准备](evidence/qwen4-35b-terminal-20270102/README.md#c27-三步准备解码视图)
+使两档解码较 C26 提高 0.501%、0.568%，均未达到 1%，保留供组合，
+不单独晋级。[多行投影组](evidence/qwen4-35b-terminal-20270102/README.md#c26-的预填差距)
+在 16K 首窗的 GPU 活动差距中占 95.16%，优先减少筛查、重算及有序大矩阵成本。
 
 [B26 三档](evidence/qwen4-35b-terminal-20270102/README.md#b26-组合多行投影和稀疏预填)
 的预填组合 `903711c89` 较
