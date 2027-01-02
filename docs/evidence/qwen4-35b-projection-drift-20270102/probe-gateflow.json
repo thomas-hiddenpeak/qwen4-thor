@@ -1,0 +1,16 @@
+{
+  "program": "3f24a13dd1c14bdfbc6c085df324129ec4f9ba4925b649a3aa1f2172d68b9fcf",
+  "fixture": "e1d1207c0149e534d268c3b5d6630eb47dcfb3a1c9f2c16530627c62153f216c",
+  "source": "bd118df338295ccbea4cae4c43423f567ec1985e",
+  "workspace": "390e4d651a905a635d67c1e86564db111af558ec",
+  "messages": [
+    "ordered 1280, boundary cases 5120, separate guards OK"
+  ],
+  "child": {
+    "utc": "2027-01-02T09:18:25.690193+00:00",
+    "monotonic": 7071588.207073837,
+    "pid": 1041897,
+    "event": "child_started",
+    "child_pid": 1041901
+  }
+}
