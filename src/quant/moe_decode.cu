@@ -20,8 +20,6 @@
 
 #include <cublasLt.h>
 #include <cuda_bf16.h>
-#include <cuda_fp4.h>
-#include <cuda_fp8.h>
 
 #include <cstdio>
 #include <cstdlib>
@@ -93,51 +91,10 @@ __device__ __forceinline__ size_t SfOffsetDev(int row, int group,
              512;
 }
 
-// Match FloatToE2m1Code: negative zero encodes as zero, a negative nonzero
-// that rounds to zero retains its sign, and NaNs map to positive saturation.
-__device__ __forceinline__ float PairOperand(float x) {
-  if (isnan(x)) return 6.0f;
-  return x == 0.0f ? 0.0f : x;
-}
-
-// One eight-lane subgroup owns all sixteen values of a scale group. Only
-// the max is reduced across lanes. Each lane stores one complete byte.
-template <bool Down, int Mid>
-__device__ __forceinline__ void PackPair35(const uint16_t* row, float scale,
-                                           int lane, uint8_t* packed,
-                                           uint8_t* sf) {
-  float a[2];
-  float peak = 0;
-#pragma unroll
-  for (int j = 0; j < 2; ++j) {
-    const int c = 2 * lane + j;
-    const float v = Bf16ToFloat(row[c]);
-    if constexpr (Down) {
-      const float u = Bf16ToFloat(row[Mid + c]);
-      a[j] = v * (1.0f / (1.0f + __expf(-v))) * u;
-    } else {
-      a[j] = v;
-    }
-    peak = fmaxf(peak, fabsf(a[j]));
-  }
-#pragma unroll
-  for (int offset = 4; offset; offset >>= 1)
-    peak = fmaxf(peak, __shfl_xor_sync(0xffffffffu, peak, offset, 8));
-  const float block_scale = peak > 0.0f ? peak / 6.0f : 1.0f;
-  const uint8_t code = __nv_cvt_float_to_fp8(
-      fabsf(block_scale / scale), __NV_SATFINITE, __NV_E4M3);
-  const float eff = E4m3ToFloat(code) * scale;
-  const float inv = eff > 0.0f ? 1.0f / eff : 0.0f;
-  const float2 pair =
-      make_float2(PairOperand(a[0] * inv), PairOperand(a[1] * inv));
-  packed[lane] = __nv_cvt_float2_to_fp4x2(pair, __NV_E2M1, cudaRoundNearest);
-  if (!lane) *sf = code;
-}
-
 // Expressions and BF16 boundary match GatherQuantKernel/SwiGLUQuantKernel.
 // Only the placement of each independent row changes. Row r = token t = r/k,
 // slot r%k; its expert is expert_ids[r].
-template <bool Down, int Hidden, int Mid, bool Pairs = false>
+template <bool Down, int Hidden, int Mid>
 __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
                                        const int32_t* expert_ids,
                                        StageWeights weights, DeviceBatch* batch,
@@ -166,12 +123,9 @@ __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
     batch->dim_n[idx] = n;
     batch->dim_one[idx] = 1;
   }
-  constexpr int lanes = Pairs ? 8 : 1;
-  static_assert(!Pairs || (Hidden == 2048 && Mid == 512 &&
-                           groups * lanes % 32 == 0));
-  if (idx >= R * groups * lanes) return;
-  const int r = idx / (groups * lanes);
-  const int g = idx / lanes % groups;
+  if (idx >= R * groups) return;
+  const int r = idx / groups;
+  const int g = idx % groups;
   const int e = expert_ids[r];
   const int t = r / k;
   const float inv_scale = weights.input_scale[e];
@@ -181,12 +135,6 @@ __global__ void PrepareMoEDecodeKernel(const uint16_t* input,
   const uint16_t* row = Down
                             ? input + static_cast<size_t>(r) * 2 * Mid
                             : input + static_cast<size_t>(t) * Hidden;
-  if constexpr (Pairs) {
-    PackPair35<Down, Mid>(row + g * 16, inv_scale, idx % lanes,
-                          packed + r * packed_stride + g * 8,
-                          scales + r * scale_stride + (g / 4) * 512 + g % 4);
-    return;
-  }
   float a[16];
   float gmax = 0.0f;
 #pragma unroll
@@ -719,7 +667,7 @@ Status MoEGroupedPrefill35(const uint16_t* x, const int32_t* expert_ids,
 
 // Per-row path: R = T*k independent M=1 grouped GEMM rows. T=1 reference
 // arithmetic for both families. Only Flash has a grouped multi-token path.
-template <int Hidden, int Mid, bool Pairs = false>
+template <int Hidden, int Mid>
 Status MoEDecodePerRow(const uint16_t* x, const int32_t* expert_ids,
                        const float* router_w, float* y,
                        const MoEWeightLayout& weights, const MoEWorkspace& ws,
@@ -766,9 +714,8 @@ Status MoEDecodePerRow(const uint16_t* x, const int32_t* expert_ids,
                         weights.dn_sf_block()};
   const bool st = MoESubTiming::Instance().active();
   if (st) MoESubTiming::Instance().Start(0, stream);
-  constexpr int lanes = Pairs ? 8 : 1;
-  PrepareMoEDecodeKernel<false, Hidden, Mid, Pairs>
-      <<<(R * (Hidden / 16) * lanes + 255) / 256, 256, 0, stream>>>(
+  PrepareMoEDecodeKernel<false, Hidden, Mid>
+      <<<(R * (Hidden / 16) + 255) / 256, 256, 0, stream>>>(
           x, expert_ids, gu, batch, packed, scales, ws.gu_out, R, k);
   if (cudaGetLastError() != cudaSuccess) {
     return Status::Fail("MoE device decode GU preparation");
@@ -780,8 +727,8 @@ Status MoEDecodePerRow(const uint16_t* x, const int32_t* expert_ids,
   if (!s) return s;
   if (st) MoESubTiming::Instance().Stop(1, stream);
   if (st) MoESubTiming::Instance().Start(2, stream);
-  PrepareMoEDecodeKernel<true, Hidden, Mid, Pairs>
-      <<<(R * (Mid / 16) * lanes + 255) / 256, 256, 0, stream>>>(
+  PrepareMoEDecodeKernel<true, Hidden, Mid>
+      <<<(R * (Mid / 16) + 255) / 256, 256, 0, stream>>>(
           ws.gu_out, expert_ids, dn, batch, packed, scales, ws.dn_out, R, k);
   if (cudaGetLastError() != cudaSuccess) {
     return Status::Fail("MoE device decode DN preparation");
@@ -969,16 +916,6 @@ Status MoEDeviceDecodeMulti(const uint16_t* x, const int32_t* expert_ids,
                             std::span<uint8_t> decode_scratch) {
   if (T == 1 && k == 8 && weights.E == 256 && weights.hs == 2048 &&
       weights.moe_is == 512) {
-    static const bool pairs = [] {
-      const char* e = std::getenv("Q4T_STUDY_NVFP4_PAIRS");
-      if (!e || e[0] != '1' || e[1]) return false;
-      std::fprintf(stderr, "[moe-pairs] input=2048 mid=512 lanes=8\n");
-      return true;
-    }();
-    if (pairs)
-      return MoEDecodePerRow<2048, 512, true>(
-          x, expert_ids, router_w, y, weights, ws, gemm_ws, gemm_ws_bytes,
-          T, k, stream, decode_scratch);
     return MoEDecodePerRow<2048, 512>(x, expert_ids, router_w, y, weights, ws,
                                       gemm_ws, gemm_ws_bytes, T, k, stream,
                                       decode_scratch);
