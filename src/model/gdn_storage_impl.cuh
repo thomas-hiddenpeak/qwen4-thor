@@ -70,8 +70,7 @@ __device__ __forceinline__ void Accumulate(float& acc, Pack x, uint4 bits) {
   std::memcpy(&w, &bits, sizeof(w));
 #pragma unroll
   for (int i = 0; i < 8; ++i)
-    acc = __fmaf_rn(__bfloat162float(x.value[i]),
-                    __bfloat162float(w.value[i]), acc);
+    acc = __fmaf_rn(x.At(i), w.At(i), acc);
 }
 
 // Eight adjacent groups occupy exactly six warp-wide 16-byte copies.
@@ -212,7 +211,7 @@ __device__ __forceinline__ Quad ExpandQuad(Pack packed, int half) {
   Quad q;
 #pragma unroll
   for (int i = 0; i < 4; ++i)
-    q.value[i] = __bfloat162float(packed.value[half * 4 + i]);
+    q.value[i] = packed.At(half * 4 + i);
   return q;
 }
 
