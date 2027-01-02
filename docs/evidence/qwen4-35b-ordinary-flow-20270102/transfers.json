@@ -1,0 +1,32 @@
+{
+  "fp8": [
+    {
+      "before_submit_ns": 67788397,
+      "bytes": 8388608,
+      "gap_ns": 67848192
+    },
+    {
+      "before_submit_ns": 9754135,
+      "bytes": 8388608,
+      "gap_ns": 9803072
+    },
+    {
+      "before_submit_ns": 8471387,
+      "bytes": 8388608,
+      "gap_ns": 8522656
+    },
+    {
+      "before_submit_ns": 13989935,
+      "bytes": 8386560,
+      "gap_ns": 14034208
+    }
+  ],
+  "prefix": {
+    "aligned_bytes": 452706304,
+    "between_calls_ns": 253067223,
+    "blocks": 124,
+    "copy_ns": 19999552,
+    "gaps_ns": 257186080,
+    "raw_bytes": 452680692
+  }
+}

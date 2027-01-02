@@ -209,9 +209,31 @@ BF16 输出与原始路径逐位相同，保护区通过。核对了[独占回�
 研究运行时和开发程序均已还原到 C，最后一次还原编译的 36 份设备映像
 与第二批还原编译逐一相同。未进行额外整模型质量、五档或跨参考复测。
 
+## 首词前的两组主机等待
+
+按原始 q4t 导出的进程及 CUDA 关联号，复核了[两段拷贝序列](transfers.json)。
+首词前的 449.154 毫秒空档里，两组相互分离的区间合计占 357.394 毫秒。
+
+- 同一线程、同一流上的 124 次连续同步回传合计 452680692 字节。
+  逐块按 4096 对齐得到 452706304 字节，与服务日志中的 16383 行共享
+  前缀、124 块逻辑长度一致。实际存储 359591936 字节，日志记录保存
+  277.868 毫秒。第一块回传开始到最后一块结束为 277.186 毫秒。其中
+  拷贝仅 20.000 毫秒，块间空档 257.186 毫秒，含上次主机调用返回至
+  下次进入的 253.067 毫秒。[快照写入](../../../src/server/session_cache.cpp)
+  在复用暂存区前还涉及补齐、无损打包、校验和写入。轨迹无法单独给出
+  各自耗时。更改 GPU 拷贝本身无法覆盖全部保存耗时。
+- 四次由固定主机内存上传、随后执行 `Fp8ToBf16Kernel` 的长度依次是
+  4096、4096、4096、4095 行乘 2048 字节。与[PLE 按需读取](../../../src/ple/ple_embedding.cpp)
+  的顺序相符。前一项 `Combine35` 完成到各次上传开始合计 100.208 毫秒，
+  其中 100.004 毫秒在主机进入相应的拷贝调用之前。首块占 67.848 毫秒。
+  没有独立的文件读取分段，不能把空档都算作 NVMe 等待。
+
+即便两组空档完全消失，其在 8918 毫秒诊断差距中也只占 4.0%。
+仍优先处理大投影和 GDN。保留实际等待、缓存发布时序和故障校验。
+
 ## 离线复算
 
-在[工具提交 cde85d2](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/commit/cde85d2bae8213c43b7cf9812f949c3b63b9dad4)
+在[工具提交 9fa2622](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/commit/9fa2622fa134af20ee995bc8cb634a8bf692de31)
 运行下列命令，目录参数指向本页所在目录。私有数据库仅用于原采集机。
 仅有公开数据时可以复核汇总及各窗口，无法独立重建全部内核归类。
 
@@ -219,4 +241,5 @@ BF16 输出与原始路径逐位相同，保护区通过。核对了[独占回�
 python3 -IB tools/qwen4_ordinary_trace.py "$DIRECTORY"
 python3 -IB tools/qwen4_ordinary_trace.py "$DIRECTORY" --exports "$Q4T_DB" "$VLLM_DB"
 python3 -IB tools/qwen4_ordinary_trace.py "$DIRECTORY" --exports "$Q4T_DB" "$VLLM_DB" --budget | cmp - "$DIRECTORY/projection-budget.json"
+python3 -IB tools/qwen4_ordinary_trace.py "$DIRECTORY" --exports "$Q4T_DB" "$VLLM_DB" --transfers | cmp - "$DIRECTORY/transfers.json"
 ```
