@@ -455,26 +455,29 @@ __device__ __forceinline__ void FetchRows(RowTile& tile, const Pack* w,
   __pipeline_commit();
 }
 
+template <int Depth = 2>
 __device__ __forceinline__ __nv_bfloat16 WideDot(const Pack* x, const Pack* w,
                                                 int packs) {
-  __shared__ RowTile buffers[2];
+  static_assert(Depth == 2 || Depth == 4);
+  __shared__ RowTile buffers[Depth];
   // The shortest row (HC up, K = 256) still has four complete bursts.
-  FetchRows(buffers[0], w, packs);
-  FetchRows(buffers[1], w + kBurst, packs);
+#pragma unroll
+  for (int i = 0; i < Depth; ++i)
+    FetchRows(buffers[i], w + i * kBurst, packs);
   float acc = 0;
   for (int i = 0; i < packs; i += kBurst) {
-    const int slot = (i / kBurst) & 1;
+    const int slot = (i / kBurst) & (Depth - 1);
     Pack a[kBurst], b[kBurst];
 #pragma unroll
     for (int p = 0; p < kBurst; ++p) a[p] = x[i + p];
-    __pipeline_wait_prior(1);
+    __pipeline_wait_prior(Depth - 1);
     __syncwarp();
 #pragma unroll
     for (int p = 0; p < kBurst; ++p) b[p] = buffers[slot][threadIdx.x][p];
     // Every lane has consumed its row. Refill this slot while computing
-    // from registers, keeping one younger group even during the drain.
+    // from registers. Empty commits keep the same wait during the drain.
     __syncwarp();
-    const int next = i + 2 * kBurst;
+    const int next = i + Depth * kBurst;
     if (next < packs) {
       FetchRows(buffers[slot], w + next, packs);
     } else {
@@ -545,8 +548,10 @@ __global__ void ProjectMoe(const Pack* x, Projection router, Projection gu) {
   const bool routing = block < kRouterBlocks;
   const Projection p = routing ? router : gu;
   const int first = (routing ? block : block - kRouterBlocks) * 32;
+  // This grid has just 40 warps. Stage four weight bursts independently
+  // within each warp, retaining the original increasing-channel dot.
   p.output[first + threadIdx.x] =
-      WideDot(x, p.weights + first * kPacks, kPacks);
+      WideDot<4>(x, p.weights + first * kPacks, kPacks);
 }
 
 // Keep all five output intervals separate. The early blocks handle the
