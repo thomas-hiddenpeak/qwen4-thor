@@ -132,13 +132,12 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 [超连接降维](evidence/qwen4-35b-terminal-20270102/README.md#c17-单行超连接的差距)
 占主要解码差距。vLLM 使用并行归约。原序路径不能直接套用，160 张
 权重中也没有零值可跳过。下轮比较有序供数与专家、稀疏注意力的实际空间。
-[B19](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8306219828)
-重算内循环从 203 条指令降到 163 条。1K、4K 冷首词相对 C17 分别
-变化 −0.43%、+0.23%，未晋级。累计 35 项先导。
-[C18](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8306272552)
-两档解码提高 2.41% 和 2.51%，4K 冷首词未过保护，未晋级。无模型
-差分暴露了 C17 已有的[打包区间误拒](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8306389906)。
-仅在 C17 研究路径修正相邻矩阵与工作区的判断，准备双向边界验证。
+[B19 与 C18](evidence/qwen4-35b-terminal-20270102/README.md#b19-和-c18--分别展开相邻的-bf16)
+分别验证成对展开。重算少 40 条指令，冷首词未达增量要求。
+单行投影两档解码提高 2.41%、2.51%，4K 冷首词未过保护。均未晋级。
+[研究版打包修正](evidence/qwen4-35b-terminal-20270102/README.md#打包时两个相邻区间的判定)
+在 C17 上七组通过，保留两次原始断言失败。以后用该布局须携带
+`1803801bf` 的区间修正。已恢复原研究对照。累计 36 项先导，三档仍为 0/9。
 
 [普通推理重算试验及 16K 诊断](evidence/qwen4-35b-repair-reuse-20270101/README.md)
 对直接上版，复用队列后 1K 冷首词缩短 0.639%，4K 增加 1.479%，停止晋级。

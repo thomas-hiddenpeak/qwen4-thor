@@ -1,0 +1,416 @@
+#include <cuda_bf16.h>
+#include <cuda_runtime.h>
+
+#include "q4t/model/ordered_projection.h"
+#include "src/model/gdn_pair_screen.cuh"
+namespace pairtest = q4t::model::gdn_pair;
+
+#include <bit>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+namespace trial {
+constexpr int kDepth = 2048;
+constexpr int kChunk = 512;
+}  // namespace trial
+
+float Endpoint(double value, bool upper) {
+  const float f = static_cast<float>(value);
+  if (upper && f < value) return std::nextafter(f, INFINITY);
+  if (!upper && f > value) return std::nextafter(f, -INFINITY);
+  return f;
+}
+
+void Check(bool ok) {
+  if (!ok) std::abort();
+}
+
+template <class T>
+T* Device(size_t n) {
+  T* p;
+  Check(cudaMalloc(&p, n * sizeof(T)) == cudaSuccess);
+  return p;
+}
+
+uint16_t Bits(float value) {
+  return __bfloat16_as_ushort(__float2bfloat16_rn(value));
+}
+
+float Native(uint16_t value) {
+  return std::bit_cast<float>(static_cast<uint32_t>(value) << 16);
+}
+
+template <int n>
+int Run(const char* label, int m, int constructed, int k = trial::kDepth) {
+  constexpr size_t bytes = 32u << 20;
+  Check(m > 0 && m <= trial::kChunk);
+  std::vector<uint16_t> host_x(m * k), host_w(n * k);
+  uint32_t seed = 0x39298411u;
+  auto sample = [&] {
+    seed ^= seed << 13;
+    seed ^= seed >> 17;
+    seed ^= seed << 5;
+    return Bits((static_cast<int>(seed & 65535) - 32768) * 0x1p-15f);
+  };
+  for (auto& element : host_x) element = sample();
+  for (auto& element : host_w) element = sample();
+  if (constructed) {
+    for (auto& element : host_w) element = Bits(1);
+    if (constructed == 8) {
+      // Make the excursion to magnitude one small in BOTH operands.
+      for (int i = 0; i < n; ++i) {
+        uint16_t* weight = host_w.data() + i * k;
+        weight[1] = Bits(0x1p-6f);
+        for (int j = 16; j < k - 16; ++j) {
+          weight[j] = Bits((j % 16 == 0 || j % 16 == 15) ? 0x1p-6f
+                                                         : 0x1p-12f);
+        }
+      }
+    }
+    if (constructed == 5) {
+      for (int i = 0; i < n * k; ++i) {
+        const int j = i % k;
+        if (j < k - 64 && (j % 64 >= 16 && j % 64 < 48))
+          host_w[i] = Bits(0x1p-10f);
+      }
+    }
+    for (int row = 0; row < m; ++row) {
+      auto* input = host_x.data() + row * k;
+      const float sign = row % 2 == 0 ? 1.f : -1.f;
+      if (constructed == 8) {
+        for (int j = 0; j < k; ++j) input[j] = 0;
+        input[0] = Bits(sign);
+        input[1] = Bits(-sign * 0x1p-5f);
+        for (int j = 16; j < k - 16; j += 16) {
+          input[j] = Bits(sign * 0x1p-5f);
+          for (int t = 1; t < 15; ++t)
+            input[j + t] = Bits(sign * 0x1p-12f);
+          input[j + 15] = Bits(-sign * 0x1p-5f);
+        }
+        // Move to the BF16 midpoint above 0.5, adjusted by 1..64 steps.
+        input[k - 16] = Bits(-sign * 0.5f);
+        input[k - 15] = Bits(sign * 0x1p-11f);
+        input[k - 14] = Bits(sign * 0x1p-9f);
+        input[k - 13] = Bits(-sign * (1 + row / 2) * 0x1p-20f);
+        continue;
+      }
+      if (constructed == 7) {
+        for (int j = 0; j < k; ++j) input[j] = Bits(sign);
+        continue;
+      }
+      if (constructed == 6) {
+        // Prefix excursions between adjacent 16-channel checkpoints.
+        for (int j = 0; j < k - 16; ++j) {
+          const int t = j % 16;
+          const float tiny[] = {0x1p-22f, 0x1.02p-22f, 0x1.fep-23f};
+          input[j] = Bits(
+              sign * (t < 4 ? 1.f : (t < 12 ? tiny[(row / 2) % 3] : -1.f)));
+        }
+        for (int j = k - 16; j < k; ++j) input[j] = 0;
+        input[k - 16] = Bits(sign * 0.5f);
+        input[k - 15] = Bits(sign * (128 - row / 6) * 0x1p-16f);
+        continue;
+      }
+      if (constructed == 2) {
+        input[0] = Bits(sign);
+        for (int j = 1; j < k - 1; ++j) input[j] = Bits(sign * 0x1p-24f);
+        input[k - 1] = Bits(-sign);
+        continue;
+      }
+      if (constructed == 5) {
+        const int repeats = 16 + (row / 2) % 16;
+        for (int j = 0; j < k; ++j) {
+          float x = 0.f;
+          if (j < 64 * repeats) {
+            const int t = j % 64;
+            x = t < 16 ? 1.f : (t < 48 ? 0x1p-10f : -1.f);
+          } else if (j == k - 64) {
+            x = 0.5f;
+          } else if (j == k - 63) {
+            x = 0x1p-9f;
+          }
+          input[j] = Bits(sign * x);
+        }
+        continue;
+      }
+      if (constructed == 4) {
+        const int shift = row / 2;
+        for (int j = 0; j < shift; ++j) input[j] = Bits(0.f);
+        for (int j = shift; j < shift + 256; ++j) input[j] = Bits(sign);
+        for (int j = shift + 256; j < k - 240; ++j)
+          input[j] = Bits(sign * 0x1p-16f);
+        for (int j = k - 240; j < k - 1; ++j) input[j] = Bits(-sign);
+        input[k - 1] = Bits(-sign * .9375f);
+        continue;
+      }
+      if (constructed == 3) {
+        for (int j = 0; j < 256; ++j) input[j] = Bits(sign);
+        for (int j = 256; j < k - 240; ++j) {
+          input[j] = Bits(sign * 0x1p-16f);
+        }
+        for (int j = k - 240; j < k - 1; ++j) input[j] = Bits(-sign);
+        input[k - 1] = Bits(-sign * .9375f);
+        continue;
+      }
+      input[0] = Bits(1);
+      input[1] = Bits((256 - row % 32) * 0x1p-16f);
+      const float small[] = {0x1p-24f, 0x1.02p-24f, 0x1.fep-25f, 0x1.1p-24f};
+      for (int j = 2; j < k; ++j) input[j] = Bits(small[(row / 32) % 4]);
+    }
+  }
+
+  constexpr int a = n > 8192 ? 8192 : n, b = n - a;
+  Check(m >= 128 && n == a + b && k == 2048);
+  const size_t size = pairtest::Scratch<n>(m);
+  const size_t start = ((n + m + 1) & ~1) * sizeof(float);
+  Check(size == start + size_t(m) * n / 8 && size <= bytes);
+  auto* space = Device<unsigned char>(size + 64);
+  auto* x = Device<uint16_t>(m * k);
+  auto* w = Device<uint16_t>(n * k);
+  auto* ref = Device<uint16_t>(m * n);
+  auto* q = Device<uint16_t>(m * a + 32);
+  auto* z = Device<uint16_t>(m * b + 32);
+  auto* tr = Device<float4>(m * n);
+  Check(cudaMemcpy(x, host_x.data(), m * k * 2, cudaMemcpyHostToDevice) ==
+        cudaSuccess);
+  Check(cudaMemcpy(w, host_w.data(), n * k * 2, cudaMemcpyHostToDevice) ==
+        cudaSuccess);
+  Check(q4t::model::OrderedProjection(x, w, ref, m, a, k, nullptr));
+  if constexpr (b)
+    Check(q4t::model::OrderedProjection(x, w + a * k, ref + m * a, m, b, k,
+                                        nullptr));
+  std::vector<uint16_t> expected(m * n), normal(m * n), traced(m * n);
+  std::vector<float4> stats(m * n);
+  std::vector<float> norms(m + n);
+  std::vector<uint64_t> masks(m * n / 64), traced_masks(m * n / 64);
+  auto copy = [](auto* out, const auto* in, size_t len) {
+    Check(cudaMemcpy(out, in, len * sizeof(*in), cudaMemcpyDeviceToHost) ==
+          cudaSuccess);
+  };
+  copy(expected.data(), ref, m * n);
+  auto run = [&](int rows, size_t limit, int offset, float4* trace) {
+    return pairtest::Run<n>(x, w, b ? w + a * k : nullptr, q + 16,
+                            b ? z + 16 : nullptr, rows, space + 32 + offset,
+                            limit, nullptr, trace);
+  };
+  Check(!run(127, size, 0, nullptr) && !run(8193, bytes, 0, nullptr));
+  Check(!run(m, size - 1, 0, nullptr) && !run(m, size, 1, nullptr));
+  Check(!pairtest::Run<n>(x, w, b ? nullptr : w, q + 16, z + 16, m, space + 32,
+                          size, nullptr));
+  Check(!pairtest::Run<n>(x, w, b ? w + a * k : nullptr, q + 17,
+                          b ? z + 16 : nullptr, m, space + 32, size, nullptr));
+  auto pass = [&](int poison, float4* trace, auto& out, auto& flags) {
+    Check(cudaMemset(space, poison, size + 64) == cudaSuccess);
+    Check(cudaMemset(q, poison, m * a * 2 + 64) == cudaSuccess);
+    Check(cudaMemset(z, poison, m * b * 2 + 64) == cudaSuccess);
+    Check(run(m, size, 0, trace));
+    copy(out.data(), q + 16, m * a);
+    if constexpr (b) copy(out.data() + m * a, z + 16, m * b);
+    copy(flags.data(), reinterpret_cast<const uint64_t*>(space + 32 + start),
+         m * n / 64);
+    auto guard = [&](const void* raw, size_t used) {
+      const auto* p = static_cast<const unsigned char*>(raw);
+      unsigned char buf[64];
+      copy(buf, p, 32);
+      copy(buf + 32, p + 32 + used, 32);
+      for (auto h : buf) Check(h == poison);
+    };
+    guard(space, size);
+    guard(q, m * a * 2);
+    guard(z, m * b * 2);
+  };
+  pass(0xff, nullptr, normal, masks);
+  pass(0xa5, tr, traced, traced_masks);
+  copy(stats.data(), tr, m * n);
+  copy(norms.data(), reinterpret_cast<const float*>(space + 32), m + n);
+  int raw[2] = {}, redo[2] = {}, miss[2] = {}, flag_diff = 0, trace_diff = 0;
+  // Independent counts from the unchanged masks, with the runtime selection.
+  std::vector<int> sizes;
+  int batches = 0, multi = 0;
+  for (int base = 0; base < m; base += 128) {
+    for (int col = 0; col < n; col += 128) {
+      int groups = 0;
+      for (int r = base; r < base + 128 && r < m; ++r) {
+        int selected = 0;
+        for (int c = col; c < col + 128; ++c) {
+          const int side = c >= a;
+          const int flat = side ? m * a + r * b + c - a : r * a + c;
+          const auto v = stats[r * n + c];
+          const float mag = norms[n + r] * norms[c];
+          const float radius = 1.25f * 0x1p-20f * (v.y + 0.5f * mag);
+          Check(std::isfinite(v.x) && std::isfinite(v.y) &&
+                std::isfinite(radius));
+          Check(radius == v.z && v.y >= std::abs(v.x));
+          if (constructed == 8 && c == 0 && r < 2)
+            std::fprintf(stderr, "boundary width=%d row=%d mma=%a sum=%a "
+                         "radius=%a selected=%g strict=%04x result=%04x\n",
+                         n, r, v.x, v.y, v.z, v.w, expected[flat], normal[flat]);
+          const bool cross = radius < 0x1p-126f ||
+                             Bits(Endpoint(double(v.x) - radius, false)) !=
+                                 Bits(Endpoint(double(v.x) + radius, true));
+          const int pos = c / 64 * m + r;
+          const auto bit = uint64_t{1} << (c % 64);
+          flag_diff += v.w != float(cross) || bool(masks[pos] & bit) != cross ||
+                       bool(traced_masks[pos] & bit) != cross;
+          trace_diff += normal[flat] != traced[flat];
+          raw[side] += Bits(v.x) != expected[flat];
+          miss[side] += normal[flat] != expected[flat];
+          redo[side] += cross;
+          selected += cross;
+          if (constructed && (c == 0 || c == a)) {
+            float ordered = 0;
+            for (int j = 0; j < k; ++j)
+              ordered = std::fma(Native(host_x[r * k + j]),
+                                 Native(host_w[c * k + j]), ordered);
+            Check(Bits(ordered) == expected[flat]);
+          }
+        }
+        groups += (selected + 3) / 4;
+      }
+      Check(groups <= 4096);
+      sizes.push_back(groups);
+      batches += (groups + 511) / 512;
+      multi += groups > 512;
+    }
+  }
+  std::printf(
+      "{\"label\":\"%s\",\"m\":%d,\"k\":%d,\"widths\":[%d,%d],"
+      "\"raw\":[%d,%d],\"redo\":[%d,%d],\"missed\":[%d,%d],"
+      "\"flags\":%d,\"trace\":%d,\"batches\":%d,\"multi\":%d,"
+      "\"scratch\":%zu,\"guards\":true,\"groups\":[",
+      label, m, k, a, b, raw[0], raw[1], redo[0], redo[1], miss[0], miss[1],
+      flag_diff, trace_diff, batches, multi, size);
+  for (size_t i = 0; i < sizes.size(); ++i)
+    std::printf("%s%d", i ? "," : "", sizes[i]);
+  std::printf("]}\n");
+  std::fflush(stdout);
+  for (void* p : std::vector<void*>{space, x, w, ref, q, z, tr})
+    Check(cudaFree(p) == cudaSuccess);
+  return miss[0] + miss[1] + flag_diff + trace_diff;
+}
+
+template <int Width>
+int Suite() {
+  int errors = 0;
+  for (int m : {128, 129, 257, 512}) errors += Run<Width>("random", m, 0);
+  const char* labels[] = {"half_ulp", "signed",   "grouped",
+                          "shifted",  "repeated", "inside"};
+  for (int i = 0; i < 6; ++i) errors += Run<Width>(labels[i], 128, i + 1);
+  errors += Run<Width>("one_short", 255, 0);
+  errors += Run<Width>("two_halves", 256, 0);
+  errors += Run<Width>("last_lane", 511, 0);
+  errors += Run<Width>("all_selected", 256, 2);
+  errors += Run<Width>("dense_tail", 257, 2);
+  errors += Run<Width>("empty_tail", 129, 7);
+  errors += Run<Width>("crossing", 128, 8);
+  return errors;
+}
+
+// Supply known queues on either side of a batch boundary. Check both
+// selected coordinates and every cell that must retain the sentinel.
+void CheckQueues() {
+  constexpr int m = 128, n = 1024, k = 2048;
+  using Mask = pairtest::Mask;
+  std::vector<Mask> bits(m * n / 64);
+  const int counts[] = {0, 12, 16, 16, 20, 21, 40, 128};
+  const int groups[] = {0, 511, 512, 513, 640, 768, 1280, 4096};
+  const int five[] = {0, 511, 512, 512, 512, 640, 1024, 3328};
+  for (int panel = 0; panel < 8; ++panel) {
+    int a = 0, b = 0;
+    for (int r = 0; r < m; ++r) {
+      int count = counts[panel];
+      if (panel == 1 && r != 0) count = 16;
+      if (panel == 3 && r == 127) count = 17;
+      a += (count + 3) / 4;
+      b += (count + 4) / 5;
+      for (int i = 0; i < count; ++i) {
+        const int c = panel * 128 + (67 * i + 127 + r) % 128;
+        bits[c / 64 * m + r] |= Mask{1} << (c % 64);
+      }
+    }
+    Check(a == groups[panel] && b == five[panel]);
+  }
+  auto* masks = Device<Mask>(bits.size());
+  auto* x = Device<uint16_t>(m * k);
+  auto* w = Device<uint16_t>(n * k);
+  auto* y = Device<uint16_t>(m * n + 32);
+  auto* ref = Device<uint16_t>(m * n);
+  std::vector<uint16_t> input(m * k), weight(n * k);
+  for (int i = 0; i < m * k; ++i) input[i] = Bits((i % 127 - 63) / 64.f);
+  for (int i = 0; i < n * k; ++i) weight[i] = Bits((i % 97 - 48) / 64.f);
+  Check(cudaMemcpy(masks, bits.data(), bits.size() * sizeof(Mask),
+                   cudaMemcpyHostToDevice) == cudaSuccess);
+  Check(cudaMemcpy(x, input.data(), m * k * 2, cudaMemcpyHostToDevice) ==
+        cudaSuccess);
+  Check(cudaMemcpy(w, weight.data(), n * k * 2, cudaMemcpyHostToDevice) ==
+        cudaSuccess);
+  Check(cudaMemset(y, 0xff, (m * n + 32) * 2) == cudaSuccess);
+  Check(q4t::model::OrderedProjection(x, w, ref, m, n, k, nullptr));
+  pairtest::Matrices mat{reinterpret_cast<const pairtest::Pack*>(x),
+                         reinterpret_cast<const pairtest::Pack*>(w), nullptr,
+                         reinterpret_cast<__nv_bfloat16*>(y + 16), nullptr};
+  pairtest::Repair<n><<<dim3(8, 1), 512>>>(mat, masks, m);
+  Check(cudaGetLastError() == cudaSuccess);
+  std::vector<uint16_t> actual(m * n + 32), expected(m * n);
+  Check(cudaMemcpy(actual.data(), y, actual.size() * 2,
+                   cudaMemcpyDeviceToHost) == cudaSuccess);
+  Check(cudaMemcpy(expected.data(), ref, m * n * 2, cudaMemcpyDeviceToHost) ==
+        cudaSuccess);
+  int touched = 0;
+  for (int i = 0; i < 16; ++i)
+    Check(actual[i] == 0xffff && actual[m * n + 16 + i] == 0xffff);
+  for (int i = 0; i < n * m; ++i) {
+    const int r = i / n, c = i % n;
+    bool redo = bits[c / 64 * m + r] & (Mask{1} << (c % 64));
+    Check(actual[16 + i] == (redo ? expected[i] : 0xffff));
+    touched += redo;
+  }
+  for (void* p : std::vector<void*>{x, w, y, masks, ref})
+    Check(cudaFree(p) == cudaSuccess);
+  std::printf("groups=0,511,512,513,640,768,1280,4096 touched=%d guards=pass\n",
+              touched);
+  std::fflush(stdout);
+}
+
+__global__ void CheckExpansion(unsigned* failures) {
+  const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
+  pairtest::RepairPack packed;
+#pragma unroll
+  for (unsigned j = 0; j < 4; ++j) {
+    const unsigned lo = (i + j * 4093) & 65535u;
+    const unsigned hi = (i * 257 + 32767 - j * 8191) & 65535u;
+    packed.words[j] = lo | (hi << 16);
+  }
+#pragma unroll
+  for (unsigned c = 0; c < 8; ++c) {
+    const unsigned short bits = packed.words[c / 2] >> (16 * (c % 2));
+    const float ref = __bfloat162float(__ushort_as_bfloat16(bits));
+    const unsigned v = __float_as_uint(packed.At(c));
+    if (v != __float_as_uint(ref) || v != unsigned(bits) << 16)
+      atomicAdd(failures, 1u);
+  }
+}
+
+void CheckAllBits() {
+  auto* failures = Device<unsigned>(1);
+  Check(cudaMemset(failures, 0, sizeof(unsigned)) == cudaSuccess);
+  CheckExpansion<<<256, 256>>>(failures);
+  Check(cudaGetLastError() == cudaSuccess);
+  unsigned errors = ~0u;
+  Check(cudaMemcpy(&errors, failures, sizeof(errors),
+                   cudaMemcpyDeviceToHost) == cudaSuccess);
+  Check(cudaFree(failures) == cudaSuccess);
+  std::printf("expanded=524288 errors=%u\n", errors);
+  Check(!errors);
+}
+
+int main() {
+  CheckQueues();
+  CheckAllBits();
+  int errors = Suite<12288>();
+  errors += Suite<8192>();
+  errors += Suite<1024>();
+  return errors ? 1 : 0;
+}

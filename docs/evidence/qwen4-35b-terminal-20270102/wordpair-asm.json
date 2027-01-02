@@ -1,0 +1,108 @@
+{
+  "C17": {
+    "binary": "9b6f215afc741408b75b0564976e5258bddc940d78ab9130c4c19ee10c78754b",
+    "kernels": {
+      "12288": {
+        "header": "REG:63 STACK:0 SHARED:46096 LOCAL:0 CONSTANT[0]:948 TEXTURE:0 SURFACE:0 SAMPLER:0",
+        "loop_start": "0x1520",
+        "loop_end": "0x21c0",
+        "instructions": 203,
+        "hist": {
+          "BRA": 1,
+          "FFMA": 64,
+          "IADD3": 1,
+          "IMAD": 6,
+          "IMAD.U32": 80,
+          "ISETP.NE.U32.AND": 1,
+          "LDS.128": 10,
+          "PRMT": 40
+        }
+      },
+      "8192": {
+        "header": "REG:63 STACK:0 SHARED:46096 LOCAL:0 CONSTANT[0]:948 TEXTURE:0 SURFACE:0 SAMPLER:0",
+        "loop_start": "0x1470",
+        "loop_end": "0x2110",
+        "instructions": 203,
+        "hist": {
+          "BRA": 1,
+          "FFMA": 64,
+          "IADD3": 1,
+          "IMAD": 6,
+          "IMAD.U32": 80,
+          "ISETP.NE.U32.AND": 1,
+          "LDS.128": 10,
+          "PRMT": 40
+        }
+      },
+      "1024": {
+        "header": "REG:63 STACK:0 SHARED:46096 LOCAL:0 CONSTANT[0]:948 TEXTURE:0 SURFACE:0 SAMPLER:0",
+        "loop_start": "0x1470",
+        "loop_end": "0x2110",
+        "instructions": 203,
+        "hist": {
+          "BRA": 1,
+          "FFMA": 64,
+          "IADD3": 1,
+          "IMAD": 6,
+          "IMAD.U32": 80,
+          "ISETP.NE.U32.AND": 1,
+          "LDS.128": 10,
+          "PRMT": 40
+        }
+      }
+    }
+  },
+  "B19": {
+    "binary": "af0317eec65b6d7dc5608bec335b81c059f9e6802b2bb9b1b09e095e4731c33c",
+    "kernels": {
+      "12288": {
+        "header": "REG:64 STACK:0 SHARED:46096 LOCAL:0 CONSTANT[0]:948 TEXTURE:0 SURFACE:0 SAMPLER:0",
+        "loop_start": "0x1550",
+        "loop_end": "0x1f70",
+        "instructions": 163,
+        "hist": {
+          "BRA": 1,
+          "FFMA": 64,
+          "IADD3": 1,
+          "IMAD": 6,
+          "IMAD.U32": 40,
+          "ISETP.NE.U32.AND": 1,
+          "LDS.128": 10,
+          "LOP3.LUT": 40
+        }
+      },
+      "8192": {
+        "header": "REG:64 STACK:0 SHARED:46096 LOCAL:0 CONSTANT[0]:948 TEXTURE:0 SURFACE:0 SAMPLER:0",
+        "loop_start": "0x1470",
+        "loop_end": "0x1e90",
+        "instructions": 163,
+        "hist": {
+          "BRA": 1,
+          "FFMA": 64,
+          "IADD3": 1,
+          "IMAD": 6,
+          "IMAD.U32": 40,
+          "ISETP.NE.U32.AND": 1,
+          "LDS.128": 10,
+          "LOP3.LUT": 40
+        }
+      },
+      "1024": {
+        "header": "REG:64 STACK:0 SHARED:46096 LOCAL:0 CONSTANT[0]:948 TEXTURE:0 SURFACE:0 SAMPLER:0",
+        "loop_start": "0x1470",
+        "loop_end": "0x1e90",
+        "instructions": 163,
+        "hist": {
+          "BRA": 1,
+          "FFMA": 64,
+          "IADD3": 1,
+          "IMAD": 6,
+          "IMAD.U32": 40,
+          "ISETP.NE.U32.AND": 1,
+          "LDS.128": 10,
+          "LOP3.LUT": 40
+        }
+      }
+    }
+  }
+}

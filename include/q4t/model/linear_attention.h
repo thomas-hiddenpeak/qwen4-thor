@@ -68,7 +68,6 @@ struct LinearAttentionWeights {
   uint16_t* in_proj_b = nullptr;  // [nv, hs]
   uint16_t* conv1d = nullptr;  // [in_qkv, conv_k] (checkpoint [in_qkv,1,conv_k])
   uint16_t* out_proj = nullptr;  // [hs, v_dim]
-  bool packed_output = false;  // 35B study only, reversible BF16 device layout.
   uint16_t* norm = nullptr;  // [vd] (per value-head RMSNorm weight)
   uint16_t* A_log = nullptr;  // [nv]
   uint16_t* dt_bias = nullptr;  // [nv]

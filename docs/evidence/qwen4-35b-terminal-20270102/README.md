@@ -700,3 +700,75 @@ vLLM 同流相邻的超连接活动有 55119 对时间戳重叠，累计时长�
 80 张 256×8192 降维与 80 张 4×8192 注入共 170393600 项，均为有限
 非零正规数。不能靠跳过零权重缩短此处的有序累加链。下一步先比较能保留
 原序的数据供应方案与专家及稀疏注意力的可节省时间。
+
+## B19 和 C18 · 分别展开相邻的 BF16
+
+两版分别从 [C17](pilot-singlepack.json) 出发。将相邻两个 BF16 当作一个
+32 位字，低半字左移，高半字屏蔽低位。保留逐通道 FP32 乘加、BF16
+舍入与缓存、逐步真实 Top-K、全词表、严格回退。两版没有叠加。
+Jetson AGX Thor，RadixArk `b5e5f103d`，工具 `6867ee39d`，研究开关
+`Q4T_STUDY_GDN_PAIR=1`。单槽 4096/208896，贪心，禁用投机。
+EvalScope HTTP 1K 三条未命中，冷首词取中位。4K 仅首条未命中，
+后两条命中 4074 行。每条输出 256 词元，解码和整段中位含命中样本。
+
+| 先导 | 冷首词秒 | 解码词元/秒 | 首条整段秒 | 整段中位秒 | 相对 C17 冷首词 / 解码 |
+|---|---:|---:|---:|---:|---:|
+| [B19](pilot-wordpair.json) 1K | 0.800151 | 40.717354 | 7.123590 | 7.062975 | −0.43% / +0.10% |
+| B19 4K | 3.100024 | 40.006022 | 9.504039 | 6.602272 | +0.23% / +0.07% |
+| [C18](pilot-wordrow.json) 1K | 0.802960 | 41.658639 | 6.988607 | 6.935253 | −0.08% / +2.41% |
+| C18 4K | 3.538540 | 40.982527 | 9.815113 | 6.461936 | +14.41% / +2.51% |
+
+- [B19 条件](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8306219828)
+  与[源码](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/4faa732c6103aa4bc59641565ea1a9d046de17f0)。
+  只改多行重算。按实测程序的 `cuobjdump --dump-sass`，取含 FFMA
+  的最短回跳区间，含首尾。三个宽度的[循环体](wordpair-asm.json)
+  各从 203 条降至 163 条，仍为 64 次 FFMA 和 10 次 LDS.128。
+  两档冷首词均未缩短 1%，停止晋级。[夹具](wordpair.cu.in)
+  遍历八个位置各 65536 种输入位型。[51 组差分](probe-wordpair.json)
+  共 77,113,344 个有序输出相同，八种指定队列及 B12 正负反例通过。
+- [C18 条件](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8306272552)
+  与[源码](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/d4b50eb642e654434edacb722182046b0dd2d809)。
+  只改单行投影。统计[七个内核全函数静态指令](wordrow-asm.json)，
+  ProjectWide 从 624 条降到 560 条，压缩 GDN 输入从 1144 条降到
+  1024 条，每线程寄存器从 144、123 降到 80、76。两档解码通过增量
+  先导，但 4K 冷首词仅比[严格版](../qwen4-35b-ordered-prefix-20270101/pilot-ordered35.json)
+  缩短 0.864%，未达 5%。对 C17，4K 冷首词多 445.653 毫秒，
+  同一请求保存前缀从 1599.908 增至 2044.989 毫秒。保存含等候设备
+  层事件，不能把差值直接归给磁盘或从首词中扣除。停止晋级，未补样。
+
+[B19 分片](fragments-wordpair.txt)和[C18 分片](fragments-wordrow.txt)
+逐条与严格版相同。两版各自的[模式与退出](pilot-wordpair-modes.json)、
+[C18 模式与退出](pilot-wordrow-modes.json)均核对计费峰值 30456303904
+字节，退出清零。至此累计 36 项先导、213 条 HTTP，210 条分片一致，
+保留 B2 三条原始失败，3688 次先导监控正常。两版均不进入无命中三档。
+
+## 打包时两个相邻区间的判定
+
+[原夹具](wordrow.cu.in)在无模型差分中断言退出。
+[原回执](probe-wordrow-lease.json)保留 COMMAND_FAILED。
+按[诊断范围](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8306370172)
+增加[行号和刷新](wordrow-check.cu.in)，第二次
+[失败](probe-wordrow-check.json)定位到第 463 行的 PackOutput。
+[第三次](probe-wordrow-gap.json)以[同一库及诊断夹具](wordrow-gap.cu.in)
+记录三组相同的起点距离 16777472 字节。矩阵在前，长度 16777216，
+空隙 256。工作区在后，长度 16908544。旧函数要求两端都间隔较大长度。
+仅把工作区放远后，超连接原始和激活各 3120 项、31 个存储视图
+382912 项、24 个独立逐通道对照 115008 项一致，包括容量溢出时的回退。
+两次失败单列，未将改变布局记为修复。
+
+[修正约定](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8306389906)
+与[修正提交](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/1803801bf1bba431273f032bcdd18698d44e344b)。
+以 C17 为底，只改区间判断。按起点顺序检查前一区间的实际长度。
+[边界夹具](packgap.cu.in)与[七组结果](probe-packgap.json)覆盖矩阵在前
+和工作区在前、同址、空间不足、紧邻、相隔 256、重叠 16 字节。
+同样相隔 16777472 字节时，若工作区在前，两区会重叠 131072 字节，
+实测拒绝。四组合法范围往返 33554432 项逐位相同，保护区完整。
+后续使用该研究打包路径需带上此修复，尚无该修正组合的整模型成绩。
+
+夹具用相应提交的 CUDA 编译选项，增加引擎根包含目录，以
+`q4t_text_capture` 的库顺序链接。各自的配对工作区和程序摘要见同名
+JSON，设备独占记录、首末事件与逐次采样在同名前缀的 `-lease.json`、
+`-window.json` 和 `-queries.jsonl`。七次独占互不重叠，230 次监控正常，
+轮询不能排除采样间隙内的干扰。还原到 `d130d9d38` 的重编件有一份
+设备映像与原件不同，反汇编差异在 `GatedDeltaNetRegKernel<4>`。
+保留重编件，恢复并核对原实测程序。未替换主线或设备上的主备包。

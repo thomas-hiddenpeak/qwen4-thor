@@ -1,0 +1,103 @@
+// Compile as q4t_text_capture and run under the device lease. No model.
+#include "src/model/gdn_storage.cuh"
+
+#include <cuda_runtime.h>
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <span>
+#include <vector>
+
+namespace {
+
+namespace gs = q4t::model::gdn_storage;
+constexpr size_t kGuard = 256;
+constexpr size_t kM = gs::kOutputBytes;
+constexpr size_t kS = gs::kHeader + gs::kOutputElements / 256 * gs::kGroup;
+static_assert(kS > kM + kGuard);
+
+void Check(bool ok, int line = __builtin_LINE()) {
+  if (!ok) {
+    std::fprintf(stderr, "check failed on line %d\n", line);
+    std::abort();
+  }
+}
+
+struct Area {
+  unsigned char* base = nullptr;
+  size_t size;
+  explicit Area(size_t n) : size(n + 2 * kGuard) {
+    Check(cudaMalloc(&base, size) == cudaSuccess);
+    Check(cudaMemset(base, 0xa5, size) == cudaSuccess);
+  }
+  ~Area() { Check(cudaFree(base) == cudaSuccess); }
+  Area(const Area&) = delete;
+  Area& operator=(const Area&) = delete;
+
+  unsigned char* Data() const { return base + kGuard; }
+
+  void Pattern(size_t offset, size_t count) const {
+    std::vector<unsigned char> host(count);
+    Check(cudaMemcpy(host.data(), base + offset, count,
+                     cudaMemcpyDeviceToHost) == cudaSuccess);
+    for (auto b : host) Check(b == 0xa5);
+  }
+  void Edges() const {
+    Pattern(0, kGuard);
+    Pattern(size - kGuard, kGuard);
+  }
+};
+
+void Verify(bool matrix_first, int gap) {
+  const size_t distance = (matrix_first ? kM : kS) + gap;
+  Area both(kM + kS + std::max(gap, 0));
+  auto* matrix = reinterpret_cast<uint16_t*>(
+      both.Data() + (matrix_first ? 0 : distance));
+  auto* scratch = both.Data() + (matrix_first ? distance : 0);
+  std::span<uint16_t> view(matrix, gs::kOutputElements);
+  size_t stored = 1;
+  Check(!gs::PackOutput(view, matrix, kS, stored, nullptr) && stored == 0);
+  Check(gs::PackOutput(view, scratch, kS - 1, stored, nullptr) && !stored);
+  if (gap < 0) {
+    Check(!gs::PackOutput(view, scratch, kS, stored, nullptr) && !stored);
+    both.Pattern(0, both.size);
+  } else {
+    std::vector<uint16_t> original(view.size());
+    uint32_t seed = 47;
+    for (auto& v : original) {
+      seed = 1664525u * seed + 1013904223u;
+      v = 0x3800u | ((seed >> 16) & 0x87ffu);
+    }
+    Check(cudaMemcpy(matrix, original.data(), kM,
+                     cudaMemcpyHostToDevice) == cudaSuccess);
+    Check(gs::PackOutput(view, scratch, kS, stored, nullptr));
+    Check(stored == view.size() / 256 * 388);
+    Check(!gs::UnpackOutput(matrix, view, nullptr));
+    Area result(kM);
+    auto* out = reinterpret_cast<uint16_t*>(result.Data());
+    Check(gs::UnpackOutput(matrix, {out, view.size()}, nullptr));
+    std::vector<uint16_t> restored(view.size());
+    Check(cudaMemcpy(restored.data(), out, kM,
+                     cudaMemcpyDeviceToHost) == cudaSuccess);
+    Check(original == restored);
+    result.Edges();
+    if (gap) both.Pattern(kGuard + (matrix_first ? kM : kS), gap);
+  }
+  both.Edges();
+  std::printf("{\"matrix_first\":%d,\"gap\":%d,\"distance\":%zu,"
+              "\"stored\":%zu,\"compared\":%zu,\"guards\":true}\n",
+              int(matrix_first), gap, distance, stored, stored ? view.size() : 0);
+}
+
+}  // namespace
+
+int main() {
+  std::setbuf(stdout, nullptr);
+  for (bool first : {false, true}) {
+    for (int gap : {-16, 0, 256}) Verify(first, gap);
+  }
+  Verify(false, -static_cast<int>(kS - kM) + 256);
+}

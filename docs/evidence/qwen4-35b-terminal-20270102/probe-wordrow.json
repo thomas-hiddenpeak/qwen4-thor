@@ -1,0 +1,17 @@
+{
+  "source": "d4b50eb642e654434edacb722182046b0dd2d809",
+  "fixture": "66064eaf6591045d794dbe81f8247bfd3e4d65ab9ec396bcb5c49c3537b2f1da",
+  "program": "6d682ba1cf5bdbeb2d49f94642f837bb02b09a0f5f19ae753cfc09d8eb4845a9",
+  "workspace": "62c18a90d630cf10dc4397b8e10b3d0a9a240de8",
+  "child": {
+    "utc": "2027-01-02T12:02:09.571174+00:00",
+    "monotonic": 7081412.088056855,
+    "pid": 1135292,
+    "event": "child_started",
+    "child_pid": 1135296
+  },
+  "library": "43f6d71ddf125c240b30ad9a7178dc2f5cbf514b7adcec6b1196fa4749a64133",
+  "log": [
+    "[hc-feed] blocks=20 columns=13 packs=64 shared=57792 pair32=1"
+  ]
+}

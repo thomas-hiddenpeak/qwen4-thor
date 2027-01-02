@@ -20,6 +20,7 @@
 #include <cuda_runtime.h>
 
 #include <cstdint>
+#include <memory>
 #include <span>
 #include <string>
 #include <vector>
@@ -34,6 +35,18 @@ namespace q4t::trace { class RouterCollector; }
 
 namespace q4t {
 namespace model {
+
+// One per single-slot research model. Its layers are issued in series.
+struct SharedExpertStream {
+  SharedExpertStream() = default;
+  SharedExpertStream(const SharedExpertStream&) = delete;
+  SharedExpertStream& operator=(const SharedExpertStream&) = delete;
+  ~SharedExpertStream();
+
+  cudaStream_t stream = nullptr;
+  cudaEvent_t input = nullptr;
+  cudaEvent_t output = nullptr;
+};
 
 // BF16 router + shared-expert weights of one MoE layer (the routed NVFP4
 // experts live separately in quant::MoEWeightLayout). All row-major uint16.
@@ -54,6 +67,7 @@ struct MoEExtraWeights {
   // selection) stays BF16 to keep routing exact.
   Fp8Shadow shared_gu_fp8;
   Fp8Shadow shared_down_fp8;
+  std::shared_ptr<SharedExpertStream> shared_stream;
 
   void Free();
 };
