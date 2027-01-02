@@ -24,6 +24,7 @@
 #include "q4t/runtime/cleanup_policy.h"
 #include "q4t/runtime/prefill_kernels.h"
 #include "fixed_decode_graphs.cuh"
+#include "qsa_graph_shape.cuh"
 #include "gdn_storage.cuh"
 #include "vocab_storage.cuh"
 
@@ -709,8 +710,8 @@ Status RunLayers(
   // default.
   const bool layer_timing = std::getenv("Q4T_LAYER_TIMING") != nullptr;
   const bool layer_subtiming = std::getenv("Q4T_LAYER_SUBTIMING") != nullptr;
-  // A full-attention grid depends on position. PLE and observers also
-  // require host work per step. The HTTP scheduler passes the model's
+  // Full attention needs a separate graph per scoring shape. PLE and
+  // observers require host work per step. The HTTP scheduler passes the
   // pooled sequence array even for B=1. Its contents are uploaded on the
   // caller stream before each forward. Never reuse a direct-step graph.
   const auto* study = std::getenv("Q4T_STUDY_GDN_PAIR");
@@ -730,6 +731,8 @@ Status RunLayers(
                      !std::getenv("Q4T_MLP_DUMP") &&
                      !std::getenv("Q4T_MOE_DUMP") &&
                      !std::getenv("Q4T_ABLATE_HC_T1");
+  const bool graph_qsa = graph && !std::getenv("Q4T_DUMP_TOPK") &&
+                         !std::getenv("Q4T_ABLATE_QSA_T1");
   int qsa_layers = 0;
   if (layer_subtiming && T > 8) {
     const char* detail = std::getenv("Q4T_QSA_SUBTIMING");
@@ -823,6 +826,9 @@ Status RunLayers(
     }
     const auto& layer = m.layers[l];
     const bool linear = !layer.is_full_attention;
+    const int groups = graph_qsa && !linear
+                           ? QsaGraphGroups(layer.full, max_position)
+                           : 0;
     auto forward = [&](cudaStream_t queue) {
       return DecoderLayerForward(
           layer, trunk, ple_emb, next, m.d_positions, seq_rope_pos, T, m.d_ws,
@@ -833,16 +839,27 @@ Status RunLayers(
           linear && qkv_raw_captures ? qkv_raw_captures[lin_idx] : nullptr,
           layer.has_ple && gated_n_captures ? gated_n_captures[ple_idx]
                                            : nullptr,
-          gdn_inputs.qkv.empty() ? nullptr : &gdn_inputs);
+          gdn_inputs.qkv.empty() ? nullptr : &gdn_inputs,
+          queue == stream ? 0 : groups);
     };
     Status s;
-    if (graph && linear && !layer.has_ple && !layer.moe_residency.Slots() &&
-        gdn_inputs.Compact() && gdn_inputs.Valid()) {
+    if (graph && !layer.has_ple && !layer.moe_residency.Slots() &&
+        (linear ? gdn_inputs.Compact() && gdn_inputs.Valid() : groups != 0)) {
       if (!m.decode_graphs) m.decode_graphs.reset(new FixedDecodeGraphs);
-      const FixedDecodeGraphs::Key key{
+      FixedDecodeGraphs::Key key{
           &layer, trunk, next, m.d_ws, scratch, gdn_inputs.qkv.data(),
           gdn_inputs.z.data(), layer.ssm_state, layer.conv_state, stream,
           d_seq_id};
+      if (!linear) {
+        key.groups = groups;
+        key.positions = m.d_positions;
+        key.rope = m.d_rope_pos;
+        key.kv = layer.kv_cache;
+        key.pages = layer.page_table;
+        key.raw = layer.idx_raw;
+        key.compressed = layer.idx_comp;
+        key.offsets = layer.full.idx_seq_offsets;
+      }
       s = m.decode_graphs->Run(l, key, forward);
       if (!s.ok())
         std::fprintf(stderr, "[fixed-graph] failure layer=%d reason=%s\n", l,

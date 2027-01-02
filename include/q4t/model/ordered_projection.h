@@ -35,6 +35,11 @@ class OrderedProjectionScope {
 
 // Explicit 35B prefill experiment. The default ordered path stays intact.
 bool StudyPrefillEnabled();
+// One paired 35B row. The four branches share their channel within a
+// warp. The caller supplies separate down, normalized and mixed buffers.
+bool StudyHcRowMix(const uint16_t* down, const uint16_t* weight,
+                   const uint16_t* normed, uint16_t* mixed,
+                   cudaStream_t stream);
 bool StudyHcUp(const uint16_t* x, const uint16_t* weight, uint16_t* y,
                int rows, void* scratch, size_t bytes, cudaStream_t stream,
                const uint16_t* normed, uint16_t* mixed, bool* fused);

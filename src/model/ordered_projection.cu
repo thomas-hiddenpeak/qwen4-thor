@@ -478,6 +478,7 @@ __global__ void ProjectRow(const Pack* __restrict__ x,
 // one vector for the transposed shared read. Only complete bursts enter.
 using RowTile = Pack[32][kBurst + 1];
 
+template <bool Branches>
 __device__ __forceinline__ void FetchRows(RowTile& tile, const Pack* w,
                                           int packs) {
   static_assert(kBurst == 8);
@@ -485,18 +486,20 @@ __device__ __forceinline__ void FetchRows(RowTile& tile, const Pack* w,
   const int lane = threadIdx.x % kBurst;
 #pragma unroll
   for (int r = group; r < 32; r += 4) {
+    const int row = Branches ? (r / 8) * 2048 + r % 8 : r;
     __pipeline_memcpy_async(&tile[r][lane],
-                            w + static_cast<size_t>(r) * packs + lane, 16);
+                            w + static_cast<size_t>(row) * packs + lane, 16);
   }
   __pipeline_commit();
 }
 
+template <bool Branches = false>
 __device__ __forceinline__ __nv_bfloat16 WideDot(const Pack* x, const Pack* w,
                                                 int packs) {
   __shared__ RowTile buffers[2];
   // The shortest row (HC up, K = 256) still has four complete bursts.
-  FetchRows(buffers[0], w, packs);
-  FetchRows(buffers[1], w + kBurst, packs);
+  FetchRows<Branches>(buffers[0], w, packs);
+  FetchRows<Branches>(buffers[1], w + kBurst, packs);
   float acc = 0;
   for (int i = 0; i < packs; i += kBurst) {
     const int slot = (i / kBurst) & 1;
@@ -512,7 +515,7 @@ __device__ __forceinline__ __nv_bfloat16 WideDot(const Pack* x, const Pack* w,
     __syncwarp();
     const int next = i + 2 * kBurst;
     if (next < packs) {
-      FetchRows(buffers[slot], w + next, packs);
+      FetchRows<Branches>(buffers[slot], w + next, packs);
     } else {
       __pipeline_commit();
     }
@@ -532,6 +535,28 @@ __global__ void ProjectWide(const Pack* __restrict__ x,
   const int first = blockIdx.x * 32;
   out[first + threadIdx.x] =
       WideDot(x, w + static_cast<size_t>(first) * packs, packs);
+}
+
+// Eight adjacent channels in each of four branches. Round each projection
+// before the sigmoid. All lanes take part in the four ordered shuffles.
+__global__ void ProjectHcRowMix(const Pack* down, const Pack* weight,
+                                const __nv_bfloat16* normed,
+                                __nv_bfloat16* mixed) {
+  constexpr int packs = 256 / 8;
+  const int first = blockIdx.x * 8;
+  const int lane = threadIdx.x;
+  const int c = first + lane % 8;
+  const auto up = WideDot<true>(down, weight + first * packs, packs);
+  const float gate = 1.f / (1.f + expf(-__bfloat162float(up)));
+  const float h = __bfloat162float(normed[(lane / 8) * 2048 + c]);
+  const float product = __fmul_rn(gate, h);
+  float sum = 0.f;
+#pragma unroll
+  for (int b = 0; b < 4; ++b) {
+    const float v = __shfl_sync(0xffffffffu, product, b * 8 + lane % 8);
+    sum = __fadd_rn(sum, v);
+  }
+  if (lane < 8) mixed[c] = __float2bfloat16_rn(sum * 0.25f);
 }
 
 struct Projection {
@@ -724,6 +749,19 @@ bool OrderedQsaRow(const uint16_t* x, const uint16_t* qg_weight,
       reinterpret_cast<const Pack*>(x), Pair(qg_weight, qg), Pair(k_weight, k),
       Pair(v_weight, v), Pair(index_weight, iq),
       Pair(index_weight + 512 * 2048, ik));
+  return cudaGetLastError() == cudaSuccess;
+}
+
+bool StudyHcRowMix(const uint16_t* down, const uint16_t* weight,
+                   const uint16_t* normed, uint16_t* mixed,
+                   cudaStream_t stream) {
+  if (!ValidInput(down) || !ValidInput(weight) || !normed || !mixed)
+    return false;
+  ProjectHcRowMix<<<2048 / 8, 32, 0, stream>>>(
+      reinterpret_cast<const Pack*>(down),
+      reinterpret_cast<const Pack*>(weight),
+      reinterpret_cast<const __nv_bfloat16*>(normed),
+      reinterpret_cast<__nv_bfloat16*>(mixed));
   return cudaGetLastError() == cudaSuccess;
 }
 

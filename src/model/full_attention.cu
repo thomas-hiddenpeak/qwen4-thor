@@ -34,6 +34,7 @@
 #include "q4t/model/linear.h"
 #include "q4t/model/ordered_projection.h"
 #include "gdn_storage.cuh"
+#include "qsa_graph_shape.cuh"
 #include "q4t/model/qsa_decode.h"
 #include "q4t/model/short_topk.h"
 #include "q4t/model/streaming_topk.h"
@@ -250,7 +251,7 @@ __global__ void WriteKVKernel(const u16* __restrict__ k,
 // Kernel 5: centered GemmaRMSNorm + partial RoPE on indexer queries.
 // Raw keys bypass this transform: compressed keys are normalized after pooling.
 // One block per (token, query head), one thread per dimension.
-__global__ void IndexerQueryNormRopeKernel(
+__device__ __forceinline__ void IndexerQueryNormRope(
     u16* __restrict__ iq, const u16* __restrict__ iq_norm,
     const int* __restrict__ positions, const int* __restrict__ rope_pos,
     int max_len, int n_iq, int hd, int rot_d, float theta, float eps,
@@ -286,6 +287,15 @@ __global__ void IndexerQueryNormRopeKernel(
     x[d] = FloatToBf16(a * c - b * s);
     x[d + half] = FloatToBf16(a * s + b * c);
   }
+}
+
+__global__ void IndexerQueryNormRopeKernel(
+    u16* __restrict__ iq, const u16* __restrict__ iq_norm,
+    const int* __restrict__ positions, const int* __restrict__ rope_pos,
+    int max_len, int n_iq, int hd, int rot_d, float theta, float eps,
+    const int* __restrict__ d_seq_id, int rope_seq_stride) {
+  IndexerQueryNormRope(iq, iq_norm, positions, rope_pos, max_len, n_iq, hd,
+                       rot_d, theta, eps, d_seq_id, rope_seq_stride);
 }
 
 // ---------------------------------------------------------------------------
@@ -328,13 +338,12 @@ __global__ void WriteIndexRawKernel(const u16* __restrict__ ik_raw,
   idx[static_cast<size_t>(pos) * hd + d] = ik_raw[static_cast<size_t>(t) * hd + d];
 }
 
-__global__ void BuildCompressedKKernel(
+__device__ __forceinline__ void BuildCompressedKey(
     const u16* __restrict__ ik_norm, const u16* __restrict__ idx_raw,
     u16* __restrict__ idx_comp, const int* __restrict__ positions,
     const int* __restrict__ rope_pos, int T, int max_len, int hd, int compress,
     float theta, float eps, const int* __restrict__ d_seq_id,
-    IndexerSequenceStride idx_seq_stride, int rope_seq_stride) {
-  int t = blockIdx.x;
+    IndexerSequenceStride idx_seq_stride, int rope_seq_stride, int t) {
   if (t >= T) return;
   int pos = positions[t];
   int d = threadIdx.x;
@@ -408,6 +417,19 @@ __global__ void BuildCompressedKKernel(
   }
   icomp[static_cast<size_t>(group) * hd + d] = FloatToBf16(val);
 }
+
+__global__ void BuildCompressedKKernel(
+    const u16* __restrict__ ik_norm, const u16* __restrict__ idx_raw,
+    u16* __restrict__ idx_comp, const int* __restrict__ positions,
+    const int* __restrict__ rope_pos, int T, int max_len, int hd, int compress,
+    float theta, float eps, const int* __restrict__ d_seq_id,
+    IndexerSequenceStride idx_seq_stride, int rope_seq_stride) {
+  BuildCompressedKey(ik_norm, idx_raw, idx_comp, positions, rope_pos, T,
+                     max_len, hd, compress, theta, eps, d_seq_id, idx_seq_stride,
+                     rope_seq_stride, blockIdx.x);
+}
+
+#include "qsa_graph_prepare.cuh"
 
 // ---------------------------------------------------------------------------
 // Kernel 7: QSA indexer logits.
@@ -1512,7 +1534,8 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
                             void* workspace, size_t workspace_bytes,
                             cudaStream_t stream, const int* d_seq_id,
                             int max_position, int layer_id,
-                            const uint16_t* single_sequence_scores) {
+                            const uint16_t* single_sequence_scores,
+                            int qsa_graph_groups) {
   if (T <= 0 || T > kMaxT)
     return Status::Fail("FullAttentionForward: T out of range [1, " +
                         std::to_string(kMaxT) + "]");
@@ -1624,6 +1647,10 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
                      hs == 2048 && nq == 16 && hd == 256 && nkv == 2 &&
                      n_iq == 4 && n_ik == 1 && idx_hd == 128;
   const bool ordered_row = joint && !runtime::UsePrefillKernels();
+  if (qsa_graph_groups &&
+      (!ordered_row || !d_seq_id ||
+       qsa_graph_groups != QsaGraphGroups(w, max_position)))
+    return Status::Fail("invalid QSA capture shape");
   if (ordered_row) {
     static const bool announced = [] {
       std::fprintf(stderr, "[qsa-row] sort=8x256\n");
@@ -1662,31 +1689,41 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
   mt(9, 1);  // full_qkv end
   mt(10, 0);  // full_core start
   mt(12, 0);  // optional QSA main prepare
-  // 2. Fused q/k preprocessing: deinterleave qg -> q + gate + centered
-  //    RMSNorm(q) AND centered RMSNorm(k) in one launch (disjoint heads).
-  QKDeinterleaveNormKernel<<<T * (nq + nkv), hd, 0, stream>>>(
-      d_qg, w.q_norm, d_q, d_gate, nq, d_k, w.k_norm, T, nkv, hd, w.eps);
-  // 3. partial RoPE on q (nq heads) and k (nkv heads), first rot_d dims
-  //    (3D MRoPE: rope_pos [3, max_len], row chosen by i % 3).
-  const int half = w.rot_d / 2;
-  if (nkv != 2 || hd != 256 || (nq != 16 && nq != 24))
-    return Status::Fail("unsupported QSA head geometry");
-  if (nq == 16) {
-    PartialRopeKernel<16><<<(T * nq * half + 255) / 256, 256, 0, stream>>>(
-        d_q, nq, hd, w.rot_d, d_positions, rope_pos, w.max_len, w.rope_theta, T,
-        d_seq_id, rope_seq_stride);
+  const bool prepare = qsa_graph_groups && w.rot_d == 64;
+  if (prepare) {
+    PrepareMain35<<<18, 256, 0, stream>>>(
+        d_qg, d_k, d_v, w.q_norm, w.k_norm, d_q, d_gate, kv_cache,
+        page_table, d_positions, rope_pos, d_seq_id, kv_seq_stride,
+        w.max_len, w.rot_d, w.rope_theta, w.eps);
+    if (cudaGetLastError() != cudaSuccess)
+      return Status::Fail("QSA graph preparation failed");
   } else {
-    PartialRopeKernel<24><<<(T * nq * half + 255) / 256, 256, 0, stream>>>(
-        d_q, nq, hd, w.rot_d, d_positions, rope_pos, w.max_len, w.rope_theta, T,
+    // 2. Fused q/k preprocessing: deinterleave qg -> q + gate + centered
+    //    RMSNorm(q) AND centered RMSNorm(k) in one launch (disjoint heads).
+    QKDeinterleaveNormKernel<<<T * (nq + nkv), hd, 0, stream>>>(
+        d_qg, w.q_norm, d_q, d_gate, nq, d_k, w.k_norm, T, nkv, hd, w.eps);
+    // 3. partial RoPE on q (nq heads) and k (nkv heads), first rot_d dims
+    //    (3D MRoPE: rope_pos [3, max_len], row chosen by i % 3).
+    const int half = w.rot_d / 2;
+    if (nkv != 2 || hd != 256 || (nq != 16 && nq != 24))
+      return Status::Fail("unsupported QSA head geometry");
+    if (nq == 16) {
+      PartialRopeKernel<16><<<(T * nq * half + 255) / 256, 256, 0, stream>>>(
+          d_q, nq, hd, w.rot_d, d_positions, rope_pos, w.max_len, w.rope_theta, T,
+          d_seq_id, rope_seq_stride);
+    } else {
+      PartialRopeKernel<24><<<(T * nq * half + 255) / 256, 256, 0, stream>>>(
+          d_q, nq, hd, w.rot_d, d_positions, rope_pos, w.max_len, w.rope_theta, T,
+          d_seq_id, rope_seq_stride);
+    }
+    PartialRopeKernel<2><<<(T * nkv * half + 255) / 256, 256, 0, stream>>>(
+        d_k, nkv, hd, w.rot_d, d_positions, rope_pos, w.max_len, w.rope_theta, T,
         d_seq_id, rope_seq_stride);
+    // 5. write k, v into the paged KV cache
+    WriteKVKernel<<<(T * nkv * hd + 255) / 256, 256, 0, stream>>>(
+        d_k, d_v, kv_cache, nkv, hd, d_positions, page_table, T, d_seq_id,
+        kv_seq_stride, pt_seq_stride);
   }
-  PartialRopeKernel<2><<<(T * nkv * half + 255) / 256, 256, 0, stream>>>(
-      d_k, nkv, hd, w.rot_d, d_positions, rope_pos, w.max_len, w.rope_theta, T,
-      d_seq_id, rope_seq_stride);
-  // 5. write k, v into the paged KV cache
-  WriteKVKernel<<<(T * nkv * hd + 255) / 256, 256, 0, stream>>>(
-      d_k, d_v, kv_cache, nkv, hd, d_positions, page_table, T, d_seq_id,
-      kv_seq_stride, pt_seq_stride);
   mt(12, 1);
   // 6. indexer projections: iq = x @ W_iq^T [T,512], ik = x @ W_ik^T [T,128]
   mt(13, 0);
@@ -1703,19 +1740,28 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
   // 7. Normalize and rotate queries only. Keys remain the raw projection
   //    until BuildCompressedKKernel pools and transforms each complete group.
   mt(14, 0);
-  IndexerQueryNormRopeKernel<<<T * n_iq, idx_hd, 0, stream>>>(
-      d_iq, w.index_q_norm, d_positions, rope_pos, w.max_len, n_iq, idx_hd,
-      w.rot_d, w.rope_theta, w.eps, d_seq_id, rope_seq_stride);
-  // 8a. Store the raw projection directly; no transformed key copy is needed.
-  WriteIndexRawKernel<<<T, idx_hd, 0, stream>>>(
-      d_ik, idx_raw, d_positions, T, idx_hd, d_seq_id, idx_seq_stride);
-  // 8b. build compressed keys for groups completed in this batch. Runs in a
-  // separate launch so the kernel-boundary sync makes every idx_raw write
-  // from 8a visible before the group averages read them (no prefill race).
-  BuildCompressedKKernel<<<T, idx_hd, 0, stream>>>(
-      w.index_k_norm, idx_raw, idx_comp, d_positions, rope_pos, T,
-      w.max_len, idx_hd, w.idx_compress, w.rope_theta, w.eps, d_seq_id,
-      idx_seq_stride, rope_seq_stride);
+  if (prepare) {
+    PrepareIndex35<<<5, 128, 0, stream>>>(
+        d_iq, d_ik, w.index_q_norm, w.index_k_norm, idx_raw, idx_comp,
+        d_positions, rope_pos, d_seq_id, idx_seq_stride, w.max_len, w.rot_d,
+        w.rope_theta, w.eps);
+    if (cudaGetLastError() != cudaSuccess)
+      return Status::Fail("QSA graph index preparation failed");
+  } else {
+    IndexerQueryNormRopeKernel<<<T * n_iq, idx_hd, 0, stream>>>(
+        d_iq, w.index_q_norm, d_positions, rope_pos, w.max_len, n_iq, idx_hd,
+        w.rot_d, w.rope_theta, w.eps, d_seq_id, rope_seq_stride);
+    // 8a. Store the raw projection directly; no transformed key copy is needed.
+    WriteIndexRawKernel<<<T, idx_hd, 0, stream>>>(
+        d_ik, idx_raw, d_positions, T, idx_hd, d_seq_id, idx_seq_stride);
+    // 8b. build compressed keys for groups completed in this batch. Runs in a
+    // separate launch so the kernel-boundary sync makes every idx_raw write
+    // from 8a visible before the group averages read them (no prefill race).
+    BuildCompressedKKernel<<<T, idx_hd, 0, stream>>>(
+        w.index_k_norm, idx_raw, idx_comp, d_positions, rope_pos, T,
+        w.max_len, idx_hd, w.idx_compress, w.rope_theta, w.eps, d_seq_id,
+        idx_seq_stride, rope_seq_stride);
+  }
   mt(14, 1);
   // 9-10. Block scoring + top-k selection.
   mt(15, 0);
@@ -1773,7 +1819,13 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
       // SelectShortTopk enumerates every visible position without
       // reading scores through group 512, including an incomplete tail.
       // The key updates above and the selector below still run.
-      if (n_groups_max > block_topk) {
+      if (prepare && n_groups_max > block_topk) {
+        IndexScores35<false><<<128, 64, 0, stream>>>(
+            d_iq, idx_comp, d_logits, d_positions, d_seq_id, idx_seq_stride,
+            max_blocks, idx_hd);
+        if (cudaGetLastError() != cudaSuccess)
+          return Status::Fail("QSA graph short scoring failed");
+      } else if (n_groups_max > block_topk) {
         s = IndexerDecodeScores35(d_iq, idx_comp, d_logits, d_positions,
                                   d_seq_id, idx_seq_stride, stream);
         if (!s) return s;
@@ -1812,11 +1864,22 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
       return Status::Fail(
           "FullAttentionForward: block_topk exceeds kMaxBlockTopk "
           "(one-pass top-k shared buffer)");
-    OnePassScoreKernel<<<dim3((n_groups_max + 7) / 8, T), 256, 0, stream>>>(
-        d_iq, idx_comp, d_op_logits, d_positions, T, n_iq, idx_hd,
-        w.idx_compress, n_groups_max, d_seq_id, idx_seq_stride);
+    // The scorer fills invisible entries with the selector's own sentinel.
+    // Padding cannot add a slice or change the order of equal scores.
+    const int extent = qsa_graph_groups ? qsa_graph_groups : n_groups_max;
+    if (prepare) {
+      IndexScores35<true><<<(extent + 7) / 8, 256, 0, stream>>>(
+          d_iq, idx_comp, d_op_logits, d_positions, d_seq_id, idx_seq_stride,
+          extent, idx_hd);
+      if (cudaGetLastError() != cudaSuccess)
+        return Status::Fail("QSA graph long scoring failed");
+    } else {
+      OnePassScoreKernel<<<dim3((extent + 7) / 8, T), 256, 0, stream>>>(
+          d_iq, idx_comp, d_op_logits, d_positions, T, n_iq, idx_hd,
+          w.idx_compress, extent, d_seq_id, idx_seq_stride);
+  }
     if (max_blocks == 2048 && block_topk == 512 && n_groups_max <= 65536) {
-      s = SelectDecodeTopk(d_op_logits, n_groups_max, T, d_positions,
+      s = SelectDecodeTopk(d_op_logits, extent, T, d_positions,
                           w.idx_compress, max_topk, d_cand_val0, d_cand_idx0,
                           d_cand_val1, d_cand_idx1, d_topk, d_topk_len, stream,
                           ordered_row);

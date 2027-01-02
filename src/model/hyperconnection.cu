@@ -853,7 +853,19 @@ static Status HyperConnectionMixImpl(
   // 4. up = silu_down @ W_up^T  ([T, lr] x [hc_dim, lr]^T -> [T, hc_dim]).
   bool mixed_in_up = false;
   HcT(3, stream, true);
-  if (hc == 4 && hs == 2048 && lr == 256 && T >= 128 && T <= 8192 &&
+  if (activate && mix_scratch && !w.mix_up_fp8.w && T == 1 && hc == 4 &&
+      hs == 2048 && lr == 256 && OrderedProjectionScope::Enabled()) {
+    if (!StudyHcRowMix(d_down, w.mix_up, normed, mixed, stream)) {
+      s = Status::Fail("HC single-row mix failed");
+    } else {
+      mixed_in_up = true;
+      static const bool announced = [] {
+        std::fprintf(stderr, "[hc-row-mix] channels=8 branches=4\n");
+        return true;
+      }();
+      (void)announced;
+    }
+  } else if (hc == 4 && hs == 2048 && lr == 256 && T >= 128 && T <= 8192 &&
       OrderedProjectionScope::Enabled() && StudyPrefillEnabled()) {
     if (!StudyHcUp(d_down, w.mix_up, d_up, T, workspace, workspace_bytes,
                    stream, mix_scratch ? normed : nullptr, mixed,
