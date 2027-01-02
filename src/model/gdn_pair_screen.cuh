@@ -63,10 +63,9 @@ struct Panel {
   }
 };
 
-// Take a bound from the nearer endpoint of each Span-channel interval.
-// The middle prefix uses the mean of the two bounds. Product j (zero
-// based) occurs |2*j + 1 - Span|/2 times in the resulting sum.
-template <int Width, int Span>
+// The normalized activation is shared by both projections. Each norm is
+// reduced with the same 256-thread order as the separate screens.
+template <int Width>
 __global__ void Measure(Matrices a, float* norms) {
   const int r = blockIdx.x;
   const Pack* matrix;
@@ -82,22 +81,17 @@ __global__ void Measure(Matrices a, float* norms) {
   const Pack row = matrix[tid];
 #pragma unroll
   for (int i = 0; i < 8; ++i) {
-    const float f = fabsf(__bfloat162float(row.v[i]));
-    static_assert(Span == 16 || Span == 32);
-    const int j = (tid * 8 + i) % Span;
-    const float weight = abs(2 * j + 1 - Span);
-    sum = __fmaf_ru(f, __fmul_ru(weight, f), sum);
+    const float f = __bfloat162float(row.v[i]);
+    sum = __fmaf_rn(f, f, sum);
   }
-  for (int s = 16; s; s /= 2)
-    sum = __fadd_ru(sum, __shfl_down_sync(0xffffffffu, sum, s));
+  for (int s = 16; s; s /= 2) sum += __shfl_down_sync(0xffffffffu, sum, s);
   if (tid % 32 == 0) warps[tid / 32] = sum;
   __syncthreads();
   if (tid == 0) {
     float energy = 0;
 #pragma unroll
-    for (int i = 0; i < kPacks / 32; ++i)
-      energy = __fadd_ru(energy, warps[i]);
-    norms[blockIdx.x] = __fsqrt_ru(__fmul_ru(energy, 1.0f / Span));
+    for (int i = 0; i < kPacks / 32; ++i) energy += warps[i];
+    norms[blockIdx.x] = sqrtf(energy);
   }
 }
 
@@ -163,7 +157,7 @@ __device__ __forceinline__ void Mma(float (&d)[4], uint4 a, unsigned b0,
 
 // One block covers 128 rows by 128 columns. Each warp holds 16 by 64
 // partial sums. Adjacent groups of 64 input rows use the same weight panel.
-template <bool Trace, int Width, int Span>
+template <bool Trace, int Width>
 __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
                                                    const float* norms,
                                                    Mask* flags, int m,
@@ -176,7 +170,6 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
   const int r0 = tid / 64 * 16;
   const int c0 = tid / 32 % 2 * 64;
   constexpr int kFragments = 8;
-  static_assert(kSlice == 4);
   __shared__ ScreenTile tiles[3];
   float d[kFragments][4] = {};
   float area[kFragments][4] = {};
@@ -202,19 +195,16 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
         const uint4 b = Fragment(tile, kSide + c0 + j * 8, u);
         Mma(d[j], a, b.x, b.z);
         Mma(d[j + 1], a, b.y, b.w);
-        // Two consecutive k16 MMA updates precede each k32 observation.
-        if (Span == 16 || u == 2) {
 #pragma unroll
-          for (int t = j; t < j + 2; ++t)
+        for (int t = j; t < j + 2; ++t)
 #pragma unroll
-            for (int i = 0; i < 4; ++i) area[t][i] += fabsf(d[t][i]);
-        }
+          for (int i = 0; i < 4; ++i) area[t][i] += fabsf(d[t][i]);
       }
     }
   }
-  // For exact endpoints the absolute prefix sum is bounded by Span times
-  // their total magnitude plus Span/2 times the weighted norm product
-  // (Cauchy-Schwarz). The first left endpoint is zero. Multiply
+  // For each K=16 interval use the nearer endpoint as a proxy for each
+  // prefix, plus up to eight times the absolute products for excursions.
+  // Cauchy bounds the sum of those products by ||x|| * ||w||. Multiply
   // by FP32 unit roundoff and reserve 25% extra. MMA endpoints are not
   // exact and the allowance is empirical, not a correctness guarantee.
   Mask selected[2] = {};
@@ -235,7 +225,7 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
         const int i = 2 * h + half;
         const float magnitude = __fmul_rn(norm, norms[col + c + half]);
         const float v = d[j][i];
-        const float radius = __fmul_rn(1.25f * Span * 0x1p-24f,
+        const float radius = __fmul_rn(1.25f * 0x1p-20f,
                                        __fadd_rn(area[j][i], 0.5f * magnitude));
         const auto lo = __float2bfloat16_rn(__fsub_rd(v, radius));
         const auto hi = __float2bfloat16_rn(__fadd_ru(v, radius));
@@ -357,7 +347,7 @@ constexpr size_t Scratch(int rows) {
 }
 static_assert(Scratch(8192) <= (32u << 20));
 
-template <int Width = kOutputs, int Span = 32>
+template <int Width = kOutputs>
 inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
                 uint16_t* out, uint16_t* gate, int m, void* scratch,
                 size_t bytes, cudaStream_t stream, float4* trace = nullptr) {
@@ -380,25 +370,22 @@ inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
   auto* norms = static_cast<float*>(scratch);
   auto* flags = reinterpret_cast<Mask*>(norms + ((Width + m + 1) & ~1));
   const dim3 grid(Width / kSide, (m + kSide - 1) / kSide);
-  Measure<Width, Span><<<Width + m, kPacks, 0, stream>>>(a, norms);
+  Measure<Width><<<Width + m, kPacks, 0, stream>>>(a, norms);
   if (cudaGetLastError() != cudaSuccess) return false;
   if (trace)
-    Screen<true, Width, Span><<<grid, kThreads, 0, stream>>>(
-        a, norms, flags, m, trace);
+    Screen<true, Width><<<grid, kThreads, 0, stream>>>(a, norms, flags, m, trace);
   else
-    Screen<false, Width, Span><<<grid, kThreads, 0, stream>>>(
-        a, norms, flags, m, nullptr);
+    Screen<false, Width><<<grid, kThreads, 0, stream>>>(a, norms, flags, m, nullptr);
   if (cudaGetLastError() != cudaSuccess) return false;
   Repair<Width><<<grid, kThreads, 0, stream>>>(a, flags, m);
   if (cudaGetLastError() != cudaSuccess) return false;
-  if constexpr (Span == 16) return true;  // Audit-only previous screen.
   static const bool announced = [] {
-    std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3 span=32\n",
+    std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3\n",
                  Width, kPacks / kSlice);
     if constexpr (Width == kOutputs)
       std::fprintf(stderr,
                    "[study] gdn_pair=1 k=2048 qkv=8192 z=4096 "
-                   "tile=128x128 sample=32\n");
+                   "tile=128x128 sample=16\n");
     else
       std::fprintf(stderr, "[single-screen] k=2048 width=%d tile=128x128\n",
                    Width);
