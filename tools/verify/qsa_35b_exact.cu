@@ -29,7 +29,7 @@ struct DeviceArray {
   ~DeviceArray() { Check(cudaFree(data)); }
 };
 
-bool Compare(unsigned seed) {
+bool Compare(unsigned seed, bool extremes = false) {
   constexpr int kWidth = 16 * 256;
   constexpr int kTokens = 4096;
   constexpr int kPages = kTokens / kKvPageSize;
@@ -45,6 +45,12 @@ bool Compare(unsigned seed) {
     for (auto& x : v) {
       const uint32_t bits = random();
       x = static_cast<uint16_t>((bits & 0x8000) | (0x3c00 + bits % 1152));
+      if (extremes) {
+        // Signed zero, ties, small normal values and saturated softmax.
+        constexpr uint16_t kMagnitudes[] = {0,      0x0080, 0x3380, 0x3f80,
+                                            0x3f81, 0x4180, 0x4580, 0x4b80};
+        x = static_cast<uint16_t>((bits & 0x8000) | kMagnitudes[bits % 8]);
+      }
     }
     return v;
   };
@@ -62,14 +68,20 @@ bool Compare(unsigned seed) {
     for (int j = 0; j < lengths[i]; ++j) {
       selected[i * kMaxTopk + j] =
           j % 7 == 3 ? kTokens - 1 : random() % kTokens;
+      if (extremes && j % 16 < 4)
+        selected[i * kMaxTopk + j] = kKvPageSize - 1 + j % 2;
     }
   }
   DeviceArray ids(slots), pages(table), indices(selected), count(lengths);
-  auto run = [&]<bool Parallel, bool Pipeline = false>(const int* sequence,
-                                                       uint16_t fill) {
+  auto run = [&]<bool Parallel, bool Pipeline = false, bool KeyHead = false>(
+                 const int* sequence, uint16_t fill) {
     std::vector<uint16_t> output(rows * kWidth + 2, fill);
     DeviceArray out(output);
-    if constexpr (Pipeline) {
+    if constexpr (KeyHead) {
+      key_head::Attention<<<dim3(rows, 2), 256>>>(
+          q.data, kv.data, pages.data, indices.data, count.data, out.data + 1,
+          gate.data, sequence, kKvStride, kTokens);
+    } else if constexpr (Pipeline) {
       QsaPrefillPipeline<<<dim3(rows, 2), 256>>>(
           q.data, kv.data, pages.data, indices.data, count.data, out.data + 1,
           gate.data, sequence, kKvStride, kTokens);
@@ -92,7 +104,9 @@ bool Compare(unsigned seed) {
   if (single != run.operator()<true>(nullptr, 0x7fff) ||
       dual != run.operator()<true>(ids.data, 0x7fff) ||
       single != run.operator()<true, true>(nullptr, 0x7fc0) ||
-      dual != run.operator()<true, true>(ids.data, 0x7fc0))
+      dual != run.operator()<true, true>(ids.data, 0x7fc0) ||
+      single != run.operator()<true, false, true>(nullptr, 0x1234) ||
+      dual != run.operator()<true, false, true>(ids.data, 0x1234))
     return false;
   constexpr size_t kBytes = sizeof(qsa_row::Workspace);
   constexpr int kGuard = 256;
@@ -143,6 +157,12 @@ int main() {
   }
   std::puts("35B QSA passed 3 seeds, 25 lengths, single and paired slots");
   std::puts("pipelined rows=150 outputs=614400 guards=pass");
+  std::puts("key-head rows=150 outputs=614400 guards=pass");
+  if (!q4t::model::Compare(20270102u, true)) {
+    std::fprintf(stderr, "QSA mismatch on extreme and page boundary inputs\n");
+    return 1;
+  }
+  std::puts("key-head extremes rows=50 outputs=204800 guards=pass");
   std::printf("ordered rows=300 outputs=1228800 guards=pass scratch=%zu\n",
               sizeof(q4t::model::qsa_row::Workspace));
 }

@@ -33,6 +33,7 @@
 #include "q4t/model/indexer_decode.h"
 #include "q4t/model/linear.h"
 #include "q4t/model/ordered_projection.h"
+#include "gdn_storage.cuh"
 #include "q4t/model/qsa_decode.h"
 #include "q4t/model/short_topk.h"
 #include "q4t/model/streaming_topk.h"
@@ -1318,6 +1319,7 @@ __global__ void SparseAttentionKernel(
 
 #include "qsa_ordered_row.cuh"
 #include "qsa_prefill_pipeline.cuh"
+#include "qsa_key_head.cuh"
 
 }  // namespace
 
@@ -1356,6 +1358,7 @@ void FullAttentionWeights::Free() {
   freep(index_qk_proj); freep(index_q_norm); freep(index_k_norm);
   q_proj_fp8.Free(); k_proj_fp8.Free(); v_proj_fp8.Free(); o_proj_fp8.Free();
   q_proj = k_proj = v_proj = o_proj = nullptr;
+  packed_output = false;
   q_norm = k_norm = nullptr;
   index_qk_proj = index_q_norm = index_k_norm = nullptr;
 }
@@ -1620,6 +1623,14 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
   const bool joint = OrderedProjectionScope::Enabled() && T == 1 &&
                      hs == 2048 && nq == 16 && hd == 256 && nkv == 2 &&
                      n_iq == 4 && n_ik == 1 && idx_hd == 128;
+  const bool ordered_row = joint && !runtime::UsePrefillKernels();
+  if (ordered_row) {
+    static const bool announced = [] {
+      std::fprintf(stderr, "[qsa-row] sort=8x256\n");
+      return true;
+    }();
+    (void)announced;
+  }
   mt(9, 0);  // full_qkv includes index projections on the joint path.
   if (joint) {
     if (!OrderedQsaRow(x, w.q_proj, w.k_proj, w.v_proj, w.index_qk_proj,
@@ -1780,7 +1791,7 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
     }
     if (max_blocks == 2048 && block_topk == 512) {
       s = SelectShortTopk(d_logits, d_topk, d_topk_len, d_positions, T,
-                          w.idx_compress, max_topk, stream);
+                          w.idx_compress, max_topk, stream, ordered_row);
       if (!s) return s;
     } else {
       TopkSelectKernel<<<T, 256, 0, stream>>>(d_logits, d_topk, d_topk_len,
@@ -1807,7 +1818,8 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
     if (max_blocks == 2048 && block_topk == 512 && n_groups_max <= 65536) {
       s = SelectDecodeTopk(d_op_logits, n_groups_max, T, d_positions,
                           w.idx_compress, max_topk, d_cand_val0, d_cand_idx0,
-                          d_cand_val1, d_cand_idx1, d_topk, d_topk_len, stream);
+                          d_cand_val1, d_cand_idx1, d_topk, d_topk_len, stream,
+                          ordered_row);
       if (!s) return s;
     } else {
       // Multi-level reduction: each level takes the local top-block_topk of every
@@ -1971,9 +1983,20 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
     if (!s) return s;
   } else if (OrderedProjectionScope::Enabled() && T > 1 && nq == 16 &&
              nkv == 2 && hd == 256 && !ablate_qsa_t1) {
-    QsaPrefillPipeline<<<dim3(T, 2), 256, 0, stream>>>(
-        d_q, kv_cache, page_table, d_topk, d_topk_len, d_attn, d_gate, d_seq_id,
-        kv_seq_stride, pt_seq_stride);
+    if (StudyPrefillEnabled()) {
+      static const bool announced = [] {
+        std::fprintf(stderr, "[qsa-study] position_rows=16 heads=8\n");
+        return true;
+      }();
+      (void)announced;
+      key_head::Attention<<<dim3(T, 2), 256, 0, stream>>>(
+          d_q, kv_cache, page_table, d_topk, d_topk_len, d_attn, d_gate,
+          d_seq_id, kv_seq_stride, pt_seq_stride);
+    } else {
+      QsaPrefillPipeline<<<dim3(T, 2), 256, 0, stream>>>(
+          d_q, kv_cache, page_table, d_topk, d_topk_len, d_attn, d_gate,
+          d_seq_id, kv_seq_stride, pt_seq_stride);
+    }
     if (cudaGetLastError() != cudaSuccess)
       return Status::Fail("35B QSA prefill pipeline");
   } else if (nq == 16) {
@@ -1993,8 +2016,15 @@ Status FullAttentionForward(const FullAttentionWeights& w, const uint16_t* x,
   mt(10, 1);  // full_core end
   // 12. out = attn @ W_o^T
   mt(11, 0);  // full_oproj start
-  s = CheckGemm(ProjGemm(d_attn, w.o_proj, &w.o_proj_fp8, out, T, hs, nq * hd,
-                         1.f, 0.f, d_gemm_ws, gemm_ws, stream));
+  if (w.packed_output) {
+    if (hs != 2048 || nq * hd != 4096 || w.o_proj_fp8.w ||
+        !gdn_storage::ProjectOutput(d_attn, w.o_proj, out, T, d_gemm_ws,
+                                    gemm_ws, stream))
+      return Status::Fail("packed QSA output projection failed");
+  } else {
+    s = CheckGemm(ProjGemm(d_attn, w.o_proj, &w.o_proj_fp8, out, T, hs,
+                           nq * hd, 1.f, 0.f, d_gemm_ws, gemm_ws, stream));
+  }
   mt(11, 1);  // full_oproj end
   return s;
 }

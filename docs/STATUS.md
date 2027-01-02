@@ -150,6 +150,9 @@ v1 候选由用户另定。原 rev798 计划只供追溯。
 [16K 预算](evidence/qwen4-35b-terminal-20270102/README.md#16k-多行投影之外的预算)
 显示只优化六类投影仍不够。暂停重算队列微调，后续同时处理投影、
 GDN 扫描、稀疏注意力和主机等待。
+[B21](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8307044036)
+试验以 16 个位置和 8 个查询头计算稀疏预填。待核对两档 HTTP、极值和
+跨页的逐位差分。单行路径仍为 C19。
 
 [普通推理重算试验及 16K 诊断](evidence/qwen4-35b-repair-reuse-20270101/README.md)
 对直接上版，复用队列后 1K 冷首词缩短 0.639%，4K 增加 1.479%，停止晋级。
