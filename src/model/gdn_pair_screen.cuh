@@ -155,13 +155,9 @@ __device__ __forceinline__ void Mma(float (&d)[4], uint4 a, unsigned b0,
       : "r"(a.x), "r"(a.y), "r"(a.z), "r"(a.w), "r"(b0), "r"(b1));
 }
 
-__device__ __forceinline__ int TraceRow(int tile, int rows) {
-  return ((tile * 17 + 127) % kSide) % rows;
-}
-
 // One block covers 128 rows by 128 columns. Each warp holds 16 by 64
 // partial sums. Adjacent groups of 64 input rows use the same weight panel.
-template <bool Trace, int Width, bool Sample = false>
+template <bool Trace, int Width>
 __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
                                                    const float* norms,
                                                    Mask* flags, int m,
@@ -238,14 +234,9 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
                           __bfloat16_as_ushort(lo) != __bfloat16_as_ushort(hi);
         pair[half] = lo;
         selected[h] |= Mask(redo) << (c - c0 + half);
-        if constexpr (Sample) {
-          if (r == TraceRow(blockIdx.y, panel.rows))
-            trace[blockIdx.y * Width + col + c + half] =
-                make_float4(v, area[j][i], radius, redo ? 1.f : 0.f);
-        } else if constexpr (Trace) {
+        if constexpr (Trace)
           trace[(first + r) * Width + col + c + half] =
               make_float4(v, area[j][i], radius, redo ? 1.f : 0.f);
-        }
       }
       *reinterpret_cast<__nv_bfloat162*>(panel.out + dst) =
           __halves2bfloat162(pair[0], pair[1]);
@@ -356,7 +347,7 @@ constexpr size_t Scratch(int rows) {
 }
 static_assert(Scratch(8192) <= (32u << 20));
 
-template <int Width = kOutputs, bool Sample = false>
+template <int Width = kOutputs>
 inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
                 uint16_t* out, uint16_t* gate, int m, void* scratch,
                 size_t bytes, cudaStream_t stream, float4* trace = nullptr) {
@@ -381,12 +372,7 @@ inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
   const dim3 grid(Width / kSide, (m + kSide - 1) / kSide);
   Measure<Width><<<Width + m, kPacks, 0, stream>>>(a, norms);
   if (cudaGetLastError() != cudaSuccess) return false;
-  if constexpr (Sample) {
-    static_assert(Width == kOutputs);
-    if (!trace) return false;
-    Screen<true, Width, true><<<grid, kThreads, 0, stream>>>(
-        a, norms, flags, m, trace);
-  } else if (trace)
+  if (trace)
     Screen<true, Width><<<grid, kThreads, 0, stream>>>(a, norms, flags, m, trace);
   else
     Screen<false, Width><<<grid, kThreads, 0, stream>>>(a, norms, flags, m, nullptr);

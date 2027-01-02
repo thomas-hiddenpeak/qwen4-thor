@@ -1,0 +1,87 @@
+{
+  "reference": {
+    "all": {
+      "changed": 0,
+      "dots": 11796480,
+      "grid": 457847,
+      "half": 401168,
+      "invalid": 0,
+      "misses": 0,
+      "off_grid": 5674262528,
+      "raw": 10962,
+      "residual": 839452,
+      "rounded": 3383688514,
+      "selected": 954899,
+      "separated": 11577486128,
+      "split": 141457
+    },
+    "qkv": {
+      "changed": 0,
+      "dots": 7864320,
+      "grid": 384937,
+      "half": 326294,
+      "invalid": 0,
+      "misses": 0,
+      "off_grid": 3318881797,
+      "raw": 8713,
+      "residual": 672292,
+      "rounded": 1932437178,
+      "selected": 757654,
+      "separated": 7037287163,
+      "split": 123736
+    },
+    "z": {
+      "changed": 0,
+      "dots": 3932160,
+      "grid": 72910,
+      "half": 74874,
+      "invalid": 0,
+      "misses": 0,
+      "off_grid": 2355380731,
+      "raw": 2249,
+      "residual": 167160,
+      "rounded": 1451251336,
+      "selected": 197245,
+      "separated": 4540198965,
+      "split": 17721
+    }
+  },
+  "segments": {
+    "all": {
+      "enclosed": 509278,
+      "enclosed_terms": 379493723,
+      "escaped": 0,
+      "faults": 0,
+      "independent": 447273,
+      "local": 684573,
+      "products": 241541867,
+      "split_terms": 579113677,
+      "three": 614208,
+      "three_terms": 330840587
+    },
+    "qkv": {
+      "enclosed": 410889,
+      "enclosed_terms": 284630842,
+      "escaped": 0,
+      "faults": 0,
+      "independent": 367616,
+      "local": 555060,
+      "products": 175118443,
+      "split_terms": 434268477,
+      "three": 500600,
+      "three_terms": 243455621
+    },
+    "z": {
+      "enclosed": 98389,
+      "enclosed_terms": 94862881,
+      "escaped": 0,
+      "faults": 0,
+      "independent": 79657,
+      "local": 129513,
+      "products": 66423424,
+      "split_terms": 144845200,
+      "three": 113608,
+      "three_terms": 87384966
+    }
+  }
+}

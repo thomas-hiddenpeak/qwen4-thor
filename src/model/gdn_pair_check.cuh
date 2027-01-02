@@ -8,7 +8,6 @@
 #include <cstdio>
 
 #include "gdn_pair_screen.cuh"
-#include "gdn_lattice.cuh"
 #include "q4t/model/ordered_projection.h"
 
 namespace q4t::model::gdn_pair {
@@ -60,16 +59,7 @@ inline bool Check(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
                   uint16_t* strict_qkv, uint16_t* strict_z, uint16_t* fast_qkv,
                   uint16_t* fast_z, int m, void* scratch, size_t bytes,
                   cudaStream_t stream, int layer) {
-  if (m < 128 || m > 8192 || !scratch) return false;
-  const int panels = (m + kSide - 1) / kSide;
-  const size_t offset = (Scratch(m) + 255) & ~size_t(255);
-  if (bytes < offset + panels * kOutputs * sizeof(float4) +
-                  2 * sizeof(LatticeStats))
-    return false;
-  auto* trace = reinterpret_cast<float4*>(static_cast<char*>(scratch) + offset);
-  auto* stats = reinterpret_cast<LatticeStats*>(trace + panels * kOutputs);
-  if (!Run<kOutputs, true>(x, qkv, z, fast_qkv, fast_z, m, scratch, bytes,
-                           stream, trace) ||
+  if (!Run(x, qkv, z, fast_qkv, fast_z, m, scratch, bytes, stream) ||
       !OrderedProjection(x, qkv, strict_qkv, m, kQkv, kInputs, stream) ||
       !OrderedProjection(x, z, strict_z, m, kZ, kInputs, stream))
     return false;
@@ -83,17 +73,6 @@ inline bool Check(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
       static_cast<const float*>(scratch) + ((kOutputs + m + 1) & ~1));
   Counts result[2]{};
   if (cudaMemsetAsync(counters, 0, sizeof(result), stream) != cudaSuccess)
-    return false;
-  LatticeStats sums[2]{};
-  if (cudaMemsetAsync(stats, 0, sizeof(sums), stream) != cudaSuccess)
-    return false;
-  Lattice<<<dim3(kOutputs / block, panels), block, 0, stream>>>(
-      reinterpret_cast<const Pack*>(x), reinterpret_cast<const Pack*>(qkv),
-      reinterpret_cast<const Pack*>(z), strict_qkv, strict_z, flags, trace, m,
-      stats);
-  if (cudaGetLastError() != cudaSuccess ||
-      cudaMemcpyAsync(sums, stats, sizeof(sums), cudaMemcpyDeviceToHost,
-                      stream) != cudaSuccess)
     return false;
   Count<kQkv><<<m * kQkv / block, block, 0, stream>>>(
       strict_qkv, fast_qkv, flags, m, counters);
@@ -114,23 +93,6 @@ inline bool Check(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
                  "diff=%u selected_diff=%u nonfinite=%u first=%d witness=%u\n",
                  layer, m, n, c.selected, c.different, c.selected_different,
                  c.nonfinite, first, c.witness);
-    const auto& s = sums[i];
-    std::fprintf(stderr,
-                 "[lattice] layer=%d rows=%d cols=%d dots=%u selected=%u "
-                 "raw=%u invalid=%u changed=%u half=%u residual=%u grid=%u "
-                 "split=%u misses=%u witness=%u rounded=%llu off_grid=%llu "
-                 "separated=%llu\n",
-                 layer, m, n, s.dots, s.selected, s.raw, s.invalid, s.changed,
-                 s.half, s.residual, s.grid, s.split, s.misses, s.witness,
-                 s.rounded, s.off_grid, s.separated);
-    std::fprintf(stderr,
-                 "[slicegrid] layer=%d rows=%d cols=%d local=%u "
-                 "independent=%u three=%u enclosed=%u escaped=%u faults=%u "
-                 "products=%llu split_terms=%llu three_terms=%llu "
-                 "enclosed_terms=%llu\n",
-                 layer, m, n, s.local, s.independent, s.three, s.enclosed,
-                 s.escaped, s.faults, s.products, s.split_terms, s.three_terms,
-                 s.enclosed_terms);
   }
   return true;
 }
