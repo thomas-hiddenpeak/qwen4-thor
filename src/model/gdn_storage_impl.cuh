@@ -170,6 +170,35 @@ __global__ void Input(const Pack* x, Projection qkv, Projection z,
   dense.output[threadIdx.x] = WideDot(x, dense.weights, 256);
 }
 
+constexpr int kOutputGroups = kOutputElements / 256;
+constexpr int kOutputPacks = 4096 / 8;
+
+__global__ void RestoreOutput(const unsigned* table, uint4* out) {
+  __shared__ uint4 tile[8][33];
+  const int i = threadIdx.x;
+  const int group = blockIdx.x * 8 + i / 32;
+  const int lane = i % 32;
+  const auto* body = reinterpret_cast<const Body*>(table + kOutputGroups);
+  const auto* tail = reinterpret_cast<const unsigned*>(body + kOutputGroups);
+  tile[i / 32][lane] = Decode(body[group].low[lane], body[group].high[lane],
+                              table[group], tail, lane);
+  __syncthreads();
+  const int row = (blockIdx.x * 8 / kOutputPacks) * 32 + i / 8;
+  const int pack = blockIdx.x * 8 % kOutputPacks + i % 8;
+  out[row * kOutputPacks + pack] = tile[i % 8][i / 8];
+}
+
+__global__ void Output(const Pack* x, const unsigned* w, __nv_bfloat16* y) {
+  y[blockIdx.x * 32 + threadIdx.x] =
+      Dot<kOutputPacks, 4>(x, w, kOutputGroups, blockIdx.x);
+}
+
+bool Separate(const void* a, const void* b, size_t size) {
+  const auto x = reinterpret_cast<uintptr_t>(a);
+  const auto y = reinterpret_cast<uintptr_t>(b);
+  return (x < y ? y - x : x - y) >= size;
+}
+
 constexpr size_t kZOffset = kHeader + kQkvGroups * kGroup;
 static_assert(kZOffset % 256 == 0 && kCompactQ % 256 == 0);
 static_assert(kGroup == sizeof(unsigned) + sizeof(Body) + 32 * sizeof(unsigned));
@@ -177,6 +206,72 @@ static_assert(kCompactGroup == sizeof(unsigned) + sizeof(Body) +
                                    32 * sizeof(unsigned) / kTailRatio);
 
 }  // namespace
+
+bool PackOutput(std::span<uint16_t> matrix, void* scratch, size_t available,
+                size_t& stored, cudaStream_t stream) {
+  stored = 0;
+  constexpr size_t needed = kHeader + kOutputGroups * kGroup;
+  if (matrix.size() != kOutputElements || !ValidInput(matrix.data()))
+    return false;
+  if (available < needed) return true;
+  if (!scratch || (reinterpret_cast<uintptr_t>(scratch) & 15u) ||
+      !Separate(matrix.data(), scratch, needed))
+    return false;
+  auto* count = static_cast<unsigned*>(scratch);
+  auto* table = count + kHeader / sizeof(unsigned);
+  if (cudaMemsetAsync(count, 0, sizeof(*count), stream) != cudaSuccess)
+    return false;
+  Store<<<kOutputGroups / 8, 256, 0, stream>>>(
+      reinterpret_cast<const uint4*>(matrix.data()), table, kOutputGroups,
+      kOutputPacks, count, kOutputGroups);
+  // Loading only. The host must know the final layout before exposing the
+  // layer. No per-token readback or device-global layout state is needed.
+  unsigned extra = 0;
+  if (cudaGetLastError() != cudaSuccess ||
+      cudaStreamSynchronize(stream) != cudaSuccess ||
+      cudaMemcpy(&extra, count, sizeof(extra), cudaMemcpyDeviceToHost) !=
+          cudaSuccess ||
+      extra > kOutputGroups)
+    return false;
+  const size_t bytes = kOutputGroups * (sizeof(unsigned) + sizeof(Body)) +
+                       extra * 32 * sizeof(unsigned);
+  if (bytes >= kOutputBytes) return true;
+  if (cudaMemcpyAsync(matrix.data(), table, bytes, cudaMemcpyDeviceToDevice,
+                      stream) != cudaSuccess)
+    return false;
+  stored = bytes;
+  return true;
+}
+
+bool UnpackOutput(const uint16_t* packed, std::span<uint16_t> dense,
+                  cudaStream_t stream) {
+  if (!ValidInput(packed) || !ValidInput(dense.data()) ||
+      dense.size() != kOutputElements ||
+      !Separate(packed, dense.data(), kOutputBytes))
+    return false;
+  RestoreOutput<<<kOutputGroups / 8, 256, 0, stream>>>(
+      reinterpret_cast<const unsigned*>(packed),
+      reinterpret_cast<uint4*>(dense.data()));
+  return cudaGetLastError() == cudaSuccess;
+}
+
+bool ProjectOutput(const uint16_t* x, const uint16_t* packed, uint16_t* y,
+                   int rows, void* scratch, size_t bytes, cudaStream_t stream) {
+  if (!OrderedProjectionScope::Enabled() || !ValidInput(x) ||
+      !ValidInput(packed) || !y || rows <= 0)
+    return false;
+  if (rows == 1) {
+    Output<<<2048 / 32, 32, 0, stream>>>(
+        reinterpret_cast<const Pack*>(x),
+        reinterpret_cast<const unsigned*>(packed),
+        reinterpret_cast<__nv_bfloat16*>(y));
+    return cudaGetLastError() == cudaSuccess;
+  }
+  auto* dense = static_cast<uint16_t*>(scratch);
+  return bytes >= kOutputBytes && dense &&
+         UnpackOutput(packed, {dense, kOutputElements}, stream) &&
+         OrderedProjection(x, dense, y, rows, 2048, 4096, stream);
+}
 
 bool Build(View view, const uint16_t* qkv, const uint16_t* z,
            cudaStream_t stream) {

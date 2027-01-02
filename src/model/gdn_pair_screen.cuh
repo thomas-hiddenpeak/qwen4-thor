@@ -49,8 +49,10 @@ struct Panel {
   int stride;
   int rows;
 
-  __device__ Panel(const Matrices& a, int m, int start, int column) {
+  __device__ explicit Panel(const Matrices& a, int m) {
     static_assert(kQkv % kSide == 0 && kZ % kSide == 0);
+    const int start = blockIdx.y * kSide;
+    const int column = blockIdx.x * kSide;
     const bool z = Width == kOutputs && column >= kQkv;
     const int offset = z ? column - kQkv : column;
     stride = Width == kOutputs ? (z ? kZ : kQkv) : Width;
@@ -159,12 +161,12 @@ template <bool Trace, int Width>
 __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
                                                    const float* norms,
                                                    Mask* flags, int m,
-                                                   float4* trace, int2 origin) {
-  const int first = ((Width == kOutputs ? origin.y : 0) + blockIdx.y) * kSide;
-  const int col = ((Width == kOutputs ? origin.x : 0) + blockIdx.x) * kSide;
-  const Panel<Width> panel(a, m, first, col);
+                                                   float4* trace) {
+  const Panel<Width> panel(a, m);
   const int tid = threadIdx.x;
   const int lane = tid % 32;
+  const int first = blockIdx.y * kSide;
+  const int col = blockIdx.x * kSide;
   const int r0 = tid / 64 * 16;
   const int c0 = tid / 32 % 2 * 64;
   constexpr int kFragments = 8;
@@ -256,17 +258,16 @@ __global__ __launch_bounds__(kThreads) void Screen(Matrices a,
 template <int Width>
 __global__ __launch_bounds__(kThreads, 2) void Repair(Matrices a,
                                                       const Mask* flags,
-                                                      int m, int2 origin) {
+                                                      int m) {
   __shared__ PairTile tiles[2];
   __shared__ uint2 queue[kThreads];
   __shared__ int count;
-  const int first = ((Width == kOutputs ? origin.y : 0) + blockIdx.y) * kSide;
-  const int col = ((Width == kOutputs ? origin.x : 0) + blockIdx.x) * kSide;
-  const Panel<Width> panel(a, m, first, col);
+  const Panel<Width> panel(a, m);
   const int rows = panel.rows;
   const int tid = threadIdx.x;
+  const int first = blockIdx.y * kSide;
   if (tid == 0) count = 0;
-  const int index = (col / 64) * m + first + tid;
+  const int index = 2 * blockIdx.x * m + first + tid;
   Mask low = tid < rows ? flags[index] : 0;
   Mask high = tid < rows ? flags[index + m] : 0;
   __syncthreads();
@@ -368,33 +369,17 @@ inline bool Run(const uint16_t* x, const uint16_t* qkv, const uint16_t* z,
       reinterpret_cast<__nv_bfloat16*>(gate)};
   auto* norms = static_cast<float*>(scratch);
   auto* flags = reinterpret_cast<Mask*>(norms + ((Width + m + 1) & ~1));
+  const dim3 grid(Width / kSide, (m + kSide - 1) / kSide);
   Measure<Width><<<Width + m, kPacks, 0, stream>>>(a, norms);
   if (cudaGetLastError() != cudaSuccess) return false;
-  // A full GDN region spans 4 MiB of inputs and 12 MiB of weights.
-  // Consume its masks before screening the next region. All offsets,
-  // including the QKV/Z split within a region, remain matrix-relative.
-  constexpr int columns = Width == kOutputs ? 24 : Width / kSide;
-  static_assert((Width / kSide) % columns == 0);
-  const int rows = (m + kSide - 1) / kSide;
-  const int step = Width == kOutputs ? 8 : rows;
-  for (int x0 = 0; x0 < Width / kSide; x0 += columns) {
-    for (int y0 = 0; y0 < rows; y0 += step) {
-      const dim3 grid(columns, rows - y0 < step ? rows - y0 : step);
-      const int2 origin = make_int2(x0, y0);
-      if (trace)
-        Screen<true, Width><<<grid, kThreads, 0, stream>>>(
-            a, norms, flags, m, trace, origin);
-      else
-        Screen<false, Width><<<grid, kThreads, 0, stream>>>(
-            a, norms, flags, m, nullptr, origin);
-      if (cudaGetLastError() != cudaSuccess) return false;
-      Repair<Width><<<grid, kThreads, 0, stream>>>(a, flags, m, origin);
-      if (cudaGetLastError() != cudaSuccess) return false;
-    }
-  }
+  if (trace)
+    Screen<true, Width><<<grid, kThreads, 0, stream>>>(a, norms, flags, m, trace);
+  else
+    Screen<false, Width><<<grid, kThreads, 0, stream>>>(a, norms, flags, m, nullptr);
+  if (cudaGetLastError() != cudaSuccess) return false;
+  Repair<Width><<<grid, kThreads, 0, stream>>>(a, flags, m);
+  if (cudaGetLastError() != cudaSuccess) return false;
   static const bool announced = [] {
-    if constexpr (Width == kOutputs)
-      std::fprintf(stderr, "[gdn-region] rows=1024 columns=3072\n");
     std::fprintf(stderr, "[gdn-handoff] width=%d slices=%d buffers=3\n",
                  Width, kPacks / kSlice);
     if constexpr (Width == kOutputs)
