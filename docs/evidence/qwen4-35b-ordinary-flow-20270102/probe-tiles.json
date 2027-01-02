@@ -1,0 +1,21 @@
+{
+  "program": "bfcd2e8b944a234a4d1c5bf2989c6a22dcadbdc8c4b6e0b83d9ca4641645fcad",
+  "source": "dfbfdac07afbdfa594392011106c886aefb327c9",
+  "workspace": "541a2a5556b2940b9d20ec031099ebd020f339a0",
+  "messages": [
+    "m=128 n=256 k=32 bf16=65536 writes=aligned,shifted guards=pass",
+    "m=129 n=384 k=64 bf16=99072 writes=aligned,shifted guards=pass",
+    "m=255 n=256 k=96 bf16=130560 writes=aligned,shifted guards=pass",
+    "m=257 n=256 k=2048 bf16=131584 writes=aligned,shifted guards=pass",
+    "m=129 n=2048 k=4096 bf16=528384 writes=aligned,shifted guards=pass",
+    "m=128 n=256 k=8192 bf16=65536 writes=aligned,shifted guards=pass",
+    "m=1006 n=256 k=256 bf16=515072 writes=aligned,shifted guards=pass"
+  ],
+  "child": {
+    "utc": "2027-01-02T07:51:51.020590+00:00",
+    "monotonic": 7066393.537470914,
+    "pid": 993227,
+    "event": "child_started",
+    "child_pid": 993231
+  }
+}

@@ -392,8 +392,12 @@ Status LoadModel(const ModelConfig& cfg, Model* m, cudaStream_t stream) {
                          cfg.moe_hot_protect, cfg.seq_capacities, cfg.family);
     if (!s.ok()) return s;
   }
+  // A decode-only trial must not opt the prompt into the rounding screen.
+  // Without an explicit override retain the original combined study.
+  const char* overlap = std::getenv("Q4T_STUDY_SHARED_EXPERT");
   if (cfg.IsQwen4Moe35B() && cfg.max_seq == 1 && !keep_loader &&
-      StudyPrefillEnabled() && !Fp8ProjEnabled(Fp8Part::kMoeShared)) {
+      (overlap ? std::strcmp(overlap, "1") == 0 : StudyPrefillEnabled()) &&
+      !Fp8ProjEnabled(Fp8Part::kMoeShared)) {
     auto side = std::make_shared<SharedExpertStream>();
     if (cudaStreamCreateWithFlags(&side->stream, cudaStreamNonBlocking) !=
             cudaSuccess ||

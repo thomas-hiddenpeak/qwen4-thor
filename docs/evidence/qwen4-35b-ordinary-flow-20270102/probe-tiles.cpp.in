@@ -1,0 +1,90 @@
+// Standalone check for the ordered projection kernel. Run under GPU lease.
+#include <algorithm>
+#include <bit>
+#include <cmath>
+#include <cstdio>
+#include <cstdint>
+#include <stdexcept>
+#include <vector>
+
+#include "q4t/model/ordered_projection.h"
+
+namespace {
+void Check(cudaError_t e) {
+  if (e != cudaSuccess) throw std::runtime_error(cudaGetErrorString(e));
+}
+
+struct Buffer {
+  uint16_t* data = nullptr;
+  explicit Buffer(size_t n) { Check(cudaMalloc(&data, n * sizeof(uint16_t))); }
+  ~Buffer() { cudaFree(data); }
+};
+
+float Fp32(uint16_t x) { return std::bit_cast<float>(uint32_t{x} << 16); }
+
+void Test(int m, int n, int k, uint32_t seed) {
+  constexpr int guard = 32;
+  const int outputs = m * n;
+  std::vector<uint16_t> x(m * k), w(n * k), expected(outputs);
+  const auto next = [&] {
+    seed = 1664525 * seed + 1013904223;
+    return static_cast<uint16_t>((seed & 0x8000) | (0x3a00 + (seed >> 21)));
+  };
+  std::generate(x.begin(), x.end(), next);
+  std::generate(w.begin(), w.end(), next);
+  std::fill_n(x.begin(), k, 0x3f80);
+  std::fill_n(w.begin(), k, 0);
+  // Include a cancellation crossing each kind of staging boundary.
+  w[14] = 0x4b80;
+  w[15] = 0x3f80;
+  w[16] = 0xcb80;
+  if (k > 32) {
+    w[30] = 0x4b80;
+    w[31] = 0x3f80;
+    w[32] = 0xcb80;
+  }
+  for (int i = 0; i < m; ++i) {
+    for (int j = 0; j < n; ++j) {
+      float acc = 0;
+      for (int p = 0; p < k; ++p) {
+        acc = std::fma(Fp32(x[i * k + p]), Fp32(w[j * k + p]), acc);
+      }
+      const uint32_t bits = std::bit_cast<uint32_t>(acc);
+      expected[i * n + j] = (bits + 0x7fff + ((bits >> 16) & 1)) >> 16;
+    }
+  }
+  std::vector<uint16_t> result(outputs + 2 * guard + 1);
+  Buffer a(x.size()), b(w.size()), out(result.size());
+  Check(cudaMemcpy(a.data, x.data(), x.size() * 2, cudaMemcpyHostToDevice));
+  Check(cudaMemcpy(b.data, w.data(), w.size() * 2, cudaMemcpyHostToDevice));
+  for (int start : {guard, guard + 1}) {
+    Check(cudaMemset(out.data, 0xa5, result.size() * 2));
+    if (!q4t::model::OrderedProjection(a.data, b.data, out.data + start, m, n,
+                                       k, nullptr))
+      throw std::runtime_error("ordered dispatch rejected");
+    Check(cudaMemcpy(result.data(), out.data, result.size() * 2,
+                     cudaMemcpyDeviceToHost));
+    for (int i = 0; i < static_cast<int>(result.size()); ++i) {
+      const int j = i - start;
+      if (result[i] != (j < 0 || j >= outputs ? 0xa5a5 : expected[j])) {
+        std::fprintf(stderr, "%d x %d x %d offset %d element %d\n", m, n, k,
+                     start, j);
+        throw std::runtime_error("projection or guard mismatch");
+      }
+    }
+  }
+  std::printf("m=%d n=%d k=%d bf16=%d writes=aligned,shifted guards=pass\n", m,
+              n, k, 2 * outputs);
+}
+}  // namespace
+
+int main() {
+  Test(128, 256, 32, 1);
+  Test(129, 384, 64, 2);
+  Test(255, 256, 96, 3);
+  Test(257, 256, 2048, 4);
+  Test(129, 2048, 4096, 5);
+  Test(128, 256, 8192, 6);
+  Test(1006, 256, 256, 7);
+  Check(cudaDeviceSynchronize());
+}

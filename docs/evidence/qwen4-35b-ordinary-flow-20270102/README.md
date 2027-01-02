@@ -2,7 +2,7 @@
 
 [#1732](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732) 和
 [工具 #244](https://github.com/thomas-hiddenpeak/qwen4-thor-tools/issues/244)。
-**共享专家并行通过短档先导，保留研究。其余七项未晋级。**
+**共享专家并行通过短档先导，保留研究。其余八项未晋级。**
 沿用[三档原始普通推理对照](../qwen4-35b-prefill-handoff-20270101/ordinary.json)，
 仍为 0/9。本批未发布、未切换默认程序。设备登记为 rev800 STOPPED。
 
@@ -208,6 +208,27 @@ BF16 输出与原始路径逐位相同，保护区通过。核对了[独占回�
 三次采样均成功，未采到短程序的 GPU 进程，不能用采样证明其完整生命周期。
 研究运行时和开发程序均已还原到 C，最后一次还原编译的 36 份设备映像
 与第二批还原编译逐一相同。未进行额外整模型质量、五档或跨参考复测。
+
+## B5 · 多行有序投影的交替缓冲
+
+[计划](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1732#issuecomment-8302104490)
+和[程序 dfbfdac07](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/dfbfdac07afbdfa594392011106c886aefb327c9)。
+32 通道的输入与展开区改为 16 通道交替使用，保持 48 KiB 共享内存。
+先读两份输入，每次同步发布当前的展开区并回收上一组。
+保持 128×128 输出、递增通道顺序、每个输出各自的 FP32 累加器。
+
+[六条 HTTP](pilot-tiles.json)的[片段](fragments-tiles.txt)与严格版一致。
+1K、4K 冷首词 0.813339、3.200827 秒，比 C 多 13.311、108.817 毫秒，
+首条整段多 87.089、116.154 毫秒。解码中位为 38.429、37.906 词元/秒。
+[生效模式和清理](pilot-tiles-modes.json)与[独占记录](pilot-tiles-lease.json)
+通过，104 次监控均成功。未达到两档冷首词和首条整段的增量条件。
+
+随后用[无模型夹具](probe-tiles.cpp.in)按 `q4t_text_capture` 的主机编译和链接
+设置连接同一份 `libq4t_model.a`，对照主机逐通道 `std::fma` 结果和 BF16
+舍入。覆盖七种形状、跨边界抵消、整块和尾行、对齐及偏移一个 BF16 的
+输出。[1535744 个结果](probe-tiles.json)逐位一致，两端保护区未变。
+[四次监控](probe-tiles-lease.json)均成功。还原构建与 B4 后的还原构建
+逐一核对 36 个设备映像，一致。恢复 C 的实测程序并核对其摘要。
 
 ## 首词前的两组主机等待
 
