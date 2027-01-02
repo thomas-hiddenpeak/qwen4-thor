@@ -47,13 +47,17 @@ bool StudyPrefillInput(const uint16_t* x, const uint16_t* weight, uint16_t* y,
 bool OrderedProjection(const uint16_t* x, const uint16_t* w, uint16_t* y, int m,
                        int n, int k, cudaStream_t stream);
 
+enum class HcPairOutput { kRaw, kActivated };
+
 // One normalized 35B HC row, shared by [256,8192] down and [4,8192]
-// injection. Both destinations hold raw BF16 projections, before gating.
+// injection. Optional SiLU and 2 * sigmoid follow BF16 projection rounding
+// and division by the four branches. Diagnostics need both raw outputs.
 // An optional read-only [8192,256] up matrix can be hinted into L2.
 bool OrderedHcPair(const uint16_t* x, const uint16_t* down_weight,
                    const uint16_t* inject_weight, uint16_t* down,
                    uint16_t* inject, cudaStream_t stream,
-                   std::span<const uint16_t> up = {});
+                   std::span<const uint16_t> up = {},
+                   HcPairOutput result = HcPairOutput::kRaw);
 
 // One 35B GDN token. All four projections share a BF16 [2048] input.
 // Weights are row-major. Outputs hold 8192, 4096, 32 and 32 raw values.

@@ -333,7 +333,6 @@ Status CheckGemm(const Bf16GemmResult& r) {
 
 #ifndef Q4T_MOE_REPLAY_DIAGNOSTIC
 void MoEExtraWeights::Free() {
-  shared_stream.reset();
   if (gate) cudaFree(gate);
   if (shared_gu) cudaFree(shared_gu);
   if (shared_down) cudaFree(shared_down);
@@ -481,9 +480,6 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
   const bool joint = OrderedProjectionScope::Enabled() && !residency &&
                      T == 1 && hs == 2048 && E == 256 && k == 8 &&
                      shared_is == 512;
-  const auto* side = joint && !trace && !diagnostics && !decode_scratch.empty()
-                         ? extra.shared_stream.get()
-                         : nullptr;
   if (joint) {
     if (!OrderedMoeRow(x, extra.gate, extra.shared_gu, d_logits, d_gu, stream))
       return Status::Fail("ordered MoE input projection launch failed");
@@ -966,42 +962,10 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
                         static_cast<size_t>(T) * hs * sizeof(float),
                         stream) != cudaSuccess)
       return Status::Fail("memset routed");
-    // Only read d_gu and shared weights on this stream. The single-row
-    // ordered projection needs no GEMM workspace. Return every dependency
-    // to the caller's stream before it can reuse the layer scratch.
-    struct Drain {
-      cudaStream_t stream = nullptr;
-      ~Drain() {
-        if (stream) cudaStreamSynchronize(stream);
-      }
-    } pending;
-    if (side) {
-      if (cudaEventRecord(side->input, stream) != cudaSuccess ||
-          cudaStreamWaitEvent(side->stream, side->input, 0) != cudaSuccess)
-        return Status::Fail("shared expert input fence failed");
-      pending.stream = side->stream;
-      SwiGLUKernel<<<(shared_is + kBlock - 1) / kBlock, kBlock, 0,
-                     side->stream>>>(d_gu, d_swiglu, 1, shared_is);
-      if (cudaGetLastError() != cudaSuccess ||
-          !OrderedProjection(d_swiglu, extra.shared_down, d_shared_down, 1,
-                             hs, shared_is, side->stream) ||
-          cudaEventRecord(side->output, side->stream) != cudaSuccess)
-        return Status::Fail("shared expert submission failed");
-    }
     s = quant::MoERoutedForward(x, d_eid, d_rw, d_routed, routed, routed_ws,
                                 gemm_ws, gemm_ws_bytes, T, k, stream,
                                 joint ? decode_scratch : std::span<uint8_t>{});
     if (!s.ok()) return s;
-    if (side) {
-      if (cudaStreamWaitEvent(stream, side->output, 0) != cudaSuccess)
-        return Status::Fail("shared expert output fence failed");
-      pending.stream = nullptr;
-      static const bool announced = [] {
-        std::fprintf(stderr, "[shared-expert] single-row ordered side stream\n");
-        return true;
-      }();
-      (void)announced;
-    }
   }
   // 4. shared gate/up. The down-projection output is dead until
   // after SwiGLU. It holds twice the width needed by the study audit.
@@ -1018,16 +982,17 @@ Status Q4T_MOE_FORWARD_NAME(const uint16_t* x, const quant::MoEWeightLayout& rou
                            gemm_ws_bytes, stream));
     if (!s.ok()) return s;
   }
-  // 5 and 6. Serial SwiGLU and shared down unless already joined.
-  if (!side) {
+  // 5. SwiGLU.
+  {
     const int total = T * shared_is;
     SwiGLUKernel<<<(total + kBlock - 1) / kBlock, kBlock, 0, stream>>>(
         d_gu, d_swiglu, T, shared_is);
-    s = CheckGemm(ProjGemm(d_swiglu, extra.shared_down, &extra.shared_down_fp8,
-                           d_shared_down, T, hs, shared_is, 1.0f, 0.0f, gemm_ws,
-                           gemm_ws_bytes, stream));
-    if (!s.ok()) return s;
   }
+  // 6. shared down.
+  s = CheckGemm(ProjGemm(d_swiglu, extra.shared_down, &extra.shared_down_fp8,
+                         d_shared_down, T, hs, shared_is, 1.0f, 0.0f, gemm_ws,
+                         gemm_ws_bytes, stream));
+  if (!s.ok()) return s;
   // 7. combine.
   MoECombineKernel<<<T, kBlock, 0, stream>>>(d_routed, d_shared_down, x,
                                              extra.shared_gate_scalar, y, T,
